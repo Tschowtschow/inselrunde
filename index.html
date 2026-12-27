@@ -287,7 +287,7 @@ const listen=async(svc,id,f)=>{const c=await svc.getCharacteristic(id);c.addEven
 const OPEN={
   async trainer(srv,ok){
     let smart=true,svc;live.bikeCad=false;control=null;if(!hasMeter())crank=null;
-    try{svc=await srv.getPrimaryService(FTMS)}catch{smart=false;svc=await srv.getPrimaryService(CPS).catch(e=>{throw e.name==='NotFoundError'?Error('Dieses Gerät sendet keine Trainerdaten. Wähle den Trainer selbst, nicht Schalter wie Zwift Click.'):e})}
+    try{svc=await srv.getPrimaryService(FTMS)}catch{smart=false;svc=await srv.getPrimaryService(CPS).catch(e=>{throw e.name==='NotFoundError'?Error('Dieses Gerät sendet keine Trainerdaten. Wähle den Trainer selbst.'):e})}
     if(smart){
       await listen(svc,0x2AD2,readBike);
       try{
@@ -310,7 +310,7 @@ const OPEN={
     return 'Verbunden.';
   }};
 // Manche Trainer melden ihre Dienste bei der Suche nicht, deshalb zählt auch der Name
-const SEEK={trainer:{filters:[{services:[FTMS]},{services:[CPS]},...['KICKR','Kickr','Wahoo','WAHOO','Zwift','ZWIFT'].map(namePrefix=>({namePrefix}))],optionalServices:[FTMS,CPS]},meter:{filters:[{services:[CPS]}]},hr:{filters:[{services:['heart_rate']}]}};
+const SEEK={trainer:{filters:[{services:[FTMS]},{services:[CPS]},...['KICKR','Kickr','Wahoo','WAHOO','Zwift','ZWIFT'].map(namePrefix=>({namePrefix}))],exclusionFilters:['Zwift Ride','Zwift Click','Zwift Play'].map(namePrefix=>({namePrefix})),optionalServices:[FTMS,CPS]},meter:{filters:[{services:[CPS]}]},hr:{filters:[{services:['heart_rate']}]}};
 const HINT={trainer:'Nicht in der Liste? Tritt kurz an, schließe Zwift, Zwift Companion und die Wahoo-App oder lass dir alle Geräte zeigen.',meter:'Nicht in der Liste? Dreh kurz die Kurbel, dann wacht er auf.',hr:'Nicht in der Liste? Leg den Gurt an und feuchte ihn etwas an.'};
 const tell=(t,ms)=>{if(!lobby)say(t,ms)}; // auf dem Startbildschirm steht alles beim Gerät selbst
 function release(k){ // Werte eines getrennten Geräts zurücknehmen
@@ -326,6 +326,7 @@ async function pair(k,all){
   const g=gear[k];let d;
   try{d=await navigator.bluetooth.requestDevice(all?{acceptAllDevices:true,optionalServices:SEEK[k].optionalServices}:SEEK[k])}
   catch(e){if(g.state==='off'){g.miss=k==='trainer';g.text=e.name!=='NotFoundError'?'Die Suche hat nicht geklappt: '+e.message:/adapter/i.test(e.message)?'Bluetooth ist an diesem Gerät ausgeschaltet.':HINT[k];showGear()}return}
+  if(k==='trainer'&&/^zwift (ride|click|play)/i.test(d.name||'')){if(g.state==='off'){g.miss=true;g.text='„'+d.name+'“ ist die Lenkersteuerung, nicht der Trainer. Such nach dem Trainer selbst, er steht als eigenes Gerät in der Liste.';showGear()}return}
   const other=Object.keys(gear).find(o=>o!==k&&gear[o].dev===d&&gear[o].state!=='off');
   if(other){if(g.state==='off')g.text='Dieses Gerät ist schon als '+gear[other].title+' verbunden.';return showGear()}
   if(g.state!=='off')unlink(k);
