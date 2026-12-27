@@ -195,7 +195,7 @@ const rider=(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})=>{
       _n.set(_h.x-a.sx,_h.y-sy,_h.z-sz);let d=_n.length();_n.divideScalar(d);if(p&&d>R_*.985){d=mix(d,R_*.985,v);_h.set(a.sx,sy,sz).addScaledVector(_n,d)}
       _o.addScaledVector(_n,-_o.dot(_n)).normalize();const be=Math.sqrt(Math.max(.0004,UA*UA-d*d/4)),ex=(a.sx+_h.x)/2+_o.x*be,ey=(sy+_h.y)/2+_o.y*be,ez=(sz+_h.z)/2+_o.z*be;
       lie(a.ua,a.sx,sy,sz,ex,ey,ez,_o);lie(a.la,ex,ey,ez,_h.x,_h.y,_h.z,_o);
-      const off=!!p&&v>.02,flat=off&&v>.35&&!p.fist;a.grip.scale.setScalar(off?1e-4:1);if(off)a.grip.position.copy(_h);else a.grip.position.set(a.hx,hand[1],hand[2]);a.H.visible=off;a.H.position.copy(_h);a.H.quaternion.copy(_q0);
+      const off=!!p&&v>.02,flat=off&&v>.8&&!p.fist;a.grip.scale.setScalar(off?1e-4:1);if(off)a.grip.position.copy(_h);else a.grip.position.set(a.hx,hand[1],hand[2]);a.H.visible=off;a.H.position.copy(_h);a.H.quaternion.copy(_q0);
       a.open.visible=flat;a.fist.visible=!flat;a.up.visible=!!p?.thumb&&v>.35;const n=p?.prop||'';if(n&&!a.held?.[n])a.H.add((a.held??={})[n]=props[n]());for(const q in a.held)a.held[q].visible=q===n}
     if(fx&&fx.of!==E.fx)clear();if(E.fx){if(!fx){fx={of:E.fx,o:E.fx.make()};B.add(fx.o)}E.fx.step(fx.o,mt,w,arms.map(a=>a.H.position))}};
   return{g,own:bike.own,hush,get busy(){return mood},
