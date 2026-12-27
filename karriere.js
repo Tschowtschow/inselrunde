@@ -152,7 +152,7 @@ function rivals(){
  const w=CAST.reduce((a,c)=>a+k.r[c.id].won,0),l=CAST.reduce((a,c)=>a+k.r[c.id].lost,0),on=el('input',{type:'checkbox',checked:cfg.rivalen!==false,onchange:e=>{cfg.rivalen=e.target.checked;api.save()}});
  return[el('h3',{textContent:'Rivalen'}),el('p',{textContent:'Sechs simulierte Gegner mit eigenen Stärken. Sie fordern dich unterwegs zu kurzen Duellen heraus und merken sich, wer gewonnen hat. Wen du schlägst, der trainiert und kommt etwas stärker wieder.'}),
   ...(w+l?[tiles([['Siege',w+''],['Niederlagen',l+'']])]:[]),el('label',{},'Rivalen dürfen mich herausfordern',on),...CAST.map(card),
-  el('p',{className:'fine',textContent:'Das erste Duell kommt frühestens nach drei Minuten, danach höchstens alle zehn. Mit J oder A am Zwift Ride nimmst du an, mit N oder B lehnst du ab. Während eines Workouts fragt niemand. Es zählen nur Duelle mit Trainer.'})]}
+  el('p',{className:'fine',textContent:'Das erste Duell kommt frühestens nach drei Minuten, danach höchstens alle zehn. Mit J oder A am Zwift Ride nimmst du an, mit N oder B lehnst du ab. Während eines Trainings fragt niemand. Es zählen nur Duelle mit Trainer.'})]}
 const name=i=>liga.CLASS[i][0]+'liga';
 function league(){
  const out=story?.outcome()||[],ladder=()=>el('ol',{className:'ladder'},...liga.CLASS.map(([n,,c],i)=>{const e=el('li',{textContent:n});if(i===liga.s.lv){e.setAttribute('aria-current','true');e.style.background=c}return e}));

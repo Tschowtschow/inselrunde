@@ -55,7 +55,7 @@ const tick=dt=>{if(api.lobby||api.garage||ride.test)return void(wait.length=0);
  const l=landAt(p.x,p.z);if(l.id!==land){land=l.id;stay=0}else if(stay<5&&!places.some(o=>o.town&&Math.hypot(o.x-p.x,o.z-p.z)<o.town)&&(stay+=gone)>=5){api.visit?.('land',l.id);if(!has('land:'+l.id)&&byId['land:'+l.id])add('land:'+l.id)}};
 
 /* ================= Anzeige ================= */
-const box=el('dialog',{id:'dAlbum',className:'broad'}),body=el('div');box.append(el('h2',{tabIndex:-1,autofocus:true,textContent:'Album'}),body,el('div',{className:'bar'},el('button',{className:'go',textContent:'Schließen',onclick:()=>box.close()})));document.body.append(box);
+const box=el('dialog',{id:'dAlbum',className:'broad hub'}),body=el('div');box.append(el('h2',{tabIndex:-1,autofocus:true,textContent:'Fortschritt'}),body);document.body.append(box);
 const card=(id,name,hint)=>{const f=st.found[id],u=f&&picture(id);return el('li',{className:f?'':'miss'},u?el('img',{src:u,alt:'',width:W,height:H}):el('span',{className:'blank',ariaHidden:'true',textContent:f?'✓':'?'}),el('b',{textContent:name}),
  el('small',{textContent:f?'Entdeckt am '+new Date(f.t).toLocaleDateString('de-DE'):hint}))};
 const show=()=>{read();const part=(title,L,more)=>[el('h3',{textContent:title}),el('ul',{className:'album'},...L),...(more?[el('p',{className:'fine',textContent:more})]:[])],
