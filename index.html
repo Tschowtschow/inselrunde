@@ -91,7 +91,8 @@ dialog .bar{margin-top:14px}dialog .bar button{background:#f3dfbd}dialog .bar .g
 .read{min-height:22px;margin:6px 0 0;font-weight:700;font-variant-numeric:tabular-nums}
 .zone{display:grid;grid-template-columns:minmax(120px,30%) 1fr 92px;gap:10px;align-items:center;margin:0 0 6px;font-size:15px}
 .zone small{display:block;font-size:13px;line-height:1.1}.zone i{display:block;height:16px;min-width:2px;background:var(--sea);border-radius:0 4px 4px 0}.zone span:last-child{text-align:right;font-variant-numeric:tabular-nums}
-.broad table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.broad th,.broad td{text-align:right;padding:7px 0 7px 10px;border-top:2px solid #f3dfbd}.broad th:first-child,.broad td:first-child{text-align:left;padding-left:0}.broad th{font-size:14px;font-weight:500;border:0}
+.broad table,.wide_ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.broad th,.broad td,.wide_ th,.wide_ td{text-align:right;padding:7px 0 7px 10px;border-top:2px solid #f3dfbd}.broad th:first-child,.broad td:first-child,.wide_ th:first-child,.wide_ td:first-child{text-align:left;padding-left:0}.broad th,.wide_ th{font-size:14px;font-weight:500;border:0}
+.medal{display:inline-block;border-radius:6px;padding:0 8px;font-weight:700;color:var(--ink);background:#e9dcc2}.medal.gold{background:#ffc93c}.medal.silber{background:#cfd6db}.medal.bronze{background:#d99a63}
 .neu{display:inline-block;background:var(--ink);color:#fff;border-radius:6px;padding:0 7px;font-size:13px;margin-left:6px}
 .cols12{display:grid;grid-template-columns:repeat(12,1fr);height:150px;align-items:end;border-bottom:1px solid var(--ink)}
 .cols12 button{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-height:0;padding:0;background:none;border-radius:0;font-size:13px}
@@ -116,7 +117,7 @@ dialog .bar{margin-top:14px}dialog .bar button{background:#f3dfbd}dialog .bar .g
 .line svg{flex:none;width:26px;height:26px;fill:none;stroke:var(--sea);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .line b,.line small{display:block}.line small{font-size:15px;font-weight:500}
 .pair{display:flex;align-items:stretch}.pair .line{flex:1}#bNoPlan{border-top:2px solid #f3dfbd;border-radius:0;background:var(--paper);color:#a8380f}
-#sNav{grid-area:nav;display:grid;grid-template-columns:repeat(3,1fr)}
+#sNav{grid-area:nav;display:grid;grid-template-columns:repeat(2,1fr)}
 #sNav button{border-radius:0;padding:0 6px;background:var(--paper)}#sNav button:hover{background:#f3dfbd}
 #bAccount,#bKonto{grid-column:1/-1;display:flex;align-items:center;gap:12px;min-height:62px;padding:8px 18px!important;text-align:left;line-height:1.2;border-bottom:2px solid #f3dfbd}
 #bAccount b{overflow-wrap:anywhere}#bAccount small,#bKonto small{display:block;font-size:15px;font-weight:500}
@@ -186,6 +187,7 @@ body.lobby #hud,body.garage #start{display:none}
 .heroRow{display:flex;gap:18px;align-items:center;margin-top:14px}.heroRow>div:not(.ring){flex:1}
 .ring{flex:none;position:relative;width:92px;height:92px}.ring svg{display:block;width:100%;height:100%;transform:rotate(-90deg)}.ring span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;line-height:1.1}.ring b{font-size:21px;line-height:1}
 #dSum{padding-bottom:0}#dSum>.bar{position:sticky;bottom:0;background:var(--paper);margin:14px -22px 0;padding:12px 22px 16px;border-top:2px solid #f3dfbd}
+.wide_{overflow-x:auto}.wide_ td{white-space:nowrap}.wide_ td:first-child{white-space:normal;min-width:150px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0;padding:0;list-style:none}.chips li{background:#ffd24a;color:var(--ink);border-radius:8px;padding:3px 10px;font-weight:700}
 .loot{background:#f3dfbd;border-radius:12px;padding:12px 14px;margin:0 0 18px}.loot h3{margin:0 0 6px}.loot dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:2px 12px}.loot dd{margin:0;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.loot .meter{background:#fff6e6;margin:10px 0 4px}.loot p{margin:0;font-size:15px}
 .key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin:0 0 6px}.key span::before{content:"";display:inline-block;width:16px;margin-right:6px;vertical-align:middle;height:12px;background:#1c8c9655}.key span+span::before{height:3px;background:#d8402b}
@@ -219,7 +221,7 @@ body.garage #hud{visibility:hidden}
     <button id="bGarageStart" class="line" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.500" cy="16" r="4"/><circle cx="18.500" cy="16" r="4"/><path d="M5.500 16l4-8h6.500l3 8M9.500 8l3.500 8 3.500-7M5.500 16H13M8 5.500h3M16 8l-.6-2.500H18"/></svg><span><b>Fahrer und Rad</b><small id="oGarage"></small></span></button>
   </section>
   <section id="sGear" class="card"><h2>Geräte</h2><div id="gearHome"><div id="gear"><p id="tInfo"></p></div></div></section>
-  <nav id="sNav" class="card" aria-label="Dein Account"><button id="bAccount"><span class="face" id="oFace" aria-hidden="true"></span><span><b id="oName"></b><small>Account wechseln oder anlegen</small></span></button><button id="bKonto" hidden><span id="oLevel"></span><span><b>Level und Abzeichen</b><small id="oShop"></small></span></button><button id="bShop" hidden>Shop</button><button id="bStat">Statistik</button><button id="bRides2">Fahrten</button></nav>
+  <nav id="sNav" class="card" aria-label="Dein Account"><button id="bAccount"><span class="face" id="oFace" aria-hidden="true"></span><span><b id="oName"></b><small>Account wechseln oder anlegen</small></span></button><button id="bKonto" hidden><span id="oLevel"></span><span><b>Level und Abzeichen</b><small id="oShop"></small></span></button><button id="bShop" hidden>Shop</button><button id="bStat">Statistik</button><button id="bRides2">Fahrten</button><button id="bBerge">Berge</button></nav>
   <div class="foot"><p id="loadmsg" role="status">Die Insel wird gebaut …</p><p id="sMsg" role="status"></p><button id="sGo" class="go" disabled>Losfahren</button></div>
 </main>
 <div id="hud">
@@ -240,6 +242,8 @@ body.garage #hud{visibility:hidden}
       <div id="duL" aria-hidden="true"><div class="lane"><i id="duMe"></i></div><div class="lane"><i id="duHe"></i></div></div>
       <div class="bar" id="duB"><button id="duYes" class="go">Annehmen<small aria-hidden="true">J</small></button><button id="duNo">Ablehnen<small aria-hidden="true">N</small></button></div>
     </div>
+    <div class="wo" id="berg" role="group" aria-label="Bergwertung" hidden>
+      <div class="stats"><b id="beT"></b><span id="beS"></span><span id="beM"></span></div><div class="lane" aria-hidden="true"><i id="beBar"></i></div></div>
     <div class="turn" id="turn" hidden><b id="turnIn"></b><div id="turnGo"></div></div>
     <div class="wo" id="wo" hidden>
       <div class="stats"><b id="woNow"></b><span id="woNext"></span><span id="woPos"></span></div>
@@ -296,7 +300,7 @@ body.garage #hud{visibility:hidden}
   <div class="rview"><div class="rhead"><button data-close aria-label="Schließen">✕</button><h2 id="rName" tabindex="-1" autofocus></h2><p id="rInfo"></p></div>
     <svg id="rMap" role="img"></svg>
     <div class="rprof"><svg id="rProf" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"></svg><input id="rAt" type="range" min="0" max="1000" value="0" aria-label="Punkt auf der Strecke"></div>
-    <p id="rRead"></p>
+    <p id="rRead"></p><div id="rBerg"></div>
     <div class="bar"><button id="rGo" class="go"></button><button id="rAll" aria-pressed="false">Ganze Karte</button><button id="rDel">Löschen</button></div></div></dialog>
 <dialog id="dSky"><h2 tabindex="-1" autofocus>Tageszeit und Wetter</h2>
   <h3>Tageszeit</h3><div class="opts" id="skyTime"></div><h3>Wetter</h3><div class="opts" id="skyAir"></div>
@@ -313,6 +317,8 @@ body.garage #hud{visibility:hidden}
 <dialog id="dSum" class="broad"><div class="hero"><h2 id="sumH" tabindex="-1" autofocus></h2><div id="sumTop"></div></div><div id="sumBody"></div>
   <div class="bar"><button id="sumRides">Fahrten und Strava</button><button id="sumProg">Statistik</button><button id="sumEnd">Fahrt beenden</button><button id="sumGo" data-close class="go">Schließen</button></div></dialog>
 <dialog id="dProg" class="broad"><h2 tabindex="-1" autofocus>Statistik</h2><div id="progBody"></div>
+  <div class="bar"><button data-close class="go">Schließen</button></div></dialog>
+<dialog id="dBerg" class="broad"><h2 tabindex="-1" autofocus>Bergwertungen</h2><div id="bergBody"></div>
   <div class="bar"><button data-close class="go">Schließen</button></div></dialog>
 <dialog id="dKonto" class="broad"><h2 tabindex="-1" autofocus>Erfolge</h2><div id="kontoBody"></div>
   <h3>Spielstand sichern</h3><p>Gesichert wird der Account, mit dem du gerade fährst. Alles liegt nur in diesem Browser. Mit einer Sicherung geht nichts verloren, wenn du die Browserdaten löschst oder das Gerät wechselst.</p>
@@ -333,6 +339,7 @@ body.garage #hud{visibility:hidden}
 <script src="accounts.js"></script>
 <script src="eastereggs.js?v=2"></script>
 <script src="publikum.js"></script>
+<script src="bergwertung.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i), T=self.THREE;
@@ -370,8 +377,8 @@ const stats=(f=fit,kg=cfg.kg)=>{let bike=0,cda=.07+.25*(f.cm/180)**.725*(kg/75)*
   for(const k in PARTS){const p=PARTS[k][f[k]];bike+=p[1];cda+=p[2]}return{bike,mass:kg+bike,cda,crr:PARTS.tyre[f.tyre][3]}};
 let my=stats();cfg.bike=+my.bike.toFixed(2);
 const save=()=>{try{localStorage.setItem(accounts.key('inselrunde'),JSON.stringify(cfg))}catch{}};
-const ride={d:0,v:5,t:0,up:0,lapT:0,last:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[],trainings:[],test:false}; // test: nach einem Sprung, zählt und speichert nichts; real, lapReal: Sekunden mit echtem Trainer, gesamt und in dieser Runde; trace: Meter in der Runde, siehe Geist
-let course=null, isle=null, work=null, restart=()=>{}, emote=()=>{}, answer=()=>false, drawCourse=()=>{};
+const ride={d:0,v:5,t:0,up:0,lapT:0,last:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[],climbs:[],trainings:[],test:false}; // climbs: gefahrene Bergwertungen; test: nach einem Sprung, zählt und speichert nichts; real, lapReal: Sekunden mit echtem Trainer, gesamt und in dieser Runde; trace: Meter in der Runde, siehe Geist
+let course=null, isle=null, berge=null, work=null, restart=()=>{}, emote=()=>{}, answer=()=>false, drawCourse=()=>{};
 const live={trainer:false,w:0,cad:0,hr:0,at:0,hrAt:0};
 let paused=true, lobby=true, ready=false, dropped=false, cam=0, msgTimer; // lobby: der Startbildschirm ist offen
 const say=(t,ms=5000)=>{if(lobby)return void($('sMsg').textContent=t);$('msg').textContent=t;$('msg').hidden=false;clearTimeout(msgTimer);if(ms)msgTimer=setTimeout(()=>$('msg').hidden=true,ms)};
@@ -416,6 +423,8 @@ const AWARDS=[
  {id:'lang',name:'Ausdauer',unit:'Std. am Stück',value:z=>z.long/3600,steps:[[1,50],[2,150],[3,300]]},
  {id:'wochen',name:'Dranbleiben',unit:'Wochen in Folge',value:z=>z.weeks,steps:[[2,50],[4,150],[8,300],[16,600],[26,1000]]},
  {id:'strecken',name:'Entdecker',unit:'Strecken zu Ende gefahren',value:z=>z.tours,steps:[[3,75],[8,200],[15,500,'muster:regenbogen']]},
+ {id:'berge',name:'Bergwertungen',unit:'Anstiege mit Medaille',value:z=>z.climbs,steps:[[1,50],[5,100],[15,250],[30,500]]},
+ {id:'gold',name:'Goldene Gipfel',unit:'Goldmedaillen am Berg',value:z=>z.gold,steps:[[1,100],[5,250],[15,600]]},
  {id:'sprint',name:'Ortsschildsprints',unit:'gewonnen',value:z=>z.sprints,steps:[[1,50],[5,100,'muster:sprint'],[10,200],[25,400]]}];
 const konto=(()=>{
  const KEY=accounts.key('inselrunde-konto'),subs=[],obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},num=v=>Number.isFinite(v)&&v>0?v:0;
@@ -426,7 +435,7 @@ const konto=(()=>{
  const note=(n,text,id)=>{k.coins+=n;k.earned+=n;const o=id&&k.book.find(b=>b.id===id);if(o)o.n+=n;else k.book=[{t:Date.now(),n,text,...(id?{id}:{})},...k.book].slice(0,60)};
  const need=l=>150*l*(l-1),level=()=>{let l=1;while(need(l+1)<=k.earned)l++;return l},news=[]; // need: Münzen, die man für ein Level insgesamt verdient haben muss; news: noch nicht gemeldete Erfolge
  const week=t=>{const d=new Date(+t);return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5+3)/7)}; // fortlaufende Nummer der Woche ab Montag
- const totals=()=>{const L=Object.entries(k.rides),z={n:L.length,d:0,t:0,up:0,kj:0,far:0,long:0,high:0,weeks:0,now:0,tours:Object.keys(cfg.bests).filter(b=>b.endsWith('+trainer')).length,sprints:num(cfg.sprint?.won)};
+ const totals=()=>{const L=Object.entries(k.rides),z={n:L.length,d:0,t:0,up:0,kj:0,far:0,long:0,high:0,weeks:0,now:0,tours:Object.keys(cfg.bests).filter(b=>b.endsWith('+trainer')).length,sprints:num(cfg.sprint?.won),climbs:num(k.counts.berge),gold:num(k.counts.gold)};
   for(const[,r]of L){z.d+=num(r.d);z.t+=num(r.t);z.up+=num(r.up);z.kj+=num(r.kj);z.far=Math.max(z.far,num(r.d));z.long=Math.max(z.long,num(r.t));z.high=Math.max(z.high,num(r.up))}
   let run=0,last;for(const w of[...new Set(L.map(([id])=>week(id)))].sort((a,b)=>a-b)){run=w-last===1?run+1:1;last=w;z.weeks=Math.max(z.weeks,run)}if(week(Date.now())-last<=1)z.now=run;return z}; // weeks: längste Serie, now: laufende Serie
  const review=()=>{const z=totals();for(const a of AWARDS)for(const[goal,n,gift]of a.steps){const id=a.id+':'+goal;if(Object.hasOwn(k.badges,id)||a.value(z)<goal)continue;
@@ -2129,6 +2138,11 @@ const showTurn=()=>{const q=!course&&way===roam&&!lobby?gate_():null,m=q?q.d+TUR
     s.textContent=(o.to?o.to+' · ':'')+dec(o.len/1000)+' km, '+Math.round(o.up)+' m hoch';b.append(a,Object.assign(document.createElement('span'),{textContent:roadName(o.r)}),s);b.setAttribute('aria-label',['Links','Geradeaus','Rechts'][o.ang+1]+': '+roadName(o.r)+', '+s.textContent);b.onclick=()=>{choose(i);b.blur()};return b}))}
   $('turnIn').textContent='Kreuzung in '+(m<1000?Math.round(m/10)*10+' m':dec(m/1000)+' km');[...$('turnGo').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===q.sel))};
 self.steer=n=>{const q=!course&&way===roam&&!paused?gate_():null;if(!q)return;peek=performance.now()+4000;const k=clamp(q.sel+n,0,q.opts.length-1);if(k!==q.sel){choose(k);sound.ping('gang')}showTurn()}; // -1 weiter links, 1 weiter rechts
+/* Bergwertung (bergwertung.js): kurz vor dem Anstieg die Zielzeit für Gold, danach die Medaille, die bei diesem Tempo herauskommt */
+const showBerg=()=>{const q=!lobby&&!duel&&!self.turnOpen&&berge?.now(),far=m=>m<1000?Math.round(m/10)*10+' m':dec(m/1000)+' km';$('berg').hidden=!q;if(!q)return;const{c}=q,name=c.name+(q.run?'':' in '+far(q.left));
+  if($('beT').textContent!==name)$('beT').textContent=name;$('beBar').style.left=q.part*100+'%';
+  $('beS').textContent=q.run?'noch '+far(q.left)+' · '+clock(q.t):far(c.len)+' · '+dec(c.grade)+' % · Kategorie '+c.cat;
+  const on=q.run&&q.part>.08,m=on?q.m:'gold';$('beM').className='medal '+(on&&q.gap<0?'':m);$('beM').textContent=on?q.gap<0?Math.ceil(-q.gap)+' s hinter Bronze':berge.LABEL[m]+'-Kurs, '+Math.floor(q.gap)+' s Reserve':'Gold unter '+clock(berge.goals(c).gold)};
 let shownW=0,hudT=0,logT=0;
 const hud=(w,cad,grade)=>{
   const now=performance.now();$('nW').textContent=Math.round(w);$('nV').textContent=dec(ride.v*3.6);$('nG').textContent=dec(grade);$('nC').textContent=cad?Math.round(cad):'–';$('nH').textContent=now-live.hrAt<5000&&live.hr?live.hr:'–';
@@ -2136,7 +2150,7 @@ const hud=(w,cad,grade)=>{
   $('sL').textContent=ride.test?'Testfahrt · '+way.name:(course?course.name:'Runde '+(Math.floor(ride.d/LEN)+1))+(best()?' · Bestzeit '+clock(best()):'');
   const g=rival(),from=ride.d-ride.d%lap(),gd=g&&from+ghostAt(g,ride.lapT),gap=g&&ride.lapT-ghostTime(g,ride.d-from);
   ghostDot.style.display=g?'':'none';$('sG').hidden=!g;if(g)$('sG').textContent=Math.abs(gap)<.5?'Gleichauf mit dem Geist':dec(Math.abs(gap),Math.abs(gap)<10?1:0)+' s '+(gap<0?'vor':'hinter')+' dem Geist';
-  if(!course&&way===roam){if(ride.d-from0>500)drawPath();$('map').setAttribute('viewBox',frame());$('sL').textContent=(ride.test?'Testfahrt':'Freie Fahrt')+' · '+roadName(roam.road)}showTurn();
+  if(!course&&way===roam){if(ride.d-from0>500)drawPath();$('map').setAttribute('viewBox',frame());$('sL').textContent=(ride.test?'Testfahrt':'Freie Fahrt')+' · '+roadName(roam.road)}showTurn();showBerg();
   $('doneR').setAttribute('width',(ride.d%lap()-from0)/span0*1000);showWork();showShift();
   for(const[e,d]of[...BOTS.map(b=>[b.dot,b.d]),...(g?[[ghostDot,gd]]:[]),[myDot,ride.d]]){const p=course?course.map(d):at(d,_a);const k=course?1:MAP;e.setAttribute('cx',p.x*k);e.setAttribute('cy',p.z*k)}
   $('rank').innerHTML=[...BOTS.map(b=>[b.name,b.d]),...(g?[['Geist',gd]]:[]),['Du',ride.d,1]].sort((a,b)=>Math.abs(a[1]-ride.d)-Math.abs(b[1]-ride.d)).slice(0,8).sort((a,b)=>b[1]-a[1]).map(([n,d,m])=>`<li${m?' class="me"':''}><span>${n}</span><span>${m?'':(d>ride.d?'+':'−')+Math.abs(Math.round(d-ride.d))+' m'}</span></li>`).join('');
@@ -2156,10 +2170,11 @@ const tick=dt=>{
     const stop=braking(brakes.btn);if(brakes.z+brakes.lever&&now-gear.keys.at>12000)brakes.z=brakes.lever=0; // falls das Loslassen nicht ankam
     ride.v=Math.max(0,push(ride.v,stop?0:w,mass,grade,my.cda*draft,dt,my.crr)-stop*5*dt);
     const was=ride.d,y0=high(was);ride.d+=ride.v*dt;if(!course&&way===roam)freeTick();const dy=high(ride.d)-y0;if(dy>0)ride.up+=dy;
+    if(dt>0)berge?.tick(dt,was);
     if(Math.floor(was/lap())===Math.floor(ride.d/lap()))while(ride.trace.length*GEIST_S<=ride.lapT)ride.trace.push(ride.d%lap());
     if(course){if(ride.d>=course.len)finish('Strecke geschafft: '+course.name+' in '+lapDone())}
     else if(Math.floor(was/LEN)<Math.floor(ride.d/LEN))say('Runde in '+lapDone(),7000)
-    if(!course)for(const[n,d]of way.marks)if(was%LEN<d&&ride.d%LEN>=d)say(n+' geschafft. Jetzt rollen lassen!');
+    if(!course)for(const[n,d]of way.marks)if(was%LEN<d&&ride.d%LEN>=d&&!berge?.busy)say(n+' geschafft. Jetzt rollen lassen!');
     if(dt>0){mates(dt,w);oncoming(dt);duelTick(dt,w,was)}for(const b of BOTS)if(seen(b))b.r.step(dt,b.v,b.v<1||slope(b.d)<-3?0:82);else if(b.r.busy)b.r.hush();
     me.step(dt,ride.v,cad);
     if(live.trainer&&!ride.test)ride.real+=dt;
@@ -2202,13 +2217,15 @@ isle={chart,tours:TOURS,open:roam,nearRoad,get now(){return way},
  free(r,i,dir){depart=[r,i,dir];use(roam);freeAt(r,i,dir);this.fresh();gather()},
  use(id){if(id==='frei')return this.free(...depart);use(TOURS.find(q=>q.id===id)||TOURS[0]);this.fresh()},
  fresh(){LAP.length=0;startGate.visible=way!==roam;startGate.put(0);for(const c of chunks)c.k=undefined;wT=9;first=true;drawCourse()}};
+berge=self.bergwertung?.({cfg,fit,stats:()=>stats({...FIT,cm:fit.cm}),ride,live,konto,push,clock,dec,say,sound,tours:TOURS,roads,joints,roam,passes:PASS.map(([name,d,,r=ring])=>({name,p:on(r,()=>at(d).clone())})),towns:TOWNS,roadName,
+ at:d=>at(d,_b),way:()=>way,course:()=>course,key:accounts.key('inselrunde-berge')});
 isle.use(cfg.tour);applySky();gather();
 /* Eastereggs liegen in eastereggs.js. Fehlt die Datei, läuft alles andere normal */
 eggs=self.eastereggs?.({T,S,C,renderer:R,cfg,ride,live,sound,say,at,dirAt,slope,ground,push,put,bend,rider,loft,lathe,tint,std,merge,tex,paint,beast,herd,pods,free,treesAt,LAKE,VOLCANO,TOWNS,byId,clock:clock_,bots:BOTS,sea:out,
  summit:on(ring,()=>at(TOP)),busyAt:atJoint,busy:d=>atJoint(at(d,new V3()),45),cafes:typeof CAFES==='undefined'?null:CAFES,
  get me(){return me},get way(){return way},get paused(){return paused},get lobby(){return lobby},get garage(){return garage},get night(){return timeNow==='nacht'?1:0}});
-self.__sim={COME,strollers,landAt,snowy,forests,away,lotOf:lotAt,detail,fill(){stream(eye,true);toil(1e6)},get jobs(){return jobs.length+!!grove+later.length},borders,nextBorder,challenge,wins,get duel(){return duel},answer:y=>answer(y),crowd,get eggs(){return eggs},EMOTES,readKeys,gather,reroute,form,faster,brakes,setBrake:v=>braking(v),seen,cfg,sound,inGear,setPedal(v){pedal=v},ride,isle,roads,joints,TOURS,samp,D,BOTS,get LEN(){return LEN},TOP,tick,gradeAt,readBike,live,ground,get P(){return P},get me(){return me},get my(){return my},push,herd,pods,C,R,S,drawCourse,shot(){first=true;hudT=1;wT=9;tick(.016);R.render(S,C)},setCam(c){cam=c}};
-restart=keepWork=>{const plan=keepWork===true&&work?.plan;stopWork();keepRide();Object.assign(ride,{d:0,v:5,t:0,up:0,lapT:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[],trainings:[],test:false});if(!course&&way===roam)isle.free(...depart);gather();first=true;logT=0;if(plan)startWork(plan);setPause(false)};
+self.__sim={get berge(){return berge},COME,strollers,landAt,snowy,forests,away,lotOf:lotAt,detail,fill(){stream(eye,true);toil(1e6)},get jobs(){return jobs.length+!!grove+later.length},borders,nextBorder,challenge,wins,get duel(){return duel},answer:y=>answer(y),crowd,get eggs(){return eggs},EMOTES,readKeys,gather,reroute,form,faster,brakes,setBrake:v=>braking(v),seen,cfg,sound,inGear,setPedal(v){pedal=v},ride,isle,roads,joints,TOURS,samp,D,BOTS,get LEN(){return LEN},TOP,tick,gradeAt,readBike,live,ground,get P(){return P},get me(){return me},get my(){return my},push,herd,pods,C,R,S,drawCourse,shot(){first=true;hudT=1;wT=9;tick(.016);R.render(S,C)},setCam(c){cam=c}};
+restart=keepWork=>{const plan=keepWork===true&&work?.plan;stopWork();keepRide();Object.assign(ride,{d:0,v:5,t:0,up:0,lapT:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[],climbs:[],trainings:[],test:false});if(!course&&way===roam)isle.free(...depart);gather();first=true;logT=0;if(plan)startWork(plan);setPause(false)};
 $('bCam').onclick=()=>{cam=(cam+1)%3;first=true};
 
 /* ================= Springen: Klick auf die Karte setzt den Fahrer dorthin =================
@@ -2342,7 +2359,7 @@ const el=(tag,o={},...kids)=>{const e=Object.assign(document.createElement(tag),
 const day=t=>new Date(t).toLocaleString('de-DE',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});
 
 /* Nur Fahrten mit echtem Trainer werden automatisch behalten, und erst ab einer Minute */
-const record=()=>({id:ride.log[0][0],d:ride.d,t:ride.t,up:ride.up,log:ride.log,laps:ride.laps,trainings:ride.trainings,ftp:cfg.ftp,kg:cfg.kg,course:course?.name||(isle.now.id==='ring'?'':isle.now.name),plan:ride.plan||''});
+const record=()=>({id:ride.log[0][0],d:ride.d,t:ride.t,up:ride.up,log:ride.log,laps:ride.laps,climbs:ride.climbs,trainings:ride.trainings,ftp:cfg.ftp,kg:cfg.kg,course:course?.name||(isle.now.id==='ring'?'':isle.now.name),plan:ride.plan||''});
 async function keepRide(){
   if(ride.done||ride.real<60||!ride.log.length)return;const r=record();
   konto.settle(r);
@@ -2501,13 +2518,24 @@ async function listRoutes(){
   $('tourList').replaceChildren(...out);
   if($('dRoute').open)showRoute(routes.find(r=>r.id===shown?.id)||routes.find(r=>r.id===nowId())||routes[0]);
 }
+const climbRow=(c,first)=>{const g=berge.goals(c),t=berge.best(c,true),u=berge.best(c,false);return[first,dec(c.len/1000)+' km · '+dec(c.grade)+' %',clock(g.bronze),clock(g.silber),clock(g.gold),t?clock(t.t):u?clock(u.t)+' (Regler)':'–',medalTag(berge.medal(c))]};
+const CLIMBHEAD=['Anstieg','Länge','Bronze','Silber','Gold','Bestzeit','Medaille'];
+const climbTable=r=>{if(!berge)return[];const q=isle.tours.find(q=>q.id===r.id),l=q?berge.on(q):berge.profile({id:r.id,len:r.len,y:d=>{const f=clamp(d/r.len,0,1)*(r.pts.length-1),i=Math.min(r.pts.length-2,f|0);return mix(r.pts[i].y,r.pts[i+1].y,f-i)}});
+  return l.length?[el('h3',{textContent:'Bergwertungen'}),el('div',{className:'wide_'},table(CLIMBHEAD,l.map(o=>climbRow(o.c,q?o.name+', ab km '+dec(o.from/1000):o.name))))]:[el('p',{textContent:'Auf dieser Strecke gibt es keine Bergwertung.'})]};
+function openBerge(){ // alle Anstiege der Inseln, die schwersten zuerst
+  const z=berge.medals,l=[...berge.all].sort((a,b)=>b.up-a.up);
+  $('bergBody').replaceChildren(tiles([['Gold',z.gold+''],['Silber',z.silber+''],['Bronze',z.bronze+''],['Anstiege',l.length+'']]),
+    el('p',{textContent:`Die Zielzeiten passen zu ${cfg.ftp} Watt FTP und ${cfg.kg} kg. Beides änderst du unter „Mehr“ und in der Garage. Eine Medaille behältst du auch dann. Medaillen gibt es nur mit Trainer.`}),
+    el('div',{className:'wide_'},table(CLIMBHEAD,l.map(c=>climbRow(c,c.name+' · Kat.\u00a0'+c.cat)))));
+  if(!$('dBerg').open)$('dBerg').showModal();$('dBerg').scrollTop=0}
+$('bBerge').onclick=openBerge;
 function showRoute(r){
   shown=r;for(const q of routes)q.row.setAttribute('aria-pressed',q===r);
   $('rName').textContent=r.name;$('rInfo').textContent=dec(r.len/1000)+' km · '+Math.round(r.up)+' Höhenmeter · '+r.info;
   $('rGo').textContent=underway()?'Neue Fahrt auf dieser Strecke':'Diese Strecke wählen';$('rDel').hidden=!r.gpx;$('rDel').textContent='Löschen';$('rAll').hidden=!!r.gpx;
   const b=span(r),high=Math.max(60,b.hi-b.lo);
   $('rProf').innerHTML=`<path d="${slopeShape(r,b.lo,high,400)}" fill="#1c8c96"/><line id="rLine" y1="0" y2="100" stroke="#ff5a3c" stroke-width="3" vector-effect="non-scaling-stroke"/>`;
-  $('rAt').value=0;drawMap();
+  $('rBerg').replaceChildren(...climbTable(r));$('rAt').value=0;drawMap();
 }
 function drawMap(){
   const r=shown,m=$('rMap'),w=m.clientWidth,h=m.clientHeight;if(!r||!w||!h)return;
@@ -2539,7 +2567,7 @@ $('rMap').onpointermove=$('rMap').onpointerdown=e=>{ // nächster Punkt der Stre
   shown.pts.forEach((p,i)=>{const d=(p.x-x)**2+(p.z-z)**2;if(d<m){m=d;j=i}});if(j>=0)pointAt(j/(shown.pts.length-1))};
 $('rAll').onclick=()=>{whole=!whole;$('rAll').setAttribute('aria-pressed',whole);$('rAll').textContent=whole?'Nur diese Strecke':'Ganze Karte';drawMap()};
 $('rGo').onclick=()=>shown?.go();
-$('rDel').onclick=async()=>{const b=$('rDel');if(b.textContent==='Löschen')return b.textContent='Wirklich löschen?';const id=shown.id;await drop('routes',id);forget(id);shown=null;listRoutes()};
+$('rDel').onclick=async()=>{const b=$('rDel');if(b.textContent==='Löschen')return b.textContent='Wirklich löschen?';const id=shown.id;await drop('routes',id);forget(id);berge?.forget(id);shown=null;listRoutes()};
 new ResizeObserver(()=>{if($('dRoute').open)drawMap()}).observe($('rMap'));
 async function openRoutes(){
   if(!isle)return;fileNote('','gpxMsg');$('dSet').close();shown=null;if(!$('dRoute').open)$('dRoute').showModal();await listRoutes();shown?.row.scrollIntoView({block:'center'});
@@ -2641,6 +2669,7 @@ const digest=r=>{const L=r.log,w=L.map(p=>p[3]),mean=a=>a.length?a.reduce((x,y)=
     peak:SPAN.map(([n])=>topMean(w,n)),zone:w.reduce((z,v)=>{z[ZONES.findIndex(q=>v<q[1]*ftp)]++;return z},ZONES.map(()=>0))}};
 const tiles=l=>el('dl',{className:'tiles'},...l.filter(Boolean).map(([name,v,unit])=>el('div',{},el('dt',{textContent:name}),el('dd',{},v,...(unit?[el('small',{textContent:' '+unit})]:[])))));
 const table=(head,rows)=>el('table',{},el('thead',{},el('tr',{},...head.map(h=>el('th',{scope:'col',textContent:h})))),el('tbody',{},...rows.map(r=>el('tr',{},...r.map(c=>el('td',{},...[c].flat()))))));
+const medalTag=(m,real=true)=>m?el('span',{className:'medal '+(real?m:''),textContent:berge.LABEL[m]+(real?'':'zeit mit Regler')}):'–';
 const badge=()=>el('span',{className:'neu',textContent:'Neu'});
 const step=max=>{const p=10**Math.floor(Math.log10(max||1));return[.2,.5,1,2,5].map(k=>k*p).find(s=>max/s<=4.5)}; // runde Teilung mit höchstens fünf Linien
 function graphs(r,D){ // Leistung, Puls und Höhe untereinander über derselben Zeitachse
@@ -2709,6 +2738,7 @@ async function openSum(r,kept,mid=false){ // mid: mitten in der Fahrt, direkt na
     ...tr.flatMap(o=>planned(o,r)),el('h3',{textContent:'Verlauf der Fahrt'}),...graphs(r,D),
     ...(peaks.length?[el('h3',{textContent:'Beste Abschnitte'}),table(['Dauer','Diese Fahrt','W/kg',...(kept?['Bisher am besten']:[])],peaks)]:[]),
     ...(r.laps?.length?[el('h3',{textContent:'Runden'}),table(['Runde','Zeit'],r.laps.map((l,i)=>[i+1+'',[clock(l.t),...(l.rec?[el('span',{className:'neu',textContent:'Bestzeit'})]:[])]]))]:[]),
+    ...(r.climbs?.length?[el('h3',{textContent:'Bergwertungen'}),table(['Anstieg','Zeit','Ergebnis'],r.climbs.map(c=>[c.name,[clock(c.t),...(c.rec?[el('span',{className:'neu',textContent:'Bestzeit'})]:[])],medalTag(c.medal,c.trainer)]))]:[]),
     el('h3',{textContent:'Zeit in den Leistungsbereichen'}),...ZONES.map(([name,hi],i)=>{const lo=i?Math.round(ZONES[i-1][1]*D.ftp):0,bar=el('i');bar.style.width=D.zone[i]/Math.max(...D.zone)*100+'%';if(!D.zone[i])bar.style.visibility='hidden';
       return el('div',{className:'zone'},el('span',{},name,el('small',{textContent:hi===1/0?' ab '+lo+' W':i?' '+lo+'–'+(Math.ceil(hi*D.ftp)-1)+' W':' bis '+(Math.ceil(hi*D.ftp)-1)+' W'})),el('span',{},bar),el('span',{textContent:clock(D.zone[i])+' · '+Math.round(D.zone[i]/all*100)+' %'}))}),
     el('p',{textContent:`Bereiche und Belastung rechnen mit einer Schwellenleistung von ${D.ftp} Watt. Belastung 100 entspricht einer Stunde an der Schwelle. Bei der gewichteten Leistung zählen harte Abschnitte stärker.`}));
@@ -2855,8 +2885,8 @@ $('bPlan').onclick=()=>{openWork();$('dWork').scrollTop=0};$('bRoute').onclick=o
 for(const d of document.querySelectorAll('dialog'))d.addEventListener('close',showStart);
 showGear();setInterval(()=>{if(lobby||$('dTrain').open)showGear()},500);
 
-self.claude?.hot?.snapshot(()=>({d:ride.d,v:ride.v,t:ride.t,up:ride.up,lapT:ride.lapT,trace:ride.trace,lapReal:ride.lapReal,laps:ride.laps,test:ride.test}));
-const start=s=>{if(s?.d)for(const k of['d','v','t','up','lapT','trace','lapReal','laps','test'])ride[k]=s[k]??ride[k];
+self.claude?.hot?.snapshot(()=>({d:ride.d,v:ride.v,t:ride.t,up:ride.up,lapT:ride.lapT,trace:ride.trace,lapReal:ride.lapReal,laps:ride.laps,climbs:ride.climbs,test:ride.test}));
+const start=s=>{if(s?.d)for(const k of['d','v','t','up','lapT','trace','lapReal','laps','climbs','test'])ride[k]=s[k]??ride[k];
   if(!T)return $('loadmsg').textContent='Die 3D-Bibliothek konnte nicht geladen werden. Bitte Verbindung prüfen und neu laden.';
   setTimeout(()=>{try{build();if(s)self.__sim.gather();ready=true;$('loadmsg').textContent='';showStart()}catch(e){console.error(e);$('loadmsg').textContent='3D lässt sich hier nicht starten: '+e.message}},30)};
 self.claude?.hot?.ready?self.claude.hot.ready(start):start(self.claude?.hot?.data);
