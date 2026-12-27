@@ -61,6 +61,7 @@ const release=b=>{if(!b.own)return;b.r.g.visible=false;if(b.r.busy)b.r.hush();b.
 /* Fahrer eines Rennens auf die Straße bringen. list: [{c,d,v,lane}], c ist ein Rivale. Alle anderen haben statt c einen Namen n und fahren im Körper eines Mitfahrers, es kommt also kein Modell dazu.
    start: am Start dürfen sie direkt neben dir stehen. all: Das Rennen hat die Straße für sich, wer nicht mitfährt, ist solange weg */
 const FRAUEN=/^(Clara|Esther|Gesa|Isa|Maren|Paula|Svea|Ulla|Wanda)$/;
+const LEFT=.45; // so weit links fährt höchstens, wer in deine Richtung unterwegs ist, die Mittellinie liegt bei 0. Nur ein Rennfeld darf etwas darüber
 const lend=(b,n)=>{api.plain?.(b);b.own={r:b.r,name:b.name};b.name=n;b.race=true;b.on=b.skip=null};
 const park=b=>{if(b.away)return;if(b.own)release(b);b.own={r:b.r,name:b.name};b.race=b.away=true;b.d=-1e9;b.v=0;b.dot.style.display='none'};
 function stage(list,start,all){
@@ -74,9 +75,9 @@ function stage(list,start,all){
    if(!b&&all){const last=new Set(list.slice(BOTS.length).map(idOf));b=BOTS.find(b=>last.has(b.rival)&&(b.d-ride.d>150||b.d<ride.d-12));if(b)release(b)} // mehr Fahrer als Modelle: den Fernsten ablösen
    if(!b)continue;if(b.away)release(b);
    if(c){swap(b,c);b.race=true;b.on=b.skip=null}else{lend(b,n);b.rival=id}b.x=lane}
-  b.d=d;b.v=v;let x=Math.abs(g)<5&&lane>.2&&lane<2.4?-.2:lane;
+  b.d=d;b.v=v;let x=Math.abs(g)<5&&lane>LEFT&&lane<2.4?LEFT:lane;
   if(all)for(const q of BOTS)if(q!==b&&q.race&&!q.away&&q.d>=b.d&&q.d-b.d<2.2&&Math.abs(q.x-x)<.65)x=q.x+(q.x>.2?-.75:.75)*(q.x>.2&&q.x<1.6?-1:1); // nicht ineinander fahren
-  b.x+=clamp(clamp(x,-1.5,3)-b.x,-.012,.012)}
+  b.x+=clamp(clamp(x,all?-.8:LEFT,3.2)-b.x,-.012,.012)}
  if(all)for(const b of BOTS)if(!b.own)park(b)}
 const skill=self.faehigkeiten({state:()=>k,keep,ftp:()=>k.ftp,el,paint:()=>paint()});
 const tour=self.rundfahrt?.({...api,skill,rise:()=>story?.rise()||1,CAST,GUEST,state:()=>k,keep,hold,only:()=>{if(story)story.armed=null;if(races)races.armed=null},power:id=>k.r[id].w,ftp:()=>k.ftp,stage,show:()=>api.hold(()=>{tab='Rundfahrt';open()}),paint:()=>paint(),
@@ -99,7 +100,7 @@ const pickRival=g=>{const up=g>2.5,l=CAST.map(c=>{const o=k.r[c.id],age=o.last?M
  let q=Math.random()*l.reduce((a,x)=>a+x[1],0);for(const[c,w]of l)if((q-=w)<=0)return c;return l[0][0]};
 function challenge(c,s){
  const b=BOTS.filter(b=>!b.own&&!api.seen(b)).sort((p,q)=>p.d-q.d)[0];if(!b)return false;
- swap(b,c);b.on=b.skip=null;b.d=ride.d-34;b.v=ride.v+1;b.x=-.9;b.w=k.r[c.id].w;b.kg=c.kg;
+ swap(b,c);b.on=b.skip=null;b.d=ride.d-34;b.v=ride.v+1;b.x=LEFT;b.w=k.r[c.id].w;b.kg=c.kg;
  const o=k.r[c.id],T=guess(c,o.w*1.12,s.from,s.goal);
  duel={b,c,...s,len:s.goal-s.from,state:'ask',t:0,p:o.w*hold(T),T,sum:0,secs:0,done:0};
  const old=o.last;$('duel').setAttribute('aria-label','Duell mit '+c.name);$('duel').hidden=false;$('duB').hidden=false;$('duL').hidden=true;
@@ -136,7 +137,7 @@ function tick(dt,w,was){
   if(c.art==='lauer'&&left>260&&close)v=Math.min(v,Math.max(b.v-1.5*dt,ride.v+(-gap-4)*.3)); // am Hinterrad bleiben
   b.v=v;q.sum+=w*dt;q.secs+=dt}
  else b.v+=clamp(ride.v+clamp(-gap*.4,-2,2.8)-b.v,-3*dt,3*dt);
- b.d+=b.v*dt;const side=Math.abs(gap)>3&&q.state==='run'?(gap<0?.9:.5):-.1;b.x+=clamp((q.state==='ask'&&gap<-2.5?-1:side)-b.x,-.7*dt,.7*dt);
+ b.d+=b.v*dt;const side=Math.abs(gap)>3&&q.state==='run'?(gap<0?.9:.5):LEFT;b.x+=clamp((q.state==='ask'&&gap<-2.5?LEFT:side)-b.x,-.7*dt,.7*dt);
  if(q.state==='ask'&&(q.t>ASK||ride.d>q.from-10))return void answer(false);
  if(q.state==='ready'&&ride.d>=q.from){q.state='run';q.t=0;sound.ping('los');say('Los!',1500)}
  if(q.state==='run'){
