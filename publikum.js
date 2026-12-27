@@ -7,11 +7,11 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,any=a=>a[M
 
 /* ================= Anstiege ================= */
 const STEEP=4,LONG=1400; // ab dieser Steigung in Prozent; längere Anstiege zählen als mehrere
-const findClimbs=()=>{
- const L=lap(),n=Math.floor(L/20),y=Array.from({length:n+1},(_,i)=>high(Math.min(L-.1,i*20))),g=y.map((_,i)=>{const a=Math.max(0,i-3),b=Math.min(n,i+3);return(y[b]-y[a])/((b-a)*20)*100}),out=[];
+const findClimbs=(from,to)=>{ // liefert je Anstieg die Stelle, an der Leute stehen können: am steilsten Stück oder kurz vor dem Ende
+ const n=Math.floor((to-from)/20),y=Array.from({length:n+1},(_,i)=>high(Math.min(to-.1,from+i*20))),g=y.map((_,i)=>{const a=Math.max(0,i-3),b=Math.min(n,i+3);return(y[b]-y[a])/((b-a)*20)*100}),out=[];
  for(let i=0;i<=n;i++){if(g[i]<STEEP)continue;let j=i;while(j<n&&g[j+1]>=STEEP)j++;
   const parts=Math.ceil((j-i)*20/LONG);
-  if((j-i)*20>=180)for(let k=0;k<parts;k++){const a=Math.round(mix(i,j,k/parts)),b=Math.round(mix(i,j,(k+1)/parts));let s=a+3;for(let m=a+3;m<=b-2;m++)if(g[m]>g[s])s=m;out.push({steep:s*20,top:b*20-60})}
+  if((j-i)*20>=180)for(let k=0;k<parts;k++){const a=Math.round(mix(i,j,k/parts)),b=Math.round(mix(i,j,(k+1)/parts));let s=a+3;for(let m=a+3;m<=b-2;m++)if(g[m]>g[s])s=m;out.push(from+(Math.random()<.4?b*20-60:s*20))}
   i=j}
  return out};
 
@@ -35,7 +35,7 @@ const body=()=>{const p=[];
  p.push([turned([[.001,.8],[.13,.81],[.165,.88],[.155,.97],[.001,1.0]],10,1,.6),2]);
  p.push([turned([[.176,.86],[.174,.95],[.158,1.08],[.175,1.24],[.198,1.35],[.175,1.42],[.09,1.475],[.05,1.49]],11,1,.68),1]);
  p.push([turned([[.05,1.42],[.047,1.56]],6),0]);
- p.push([ball(.105,0,1.64,.008,.88,1.18,1,11,8),0,0,0,1],[ball(.02,0,1.63,.112,.7,1.1,1,5,3),0,0,0,1],[ball(.026,0,1.583,.09,1,.85,.5,6,3),7,0,0,1]);
+ p.push([ball(.105,0,1.64,.008,.88,1.18,1,11,8),0,0,0,1],[ball(.02,0,1.63,.112,.7,1.1,1,5,3),0,0,0,1],[ball(.026,0,1.586,.09,1.35,.75,.5,6,3),7,0,0,1]);
  p.push([ball(.116,0,0,0,.92,1.1,1,11,5,0,PI*2,0,PI*.62).rotateX(-.62).translate(0,1.655,-.01),3,0,0,1]);
  p.push([turned([[.001,1.36],[.075,1.38],[.1,1.5],[.095,1.68]],8,1,.55).translate(0,0,-.055),4,0,0,1]);
  p.push([ball(.124,0,0,0,.94,1,1.04,10,4,0,PI*2,0,PI*.5).rotateX(-.12).translate(0,1.68,0),5,0,0,1],[ball(.09,0,1.69,.105,1,.12,1,8,3),5,0,0,1]);
@@ -140,7 +140,7 @@ const gather=(mid,size,limit=MAX)=>{
  people.count=n;flags.count=nf;for(const b of[people.instanceMatrix,kind,...hues,flags.instanceMatrix,flagKind,cell])b.needsUpdate=true;
  for(const I of[people,flags]){I.boundingSphere=new T.Sphere(new V3(cx/n,cy/n+1,cz/n),half+12);I.frustumCulled=true}
  const lines=TEXT.map((_,i)=>i).sort(()=>Math.random()-.5);if(n>45)chalk.forEach((m,i)=>write(m,mid-half*.9+i*half*.65,lines[i]));
- crowd={a:mid-half,b:mid+half,n};return true};
+ crowd={a:mid-half,b:mid+half,n,mid,p:at(mid).clone()};return true};
 
 /* ================= Jubel ================= */
 /* Das Stimmengewirr wird einmal berechnet und läuft als Schleife. Einzelne Rufe und Glocken kommen live dazu */
@@ -164,7 +164,7 @@ const bell=(A,vol,pan)=>{const f=between(520,900),s=A.createStereoPanner();s.pan
 const shout=(A,vol,pan)=>{const f=Math.random()<.5?between(150,230):between(270,390),t=A.currentTime+.02;
  if(Math.random()<.6)for(let i=0,n=2+Math.random()*3|0;i<n;i++)voice(A,sound.out,t+i*.34,.2,f*between(.97,1.05),'o','o',vol,pan); // hopp, hopp
  else{voice(A,sound.out,t,.16,f,'a','a',vol,pan);voice(A,sound.out,t+.17,.5,f*1.2,'e','e',vol,pan)}}; // allez
-const loudness=d=>{if(!crowd)return 0;const away=d<crowd.a?crowd.a-d:d>crowd.b?d-crowd.b:0;return Math.max(0,1-away/(d<crowd.a?170:75))**2*mix(.55,1,crowd.n/MAX)};
+const loudness=d=>{if(!crowd||crowd.off)return 0;const away=d<crowd.a?crowd.a-d:d>crowd.b?d-crowd.b:0;return Math.max(0,1-away/(d<crowd.a?170:75))**2*mix(.55,1,crowd.n/MAX)};
 const cheer=(d,still)=>{const A=sound.ctx,v=still?0:loudness(d);
  if(!A||A.state!=='running'){return v}
  if(crowd&&!loop&&!making){making=true;render(A).catch(e=>console.warn('Jubel:',e.message))}
@@ -175,18 +175,19 @@ const cheer=(d,still)=>{const A=sound.ctx,v=still?0:loudness(d);
 /* ================= Pro Bild ================= */
 const CHANCE=[.35,.6,1]; // je länger niemand mehr da stand, desto wahrscheinlicher; spätestens am dritten Anstieg
 let climbs=[],key='',done=new Set(),dry=0,last=0,checkAt=0;
-const reset=()=>{clear();done.clear();dry=0};
+const reset=()=>{clear();done.clear();dry=0;climbs=lap()<1/0?findClimbs(0,lap()):[]};
+const nextClimb=d=>{ // noch nicht ausgeloster Anstieg, der weit genug vorn und außer Sicht liegt
+ const L=lap(),fits=m=>m-d>330&&m-d<700;
+ if(L===1/0){climbs=findClimbs(Math.max(0,d-600),d+1500);const m=climbs.find(m=>fits(m)&&![...done].some(o=>Math.abs(o-m)<500));if(m)done.add(m);return m} // freie Fahrt: Der Weg entsteht erst unterwegs
+ const n=Math.floor(d/L);for(const r of open()?[0]:[n,n+1])for(const c of climbs){const m=r*L+c;if(fits(m)&&!done.has(m)){done.add(m);return m}}};
 return{
  frame(d,me,still,level,id){ // Streckenmeter, Ort des Fahrers, steht das Bild still, Sparstufe, Kennung der Strecke
-  near.value.copy(me);const L=lap(),k=id+'|'+Math.round(L);
-  if(k!==key){key=k;climbs=findClimbs();reset()}
-  if(Math.abs(d-last)>150)reset();last=d;
-  if(crowd&&d>crowd.b+90)clear();
-  if(!crowd&&!still&&clock.value>checkAt){checkAt=clock.value+.5;const n=Math.floor(d/L);
-   search:for(const r of open()?[0]:[n,n+1])for(const[i,c]of climbs.entries()){const o=r+'/'+i;if(done.has(o))continue;
-    const big=Math.random()<.75,size=big?Math.round(between(90,MAX)):Math.round(between(22,45)),mid=r*L+(Math.random()<.4?c.top:c.steep),gap=mid-d;
-    if(gap<330||gap>700)continue;done.add(o);
-    if(Math.random()<CHANCE[Math.min(dry,2)]&&gather(mid,size,level>2?70:level>1?110:MAX)){dry=0;break search}dry++}}
+  near.value.copy(me);const k=id+'|'+Math.round(lap());
+  if(k!==key||Math.abs(d-last)>150){key=k;reset()}last=d;
+  if(crowd&&(crowd.off?crowd.p.distanceTo(me)>300:d>crowd.b+90))clear();
+  if(!still&&clock.value>checkAt){checkAt=clock.value+.5;
+   if(crowd)crowd.off=at(crowd.mid,p).distanceTo(crowd.p)>5; // in der freien Fahrt vorher abgebogen: Die Leute stehen jetzt an einer anderen Straße
+   else{const mid=nextClimb(d);if(mid)Math.random()<CHANCE[Math.min(dry,2)]&&gather(mid,Math.round(Math.random()<.75?between(90,MAX):between(22,45)),level>2?70:level>1?110:MAX)?dry=0:dry++}}
   const close=!!crowd&&d>crowd.a-70&&d<crowd.b+50;people.castShadow=flags.castShadow=close&&level<2;
   cheer(d,still)},
  gather,get climbs(){return climbs},get crowd(){return crowd},people,flags,loudness,render,voice}};
