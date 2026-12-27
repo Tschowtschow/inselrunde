@@ -1618,7 +1618,7 @@ const seen=b=>{const g=b.d-ride.d;return !garage&&g>-30&&g<320&&(!lobby||Math.ab
 GROUP.forEach((b,i)=>b.seat=i);
 /* Gegenverkehr (COME): einzeln oder in kleinen Gruppen auf der anderen Spur. Gehört nicht zu BOTS, also kein Windschatten, keine Liste, kein Punkt auf der Karte.
    Nur wer unterwegs ist, wird gezeichnet; dazwischen ist die Gegenspur ein paar Sekunden frei */
-const COME=[[0x2c6e5a,0xf4f2ec,'#d9a27c','#3a2a20'],[0xe07b39,0x23272b,'#b57a52','#17130f'],[0x3d4f9e,0xf0b92c,'#e6b792','#c79a4a'],[0xb8435c,0x1d3c48,'#7a4a30','#17130f'],[0xe9e3d2,0x2f8fb5,'#e0ac86','#7a3f22']].map(q=>({...bot('',...q),on:false}));
+const COME=[[0x2c6e5a,0xf4f2ec,'#d9a27c','#3a2a20'],[0xe07b39,0x23272b,'#b57a52','#17130f'],[0x3d4f9e,0xf0b92c,'#e6b792','#c79a4a','offen'],[0xb8435c,0x1d3c48,'#7a4a30','#17130f'],[0xe9e3d2,0x2f8fb5,'#e0ac86','#7a3f22','zopf']].map(q=>({...bot('',...q),on:false}));
 let comeT=3; // Sekunden bis zu den nächsten
 const clearCome=()=>{for(const b of COME)leave(b);comeT=chance(2,5)}, leave=b=>{b.on=false;b.r.g.visible=false;if(b.r.busy)b.r.hush()};
 function oncoming(dt){
