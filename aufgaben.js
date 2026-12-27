@@ -60,7 +60,7 @@ const renew=()=>{const d=today(),w=weekNo(d);let q=false;
  if(st.tag.no!==d){st.tag={no:d,list:draw(DAILY,d,[...st.tag.list,...st.woche.list]),ev:{}};q=true}
  if(q)write()};
 const sum=(from,to)=>{const z={d:0,t:0,up:0,kj:0,n:0,five:0,one:0},now=going()?String(ride.log[0][0]):'',L=Object.entries(konto.rides).filter(([id])=>id!==now&&dayNo(id)>=from&&dayNo(id)<=to).map(q=>q[1]);
- if(now&&dayNo(now)>=from&&dayNo(now)<=to)L.push({...konto.rides[now],d:ride.d,t:ride.t,up:ride.up});
+ if(now&&dayNo(now)>=from&&dayNo(now)<=to)L.push({...konto.rides[now],d:(ride.echt||ride).d,t:ride.t,up:(ride.echt||ride).up});
  for(const r of L){z.d+=r.d||0;z.t+=r.t||0;z.up+=r.up||0;z.kj+=r.kj||0;z.n+=r.t>=600?1:0;z.one=Math.max(z.one,r.p?.[1]||0);z.five=Math.max(z.five,r.p?.[2]||0)}return z};
 const standing=(s,weekly)=>{const z=weekly?sum(s.no*7-3,s.no*7+3):sum(s.no,s.no);return s.list.map(a=>{const k=KINDS[a.kind];if(!k)return{a,v:0};return{a,k,v:k.value(a,z,s.ev)}})};
 

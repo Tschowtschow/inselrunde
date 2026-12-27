@@ -1,4 +1,4 @@
-/* Karriere der Inselrunde: die Kampagne aus kampagne.js, feste Rivalen, die sich merken, wer zuletzt gewonnen hat, die Liga aus liga.js und die Rundfahrt aus rundfahrt.js.
+/* Karriere der Inselrunde: die Kampagne aus kampagne.js, feste Rivalen, die sich merken, wer zuletzt gewonnen hat, die Liga aus liga.js, die Rundfahrt aus rundfahrt.js und freie Rennen aus rennen.js.
 
    index.html ruft self.karriere(api) einmal nach dem Aufbau der Welt auf und danach bei jedem gefahrenen Schritt tick(dt, watt, was).
    Ein Rivale übernimmt unterwegs den Platz eines Mitfahrers, der gerade nicht zu sehen ist. Es fährt also nie jemand zusätzlich mit.
@@ -15,7 +15,7 @@ const obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},num=(v,d=0)=>Number.
 const CAST=[
  {id:'nadia',name:'Nadia',typ:'Bergziege',info:'Leicht wie eine Feder. Am Berg kaum zu halten, im Flachen verliert sie Zeit.',kg:54,f:.75,cda:.275,berg:1,art:'gleich',look:[0x6a3fa0,0xf8f5ec,'#c98f6b','#17130f',{figur:'frau',hair:'zopf',k:.92,wide:.92,muster:'ring'}],
   hallo:'Oben wartet die Aussicht. Auf mich jedenfalls.',sieg:'Bergauf zählt jedes Gramm.',pleite:'Am Berg geschlagen? Das passiert mir nicht zweimal.',rache:'Du hast mich zuletzt abgehängt. Heute nicht.',top:'Na, wieder mit Blick auf mein Hinterrad?'},
- {id:'rocco',name:'Rocco',typ:'Sprinter',info:'Breite Schultern, große Klappe. Spart Kraft für die letzten 200 Meter.',kg:86,f:1.02,cda:.34,berg:.05,art:'antritt',look:[0x16191b,0xf7c62f,'#b57a52','#17130f',{k:1.03,wide:1.15,muster:'streifen'}],
+ {id:'rocco',name:'Rocco',typ:'Sprinter',info:'Breite Schultern, große Klappe. Spart Kraft für die letzten 200 Meter.',kg:86,f:1.02,cda:.34,berg:.05,art:'antritt',look:[0x16191b,0xf7c62f,'#b57a52','#17130f',{k:1.03,wide:1.15,fit:1,muster:'streifen'}],
   hallo:'Auf den letzten Metern gehört die Straße mir.',sieg:'Zu früh gefreut!',pleite:'Pah. Ich hatte Gegenwind.',rache:'Ich habe da noch eine Rechnung offen.',top:'Schon wieder du? Das wird schnell gehen.'},
  {id:'henrike',name:'Henrike',typ:'Zeitfahrerin',info:'Fährt wie ein Uhrwerk. Im Flachen und gegen die Uhr am stärksten.',kg:70,f:.95,cda:.285,berg:.25,art:'gleich',look:[0x1c8c96,0xf4f2ec,'#e6b792','#c79a4a',{figur:'frau',hair:'bob',helmet:'aero',pose:'tief',wheel:'hoch'}],
   hallo:'Ich fahre meinen Rhythmus. Komm mit, wenn du kannst.',sieg:'Genau nach Plan.',pleite:'Sauber gefahren. Ich schaue mir meine Werte noch mal an.',rache:'Ich habe nachgerechnet. Heute reicht es.',top:'Meine Zahlen sprechen für mich.'},
@@ -25,6 +25,9 @@ const CAST=[
   hallo:'Fahr du ruhig vor. Ich schaue mir das an.',sieg:'Mit Köpfchen, nicht mit Kraft.',pleite:'Respekt. So etwas sehe ich selten.',rache:'Noch mal lasse ich dich nicht so ziehen.',top:'Du lernst es schon noch.'},
  {id:'suki',name:'Suki',typ:'Ausreißerin',info:'Geht sofort in die Vollen und hofft, dass es bis oben reicht.',kg:59,f:.83,cda:.285,berg:.65,art:'vorn',look:[0xe0559a,0x23272b,'#e0ac86','#17130f',{figur:'frau',hair:'dutt',k:.94,wide:.94,muster:'karo'}],
   hallo:'Wer zuerst zuckt, verliert!',sieg:'Und tschüss!',pleite:'Zu schnell los. Schon wieder.',rache:'Diesmal gehe ich noch früher!',top:'Kommst du diesmal mit?'}];
+/* Gastfahrerin der Kampagne: kein Rivale, also ohne Duelle unterwegs, Liga und freie Rundfahrt */
+const GUEST=[{id:'vega',name:'Vega',typ:'Team Orkan',info:'',kg:63,f:.98,cda:.29,berg:.6,art:'gleich',look:[0x23272b,0x8fa3b5,'#e6b792','#8a2f1c',{figur:'frau',hair:'zopf',helmet:'aero',pose:'tief',wheel:'hoch',muster:'halb'}],
+ hallo:'Fangen wir an.',sieg:'Wie erwartet.',pleite:'Das war ... schön.',rache:'Noch einmal.',top:'Noch einmal.'}],FOLK=[...CAST,...GUEST];
 const byId=Object.fromEntries(CAST.map(c=>[c.id,c]));
 
 /* ================= Spielstand =================
@@ -32,13 +35,13 @@ const byId=Object.fromEntries(CAST.map(c=>[c.id,c]));
 const KEY=accounts.key('inselrunde-karriere');
 const load=()=>{let q={};try{q=obj(JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){console.warn('Karriere:',e.message)}
  const k={...q,ftp:num(q.ftp,cfg.ftp),n:num(q.n),r:{...obj(q.r)},log:Array.isArray(q.log)?q.log:[],liga:obj(q.liga),tour:q.tour||null,tours:Array.isArray(q.tours)?q.tours:[],story:q.story&&obj(q.story).done?{...q.story,done:obj(q.story.done),fails:obj(q.story.fails)}:{done:{},fails:{}}};
- for(const c of CAST){const o=obj(k.r[c.id]),w=num(o.w,k.ftp*c.f);k.r[c.id]={won:num(o.won),lost:num(o.lost),row:num(o.row),w,w0:num(o.w0,w),last:o.last||null}}
+ for(const c of FOLK){const o=obj(k.r[c.id]),w=num(o.w,k.ftp*c.f);k.r[c.id]={won:num(o.won),lost:num(o.lost),row:num(o.row),w,w0:num(o.w0,w),last:o.last||null}}
  return k};
 let k=load();addEventListener('storage',e=>{if(e.key===KEY)k=load()});
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(k))}catch(e){console.warn('Karriere:',e.message)}};
 const bound=(c,w)=>clamp(w,c.kg*1.3,c.kg*5.4); // glaubhafte Grenzen je Kilogramm
 /* Neue FTP: Die Rivalen gehen einen Teil des Wegs mit */
-const follow=()=>{if(cfg.ftp===k.ftp)return;const q=1+(cfg.ftp/k.ftp-1)*.6;for(const c of CAST){const o=k.r[c.id];o.w=bound(c,o.w*q)}k.ftp=cfg.ftp;keep()};follow();
+const follow=()=>{if(cfg.ftp===k.ftp)return;const q=1+(cfg.ftp/k.ftp-1)*.6;for(const c of FOLK){const o=k.r[c.id];o.w=bound(c,o.w*q)}k.ftp=cfg.ftp;keep()};follow();
 
 /* ================= Wie ein Rivale fährt ================= */
 const hold=t=>1+.9/(t/60+2); // so viel mehr als die Schwelle hält man über t Sekunden durch
@@ -54,18 +57,36 @@ let duel=null,since=0,look=0,next=FIRST;
 const models={};
 const model=c=>models[c.id]??=(()=>{const[j,h,skin,hair,o]=c.look,r=rider(j,h,h,skin,hair,o);r.g.visible=false;add(r.g);r.step(0,0,0);return r})();
 const swap=(b,c)=>{b.own={r:b.r,name:b.name};b.r.g.visible=false;if(b.r.busy)b.r.hush();b.r=model(c);b.name=c.name;b.rival=c.id};
-const release=b=>{if(!b.own)return;b.r.g.visible=false;if(b.r.busy)b.r.hush();b.r=b.own.r;b.name=b.own.name;b.own=null;b.rival=null;b.race=false};
-/* Rundfahrt: Rivalen in Sichtweite auf die Straße bringen. list: [{c,d,v,lane}], start: am Start dürfen sie direkt neben dir stehen */
-function stage(list,start){
- for(const{c,d,v,lane}of list){const g=d-ride.d;let b=BOTS.find(b=>b.rival===c.id);
+const release=b=>{if(!b.own)return;b.r.g.visible=false;if(b.r.busy)b.r.hush();b.r=b.own.r;b.name=b.own.name;b.own=null;b.rival=null;b.race=false;if(b.away){b.away=false;b.d=ride.d-999;b.dot.style.display=''}};
+/* Fahrer eines Rennens auf die Straße bringen. list: [{c,d,v,lane}], c ist ein Rivale. Alle anderen haben statt c einen Namen n und fahren im Körper eines Mitfahrers, es kommt also kein Modell dazu.
+   start: am Start dürfen sie direkt neben dir stehen. all: Das Rennen hat die Straße für sich, wer nicht mitfährt, ist solange weg */
+const FRAUEN=/^(Clara|Esther|Gesa|Isa|Maren|Paula|Svea|Ulla|Wanda)$/;
+const lend=(b,n)=>{b.own={r:b.r,name:b.name};b.name=n;b.race=true;b.on=b.skip=null};
+const park=b=>{if(b.away)return;if(b.own)release(b);b.own={r:b.r,name:b.name};b.race=b.away=true;b.d=-1e9;b.v=0;b.dot.style.display='none'};
+function stage(list,start,all){
+ const near=o=>Math.abs(o.d-ride.d),idOf=o=>o.c?o.c.id:o.key||o.n;
+ if(all)list=[...list].sort((p,q)=>near(p)-near(q));
+ for(const[i,{c,d,v,lane,n,key}]of list.entries()){const g=d-ride.d,id=c?c.id:key||n;let b=BOTS.find(b=>b.rival===id);
   if(g<-32||g>318){if(b){release(b);b.v=v}continue}
-  if(!b){if(!start&&g>-25&&g<250)continue;b=BOTS.filter(b=>!b.own&&(start||!api.seen(b))).sort((p,q)=>p.d-q.d)[0];if(!b)continue;swap(b,c);b.race=true;b.on=b.skip=null;b.x=lane}
-  b.d=d;b.v=v;b.x+=clamp((Math.abs(g)<5&&lane>.2&&lane<2.4?-.2:lane)-b.x,-.01,.01)}}
-const tour=self.rundfahrt?.({...api,CAST,state:()=>k,keep,hold,only:()=>{if(story)story.armed=null},power:id=>k.r[id].w,ftp:()=>k.ftp,stage,show:()=>api.hold(()=>{tab='Rundfahrt';open()}),paint:()=>paint(),
+  if(!b){if(!start&&g>-25&&g<(all?120:250))continue; // niemand taucht aus dem Nichts auf
+   const idle=BOTS.filter(b=>!b.own||b.away);
+   b=(all?idle.find(b=>!c&&b.woman===FRAUEN.test(n))||idle[0]:idle.filter(b=>start||!api.seen(b)).sort((p,q)=>p.d-q.d)[0]);
+   if(!b&&all){const last=new Set(list.slice(BOTS.length).map(idOf));b=BOTS.find(b=>last.has(b.rival)&&(b.d-ride.d>150||b.d<ride.d-12));if(b)release(b)} // mehr Fahrer als Modelle: den Fernsten ablösen
+   if(!b)continue;if(b.away)release(b);
+   if(c){swap(b,c);b.race=true;b.on=b.skip=null}else{lend(b,n);b.rival=id}b.x=lane}
+  b.d=d;b.v=v;let x=Math.abs(g)<5&&lane>.2&&lane<2.4?-.2:lane;
+  if(all)for(const q of BOTS)if(q!==b&&q.race&&!q.away&&q.d>=b.d&&q.d-b.d<2.2&&Math.abs(q.x-x)<.65)x=q.x+(q.x>.2?-.75:.75)*(q.x>.2&&q.x<1.6?-1:1); // nicht ineinander fahren
+  b.x+=clamp(clamp(x,-1.5,3)-b.x,-.012,.012)}
+ if(all)for(const b of BOTS)if(!b.own)park(b)}
+const skill=self.faehigkeiten({state:()=>k,keep,ftp:()=>k.ftp,el,paint:()=>paint()});
+const tour=self.rundfahrt?.({...api,skill,rise:()=>story?.rise()||1,CAST,GUEST,state:()=>k,keep,hold,only:()=>{if(story)story.armed=null;if(races)races.armed=null},power:id=>k.r[id].w,ftp:()=>k.ftp,stage,show:()=>api.hold(()=>{tab='Rundfahrt';open()}),paint:()=>paint(),
  go:q=>{$('dCareer').close();api.rideTour(q)},done:()=>{api.wear(null);for(const b of BOTS)if(b.race)release(b);since=0;next=240}});
 const liga=tour&&self.liga?.({konto,rivals:CAST,state:()=>k.liga,keep,power:id=>k.r[id].w,ftp:()=>k.ftp,dice:tour.dice,NAMES:tour.NAMES,earn:(n,text)=>konto.earn(n,text)});
 const done=()=>{for(const b of BOTS)if(b.race)release(b);api.wear(null);since=0;next=240};
-const story=liga&&self.kampagne?.({...api,CAST,state:()=>k,keep,tour,liga,boss:(...a)=>boss(...a),powerHold:hold,power:id=>k.r[id].w,stage,table:(...a)=>api.ui().table(...a),paint:()=>paint(),ftp:()=>k.ftp,done,only:()=>{tour.armed=null},go:q=>{$('dCareer').close();api.rideTour(q)},open:(...a)=>show_(...a)});
+const story=liga&&self.kampagne?.({...api,skill,CAST,GUEST,state:()=>k,keep,tour,liga,boss:(...a)=>boss(...a),powerHold:hold,power:id=>k.r[id].w,stage,table:(...a)=>api.ui().table(...a),paint:()=>paint(),ftp:()=>k.ftp,done,only:()=>{tour.armed=null;if(races)races.armed=null},go:q=>{$('dCareer').close();api.rideTour(q)},open:(...a)=>show_(...a)});
+/* Freies Rennen und Ausreißversuch liegen in rennen.js */
+const races=tour&&self.rennen?.({...api,skill,CAST,state:()=>k,keep,tour,power:id=>k.r[id].w,ftp:()=>k.ftp,stage,paint:()=>paint(),done,only:()=>{tour.armed=null;if(story)story.armed=null},
+ go:q=>{$('dCareer').close();api.rideTour(q)},show:()=>api.hold(()=>show_('','Rennen'))});
 /* Abschnitt vor dir, der sich für ein Rennen eignet: bis zu einer Passhöhe oder ein Stück flache Straße */
 function stretch(){
  const from=ride.d+clamp(ride.v*22,130,300),end=api.end();
@@ -100,10 +121,10 @@ function answer(yes){
  duel.state='ready';$('duB').hidden=true;$('duL').hidden=false;$('duT').textContent='Duell mit '+c.name;sound.ping('schritt');api.line(duel.goal);show();return true}
 function lookout(dt){
  since+=dt;if((look+=dt)<1)return;look=0;
- if(cfg.rivalen===false||tour?.now||story?.run||since<next||ride.v<3||!api.calm())return;
+ if(cfg.rivalen===false||tour?.now||story?.run||races?.hunt||since<next||ride.v<3||!api.calm())return;
  const s=stretch();if(s&&challenge(pickRival(s.g),s))next=PAUSE}
 function tick(dt,w,was){
- tour?.tick(dt);story?.tick(dt);
+ tour?.tick(dt);story?.tick(dt);races?.tick(dt);
  for(const b of BOTS)if(b.own&&!b.race&&b!==duel?.b&&(b.d<ride.d-60||b.d>ride.d+320))release(b);
  if(!duel)return lookout(dt);
  const q=duel,{b,c}=q;if(api.work())return drop();
@@ -140,7 +161,7 @@ function settle(lead,t){ // lead: Vorsprung in Sekunden, negativ bei einer Niede
  say(msg+' '+c.name+': „'+(won?c.pleite:c.sieg)+'“',10000)}
 /* d: ab hier führt der Weg jetzt woanders hin */
 const reroute=d=>{if(duel&&duel.goal>d)drop('Du bist abgebogen, das Duell fällt aus.');for(const b of BOTS)if(b.d>d)release(b)};
-const reset=()=>{story?.reset();tour?.reset();if(duel){free();api.line(null)}for(const b of BOTS)release(b);since=0;look=0;next=FIRST;};
+const reset=()=>{story?.reset();tour?.reset();races?.reset();if(duel){free();api.line(null)}for(const b of BOTS)release(b);since=0;look=0;next=FIRST;};
 
 /* ================= Fenster „Karriere“ ================= */
 const face=c=>{const e=el('span',{className:'face',textContent:c.name[0]});e.setAttribute('aria-hidden','true');e.style.background='#'+c.look[0].toString(16).padStart(6,'0');return e};
@@ -167,10 +188,12 @@ function league(){
   el('p',{textContent:'Nach vier Rennen '+(last?'ist die Saison zu Ende. Höher geht es nicht':'steigen die ersten drei auf')+(s.lv?', die letzten drei steigen ab.':'.')}),t,
   ...(s.hist.length?[el('h3',{textContent:'Vergangene Saisons'}),table(['Datum','Liga','Platz','Punkte'],s.hist.map(h=>[new Date(h.t).toLocaleDateString('de-DE',{day:'numeric',month:'numeric'}),liga.CLASS[h.lv][0]+(h.move?h.move>0?' ▲':' ▼':''),h.place+'',h.pts+'']))]:[]),
   el('p',{className:'fine',style:'margin-top:12px',textContent:'Punkte je Rennen für Platz 1 bis 10: '+liga.POINTS.join(', ')+'. Die neun Gegner sind simuliert. Ihre Stärke richtet sich nach deiner FTP und der Liga, nicht nach deinem Tempo im Rennen. Gewertet wird nur mit Trainer.'})]}
-const TABS=[...(story?[['Kampagne',()=>story.view()]]:[]),...(story?[['Liga',league]]:[]),...(tour?[['Rundfahrt',()=>tour.view()]]:[]),['Rivalen',rivals]];let tab=TABS[0][0];
+const TABS=[...(story?[['Kampagne',()=>story.view()]]:[]),...(story?[['Liga',league]]:[]),...(races?[['Rennen',()=>races.view()]]:[]),...(tour?[['Rundfahrt',()=>tour.view()]]:[]),['Rivalen',rivals],...(story?[['Fähigkeiten',()=>skill.view()]]:[])];let tab=TABS[0][0];
 const paint=()=>{const tabs=TABS.map(([n])=>{const b=el('button',{textContent:n,onclick:()=>{tab=n;paint()}});b.setAttribute('aria-pressed',n===tab);return b});$('careerBody').replaceChildren(el('div',{className:'bar',style:'margin:0 0 14px'},...tabs),...TABS.find(t=>t[0]===tab)[1]())};
 const show_=(_,t)=>{tab=t;open()};
 const open=()=>{k=load();follow();paint();if(!$('dCareer').open)$('dCareer').showModal();$('dCareer').scrollTop=0};
 const brief=()=>{if(story?.brief())return story.brief();if(tour?.brief())return tour.brief();if(liga)return liga.name+', Rennen '+liga.next().nr+' von 4';
  const w=CAST.reduce((a,c)=>a+k.r[c.id].won,0);return'Rivalen: '+w+(w===1?' Sieg':' Siege')};
-return{liga,tick,answer,reroute,reset,release,open,brief,tour,holds:b=>b===duel?.b||!!b.race,story,trained:(o,hit)=>!!story?.trained(o,hit),get busy(){return!!duel||!!tour?.now||!!story?.run},board:()=>tour?.board(),status:()=>tour?.status(),get b(){return duel?.b},get duel(){return duel},get k(){return k},CAST,byId,stretch,challenge,guess,hold,effort,settle}};
+/* Gelten gerade die Fähigkeiten des Charakters? */
+const skilled=()=>!!(story?.skilled||tour?.now&&!story?.run)&&skill.any()&&!ride.test;
+return{skill,get skilled(){return skilled()},boost:(w,g)=>skill.boost(w,g),draft:()=>skill.draft(),liga,tick,answer,reroute,reset,release,open,brief,tour,holds:b=>b===duel?.b||!!b.race,story,trained:(o,hit)=>!!story?.trained(o,hit),get busy(){return!!duel||!!tour?.now||!!story?.run||!!races?.hunt},races,board:()=>tour?.board()||races?.board(),status:()=>tour?.now?tour.status():races?.status(),get b(){return duel?.b},get duel(){return duel},get k(){return k},CAST,byId,stretch,challenge,guess,hold,effort,settle}};

@@ -1,0 +1,217 @@
+/* Mit Freunden fahren: bis zu sechs Leute sehen sich auf der Insel, mit Namen, Tempo und Watt. Ohne Server, ohne Konto.
+
+   index.html ruft self.freunde(api) nach dem Aufbau der Welt auf und danach jedes Bild tick(dt). Fehlt die Datei, fährt man wie bisher allein.
+   Die Browser sprechen direkt miteinander (WebRTC). Zusammen finden sie auf zwei Wegen:
+   - Einladungslink #gruppe=CODE: trystero.js tauscht die Verbindungsdaten verschlüsselt über öffentliche Nostr-Relays aus. Der Code ist das Passwort.
+   - Einladung von Hand #einladung=…: Die Verbindungsdaten stecken im Link selbst, die Antwort kommt als Text zurück. Der Ersatz, falls kein Relay erreichbar ist.
+   Kommen zwei aus der Gruppe nicht direkt zueinander, reicht ein Dritter ihre Nachrichten weiter, siehe pass().
+
+   Nachrichten: i Absender, q laufende Nummer, r weitergereicht, k Art: h Vorstellung, p Position, e Emote, b Abschied.
+   Alles, was von anderen kommt, wird geprüft (look, num, clean). Namen gehen nur als Text in die Seite, nie als HTML. */
+self.freunde=api=>{
+const{T,S,C,ride,el,note,clamp,dec,at,dirAt,bend,dot,MAP,FIT,choices,wearing,EMOTES}=api,$=i=>document.getElementById(i);
+const VERSION=1,OTHERS=5,KEY=accounts.key('inselrunde-freunde'),STAY='inselrunde-gruppe',ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789',LEN=12;
+const LANES=[.5,2.5,-.5,3.3,-1.4],TINTS=['#ff5fa2','#7a5cff','#1fb0ff','#ff9a2e','#35b34a']; // je Freund eine Spur neben dir und eine Farbe
+const STUN=[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}];
+const random=n=>{let s='';while(s.length<n)for(const b of crypto.getRandomValues(new Uint8Array(n)))if(b<ABC.length*8&&s.length<n)s+=ABC[b%ABC.length];return s};
+const clean=s=>String(s??'').replace(/[\p{C}\s]+/gu,' ').trim().slice(0,accounts.MAX);
+const num=(v,a,b,d=0)=>Number.isFinite(v)?clamp(v,a,b):d;
+const ME=random(8),mates=new Map(),links=new Map(); // mates: Kennung -> Freund, links: direkte Leitungen {id, send}
+let mine={name:''};try{mine={name:clean(JSON.parse(localStorage.getItem(KEY)||'{}').name)}}catch{}
+const myName=()=>mine.name||accounts.name,named=()=>mine.name||!/^Fahrer \d+$/.test(accounts.name); // „Fahrer 1“ heißt jeder, der noch nichts eingetragen hat
+let group=null,room=null,seq=0,state='aus',trouble='',beat=0; // group: Code der Gruppe, 'hand' ohne Relay oder null; state: aus, sucht, bereit, stumm
+
+/* ================= Nachrichten ================= */
+const direct=()=>[...new Set([...links.values()].map(l=>l.id).filter(Boolean))];
+const post=(l,m)=>{try{l.send(m)?.catch?.(()=>{})}catch{}}; // eine Leitung, die gerade abreißt, meldet sich über ihr Ende
+const lineTo=id=>[...links.values()].find(l=>l.id===id);
+const send=m=>{m={...m,i:ME,q:++seq};for(const[,l]of links)if(!l.id||lineTo(l.id)===l)post(l,m)};
+/* X und Y sind beide mit mir verbunden, aber nicht miteinander: Dann reicht von allen, die beide kennen, der mit der kleinsten Kennung weiter */
+const pass=(m,x)=>{for(const y of direct()){if(y===x||mates.get(y)?.l.includes(x)||mates.get(x)?.l.includes(y))continue;
+  const between=[ME,...[...mates.values()].filter(z=>z.l.includes(x)&&z.l.includes(y)).map(z=>z.id)].sort();if(between[0]===ME)post(lineTo(y),{...m,r:1})}};
+function receive(link,m){
+  if(!m||typeof m!=='object'||typeof m.i!=='string'||!/^[A-Z2-9]{8}$/.test(m.i)||m.i===ME||!Number.isSafeInteger(m.q))return;
+  if(!m.r&&link.id!==m.i){if(link.id||m.k!=='h')return;link.id=m.i;hello()}
+  let f=mates.get(m.i);
+  if(!f){if(m.k!=='h'||mates.size>=OTHERS)return;const lane=LANES.findIndex((_,i)=>![...mates.values()].some(o=>o.lane===i));mates.set(m.i,f={id:m.i,lane,q:0,l:[],name:'',state:0,v:0,w:0,cad:0,err:new T.Vector3()})}
+  if(m.q<=f.q)return;f.q=m.q;f.heard=performance.now();
+  if(m.k==='h')meet(f,m);else if(m.k==='p')move(f,m);else if(m.k==='e')f.r&&Object.hasOwn(EMOTES,m.n)&&f.r.emote(m.n);else if(m.k==='b')drop(f,true);
+  if(!m.r)pass(m,m.i)}
+const hello=()=>send({k:'h',v:VERSION,n:myName(),f:myLook(),l:direct()});
+
+/* ================= Aussehen ================= */
+/* Körpergewicht geht niemanden etwas an: Verschickt wird nur, wie breit die Figur gezeichnet wird */
+const myLook=()=>{const f=api.fit(),o={};for(const k in FIT)o[k]=f[k];[o.cJersey,o.cAccent]=api.colourOf(f);o.wide=+(clamp(Math.sqrt(api.kg()/(f.cm/100)**2/23.1),.88,1.25)*(1+(f.breite-50)*.0044)).toFixed(2);return o};
+const look=q=>{q=q&&typeof q==='object'?q:{};const o={wide:num(q.wide,.68,1.53,1)};
+  for(const k in FIT)o[k]=k==='cm'?num(q.cm,140,210,FIT.cm):typeof FIT[k]==='number'?num(q[k],0,100,FIT[k]):k[0]==='c'?/^#[0-9a-f]{6}$/i.test(q[k])?q[k]:FIT[k]:typeof q[k]==='string'&&Object.hasOwn(choices[k]||{},q[k])?q[k]:FIT[k];return o};
+const undress=f=>{if(!f.r)return;S.remove(f.r.g);api.drop(f.r.g);f.r=null};
+function dress(f){undress(f);const o=f.look;f.r=wearing({...o,muster:'uni'},{muster:o.muster,wide:o.wide,big:false}); // colourOf ersetzt sonst die Farben durch die ab Werk
+  f.r.step(0,0,0);f.r.g.visible=false;S.add(f.r.g);if(f.tag)f.r.g.add(f.tag)}
+/* Schild über dem Fahrer. Neu gemalt wird es höchstens einmal je Sekunde und nur, wenn sich der Text ändert */
+const TW=320,TH=104;
+function sign(f){const now=performance.now(),text=f.name+'|'+status(f);if(f.sign===text||f.signAt>now-1000)return;f.sign=text;f.signAt=now;
+  if(!f.tag){const c=el('canvas',{width:TW,height:TH}),map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;f.ink=c.getContext('2d');f.tag=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthWrite:false,fog:false,toneMapped:false}));f.r?.g.add(f.tag)}
+  const g=f.ink;g.clearRect(0,0,TW,TH);g.textAlign='center';g.fillStyle='#fff6e6';g.beginPath();g.roundRect(3,3,TW-6,TH-6,22);g.fill();g.lineWidth=6;g.strokeStyle=TINTS[f.lane];g.stroke();
+  g.fillStyle='#10303a';const font=(s,w)=>g.font=w+' '+s+'px "Saira Semi Condensed","Arial Narrow",sans-serif';font(40,700);g.fillText(f.name,TW/2,46,TW-36);font(33,500);g.fillText(status(f),TW/2,84,TW-36);f.tag.material.map.needsUpdate=true}
+const untag=f=>{f.tag?.removeFromParent();f.tag?.material.map.dispose();f.tag?.material.dispose();f.tag=null};
+
+/* ================= Freunde ================= */
+const met=new Map(); // Name -> wann zuletzt da, damit ein kurzer Abriss nicht jedes Mal gemeldet wird
+function meet(f,m){
+  const fresh=!f.name,q=look(m.f),name=clean(m.n)||'Freund';f.l=(Array.isArray(m.l)?m.l:[]).filter(x=>typeof x==='string').slice(0,12);f.name=name;f.old=m.v!==VERSION;
+  if(JSON.stringify(q)!==JSON.stringify(f.look)){f.look=q;dress(f)}
+  if(!fresh)return;trouble='';if(!(performance.now()-met.get(name)<12e4))note({title:name+' ist dabei',text:'Ihr seht euch jetzt auf der Insel'});hello();draw()}
+function drop(f,bye){mates.delete(f.id);met.set(f.name,performance.now());if(bye)for(const[k,l]of links)if(l.id===f.id)links.delete(k); // wer nur verstummt, etwa weil das Handy schläft, kommt auf derselben Leitung wieder
+  undress(f);untag(f);f.dot?.remove();f.row?.remove();if(bye&&f.name)note({title:f.name+' ist ausgestiegen'});draw()}
+/* Position: der Weg des Freundes liegt als drei Punkte vor (jetzt, in g und in 2g Metern). Zwischen zwei Nachrichten fährt er darauf mit seinem Tempo weiter,
+   deshalb bleibt ihr nebeneinander, statt dass jeder den anderen verspätet hinter sich sieht */
+function move(f,m){
+  const now=performance.now(),a=Array.isArray(m.a)&&m.a.length===9&&m.a.every(v=>Number.isFinite(v)&&Math.abs(v)<1e5)?m.a:null;
+  const t=num(m.t,0,1e12),o=now-t;f.lag=f.lag===undefined||o-f.lag>2000?o:Math.min(f.lag+1,o); // Unterschied der Uhren samt kürzester Laufzeit
+  f.state=a||m.s===0||m.s===3?num(m.s,0,3)|0:0;f.v=num(m.v,0,45);f.w=num(m.w,0,2500);f.cad=num(m.c,0,220);f.lean=num(m.b,-.4,.4);if(!a)return f.a=null;
+  const was=f.a&&f.r?.g.visible?spot(f,now).p.clone().add(f.err):null;f.a=a;f.g=num(m.g,1,60,5);f.t=t;
+  if(was){f.err.copy(was).sub(spot(f,now).p);if(f.err.length()>25)f.err.set(0,0,0)}else f.err.set(0,0,0)}
+const P=new T.Vector3(),D=new T.Vector3(),H=new T.Vector3(),W=new T.Vector3();
+const spot=(f,now)=>{const a=f.a,u=f.v*clamp((now-f.lag-f.t)/1000,0,1.2)/f.g,q=[(u-1)*(u-2)/2,u*(2-u),u*(u-1)/2],e=[u-1.5,2-2*u,u-.5],v=(k,i)=>k[0]*a[i]+k[1]*a[i+3]+k[2]*a[i+6];
+  P.set(v(q,0),v(q,1),v(q,2));D.set(v(e,0),v(e,1),v(e,2));if(D.lengthSq()<1e-6)D.set(0,0,1);D.normalize();return{p:P,d:D}};
+const onRoad=f=>f.a&&(f.state===1||f.state===2);
+const status=f=>f.old?'andere Version':f.state===0?'auf der Startseite':f.state===3?'fährt eine eigene Strecke':f.state===2?'macht Pause':Math.round(f.v*3.6)+' km/h · '+Math.round(f.w)+' W';
+const gap=f=>{const p=api.me.g.position;dirAt(ride.d,H);W.copy(spot(f,performance.now()).p).sub(p);const m=Math.hypot(W.x,W.z),ahead=W.x*H.x+W.z*H.z>=0;return m<8?'bei dir':(ahead?'+':'−')+(m<1000?Math.round(m)+' m':dec(m/1000)+' km')};
+
+/* Eigene Position verschicken: unterwegs fünfmal je Sekunde, sonst einmal */
+const packet=()=>{const s=api.lobby?0:api.course?3:api.paused||document.hidden?2:1,v=s===1?ride.v:0,m={k:'p',t:Math.round(performance.now()),s,v:+v.toFixed(2),w:s===1?Math.round(api.watt):0,c:s===1?Math.round(api.cad):0};
+  if(s===1||s===2){const g=Math.max(2,v*.7);m.g=+g.toFixed(2);m.b=+(bend(ride.d,v)*Math.min(1,v/5)).toFixed(3);m.a=[0,1,2].flatMap(n=>at(ride.d+n*g,P).toArray().map(q=>+q.toFixed(2)))}return m};
+function pulse(){
+  if(!group)return;const now=performance.now();beat++;
+  if(links.size&&(!(beat%5)||!api.lobby&&!api.paused&&!document.hidden))send(packet());
+  if(links.size&&!(beat%15))hello();
+  for(const f of[...mates.values()])if(now-f.heard>12e3)drop(f);
+  if(!(beat%5))check()}
+document.addEventListener('visibilitychange',()=>{if(links.size)send(packet())});
+addEventListener('pagehide',()=>{if(links.size)send({k:'b'})});addEventListener('pageshow',e=>{if(e.persisted&&group)location.reload()}); // aus dem Zwischenspeicher zurück: die Leitungen sind tot
+
+/* ================= Verbinden ================= */
+let loading=null;const library=()=>loading??=new Promise((ok,no)=>{const s=el('script',{src:'trystero.js?v=0.27.0',onload:()=>self.trystero?ok(self.trystero):no(Error('trystero')),onerror:()=>{loading=null;s.remove();no(Error('trystero.js fehlt'))}});document.head.append(s)});
+const plug=(key,send_)=>{const l={id:null,send:send_};links.set(key,l);post(l,{k:'h',v:VERSION,n:myName(),f:myLook(),l:direct(),i:ME,q:++seq});return l};
+let since=0;
+async function join(code){
+  await leave();group=code;state='sucht';trouble='';since=performance.now();try{sessionStorage.setItem(STAY,code)}catch{}draw();
+  try{const lib=await library();if(group!==code)return;
+    const r=room=lib.joinRoom({appId:'tschowtschow/inselrunde',password:code,identity:'none',maxUsers:OTHERS+1,rtcConfig:{iceServers:STUN},relayConfig:{warnOnRelayFailure:false}},code.slice(0,5)),act=r.makeAction('fahrt');
+    act.onMessage((m,{peerId})=>{const l=links.get(peerId);if(l&&room===r)receive(l,m)});
+    r.onPeerJoin(({peerId})=>{if(room!==r)return;trouble='';plug(peerId,m=>act.send(m,{target:peerId}));draw()},{replay:true});
+    r.onPeerLeave(({peerId})=>{if(room===r){links.delete(peerId);draw()}});
+    r.onError(e=>{if(room!==r)return;if(e.code==='peer-connect-failed')trouble='netz';else if(e.code==='room-full'&&!links.size)trouble='voll';else return;draw()})}
+  catch(e){console.warn('Freunde:',e.message);if(group===code){state='stumm';draw()}}}
+function check(){ // steht mindestens ein Relay bereit?
+  if(!room)return;const up=Object.values(self.trystero.getRelaySockets()).some(s=>s?.readyState===1),now=up?'bereit':performance.now()-since>12e3?'stumm':state;if(now!==state){state=now;draw()}}
+async function leave(){
+  if(links.size)send({k:'b'});const r=room;room=null;group=null;state='aus';trouble='';try{sessionStorage.removeItem(STAY)}catch{}
+  for(const f of[...mates.values()])drop(f);links.clear();for(const p of hands.values())setTimeout(()=>p.close(),300);hands.clear();offer=answer=null;draw();
+  if(r)await r.leave().catch(e=>console.warn('Freunde:',e.message))}
+
+/* Einladung von Hand: Angebot und Antwort als Text, jede gilt für einen Freund */
+const hands=new Map();let offer=null,answer=null; // Kennung -> Verbindung; Text, der gerade zu verschicken ist
+const pack=async o=>{const b=new Uint8Array(await new Response(new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());return btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const unpack=async s=>{if(s.length>8000)throw Error('zu lang');const b=Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),r=new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();let n=0,t='';const d=new TextDecoder();
+  for(;;){const{done,value}=await r.read();if(done)break;if((n+=value.length)>4e4)throw Error('zu lang');t+=d.decode(value,{stream:true})}return JSON.parse(t)};
+const gathered=p=>new Promise(ok=>{const t=setTimeout(ok,4000);const q=()=>p.iceGatheringState==='complete'&&(clearTimeout(t),ok());p.addEventListener('icegatheringstatechange',q);q()});
+function wire(id,p,ch){let l;const key='hand:'+id;hands.set(id,p);
+  ch.onopen=()=>{l=plug(key,m=>{if(ch.readyState==='open')ch.send(JSON.stringify(m))});offer=answer=null;trouble='';draw()};
+  ch.onmessage=e=>{if(l&&typeof e.data==='string'&&e.data.length<2e4)try{receive(l,JSON.parse(e.data))}catch(x){console.warn('Freunde:',x.message)}};
+  ch.onclose=()=>{links.delete(key);hands.delete(id);p.close();draw()}}
+async function invite(){ // Angebot
+  const id=random(6),p=new RTCPeerConnection({iceServers:STUN});wire(id,p,p.createDataChannel('fahrt'));await p.setLocalDescription();await gathered(p);
+  offer=base()+'#einladung='+await pack({v:VERSION,id,s:p.localDescription.sdp});draw()}
+async function accept(text){ // Angebot annehmen, liefert die Antwort zum Zurückschicken
+  const o=await unpack(text);if(o?.v!==VERSION||typeof o.id!=='string'||typeof o.s!=='string')throw Error('unlesbar');
+  await leave();group='hand';state='bereit';const p=new RTCPeerConnection({iceServers:STUN});
+  p.ondatachannel=e=>wire(o.id,p,e.channel);hands.set(o.id,p);try{await p.setRemoteDescription({type:'offer',sdp:o.s})}catch(e){await leave();throw e}await p.setLocalDescription();await gathered(p);
+  answer=await pack({v:VERSION,id:o.id,s:p.localDescription.sdp});draw()}
+async function finish(text){const o=await unpack(text.trim()),p=hands.get(o?.id);if(!p||typeof o.s!=='string')throw Error('passt nicht');await p.setRemoteDescription({type:'answer',sdp:o.s})}
+
+/* ================= Zu einem Freund fahren ================= */
+function visit(f){if(!onRoad(f))return;const{p,d}=spot(f,performance.now());box.close();api.go(p.clone(),d.clone(),f.v)}
+
+/* ================= Fenster ================= */
+document.head.append(el('style',{textContent:`
+#dFreunde .share{display:flex;gap:8px;margin:0 0 12px}#dFreunde .share input,#dFreunde textarea{flex:1;border:2px solid var(--ink);border-radius:8px;background:#fff;padding:0 10px;font:inherit;color:inherit}#dFreunde textarea{display:block;width:100%;height:92px;padding:8px 10px;resize:none;font-size:14px;overflow-wrap:anywhere;margin:0 0 8px}
+#dFreunde .share button{flex:none}#dFreunde .share button:not(.go){background:#f3dfbd}#dFreunde .mate{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:2px solid #f3dfbd}#dFreunde .mate>span:nth-child(2){flex:1}#dFreunde .mate b,#dFreunde .mate small{display:block;overflow-wrap:anywhere}#dFreunde .mate button{flex:none;background:#f3dfbd}
+#dFreunde .pip,#mates .pip{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--ink)}#dFreunde .warn{background:#ffd24a;border-radius:10px;padding:10px 14px}#dFreunde details{margin-top:14px;border-top:2px solid #f3dfbd}
+#mates{margin:0;padding:6px 10px;list-style:none;background:var(--paper);border-radius:14px;font-size:16px;line-height:1.2;pointer-events:none}#mates li{display:flex;align-items:center;gap:7px;padding:3px 0}#mates .pip{width:12px;height:12px}#mates span{flex:1}#mates b,#mates small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mates small{font-size:13px;font-variant-numeric:tabular-nums}
+#dMenu .menu{grid-template-columns:repeat(3,1fr)}
+@media(max-width:560px){#dMenu .menu{grid-template-columns:1fr 1fr}#dMenu .menu>:last-child:nth-child(odd){grid-column:1/-1}}
+@media(max-width:699px){#sNav #bFreunde{order:-1;grid-column:1/-1;flex-direction:row;justify-content:center;gap:12px;min-height:50px;padding:6px 14px}#sNav #bFreunde svg{width:28px;height:28px}#sNav #bFreunde b{font-size:18px}.rpic{height:118px}}
+`}));
+const box=el('dialog',{id:'dFreunde',className:'mid'}),body=el('div'),msg=el('p',{role:'status',className:'fine'});
+const shut=el('button',{className:'x',textContent:'✕',onclick:()=>box.close()});shut.setAttribute('aria-label','Schließen');box.append(el('header',{className:'dh'},el('h2',{tabIndex:-1,autofocus:true,textContent:'Mit Freunden fahren'}),shut),body,msg);document.body.append(box);
+const ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.500" cy="8" r="3.500"/><path d="M2 20c0-4 2.800-6.500 6.500-6.500S15 16 15 20M15.500 4.800a3.500 3.500 0 0 1 0 6.400M18 14c2.500.8 4 3 4 6"/></svg>';
+const card=el('button',{id:'bFreunde',className:'card',innerHTML:ICON+'<span><b>Mit Freunden</b><small></small></span>',onclick:()=>open()}),menu=el('button',{innerHTML:ICON+'Freunde',onclick:api.fromMenu(()=>open())});
+$('sNav').append(card);document.querySelector('#dMenu .menu').append(menu);
+const list=el('ol',{id:'mates',hidden:true});list.setAttribute('aria-label','Freunde');$('map').parentNode.append(list);
+const web=/^https?:$/.test(location.protocol)&&self===top,base=()=>web?location.origin+location.pathname:'',pretty=c=>c.match(/.{4}/g).join('-');
+const read=s=>{s=String(s).trim();const h=/#?einladung=([\w-]+)/.exec(s);if(h)return{hand:h[1]};const c=(/gruppe=([\w-]+)/.exec(s)?.[1]||s).toUpperCase().replace(/[^A-Z0-9]/g,'');return c.length===LEN&&[...c].every(x=>ABC.includes(x))?{code:c}:null};
+const tell=t=>msg.textContent=t;
+const tryIt=async(b,f,bad)=>{b.disabled=true;tell('');try{await f()}catch(e){console.warn('Freunde:',e);tell(bad)}finally{b.disabled=false}};
+async function copy(i,t){try{await navigator.clipboard.writeText(t);tell('Kopiert.')}catch{i.focus();i.select();tell('Markiert. Zum Kopieren Strg+C drücken oder lange darauf tippen.')}}
+const sharer=(value,label,title)=>{const i=el('input',{type:'text',readOnly:true,value,onfocus:()=>i.select()}),out=[i,el('button',{className:'go',textContent:'Kopieren',onclick:()=>copy(i,value)})];i.setAttribute('aria-label',label);
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches)out.push(el('button',{textContent:'Teilen',onclick:()=>navigator.share(/^https?:/.test(value)?{title,url:value}:{title,text:value}).catch(()=>{})}));return el('div',{className:'share'},...out)};
+const nameField=()=>{const i=el('input',{type:'text',value:named()?myName():'',maxLength:accounts.MAX,autocomplete:'off',onchange:()=>{mine.name=clean(i.value);i.value=named()?myName():'';try{localStorage.setItem(KEY,JSON.stringify(mine))}catch{}if(links.size)hello()}});i.dataset.k='name';return el('label',{className:'wide'},'Dein Name für die anderen',i)};
+const asked=()=>{if(named())return true;tell('Trag zuerst deinen Namen ein, damit die anderen dich erkennen.');body.querySelector('[data-k=name]')?.focus();return false};
+const privacy=()=>el('p',{className:'fine',textContent:'Ihr seid direkt miteinander verbunden. Wer in der Gruppe ist, sieht deinen Namen, deinen Fahrer, Ort, Tempo und Watt und könnte deine IP-Adresse herausfinden. Lade deshalb nur Leute ein, die du kennst.'});
+let invited=null; // Einladung aus der Adresse, die noch angenommen werden muss
+const SAY={sucht:'Verbindung wird aufgebaut …',bereit:'Bereit. Wer deinen Link öffnet, taucht hier auf.',stumm:'Der Vermittler ist gerade nicht erreichbar. Er wird weiter versucht. Mit einer Einladung von Hand klappt es auch ohne ihn, siehe unten.'};
+const TROUBLE={voll:'Diese Gruppe ist schon voll. Mehr als '+(OTHERS+1)+' Leute gehen nicht.',netz:'Mit jemandem aus der Gruppe klappt die direkte Verbindung nicht. Meist liegt das am Netz, zum Beispiel im Mobilfunk, in einer Firma oder mit VPN. Ein anderes WLAN hilft oft.'};
+let details=false;
+function draw(){
+  const n=mates.size;card.querySelector('small').textContent=!group?'Einladen und zusammen fahren':n?n===1?[...mates.values()][0].name+' ist dabei':n+' Freunde sind dabei':'Gruppe offen, noch niemand da';
+  rows();if(!box.open)return;const active=document.activeElement?.dataset?.k,typed=[...body.querySelectorAll('[data-k]')].map(e=>[e.dataset.k,e.value]); // was gerade getippt wird, bleibt stehen
+  if(!self.RTCPeerConnection)body.replaceChildren(el('p',{textContent:'Dieser Browser kann keine direkten Verbindungen aufbauen. Mit einem aktuellen Chrome, Edge, Firefox oder Safari klappt es.'}));
+  else if(invited){const b=el('button',{className:'go',textContent:'Mitfahren',onclick:()=>asked()&&tryIt(b,async()=>{const q=invited;if(q.hand){await accept(q.hand);invited=null}else{invited=null;await join(q.code)}draw()},'Diese Einladung lässt sich nicht lesen. Lass dir eine neue schicken.')});
+    body.replaceChildren(el('p',{textContent:group?'Du bist in eine andere Gruppe eingeladen. Beim Mitfahren verlässt du deine jetzige.':'Du bist eingeladen, zusammen auf der Insel zu fahren.'}),nameField(),privacy(),el('div',{className:'bar'},b,el('button',{textContent:'Nicht jetzt',onclick:()=>{invited=null;box.close()}})))}
+  else if(!group){const i=el('input',{type:'text',autocomplete:'off',placeholder:'Link oder Code'}),b=el('button',{textContent:'Beitreten'}),o=el('button',{className:'go',textContent:'Gruppe öffnen',onclick:()=>asked()&&tryIt(o,()=>join(random(LEN)),'Das hat nicht geklappt.')});i.dataset.k='code';i.setAttribute('aria-label','Einladung');
+    body.replaceChildren(el('p',{textContent:'Öffne eine Gruppe und schick den Link an bis zu '+OTHERS+' Freunde. Alle brauchen nur einen Browser, kein Konto.'}),nameField(),el('div',{className:'bar'},o),el('h3',{textContent:'Du hast eine Einladung bekommen?'}),
+      el('form',{className:'share',onsubmit:e=>{e.preventDefault();const q=read(i.value);if(!q)return tell('Das ist keine gültige Einladung. Der Code hat '+LEN+' Zeichen.');tell('');invited=q;draw()}},i,b),privacy())}
+  else{const hand=group==='hand',parts=[];
+    if(!hand)parts.push(el('p',{textContent:'Schick diesen Link an deine Freunde:'}),sharer(web?base()+'#gruppe='+group:pretty(group),'Einladungslink','Fahr mit mir auf der Insel'));
+    if(answer)parts.push(el('p',{textContent:'Fast fertig: Schick diese Antwort zurück an den, der dich eingeladen hat. Lass die Seite dabei offen.'}),sharer(answer,'Antwort','Antwort auf die Einladung'));
+    if(trouble)parts.push(el('p',{className:'warn',textContent:TROUBLE[trouble]}));
+    if(!hand&&!n)parts.push(el('p',{className:state==='stumm'?'warn':'',textContent:SAY[state]||''}));
+    if(hand&&!n&&!answer)parts.push(el('p',{className:'warn',textContent:'Die Verbindung ist weg. Lass dir eine neue Einladung schicken.'}));
+    f_rows=el('div');parts.push(f_rows,nameField());
+    if(!hand){const d=el('details',{open:details||!!offer,ontoggle:()=>details=d.open},el('summary',{textContent:'Klappt es nicht? Einladung von Hand'}),el('p',{textContent:'Das geht ohne Vermittler: Du schickst einen langen Link, dein Freund schickt dir eine Antwort zurück, die fügst du hier ein. Jeder Link gilt für einen Freund.'}));
+      if(!offer){const b=el('button',{textContent:'Einladung erzeugen',onclick:()=>tryIt(b,invite,'Das hat nicht geklappt. Dein Browser ist dafür vielleicht zu alt.')});d.append(el('div',{className:'bar'},b))}
+      else{const t=el('textarea',{placeholder:'Antwort hier einfügen'}),b=el('button',{className:'go',textContent:'Verbinden',onclick:()=>tryIt(b,async()=>{await finish(t.value);tell('Verbindung wird aufgebaut …')},'Diese Antwort passt nicht zu deiner Einladung.')});t.dataset.k='antwort';t.setAttribute('aria-label','Antwort deines Freundes');d.append(sharer(offer,'Einladung von Hand','Fahr mit mir auf der Insel'),t,el('div',{className:'bar',style:'margin-top:0'},b))}
+      parts.push(d)}
+    parts.push(el('div',{className:'bar'},el('button',{textContent:'Gruppe verlassen',onclick:()=>{tell('');leave()}})));body.replaceChildren(...parts);people()}
+  for(const[k,v]of typed){const e=body.querySelector(`[data-k=${k}]`);if(e)e.value=v}if(active)body.querySelector(`[data-k=${active}]`)?.focus()}
+let f_rows=null; // Zeilen der Freunde im Fenster, werden laufend aufgefrischt
+const pip=f=>{const e=el('i',{className:'pip',ariaHidden:'true'});e.style.background=TINTS[f.lane];return e};
+function people(){if(!f_rows?.isConnected)return;const all=[...mates.values()];
+  if(f_rows.children.length!==all.length||all.some((f,i)=>f_rows.children[i].dataset.id!==f.id))f_rows.replaceChildren(...all.map(f=>{const b=el('button',{textContent:'Hinfahren',onclick:()=>visit(f)}),r=el('div',{className:'mate'},pip(f),el('span',{},el('b'),el('small')),b);r.dataset.id=f.id;return r}));
+  all.forEach((f,i)=>{const r=f_rows.children[i],s=r.children[1];s.children[0].textContent=f.name;s.children[1].textContent=status(f);r.lastChild.hidden=!onRoad(f)})}
+/* Kleine Liste unter der Karte während der Fahrt */
+function rows(){list.hidden=!mates.size;for(const f of mates.values()){
+  if(!f.row){f.row=el('li',{},pip(f),el('span',{},el('b'),el('small')));list.append(f.row)}
+  const[a,b]=f.row.children[1].children;a.textContent=f.name;b.textContent=onRoad(f)&&!api.course&&!api.lobby?gap(f)+(f.state===2?' · Pause':''):status(f)}}
+function open(){tell('');details=false;if(!box.open)box.showModal();draw();box.scrollTop=0}
+box.addEventListener('close',()=>{invited=null;api.closed()});
+
+/* ================= Jedes Bild ================= */
+let slow=0;
+function tick(dt){
+  if(!mates.size)return;const now=performance.now(),fade=Math.exp(-dt*4),p=api.me.g.position,eye=C.position;slow+=dt;const full=slow>.25;if(full)slow=0;
+  for(const f of mates.values()){const g=f.r?.g;if(!g)continue;
+    if(!onRoad(f)||api.course||api.garage){g.visible=false;if(f.dot)f.dot.style.display='none';continue}
+    spot(f,now);f.err.multiplyScalar(fade);P.add(f.err);const x=LANES[f.lane],flat=Math.hypot(D.x,D.z)||1,away=Math.hypot(P.x-p.x,P.z-p.z);
+    if(full){f.dot??=dot(56,TINTS[f.lane]);if(!f.dot.isConnected)$('dots')?.append(f.dot);f.dot.style.display='';f.dot.setAttribute('cx',P.x*MAP);f.dot.setAttribute('cy',P.z*MAP);f.dot.setAttribute('r',56*api.zoom);f.dot.setAttribute('stroke-width',14*api.zoom)}
+    if(g.visible=away<400){g.position.set(P.x-D.z/flat*x,P.y+.05*(1-Math.abs(x)/4),P.z+D.x/flat*x);g.rotation.y=Math.atan2(D.x,D.z);g.rotation.x=-Math.asin(clamp(D.y,-1,1));g.rotation.z=f.lean||0;
+      const far=g.position.distanceTo(eye);if(far<2.4){g.visible=false;continue} // nicht direkt vor der Kamera
+      f.r.step(dt,f.v,f.cad);sign(f);if(f.tag){const h=clamp(far*.062,.34,20);f.tag.scale.set(h*TW/TH,h,1);f.tag.position.set(0,1.85+h*.55,0)}}}
+  if(full){rows();if(box.open)people()}}
+
+/* ================= Start ================= */
+const arrive=()=>{if(!/^#(gruppe|einladung)=/.test(location.hash))return false;const q=read(location.hash);history.replaceState(null,'',location.pathname+location.search);if(!q){open();tell('Dieser Einladungslink ist unvollständig. Lass ihn dir noch einmal schicken.');return true}if(q.code&&q.code===group){open();return true}open();invited=q;draw();return true};
+addEventListener('hashchange',arrive);setInterval(pulse,200);draw();
+if(!arrive())try{const c=sessionStorage.getItem(STAY);if(c&&read(c)?.code)join(c)}catch{} // nach dem Neuladen wieder in die Gruppe
+return{tick,open,emote:n=>{if(links.size&&!api.lobby&&!api.garage&&Object.hasOwn(EMOTES,n))send({k:'e',n})},mates,links,visit,get group(){return group},get state(){return state}}};
