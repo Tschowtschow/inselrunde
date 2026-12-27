@@ -27,7 +27,10 @@ button.go{background:var(--hot);color:#2a0a02}
 .nums .w b{font-size:clamp(40px,8vw,68px)}
 .nums .w{grid-row:span 2;align-self:center;min-width:2.1em}
 .side{width:clamp(112px,22vw,210px);display:grid;gap:8px}
-#map{width:100%;aspect-ratio:1;background:var(--sea);border-radius:14px;display:block}
+#map{pointer-events:auto;width:100%;aspect-ratio:1;background:var(--sea);border-radius:14px;display:block;cursor:pointer}
+#dJump{width:min(1200px,calc(100vw - 32px),calc((100dvh - 230px)*1.5))}
+#bigMap{display:block;width:100%;aspect-ratio:3/2;background:var(--sea);border-radius:14px;cursor:crosshair}
+#bigMap text{font-size:52px;font-weight:700;fill:#10303a;stroke:#fff6e6;stroke-width:12px;paint-order:stroke;text-anchor:middle;pointer-events:none}
 #rank{margin:0;padding:8px 12px;list-style:none;background:var(--paper);border-radius:14px;font-size:14px}
 #rank li{display:flex;justify-content:space-between;gap:8px;white-space:nowrap}
 #rank .me{font-weight:700;color:#b52c10}
@@ -181,7 +184,7 @@ body.garage #hud{visibility:hidden}
 <dialog id="dTrain"><h2 tabindex="-1" autofocus>Geräte</h2><div id="gearRide"></div>
   <div class="bar"><button data-close>Schließen</button></div></dialog>
 <dialog id="dSet"><h2>Einstellungen</h2>
-  <div class="bar" style="margin:0 0 14px"><button id="bGarage">Fahrer und Rad anpassen</button><button id="bSky2">Tageszeit und Wetter</button></div>
+  <div class="bar" style="margin:0 0 14px"><button id="bGarage">Fahrer und Rad anpassen</button><button id="bSky2">Tageszeit und Wetter</button><button id="bJump">Zu einem Ort springen</button></div>
   <label>Steigung am Trainer<span id="realOut"></span><input id="real" type="range" min="0" max="100" step="10" value="50"></label>
   <p>100 % heißt: Der Trainer bremst so stark wie der echte Berg. Das Tempo im Spiel ändert sich dadurch nicht.</p>
   <label>Geist deiner Bestzeit mitfahren lassen<input id="geist" type="checkbox"></label>
@@ -200,6 +203,11 @@ body.garage #hud{visibility:hidden}
   <label class="wide">Strecke laden (.gpx)<input id="gpx" type="file" accept=".gpx,.xml"></label>
   <p id="fileMsg" role="status" hidden></p>
   <div class="bar"><button data-close class="go">Schließen</button></div></dialog>
+<dialog id="dJump"><h2 tabindex="-1" autofocus>Zu einem Ort springen</h2>
+  <p>Klicke auf die Karte. Du landest auf der nächsten Straße, ab dann als Testfahrt ohne Bestzeit und ohne Speichern.</p>
+  <svg id="bigMap" viewBox="-1080 -1080 3240 2160" role="img" aria-label="Karte beider Inseln"></svg>
+  <p id="jumpMsg" class="read"></p>
+  <div class="bar"><button data-close>Abbrechen</button></div></dialog>
 <dialog id="dSky"><h2 tabindex="-1" autofocus>Tageszeit und Wetter</h2>
   <h3>Tageszeit</h3><div class="opts" id="skyTime"></div><h3>Wetter</h3><div class="opts" id="skyAir"></div>
   <p style="margin-top:14px">Das Wetter ändert nur, wie die Insel aussieht. Tempo und Widerstand bleiben gleich.</p>
@@ -249,7 +257,7 @@ const stats=(f=fit,kg=cfg.kg)=>{let bike=0,cda=.07+.25*(f.cm/180)**.725*(kg/75)*
   for(const k in PARTS){const p=PARTS[k][f[k]];bike+=p[1];cda+=p[2]}return{bike,mass:kg+bike,cda,crr:PARTS.tyre[f.tyre][3]}};
 let my=stats();cfg.bike=+my.bike.toFixed(2);
 const save=()=>{try{localStorage.setItem('inselrunde',JSON.stringify(cfg))}catch{}};
-const ride={d:0,v:5,t:0,up:0,lapT:0,last:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[]}; // real, lapReal: Sekunden mit echtem Trainer, gesamt und in dieser Runde; trace: Meter in der Runde, siehe Geist
+const ride={d:0,v:5,t:0,up:0,lapT:0,last:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[],test:false}; // test: nach einem Sprung, zählt und speichert nichts; real, lapReal: Sekunden mit echtem Trainer, gesamt und in dieser Runde; trace: Meter in der Runde, siehe Geist
 let course=null, isle=null, work=null, restart=()=>{}, drawCourse=()=>{};
 const live={trainer:false,w:0,cad:0,hr:0,at:0,hrAt:0};
 let paused=true, lobby=true, ready=false, dropped=false, cam=0, msgTimer; // lobby: der Startbildschirm ist offen
@@ -1176,8 +1184,9 @@ const relief=paint(300*GX/G,300,(g,w,h)=>{const d=g.createImageData(w,h),c=new T
 if(cfg.best&&cfg.loop===Math.round(ring.LEN))cfg.bests.ring??=[cfg.loop,cfg.best];cfg.best=0; // früher gab es nur eine Bestzeit
 const mark=(real=live.trainer)=>(course?course.id:way.id)+(real?'+trainer':'');
 const best=(k=mark())=>{const b=cfg.bests[k];return b?.[0]===Math.round(lap())?b[1]:0}; // gilt nur, solange die Strecke gleich lang bleibt
-const rival=()=>{if(!cfg.geist)return null;const g=ghosts[mark()];return g&&Math.abs(g.len-lap())<1&&g.t===best()?g:null};
+const rival=()=>{if(!cfg.geist||ride.test)return null;const g=ghosts[mark()];return g&&Math.abs(g.len-lap())<1&&g.t===best()?g:null};
 const lapDone=()=>{ // Runde oder GPX-Strecke zu Ende: mit der Bestzeit vergleichen, liefert den Satz für die Meldung
+  if(ride.test){const t=ride.lapT;ride.lapT=0;ride.lapReal=0;ride.trace=[0];return clock(t)+'. Testfahrt, zählt nicht als Bestzeit.'}
   const t=ride.lapT,k=mark(ride.lapReal>t*.98),old=best(k),rec=!old||t<old,len=lap(),full=ride.trace.length>=Math.floor(t/GEIST_S);
   if(rec){cfg.bests[k]=[Math.round(len),t];save();if(full)ghosts[k]={len,t,p:ride.trace.map(d=>Math.round(d*10)/10)};else delete ghosts[k];keepGhosts()}
   ride.laps.push({t:+t.toFixed(1),rec});ride.lapT=0;ride.lapReal=0;ride.trace=[0];
@@ -1199,8 +1208,8 @@ drawCourse=()=>{
 let shownW=0,hudT=0,logT=0;
 const hud=(w,cad,grade)=>{
   const now=performance.now();$('nW').textContent=Math.round(w);$('nV').textContent=dec(ride.v*3.6);$('nG').textContent=dec(grade);$('nC').textContent=cad?Math.round(cad):'–';$('nH').textContent=now-live.hrAt<5000&&live.hr?live.hr:'–';
-  $('sD').textContent=dec(ride.d/1000,2)+(course?' von '+dec(course.len/1000):'')+' km';$('sT').textContent=clock(ride.t);$('sU').textContent=Math.round(ride.up)+' Höhenmeter';
-  $('sL').textContent=(course?course.name:'Runde '+(Math.floor(ride.d/LEN)+1))+(best()?' · Bestzeit '+clock(best()):'');
+  $('sD').textContent=(ride.test?'bei ':'')+dec(ride.d/1000,2)+(course?' von '+dec(course.len/1000):'')+' km';$('sT').textContent=clock(ride.t);$('sU').textContent=Math.round(ride.up)+' Höhenmeter';
+  $('sL').textContent=ride.test?'Testfahrt · '+way.name:(course?course.name:'Runde '+(Math.floor(ride.d/LEN)+1))+(best()?' · Bestzeit '+clock(best()):'');
   const g=rival(),from=ride.d-ride.d%lap(),gd=g&&from+ghostAt(g,ride.lapT),gap=g&&ride.lapT-ghostTime(g,ride.d-from);
   ghostDot.style.display=g?'':'none';$('sG').hidden=!g;if(g)$('sG').textContent=Math.abs(gap)<.5?'Gleichauf mit dem Geist':dec(Math.abs(gap),Math.abs(gap)<10?1:0)+' s '+(gap<0?'vor':'hinter')+' dem Geist';
   $('doneR').setAttribute('width',(ride.d%lap())/lap()*1000);showWork();showShift();
@@ -1226,8 +1235,8 @@ const tick=dt=>{
     if(!course)for(const[n,d]of way.marks)if(was%LEN<d&&ride.d%LEN>=d)say(n+' geschafft. Jetzt rollen lassen!');
     for(const b of BOTS){const gr=slope(b.d),k=1+clamp((ride.d+b.st*1.5-b.d)/500,-.45,.6);b.w=b.wkg*b.kg*k*(gr>2?1.12:gr<-3?.35:1);b.v=push(b.v,b.w,b.kg+9,gr,draft(b.d),dt);b.d+=b.v*dt;b.r.step(dt,b.v,gr<-3?0:82)}
     me.step(dt,ride.v,cad);
-    if(live.trainer)ride.real+=dt;
-    if((logT+=dt)>=1&&!ride.done){logT%=1;const y=high(ride.d),q=course?null:at(ride.d,_a); // Zeit, Meter, Höhe, Watt, Trittfrequenz, Puls, Ort auf der Insel
+    if(live.trainer&&!ride.test)ride.real+=dt;
+    if((logT+=dt)>=1&&!ride.done&&!ride.test){logT%=1;const y=high(ride.d),q=course?null:at(ride.d,_a); // Zeit, Meter, Höhe, Watt, Trittfrequenz, Puls, Ort auf der Insel
       ride.log.push([Date.now(),+ride.d.toFixed(1),+y.toFixed(1),Math.round(w),Math.round(cad),now-live.hrAt<5000?live.hr:0,...(q?[Math.round(q.x*10)/10,Math.round(q.z*10)/10]:[])]);if(ride.log.length%30===0)keepRide()}
   }
   erg=goal!==null&&!noErg&&!!control;pedal+=(cad-pedal)*Math.min(1,dt);
@@ -1259,8 +1268,30 @@ for(const q of TOURS)q.marks=PASS.flatMap(([n,d,,r=ring])=>{const p=on(r,()=>at(
 isle={tours:TOURS,get now(){return way},use(id){use(TOURS.find(q=>q.id===id)||TOURS[0]);LAP.length=0;startGate.put(0);for(const c of chunks)c.k=undefined;wT=9;first=true;drawCourse()}};
 isle.use(cfg.tour);applySky();
 self.__sim={cfg,inGear,setPedal(v){pedal=v},ride,isle,roads,joints,TOURS,samp,D,BOTS,get LEN(){return LEN},TOP,tick,gradeAt,readBike,live,ground,get P(){return P},get me(){return me},get my(){return my},push,herd,pods,C,R,S,drawCourse,shot(){first=true;hudT=1;wT=9;tick(.016);R.render(S,C)},setCam(c){cam=c}};
-restart=keepWork=>{keepRide();Object.assign(ride,{d:0,v:5,t:0,up:0,lapT:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[]});for(const b of BOTS){b.d=b.st;b.v=6}first=true;logT=0;if(work)keepWork===true?startWork(work.plan):stopWork();setPause(false)};
+restart=keepWork=>{keepRide();Object.assign(ride,{d:0,v:5,t:0,up:0,lapT:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[],test:false});for(const b of BOTS){b.d=b.st;b.v=6}first=true;logT=0;if(work)keepWork===true?startWork(work.plan):stopWork();setPause(false)};
 $('bCam').onclick=()=>{cam=(cam+1)%3;first=true};
+
+/* ================= Springen: Klick auf die Karte setzt den Fahrer dorthin =================
+   Danach läuft eine Testfahrt (ride.test), bis neu gestartet oder eine Strecke gewählt wird. */
+const nearest=(r,x,z)=>on(r,()=>{const d=near(x,z),p=at(d);return{r,d,p,far:Math.hypot(p.x-x,p.z-z)}});
+const roadAt=(x,z)=>roads.map(r=>nearest(r,x,z)).reduce((a,b)=>b.far<a.far?b:a);
+const jump=(x,z)=>{
+  const{r,p}=roadAt(x,z),all=TOURS.map(q=>nearest(q,p.x,p.z)),lim=Math.min(...all.map(h=>h.far))+12; // in Kurven an Kreuzungen liegen Strecken etwas neben der Straße
+  const ok=all.filter(h=>h.far<=lim),hit=!course&&ok.find(h=>h.r===way)||ok.reduce((a,b)=>b.r.LEN<a.r.LEN?b:a);
+  restart();course=null;isle.use(hit.r.id);Object.assign(ride,{d:hit.d,test:true});for(const b of BOTS)b.d=hit.d+b.st;
+  say('Gesprungen: '+(r.name||'Ringstraße')+', Strecke '+hit.r.name+'. Diese Testfahrt zählt nicht. „Neu starten“ unter „Mehr“ beendet sie.',8000)};
+isle.jump=jump;
+let goOn=false;const spot=dot(44,'#ff5a3c'),hereDot=dot(44,'#ffd24a'),onMap=e=>{const q=new DOMPoint(e.clientX,e.clientY).matrixTransform($('bigMap').getScreenCTM().inverse());return[q.x/MAP,q.y/MAP]};
+const setDot=(e,p)=>{e.setAttribute('cx',p.x*MAP);e.setAttribute('cy',p.z*MAP)};
+const openJump=()=>{if(lobby||$('dJump').open)return;$('dSet').close();goOn=!paused;setPause(true);
+  $('bigMap').innerHTML=land+(course?'':mine())+TOWNS.map(t=>`<text x="${(t.x*MAP).toFixed()}" y="${(t.z*MAP-50).toFixed()}">${t.name}</text>`).join('');
+  spot.style.display='none';if(!course){setDot(hereDot,at(ride.d));$('bigMap').append(hereDot)}$('bigMap').append(spot);
+  $('jumpMsg').textContent=course?'':'Gelb: hier bist du gerade.';$('dJump').showModal()};
+$('bigMap').onpointermove=e=>{const{r,p}=roadAt(...onMap(e));spot.style.display='';setDot(spot,p);$('jumpMsg').textContent=(r.name||'Ringstraße')+', '+Math.round(p.y)+' m Höhe'};
+$('bigMap').onclick=e=>{const q=onMap(e);goOn=false;$('dJump').close();jump(...q)};
+$('dJump').addEventListener('close',()=>{if(goOn)setPause(false);goOn=false});
+$('map').onclick=$('bJump').onclick=openJump;
+addEventListener('keydown',e=>{if(e.key==='m'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.target.tagName!=='INPUT'&&!document.querySelector('dialog[open]'))openJump()});
 
 /* ================= Garage: Fahrer und Rad anpassen ================= */
 const lapTime=(z,w)=>{ // Runde mit festen Watt, fliegender Start, ohne Windschatten
@@ -1336,7 +1367,7 @@ async function keepRide(){
 }
 async function finish(text){
   const short=ride.real<60,rec=ride.log.length>9&&record();const saved=keepRide();ride.done=true;stopWork();setPause(true);await saved;openStart();
-  say((text||'Fahrt beendet.')+(short?' Gespeichert werden nur Fahrten mit Trainer ab einer Minute.':' Du findest sie unter „Fahrten“.'),9000);
+  say((text||'Fahrt beendet.')+(ride.test?' Testfahrten nach einem Sprung werden nicht gespeichert.':short?' Gespeichert werden nur Fahrten mit Trainer ab einer Minute.':' Du findest sie unter „Fahrten“.'),9000);
   if(rec)openSum(rec,!short);else if(!short)openRides();
 }
 addEventListener('pagehide',keepRide);
@@ -1622,8 +1653,8 @@ function showStart(){
   $('oStrava').textContent=strava.refresh?'Mit Strava verbunden'+(strava.name?' als '+strava.name:''):'Strava ist nicht verbunden';
   $('oSky').textContent=DAYTIME[cfg.zeit]+', '+AIR[cfg.wetter].toLowerCase();$('rGarage').hidden=!self.openGarage;$('oGarage').textContent=self.garageInfo?.()||'';
   const stuck=underway()&&ride.real&&!live.trainer;
-  if(underway())$('sMsg').textContent='Deine Fahrt wartet: '+dec(ride.d/1000)+' km in '+clock(ride.t)+'.'+(stuck?' Verbinde den Trainer, um sie fortzusetzen.':'');
-  else if(/^Deine Fahrt wartet/.test($('sMsg').textContent))$('sMsg').textContent='';
+  if(underway())$('sMsg').textContent=ride.test?'Deine Testfahrt wartet.':'Deine Fahrt wartet: '+dec(ride.d/1000)+' km in '+clock(ride.t)+'.'+(stuck?' Verbinde den Trainer, um sie fortzusetzen.':'');
+  else if(/^Deine (Testf|F)ahrt wartet/.test($('sMsg').textContent))$('sMsg').textContent='';
   $('sGo').disabled=!ready||Object.values(gear).some(g=>g.state==='busy');
   $('sGo').textContent=stuck?'Neue Fahrt ohne Trainer':underway()?'Weiterfahren':live.trainer?'Losfahren':'Ohne Trainer losfahren';
 }
@@ -1642,8 +1673,8 @@ $('bPlan').onclick=()=>{openWork();$('dWork').scrollTop=0};$('bRoute').onclick=a
 for(const d of document.querySelectorAll('dialog'))d.addEventListener('close',showStart);
 showGear();setInterval(()=>{if(lobby||$('dTrain').open)showGear()},500);
 
-self.claude?.hot?.snapshot(()=>({d:ride.d,v:ride.v,t:ride.t,up:ride.up,lapT:ride.lapT,trace:ride.trace,lapReal:ride.lapReal,laps:ride.laps,b:self.__sim?.BOTS.map(b=>b.d)}));
-const start=s=>{if(s?.d)for(const k of['d','v','t','up','lapT','trace','lapReal','laps'])ride[k]=s[k]??ride[k];
+self.claude?.hot?.snapshot(()=>({d:ride.d,v:ride.v,t:ride.t,up:ride.up,lapT:ride.lapT,trace:ride.trace,lapReal:ride.lapReal,laps:ride.laps,test:ride.test,b:self.__sim?.BOTS.map(b=>b.d)}));
+const start=s=>{if(s?.d)for(const k of['d','v','t','up','lapT','trace','lapReal','laps','test'])ride[k]=s[k]??ride[k];
   if(!T)return $('loadmsg').textContent='Die 3D-Bibliothek konnte nicht geladen werden. Bitte Verbindung prüfen und neu laden.';
   setTimeout(()=>{try{build();if(s?.b)self.__sim.BOTS.forEach((b,i)=>b.d=s.b[i]);ready=true;$('loadmsg').textContent='';showStart()}catch(e){console.error(e);$('loadmsg').textContent='3D lässt sich hier nicht starten: '+e.message}},30)};
 self.claude?.hot?.ready?self.claude.hot.ready(start):start(self.claude?.hot?.data);
