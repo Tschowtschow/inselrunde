@@ -8,6 +8,7 @@
 self.rundfahrt=api=>{
 const{ride,live,konto,push,CAST,el,dec,coin,clock,say,sound,state,keep,power,hold}=api;
 const $=i=>document.getElementById(i),clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,table=(...a)=>api.ui().table(...a);
+const ALLC=[...CAST,...api.GUEST]; // Gastfahrer der Kampagne
 const RACES=[
  {id:'drei',name:'Drei-Tage-Rennen',info:'Kurze Etappen mit je einem Anstieg, gut zum Kennenlernen',on:['wald','vulkan','mauer']},
  {id:'insel',name:'Inselrundfahrt',info:'Fünf Tage über alle Pässe der Insel, zum Schluss die Königsetappe',on:['alm','quer','bruecke','ring','koenig']},
@@ -21,9 +22,9 @@ const race=()=>RACES.find(r=>r.id===state().tour?.id);
 
 /* ================= Gegner und ihre Zeiten ================= */
 const grades=q=>q.grades_??=q.P.map((_,i)=>{const a=q.P[(i-3+q.N)%q.N],b=q.P[(i+3)%q.N];return(b.y-a.y)/(Math.hypot(b.x-a.x,b.z-a.z)||1)*100});
-/* Zwischenzeiten alle GAP Meter, am Ende die Zeit im Ziel. even: immer gleiche Leistung, sonst bergauf mehr und bergab weniger */
-function split(q,w,m,cda,even,len=q.LEN){const G=grades(q),out=[0];let d=0,v=6,t=0;
- while(d<len&&t<9e4){const g=G[(d/q.STEP|0)%q.N],n=Math.max(1.2,push(v,w*(even?1:g>2?1.08:g<-3?.45:1),m,g,cda,1)),e=d+n;
+/* Zwischenzeiten alle GAP Meter, am Ende die Zeit im Ziel. even: immer gleiche Leistung, sonst bergauf mehr und bergab weniger. crr: Rollwiderstand, für dich immer my.crr */
+function split(q,w,m,cda,even,len=q.LEN,crr=.004){const G=grades(q),out=[0];let d=0,v=6,t=0;
+ while(d<len&&t<9e4){const g=G[(d/q.STEP|0)%q.N],n=Math.max(1.2,push(v,w*(even?1:g>2?1.08:g<-3?.45:1),m,g,cda,1,crr)),e=d+n;
   while(out.length*GAP<=Math.min(e,len))out.push(t+(out.length*GAP-d)/n);if(e>=len){out.end=t+(len-d)/n;return out}d=e;v=n;t++}
  out.end=t;return out}
 const timeAt=(s,d,len)=>{const f=d/GAP,i=Math.floor(f);if(d>=len)return s.end;const a=s[i],b=s[i+1]??s.end,span=s[i+1]===undefined?len-i*GAP:GAP;return mix(a,b,clamp((d-i*GAP)/span,0,1))};
@@ -33,12 +34,12 @@ const field=(id,level)=>{const rnd=dice(id+level+(state().tours?.length||0)),nam
 const stageTimes=(q,list,f,seed,len=q.LEN)=>list.map(o=>{const rnd=dice(seed+o.n);return split(q,o.w*f*hold(len/8)*(.97+rnd()*.06),o.kg+8.5,o.cda,false,len)}); // Tagesform plus oder minus drei Prozent
 /* Watt, die du im Schnitt für einen Platz brauchst */
 const memo={};
-function need(r,level){const my=api.my(),key=[r.id,level,my.mass.toFixed(1),my.cda.toFixed(3),api.ftp(),state().tours?.length||0,...CAST.map(c=>Math.round(power(c.id)))].join();if(memo[key])return memo[key];
+function need(r,level){const my=api.my(),key=[r.id,level,my.mass.toFixed(1),my.cda.toFixed(3),my.crr,api.ftp(),state().tours?.length||0,...CAST.map(c=>Math.round(power(c.id)))].join();if(memo[key])return memo[key];
  const list=field(r.id,level),qs=r.on.map(tourOf),all=list.map(()=>0);qs.forEach(q=>stageTimes(q,list,LEVELS[level][1],r.id).forEach((s,i)=>all[i]+=s.end));all.sort((a,b)=>a-b);
- const watt=goal=>{let a=50,b=500;for(let i=0;i<7;i++){const m=(a+b)/2;qs.reduce((t,q)=>t+split(q,m,my.mass,my.cda,true).end,0)>goal?a=m:b=m}return Math.round((a+b)/10)*5};
+ const watt=goal=>{let a=50,b=500;for(let i=0;i<7;i++){const m=(a+b)/2;qs.reduce((t,q)=>t+split(q,m,my.mass,my.cda,true,q.LEN,my.crr).end,0)>goal?a=m:b=m}return Math.round((a+b)/10)*5};
  return memo[key]=[watt(all[0]),watt(all[7])]}
 /* Watt, um auf einer einzelnen Strecke die Zeit goal zu fahren */
-const wattsFor=(q,len,goal)=>{const my=api.my();let a=50,b=600;for(let i=0;i<9;i++){const m=(a+b)/2;split(q,m,my.mass,my.cda,true,len).end>goal?a=m:b=m}return Math.round((a+b)/10)*5};
+const wattsFor=(q,len,goal)=>{const my=api.my();let a=50,b=600;for(let i=0;i<9;i++){const m=(a+b)/2;split(q,m,my.mass,my.cda,true,len,my.crr).end>goal?a=m:b=m}return Math.round((a+b)/10)*5};
 const climbs=q=>(api.berge()?.on?.(q)||(q.marks||[]).map(([name,to])=>({name,to,points:5}))).filter(c=>c.to<q.LEN); // ohne Bergwertung zählen die Passhöhen
 
 /* ================= Wertungen ================= */
@@ -51,10 +52,10 @@ const gap=s=>(s<0?'−':'+')+clock(Math.abs(s)+.5);
 let armed=null,now=null; // armed: gewählte Etappe, wartet auf den Start; now: die laufende Etappe
 /* Einzelnes Rennen. o: {q, len, field, f, seed, title, end}, f ist die Leistung der Gegner als Anteil ihrer Schwelle. end bekommt {place, time, real, order, got}.
    total: deine Gesamtzeit vor einer Etappe, dann zählen auch die Zeiten t im Feld und die Bergwertungen */
-const launch=o=>{const S=stageTimes(o.q,o.field,o.f,o.seed,o.len);now={...o,opp:o.field.map((x,i)=>({...x,s:S[i],c:CAST.findIndex(c=>c.id===x.id)})),mine:[0],real:0,tops:o.total===undefined?[]:climbs(o.q).filter(c=>c.to<=o.len).map(c=>({...c})),got:0,b:o.field.map(()=>0)};shown=null};
+const launch=o=>{const S=stageTimes(o.q,o.field,o.f,o.seed,o.len);now={...o,opp:o.field.map((x,i)=>({...x,s:S[i],c:ALLC.findIndex(c=>c.id===x.id)})),mine:[0],real:0,tops:o.total===undefined?[]:climbs(o.q).filter(c=>c.to<=o.len).map(c=>({...c})),got:0,b:o.field.map(()=>0)};shown=null};
 function begin(){
  const t=state().tour,r=race(),q=tourOf(r.on[t.stage]),S=stageTimes(q,t.field,LEVELS[t.level][1],t.seed+t.stage);
- now={q,len:q.LEN,stage:t.stage,opp:t.field.map((o,i)=>({...o,s:S[i],c:CAST.findIndex(c=>c.id===o.id)})),mine:[0],real:0,tops:climbs(q).map(c=>({...c})),got:0,b:t.field.map(()=>0)};
+ now={q,len:q.LEN,stage:t.stage,opp:t.field.map((o,i)=>({...o,s:S[i],c:ALLC.findIndex(c=>c.id===o.id)})),mine:[0],real:0,tops:climbs(q).map(c=>({...c})),got:0,b:t.field.map(()=>0)};
  const lead=t.stage&&overall(t)[0].me,king=t.stage&&hills(t)[0]?.me;if(lead||king)api.wear(lead?'gelb':'kuppe');
  say('Etappe '+(t.stage+1)+', '+q.name+': Los geht’s!'+(lead?' Du trägst das Gelbe Trikot.':king?' Du trägst das Bergtrikot.':''),6000)}
 /* Abstand zu einem Gegner in Sekunden, positiv, wenn er vor dir ist */
@@ -73,7 +74,7 @@ function tick(dt){
  for(const c of now.tops)if(!c.done&&ride.d>=c.to){c.done=true;const at=t-(ride.d-c.to)/Math.max(1,ride.v),l=[[at,-1],...now.opp.map((o,i)=>[timeAt(o.s,c.to,now.len),i])].sort((a,b)=>a[0]-b[0]);
   l.slice(0,4).forEach(([,i],k)=>{const p=Math.round(c.points*SHARE[k]);if(i<0)now.got+=p;else now.b[i]+=p});const k=l.findIndex(x=>x[1]<0),p=k<4?Math.round(c.points*SHARE[k]):0;
   say('Bergwertung '+c.name+': Platz '+(k+1)+(p?', '+p+(p===1?' Bergpunkt':' Bergpunkte'):'')+'.',6000);sound.ping(k?'runde':'sieg')}
- api.stage(now.opp.filter(o=>o.id).map(o=>({c:CAST[o.c],d:where(o.s,t,now.len),v:o.s.end<t?6:(where(o.s,t+1,now.len)-where(o.s,t,now.len)),lane:[2.5,-.6,.5,2.2,-.9,.1][o.c]})),t<3);
+ api.stage(now.opp.filter(o=>o.id).map(o=>({c:ALLC[o.c],d:where(o.s,t,now.len),v:o.s.end<t?6:(where(o.s,t+1,now.len)-where(o.s,t,now.len)),lane:[2.5,-.6,.5,2.2,-.9,.1,1.3][o.c]})),t<3);
  if(ride.d>=now.len)arrive(t-(ride.d-now.len)/Math.max(1,ride.v))}
 function arrive(time){
  if(now.end){const n=now;now=null;api.done();return n.end({place:1+n.opp.filter(o=>o.s.end<time).length,time,real:n.real,got:n.got,order:n.opp.map((o,i)=>({n:o.n,time:o.s.end,b:n.b[i]}))})}
