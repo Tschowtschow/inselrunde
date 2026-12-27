@@ -93,6 +93,8 @@ dialog .bar{margin-top:14px}dialog .bar button{background:#f3dfbd}dialog .bar .g
 .zone small{display:block;font-size:13px;line-height:1.1}.zone i{display:block;height:16px;min-width:2px;background:var(--sea);border-radius:0 4px 4px 0}.zone span:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .broad table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.broad th,.broad td{text-align:right;padding:7px 0 7px 10px;border-top:2px solid #f3dfbd}.broad th:first-child,.broad td:first-child{text-align:left;padding-left:0}.broad th{font-size:14px;font-weight:500;border:0}
 .neu{display:inline-block;background:var(--ink);color:#fff;border-radius:6px;padding:0 7px;font-size:13px;margin-left:6px}
+.ladder{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;padding:0;list-style:none}.ladder li{flex:1 1 auto;text-align:center;background:#f3dfbd;border-radius:8px;padding:4px 10px}.ladder [aria-current]{color:#fff;font-weight:700}
+.broad .liga td:nth-child(2),.broad .liga th:nth-child(2){text-align:left}.liga td:first-child{width:4.5em;padding-left:10px!important}.broad .liga td:last-child,.broad .liga th:last-child{padding-right:10px}.liga .up td:first-child{box-shadow:inset 5px 0 #2f9e44}.liga .down td:first-child{box-shadow:inset 5px 0 #d8402b}.liga .me{background:#f3dfbd;font-weight:700}
 .cols12{display:grid;grid-template-columns:repeat(12,1fr);height:150px;align-items:end;border-bottom:1px solid var(--ink)}
 .cols12 button{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-height:0;padding:0;background:none;border-radius:0;font-size:13px}
 .cols12 i{display:block;width:min(24px,70%);background:var(--sea);border-radius:4px 4px 0 0}.cols12 button:hover i,.cols12 button:focus-visible i{background:var(--ink)}
@@ -335,7 +337,8 @@ body.garage #hud{visibility:hidden}
 <script src="accounts.js"></script>
 <script src="eastereggs.js?v=2"></script>
 <script src="publikum.js"></script>
-<script src="karriere.js"></script>
+<script src="liga.js"></script>
+<script src="karriere.js?v=2"></script>
 <script>
 {
 const $=i=>document.getElementById(i), T=self.THREE;
