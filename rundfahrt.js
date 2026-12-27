@@ -49,8 +49,9 @@ const gap=s=>(s<0?'−':'+')+clock(Math.abs(s)+.5);
 
 /* ================= Unterwegs ================= */
 let armed=null,now=null; // armed: gewählte Etappe, wartet auf den Start; now: die laufende Etappe
-/* Einzelnes Rennen. o: {q, len, field, f, seed, title, end}, f ist die Leistung der Gegner als Anteil ihrer Schwelle. end bekommt {place, time, real, order} */
-const launch=o=>{const S=stageTimes(o.q,o.field,o.f,o.seed,o.len);now={...o,opp:o.field.map((x,i)=>({...x,s:S[i],c:CAST.findIndex(c=>c.id===x.id)})),mine:[0],real:0,tops:[],got:0,b:[]};shown=null};
+/* Einzelnes Rennen. o: {q, len, field, f, seed, title, end}, f ist die Leistung der Gegner als Anteil ihrer Schwelle. end bekommt {place, time, real, order, got}.
+   total: deine Gesamtzeit vor einer Etappe, dann zählen auch die Zeiten t im Feld und die Bergwertungen */
+const launch=o=>{const S=stageTimes(o.q,o.field,o.f,o.seed,o.len);now={...o,opp:o.field.map((x,i)=>({...x,s:S[i],c:CAST.findIndex(c=>c.id===x.id)})),mine:[0],real:0,tops:o.total===undefined?[]:climbs(o.q).map(c=>({...c})),got:0,b:o.field.map(()=>0)};shown=null};
 function begin(){
  const t=state().tour,r=race(),q=tourOf(r.on[t.stage]),S=stageTimes(q,t.field,LEVELS[t.level][1],t.seed+t.stage);
  now={q,len:q.LEN,stage:t.stage,opp:t.field.map((o,i)=>({...o,s:S[i],c:CAST.findIndex(c=>c.id===o.id)})),mine:[0],real:0,tops:climbs(q).map(c=>({...c})),got:0,b:t.field.map(()=>0)};
@@ -58,12 +59,12 @@ function begin(){
  say('Etappe '+(t.stage+1)+', '+q.name+': Los geht’s!'+(lead?' Du trägst das Gelbe Trikot.':king?' Du trägst das Bergtrikot.':''),6000)}
 /* Abstand zu einem Gegner in Sekunden, positiv, wenn er vor dir ist */
 const ahead=o=>{const t=ride.t,p=where(o.s,t,now.len);if(p>=ride.d)return t-timeAt(o.s,ride.d,now.len);const f=p/GAP,i=Math.min(now.mine.length-1,Math.floor(f)),a=now.mine[i],b=now.mine[i+1]??t,span=now.mine[i+1]===undefined?ride.d-i*GAP:GAP;return-(t-mix(a,b,clamp((p-i*GAP)/Math.max(1,span),0,1)))};
-function standing(){const t=state().tour,l=now.opp.map(o=>({n:o.n,g:ahead(o),t:o.t}));if(now.end)return{l,place:1+l.filter(o=>o.g>0).length};return{l,place:1+l.filter(o=>o.g>0).length,all:1+l.filter(o=>o.t-t.me.t-o.g<0).length}}
+function standing(){const t=now.end?{me:{t:now.total}}:state().tour,l=now.opp.map(o=>({n:o.n,g:ahead(o),t:o.t}));if(now.end&&now.total===undefined)return{l,place:1+l.filter(o=>o.g>0).length};return{l,place:1+l.filter(o=>o.g>0).length,all:1+l.filter(o=>o.t-t.me.t-o.g<0).length}}
 let shown=null,shownAt=-9;
 const fresh=()=>{if(!shown||Math.abs(ride.t-shownAt)>.9){shown=standing();shownAt=ride.t}return shown};
 /* Liste rechts im Bild und Zeile unter dem Höhenprofil */
 const board=()=>{if(!now)return null;const s=fresh();return[['Abstand in Minuten',''],...[...s.l,{n:'Du',g:0,me:1}].sort((a,b)=>b.g-a.g||(a.me?-1:1)).map((o,i)=>({...o,i:i+1})).sort((a,b)=>Math.abs(a.g)-Math.abs(b.g)).slice(0,7).sort((a,b)=>a.i-b.i).map(o=>[o.i+'. '+o.n,o.me?'':gap(-o.g),o.me])]};
-const status=()=>{if(!now)return null;const s=fresh();if(now.end)return now.title+': Platz '+s.place+' von '+(now.opp.length+1);return'Etappe '+(now.stage+1)+': Platz '+s.place+' · Gesamt: Platz '+s.all};
+const status=()=>{if(!now)return null;const s=fresh();if(now.end)return now.title+': Platz '+s.place+(s.all?' · Gesamt: Platz '+s.all:' von '+(now.opp.length+1));return'Etappe '+(now.stage+1)+': Platz '+s.place+' · Gesamt: Platz '+s.all};
 function tick(dt){
  if(!now){if(!armed)return;const id=api.way();if(id!==armed){armed=null;return}if(ride.test||ride.d>40)return;begin()}
  if(ride.test||api.way()!==now.q.id){drop();return}
@@ -75,7 +76,7 @@ function tick(dt){
  api.stage(now.opp.filter(o=>o.id).map(o=>({c:CAST[o.c],d:where(o.s,t,now.len),v:o.s.end<t?6:(where(o.s,t+1,now.len)-where(o.s,t,now.len)),lane:[2.5,-.6,.5,2.2,-.9,.1][o.c]})),t<3);
  if(ride.d>=now.len)arrive(t-(ride.d-now.len)/Math.max(1,ride.v))}
 function arrive(time){
- if(now.end){const n=now;now=null;api.done();return n.end({place:1+n.opp.filter(o=>o.s.end<time).length,time,real:n.real,order:n.opp.map(o=>({n:o.n,time:o.s.end}))})}
+ if(now.end){const n=now;now=null;api.done();return n.end({place:1+n.opp.filter(o=>o.s.end<time).length,time,real:n.real,got:n.got,order:n.opp.map((o,i)=>({n:o.n,time:o.s.end,b:n.b[i]}))})}
  const t=state().tour,r=race(),{q,opp,b,got,stage}=now,counts=now.real>time*.98;now=null;armed=null;api.done();
  if(!counts)return say('Etappe zu Ende. In der Rundfahrt zählt sie nur, wenn du sie ganz mit Trainer fährst.',9000);
  const l=[{time,me:true},...opp.map((o,i)=>({time:o.s.end,i}))].sort((a,b)=>a.time-b.time),place=l.findIndex(x=>x.me)+1,before=t.stage?overall(t)[0].n:null;
@@ -123,5 +124,7 @@ function view(){
   el('h3',{textContent:'Etappen'}),table(['Etappe','Länge','Zeit','Platz'],r.on.map((id,i)=>{const o=t.log[i],q=tourOf(id);return[(i+1)+'. '+q.name,dec(q.LEN/1000)+' km',o?clock(o.time):'–',o?o.place+'.':'–']})),
   ...(t.done?[]:[el('p',{className:'fine',style:'margin-top:12px',textContent:'Die ersten drei jeder Etappe bekommen 10, 6 und 4 Sekunden gutgeschrieben. Brichst du eine Etappe ab, kannst du sie noch einmal fahren.'}),
    el('div',{className:'bar'},el('button',{textContent:sure?'Wirklich aufgeben? Alle Etappen gehen verloren':'Rundfahrt aufgeben',onclick:()=>{if(!sure){sure=true;return api.paint()}sure=false;armed=null;drop();s_().tour=null;keep();api.paint()}}))])]}
+/* Rückstand in der Gesamtwertung auf einen Gegner in Sekunden, negativ, wenn du vorn liegst */
+const behind=n=>{const o=now&&fresh().l.find(o=>o.n===n);return o?o.g+now.total-o.t:0};
 const brief=()=>{const t=state().tour;return t&&!t.done&&race()?race().name+', Etappe '+(t.stage+1)+' von '+race().on.length:''};
-return{launch,wattsFor,dice,NAMES,tick,reset,view,board,status,brief,RACES,LEVELS,need,field,split,overall,hills,start,begin,get now(){return now},get armed(){return armed},set armed(v){armed=v}}};
+return{launch,behind,stageTimes,where,climbs,gap,BONUS,wattsFor,dice,NAMES,tick,reset,view,board,status,brief,RACES,LEVELS,need,field,split,overall,hills,start,begin,get now(){return now},get armed(){return armed},set armed(v){armed=v}}};
