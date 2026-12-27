@@ -4,7 +4,8 @@
    Tiere kommen aus beast und herd: Eine neue Art erscheint von selbst, am besten mit name und wo (Hinweis) in beast.
    eastereggs.js meldet Funde über found(). Was hier nicht in EIER steht, ist geheim: Es taucht erst auf, wenn es gefunden ist,
    und das Album sagt nicht, wie viele es sind. Namen von geheimen Funden gehören nur in eastereggs.js.
-   Ein Foto ist ein einziges zusätzliches kleines Bild im Moment des Fundes. Sonst kostet das Album keine Grafikleistung. */
+   Fotos von Orten und Landschaften sind ein Ausschnitt aus dem Bild, das ohnehin gezeichnet wird. Nur Tiere und Eastereggs
+   brauchen im Moment des Fundes ein zusätzliches kleines Bild. Sonst kostet das Album keine Grafikleistung. */
 self.album=api=>{
 const {T,S,C,R,el,konto,ride,herd,beast,gulls,pods,places,landAt,lands,ground,treesAt,coin,note}=api,KEY=accounts.key('inselrunde-album'),PIC='inselrunde-foto-';
 const BEASTS={schaf:['Schaf','Auf Wiesen neben der Straße'],kuh:['Kuh','Auf Wiesen neben der Straße'],reh:['Reh','Scheu, meist etwas abseits der Straße'],ziege:['Ziege','Neben der Straße, oft weiter oben'],hund:['Hund','In der Nähe von Ortschaften']};
@@ -21,25 +22,30 @@ read();addEventListener('storage',e=>{if(e.key===KEY)read()});
 const has=id=>Object.hasOwn(st.found,id),picture=id=>{try{return JSON.parse(localStorage.getItem(accounts.key(PIC+id)))}catch{return null}};
 
 /* ================= Foto ================= */
-const cam=new T.PerspectiveCamera(42,1.5,.1,30000),view=new T.Vector4(),W=288,H=192;let paper;
-/* Ohne Ziel sieht das Foto aus wie der Blick des Spielers. Mit Ziel {x,y,z,size} steht die Kamera nah davor, auf der Seite des Fahrers */
-const shoot=o=>{const pr=R.getPixelRatio(),cv=R.domElement,w=Math.min(W*1.5,cv.width,cv.height*1.5)|0,h=w/1.5|0,shadow=R.shadowMap.autoUpdate;R.getViewport(view);
+const cam=new T.PerspectiveCamera(42,1.5,.1,30000),view=new T.Vector4(),W=288,H=192;
+const pack=async pic=>{const c=Object.assign(document.createElement('canvas'),{width:W,height:H});c.getContext('2d').drawImage(pic,0,0,W,H);pic.close();
+ const as=type=>new Promise(ok=>c.toBlob(ok,type,.7));let b=await as('image/webp');if(b?.type!=='image/webp')b=await as('image/jpeg');if(!b)return null; // Safari kann kein WebP schreiben
+ return new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=()=>no(f.error);f.readAsDataURL(b)})};
+/* Ohne Ziel ist das Foto ein Ausschnitt aus dem nächsten Bild der Fahrt. Mit Ziel {x,y,z,size} steht die Kamera nah davor, auf der Seite des Fahrers.
+   Auslesen und Packen laufen nebenher, damit die Fahrt nicht stockt. Ergebnis ist ein Promise mit der Bildadresse oder null */
+const grab=(...cut)=>createImageBitmap(R.domElement,...cut).then(pack).catch(e=>{console.warn('Foto:',e.message);return null});
+const views=[];S.onAfterRender=(r,s,c)=>{if(c!==C||!views.length)return;const{width:w,height:h}=R.domElement,ch=Math.min(h*.84,w/1.5)|0,cw=ch*1.5|0,mid=h*(.5-(C.view?.enabled?C.view.offsetY/C.view.fullHeight:0))+(w<h?ch*.15:0); // mid: Blickrichtung, das Bild ist wegen der Anzeigen verschoben. Im Hochformat etwas tiefer, sonst fehlt das Rad
+ const url=grab((w-cw)/2|0,Math.max(0,Math.min(h-ch,mid-ch/2))|0,cw,ch);for(const done of views.splice(0))done(url)};
+const shoot=o=>{if(!o)return new Promise(done=>views.push(done));const pr=R.getPixelRatio(),cv=R.domElement,w=Math.min(W*1.5,cv.width,cv.height*1.5)|0,h=w/1.5|0,shadow=R.shadowMap.autoUpdate;R.getViewport(view);
  try{
-  if(!o){cam.fov=50;cam.position.copy(C.position);cam.quaternion.copy(C.quaternion)}
-  else{const p=api.me.g.position,l=Math.hypot(p.x-o.x,p.z-o.z),a=o.front?api.heading():Math.atan2(p.x-o.x,p.z-o.z),d=o.far||Math.max(1.3,o.size*2);cam.fov=42;
+  const p=api.me.g.position,l=Math.hypot(p.x-o.x,p.z-o.z),a=o.front?api.heading():Math.atan2(p.x-o.x,p.z-o.z),d=o.far||Math.max(1.3,o.size*2);cam.fov=42;
    for(const k of[.5,-.5,0,1,-1]){cam.position.set(o.x+Math.sin(a+k)*d,0,o.z+Math.cos(a+k)*d);if(d>30||!treesAt(cam.position.x,cam.position.z))break}
-   cam.position.y=Math.max(o.y+(o.up||o.size*.6),ground(cam.position.x,cam.position.z)+.6);cam.lookAt(o.x,o.y+o.size*.38,o.z)}
+   cam.position.y=Math.max(o.y+(o.up||o.size*.6),ground(cam.position.x,cam.position.z)+.6);cam.lookAt(o.x,o.y+o.size*.38,o.z);
   cam.updateProjectionMatrix();R.shadowMap.autoUpdate=false;R.setViewport(0,0,w/pr,h/pr);R.render(S,cam);
-  paper??=Object.assign(document.createElement('canvas'),{width:W,height:H});paper.getContext('2d').drawImage(cv,0,cv.height-h,w,h,0,0,W,H);
-  const u=paper.toDataURL('image/webp',.7);return u.startsWith('data:image/webp')?u:paper.toDataURL('image/jpeg',.7)
- }catch(e){console.warn('Foto:',e.message);return null}finally{R.shadowMap.autoUpdate=shadow;R.setViewport(view)}};
+  return grab(0,cv.height-h,w,h)
+ }catch(e){console.warn('Foto:',e.message);return Promise.resolve(null)}finally{R.shadowMap.autoUpdate=shadow;R.setViewport(view)}};
 
 /* ================= Entdecken ================= */
-const add=(id,name,o,old)=>{read();if(has(id))return;const url=old?null:shoot(o),item=byId[id];
+const add=(id,name,o,old)=>{read();if(has(id))return;const shot=old?null:shoot(o),item=byId[id];
  st.found[id]=item?{t:Date.now()}:{t:Date.now(),name};try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){return console.warn('Album:',e.message)}
- if(url)try{localStorage.setItem(accounts.key(PIC+id),JSON.stringify(url))}catch(e){console.warn('Foto:',e.message)}
  const n=konto.earn(PAY[id.split(':')[0]],'Album: '+(item?.name||name),{key:'album:'+id,free:1});if(n)konto.count('album');
- if(!old)note({img:url,title:'Neu im Album: '+(item?.name||name),text:n?'+'+coin(n):''})};
+ if(!old)shot.then(url=>{if(url&&has(id))try{localStorage.setItem(accounts.key(PIC+id),JSON.stringify(url))}catch(e){console.warn('Foto:',e.message)}
+  note({img:url,title:'Neu im Album: '+(item?.name||name),text:n?'+'+coin(n):''})})};
 /* Meldung aus eastereggs.js. o: {name, x,y,z,size,far,front,up, old}; far: Abstand, front: von vorn, up: Höhe der Kamera; name nur bei geheimen Funden, old: früher gefunden, ohne Foto und Meldung */
 const found=(id,o={})=>{id='ei:'+id;if(has(id)||!o.old&&(ride.test||api.lobby))return;if(o.old)add(id,o.name,null,true);else wait.push({id,name:o.name,o})};
 const wait=[],_f=new T.Vector3();let t=0,land='',stay=0,was='';
