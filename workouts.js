@@ -301,10 +301,11 @@ const picker=({$,el,cfg,save,own,rides,now,start,remove})=>{
  const tag=p=>el('span',{className:'lv',textContent:LEVEL[p.hard]});
  const STATE=['Neu','Angefangen','Geschafft'],stateOf=p=>done.has(p.id)?2:begun.has(p.id)?1:0;
  const note=p=>{const n=done.get(p.id);return n?'✓ '+(n>1?n+'-mal geschafft':'Geschafft'):begun.has(p.id)?'Angefangen, bisher '+Math.max(1,Math.min(99,Math.floor(begun.get(p.id)*100)))+' %':''};
+ const mark_=(e,p)=>{const part=stateOf(p)===1;e.className='bt'+(part?' teil':'');e.textContent=note(p);if(part){const b=el('i',{className:'pb'});b.style.setProperty('--p',Math.max(3,Math.min(100,begun.get(p.id)*100))+'%');e.append(b)}}; // mit Balken, solange die Einheit nicht geschafft ist
  function row(p){let r=rows.get(p.id);if(!r){
    r=el('button',{className:'wo1',onclick:()=>show(p,true),ondblclick:()=>start(p)},el('span',{className:'wn'},el('b',{textContent:p.name}),el('small'),el('small',{className:'bt'})),el('span',{className:'wt'},el('b',{textContent:min(p)}),tag(p)),picture(p.steps));
    r.style.setProperty('--lv',COLOR[p.hard]);rows.set(p.id,r)}
-  r.querySelector('small').textContent=(fav().includes(p.id)?'★ ':'')+p.info;r.querySelector('.bt').textContent=note(p);r.setAttribute('aria-pressed',p===shown);return r}
+  r.querySelector('small').textContent=(fav().includes(p.id)?'★ ':'')+p.info;mark_(r.querySelector('.bt'),p);r.setAttribute('aria-pressed',p===shown);return r}
  const words=()=>plain(F.q).split(/\s+/).filter(Boolean);
  const fits=(p,skip)=>(skip==='time'||F.time===null||p.time>TIMES[F.time][1]&&p.time<=TIMES[F.time][2])&&(skip==='hard'||F.hard===null||p.hard===F.hard)&&(skip==='state'||F.state===null||stateOf(p)===F.state)&&(!F.goal||(F.goal==='fav'?fav().includes(p.id):p.goal===F.goal))
   &&words().every(w=>p.find.includes(w));
@@ -335,7 +336,7 @@ const picker=({$,el,cfg,save,own,rides,now,start,remove})=>{
  function show(p,go){
   const before=shown;shown=p;for(const q of[before,p])if(q)rows.get(q.id)?.setAttribute('aria-pressed',q===p);
   const on=fav().includes(p.id),star=$('woStar'),big=picture(p.steps);star.textContent=on?'★ Favorit':'☆ Merken';star.setAttribute('aria-pressed',on);
-  $('woName').textContent=p.name;$('woInfo').textContent=p.info;$('woDone').textContent=note(p);$('woPic').replaceChildren(big);
+  $('woName').textContent=p.name;$('woInfo').textContent=p.info;mark_($('woDone'),p);$('woPic').replaceChildren(big);
   $('woFacts').replaceChildren(...[['Dauer',min(p)],['Härte',LEVEL[p.hard]],['Belastung',p.test?'offen':p.load],['Ziel',title(p.goal)]].map(([k,v])=>el('div',{},el('dt',{textContent:k}),el('dd',{textContent:v}))));
   $('woFlow').replaceChildren(...fold(p.steps).map(({n,steps})=>{const li=el('li',{});if(n>1)li.append(el('b',{textContent:n+' ×'}));
    li.append(el('span',{},...steps.map(s=>{const i=el('span',{textContent:len(s[0])+' · '+goal(s)});i.style.setProperty('--c',TINT(s[1]===null?null:Math.max(s[1],s[2])));return i})));return li}));
@@ -352,10 +353,10 @@ const picker=({$,el,cfg,save,own,rides,now,start,remove})=>{
   const all=everything(),id=pick||shown?.id||now()?.id;list();show(all.find(p=>p.id===id)||all.find(p=>p.id===last[0])||LIST.find(p=>p.id==='sweet'),!!pick)}
  async function open(){
   $('dWork').classList.remove('one');if(!$('dWork').open)$('dWork').showModal();const turn=++seen;await refresh();
-  const l=(await rides()).flatMap(r=>(r.trainings||[]).map(t=>({id:t.id,ok:t.done||!!t.ftp,part:t.t/t.full||0,at:r.id}))).sort((a,b)=>b.at-a.at);if(turn!==seen)return;
-  // ein Test mit Ergebnis gilt als geschafft, auch wenn er vor dem letzten Schritt endet
+  const l=(await rides()).flatMap(r=>(r.trainings||[]).map(t=>({id:t.id,ok:t.done&&t.t>=t.full*.9||!!t.ftp,part:t.t/t.full||0,at:r.id}))).sort((a,b)=>b.at-a.at);if(turn!==seen)return;
+  // Geschafft heißt bis zum Ende und ohne viel zu überspringen. Ein Test mit Ergebnis gilt auch, wenn er vor dem letzten Schritt endet
   done=new Map();begun=new Map();for(const t of l)if(t.ok)done.set(t.id,(done.get(t.id)||0)+1);else begun.set(t.id,Math.max(begun.get(t.id)||0,t.part));last=[...new Set(l.map(t=>t.id))].filter(i=>everything().some(p=>p.id===i));
-  if($('dWork').open){list();if(shown)$('woDone').textContent=note(shown)}}
+  if($('dWork').open){list();if(shown)mark_($('woDone'),shown)}}
  return{open,refresh,ftp:()=>shown&&show(shown)}};
 
 self.workouts={LIST,GOALS,TESTS,read,rate,fold,picker};

@@ -189,8 +189,8 @@ body.lobby #hud,body.garage #start{display:none}
 #dRoute[open]{display:grid;grid-template-columns:minmax(300px,380px) 1fr}
 .rlist{overflow-y:auto;overscroll-behavior:contain;padding:16px;border-right:2px solid #f3dfbd}
 .rtop{position:sticky;top:-16px;z-index:2;margin:-16px -16px 0;padding:16px 16px 6px;background:var(--paper)}#rBeen{margin:0;display:grid;grid-template-columns:repeat(4,auto)}#rBeen button{padding:0 6px}#rBeen small{margin-left:4px;font-weight:500;font-size:13px}
-.mi{position:relative;display:block}.been{position:absolute;right:-6px;bottom:-4px;display:grid;place-content:center;width:26px;height:26px;border-radius:50%;border:3px solid var(--paper);background:#17693f;color:#fff;font-style:normal;font-size:14px;font-weight:700;line-height:1}.been.teil{background:conic-gradient(#e0922e var(--p),#fff 0)}.been.neu{display:none}
-.route .bt,.wo1 .bt{display:block}.bt:empty{display:none!important}.bt{color:#17693f;font-weight:700!important}[aria-pressed=true] .bt{color:#9fe0b4}.rlist h4{margin:16px 0 6px}.rlist h4:first-child{margin-top:0}
+.mi{position:relative;display:block}.been{position:absolute;right:-6px;bottom:-4px;display:grid;place-content:center;width:26px;height:26px;border-radius:50%;border:3px solid var(--paper);background:#17693f;color:#fff;font-style:normal;font-size:14px;font-weight:700;line-height:1}.pb{display:block;height:8px;max-width:260px;margin:4px 0 2px;border-radius:4px;background:linear-gradient(#e0922e,#e0922e) 0/var(--p) 100% no-repeat #10303a26}[aria-pressed=true] .pb{background-color:#ffffff40}
+.route .bt,.wo1 .bt{display:block}.bt:empty{display:none!important}.bt{color:#17693f;font-weight:700!important}.bt.teil{color:#8a4b00}.bt.neu{color:inherit}[aria-pressed=true] .bt{color:#9fe0b4}[aria-pressed=true] .bt.teil{color:#ffc37a}.rlist h4{margin:16px 0 6px}.rlist h4:first-child{margin-top:0}
 .route{display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:center;width:100%;text-align:left;margin:0 0 6px;padding:8px;background:none;line-height:1.25}
 .route:hover{background:#f3dfbd}.route[aria-pressed=true]{background:var(--ink);color:#fff}
 .route small{display:block;font-weight:500;font-size:14px}
@@ -457,7 +457,7 @@ body.garage #hud{visibility:hidden}
 <script src="karriere.js?v=20261229c"></script>
 <script src="ereignisse.js?v=20261229c"></script>
 <script src="freunde.js?v=20261229c"></script>
-<script src="workouts.js?v=20261229d"></script>
+<script src="workouts.js?v=20261229e"></script>
 <script>
 {
 const $=i=>document.getElementById(i), T=self.THREE;
@@ -2871,7 +2871,9 @@ const been=q=>{let n=0,part=0,at=0;const name=q.id==='ring'?'':q.name;
   return{n,part,at,done:!!(n||b||u),best:now?clock(now[1])+(now===b?'':' (Regler)'):''}};
 const beenText=(z,long)=>z.done?'✓ '+(z.n>1?z.n+'-mal gefahren':'Gefahren')+(long&&z.at?', zuletzt am '+new Date(z.at).toLocaleDateString('de-DE',{day:'numeric',month:'numeric',year:'numeric'}):'')+(z.best?' · Bestzeit '+z.best:''):z.part?'Angefangen, bisher '+Math.max(1,Math.min(99,Math.floor(z.part*100)))+' % der Strecke':'';
 const beenKind=z=>z.done?'voll':z.part?'teil':'neu';
-const beenMark=z=>{const i=el('i',{className:'been '+beenKind(z),textContent:z.done?'✓':'',ariaHidden:'true'});i.style.setProperty('--p',Math.max(8,z.part*100)+'%');return i};
+const beenMark=z=>el('i',{className:'been',textContent:'✓',ariaHidden:'true',hidden:!z.done}); // Haken nur für ganz gefahrene Strecken
+const beenBar=z=>{const b=el('i',{className:'pb',hidden:beenKind(z)!=='teil'});b.style.setProperty('--p',Math.max(3,z.part*100)+'%');return b};
+const beenLine=(z,tag='small',long)=>{const e=el(tag,{className:'bt '+beenKind(z),textContent:beenText(z,long)});if(beenKind(z)==='teil')e.append(beenBar(z));return e}; // mit Balken, solange die Strecke nicht ganz gefahren ist
 const BEEN=[[null,'Alle'],['neu','Neu'],['teil','Angefangen'],['voll','Gefahren']];let beenOnly=null; // Filter der Streckenauswahl
 const thin=(pts,n)=>{const k=Math.max(1,Math.floor(pts.length/n));return pts.filter((_,i)=>i%k===0||i===pts.length-1)};
 const line=(r,n)=>thin(r.pts,n).concat(r.loop?[r.pts[0]]:[]).map(p=>p.x.toFixed()+','+p.z.toFixed()).join(' ');
@@ -2891,7 +2893,7 @@ async function listRoutes(added){
   $('rBeen').replaceChildren(...BEEN.map(([k,t],i)=>{const n=routes.filter(r=>!k||beenKind(r.been)===k).length,b=el('button',{disabled:!n&&beenOnly!==k,onclick:async()=>{beenOnly=k;await listRoutes();$('rBeen').children[i].focus();$('rBeen').closest('.rlist').scrollTop=0}},t,el('small',{textContent:n}));b.setAttribute('aria-pressed',beenOnly===k);return b}));
   for(const r of routes){const on=!beenOnly||beenKind(r.been)===beenOnly;
     const g=r.gpx?'Eigene GPX-Strecken':SIZES.find(q=>r.len<q[1])[0];if(on&&g!==group)out.push(el('h4',{textContent:group=g}));
-    const b=r.gpx&&span(r),e=el('button',{className:'route',onclick:()=>showRoute(r),ondblclick:()=>r.go()},el('span',{className:'mi'},mini(svg(),r),beenMark(r.been)),el('span',{},r.name,el('small',{textContent:dec(r.len/1000)+' km · '+Math.round(r.up)+' Hm'+(r.id===nowId()?' · gewählt':'')}),...(beenText(r.been)?[el('small',{className:'bt',textContent:beenText(r.been)})]:[])));
+    const b=r.gpx&&span(r),e=el('button',{className:'route',onclick:()=>showRoute(r),ondblclick:()=>r.go()},el('span',{className:'mi'},mini(svg(),r),beenMark(r.been)),el('span',{},r.name,el('small',{textContent:dec(r.len/1000)+' km · '+Math.round(r.up)+' Hm'+(r.id===nowId()?' · gewählt':'')}),...(beenText(r.been)?[beenLine(r.been)]:[])));
     e.lastChild.insertAdjacentHTML('beforeend',`<svg class="up" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path d="${b?slopeShape(r,b.lo,Math.max(60,b.hi-b.lo),100):slopeShape(r,0,top,100)}" fill="#1c8c96"/></svg>`);
     r.row=e;if(on)out.push(e)}
   if(!out.length)out.push(el('p',{textContent:'Hier ist gerade keine Strecke.'}));
@@ -2910,7 +2912,7 @@ function openBerge(){ // alle Anstiege der Inseln, die schwersten zuerst
   if(!$('dBerg').open)$('dBerg').showModal();$('dBerg').scrollTop=0}
 function showRoute(r){
   shown=r;for(const q of routes)q.row.setAttribute('aria-pressed',q===r);
-  $('rName').textContent=r.name;$('rInfo').textContent=dec(r.len/1000)+' km · '+Math.round(r.up)+' Höhenmeter · '+r.info;$('rDone').textContent=beenText(r.been,true)||'Hier bist du noch nicht gefahren.';
+  $('rName').textContent=r.name;$('rInfo').textContent=dec(r.len/1000)+' km · '+Math.round(r.up)+' Höhenmeter · '+r.info;{const p=beenLine(r.been,'p',true);p.id='rDone';if(!p.textContent)p.textContent='Hier bist du noch nicht gefahren.';$('rDone').replaceWith(p)}
   $('rGo').textContent=underway()?'Neue Fahrt auf dieser Strecke':'Diese Strecke wählen';$('rDel').hidden=!r.gpx;$('rDel').textContent='Löschen';$('rAll').hidden=!!r.gpx;
   const b=span(r),high=Math.max(60,b.hi-b.lo);
   $('rProf').innerHTML=`<path d="${slopeShape(r,b.lo,high,400)}" fill="#1c8c96"/><line id="rLine" y1="0" y2="100" stroke="#ff5a3c" stroke-width="3" vector-effect="non-scaling-stroke"/>`;
