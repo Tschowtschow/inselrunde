@@ -31,7 +31,7 @@ const byId=Object.fromEntries(CAST.map(c=>[c.id,c]));
    r[id]: w Schwellenleistung, w0 am Anfang, won und lost aus deiner Sicht, row Siege in Folge, last {t,won,wo,by}. log: Siege mit Zeitpunkt */
 const KEY=accounts.key('inselrunde-karriere');
 const load=()=>{let q={};try{q=obj(JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){console.warn('Karriere:',e.message)}
- const k={...q,ftp:num(q.ftp,cfg.ftp),n:num(q.n),r:{...obj(q.r)},log:Array.isArray(q.log)?q.log:[],liga:obj(q.liga),tour:q.tour||null,tours:Array.isArray(q.tours)?q.tours:[],story:q.story&&obj(q.story).done?{done:obj(q.story.done),fails:obj(q.story.fails)}:{done:{},fails:{}}};
+ const k={...q,ftp:num(q.ftp,cfg.ftp),n:num(q.n),r:{...obj(q.r)},log:Array.isArray(q.log)?q.log:[],liga:obj(q.liga),tour:q.tour||null,tours:Array.isArray(q.tours)?q.tours:[],story:q.story&&obj(q.story).done?{...q.story,done:obj(q.story.done),fails:obj(q.story.fails)}:{done:{},fails:{}}};
  for(const c of CAST){const o=obj(k.r[c.id]),w=num(o.w,k.ftp*c.f);k.r[c.id]={won:num(o.won),lost:num(o.lost),row:num(o.row),w,w0:num(o.w0,w),last:o.last||null}}
  return k};
 let k=load();addEventListener('storage',e=>{if(e.key===KEY)k=load()});
@@ -65,7 +65,7 @@ const tour=self.rundfahrt?.({...api,CAST,state:()=>k,keep,hold,only:()=>{if(stor
  go:q=>{$('dCareer').close();api.rideTour(q)},done:()=>{api.wear(null);for(const b of BOTS)if(b.race)release(b);since=0;next=240}});
 const liga=tour&&self.liga?.({konto,rivals:CAST,state:()=>k.liga,keep,power:id=>k.r[id].w,ftp:()=>k.ftp,dice:tour.dice,NAMES:tour.NAMES,earn:(n,text)=>konto.earn(n,text)});
 const done=()=>{for(const b of BOTS)if(b.race)release(b);api.wear(null);since=0;next=240};
-const story=liga&&self.kampagne?.({...api,CAST,state:()=>k,keep,tour,liga,boss:(...a)=>boss(...a),powerHold:hold,ftp:()=>k.ftp,done,only:()=>{tour.armed=null},go:q=>{$('dCareer').close();api.rideTour(q)},open:(...a)=>show_(...a)});
+const story=liga&&self.kampagne?.({...api,CAST,state:()=>k,keep,tour,liga,boss:(...a)=>boss(...a),powerHold:hold,power:id=>k.r[id].w,stage,table:(...a)=>api.ui().table(...a),paint:()=>paint(),ftp:()=>k.ftp,done,only:()=>{tour.armed=null},go:q=>{$('dCareer').close();api.rideTour(q)},open:(...a)=>show_(...a)});
 /* Abschnitt vor dir, der sich für ein Rennen eignet: bis zu einer Passhöhe oder ein Stück flache Straße */
 function stretch(){
  const from=ride.d+clamp(ride.v*22,130,300),end=api.end();

@@ -6,10 +6,16 @@
      training Vorgaben eines Workouts treffen. steps wie bei PLANS in index.html
      liga     das nächste Ligarennen, goal: mindestens dieser Platz
      duell    gegen einen Rivalen, von from über len Meter
+     folgen   an der Seite von wen bleiben, der gleichmäßig mit f mal deiner FTP fährt. Mehr als 40 m Rückstand sind höchstens rest Sekunden erlaubt
+     etappe   Etappe nr des Etappenrennens race. gegen: am Ende in der Gesamtwertung vor diesem Rivalen liegen, sonst reicht ankommen
    on: Strecke aus TOURS, laps: Runden, bis: Passhöhe, an der die Mission endet. radio: [Anteil des Wegs, wer, Text].
-   Nach jedem Fehlversuch wird das Ziel drei Prozent leichter, höchstens fünfmal. Gewertet wird nur mit Trainer. */
+   Gewertet wird nur mit Trainer. Wie schwer alles ist, steht an einer Stelle: TUNE. */
 self.kampagne=api=>{
 const{ride,live,konto,CAST,el,dec,coin,clock,say,sound,state,keep,tour,liga}=api;
+/* ================= Schwierigkeit =================
+   Jede Vorgabe und jeder Gegner der Kampagne wird mit ease(m) malgenommen. stufen: Auswahl im Fenster, typ: Feinabstimmung je Art der Mission,
+   fehl: so viel leichter je Fehlversuch, höchstens max-mal */
+const TUNE={stufen:[['Leichter',.92],['Normal',1],['Härter',1.06]],typ:{zeit:1,training:1,liga:1,duell:1,folgen:1,etappe:1},fehl:.03,max:5};
 const $=i=>document.getElementById(i),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 
 /* ================= Figuren ================= */
@@ -66,27 +72,87 @@ const CHAPTERS=[{id:'hafen',name:'Der Neue in der Hafenstadt',info:'Ein geliehen
   radio:[[.03,'rocco','Schönes Trikot. Das kannst du nachher zum Kettenputzen nehmen.'],[.5,'marga','Er atmet schwer. Jetzt Druck machen!'],[.72,'piet','Gleich kommt sein Sprint. Lass keine Lücke!']],
   gut:[['rocco','Das ... zählt nicht. Ich hatte ... Doch. Es zählt.'],['rocco','Hier, meine Rennreifen. Auf denen hat mich noch keiner geschlagen. Bis eben.'],['marga','Die halbe Stadt steht auf der Promenade, {name}. Vor ein paar Tagen kannte dich hier niemand.'],['nadia','Nicht schlecht für das Flachland. Wenn du Mut hast: Ich warte oben in den Bergen.'],['marga','Nadia. Die beste Bergfahrerin der Insel. Pack warme Sachen ein. Wir fahren hoch.']],
   schlecht:[['rocco','Tja. Die Bürste liegt in der Werkstatt.'],['marga','Du warst näher dran, als er zugibt. Mach es ihm früher schwer.']]}],
-  preis:{id:'tyre:rennen',text:'Roccos Rennreifen'}}];
-const SOON=[['Der Ruf der Berge','Nadia, die Serpentinen und das Drei-Tage-Rennen'],['Feuer und Asche','Über die Brücke zur Vulkaninsel, gegen Suki'],['Das Uhrwerk','Zeitfahren, Rückschläge und Henrike'],['Finale im Nordland','Die Große Rundfahrt und der Königspass']];
+  preis:{id:'tyre:rennen',text:'Roccos Rennreifen'}},
+{id:'berge',name:'Der Ruf der Berge',info:'Dünne Luft, steile Straßen und Nadia, die hier oben jeden Stein kennt.',missions:[
+ {id:'almweg',name:'Käse gegen Kaffee',typ:'zeit',f:.8,on:'alm',bis:'Hochalm',ziel:'Bring den Kaffee zur Hochalm, bevor die Zeit abläuft.',
+  vor:[['marga','Da oben auf der Hochalm steht Nadias Hütte. Sie hat uns ein Zimmer angeboten.'],['du','Einfach so?'],['marga','Gegen Kaffee. In den Bergen bezahlt man mit Dingen, die man hochtragen muss.'],['piet','Ich komme mit dem Lieferwagen nach. Du nimmst die Straße. Und nimm dir unten Zeit, es geht lange bergauf.']],
+  radio:[[.05,'marga','Schau nicht auf den Gipfel. Schau auf die nächste Kurve.'],[.4,'piet','Der Lieferwagen kocht. Ich warte kurz. Du kochst hoffentlich nicht.'],[.7,'nadia','Ich sehe dich schon von der Terrasse. Du schaukelst.'],[.92,'nadia','Noch zwei Kehren, dann riechst du den Käse.']],
+  gut:[['nadia','Pünktlich. Der Kaffee ist sogar noch warm.'],['nadia','Dein Tritt ist ordentlich, aber du kämpfst gegen den Berg. Morgen zeige ich dir, wie man mit ihm fährt.']],
+  schlecht:[['nadia','Der Kaffee ist kalt. Der Käse zum Glück auch, der muss das.'],['marga','Fahr unten gleichmäßiger, dann hast du oben noch etwas übrig.']]},
+ {id:'hinterrad',name:'An Nadias Hinterrad',typ:'folgen',wen:'nadia',f:.78,rest:60,on:'hirsch',laps:1,ziel:'Bleib auf der Hirschrunde bei Nadia. Mehr als 40 Meter Rückstand darfst du insgesamt höchstens eine Minute haben.',
+  vor:[['nadia','Lektion eins: Klappe halten und hinterherfahren.'],['du','Und Lektion zwei?'],['nadia','Siehst du, das war schon falsch.'],['marga','Sie fährt heute gemütlich. Für ihre Verhältnisse. Bleib an ihrem Hinterrad, dann nimmt sie dir den Wind weg.']],
+  radio:[[.04,'nadia','Bleib dicht dran. Eine Radlänge reicht.'],[.25,'nadia','Hier geht es hoch. Schalte, bevor es schwer wird, nicht danach.'],[.42,'nadia','Leise! Links im Wald stehen oft Hirsche.'],[.56,'nadia','Oben. Jetzt nicht aufhören zu treten, sonst bin ich weg.'],[.85,'nadia','Gar nicht übel. Du hast seit zehn Minuten nichts gefragt.']],
+  gut:[['nadia','Du kannst zuhören. Das können hier unten die wenigsten.'],['du','Wir stehen auf einem Berg.'],['nadia','Sage ich ja. Hier unten.']],
+  schlecht:[['nadia','Irgendwann habe ich mich umgedreht, und da war nur noch Wald.'],['marga','Lass die Lücke gar nicht erst aufgehen. Zufahren kostet mehr als dranbleiben.']]},
+ {id:'bergschule',name:'Die Schule der langen Berge',typ:'training',on:'nord',steps:[[240,.5,.72],[240,.95,.95],[120,.55,.55],[240,.95,.95],[120,.55,.55],[240,.98,.98],[180,.55,.45]],quote:60,ziel:'Triff in drei langen Bergintervallen mindestens 60 Prozent der Zeit die vorgegebene Leistung.',
+  vor:[['piet','Der Lieferwagen ist da, die Werkbank auch. Und Nadia hat einen Plan geschrieben.'],['nadia','Dreimal vier Minuten. So lange dauert hier jeder ordentliche Hügel.'],['du','Und ein unordentlicher?'],['nadia','Länger.'],['marga','Du hast ein Rennen vor dir. Drei Tage, drei Etappen. Dafür brauchst du genau das.']],
+  radio:[[.03,'piet','Warmfahren. Ich zähle für dich mit.'],[.18,'nadia','Erster Berg. Er ist vier Minuten lang. Mach ihn in Gedanken kürzer.'],[.44,'nadia','Zweiter Berg. Atme durch den Bauch.'],[.7,'nadia','Letzter. Der zählt, weil du ihn nicht mehr willst.'],[.9,'piet','Feierabend! Es gibt Käse. Es gibt hier immer Käse.']],
+  gut:[['nadia','Drei Berge, und keiner hat dich abgeworfen.'],['piet','Ich habe deine Kette geölt. Sie hat sich bedankt.']],
+  schlecht:[['nadia','Die Berge sind morgen auch noch da. Fang den ersten etwas ruhiger an.']]},
+ {id:'bergsee',name:'Eine Tasche für den Bergsee',typ:'zeit',f:.86,on:'see',laps:1,ziel:'Fahre die Bergsee-Runde und bring die Tasche zurück, bevor die Zeit abläuft.',
+  vor:[['jonte','{name}! Gut, dass ich dich treffe. Ich habe am Bergsee meine Tasche vergessen.'],['du','Was ist denn drin?'],['jonte','Meine Startnummer. Das Drei-Tage-Rennen schließt gleich die Anmeldung.'],['nadia','Zum Seeblick hoch, Tasche greifen, runter und zurück. Ich stoppe die Zeit. Aus Neugier.']],
+  radio:[[.05,'jonte','Blaue Tasche! Neben der Bank. Oder unter der Bank.'],[.3,'marga','Gleichmäßig hoch. Die Abfahrt schenkt dir Zeit, der Anstieg nimmt sie dir.'],[.49,'jonte','Hast du sie? Du hast sie! Es sind auch Brote drin, nimm dir eins.'],[.8,'nadia','Du liegst besser, als ich gedacht hätte. Bilde dir nichts darauf ein.']],
+  gut:[['jonte','Gerettet! Ich stehe auf der Liste. Und du übrigens auch, Marga hat unterschrieben.'],['du','Marga hat was?'],['marga','Du hättest ja doch Ja gesagt.']],
+  schlecht:[['jonte','Zu spät, aber sie machen für mich noch einmal auf. Probierst du es noch mal?']]},
+ {id:'generalprobe',name:'Generalprobe',typ:'liga',goal:5,ziel:'Fahre dein nächstes Ligarennen und werde mindestens Fünfter von zehn.',
+  vor:[['marga','Vor dem großen Rennen brauchst du ein kleines. Heute ist Liga.'],['alwin','Ich schaue zu. In meinem Alter ist das die schönste Art, Rennen zu fahren.'],['marga','Fahr aufmerksam. Schau, wer angreift, und lass dich nicht zu früh locken.']],
+  radio:[[.04,'marga','Ruhig bleiben. Am Start sind immer alle Weltmeister.'],[.35,'alwin','Der da vorn wackelt mit den Schultern. Der ist gleich fertig.'],[.6,'marga','Jetzt nach vorn arbeiten, einen nach dem anderen.'],[.85,'alwin','Sechster ist der erste, den keiner kennt. Los!']],
+  gut:[['alwin','Mit Köpfchen gefahren. Das habe ich gern gesehen.'],['marga','Die Form stimmt. Bleibt noch eine Sache: die Mauer.']],
+  schlecht:[['marga','Heute waren andere besser. Die Punkte zählen trotzdem, und morgen ist wieder Liga.']]},
+ {id:'mauerprobe',name:'Die Mauer',typ:'zeit',f:.9,on:'mauer',bis:'Die Mauer',ziel:'Erreiche die Höhe der Mauer, bevor die Zeit abläuft.',
+  vor:[['nadia','Das hier ist die Mauer. In ein paar Tagen entscheidet sich hier das Rennen.'],['du','Warum heißt sie Mauer?'],['nadia','Fahr hoch. Dann fragst du nicht mehr.'],['piet','Kleinster Gang ist geputzt. Du wirst ihn brauchen.']],
+  radio:[[.05,'marga','Merk dir jede Kurve. Du kommst wieder.'],[.45,'nadia','Hier greife ich normalerweise an. Das sage ich dir nur einmal.'],[.7,'piet','Falls du anhalten willst: Man fällt hier rückwärts um.'],[.9,'nadia','Die letzten hundert Meter gehören dem, der noch lächeln kann.']],
+  gut:[['nadia','Du lächelst nicht.'],['du','Das ist mein Lächeln.'],['nadia','Dann sehen wir uns am Start. Ab jetzt bringe ich dir nichts mehr bei.']],
+  schlecht:[['nadia','Jetzt weißt du, warum sie so heißt. Unten Kraft sparen, oben ausgeben.']]},
+ {id:'etappe1',name:'Drei Tage, Etappe 1',typ:'etappe',race:'berge',nr:0,on:'alm',f:.82,ziel:'Fahre die Almrunde. Deine Zeit zählt für die Gesamtwertung über alle drei Tage.',
+  vor:[['marga','Fünfzehn Fahrer, drei Etappen, eine Gesamtzeit. Wer am Ende am wenigsten Zeit gebraucht hat, gewinnt.'],['marga','Wer führt, trägt das Gelbe Trikot. Oben an den Pässen gibt es außerdem Bergpunkte.'],['rocco','Berge. Wer hat sich das denn ausgedacht?'],['nadia','Ich.']],
+  radio:[[.04,'marga','Heute gewinnst du das Rennen nicht. Aber du kannst es verlieren. Bleib vorn dabei.'],[.33,'marga','Gleich kommt die Bergwertung an der Hochalm.'],[.6,'jonte','Danke noch mal für die Tasche! Tut mir leid, dass ich dich jetzt überholen muss.'],[.9,'marga','Bis zur Linie fahren! Hinten zählt jede Sekunde.']],
+  gut:[['marga','Der erste Tag ist geschafft. Schau dir die Gesamtwertung an, dann schlaf dich aus.'],['nadia','Morgen wird es länger. Und höher.']]},
+ {id:'etappe2',name:'Drei Tage, Etappe 2',typ:'etappe',race:'berge',nr:1,on:'quer',f:.82,ziel:'Fahre die Inselquerung über den Gipfelpass, die längste Etappe des Rennens.',
+  vor:[['marga','Die Königsetappe. Einmal quer über die Insel und über den Gipfelpass.'],['alwin','Iss früh, trink oft und sei nie der Erste, der müde wird.'],['suki','Ich greife heute sofort an!'],['marga','Lass sie. Der Pass kommt erst nach der Hälfte.']],
+  radio:[[.05,'suki','Tschühüs!'],[.3,'piet','Trinken! Ich sehe das von hier.'],[.5,'marga','Hier beginnt der Gipfelpass. Such dir deinen Rhythmus.'],[.62,'nadia','Da bist du ja noch.'],[.7,'marga','Oben. Jetzt rollen lassen und weitertreten, Nadia ist in der Ebene verwundbar.'],[.92,'marga','Hol jede Sekunde. Morgen wirst du sie brauchen.']],
+  gut:[['jonte','Ich spüre meine Beine nicht mehr. Sind sie noch dran?'],['marga','Eine Etappe noch. Morgen steht die Mauer im Weg.'],['nadia','Und ich.']]},
+ {id:'etappe3',name:'Nadia an der Mauer',typ:'etappe',boss:1,race:'berge',nr:2,gegen:'nadia',on:'mauer',f:.82,ziel:'Fahre die Schlussetappe über die Mauer und liege am Ende in der Gesamtwertung vor Nadia.',
+  vor:[['nadia','Drei Tage. Jetzt wissen wir gleich, ob ich eine gute Lehrerin bin.'],['du','Und wenn ich gewinne?'],['nadia','Dann war ich eine zu gute.'],['marga','Du kennst die Mauer. Nadia ist oben am stärksten, du im Flachen. Verlier am Berg nicht zu viel und hol sie danach.'],['piet','Unten im Bild siehst du, wie es zwischen euch steht. Schau nicht zu oft hin.']],
+  radio:[[.05,'marga','Vor dem Berg Zeit gutmachen, da mag sie es nicht.'],[.3,'nadia','Weißt du noch, wo ich normalerweise angreife?'],[.42,'marga','Zähne zusammenbeißen! Es sind nur noch ein paar Kurven.'],[.55,'marga','Drüber! Ab hier ist es dein Rennen. Alles, was du hast!'],[.88,'piet','Ich kann nicht hinsehen. Marga, sag mir, was passiert!']],
+  gut:[['nadia','Am Berg geschlagen. Auf meiner eigenen Mauer.'],['nadia','Nimm das hier. Mein altes Bergrad. Leicht wie eine Feder und zu schade für die Wand.'],['piet','Darf ich es zuerst anfassen?'],['suki','Schön habt ihr es hier. Und so kühl! Bei mir zu Hause raucht der Berg.'],['marga','Die Feuerinsel. {name}, lass die warmen Sachen hier.']],
+  schlecht:[['nadia','Noch nicht. Aber ich musste mich umdrehen, und das mache ich sonst nie.'],['marga','Vergiss den Rückstand. Du fährst nur die Mauer noch einmal, und diesmal reicht es, wenn du sie dort schlägst.']]}],
+  preis:{id:'frame:berg',text:'Nadias Bergrad'}}];
+const SOON=[['Feuer und Asche','Über die Brücke zur Vulkaninsel, gegen Suki'],['Das Uhrwerk','Zeitfahren, Rückschläge und Henrike'],['Finale im Nordland','Die Große Rundfahrt und der Königspass']];
 const ALL=CHAPTERS.flatMap(c=>c.missions);
 const st=()=>{const k=state();return k.story??={done:{},fails:{}}},stars=m=>st().done[m.id]?.stars||0;
-const upNext=()=>ALL.find(m=>!stars(m)),ease=m=>1-.03*Math.min(5,st().fails[m.id]||0);
+const upNext=()=>ALL.find(m=>!stars(m)),soft=m=>Math.min(TUNE.max,st().fails[m.id]||0),grade=()=>TUNE.stufen[st().stufe??1]?st().stufe??1:1;
+const ease=m=>TUNE.stufen[grade()][1]*(TUNE.typ[m.typ]||1)*(1-TUNE.fehl*soft(m)),floor=m=>m.goal+Math.round(soft(m)/2); // floor: Platz, der nach Fehlversuchen noch reicht
 const text=t=>t.replaceAll('{name}',/^Fahrer \d+$/.test(api.name())?'der Neue':api.name());
 
 /* ================= Vorgaben ================= */
 const tourOf=m=>api.tours().find(q=>q.id===(m.typ==='liga'?liga.next().tour:m.on));
 const length=m=>{const q=tourOf(m);if(m.typ==='liga')return q.LEN*liga.next().laps;if(m.typ==='duell')return m.from+m.len;if(m.bis)return q.marks.find(x=>x[0]===m.bis)?.[1]||q.LEN;return q.LEN*(m.laps||1)};
 const goalTime=m=>tour.split(tourOf(m),api.ftp()*m.f*ease(m),api.my().mass,api.my().cda,true,length(m));
-const fieldTimes=n=>n.field.map(o=>tour.split(api.tours().find(q=>q.id===n.tour),o.w*n.f*api.powerHold(length({typ:'liga'})/8),o.kg+8.5,o.cda,false,length({typ:'liga'})).end).sort((a,b)=>a-b);
+const fieldTimes=(n,e)=>n.field.map(o=>tour.split(api.tours().find(q=>q.id===n.tour),o.w*n.f*e*api.powerHold(length({typ:'liga'})/8),o.kg+8.5,o.cda,false,length({typ:'liga'})).end).sort((a,b)=>a-b);
 const bossWatts=(m,q)=>{const c=CAST.find(c=>c.id===m.gegen),w=state().r[c.id].w*.95*ease(m)*api.powerHold(m.len/9);return tour.wattsFor(q,m.len,tour.split(q,w*(c.art==='antritt'?.99:1),c.kg+8.5,c.cda,true,m.len).end)};
+/* Etappenrennen: story.race hält Feld und Ergebnis je Etappe, res[id]={me:[Zeit, Bergpunkte], f:[[Zeit, Bergpunkte], …]}. Eine wiederholte Etappe ersetzt nur ihr eigenes Ergebnis */
+const FIELD=14;
+function raceOf(m){const s=st();if(s.race?.id===m.race)return s.race;
+ const seed=m.race+Date.now(),rnd=tour.dice(seed),names=[...tour.NAMES].sort(()=>rnd()-.5),n=FIELD-CAST.length;
+ s.race={id:m.race,seed,res:{},field:[...CAST.map(c=>({n:c.name,id:c.id,kg:c.kg,cda:c.cda,w:Math.round(api.power(c.id))})),...Array.from({length:n},(_,i)=>{const kg=Math.round(57+rnd()*26);return{n:names[i],kg,cda:.3,w:Math.round(clamp(api.ftp()*(kg/75)**.7*(.62+.36*(i+rnd())/n),kg*1.2,kg*5.4))}})]};keep();return s.race}
+const foe=(r,m)=>m.gegen?r.field.findIndex(o=>o.id===m.gegen):-1;
+/* Nach einem Fehlversuch reicht es, den Gegner auf der Etappe selbst zu schlagen. Sonst wäre ein großer Rückstand aus den Tagen davor nicht mehr aufzuholen */
+const easier=m=>!!m.gegen&&soft(m)>0;
+const stageField=(m,r)=>tour.stageTimes(tourOf(m),r.field,m.f*ease(m),r.seed+m.nr);
+/* Gesamtzeit oder Bergpunkte (what 1) vor der Etappe m, ohne m für alle Etappen. i: Platz im Feld, sonst du */
+const total=(r,m,i,what=0)=>ALL.filter(x=>x.race===r.id&&(!m||x.nr<m.nr)&&r.res[x.id]).reduce((a,x)=>a+(i===undefined?r.res[x.id].me:r.res[x.id].f[i])[what],0);
+const ranking=(r,m,what=0)=>[{n:'Du',me:true},...r.field.map((o,i)=>({n:o.n,i}))].map(o=>({...o,t:total(r,m,o.i),b:total(r,m,o.i,1)})).sort((a,b)=>what?b.b-a.b||a.t-b.t:a.t-b.t||!!b.me-!!a.me);
 /* Was die Mission verlangt, in einem Satz */
 const memo={};
 function demand(m){
- const q=tourOf(m),len=length(m),k=[m.id,m.typ,len,m.gegen&&state().r[m.gegen].w,ease(m),api.ftp(),api.my().mass,api.my().cda,m.typ==='liga'&&liga.next().seed].join();if(memo[k])return memo[k];
+ const q=tourOf(m),len=length(m),k=[m.id,m.typ,len,m.gegen&&state().r[m.gegen].w,ease(m),api.ftp(),api.my().mass,api.my().cda,m.typ==='liga'&&liga.next().seed,m.typ==='etappe'&&JSON.stringify(st().race?.res||0)+(st().race?.seed||0)].join();if(memo[k])return memo[k];
  const km=dec(len/1000)+' km',mins=w=>Math.max(1,Math.round(tour.split(q,w,api.my().mass,api.my().cda,true,len).end/60));let o;
  if(m.typ==='zeit'){const t=goalTime(m).end;o=[km,'Zeit '+clock(t),'etwa '+Math.round(api.ftp()*m.f*ease(m)/5)*5+' W']}
- else if(m.typ==='training')o=[Math.round(m.steps.reduce((a,s)=>a+s[0],0)/60)+' min','Spitze '+Math.round(1.1*api.ftp()*ease(m)/5)*5+' W'];
- else if(m.typ==='liga'){const t=fieldTimes(liga.next()),g=m.goal?m.goal+Math.round((1-ease(m))/.06):3;o=[km,'etwa '+Math.round(t[g-1]/60)+' min','etwa '+tour.wattsFor(q,len,t[g-1])+' W für Platz '+g]}
+ else if(m.typ==='training')o=[Math.round(m.steps.reduce((a,s)=>a+s[0],0)/60)+' min','Spitze '+Math.round(Math.max(...m.steps.map(s=>s[2]))*api.ftp()*ease(m)/5)*5+' W'];
+ else if(m.typ==='liga'){const t=fieldTimes(liga.next(),ease(m)),g=m.goal?floor(m):3;o=[km,'etwa '+Math.round(t[g-1]/60)+' min','etwa '+tour.wattsFor(q,len,t[g-1])+' W für Platz '+g]}
+ else if(m.typ==='folgen')o=[km,'etwa '+mins(api.ftp()*m.f*ease(m))+' min','etwa '+Math.round(api.ftp()*m.f*ease(m)/5)*5+' W'];
+ else if(m.typ==='etappe'){const r=raceOf(m),S=stageField(m,r).map(s=>s.end),i=foe(r,m),sum=i<0?0:total(r,m,i)-total(r,m),goal=i<0?[...S].sort((a,b)=>a-b)[4]:S[i]+(easier(m)?Math.max(0,sum):sum);o=[km,Math.round(q.up)+' Hm','etwa '+tour.wattsFor(q,len,goal)+' W '+(i<0?'für Platz 5':'gegen '+who(m.gegen).name)]}
  else o=[km,'etwa '+mins(api.ftp()*.8)+' min',...(m.typ==='duell'?['etwa '+bossWatts(m,q)+' W']:['ohne Zeitvorgabe'])];
  return memo[k]=o}
 
@@ -113,16 +179,28 @@ function begin(){
  const m=armed,q=tourOf(m),len=length(m);run={m,q,len,real:0,radio:[...(m.radio||[])],fails:st().fails[m.id]||0};
  if(m.typ==='zeit')run.goal=goalTime(m);
  if(m.typ==='liga'){const n=liga.next();run.race=n;tour.launch({q,len,field:n.field,f:n.f*ease(m),seed:n.seed+run.fails,title:'Ligarennen '+n.nr,end:r=>finish({...r,ok:r.place<=place(m)})})}
+ if(m.typ==='folgen')run.lead={s:tour.split(q,api.ftp()*m.f*ease(m),api.my().mass,api.my().cda,false,len),out:0};
+ if(m.typ==='etappe'){const r=raceOf(m);if(m.nr){const y=ranking(r,m)[0].me,b=ranking(r,m,1)[0].me;if(y||b)api.wear(y?'gelb':'kuppe')}
+  tour.launch({q,len,field:r.field.map((o,i)=>({...o,t:total(r,m,i)})),total:total(r,m),f:m.f*ease(m),seed:r.seed+m.nr,title:'Etappe '+(m.nr+1),end:o=>stageEnd(m,r,o)})}
  if(m.typ==='training'){const f=ease(m);api.startWork({id:'kampagne',name:m.name,steps:m.steps.map(([s,a,b])=>[s,a*f,b*f])});run.total=m.steps.reduce((a,s)=>a+s[0],0)}
  $('miName').textContent=m.name||liga.name+', Rennen '+run.race.nr;$('mission').hidden=false;paint()}
-const place=m=>m.goal?m.goal+Math.round((1-ease(m))/.06):10;
+const place=m=>m.goal?floor(m):10;
+/* Zeiten mit Bonussekunden für die ersten drei eintragen */
+function stageEnd(m,r,o){
+ const l=[{time:o.time},...o.order.map((x,i)=>({time:x.time,i}))].sort((a,b)=>a.time-b.time),bonus=i=>tour.BONUS[l.findIndex(x=>x.i===i)]||0,
+  res={me:[o.time-bonus(),o.got],f:o.order.map((x,i)=>[x.time-bonus(i),x.b])},old=r.res[m.id];
+ const real=run.real>ride.t*.97&&!ride.test,sum=(x,i)=>total(r,m,i)+(i===undefined?x.me:x.f[i])[0],j=foe(r,m),whole=j<0?0:sum(res,j)-sum(res),day=j<0?0:res.f[j][0]-res.me[0],byDay=easier(m)&&day>whole,lead=byDay?day:whole,ok=j<0||lead>0;
+ if(real&&ok&&(!old||res.me[0]<old.me[0]))r.res[m.id]=res; // gespeichert wird in finish()
+ finish({...o,ok,lead,byDay,all:1+r.field.filter((_,i)=>sum(res,i)<sum(res)).length})}
 const timeAt=(s,d,len)=>{const i=Math.floor(d/100),a=s[i]??s.end,b=s[i+1]??s.end,span=s[i+1]===undefined?Math.max(1,len-i*100):100;return a+(b-a)*clamp((d-i*100)/span,0,1)};
 function paint(){
  const{m,len,goal}=run,left=Math.max(0,len-ride.d),km=left<1000?Math.round(left/10)*10+' m':dec(left/1000)+' km';
  if(m.typ==='training'){$('miGoal').textContent='Halte die Vorgabe';$('miLeft').textContent='noch '+clock(Math.max(0,run.total-ride.t));return}
  $('miLeft').textContent='noch '+km;
  if(goal){const s=timeAt(goal,Math.min(ride.d,len),len)-ride.t;$('miGoal').textContent=Math.abs(s)<1?'Genau im Zeitplan':clock(Math.abs(s))+(s>0?' Vorsprung auf die Zeit':' hinter der Zeit');$('mission').dataset.on=s>=-1?'ja':'nein'}
- else if(m.typ==='liga')$('miGoal').textContent=tour.status()?.replace(/^.*?: /,'')||'';
+ else if(m.typ==='folgen'){const g=tour.where(run.lead.s,ride.t,len)-ride.d,name=who(m.wen).name,left=Math.max(0,Math.ceil(m.rest-run.lead.out));$('miGoal').textContent=g>40?name+' ist '+Math.round(g)+' m weg! Noch '+left+' s Zeit':g>0?'Du bist dran, '+Math.round(g)+' m hinter '+name:'Du fährst vor '+name;$('mission').dataset.on=g>40?'nein':'ja'}
+ else if(m.gegen&&m.typ==='etappe'){const n=who(m.gegen).name,g=tour.behind(n),e=g-total(raceOf(m),m)+total(raceOf(m),m,foe(raceOf(m),m)),day=easier(m)&&e<g,s=day?e:g;$('miGoal').textContent=(day?'Etappe ':'Gesamt ')+clock(Math.abs(s))+(s>0?' hinter ':' vor ')+who(m.gegen).name;$('mission').dataset.on=s>0?'nein':'ja'}
+ else if(m.typ==='liga'||m.typ==='etappe')$('miGoal').textContent=tour.status()?.replace(/^.*?: /,'')||'';
  else $('miGoal').textContent=m.typ==='duell'?ride.d<m.from?'Einrollen, das Duell startet in '+Math.max(0,Math.round((m.from-ride.d)/10)*10)+' m':'Schlage '+who(m.gegen).name+'!':'Komm gut an'}
 let paintT=0;
 function tick(dt){
@@ -132,18 +210,22 @@ function tick(dt){
  const{m,len}=run;if(live.trainer)run.real+=dt;
  const part=m.typ==='training'?ride.t/run.total:ride.d/len;if(run.radio.length&&part>=run.radio[0][0]){const[,id,t]=run.radio.shift();funk(id,t)}
  if(m.typ==='duell'&&!run.duel&&ride.d>150)run.duel=api.boss(CAST.find(c=>c.id===m.gegen),m.from,len,.95*ease(m),r=>r?finish({...r,ok:r.won,time:ride.t}):lost());
+ if(m.typ==='folgen'){const L=run.lead,d=tour.where(L.s,ride.t,len);api.stage([{c:CAST.find(c=>c.id===m.wen),d,v:tour.where(L.s,ride.t+1,len)-d,lane:.5}],ride.t<3);
+  if(ride.d>400&&d-ride.d>40&&(L.out+=dt)>m.rest)return finish({time:ride.t,ok:false});if(ride.d>=len)return finish({time:ride.t,ok:true,out:L.out})}
  if((paintT+=dt)>.25&&run){paintT=0;paint()}
  if(run&&(m.typ==='zeit'||m.typ==='fahrt')&&ride.d>=len){const time=ride.t-(ride.d-len)/Math.max(1,ride.v);finish({time,ok:m.typ==='fahrt'||time<=run.goal.end})}}
 const lost=()=>{drop();armed=null;say('Das Duell ist abgebrochen. Starte die Mission unter „Karriere“ noch einmal.',8000)};
 /* Ende eines Workouts, aus index.html. true, wenn es zur Mission gehörte */
 function trained(o,hit){if(run?.m.typ!=='training')return false;finish({time:ride.t,hit:hit||0,ok:!!o?.done&&(hit||0)>=run.m.quote});return true}
-const rate=(m,r,goal)=>m.typ==='zeit'?r.time<=goal*.94?3:r.time<=goal*.97?2:1:m.typ==='training'?r.hit>=90?3:r.hit>=75?2:1:m.typ==='liga'?r.place===1?3:r.place<=3?2:1:m.typ==='duell'?r.lead>=8?3:r.lead>=2.5?2:1:3;
+const rate=(m,r,goal)=>m.typ==='zeit'?r.time<=goal*.94?3:r.time<=goal*.97?2:1:m.typ==='training'?r.hit>=90?3:r.hit>=75?2:1:m.typ==='liga'?r.place===1?3:r.place<=3?2:1:m.typ==='duell'?r.lead>=8?3:r.lead>=2.5?2:1:m.typ==='folgen'?r.out<=5?3:r.out<=25?2:1:m.typ==='etappe'?m.gegen?r.lead>=30?3:r.lead>=8?2:1:r.place<=2?3:r.place<=6?2:1:3;
 function finish(r){
  const{m,goal,race}=run,s=st(),counts=run.real>ride.t*.97&&!ride.test;run=null;armed=null;quietRadio();api.done();
  const score=r.ok?rate(m,r,goal?.end):0,o=result={m,ok:r.ok,stars:score,counts,facts:[],coins:0};
  if(m.typ==='zeit')o.facts.push('Deine Zeit: '+clock(r.time)+', Ziel: '+clock(goal.end)+'.');
  if(m.typ==='training')o.facts.push(r.hit+' Prozent im Ziel.');if(m.typ==='liga')o.facts.push('Platz '+r.place+' von 10.');
  if(m.typ==='duell')o.facts.push(r.ok?dec(r.lead)+' s Vorsprung.':'Rückstand: '+dec(-r.lead)+' s.');
+ if(m.typ==='folgen')o.facts.push(r.ok?Math.round(r.out)+' von '+m.rest+' s abgehängt.':'Du warst länger als '+m.rest+' s abgehängt.');
+ if(m.typ==='etappe')o.facts.push('Platz '+r.place+' von '+(FIELD+1)+', Gesamtrang '+r.all+'.'+(r.got?' '+r.got+(r.got===1?' Bergpunkt.':' Bergpunkte.'):''),...(m.gegen?[(r.byDay?'Auf der Etappe ':'Gesamt ')+(r.ok?'':'fehlen dir ')+(Math.abs(r.lead)<60?dec(Math.abs(r.lead))+' s':clock(Math.abs(r.lead))+' min')+(r.ok?' vor ':' auf ')+who(m.gegen).name+'.']:[]));
  let last=false;
  if(counts){
   const old=stars(m),book=[];
@@ -162,22 +244,34 @@ const reset=()=>drop(); // armed bleibt: Ein Neustart am Anfang der Strecke begi
 
 /* ================= Fenster ================= */
 const star=n=>{const e=el('span',{className:'stars',textContent:'★'.repeat(n)+'☆'.repeat(3-n)});e.setAttribute('aria-label',n+' von 3 Sternen');return e};
-const lead=m=>m.typ==='duell'?m.gegen:m.vor?.[0][0]||'marga';
+const lead=m=>m.gegen||m.wen||m.vor?.[0][0]||'marga';
 const chips=(...l)=>el('ul',{className:'chips'},...l.map(textContent=>el('li',{textContent})));
 const outcome=()=>{if(!result)return[];const o=result;result=null;const b=[];
  if(o.season)b.push((o.season.move>0?'Aufgestiegen in die '+liga.name+'!':o.season.move<0?'Abgestiegen in die '+liga.name+'.':'Die Saison ist zu Ende: Platz '+o.season.place+'.')+(o.season.coins?' Dafür gibt es '+coin(o.season.coins)+'.':''));
- if(o.chapter)b.push('Kapitel „'+o.chapter.name+'“ geschafft!'+(o.gift?' Du bekommst '+o.gift+'. Zieh sie unter „Fahrer und Rad“ auf.':''));
- if(o.counts&&!o.ok&&o.m.id)b.push('Beim nächsten Versuch ist das Ziel etwas leichter.');if(o.coins)b.push('+'+coin(o.coins)+'.');
+ if(o.chapter)b.push('Kapitel „'+o.chapter.name+'“ geschafft!'+(o.gift?' Du bekommst '+o.gift+'. Du findest das Teil in der Garage.':''));
+ if(o.counts&&!o.ok&&o.m.id)b.push(o.m.typ==='etappe'?'Beim nächsten Versuch reicht es, wenn du auf der Etappe vor '+who(o.m.gegen).name+' ins Ziel kommst.':'Beim nächsten Versuch ist das Ziel etwas leichter.');if(o.coins)b.push('+'+coin(o.coins)+'.');
  return[el('div',{className:'loot'},el('h3',{},(o.m.name||'Ligarennen')+(o.counts?o.ok?' geschafft ':' noch nicht geschafft':', Probefahrt'),...(o.counts&&o.ok&&o.m.id?[star(o.stars)]:[])),el('p',{textContent:[...o.facts,...b].join(' ')}))]};
+const path=(c,n)=>el('ol',{className:'path'},...c.missions.map((m,k)=>{const s=stars(m),now=m===n,b=el('button',{disabled:!s||m.typ==='liga',onclick:()=>start(m)},face(lead(m),46),el('span',{},el('b',{textContent:s||now?m.name:'Mission '+(k+1)}),el('small',{textContent:s?m.typ==='liga'?'geschafft':'geschafft, noch einmal fahren':now?'als Nächstes':'noch gesperrt'})),...(s?[star(s)]:[]));const li=el('li',{className:s?'done':now?'now':'shut'},b);return li}));
+/* Gesamtwertung des Etappenrennens, sobald eine Etappe gefahren ist */
+function standings(c,n){
+ const r=st().race;if(!r||!c.missions.some(m=>m.race===r.id)||!Object.keys(r.res).length)return[];
+ const G=ranking(r),H=ranking(r,null,1).filter(o=>o.b),me=G.findIndex(o=>o.me),rows=G.map((o,i)=>[o,i]).filter(([,i])=>i<5||Math.abs(i-me)<2),
+  t=api.table(['Platz','Fahrer','Zeit'],rows.map(([o,i])=>[i+1+'',o.n,i?tour.gap(o.t-G[0].t):clock(o.t)]));
+ t.className='liga';rows.forEach(([o],i)=>{if(o.me)t.tBodies[0].rows[i].className='me'});
+ return[el('h3',{textContent:'Drei-Tage-Rennen, Gesamtwertung'}),t,...(H[0]?[el('p',{className:'fine',textContent:'Bergwertung: '+H.slice(0,3).map(o=>o.n+' '+o.b).join(', ')+'.'})]:[])]}
+/* Auswahl der Schwierigkeit, gilt für alle Missionen und Ligarennen */
+const choose=()=>{const b=el('div',{className:'bar',role:'group',style:'margin:0 0 6px'},...TUNE.stufen.map(([n],i)=>{const e=el('button',{textContent:n,onclick:()=>{st().stufe=i;keep();api.paint()}});e.setAttribute('aria-pressed',i===grade());return e}));b.setAttribute('aria-label','Schwierigkeit');return b};
 function view(){
  const n=upNext(),out=outcome(),c=CHAPTERS.find(c=>c.missions.includes(n))||CHAPTERS.at(-1),i=CHAPTERS.indexOf(c),got=c.missions.reduce((a,m)=>a+stars(m),0);
  return[...out,el('div',{className:'chapter'},el('small',{textContent:'Kapitel '+(i+1)+' von '+(CHAPTERS.length+SOON.length)}),el('b',{textContent:c.name}),el('span',{textContent:c.info}),el('span',{className:'stars',textContent:'★ '+got+' von '+c.missions.length*3})),
-  ...(n?[el('div',{className:'brief'},face(lead(n),104),el('div',{},el('small',{textContent:'Mission '+(c.missions.indexOf(n)+1)+(n.boss?', Endgegner':'')}),el('b',{textContent:n.name}),el('p',{textContent:n.ziel}),chips(...demand(n)))),
+  ...(n?[el('div',{className:'brief'},face(lead(n),104),el('div',{},el('small',{textContent:'Mission '+(c.missions.indexOf(n)+1)+(n.boss?', Endgegner':'')}),el('b',{textContent:n.name}),el('p',{textContent:easier(n)?'Komm auf der Schlussetappe vor '+who(n.gegen).name+' ins Ziel oder hol den Rückstand in der Gesamtwertung auf.':n.ziel}),chips(...demand(n)))),
     el('div',{className:'bar',style:'margin:0 0 6px'},el('button',{className:'go',textContent:st().fails[n.id]?'Noch einmal versuchen':'Mission starten',onclick:()=>start(n)}))]
-   :[el('p',{textContent:'Kapitel 1 ist geschafft. Kapitel 2 ist noch nicht fertig. Bis dahin kannst du Sterne nachholen, in der Liga aufsteigen oder eine Rundfahrt gewinnen.'})]),
-  el('ol',{className:'path'},...c.missions.map((m,k)=>{const s=stars(m),now=m===n,b=el('button',{disabled:!s||m.typ==='liga',onclick:()=>start(m)},face(lead(m),46),el('span',{},el('b',{textContent:s||now?m.name:'Mission '+(k+1)}),el('small',{textContent:s?m.typ==='liga'?'geschafft':'geschafft, noch einmal fahren':now?'als Nächstes':'noch gesperrt'})),...(s?[star(s)]:[]));const li=el('li',{className:s?'done':now?'now':'shut'},b);return li})),
+   :[el('p',{textContent:'Du hast alle fertigen Kapitel geschafft. Kapitel '+(CHAPTERS.length+1)+' ist noch in Arbeit. Bis dahin kannst du Sterne nachholen, in der Liga aufsteigen oder eine Rundfahrt gewinnen.'})]),
+  path(c,n),...standings(c,n),
+  ...CHAPTERS.slice(0,i).reverse().map((c,j)=>el('details',{className:'past'},el('summary',{textContent:'Kapitel '+(i-j)+': '+c.name+', ★ '+c.missions.reduce((a,m)=>a+stars(m),0)+' von '+c.missions.length*3}),path(c,n))),
   el('h3',{textContent:'Wie es weitergeht'}),...SOON.map(([a,b],k)=>el('p',{className:'soon'},el('b',{textContent:'Kapitel '+(CHAPTERS.length+k+1)+': '+a}),el('small',{textContent:b+'. In Arbeit.'}))),
+  el('h3',{textContent:'Schwierigkeit'}),choose(),
   el('p',{className:'fine',textContent:'Alle Ziele richten sich nach deiner FTP von '+api.ftp()+' Watt, du änderst sie in den Einstellungen. Klappt eine Mission nicht, wird sie beim nächsten Mal etwas leichter. Gewertet wird nur mit Trainer.'})]}
-const brief=()=>{const n=upNext();return n?'Mission '+(ALL.indexOf(n)+1)+': '+n.name:''};
+const brief=()=>{const n=upNext();if(!n)return'';const i=CHAPTERS.findIndex(c=>c.missions.includes(n));return'Kapitel '+(i+1)+', Mission '+(CHAPTERS[i].missions.indexOf(n)+1)+': '+n.name};
 const ligaOpen=()=>stars(ALL.find(m=>m.id==='startnummer'))>0;
-return{tick,reset,view,brief,start,trained,ligaOpen,outcome,face,demand,CHAPTERS,ALL,WHO,stars,show,step,get scene(){return scene},get run(){return run},get armed(){return armed},set armed(v){armed=v}}};
+return{tick,reset,view,brief,start,trained,ligaOpen,outcome,face,demand,CHAPTERS,ALL,WHO,TUNE,standings,stars,show,step,get scene(){return scene},get run(){return run},get armed(){return armed},set armed(v){armed=v}}};
