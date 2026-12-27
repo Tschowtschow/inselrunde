@@ -62,9 +62,9 @@ const drop=()=>{if(act){act.end?.();act=null}rest=Math.max(rest,20)};
 const steep=(a,b,min)=>{for(let s=a;s<=b;s+=25)if(slope(ride.d+s)<min)return false;return true};
 
 /* Die Ziege am Gipfelpass */
-const goat=later(()=>{const b=beast.ziege,m=b.make(),y=b.leg+b.r*.72,g=group();g.add(m.g);
+const goat=later(()=>{const m=beast.ziege.make('m'),g=group();g.add(m.g);
  const t=tex(paint(256,128,(q,w,h)=>{q.fillStyle='#ffd21f';q.fillRect(0,0,w,h);q.fillStyle='#d8261c';for(let i=0;i<8;i++)for(let j=0;j<4;j++){q.beginPath();q.arc(i*32+16*(j%2)+8,j*32+16,8.5,0,7);q.fill()}}));
- mesh(new T.CylinderGeometry(b.r*1.13,b.r*1.16,b.len*.62,24,1,true).rotateX(PI/2),std(0xffffff,{map:t,side:T.DoubleSide,roughness:.8}),m.g,0,y-.01,.02).scale.y=1.05;m.g.scale.setScalar(1.35);g.visible=false;S.add(g);return{...m,box:g}});
+ m.bereit(({rumpf:[y,w,h]})=>{mesh(new T.CylinderGeometry(1,1,.42,24,1,true).rotateX(PI/2).scale(w*1.12,h*1.1,1),std(0xffffff,{map:t,side:T.DoubleSide,roughness:.8}),m.g,0,y,.01)});m.g.scale.setScalar(1.35);g.visible=false;S.add(g);return{...m,box:g}});
 const startGoat=s=>{const q=goat();q.box.visible=true;const top=ride.d+s,o={d:Math.max(ride.d+45,top-190),x:3,v:0,ph:0,state:0,lead:0};
  return{id:'ziege',size:1.5,g:q.box,end(){q.box.visible=false},step(dt){const gap=o.d-ride.d;
   if(!o.state&&gap<-6)o.state=1;                                             // du bist vorbei: sie nimmt die Verfolgung auf
@@ -110,7 +110,7 @@ const startDevil=()=>{const q=devil();q.g.visible=true;const o={d:ride.d+95,x:5.
   stand(q.g,o.d,o.x,o.on?0:PI-.5);return gap>-90}}};
 
 /* Schafstau. Wer nicht klingelt, kommt trotzdem ungebremst durch: Die Schafe springen im letzten Moment zur Seite */
-const flock=later(()=>Array.from({length:13},(_,i)=>{const m=beast.schaf.make();m.g.scale.setScalar(i%5===2?.68:rand(.92,1.12));m.g.visible=false;S.add(m.g);return m}));
+const flock=later(()=>Array.from({length:13},(_,i)=>{const m=beast.schaf.make(i%5===2?'k':i===6?'m':'w');m.g.scale.setScalar(rand(.92,1.1));m.g.visible=false;S.add(m.g);return m}));
 const horn=document.createElement('button');horn.className='go';horn.textContent='Klingeln (B)';horn.hidden=true;horn.style.justifySelf='center';document.querySelector('.low')?.prepend(horn);
 const ring=()=>{bell();act?.bell?.()};horn.onclick=ring;
 const startFlock=()=>{const F=flock(),d0=ride.d+230,Q=F.map((m,i)=>({m,d:d0+rand(-5,5),x:-3.6+7.2*(i+.5)/F.length+rand(-.3,.3),v:0,a:rand(-PI,PI),ph:rand(0,6),out:0}));let said=0,rung=0;Q.forEach(q=>q.m.g.visible=true);
@@ -208,8 +208,9 @@ let ufo=null,taken=false;const abduct=dt=>{
  if(t>16.5){q.g.visible=false;q.spot.material.opacity=0;S.remove(h.g);ufo=null}};
 let holiday=null,met=false;const beach=()=>{if(holiday===null&&memo.kuh){holiday=false;const r=byId.feuer;
   for(let i=Math.round(r.N*.2);i<r.N&&!holiday;i+=6)for(const s of[1,-1]){const p=r.P[i%r.N],n=r.right[i%r.N],x=p.x+n.x*s*10,z=p.z+n.z*s*10,y=ground(x,z);if(y<2.8||y>32||TOWNS.some(t=>Math.hypot(t.x-x,t.z-z)<t.r+40)||Math.abs(ground(x+2,z)-y)>.7||Math.abs(ground(x,z+2)-y)>.7||!free(x,z,11)||treesAt(x,z)||api.busyAt(p,60)||![-32,32].every(o=>sight(r.P[(i+Math.round(o/r.STEP)+r.N)%r.N],x,y+1.2,z)))continue;
-   const g=group(S,x,y,z),b=beast.kuh,m=b.make(),black=std(0x0c0d10,{roughness:.12,metalness:.6,envMapIntensity:1.4});g.add(m.g);const ey=b.nh*1.02+b.nr*.24,ez=b.nl+b.head*.42;for(const e of[-1,1])mesh(new T.SphereGeometry(1,16,12).scale(.035,.085,.1),black,m.hd,e*b.nr*.84,ey,ez);mesh(tube([[-b.nr*.84,ey+.05,ez+.02],[0,ey+.11,ez+.05],[b.nr*.84,ey+.05,ez+.02]],.016),black,m.hd);
-   for(let k=0;k<10;k++){const a=k/10*2*PI;mesh(new T.SphereGeometry(.055,8,6),std([0xff5f8a,0xffd34a,0xfff3e0][k%3]),m.hd,Math.cos(a)*b.nr*1.62,Math.sin(a)*b.nr*1.7-.02,.03)} // Blumenkette
+   const g=group(S,x,y,z),m=beast.kuh.make('w'),black=std(0x0c0d10,{roughness:.12,metalness:.6,envMapIntensity:1.4});g.add(m.g);
+   m.bereit(({auge:[ax,ay,az],hals:h,kopf:k})=>{const ey=ay-h[1],ez=az-h[2];for(const e of[-1,1])mesh(new T.SphereGeometry(1,16,12).scale(.022,.06,.075),black,m.hd,e*(ax+.015),ey,ez);mesh(tube([[-ax-.015,ey+.03,ez+.02],[0,ey+.09,ez+.06],[ax+.015,ey+.03,ez+.02]],.013),black,m.hd);
+    const u=new T.Vector3(0,k[1]-h[1],k[2]-h[2]),c=u.clone().multiplyScalar(.5);u.normalize();for(let i=0;i<12;i++){const a=i/12*2*PI,v=Math.sin(a)*.3;mesh(new T.SphereGeometry(.05,8,6),std([0xff5f8a,0xffd34a,0xfff3e0][i%3]),m.hd,Math.cos(a)*.24,c.y+u.z*v,c.z-u.y*v)}}); // Blumenkette
    const tw=mesh(new T.BoxGeometry(1.5,.03,2.6),std(0xffffff,{map:tex(paint(64,128,(q,w,h)=>{for(let i=0;i<8;i++){q.fillStyle=i%2?'#fff4e0':'#1f9aa8';q.fillRect(0,i*16,w,16)}}))}),g,1.7,.07,0);tw.castShadow=false;mesh(new T.CylinderGeometry(.03,.03,2.6,8),china(),g,2.6,1.3,-.9);mesh(new T.ConeGeometry(1.5,.55,16,1,true),std(0xf2643d,{side:T.DoubleSide}),g,2.6,2.6,-.9);
    mesh(new T.CylinderGeometry(.09,.06,.22,14),std(0xff9a3a,{transparent:true,opacity:.85,roughness:.1}),g,1.2,.2,1);mesh(new T.CylinderGeometry(.008,.008,.3,6),std(0xe03a4a),g,1.23,.36,1);
    g.rotation.y=Math.atan2(-n.x*s,-n.z*s)+.5;holiday={g,hd:m.hd};break}}
