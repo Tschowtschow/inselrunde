@@ -8,6 +8,7 @@ const {T,S,C,cfg,ride,live,sound,say,at,dirAt,slope,ground,push,put,bend,rider,l
 const V3=T.Vector3,PI=Math.PI,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,smooth=(v,a,b)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)},rand=(a,b)=>a+Math.random()*(b-a);
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches,_p=new V3(),_q=new V3(),_t=new V3();
 const memo=(()=>{try{return JSON.parse(localStorage.getItem(accounts.key('inselrunde-eier'))||'{}')}catch{return{}}})(),keep=()=>{try{localStorage.setItem(accounts.key('inselrunde-eier'),JSON.stringify(memo))}catch{}};
+addEventListener('storage',e=>{if(e.key!==accounts.key('inselrunde-eier'))return;try{const q=JSON.parse(e.newValue??localStorage.getItem(e.key)??'{}');for(const k of Object.keys(memo))delete memo[k];Object.assign(memo,q)}catch{}});
 const mesh=(g,m,p,x=0,y=0,z=0)=>{const q=new T.Mesh(g,m);q.position.set(x,y,z);q.castShadow=true;p?.add(q);return q};
 const group=(p,x=0,y=0,z=0)=>{const g=new T.Group();g.position.set(x,y,z);p?.add(g);return g};
 const later=f=>{let v;return()=>v??=f()}; // erst beim ersten Gebrauch bauen
