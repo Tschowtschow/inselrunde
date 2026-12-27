@@ -235,7 +235,7 @@ body.lobby #hud,body.garage #start{display:none}
 #gStats dd{margin:0;font-weight:700;font-size:19px;line-height:1.2;font-variant-numeric:tabular-nums}
 #gStats small{font-size:13px;margin-left:5px}#gStats .up{color:#17693f}#gStats .down{color:#b52c10}
 #gBody{flex:1;overflow-y:auto;padding:12px 16px 18px;overscroll-behavior:contain}
-#gBody fieldset{border:0;margin:0 0 14px;padding:0}#gBody legend{padding:0;margin-bottom:6px;font-weight:700}
+#gBody .reg span{flex:1}#gBody .reg small{display:block;font-size:14px;font-weight:500}#gBody .reg input{flex:none;width:46%}#gBody fieldset{border:0;margin:0 0 14px;padding:0}#gBody legend{padding:0;margin-bottom:6px;font-weight:700}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .opts button{background:#f3dfbd;text-align:left;padding:6px 12px;line-height:1.2}
 .opts.gfx{grid-template-columns:repeat(auto-fit,minmax(118px,1fr));margin:0 0 14px}
@@ -393,28 +393,29 @@ body.garage #hud{visibility:hidden}
   <header><div class="gh"><h2 id="gTitle" tabindex="-1" autofocus></h2><p id="gPurse"></p><button id="gOther"></button><button data-close class="x" aria-label="Schließen">✕</button></div><div class="tabs" id="gTabs" role="tablist"></div><dl id="gStats"></dl></header>
   <div id="gBody" role="tabpanel"></div><div id="gBuy" hidden><p id="gBuyText" role="status"></p><button id="gBuyGo" class="go"></button></div></div></dialog>
 
-<script src="tiere.js?v=20261227y"></script>
-<script src="tiere-formen.js?v=20261227y" async></script>
+<script src="tiere.js?v=20261227z"></script>
+<script src="tiere-formen.js?v=20261227z" async></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="accounts.js?v=20261227y"></script>
-<script src="trikots.js?v=20261227y"></script>
-<script src="eastereggs.js?v=20261227y"></script>
-<script src="aufgaben.js?v=20261227y"></script>
-<script src="emotes.js?v=20261227y"></script>
-<script src="album.js?v=20261227y"></script>
-<script src="publikum.js?v=20261227y"></script>
-<script src="nordstadt.js?v=20261227y"></script>
-<script src="bergwertung.js?v=20261227y"></script>
-<script src="liga.js?v=20261227y"></script>
-<script src="rundfahrt.js?v=20261227y"></script>
-<script src="kapitel.js?v=20261227y"></script>
-<script src="kampagne.js?v=20261227y"></script>
-<script src="rennen.js?v=20261227y"></script>
-<script src="insel.js?v=20261227y"></script>
-<script src="geist.js?v=20261227y"></script>
-<script src="loeschen.js?v=20261227y"></script>
-<script src="karriere.js?v=20261227y"></script>
-<script src="ereignisse.js?v=20261227y"></script>
+<script src="accounts.js?v=20261227z"></script>
+<script src="trikots.js?v=20261227z"></script>
+<script src="eastereggs.js?v=20261227z"></script>
+<script src="aufgaben.js?v=20261227z"></script>
+<script src="emotes.js?v=20261227z"></script>
+<script src="fahrer.js?v=20261227z"></script>
+<script src="album.js?v=20261227z"></script>
+<script src="publikum.js?v=20261227z"></script>
+<script src="nordstadt.js?v=20261227z"></script>
+<script src="bergwertung.js?v=20261227z"></script>
+<script src="liga.js?v=20261227z"></script>
+<script src="rundfahrt.js?v=20261227z"></script>
+<script src="kapitel.js?v=20261227z"></script>
+<script src="kampagne.js?v=20261227z"></script>
+<script src="rennen.js?v=20261227z"></script>
+<script src="insel.js?v=20261227z"></script>
+<script src="geist.js?v=20261227z"></script>
+<script src="loeschen.js?v=20261227z"></script>
+<script src="karriere.js?v=20261227z"></script>
+<script src="ereignisse.js?v=20261227z"></script>
 <script>
 {
 const $=i=>document.getElementById(i), T=self.THREE;
@@ -449,7 +450,7 @@ const LOOKS={
  farbe:{kleidung:'Alle Farben für Kleidung',rad:'Alle Farben fürs Rad'},emote:Object.fromEntries(self.emoteList)};
 const COLOURS={'#f6f1e4':'Weiß','#8a8f94':'Grau','#101214':'Schwarz'}; // für alle frei, jede andere Farbe gibt es im Shop
 const TINTS={kleidung:['cJersey','cAccent','cHelm','cShoe'],rad:['cFrame','cTape']}; // welche Farben eine Ware öffnet
-const FIT={lens:'ohne',hand:'ohne',socken:'ohne',schuh:'basis',band:'basis',flasche:'ohne',lack:'glanz',deko:'ohne',glow:'ohne',cm:180,pose:'griff',helm:'basis',kit:'basis',frame:'basis',wheel:'basis',tyre:'basis',muster:'uni',figur:'mann',hair:'kurz',beard:'ohne',
+const FIT={lens:'ohne',hand:'ohne',socken:'ohne',schuh:'basis',band:'basis',flasche:'ohne',lack:'glanz',deko:'ohne',glow:'ohne',cm:180,breite:50,fitness:50,pose:'griff',helm:'basis',kit:'basis',frame:'basis',wheel:'basis',tyre:'basis',muster:'uni',figur:'mann',hair:'kurz',beard:'ohne',
  cJersey:'#f6f1e4',cAccent:'#101214',cHelm:'#8a8f94',cShoe:'#f6f1e4',cSkin:'#c98f6b',cHair:'#3a2a20',cFrame:'#8a8f94',cTape:'#101214'}; // Grundausstattung, muss ohne Kauf auskommen
 const wins=cfg.sprint={won:0,lost:0,row:0,top:0,...cfg.sprint};wins.level={...wins.level};wins.towns={...wins.towns}; // Ortsschildsprints: Siege, Niederlagen, Serie, längste Serie, eigenes Sprintniveau in Watt, Siege je Ort
 const fit=cfg.fit={...FIT,...cfg.fit};
@@ -1746,162 +1747,18 @@ const loft=(sec,f,seg=22,R_=18)=>{ // Querschnitte entlang der Wirbelsäule: [y,
   for(let i=0;i<=R_;i++){const t=i/R_,p=cv.getPoint(t),r=cr.getPoint(t),d=cv.getTangent(t);if(was)way_+=p.distanceTo(was);was=p;for(let j=0;j<=seg;j++){const a=j/seg*2*PI,x=Math.sin(a)*r.x,o=Math.cos(a)*r.y;v.push(x,p.y+d.z*o,p.z-d.y*o);k.set(f(t,Math.sin(a),Math.cos(a)));c.push(k.r,k.g,k.b);uv.push(.5-j/seg,way_);if(i<R_&&j<seg){const q=i*(seg+1)+j;ix.push(q,q+1,q+seg+1,q+1,q+seg+2,q+seg+1)}}}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(ix);g.computeVertexNormals();for(let i=1;i<uv.length;i+=2)uv[i]/=way_;g.setAttribute('uv',new T.Float32BufferAttribute(uv,2)); // u: Rückenmitte .5, v: Bund 0, Kragen 1
   const N=g.attributes.normal;for(let i=0;i<=R_;i++){const a=i*(seg+1),b=a+seg,q=new V3().fromBufferAttribute(N,a).add(_d.fromBufferAttribute(N,b)).normalize();N.setXYZ(a,q.x,q.y,q.z);N.setXYZ(b,q.x,q.y,q.z)}return g}; // Naht unsichtbar machen
-/* Kleine Muster für Lenkerband und Lack. Gleiche Wünsche teilen sich eine Textur */
-const swatches=new Map(),swatch=(key,n,rx,ry,f)=>{let t=swatches.get(key);if(!t){t=tex(paint(n,n,f));t.repeat.set(rx,ry);swatches.set(key,t);if(swatches.size>40){const[k,o]=swatches.entries().next().value;o.dispose();swatches.delete(k)}}return t};
-const speckle=(g,n,c,k,r)=>{let s=k+1;const q=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<k;i++){g.fillStyle=c[i%c.length];wrapDot(g,n,n,q()*n,q()*n,r*(.4+q()))}};
-const winding=(g,n)=>{g.lineWidth=n*.09;for(const[c,o]of[['#00000059',0],['#ffffff40',.09]]){g.strokeStyle=c;g.beginPath();for(const a of[-1,0,1]){g.moveTo((a+o)*n,0);g.lineTo((a+1+o)*n,n)}g.stroke()}}; // Kante des gewickelten Bandes
-const TAPE={band:c=>({color:c,map:swatch('band',64,13,1,(g,n)=>{g.fillStyle='#fff';g.fillRect(0,0,n,n);winding(g,n)})}),
- kork:()=>({color:0xffffff,map:swatch('kork',128,13,1,(g,n)=>{g.fillStyle='#cfa473';g.fillRect(0,0,n,n);speckle(g,n,['#8f6236','#e8cda2','#5f3f22','#b98a55'],240,4);winding(g,n)})}),
- gel:c=>({color:c,map:swatch('gel',64,26,3,(g,n)=>{g.fillStyle='#fff';g.fillRect(0,0,n,n);g.fillStyle='#0009';for(const[x,y]of[[.25,.25],[.75,.75]])wrapDot(g,n,n,x*n,y*n,n*.12)})}),
- zwei:(c,a)=>({color:0xffffff,map:swatch('zwei'+c+a,64,7,1,(g,n)=>{g.fillStyle=c;g.fillRect(0,0,n,n);g.fillStyle=a;for(const o of[-n,0]){g.beginPath();g.moveTo(o,0);g.lineTo(o+n*.45,0);g.lineTo(o+n*1.45,n);g.lineTo(o+n,n);g.fill()}winding(g,n)})})};
-const LACQUER={matt:{roughness:.85,metalness:0,envMapIntensity:.35},metallic:{roughness:.3,metalness:.75,envMapIntensity:1.3},gold:{roughness:.2,metalness:.95,envMapIntensity:1.5},
- get sprenkel(){return{map:swatch('sprenkel',256,1,3,(g,n)=>{g.fillStyle='#d8d8d8';g.fillRect(0,0,n,n);speckle(g,n,['#fff','#2a2a2a','#fff','#6e6e6e'],420,4)})}},
- get carbon(){return{roughness:.18,metalness:.3,map:swatch('carbon',64,4,22,(g,n)=>{const q=n/4;for(let i=0;i<4;i++)for(let j=0;j<4;j++){const v=(i+j)%4<2,l=v?g.createLinearGradient(0,j*q,0,j*q+q):g.createLinearGradient(i*q,0,i*q+q,0);l.addColorStop(0,v?'#363c42':'#23272b');l.addColorStop(.5,v?'#4c5359':'#2e3338');l.addColorStop(1,v?'#363c42':'#23272b');g.fillStyle=l;g.fillRect(i*q,j*q,q,q)}})}}};
-const tailM=new T.MeshBasicMaterial({color:0xff2a18,transparent:true,visible:false}),tailG=new T.SphereGeometry(.028,10,8); // Rücklicht, nur nachts an
-const rider=(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})=>{
-  // o: Auswahl aus der Garage. k = Größe zu 180 cm, wide = Statur, lean = Oberkörper gegenüber Bremsgriffhaltung
-  const k=o.k||1,wide=o.wide||1,lean={hoch:-.2,tief:.15}[o.pose]||0,hy=.28+.705*k,hz=-.235,depth={basis:.02,flach:.026,mittel:.048,hoch:.068,scheibe:.068}[o.wheel]||.048,sleeve={weit:.72,anzug:.84,basis:.6}[o.kit]||.64,loose={weit:1.07,basis:1.045}[o.kit]||1,muster=o.muster||(o.kit==='weit'?'uni':'ring');
-  const W=o.figur==='frau',bust=W?.9:1,slim=W?.88:1; // Figur: Schulterbreite und Umfang der Arme, ändert nur das Aussehen
-  const g=new T.Group(),b=new T.Group();g.rotation.order='YXZ';g.add(b);const css=h=>'#'+new T.Color(h).getHexString(),[J,A]=trikots.colours(muster,css(jersey),css(accent)),K='#15181c';
-  const cloth=std(0xffffff,{vertexColors:true,roughness:.78,side:T.DoubleSide}),print=std(0xffffff,{map:trikots.texture(muster,J,A,o.big),roughness:o.kit==='anzug'?.5:.82,side:T.DoubleSide}),carbon=std(0x14171a,{roughness:.35,metalness:.2,envMapIntensity:.8}),F=std(o.lack==='gold'?0xe0ab3c:o.lack==='carbon'?new T.Color(0xffffff).lerp(new T.Color(frame),.25):frame,{roughness:.24,metalness:.25,envMapIntensity:1,...LACQUER[o.lack]}),chrome=std(0xc9ced1,{metalness:.9,roughness:.25,envMapIntensity:1}),SK=std(skin,{roughness:.6}),rubber=std(0x101214,{roughness:.9}),tapeC=css(o.tape||0x101214),tape=std(0xffffff,{roughness:o.band==='gel'?.7:.9,...TAPE[o.band||'band']?.(tapeC,A)}),bar=std(0x9aa0a4,{metalness:.75,roughness:.45}),alu=o.wheel==='basis'?std(0x8f9498,{metalness:.6,roughness:.55}):o.wheel==='flach'?std(0xc3c8cc,{metalness:.85,roughness:.28}):carbon;
-  const add=(geo,m)=>{const q=new T.Mesh(geo,m);q.castShadow=true;b.add(q);return q},tube=(r,m,...p)=>{const q=add(new T.CylinderGeometry(r,r,1,12).translate(0,.5,0),m);limb(q,...p);return q};
-  const curveT=(pts,r,m)=>add(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new V3(...p))),26,r,8),m);
-  const wheels=[-.5,.52].map((z,back)=>{back=!back;const w=new T.Group(),ax=PI/2,T1=(geo,m)=>{const q=new T.Mesh(geo,m);q.castShadow=true;w.add(q);return q};
-    T1(new T.TorusGeometry(.326,.014,10,44).rotateY(ax),rubber);if(o.tyre==='rennen')T1(new T.TorusGeometry(.32,.0135,8,44).rotateY(ax),std(0xb98a55,{roughness:.9}));if(o.tyre==='pannen')T1(new T.TorusGeometry(.33,.0145,8,44).rotateY(ax),rubber);if(o.tyre==='allround')T1(new T.TorusGeometry(.322,.0137,8,44).rotateY(ax),std(0x59636a,{roughness:.7}));
-    if(o.wheel==='basis')T1(merge([0,1].map(i=>new T.BoxGeometry(.012,.07,.022).translate(0,.2,0).rotateX(i*PI+.6))),std(0xff9a2e,{roughness:.3,emissive:0x5a2600}));
-    const ri=.318-depth,rm=mix(ri,.318,.62),rim=[[ri,0],[rm,.011],[.318,.012],[.318,-.012],[rm,-.011],[ri,0]].map(p=>new T.Vector2(...p));T1(new T.LatheGeometry(rim,44).rotateZ(ax),alu);
-    if(o.wheel==='scheibe'&&back)T1(new T.LatheGeometry([[.02,.022],[.29,.012],[.29,-.012],[.02,-.022]].map(p=>new T.Vector2(...p)),44).rotateZ(ax),carbon);T1(new T.CylinderGeometry(.022,.022,.07,10).rotateZ(ax),chrome);
-    const sp=[];for(let i=0;i<20;i++)sp.push(new T.CylinderGeometry(.0016,.0016,ri,4).translate(0,ri/2,0).rotateZ(i%2?.09:-.09).translate(i%2?.02:-.02,0,0).rotateX(i/20*2*PI));if(o.wheel!=='scheibe'||!back)w.add(new T.Mesh(merge(sp),chrome));T1(new T.RingGeometry(.045,.075,24).rotateY(-ax).translate(-.045,0,0),new T.MeshStandardMaterial({color:0x9aa0a4,metalness:.8,roughness:.4,side:T.DoubleSide}));if(o.glow==='an')w.add(new T.Mesh(new T.TorusGeometry(ri-.008,.0045,6,44).rotateY(ax),new T.MeshBasicMaterial({color:new T.Color(accent).lerp(new T.Color(0x7ff0ff),.35)})));w.position.set(0,.34,z);b.add(w);return w});
-  // Rahmen
-  const ft=o.frame,thin=ft==='stahl'||ft==='basis',fr={aero:1.05,stahl:.62,basis:.74,berg:.85}[ft]||1,flat=(q,d)=>{q.scale.x=ft==='aero'?.62:fr;q.scale.z=ft==='aero'?d:fr;return q},seatY=thin?.85:ft==='berg'?.77:.8;
-  flat(tube(.027,F,0,.28,0,0,.78,.385),1.75);flat(tube(.021,F,0,.28,0,0,seatY,-.17),1.9);flat(tube(.02,F,0,seatY-.01,-.165,0,.87,.36),1.2);flat(tube(.027,F,0,.76,.39,0,.9,.35),1.5);
-  {const q=tube(ft==='aero'?.016:.013,thin?chrome:carbon,0,seatY-.02,-.168,0,hy-.05,-.215);if(ft==='aero'){q.scale.x=.7;q.scale.z=1.9}}
-  for(const s of[-1,1]){tube(.011,F,s*.03,.29,-.02,s*.055,.34,-.5);tube(.009,F,s*.015,ft==='aero'?.6:seatY-.06,ft==='aero'?-.115:-.155,s*.055,.34,-.5);curveT([[s*.02,.78,.385],[s*.052,.7,.41],[s*.055,.5,.455],[s*.055,.34,.52]],.013,F)}
-  add(new T.SphereGeometry(1,16,10).scale(.066,.024,.135),carbon).position.set(0,hy-.04,-.225);tube(.014,thin?chrome:carbon,0,.9,.35,0,.965,.46);
-  // Lenker: blankes Rohr, darüber Band oder einfache Gummigriffe
-  curveT([[-.2,.97,.47],[-.1,.97,.46],[.1,.97,.46],[.2,.97,.47]],o.band==='basis'?.0115:.0125,bar);
-  for(const s of[-1,1]){const bow=[[.055,.97,.46],[.12,.97,.461],[.19,.97,.468],[.21,.965,.53],[.21,.9,.565],[.21,.83,.5],[.21,.86,.42]].map(([x,y,z])=>[s*x,y,z]);
-   if(o.band==='basis'){curveT(bow,.0115,bar);curveT([[s*.21,.845,.535],[s*.21,.832,.505],[s*.21,.838,.46],[s*.21,.86,.42]],.017,rubber);for(let i=0;i<5;i++){const q=add(new T.TorusGeometry(.0165,.0022,6,14),rubber);q.position.set(s*.21,.836+i*.004,.485-i*.013)}}
-   else curveT(bow,o.band==='gel'?.0172:.0148,tape);add(new T.SphereGeometry(.0165,10,8),o.band==='basis'?rubber:bar).position.set(s*.21,.861,.417);
-   add(new T.CapsuleGeometry(.017,.07,4,8).rotateX(.5),rubber).position.set(s*.21,1.0,.57);curveT([[s*.21,1.0,.59],[s*.212,.95,.612],[s*.214,.89,.606]],.0048,bar)}
-  add(new T.TorusGeometry(.085,.006,6,32).rotateY(PI/2),chrome).position.set(.045,.28,0);add(new T.TorusGeometry(.035,.012,6,20).rotateY(PI/2),chrome).position.set(.05,.34,-.5);tube(.004,rubber,.047,.365,0,.05,.38,-.5);tube(.004,rubber,.047,.195,0,.05,.3,-.5);
-  // Flaschen im Halter
-  const bottle=(m,cap,y,z,rot)=>{for(const[geo,q]of[[new T.LatheGeometry([[0,-.09],[.034,-.09],[.036,-.082],[.036,.028],[.031,.04],[.036,.052],[.036,.078],[.028,.088]].map(p=>new T.Vector2(...p)),18),m],[new T.LatheGeometry([[.03,.084],[.027,.1],[.012,.106],[.012,.122],[0,.124]].map(p=>new T.Vector2(...p)),16),cap],[new T.TorusGeometry(.038,.0026,6,20).rotateX(PI/2).translate(0,-.03,0),carbon]]){const e=add(geo,q);e.position.set(0,y,z);e.rotation.x=rot}};
-  if(o.flasche!=='ohne'){const th=o.flasche==='thermo';bottle(th?std(0xb9c2c7,{metalness:.9,roughness:.28,envMapIntensity:1}):std(accent,{roughness:.4}),th?rubber:std(jersey,{roughness:.5}),.5,.2,.66);if(o.flasche==='zwei')bottle(std(jersey,{roughness:.4}),std(accent,{roughness:.5}),.56,-.055,-.31)}
-  // Anhängsel am Rad
-  if(o.deko==='tasche'){const q=add(new T.CapsuleGeometry(.042,.075,6,14),std(0x23272b,{roughness:.8}));q.position.set(0,hy-.115,-.31);q.rotation.x=1.15;q.scale.x=.8;tube(.006,std(accent),-.034,hy-.09,-.33,.034,hy-.09,-.33)}
-  if(o.deko==='wimpel'){tube(.004,std(0xe8e8e4),.03,.36,-.52,.06,1.32,-.66);const q=new T.Shape();q.moveTo(0,0);q.lineTo(0,.17);q.lineTo(-.27,.085);const m=add(new T.ShapeGeometry(q),std(accent,{side:T.DoubleSide,roughness:.8}));m.rotation.y=-PI/2;m.position.set(.058,1.14,-.65)}
-  if(o.deko==='ente'){const y=std(0xffd12e,{roughness:.35}),q=new T.Group(),m=(g,c,...p)=>{const e=new T.Mesh(g,c);e.position.set(...p);e.castShadow=true;q.add(e)};m(new T.SphereGeometry(1,16,12).scale(.036,.028,.045),y,0,.026,0);m(new T.SphereGeometry(.024,14,10),y,0,.066,.02);m(new T.ConeGeometry(.012,.026,10).rotateX(PI/2).scale(1.3,.6,1),std(0xf08020),0,.062,.05);m(new T.ConeGeometry(.013,.03,8).rotateX(-.9),y,0,.042,-.045);
-   for(const s of[-1,1])m(new T.SphereGeometry(.0038,6,5),std(0x101010),s*.011,.074,.04);q.position.set(0,.983,.462);q.scale.setScalar(1.25);b.add(q)}
-  // Körper: Hose sitzt auf dem Sattel, Rumpf und Kopf drehen um die Hüfte
-  const part=(sx,rot)=>{const q=new T.Group(),i=new T.Group();q.position.set(0,hy,hz);q.rotation.x=rot;q.scale.set(k*sx,k,k);i.position.set(0,-.985,.235);q.add(i);b.add(q);return i},
-   hips=part(wide,lean*.4),torso=part(wide*loose,lean),top=part(1,lean),into=(p,m)=>{p.add(m);return m};
-  into(hips,add(loft(W?[[.9,-.31,.06,.05],[.96,-.285,.156,.103],[1.05,-.21,.15,.116]]:[[.9,-.31,.06,.05],[.96,-.285,.145,.1],[1.05,-.21,.15,.118]],()=>K),cloth));
-  {const q=loft(W?[[1.015,-.24,.159,.127],[1.13,-.135,.122,.099],[1.262,.026,.149,.122],[1.355,.15,.164,.11],[1.405,.235,.114,.082],[1.435,.275,.054,.054]]:[[1.015,-.24,.156,.13],[1.13,-.135,.148,.111],[1.27,.02,.168,.12],[1.355,.15,.186,.118],[1.405,.235,.13,.09],[1.435,.275,.062,.06]],()=>'#fff',o.big?44:28,o.big?34:20),v=q.attributes.uv;
-   for(let i=0;i<v.count;i++)v.setY(i,1-trikots.BODY*(1-v.getY(i)));into(torso,add(q,print))}
-  // Kopf: Schädel mit Kinn, Ohren, Haare, Brille und Helm mit vertieften Lüftungsschlitzen
-  into(top,add(new T.CylinderGeometry(W?.04:.047,W?.052:.06,.15,18).rotateX(.62),SK)).position.set(0,1.455,.285);
-  const mouth='#'+new T.Color(skin).lerp(new T.Color(W?'#a03c42':'#8a3f3a'),W?.55:.4).getHexString(),hd=new T.Group(),on=(geo,m,x=0,y=0,z=0)=>{const q=new T.Mesh(geo,m);q.position.set(x,y,z);q.castShadow=true;hd.add(q);return q};hd.position.set(0,1.548,.335);hd.rotation.x=.1-lean*.85;top.add(hd);
-  {const q=new T.SphereGeometry(1,36,28),p=q.attributes.position;for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const lo=smooth(-y,.05,1),f=smooth(z,-.2,.9);
-     x*=(W?.071:.074)*(1-(W?.42:.34)*lo);z=z*.094*(1-.2*lo)+.02*lo*f-.012*lo*(1-f);y*=W?.109:.112;
-     z+=(W?.017:.021)*Math.exp(-((x/.013)**2)-(((y+.012)/.021)**2))*f;                       // Nase
-     z+=.006*Math.exp(-((x/.026)**2)-(((y+.052)/.010)**2))*f;                       // Mund
-     z+=(W?.006:.010)*Math.exp(-((x/.026)**2)-(((y+.092)/.018)**2))*f;p.setXYZ(i,x,y,z)}q.computeVertexNormals();
-   tint(q,(x,y,z)=>z>.07&&Math.abs(x)<.022&&Math.abs(y+.052)<.006?mouth:(z<.012-Math.max(0,-y)*.35&&y>-.062)||(!W&&o.beard==='bart'&&y<-.03&&z>-.01&&(y<-.062||Math.abs(x)>.034||y>-.044&&Math.abs(x)<.026))?hair:skin);on(q,std(0xffffff,{vertexColors:true,roughness:.62}))}
-  /* Frisuren: was unter dem Helm am Kopf sitzt, hängt an hd. Was auf dem Rücken liegt, hängt am Rumpf und folgt so jeder Haltung */
-  {const HM=std(hair,{roughness:.7,side:T.DoubleSide,vertexColors:true}),lock=(sec,x=0)=>into(top,add(loft(sec.map(([y,z,w,d])=>[1.548+y,.335+z,w,d]),(t,x)=>Math.sin(x*19)>.1?'#fff':'#c4bbb2',44,22),HM)).position.x=x,
-    nape=x=>[[.004,-.085],[-.016,-.128],[-.05,-.18],[-.078,-.24],[-.128,-.32]].map(([y,z])=>new V3(x,1.548+y,.335+z)),
-    knot=(x,y,z,q)=>{const e=on(new T.TorusGeometry(.0125*q,.006*q,6,14),std(accent),x,y,z);e.rotation.x=.45};
-   const plait=(x,n,q)=>{const c=new T.CatmullRomCurve3(nape(x)),l=[];for(let i=0;i<n;i++){const t=i/(n-1),p=c.getPoint(t),d=c.getTangent(t),e=(1-.45*t)*q; // zwei Reihen Strähnen, die sich abwechselnd überlappen
-     l.push(new T.SphereGeometry(1,10,8).scale(.0135*e,.0115*e,.021*e).rotateY((i%2?-1:1)*.55).rotateX(Math.atan2(-d.y,d.z)).translate(p.x+(i%2?1:-1)*.0065*e,p.y,p.z))}
-     const p=c.getPoint(1);l.push(new T.ConeGeometry(.011*q,.045,8).rotateX(-2.15).translate(p.x,p.y-.012,p.z-.02));into(top,add(merge(l),HM))};
-   if(o.hair==='zopf'){lock([[.004,-.08,.014,.014],[-.012,-.125,.021,.019],[-.044,-.18,.027,.021],[-.074,-.245,.025,.018],[-.125,-.32,.014,.011],[-.15,-.352,.002,.002]]);knot(0,-.008,-.1,1.15)}
-   if(o.hair==='flecht')plait(0,13,1.65);
-   if(o.hair==='zwei')for(const e of[-1,1])plait(e*.05,13,1.35),on(new T.SphereGeometry(1,12,10).scale(.03,.03,.034),HM,e*.038,-.022,-.068);
-   if(o.hair==='dutt'){on(new T.SphereGeometry(1,18,14).scale(.036,.032,.03),HM,0,-.032,-.115);on(new T.TorusGeometry(.024,.0115,8,20),HM,0,-.032,-.121).rotation.x=.15}
-   if(o.hair==='bob'||o.hair==='offen'){const pr=o.hair==='bob'?[[.94,.03],[1.03,-.02],[1.08,-.06],[1.05,-.092],[.93,-.108],[.8,-.104]]:[[.94,.03],[1.02,-.02],[1.05,-.06],[1.02,-.1],[.9,-.125]];
-    on(new T.LatheGeometry(pr.map(q=>new T.Vector2(...q)),40,1.28,2*PI-2.56).scale(.083,1,.103),HM,0,0,-.004)}
-   if(o.hair==='offen')lock([[.0,-.075,.06,.02],[-.03,-.135,.082,.026],[-.062,-.2,.092,.024],[-.1,-.275,.09,.021],[-.148,-.35,.08,.015],[-.163,-.372,.07,.005],[-.164,-.374,.01,.002]])}
-  for(const s of[-1,1]){on(new T.SphereGeometry(1,12,10).scale(.009,.024,.015).rotateY(s*.35),SK,s*.073,-.012,.004);
-   const st=(...q)=>on(new T.TubeGeometry(new T.CatmullRomCurve3(q.map(p=>new V3(s*p[0],p[1],p[2]))),12,.0028,5),rubber);st([.083,.03,.045],[.074,-.03,.034],[.058,-.075,.03],[.0,-.112,.05]);st([.083,.02,-.045],[.076,-.03,.0],[.069,-.045,.032])}
-  if(o.lens!=='ohne'){const v=[],ix=[],n=28,m=6;for(let k=0;k<=m;k++)for(let i=0;i<=n;i++){const a=(i/n-.5)*2.5,h=(k/m-.5)*(.040-.012*Math.abs(a)-.008*Math.exp(-((a/.16)**2))),r=1-.05*Math.abs(k/m-.5);v.push(Math.sin(a)*.083*r,.020+h,Math.cos(a)*.103*r+.004);if(k<m&&i<n){const q=k*(n+1)+i;ix.push(q,q+1,q+n+1,q+1,q+n+2,q+n+1)}}
-   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();on(g,new T.MeshStandardMaterial({color:{orange:0xe8842a,blau:0x2a7fe0,pink:0xe0488f}[o.lens]||0x27303a,metalness:.85,roughness:.12,envMapIntensity:1.5,side:T.DoubleSide}))}
-  {const v=[],c=[],ix=[],nu=112,nv=52,k=new T.Color(),white=new T.Color(o.helm||'#f3f1ea'),deep=new T.Color('#0d0f12'),ac=new T.Color(o.helmet==='basis'?0x3a3f44:o.helm||accent===0xf6f1e4||accent===0xf4f2ec?jersey:accent);
-   for(let a=0;a<=nv;a++)for(let u=0;u<=nu;u++){const f=u/nu*2*PI,co=Math.cos(f),back=(1-co)/2,mx=1.30+.12*Math.sin(f)**2+.42*back**2,t=a/nv*mx,X=Math.sin(t)*Math.sin(f),Z=Math.sin(t)*co,Y=Math.cos(t);
-    let vent=0;const ax=Math.abs(X);if(o.helmet!=='aero')for(const[cx,w,z0,z1]of o.helmet==='basis'?[[0,.11,-.05,.62],[.42,.1,-.15,.5],[.2,.1,-.8,-.4]]:[[0,.075,.22,.80],[.27,.07,.18,.84],[.52,.065,.10,.72],[.0,.075,-.42,.04],[.27,.07,-.46,-.02],[.55,.06,-.42,-.06],[.14,.07,-.88,-.58],[.42,.06,-.80,-.58]]){const bend=cx*(1-.22*Z*Z);vent=Math.max(vent,smooth(w-Math.abs(ax-bend),0,.035)*smooth(Z,z0,z0+.08)*smooth(z1-Z,0,.08))}
-    const edge=smooth(a/nv,.95,.985),r=(1-.13*vent)*(1-.045*edge),tail=smooth(-Z,.45,1);
-    v.push(X*.092*r*(1-.10*tail),.022+Y*.104*r-.004*tail,Z*(Z<0?(o.helmet==='aero'?.18:.142):.126)*r-.006);
-    k.copy(white).lerp(ac,Math.max(smooth(a/nv,.70,.73),smooth(-Z,.60,.66)));k.lerp(deep,Math.max(smooth(vent,.25,.7),edge));c.push(k.r,k.g,k.b);
-    if(a<nv&&u<nu){const q=a*(nu+1)+u;ix.push(q,q+nu+1,q+1,q+1,q+nu+1,q+nu+2)}}
-   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(ix);g.computeVertexNormals();on(g,std(0xffffff,{vertexColors:true,roughness:o.helmet==='basis'?.7:.32,side:T.DoubleSide,envMapIntensity:.7}))}
-  const long=o.hand==='lang',nude=o.hand==='ohne',upA=()=>lathe([[.0,-.02],[.045,0],[.05,.2],[.043,.55],[.0385,.6],[.036,.95],[.03,1.02]],skin),loA=()=>lathe([[.03,-.02],[.037,.12],[.035,.4],[.026,.85],[.026,.9],[.024,1]],(x,y)=>y>.86&&!nude?K:skin);
-  /* Ärmel: von der Schulterkuppel bis zum Bündchen aus einem Stück. Links und rechts haben je ein eigenes Feld auf der Trikotgrafik */
-  const cloak=s=>{const w=o.kit==='basis'||o.kit==='weit'?.006:0,pr=[[.0,-.236],[.022,-.222],[.041,-.168],[.054,-.085],[.0605,.0],[.06,.12],[.056,.3],[.052+w,.48],[.049+w*1.6,sleeve],[.044+w*1.4,sleeve+.004]],q=new T.LatheGeometry(pr.map(p=>new T.Vector2(...p)),20),v=q.attributes.uv,L=[0];
-   for(let i=1;i<pr.length;i++)L.push(L[i-1]+Math.hypot(pr[i][0]-pr[i-1][0],(pr[i][1]-pr[i-1][1])*.256));for(let i=0;i<v.count;i++)v.setXY(i,(s>0?0:.5)+.5*(1-v.getX(i)),(1-trikots.BODY)*(1-L[Math.round(v.getY(i)*(pr.length-1))]/L.at(-1))*.985+.004);return q};
-  // Arme: Schultern folgen dem Rumpf, die Hände liegen je nach Haltung am Lenker
-  const hand={hoch:[.11,.99,.455],tief:[.21,.89,.555]}[o.pose]||[.21,1.01,.54],cl=Math.cos(lean),sl=Math.sin(lean);
-  const arms=[];for(const s of[-1,1]){const sx=s*.17*wide*bust,ry=.38*k,rz=.4*k,sy=hy+ry*cl-rz*sl,sz=hz+ry*sl+rz*cl,hx=s*hand[0],wy=hand[1]+.005,wz=hand[2]-.02,
-    half=Math.hypot(hx-sx,wy-sy,wz-sz)/2,be=Math.sqrt(Math.max(.0008,(.256*k)**2-half*half)),ex=(sx+hx)/2+s*be*.85,ey=(sy+wy)/2-be*.45,ez=(sz+wz)/2-be*.25;
-    const sh=new T.Object3D,u=new T.Group();b.add(u);for(const[geo,m]of[[upA(),cloth],[cloak(s),print]]){const q=new T.Mesh(geo,m);q.castShadow=true;u.add(q)}const l=add(loA(),cloth);u.scale.x=u.scale.z=wide*slim*Math.min(loose,1.05);l.scale.x=l.scale.z=Math.sqrt(wide)*slim;limb(u,sx,sy,sz,ex,ey,ez);limb(l,ex,ey,ez,hx,wy,wz);
-    const h=add(new T.SphereGeometry(1,10,8).scale(.028,.03,.045),nude?SK:std(K));h.position.set(hx,hand[1],hand[2]);arms.push({s,sx,ry,rz,hx,wy,wz,sh,u,l,h})}
-  const th=()=>lathe([[0,-.09],[.07,-.05],[.088,.08],[.086,.3],[.0712,.61],[.0708,.612],[.0672,.655],[.067,.657],[.055,.9],[.05,1]],(x,y)=>y<.611?K:y<.656?o.kit==='basis'?K:A:skin),sock=o.socken||'mittel',shn=()=>{const top={ohne:2,kurz:.88,mittel:.755,hoch:.56,ringel:.6}[sock],w=sock==='ringel'||sock==='hoch'?css(A):'#f4f2ec',pr=new T.SplineCurve([[.048,-.03],[.05,.04],[.046,.12],[.057,.3],[.05,.5],[.036,.74],[.034,.86],[.031,.97],[.03,1.02]].map(p=>new T.Vector2(...p))).getPoints(sock==='ringel'?52:36).map(p=>[p.x+(p.y>top?.0022:0),p.y]);
-   return lathe(pr,(x,y)=>y<top?skin:sock==='ringel'?(Math.floor((y-top)/.062)%2?css(J):w):sock==='hoch'&&y<top+.05?css(J):w)};
-  const legs=[-1,1].map(s=>{const ft=new T.Group();const low=o.schuh==='basis',M=(geo,m)=>{const q=new T.Mesh(geo,m);q.castShadow=true;ft.add(q)},sm=std(o.shoe||0xf4f2ec,{roughness:low?.9:.3}); // Turnschuh: hoher Schaft, dicke Gummisohle, Schnürung. Rennradschuh: flach, Carbonsohle, Drehrad
-   if(low){M(new T.SphereGeometry(1,16,12).scale(.043,.04,.125),sm);M(new T.CylinderGeometry(.04,.043,.05,14).scale(.95,1,1.15).translate(0,.032,-.05),sm);M(new T.CapsuleGeometry(.044,.15,6,14).rotateX(PI/2).scale(1.04,.36,1).translate(0,-.03,.002),std(0xe9e4d8,{roughness:.8}));M(merge([0,1,2].map(i=>new T.BoxGeometry(.045,.006,.009).rotateX(.35).translate(0,.041-i*.006,.012+i*.022))),std(0x5a6066))}
-   else{M(new T.SphereGeometry(1,16,12).scale(.04,.038,.128),sm);M(new T.BoxGeometry(.06,.014,.2).translate(0,-.032,.01),carbon);M(merge([new T.CylinderGeometry(.011,.011,.01,14).rotateZ(PI/2).translate(-s*.036,.017,.01),new T.BoxGeometry(.056,.005,.018).rotateX(.3).translate(0,.034,.03),new T.BoxGeometry(.05,.005,.016).rotateX(.45).translate(0,.029,.062)]),carbon)}b.add(ft);const t=add(th(),cloth),c=add(shn(),cloth);t.scale.x=t.scale.z=wide*(W?.97:1);c.scale.x=c.scale.z=Math.sqrt(wide)*(W?.93:1);return{s,th:t,sh:c,kn:add(new T.SphereGeometry(.051,12,8),SK),ft,cr:tube(.011,chrome,0,0,0,0,1,0)}});
-  if(o.only==='rad'){for(const q of[hips.parent,torso.parent,top.parent,...arms.flatMap(a=>[a.u,a.l,a.h])])b.remove(q);for(const l of legs)for(const q of[l.th,l.sh,l.kn,l.ft])q.visible=false}
-  // Alles Unbewegte je Material zu einem Stück verschmelzen, das spart dem Handy viele Zeichenaufrufe
-  const rest=[],loose_=[]; // rest: verschmolzen, für die normale Fahrt. loose_: die Einzelteile, aus denen beim ersten Emote der bewegliche Körper entsteht
-  {const moving=new Set([...wheels,...legs.flatMap(l=>[l.th,l.sh,l.kn,l.ft,l.cr])]),by=new Map();b.updateMatrixWorld(true); // b steht hier noch im Ursprung
-   const take=q=>{if(moving.has(q))return;if(q.isMesh){const e=q.geometry.clone().applyMatrix4(q.matrixWorld);by.has(q.material)?by.get(q.material).push(e):by.set(q.material,[e])}q.children.forEach(take)};take(b);
-   for(const q of[...b.children])if(!moving.has(q)){b.remove(q);loose_.push(q)}for(const[m,l]of by){const q=new T.Mesh(merge(l),m);q.castShadow=true;b.add(q);rest.push(q)}}
-  {const q=new T.Mesh(tailG,tailM);q.position.set(0,.7*k,-.27);b.add(q)}
-  let ph=o.ph??rnd()*6;
-  /* Emotes: Rumpf, Kopf und Arme als bewegliche Teile. Außerhalb eines Emotes fährt der verschmolzene Körper */
-  let body=null,mood='',next='',mt=0,fx=null; // fx: was sich bei einem Emote frei bewegt, etwa Konfetti
-  const clear=()=>{if(!fx)return;b.remove(fx.o);fx.o.traverse(q=>{if(q.isMesh){q.geometry.dispose();q.material.dispose()}});fx.o.dispose?.();fx=null};
-  const wakeUp=()=>{body=new T.Group();
-    const flatten=(list,into)=>{const inv=into.matrixWorld.clone().invert(),by=new Map(),m4=new T.Matrix4();for(const q of list){const e=q.geometry.clone().applyMatrix4(m4.multiplyMatrices(inv,q.matrixWorld));by.has(q.material)?by.get(q.material).push(e):by.set(q.material,[e])}return[...by].map(([m,l])=>{const q=new T.Mesh(merge(l),m);q.castShadow=true;return q})}, // matrixWorld stammt noch vom Bau im Ursprung
-     meshes=(n,skip)=>{const o=[],f=q=>{if(q===skip)return;if(q.isMesh)o.push(q);q.children.forEach(f)};f(n);return o},turning=[hips,torso,top].map(i=>i.parent),arm=new Set(arms.flatMap(a=>[a.sh,a.u,a.l,a.h]));
-    body.add(...flatten(loose_.filter(q=>!turning.includes(q)&&!arm.has(q)).flatMap(q=>meshes(q)),body));
-    for(const n of[hips,torso,top,hd]){const q=flatten(meshes(n,n===top?hd:null),n);n.clear();n.add(...q);if(n===top)n.add(hd)}
-    body.add(...turning);
-    for(const a of arms){const s=a.s,H=new T.Group(),M=(geo,m)=>{const q=new T.Mesh(geo,m);q.castShadow=true;H.add(q);return q},ball=(x,y,z,a,b,c)=>new T.SphereGeometry(1,10,8).scale(a,b,c).translate(x,y,z),cap=(r,l,x,y,z,rot)=>new T.CapsuleGeometry(r,l,4,8).rotateZ(rot).translate(x,y,z),row=[-.026,-.009,.009,.026]; // Hand: y zeigt zu den Fingern, z aus der Handfläche
-      M(ball(0,.035,0,.038,.046,.024),a.h.material);a.open=M(merge([...row.map((x,i)=>cap(.0088,.052,x*1.15,.1+(i%3?.006:0),.002,-x*3)),cap(.0105,.042,-s*.047,.05,.006,s*.7)]),long?a.h.material:SK);
-      a.fist=M(merge([...row.map(x=>ball(x,.066,.014,.0105,.021,.028)),cap(.0105,.034,-s*.012,.048,.038,1.3)]),long?a.h.material:SK);a.up=M(cap(.0125,.055,-s*.066,.04,.008,PI/2),long?a.h.material:SK);
-      H.scale.setScalar(1.18*k);a.H=H;body.add(a.sh,a.u,a.l,H)}
-    b.add(body)};
-  const _h=new V3(),_n=new V3(),_o=new V3(),_x=new V3(),_y=new V3(),_z=new V3(),_m=new T.Matrix4(),_q=new T.Quaternion(),_q0=new T.Quaternion(),
-   facing=(q,y,z)=>{_y.set(...y).normalize();_z.set(...z).addScaledVector(_y,-_y.dot(_z.set(...z))).normalize();return q.setFromRotationMatrix(_m.makeBasis(_x.crossVectors(_y,_z),_y,_z))};
-  const hush=()=>{mood=next='';clear();if(body)body.visible=false;for(const q of rest)q.visible=true};
-  const act=dt=>{const E=EMOTES[mood];mt+=dt;if(mt<0)return;
-    if(mt>=E.len){mood=next;next='';mt=0;if(!mood)hush();return}
-    if(!body)wakeUp();if(!body.visible||rest[0].visible){body.visible=true;for(const q of rest)q.visible=false}
-    const w=smooth(mt,0,.42)*(1-smooth(mt,E.len-.48,E.len)),up=(E.sit||0)*w,A=.51*k;
-    hips.parent.rotation.x=lean*.4-up*.35;torso.parent.rotation.x=top.parent.rotation.x=lean-up;const eyes=E.look?.(mt)||[0,E.turn||0];hd.rotation.set(.1-lean*.85+up*.85+eyes[0]*w,eyes[1]*w,(eyes[2]||0)*w);
-    for(const a of arms){const s=a.s,L=lean-up,c=Math.cos(L),i=Math.sin(L),sy=hy+a.ry*c-a.rz*i,sz=hz+a.ry*i+a.rz*c,p=E.arm(s,mt),v=p?w:0;
-      _h.set(a.hx,a.wy,a.wz);_o.set(s*.85,-.45,-.25);facing(_q0,[0,-.3,1],[0,-1,0]);
-      if(p){_h.lerp(_n.set(a.sx+s*p.to[0]*A,sy+p.to[1]*A,sz+p.to[2]*A),v);_o.lerp(_n.set(s*p.elbow[0],p.elbow[1],p.elbow[2]),v);_q0.slerp(facing(_q,[s*p.dir[0],p.dir[1],p.dir[2]],[s*p.palm[0],p.palm[1],p.palm[2]]),v)}
-      _n.set(_h.x-a.sx,_h.y-sy,_h.z-sz);let d=_n.length();_n.divideScalar(d);if(p&&d>A*.985){d=mix(d,A*.985,v);_h.set(a.sx,sy,sz).addScaledVector(_n,d)}
-      _o.addScaledVector(_n,-_o.dot(_n)*v).normalize();const be=Math.sqrt(Math.max(.0008,(.256*k)**2-d*d/4)),ex=(a.sx+_h.x)/2+_o.x*be,ey=(sy+_h.y)/2+_o.y*be,ez=(sz+_h.z)/2+_o.z*be;
-      a.sh.position.set(a.sx,sy,sz);limb(a.u,a.sx,sy,sz,ex,ey,ez);limb(a.l,ex,ey,ez,_h.x,_h.y,_h.z);a.H.position.copy(_h);a.H.quaternion.copy(_q0);
-      const flatHand=!!p&&v>.35&&!p.fist;a.open.visible=flatHand;a.fist.visible=!flatHand;a.up.visible=!!p?.thumb&&v>.35;const n=p?.prop||'';if(n&&!a.held?.[n])a.H.add((a.held??={})[n]=things[n]());for(const q in a.held)a.held[q].visible=q===n}
-    if(fx&&fx.of!==E.fx)clear();if(E.fx){if(!fx){fx={of:E.fx,o:E.fx.make()};b.add(fx.o)}E.fx.step(fx.o,mt,w,arms.map(a=>a.H.position))}};
-  return{g,hush,get busy(){return mood},
-   emote(name,wait=0){if(!EMOTES[name])return;if(mood&&mt>0){next=name;mt=Math.max(mt,EMOTES[mood].len-.48)}else{mood=name;mt=-wait}}, // läuft schon eines, wird es zu Ende geführt und das neue schließt an
-   step(dt,v,cad){if(mood)act(dt);ph+=cad/60*6.2832*dt;for(const w of wheels)w.rotation.x+=v*dt/.34;b.rotation.z=Math.sin(ph)*.016;
-    for(const l of legs){const a=ph+(l.s>0?PI:0),x=l.s*.1,fy=.28+Math.cos(a)*.17,fz=Math.sin(a)*.17,ay=fy+.09,az=fz-.075,dy=ay-hy,dz=az-hz,q=Math.min(.908*k,Math.hypot(dy,dz)),h=Math.sqrt(Math.max(0,(.455*k)**2-q*q/4)),ky=hy+dy/2+h*(dz/q),kz=hz+dz/2-h*(dy/q);
-      limb(l.th,l.s*.085*wide,hy,hz,x,ky,kz);limb(l.sh,x,ky,kz,x,ay,az);l.kn.position.set(x,ky,kz);l.ft.position.set(x,fy+.045,fz+.005);l.ft.rotation.x=.12+Math.sin(a+.6)*.16;limb(l.cr,l.s*.062,.28,0,l.s*.066,fy,fz)}}}};
 /* Emotes: Haltungen, Gegenstände und Antworten der Mitfahrer liegen in emotes.js */
 const{EMOTES,REPLY,props:things}=self.emotes({T,PI,clamp,mix,smooth,std,tex,paint});
+/* Fahrer und Räder liegen in fahrer.js */
+const{rider,tailM,drop}=self.fahrer({T,V3,PI,clamp,mix,smooth,rnd,std,ANI,EMOTES,props:things,trikots,tex,paint,wrapDot});
 let worn={}; // Trikot, das du gerade in der Rundfahrt trägst
 let trial={}; // was im Shop gerade nur anprobiert wird
 const colourOf=f=>!konto.owns('farbe:kleidung')&&trikots.stock(f.muster)||[f.cJersey,f.cAccent]; // Trikots kommen in ihren Farben ab Werk, bis dir alle Farben gehören
 const wearing=(f,more={})=>rider(...colourOf(f),f.cFrame,f.cSkin,f.cHair,{big:true,pose:f.pose,helmet:f.helm,kit:f.kit,frame:f.frame,wheel:f.wheel,tyre:f.tyre,muster:f.muster,figur:f.figur,hair:f.hair,beard:f.beard,lens:f.lens,lack:f.lack,deko:f.deko,glow:f.glow,
- hand:f.hand,socken:f.socken,schuh:f.schuh,band:f.band,flasche:f.flasche,helm:f.cHelm,shoe:f.cShoe,tape:f.cTape,k:clamp(f.cm/180,.86,1.14),wide:clamp(Math.sqrt(cfg.kg/(f.cm/100)**2/23.1),.88,1.25),...more}),myRider=()=>wearing({...fit,...worn,...trial});
+ hand:f.hand,socken:f.socken,schuh:f.schuh,band:f.band,flasche:f.flasche,helm:f.cHelm,shoe:f.cShoe,tape:f.cTape,k:f.cm/180,wide:clamp(Math.sqrt(cfg.kg/(f.cm/100)**2/23.1),.88,1.25)*(1+(f.breite-50)*.0044),fit:f.fitness/50-1,...more}),myRider=()=>wearing({...fit,...worn,...trial});
 let me=myRider();S.add(me.g);
 const dress=()=>{const old=me.g;me=myRider();me.g.position.copy(old.position);me.g.rotation.copy(old.rotation);S.remove(old);S.add(me.g);if(spirit)S.remove(spirit.g);
- const gone=spirit?.g;spirit=null;for(const o of[old,gone])o?.traverse(q=>{if(q.isMesh){q.geometry.dispose();q.material.dispose()}})};
+ const gone=spirit?.g;spirit=null;for(const o of[old,gone])if(o)drop(o)};
 /* bot: cut ist die Frisur einer Mitfahrerin, ohne cut ist es ein Mitfahrer */
 /* Mitfahrer. Jeder hat eine eigene Leistung (b.w) und fährt sein eigenes Tempo, egal wie schnell du bist. Wer auf ein ähnlich schnelles Hinterrad aufläuft, hängt sich eine Weile dran;
    so entstehen und zerfallen Gruppen, auch hinter dir. Wer außer Sicht ist, kommt als neuer Fahrer zurück: langsamere vor dir, schnellere von hinten. */
@@ -2551,8 +2408,8 @@ const showStats=()=>{const n=rate(my),row=(label,key,k,unit,more,f=x=>dec(x,k))=
   $('gStats').innerHTML=row('Fahrer und Rad','m',1,' kg',false)+row('Luft (cdA)','a',3,'',false)+row('Rollen (‰)','r',1,'',false)+row(`Ebene, ${G_W} W`,'f',1,' km/h',true)+row(`8 % Berg, ${G_W} W`,'b',1,' km/h',true)+row(`Runde, ${G_W} W`,'l',0,'',false,clock)};
 const changed=()=>{my=stats({...fit,...trial});cfg.bike=+stats().bike.toFixed(2);save();showStats();if(!queued){queued=1;requestAnimationFrame(()=>{queued=0;dress()})}};
 const effect=(key,id)=>{const p=PARTS[key][id],o=[];if(key==='tyre')o.push('Rollen '+dec(p[3]*1000)+' ‰');if(p[1])o.push(dec(p[1],2)+' kg');if(key!=='tyre')o.push(p[2]?'Luft '+(p[2]>0?'+':'−')+dec(Math.abs(p[2]),3):'Luft ±0');return o.join(', ')};
-/* Garage: was dir gehört. [Titel, Merkmal]. num und cols sind eigene Felder; cols: Farben, die ohne die genannte Ware auf COLOURS beschränkt sind */
-const FORM={Fahrer:[['Figur','figur'],['Größe in cm','num','cm',140,210],['Gewicht in kg','num','kg',35,160],['Haltung','pose'],['Trikot','muster'],['Farben der Kleidung','cols',{cJersey:'Trikot',cAccent:'Akzent',cHelm:'Helm',cShoe:'Schuhe'},'kleidung'],
+/* Garage: was dir gehört. [Titel, Merkmal]. num, reg und cols sind eigene Felder; reg: Regler mit Erklärung zum Wert; cols: Farben, die ohne die genannte Ware auf COLOURS beschränkt sind */
+const FORM={Fahrer:[['Figur','figur'],['Körpergröße','reg','cm',140,210,v=>v+' cm. Dein Rad wächst mit.'],['Statur','reg','breite',0,100,v=>['Schmal','Eher schmal','Normal','Eher breit','Breit'][Math.min(4,v/20|0)]+'. Zählt nur fürs Aussehen.'],['Trainiert','reg','fitness',0,100,v=>['Kaum','Etwas','Normal','Sportlich','Muskulös'][Math.min(4,v/20|0)]+'. Zählt nur fürs Aussehen.'],['Gewicht in kg','num','kg',35,160],['Haltung','pose'],['Trikot','muster'],['Farben der Kleidung','cols',{cJersey:'Trikot',cAccent:'Akzent',cHelm:'Helm',cShoe:'Schuhe'},'kleidung'],
   ['Schnitt','kit'],['Helm','helm'],['Brille','lens'],['Handschuhe','hand'],['Socken','socken'],['Schuhe','schuh'],['Frisur','hair'],['Gesicht','beard'],['Haut und Haare','cols',{cSkin:'Haut',cHair:'Haare'}]],
  Rad:[['Rahmen','frame'],['Laufräder','wheel'],['Reifen','tyre'],['Lenker','band'],['Flaschen','flasche'],['Lack','lack'],['Farben am Rad','cols',{cFrame:'Rahmen',cTape:'Lenkerband'},'rad'],['Laufradlicht','glow'],['Anhängsel','deko']]};
 /* Shop: Abteilungen mit ihren Regalen */
@@ -2572,9 +2429,9 @@ const snap=id=>{const[k,v]=id.split(':');
   if(!studio){const s=new T.Scene(),c=new T.PerspectiveCamera(27,PW/PH,.05,30),a=new T.DirectionalLight(0xfff4e2,2.6),b=new T.DirectionalLight(0xbfe0ff,1.1);a.position.set(3,5,3);b.position.set(-3,2,-2);s.background=new T.Color('#f7ecd7');s.add(a,b,new T.HemisphereLight(0xffffff,0xd8c39c,1.5));studio={s,c}}
   const{s,c}=studio,[eye,to,bike]=SNAP[id]||SNAP[k],f={...(shop?{...FIT,cJersey:'#1c8c96',cAccent:'#ffd24a',cFrame:'#d8472b',cTape:'#1c6f9c',cHelm:'#f6f1e4'}:{...fit,cm:180}),figur:fit.figur,hair:fit.hair,beard:fit.beard,cSkin:fit.cSkin,cHair:fit.cHair,...(k==='pose'||k==='figur'?{}:k==='lack'||k==='glow'?shop?{frame:'allround',wheel:'flach'}:{}:{}),[k]:v};
   if(k==='figur'&&v==='frau'&&f.hair==='kurz')f.hair='zopf';if(k==='kit')f.schuh='klick';
-  const r=wearing(f,{big:false,ph:-PI/2,k:1,wide:1,...(shop&&{muster:'uni'}),...(bike&&{only:'rad'})}),pr=R.getPixelRatio(),el=R.domElement,ex=R.toneMappingExposure;r.step(0,0,0);if(k==='emote'){r.emote(v);for(let t=EMOTES[v].shot||EMOTES[v].len*.45;t>0;t-=.05)r.step(.05,0,0)}r.g.updateMatrixWorld(true);s.background.set(k==='glow'?'#17343f':'#f7ecd7');s.add(r.g);s.environment=S.environment;c.position.set(...eye);c.lookAt(...to);
+  const r=wearing(f,{big:false,ph:-PI/2,k:1,wide:1,fit:0,...(shop&&{muster:'uni'}),...(bike&&{only:'rad'})}),pr=R.getPixelRatio(),el=R.domElement,ex=R.toneMappingExposure;r.step(0,0,0);if(k==='emote'){r.emote(v);for(let t=EMOTES[v].shot||EMOTES[v].len*.45;t>0;t-=.05)r.step(.05,0,0)}r.g.updateMatrixWorld(true);s.background.set(k==='glow'?'#17343f':'#f7ecd7');s.add(r.g);s.environment=S.environment;c.position.set(...eye);c.lookAt(...to);
   R.toneMappingExposure=.95;R.setViewport(0,0,PW/pr,PH/pr);R.setScissor(0,0,PW/pr,PH/pr);R.setScissorTest(true);R.render(s,c);const o=paint(PW,PH,g=>g.drawImage(el,0,el.height-PH,PW,PH,0,0,PW,PH));
-  R.setScissorTest(false);R.setViewport(0,0,innerWidth,innerHeight);R.toneMappingExposure=ex;s.remove(r.g);r.g.traverse(q=>{if(q.isMesh&&q.geometry!==tailG){q.geometry.dispose();q.material.dispose()}});return o};
+  R.setScissorTest(false);R.setViewport(0,0,innerWidth,innerHeight);R.toneMappingExposure=ex;s.remove(r.g);drop(r.g);return o};
 const develop=()=>{let w;while(w=waiting.shift()){if(!w.e.isConnected)continue;if(!pics.has(w.id))pics.set(w.id,snap(w.id));w.e.getContext('2d').drawImage(pics.get(w.id),0,0);return}};
 const wareCard=id=>{const e=mk('canvas',{className:'pic',width:PW,height:PH});e.setAttribute('aria-hidden','true');if(pics.has(id))e.getContext('2d').drawImage(pics.get(id),0,0);else waiting.push({id,e});
   const k=id.split(':')[0],b=mk('button',{type:'button'},e,mk('b',{textContent:wareName(id)}),...(PARTS[k]?[mk('small',{textContent:effect(k,id.split(':')[1])})]:[]));b.dataset.id=id;return b};
@@ -2600,7 +2457,8 @@ const showShop=B=>{let left=0;const put=(title,ids)=>{if(!ids.length)return;left
   if(!left)B.append(mk('p',{textContent:'Hier hast du schon alles gekauft.'}));
   B.append(mk('p',{className:'fine',textContent:'Tippe etwas an, um es anzuprobieren. Münzen gibt es für Fahrten mit Trainer: 10 je Kilometer, 1 je 4 Höhenmeter und 50 extra für eine neue Bestzeit, dazu Abzeichen.'}))};
 const showOwn=B=>{
-  for(const[title,key,a,lo,hi]of FORM[tab]){
+  for(const[title,key,a,lo,hi,say]of FORM[tab]){
+    if(key==='reg'){const i=mk('input',{type:'range',min:lo,max:hi,step:1}),o=mk('small',{textContent:say(fit[a])});i.value=fit[a];i.oninput=()=>{fit[a]=+i.value;o.textContent=say(fit[a]);changed()};B.append(mk('label',{className:'reg'},mk('span',{},title,o),i));continue}
     if(key==='num'){const src=a==='kg'?cfg:fit,i=mk('input',{type:'number',min:lo,max:hi,value:src[a],inputMode:'decimal'});i.onchange=()=>{i.value=src[a]=clamp(+i.value||src[a],lo,hi);changed()};B.append(mk('label',{},title,i));continue}
     const f=mk('fieldset',{},mk('legend',{},mk('span',{textContent:title}))),more=(key,at)=>{const b=mk('button',{type:'button',textContent:'Mehr im Shop',onclick:()=>{aisle=AISLES.findIndex(q=>q[1].some(r=>r[1]===key));openSide(true);[...$('gBody').querySelectorAll('fieldset')].find(q=>q.querySelector(`[data-id^="${key}:"]`))?.scrollIntoView()}});b.setAttribute('aria-label',title+': mehr im Shop');f.firstChild.append(b)};B.append(f);
     if(key==='cols'){const all=!lo||konto.owns('farbe:'+lo),g=mk('div',{className:all?'cols':''});if(!all)more('farbe');f.append(g);
