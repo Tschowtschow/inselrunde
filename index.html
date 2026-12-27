@@ -876,7 +876,20 @@ const LANDS={
   {id:'rot',name:'Rote Felsen',herds:['kamel','strauss'],at:[[8200,-9900],[7500,-11600],[6300,-12800]],grass:['#b0775a','#9d654c','#c29470'],rock:'#d9693c',high:.6,dens:.4,trees:[['bush',.75,['#8f9450','#a8a05a','#c08a3a']],['pine',.25,['#6b7a40','#7c8848']]],flowers:['#ffd23e','#ffffff'],bloom:.6},
   {id:'tundra',name:'Tundra',herds:['rentier','moschus','polarfuchs'],at:[[4800,-14300],[1500,-16000],[-1500,-16100],[-4500,-14800]],grass:['#8f8564','#7d7c5c','#9c6a52'],rock:'#aab0b4',high:.5,dens:1.1,trees:[['bush',.9,['#b8301f','#d0602a','#8f7a3a','#d89a30']],['birch',.1,['#e8a826','#c9b03a']]],flowers:['#ffffff','#f0f0ff'],bloom:.2},
   {id:'almen',name:'Almen',herds:['kuh','murmel','ziege','schaf'],at:[[-300,-9700],[-300,-7300],[300,-11600],[200,-13400]],grass:['#879f58','#728a4e','#a9aa6a'],rock:'#b4bcc8',high:.8,dens:1.1,trees:[['fir',.85],['bush',.15,['#c4325c','#5f7a40']]],flowers:['#5a48c8','#7a62e0','#ffffff','#ffd23e'],bloom:.3}]};
-const build=()=>{
+/* Das berechnete Gelände bleibt im Browser liegen, der nächste Start spart sich die Rechnung. mark ändert sich mit jedem Zeichen in diesem Skript,
+   eine neue Version der App rechnet also immer neu. Ohne Speicher läuft alles wie beim ersten Start */
+const store=(()=>{
+  const src=document.currentScript?.textContent,n=901*601;let mark=0;if(src)for(let i=0;i<src.length;i++)mark=Math.imul(mark,31)+src.charCodeAt(i)|0;
+  const open=()=>new Promise((ok,no)=>{const q=indexedDB.open('inselrunde-welt',1);q.onupgradeneeded=()=>q.result.createObjectStore('land');q.onsuccess=()=>ok(q.result);q.onerror=q.onblocked=()=>no(q.error)});
+  const use=async(mode,f)=>{const d=await open();try{return await new Promise((ok,no)=>{const t=d.transaction('land',mode),q=f(t.objectStore('land'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)})}finally{d.close()}};
+  return{
+    async read(){if(!src)return null;try{const o=await Promise.race([use('readonly',b=>b.get('insel')),new Promise(ok=>setTimeout(ok,1500))]);
+      return o?.mark===mark&&['H','D','pave'].every(k=>o[k] instanceof Float32Array&&o[k].length===n)?o:null}catch(e){console.warn('Gelände:',e?.message);return null}},
+    async keep(o){if(src)try{await use('readwrite',b=>b.put({mark,...o},'insel'))}catch(e){console.warn('Gelände:',e?.message)}}}
+})();
+/* Kurz abgeben, damit der Startbildschirm beim Bauen bedienbar bleibt. Kein setTimeout, das wäre in einem Hintergrund-Tab sehr langsam */
+const breathe=()=>new Promise(ok=>{const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();ok()};c.port2.postMessage(0)});
+const build=async kept=>{ // kept: gespeichertes Gelände oder null. Pausen nur vor „Anzeigen“, danach greift der Startbildschirm auf die Welt zu
 const V3=T.Vector3,PI=Math.PI;
 /* Eine Straße oder Strecke ist eine Punktreihe in gleichem Abstand. use() bestimmt, auf welcher at, dirAt und near rechnen */
 let P,N,LEN,STEP,closed,way;
@@ -1018,8 +1031,8 @@ const grain=(g,w,h,a)=>{const d=g.getImageData(0,0,w,h);for(let i=0;i<d.data.len
 const wrapDot=(g,w,h,x,y,r)=>{for(const a of[-w,0,w])for(const b of[-h,0,h])if(x+a>-r&&x+a<w+r&&y+b>-r&&y+b<h+r){g.beginPath();g.arc(x+a,y+b,r,0,7);g.fill()}};
 const cut=(c,rgb)=>{const w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data;for(let i=0;i<d.length;i+=4)if(d[i+3]<8){d[i]=rgb[0];d[i+1]=rgb[1];d[i+2]=rgb[2]}
  const t=new T.DataTexture(new Uint8Array(d.buffer),w,h);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=4;t.needsUpdate=true;return t};
-const merge=gs=>{const o={position:[],normal:[],uv:[],color:[]};for(let g of gs){if(g.index)g=g.toNonIndexed();const n=g.attributes.position.count;for(const k in o){const a=g.attributes[k];if(a)for(const v of a.array)o[k].push(v);else for(let i=0;i<n*(k==='uv'?2:3);i++)o[k].push(k==='color'?1:0)}}
- const r=new T.BufferGeometry();for(const k in o)r.setAttribute(k,new T.Float32BufferAttribute(o[k],k==='uv'?2:3));return r};
+const merge=gs=>{gs=gs.map(g=>g.index?g.toNonIndexed():g);const n=gs.reduce((a,g)=>a+g.attributes.position.count,0),r=new T.BufferGeometry();
+ for(const k of['position','normal','uv','color']){const w=k==='uv'?2:3,o=new Float32Array(n*w);let i=0;for(const g of gs){const a=g.attributes[k],l=g.attributes.position.count*w;if(a)o.set(a.array,i);else if(k==='color')o.fill(1,i,i+l);i+=l}r.setAttribute(k,new T.BufferAttribute(o,w))}return r};
 const tint=(g,f)=>{const p=g.attributes.position,c=new Float32Array(p.count*3),k=new T.Color();for(let i=0;i<p.count;i++){k.set(typeof f==='function'?f(p.getX(i),p.getY(i),p.getZ(i),i):f);k.toArray(c,i*3)}g.setAttribute('color',new T.BufferAttribute(c,3));return g};
 const std=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.75,envMapIntensity:.45,...o});
 const clock_={value:0};
@@ -1028,8 +1041,9 @@ const clock_={value:0};
 // GX Zellen nach Osten, G nach Süden, der Ursprung liegt bei -EXT. Eine Brücke zählt nur an ihren Enden als Straße, dazwischen bleibt Meer
 const G=600,GX=900,EXT=2700,CELL=2*EXT/G,EAST=GX*CELL-EXT,H=new Float32Array((GX+1)*(G+1)),D=new Float32Array((GX+1)*(G+1)),every4=r=>r.P.filter((_,i)=>i%4===0||!r.closed&&i===r.N-1),
  pieces=roads.flatMap(r=>{const Q=every4(r),n=6;return r.bridge?[{r,Q:Q.slice(0,n),closed:false,off:0},{r,Q:Q.slice(-n),closed:false,off:Q.length-n}]:[{r,Q,closed:r.closed,off:0}]}),nets=pieces.filter(t=>t.Q[0].z>-EXT);
+if(kept){H.set(kept.H);D.set(kept.D)}
 const shore=(x,z)=>Math.hypot(x-LAKE.x,z-LAKE.z)-LAKE.r-(noise(x/80,z/80)-.5)*50; // Abstand zum Seeufer, innen negativ
-{// Grobes Raster: je Straße der nächste Punkt, dazu die gemittelte Straßenhöhe. Das feine Raster sucht nur noch in der Nähe
+if(!kept){// Grobes Raster: je Straße der nächste Punkt, dazu die gemittelte Straßenhöhe. Das feine Raster sucht nur noch in der Nähe
  const F=4,W=GX/F+1,WZ=G/F+1,cy=new Float32Array(W*WZ);for(const t of nets){t.k=new Int32Array(W*WZ);t.d=new Float32Array(W*WZ)}
  const sumW=new Float64Array(W*WZ),coarse=t=>{const n=t.Q.length,X=Float64Array.from(t.Q,p=>p.x),Y=Float64Array.from(t.Q,p=>p.y),Z=Float64Array.from(t.Q,p=>p.z);
   for(let j=0;j<WZ;j++)for(let i=0;i<W;i++){const x=-EXT+i*F*CELL,z=-EXT+j*F*CELL;let m=1/0,k=0,sw=0,sh=0;for(let q=0;q<n;q++){const dx=x-X[q],dz=z-Z[q],d2=dx*dx+dz*dz,w=1/(d2*d2+1);if(d2<m){m=d2;k=q}sw+=w;sh+=w*Y[q]}t.k[j*W+i]=k;t.d[j*W+i]=Math.sqrt(m);sumW[j*W+i]+=sw;cy[j*W+i]+=sh}};
@@ -1056,6 +1070,7 @@ const shore=(x,z)=>Math.hypot(x-LAKE.x,z-LAKE.z)-LAKE.r-(noise(x/80,z/80)-.5)*50
    H[n]=mix(y-.3,h,smooth(d,17,62))}}}
 const samp=(A,x,z)=>{const u=clamp((x+EXT)/CELL,0,GX-.001),v=clamp((z+EXT)/CELL,0,G-.001),i=u|0,j=v|0,n=j*(GX+1)+i;return mix(mix(A[n],A[n+1],u-i),mix(A[n+GX+1],A[n+GX+2],u-i),v-j)};
 
+await breathe();
 /* ================= Nordland: Gelände in Feldern von 450 m, berechnet erst beim Näherkommen ================= */
 // Rohes Gelände des Nordlands: Küste, Hügel, Gebirge. Die Straßen in NORTH sind darauf abgestimmt
 const wild=(x,z)=>{const m=1-Math.hypot((x-NORD.x)/NORD.a,(z-NORD.z)/NORD.b)+(fbm(x/2600+3,z/2600+8)-.5)*.62;if(m<-.04)return-16;
@@ -1088,7 +1103,7 @@ const ground=(x,z)=>{if(z>=-EXT)return samp(H,x,z);const e=lotAt(x,z);if(!e.h)re
 const away=(x,z)=>{if(z>=-EXT)return Math.abs(samp(D,x,z));const e=lotAt(x,z);if(e.dry)return 999;lean(e.near,x,z);const d=nD;rise(e,x,z,[]);return Math.min(d,Math.max(rD,60))}; // Abstand zur nächsten Straße, überall
 for(const r of roads)r.right=r.P.map((_,i)=>{const a=r.P[r.closed?(i+r.N-1)%r.N:Math.max(0,i-1)],b=r.P[r.closed?(i+1)%r.N:Math.min(r.N-1,i+1)];return new V3(-(b.z-a.z),0,b.x-a.x).normalize()});
 // Das Raster ist gröber als die Straße: wo der Boden in engen Kehren durch den Asphalt käme, wird er abgesenkt
-for(let k=0;k<3;k++)for(const r of home)r.P.forEach((p,i)=>{if(p.z>-EXT)for(const o of[-4,-2,2,4]){const x=p.x+r.right[i].x*o,z=p.z+r.right[i].z*o,e=ground(x,z)-p.y+.12;if(e<=0)continue;
+if(!kept)for(let k=0;k<3;k++)for(const r of home)r.P.forEach((p,i)=>{if(p.z>-EXT)for(const o of[-4,-2,2,4]){const x=p.x+r.right[i].x*o,z=p.z+r.right[i].z*o,e=ground(x,z)-p.y+.12;if(e<=0)continue;
   const n=Math.floor((z+EXT)/CELL)*(GX+1)+Math.floor((x+EXT)/CELL);for(const q of[n,n+1,n+GX+1,n+GX+2])H[q]-=e}});
 const ash=new T.Color(0x514943),east=(x,z)=>x>2650&&z>-EXT,tall=(y,z)=>z<-EXT?y*.3:y; // Im Nordland liegen Baumgrenze und Fels gut dreimal so hoch
 /* Welche Landschaft gilt wo? lands(x, z) füllt mixed mit [Landschaft, Anteil], die ersten 90 m (im Norden 260 m) gehen ineinander über */
@@ -1110,6 +1125,7 @@ const meadow=(x,z,y,c)=>{const a=smooth(fbm(x/120,z/120),.38,.62),b=smooth(noise
  c.setRGB(r,g,h);return east(x,z)?c.lerp(ash,smooth(y+noise(x/45,z/45)*70,95,190)*.9):c};
 const wet=(x,z,y=ground(x,z))=>y<LAKE.y+.6&&shore(x,z)<60;
 
+await breathe();
 /* ================= Hafenstadt: Häuserzeilen, Marktplatz, Promenade =================
    Erst der Plan: welche Straßen zur Stadt gehören, wo Häuser stehen und wo gepflastert ist. Gebaut wird weiter unten */
 const WALK=10.2, PAVE=new T.Color(0xb3aa9a), COBBLE=new T.Color(0x8d8b84), pave=new Float32Array((GX+1)*(G+1)); // WALK: Abstand der Fassaden von der Straßenmitte
@@ -1124,10 +1140,11 @@ const paved=(x,z)=>z>-EXT?samp(pave,x,z):haven?haven.paved(x,z):0;let haven=null
 const built=(x,z,r)=>(z>-EXT?samp(pave,x,z)>.35:haven?.built(x,z,r))||lots.some(l=>Math.hypot(l.cx-x,l.cz-z)<l.r+r*.6);
 {const pts=quarter.flatMap(c=>{const o=[];for(let d=c.a;d<=c.b;d+=6)o.push({...on(c.r,()=>at(d)),e:c.r.closed||c.b<c.r.LEN-1?Math.min(c.r.closed?d-c.a:99,c.b-d):99});return o});
  // Boden einebnen und Pflaster merken
- for(let j=0;j<=G;j++)for(let i=0;i<=GX;i++){const n=j*(GX+1)+i,x=-EXT+i*CELL,z=-EXT+j*CELL;if(x<-620||x>720||z<1600||z>2140)continue;
+ if(kept)pave.set(kept.pave);else for(let j=0;j<=G;j++)for(let i=0;i<=GX;i++){const n=j*(GX+1)+i,x=-EXT+i*CELL,z=-EXT+j*CELL;if(x<-620||x>720||z<1600||z>2140)continue;
   let m=1/0,q;for(const p of pts){const e=(p.x-x)**2+(p.z-z)**2;if(e<m){m=e;q=p}}m=Math.sqrt(m);const k=smooth(q.e,0,45),[u,v]=square.uv(x,z),far=Math.max(0,Math.abs(u)-46,v-92,-v);
   if(D[n]<0){pave[n]=m<13?k:0;if(m>13&&H[n]>-1)H[n]=mix(H[n],Math.min(H[n],2.3-Math.max(0,m-20)*.055),k);continue} // unterhalb der Promenade liegt Strand
   pave[n]=Math.max(k*(1-smooth(m,24,40)),1-smooth(far,-1,8));H[n]=mix(mix(q.y-.3,H[n],Math.max(1-k,smooth(m,42,85))),square.y-.3,1-smooth(far,0,40))}
+ if(!kept)store.keep({H:H.slice(),D:D.slice(),pave:pave.slice()});
  const axes=l=>[[Math.cos(l.a),-Math.sin(l.a),l.w/2],[Math.sin(l.a),Math.cos(l.a),l.t/2]],
   hit=(a,b)=>![...axes(a),...axes(b)].some(([x,z])=>{const R=l=>axes(l).reduce((s,[p,q,h])=>s+h*Math.abs(p*x+q*z),0);return Math.abs((a.cx-b.cx)*x+(a.cz-b.cz)*z)>R(a)+R(b)-.6}),
   lane=quarter.flatMap(c=>c.r.P.filter((p,i)=>p.x>-700&&p.x<800&&p.z>1500)),
@@ -1225,10 +1242,11 @@ const LOD=lods(50,[1,2,5]),LOW=lods(10,[1])[0];
  tiles.update=e=>{const q=B*CELL/2;for(const{t,x,z}of tiles){const d=Math.hypot(Math.max(0,Math.abs(x-e.x)-q),Math.max(0,Math.abs(z-e.z)-q));t.visible=d<4700;tiles.level(t,d)}
   for(const v of views)v.o.visible=Math.hypot(v.x-e.x,v.z-e.z)-v.r<v.max}}
 
+await breathe();
 /* ================= Meer: Wellen, Spiegelung, Brandung. Das Meer wandert mit der Kamera ================= */
 const sea=new T.Mesh();let nd,harbour;
 {const n=256,h=new Float32Array(n*n),dx=new Float32Array(n*n),dy=new Float32Array(n*n);
- for(let k=0;k<46;k++){const a=Math.round((rnd()-.5)*22),b=Math.round((rnd()-.5)*22);if(!a&&!b)continue;const f=Math.hypot(a,b),am=1/Math.pow(f,1.05),ph=rnd()*6.3;for(let y=0;y<n;y++)for(let x=0;x<n;x++){const c=Math.cos((a*x+b*y)/n*2*PI+ph)*am,i=y*n+x;dx[i]+=c*a;dy[i]+=c*b}}
+ for(let k=0;k<46;k++){const a=Math.round((rnd()-.5)*22),b=Math.round((rnd()-.5)*22);if(!a&&!b)continue;const f=Math.hypot(a,b),am=1/Math.pow(f,1.05),ph=rnd()*6.3;const wave=Float64Array.from({length:n},(_,i)=>Math.cos(i/n*2*PI+ph)*am);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const c=wave[a*x+b*y&n-1],i=y*n+x;dx[i]+=c*a;dy[i]+=c*b}} // ganze Wellen je Kachel, darum reichen n Werte
  const d=new Uint8Array(n*n*4);for(let i=0;i<n*n;i++){d[i*4]=clamp(128+dx[i]*13,0,255);d[i*4+1]=clamp(128+dy[i]*13,0,255);d[i*4+2]=255;d[i*4+3]=255}
  const nt=new T.DataTexture(d,n,n);nt.wrapS=nt.wrapT=T.RepeatWrapping;nt.generateMipmaps=true;nt.minFilter=T.LinearMipmapLinearFilter;nt.magFilter=T.LinearFilter;nt.anisotropy=ANI;nt.needsUpdate=true;
  const hd=new Uint8Array((GX+1)*(G+1)*4);for(let i=0;i<H.length;i++)hd[i*4]=clamp((H[i]+16)*12,0,255);
@@ -1270,6 +1288,7 @@ const frost=(m,how)=>{const was=m.onBeforeCompile,key=m.customProgramCacheKey();
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vF;'+(how==='road'?GL.noise:'')+GL.snow).replace('#include <color_fragment>',`#include <color_fragment>
   {float sn=snowOf(vF,0.);if(sn>0.){float up=inverseTransformDirection(normalize(vNormal),viewMatrix).y;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.85,.92),sn*${FROST[how]});}}`)};
  m.customProgramCacheKey=()=>'frost '+how+key;return m};
+await breathe();
 /* ================= Straße ================= */
 const right=ring.right;
 const strip=(rows,m,per,{keep=()=>true,shadow=false,max=1/0,sink=.03}={},r=ring)=>{ // rows: [seitlicher Abstand, Höhe, Textur u], in Abschnitten von 200 Punkten
@@ -1352,6 +1371,7 @@ const props={};
 const decor=(l,x,z,y,k,a,out)=>{const d=away(x,z);if(l.id==='rot'&&k>.99&&d>26)out.tower.push({x,y:y-.4,z,r:a*6,k:.5+a*a*2.1});else if(l.fields&&k>.965&&d>15&&y<90)out.bale.push({x,y:y-.05,z,r:a*6})};
 {const L=[];for(let i=0;i<2600&&L.length<170;i++){const x=2750+rnd()*2230,z=rnd()*2300-350,y=ground(x,z);if(y<5||samp(D,x,z)<18||landAt(x,z).id!=='asche'||!free(x,z,12)||Math.hypot(x-VOLCANO.x,z-VOLCANO.z)<150||fbm(x/90,z/90)<.5||Math.abs(ground(x+4,z)-y)+Math.abs(ground(x,z+4)-y)>2.4)continue;L.push({x,y:y-.6,z,r:rnd()*6,k:.45+rnd()*1.1})}place(props.basalt,L,true,1500,500)}
 
+await breathe();
 /* ================= Bäume: nah als Blattwerk, fern als vorgerendertes Bild ================= */
 const leafC=(cols,f)=>paint(256,256,(g,w,h)=>f(g,w,h,()=>cols[rnd()*cols.length|0]));
 const leafT=cut(leafC(['#5d7f2c','#6f9236','#4b6d25','#86a544','#3f5f20','#7b9a3a'],(g,w,h,c)=>{for(let i=0;i<150;i++){const a=rnd()*6.3,r=Math.sqrt(rnd())*104,x=w/2+Math.cos(a)*r,y=h/2+Math.sin(a)*r;g.save();g.translate(x,y);g.rotate(rnd()*6.3);g.fillStyle=c();g.beginPath();g.moveTo(-15,0);g.quadraticCurveTo(0,-11,16,0);g.quadraticCurveTo(0,11,-15,0);g.fill();g.strokeStyle='rgba(225,235,150,.35)';g.lineWidth=1;g.beginPath();g.moveTo(-13,0);g.lineTo(14,0);g.stroke();g.restore()}}),[88,118,46]);
@@ -1443,6 +1463,7 @@ const showGrass=(d,all)=>{const K=closed?Math.floor(LEN/CH):1e9,c=Math.floor(clo
  if(all)tend(1/0);
  for(const q of chunks){const e=q.k===undefined?99:off(q),v=q.ready&&e>=-1&&e<=4;q[0].visible=q[1].visible=v&&lush>0;q[0].count=q[0].full*lush*(e>2?.55:1)|0}};
 
+await breathe();
 /* ================= Häuser, Kirche, Hafen ================= */
 /* Fensterlicht für die Nacht, an denselben Stellen wie auf der Fassade */
 const paneT=v=>tex(paint(512,512,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);const on=(x,y,W,H_)=>{const q=g.createLinearGradient(0,y,0,y+H_);q.addColorStop(0,'#ffdf9e');q.addColorStop(1,'#e08a34');g.fillStyle=q;g.fillRect(x,y,W,H_);g.fillStyle='#3a2a18';g.fillRect(x+W/2-2.5,y,5,H_);g.fillRect(x,y+H_*.45,W,5)};
@@ -1475,6 +1496,7 @@ const bulbM=new T.MeshBasicMaterial({color:0xffe2a8,visible:false}),poolM=new T.
 
 const lampM=std(0xffe9b0,{emissive:0xffc860,emissiveIntensity:.7,roughness:.15}),beam=new T.Group(),beamM=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,visible:false,
  vertexShader:'varying float k;void main(){k=length(position.xz)/260.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying float k;void main(){gl_FragColor=vec4(vec3(1.,.86,.55)*pow(max(0.,1.-k),1.6)*.16,1.);}'}); // Lichtfinger des Leuchtturms
+await breathe();
 /* ================= Hafenstadt bauen =================
    Alles Feste liegt je Stadtviertel in wenigen Netzen: Wände, Bilder (Fenster, Läden, Schilder), Dächer, Kleinteile */
 const seats=[],walks=[],CAFES=haven?[...haven.cafes]:[]; // Sitzplätze, Gehwege für die Passanten und Terrassen der Cafés an der Straße
@@ -1648,6 +1670,7 @@ const boats=[];{const hull=new T.SphereGeometry(1,24,12,0,7,PI/2,PI/2).scale(1.1
  const wh=std(0xfaf7ef,{roughness:.4}),wd=std(0xa9794c),sm=std(0xffffff,{side:T.DoubleSide,roughness:.9});
  for(let i=0;i<26;i++){const d=i<7?LEN-520+i*170:i<12?TOWNS[1].d-350+(i-7)*170:i/26*LEN,p=at(d),t=dirAt(d,new V3());let o=30;while(o<900&&ground(p.x-t.z*o*out,p.z+t.x*o*out)>-14)o+=10;if(o>=900)continue;o+=20+rnd()*110;const x=p.x-t.z*o*out,z=p.z+t.x*o*out;if(ground(x,z)>-12)continue;const B=new T.Group();B.add(new T.Mesh(hull,wh),new T.Mesh(deck,wd),new T.Mesh(sail([-.15,-3.5,10]),sm),new T.Mesh(sail([.15,3.9,8.4]),sm));const m=new T.Mesh(new T.CylinderGeometry(.06,.08,11.6,8).translate(0,5.8,0),wd);B.add(m);B.position.set(x,0,z);B.rotation.y=rnd()*6;B.scale.setScalar(1.5);S.add(B);boats.push(B)}}
 
+await breathe();
 /* ================= Radfahrer ================= */
 const UP=new V3(0,1,0),_d=new V3();
 const limb=(m,ax,ay,az,bx,by,bz)=>{_d.set(bx-ax,by-ay,bz-az);const l=_d.length();m.position.set(ax,ay,az);m.scale.y=l;m.quaternion.setFromUnitVectors(UP,_d.divideScalar(l))};
@@ -1889,6 +1912,7 @@ function oncoming(dt){
   }
 }
 const face=b=>{put(b.r,b.d,b.x,-bend(b.d,b.v));b.r.g.rotation.y+=Math.PI;b.r.g.rotation.x*=-1}; // in die Gegenrichtung drehen
+await breathe();
 /* ================= Ortsschildsprint =================
    Vor einer Ortseinfahrt fordert dich ab und zu ein Fahrer in deiner Nähe heraus. Ablauf: ask (Frage), ready (nebeneinander zur Startlinie rollen), run (Sprint).
    Der Gegner hat dein Gewicht und deinen Luftwiderstand, es zählen also Watt und Windschatten. Seine Leistung richtet sich nach deinen letzten Sprints. */
@@ -2143,6 +2167,7 @@ const alley=(()=>{const FURS=['#e08a3c','#3a3636','#8f8c88','#ffffff','#b98a5a']
   cat.legs.forEach((l,i)=>l.rotation.x=Math.sin(cat.ph+(i<2?0:2.4))*Math.min(.9,cat.v*.17));cat.hd.rotation.y=cat.v>1?0:clamp(mine*cat.s*.02,-1,1)*(cat.done?-1:1)};
  return{step,come,gone,get cat(){return cat},eta:()=>cat?eta():null}})();
 
+await breathe();
 /* ================= Tageszeit und Wetter ================= */
 /* Zeit: Richtung und Farbe der Sonne, Himmel, Dunst. night schaltet Fenster, Laternen und Radlicht */
 const TIMES={
@@ -3186,7 +3211,7 @@ lookNew();setInterval(()=>{if(lobby)lookNew()},3e5);document.addEventListener('v
 self.claude?.hot?.snapshot(()=>({d:ride.d,v:ride.v,t:ride.t,up:ride.up,lapT:ride.lapT,trace:ride.trace,lapReal:ride.lapReal,laps:ride.laps,climbs:ride.climbs,test:ride.test}));
 const start=s=>{if(s?.d)for(const k of['d','v','t','up','lapT','trace','lapReal','laps','climbs','test'])ride[k]=s[k]??ride[k];
   if(!T)return $('loadmsg').textContent='Die 3D-Bibliothek konnte nicht geladen werden. Bitte Verbindung prüfen und neu laden.';
-  setTimeout(()=>{try{build();if(s)self.__sim.gather();ready=true;$('loadmsg').textContent='';showStart()}catch(e){console.error(e);$('loadmsg').textContent='3D lässt sich hier nicht starten: '+e.message}},30)};
+  setTimeout(async()=>{try{await build(await store.read());if(s)self.__sim.gather();ready=true;$('loadmsg').textContent='';showStart()}catch(e){console.error(e);$('loadmsg').textContent='3D lässt sich hier nicht starten: '+e.message}},30)};
 self.claude?.hot?.ready?self.claude.hot.ready(start):start(self.claude?.hot?.data);
 }
 </script>
