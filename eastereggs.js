@@ -158,7 +158,7 @@ const fumeSoft=later(()=>tex(paint(64,64,(q,w)=>{const g=q.createRadialGradient(
 let sat=0,served=false,work=0; // work: geleistete Arbeit dieser Fahrt in Kilojoule
 let sign=null;const coffee=(dt,w)=>{const p=api.me.g.position;
  if(!sign&&!api.cafes?.length&&Math.hypot(p.x-cafeSpot().x,p.z-cafeSpot().z)<400){const c=cafeSpot();sign=aframe();sign.write([['Café',90,'#ffd98a'],['Kettenblatt',88,'#ffd98a'],['',20],['Espresso',56],['Kirschkuchen',56],['',16],['Radler willkommen',50,'#9fd8b0']]);sign.g.position.set(c.x,ground(c.x,c.z),c.z);sign.g.rotation.y=c.a-.7;sign.g.scale.setScalar(1.35)}
- const here=!ride.done&&(api.paused||ride.v<1)&&cafes().find(c=>Math.hypot(c.x-p.x,c.z-p.z)<34);sat=here?sat+dt:0;
+ const here=!ride.done&&(api.paused||ride.v<1)&&cafes().map(c=>({c,m:Math.hypot(c.x-p.x,c.z-p.z)})).reduce((a,b)=>b.m<a.m?b:a,{m:34}).c;sat=here?sat+dt:0;
  if(sat>1.2&&!served&&ride.t>5){served=true;const t=table(),kcal=work/4.184/.24,n=kcal/380; // Wirkungsgrad rund 24 %, ein Stück Kuchen rund 380 kcal
   stand(t.g,ride.d+1.5,3.1,.6);stand(t.board.g,ride.d+2.7,4.1,PI+.2);t.board.g.position.y=Math.max(t.board.g.position.y,p.y-.1);t.g.visible=t.board.g.visible=true;
   t.board.write([[here.name||'Café',64,'#ffd98a'],['',12],['Schon verbrannt:',50],[Math.round(kcal)+' kcal',62],['Das sind',50],[n.toFixed(1).replace('.',',')+' Stück',92,'#ff9d8a'],['Kuchen',80,'#ff9d8a'],[n<1?'Eins geht trotzdem.':'Greif zu!',46,'#9fd8b0']]);
