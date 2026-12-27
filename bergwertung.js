@@ -60,10 +60,12 @@ twice('name',l=>l.sort((a,b)=>b.len-a.len).forEach((c,i)=>{if(i)c.name+=', '+(l.
 twice('name',l=>l.forEach((c,i)=>{if(i)c.name+=' '+(i+1)}));
 for(const c of list)for(const k of['a','b','i','j','from','c'])delete c[k];
 for(const l of lists.values())l.sort((a,b)=>a.from-b.from);
-/* Strecken aus strecken.js (late) legen keine neuen Anstiege an, sonst könnten sich bestehende verschieben. Sie bekommen die, die auf ihrem Weg liegen, beim ersten Nachsehen */
+/* Strecken aus strecken.js (late) legen keine neuen Anstiege an, sonst könnten sich bestehende verschieben. Sie bekommen beim ersten Nachsehen die, die auf ihrem Weg liegen */
 const listOf=w=>{let l=lists.get(w.id);if(l||!w.late)return l||[];const P=w.P,step=w.STEP;l=[];lists.set(w.id,l);
- for(const[a,b]of scan(P.map(p=>p.y),step)){const len=(b-a)*step;for(const c of list){const r=c.len/len;if(r<.85||r>1.01)continue;const i=along(P,c.pts[0],a,Math.ceil((len-c.len+80)/step)),j=along(P,c.pts.at(-1),b,40);
-  if(i>=0&&j>i&&Math.abs((j-i)*step-c.len)<40){l.push({c,from:i*step,to:j*step});break}}}
+ for(const[a,b]of scan(P.map(p=>p.y),step)){const len=(b-a)*step;let best=null; // je Steigung der längste bekannte Anstieg, der ganz darin liegt
+  for(const c of list){if(c.len>len*1.01||best&&c.len<=best.c.len)continue;const i=along(P,c.pts[0],a+b>>1,Math.ceil((b-a)/2+80/step)),j=i<0?-1:along(P,c.pts.at(-1),i+Math.round(c.len/step),10);
+   if(j>i&&Math.abs((j-i)*step-c.len)<40&&along(P,c.pts[c.pts.length>>1],i+j>>1,10)>=0)best={c,from:i*step,to:j*step}}
+  if(best)l.push(best)}
  return l};
 const byId=new Map(list.map(c=>[c.id,c]));
 const own=new Map(); // Anstiege eigener GPX-Strecken

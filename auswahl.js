@@ -6,8 +6,8 @@
 (()=>{
 /* Kennung, Name, Beschreibung, Straßen, Kartenausschnitt [Mitte x, Mitte z, Breite] in Metern, Schild auf der Weltkarte [x, z] */
 const LAND=[
- ['haupt','Hauptinsel','Hafenstadt, Reben, Bergsee und die Mauer',/^(ring|tal|ost|west|mauer|nord|see|alm|forst|hirsch|stadt)$/,[0,0,5600],[-4300,-300]],
- ['feuer','Feuerinsel','Regenwald, Asche und ein Vulkan',/^(feuer|krater)$/,[3950,900,3600],[9700,700]],
+ ['haupt','Hauptinsel','Hafenstadt, Reben, Bergsee und die Mauer',/^(ring|tal|ost|west|mauer|nord|see|alm|forst|hirsch|stadt)$/,[0,0,5600],[-6200,-300]],
+ ['feuer','Feuerinsel','Regenwald, Asche und ein Vulkan',/^(feuer|krater)$/,[3950,900,3600],[11300,700]],
  ['nord','Nordland','Hohe Pässe, stille Täler und viel Küste',/^(kueste|speicher|korn|pass|osttal|westtal|adler|moor|wolf|wiesen|koog|eis)$/,[-200,-10600,17500],[-1200,-10700]],
  ['kap','Pinienkap','Lavendel, Pinien und das Meer auf drei Seiten',/^(kap|grat)$/,[12700,-10700,9500],[12900,-11300]],
  ['frankfurt','Frankfurt','Hochhäuser, Mainufer und Apfelwein',/^(mainring|anlagenring|apfelwein|feldberg)$/,[9700,-6350,3400],[9900,-6000]],
