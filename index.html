@@ -153,7 +153,6 @@ body.lobby #hud,body.garage #start{display:none}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .opts button{background:#f3dfbd;text-align:left;padding:6px 12px;line-height:1.2}
 .opts button small{display:block;font-weight:500;font-size:13px}
-.opts button:disabled{opacity:.6;cursor:default}
 .opts button[aria-pressed=true]{background:var(--ink);color:#fff}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
 #garage input[type=color]{width:56px;height:44px;padding:3px;border:2px solid var(--ink);border-radius:8px;background:#fff}
@@ -313,8 +312,6 @@ const say=(t,ms=5000)=>{if(lobby)return void($('sMsg').textContent=t);$('msg').t
 
 const clock=t=>{t=Math.floor(t);const h=t/3600|0,m=(t%3600)/60|0,s=String(t%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+s:m+':'+s};
 const dec=(n,k=1)=>n.toFixed(k).replace('.',',').replace(/^-(0,0+|0)$/,'$1');
-
-const prize=(coins,why)=>typeof reward==='function'?reward(coins,why):0; // Münzen für einen Sieg, sobald es das Münzkonto gibt
 
 /* ================= Bestzeiten und Geist =================
    Je Strecke gibt es zwei Bestzeiten, mit Trainer und mit dem Wattregler. Ein Regler auf 500 Watt soll die echte Bestzeit nicht verderben.
@@ -1069,7 +1066,6 @@ const loft=(sec,f,seg=22)=>{ // Querschnitte entlang der Wirbelsäule: [y, z, ha
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(ix);g.computeVertexNormals();return g};
 const tailM=new T.MeshBasicMaterial({color:0xff2a18,transparent:true,visible:false}),tailG=new T.SphereGeometry(.028,10,8); // Rücklicht, nur nachts an
 const rider=(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})=>{
-  if(o.muster==='schild'){jersey='#f7c62f';accent='#16191b'} // Siegertrikot in den Farben eines Ortsschilds
   // o: Auswahl aus der Garage. k = Größe zu 180 cm, wide = Statur, lean = Oberkörper gegenüber Bremsgriffhaltung
   const k=o.k||1,wide=o.wide||1,lean={hoch:-.2,tief:.15}[o.pose]||0,hy=.28+.705*k,hz=-.235,depth={flach:.026,mittel:.048,hoch:.068,scheibe:.068}[o.wheel]||.048,sleeve={weit:.68,anzug:.76}[o.kit]||.56,loose=o.kit==='weit'?1.07:1;
   const g=new T.Group(),b=new T.Group();g.rotation.order='YXZ';g.add(b);const css=h=>'#'+new T.Color(h).getHexString(),J=css(jersey),A=css(accent),K='#15181c';
@@ -1095,7 +1091,7 @@ const rider=(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})=>{
   const part=(sx,rot)=>{const q=new T.Group(),i=new T.Group();q.position.set(0,hy,hz);q.rotation.x=rot;q.scale.set(k*sx,k,k);i.position.set(0,-.985,.235);q.add(i);b.add(q);return i},
    hips=part(wide,lean*.4),torso=part(wide*loose,lean),top=part(1,lean),into=(p,m)=>{p.add(m);return m};
   into(hips,add(loft([[.9,-.31,.06,.05],[.96,-.285,.145,.1],[1.05,-.21,.15,.118]],()=>K),cloth));
-  into(torso,add(loft([[1.02,-.235,.148,.115],[1.13,-.135,.146,.108],[1.27,.02,.168,.12],[1.355,.15,.186,.118],[1.405,.235,.13,.09],[1.435,.275,.062,.06]],(t,x,z)=>t<.06||t>.93?A:o.muster==='schild'?((t>.33&&t<.42)||(t>.68&&t<.77)||Math.abs(x)>.9?A:J):o.muster==='streifen'?(Math.floor(t*11)%2?A:J):o.muster==='halb'?(x>0?A:J):(o.muster!=='uni'&&t>.5&&t<.6)?A:Math.abs(x)>.93?K:J),cloth));
+  into(torso,add(loft([[1.02,-.235,.148,.115],[1.13,-.135,.146,.108],[1.27,.02,.168,.12],[1.355,.15,.186,.118],[1.405,.235,.13,.09],[1.435,.275,.062,.06]],(t,x,z)=>t<.06||t>.93?A:o.muster==='streifen'?(Math.floor(t*11)%2?A:J):o.muster==='halb'?(x>0?A:J):(o.muster!=='uni'&&t>.5&&t<.6)?A:Math.abs(x)>.93?K:J),cloth));
   for(let i=-1;i<2;i++)into(torso,add(new T.SphereGeometry(1,10,8).scale(.036,.05,.018).rotateX(-.75),std(J,{roughness:.8}))).position.set(i*.075,1.16,-.215);
   // Kopf: Schädel mit Kinn, Ohren, Haare, Brille und Helm mit vertieften Lüftungsschlitzen
   into(top,add(new T.CylinderGeometry(.047,.06,.15,18).rotateX(.62),SK)).position.set(0,1.455,.285);
@@ -1273,13 +1269,13 @@ function duelTick(dt,w,was){ // was: deine Meter vor diesem Schritt
   if(q.state==='run'&&b.d>q.goal+120)return settleDuel(ride.d-b.d); // aufgegeben
   showDuel()}
 function settleDuel(lead){ // lead: Vorsprung in Metern im Ziel, negativ bei einer Niederlage
-  const{b,town,sum,secs}=duel,won=lead>=0,by=dec(Math.max(.1,Math.abs(lead)))+' m',k=track();freed();chalkT=0;
+  const{b,town,sum,secs}=duel,won=lead>=0,by=dec(Math.max(.1,Math.abs(lead)))+' m',k=track(),counts=live.trainer&&!ride.test;freed();chalkT=0;
   if(secs>3){const old=wins.level[k]||cfg.ftp*1.5;wins.level[k]=Math.round(mix(old,clamp(sum/secs,100,k==='regler'?440:1500),.5))}
-  if(!won){if(!ride.test){wins.lost++;wins.row=0;save()}sound.ping('zweiter');b.r.emote('jubeln');return say(b.name+' gewinnt mit '+by+' Vorsprung. Beim nächsten Schild holst du dir die Revanche!',7000)}
+  if(!won){if(counts){wins.lost++;wins.row=0;save()}sound.ping('zweiter');b.r.emote('jubeln');return say(b.name+' gewinnt mit '+by+' Vorsprung. Beim nächsten Schild holst du dir die Revanche!',7000)}
   sound.ping('sieg');emote('jubeln');let t='Gewonnen! '+by+' vor '+b.name+' in '+town+'.';
-  if(ride.test)t+=' Testfahrt, zählt nicht.';
+  if(!counts)t+=ride.test?' Testfahrt, zählt nicht.':' Belohnungen gibt es nur mit Trainer.';
   else{wins.won++;wins.row++;wins.top=Math.max(wins.top,wins.row);wins.towns[town]=(wins.towns[town]||0)+1;save();
-    const c=prize(50+Math.min(4,wins.row-1)*10,'Ortsschildsprint '+town);if(c)t+=' +'+c+' Münzen.';if(wins.row>1)t+=' '+wins.row+' Siege in Folge!';if(wins.won===SHIRT)t+=' Neues Trikot freigeschaltet: „Ortsschild“ unter „Fahrer und Rad“.'}
+    const c=konto.earn(50+Math.min(4,wins.row-1)*10,'Ortsschildsprint '+town);if(c)t+=' +'+c+' Münzen.';if(wins.row>1)t+=' '+wins.row+' Siege in Folge!';if(wins.won>=SHIRT&&konto.unlock('muster:sprint'))t+=' Fünf Siege, das Sprinttrikot gehört dir!'}
   say(t,9000)}
 /* Der Geist: dein eigener Fahrer, durchscheinend und ohne Schatten */
 let spirit=null;
@@ -1567,7 +1563,7 @@ const showStats=()=>{const n=rate(my),row=(label,key,k,unit,more,f=x=>dec(x,k))=
 const changed=()=>{my=stats();cfg.bike=+my.bike.toFixed(2);save();showStats();if(!queued){queued=1;requestAnimationFrame(()=>{queued=0;dress()})}};
 const effect=(key,id)=>{const p=PARTS[key][id],o=[];if(key==='tyre')o.push('Rollen '+dec(p[3]*1000,0)+' ‰');if(p[1])o.push(dec(p[1],2)+' kg');if(key!=='tyre')o.push(p[2]?'Luft '+(p[2]>0?'+':'−')+dec(Math.abs(p[2]),3):'Luft ±0');return o.join(', ')};
 const FORM={Fahrer:[['num','Größe in cm','cm',140,210],['num','Gewicht in kg','kg',35,160],['pick','Haltung','pose'],['pick','Helm','helm'],['pick','Kleidung','kit'],
-  ['look','Trikotmuster','muster',{ring:'Brustring',uni:'Einfarbig',streifen:'Streifen',halb:'Zweigeteilt',schild:'Ortsschild'}],['look','Haare','hair',{kurz:'Kurz',zopf:'Zopf'}],['look','Gesicht','beard',{ohne:'Ohne Bart',bart:'Bart'}],
+  ['look','Trikotmuster','muster',{ring:'Brustring',uni:'Einfarbig',streifen:'Streifen',halb:'Zweigeteilt'}],['look','Haare','hair',{kurz:'Kurz',zopf:'Zopf'}],['look','Gesicht','beard',{ohne:'Ohne Bart',bart:'Bart'}],
   ['cols','Farben',{cJersey:'Trikot',cAccent:'Akzent',cHelm:'Helm',cShoe:'Schuhe',cSkin:'Haut',cHair:'Haare'}]],
  Rad:[['pick','Rahmen','frame'],['pick','Laufräder','wheel'],['pick','Reifen','tyre'],['cols','Farben',{cFrame:'Rahmen',cTape:'Lenkerband'}]]};
 const showForm=()=>{for(const t of['Fahrer','Rad'])$('g'+t).setAttribute('aria-selected',t===tab);const B=$('gBody');B.replaceChildren();B.scrollTop=0;
@@ -1577,7 +1573,7 @@ const showForm=()=>{for(const t of['Fahrer','Rad'])$('g'+t).setAttribute('aria-s
     const f=el('fieldset',{},el('legend',{textContent:title}));B.append(f);
     if(type==='cols'){const g=el('div',{className:'cols'});for(const c in key){const i=el('input',{type:'color',value:fit[c]});i.oninput=()=>{fit[c]=i.value;changed()};g.append(el('label',{},key[c],i))}f.append(g);continue}
     const list=type==='pick'?PARTS[key]:a,g=el('div',{className:'opts'});f.append(g);
-    for(const id in list){const x=el('button',{type:'button',textContent:type==='pick'?list[id][0]:list[id]});if(id==='schild'&&wins.won<SHIRT){x.disabled=true;x.append(el('small',{textContent:'Ab '+SHIRT+' Siegen im Ortsschildsprint, du hast '+wins.won}))}if(type==='pick')x.append(el('small',{textContent:effect(key,id)}));x.setAttribute('aria-pressed',fit[key]===id);
+    for(const id in list){const x=el('button',{type:'button',textContent:type==='pick'?list[id][0]:list[id]});if(type==='pick')x.append(el('small',{textContent:effect(key,id)}));x.setAttribute('aria-pressed',fit[key]===id);
       x.onclick=()=>{fit[key]=id;for(const y of g.children)y.setAttribute('aria-pressed',y===x);changed()};g.append(x)}}};
 for(const t of['Fahrer','Rad'])$('g'+t).onclick=()=>{tab=t;showForm()};
 self.garageInfo=()=>`${dec(cfg.kg,cfg.kg%1?1:0)} kg, ${PARTS.frame[fit.frame][0]}, Rad ${dec(my.bike)} kg`; // Kurztext für den Startbildschirm
