@@ -40,6 +40,7 @@ button.go{background:var(--hot);color:#2a0a02}
 #prof{display:block;width:100%;height:56px}
 .stats{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-variant-numeric:tabular-nums;flex-wrap:wrap}
 .bar{display:flex;gap:8px;flex-wrap:wrap}
+#undo{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:14px;width:max-content;max-width:min(560px,calc(100vw - 24px));background:var(--ink);color:#fff;border-radius:12px;padding:10px 12px 10px 16px;box-shadow:0 6px 24px #0006}#undo[hidden]{display:none}body.lobby>#undo{bottom:104px}#undo button{flex:none;background:#ffd24a;color:#10303a}
 .pow{flex:1 1 260px;display:flex;align-items:center;gap:8px;background:var(--paper);border-radius:10px;padding:0 6px 0 14px;min-height:44px}
 .pow input{flex:1;height:44px;accent-color:var(--hot)}
 .pow button{width:44px;padding:0;font-size:22px;background:#f3dfbd}
@@ -343,7 +344,7 @@ body.garage #hud{visibility:hidden}
   <div id="rideList"></div>
   <div class="bar"><button data-close class="go">Schließen</button></div></dialog>
 <dialog id="dSum" class="broad"><div class="hero"><h2 id="sumH" tabindex="-1" autofocus></h2><div id="sumTop"></div></div><div id="sumBody"></div>
-  <div class="bar"><button id="sumRides">Fahrten und Strava</button><button id="sumProg">Statistik</button><button id="sumEnd">Fahrt beenden</button><button id="sumGo" data-close class="go">Schließen</button></div></dialog>
+  <div class="bar"><button id="sumDrop">Fahrt löschen</button><button id="sumRides">Fahrten und Strava</button><button id="sumProg">Statistik</button><button id="sumEnd">Fahrt beenden</button><button id="sumGo" data-close class="go">Schließen</button></div></dialog>
 <dialog id="dProg" class="broad"><h2 tabindex="-1" autofocus>Statistik</h2><div id="progBody"></div>
   <div class="bar"><button data-close class="go">Schließen</button></div></dialog>
 <dialog id="dBerg" class="broad"><h2 tabindex="-1" autofocus>Bergwertungen</h2><div id="bergBody"></div>
@@ -368,15 +369,16 @@ body.garage #hud{visibility:hidden}
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="accounts.js"></script>
-<script src="eastereggs.js?v=3"></script>
-<script src="aufgaben.js"></script>
+<script src="eastereggs.js?v=4"></script>
+<script src="aufgaben.js?v=2"></script>
 <script src="album.js"></script>
 <script src="publikum.js"></script>
 <script src="bergwertung.js"></script>
 <script src="liga.js?v=2"></script>
 <script src="rundfahrt.js?v=2"></script>
 <script src="kampagne.js"></script>
-<script src="karriere.js?v=4"></script>
+<script src="loeschen.js"></script>
+<script src="karriere.js?v=5"></script>
 <script src="ereignisse.js"></script>
 <script>
 {
@@ -497,6 +499,20 @@ const konto=(()=>{
   watch(f){subs.push(f)},
   earn(n,text,{key,free}={}){n=Math.round(clamp(+n||0,0,10000));if(!n||ride.test||!free&&!live.trainer)return 0;return change(()=>{if(key&&Object.hasOwn(k.paid,key))return 0;if(key)k.paid[key]=n;note(n,text);return n})},
   count(name,n=1){return change(()=>k.counts[name]=num(k.counts[name])+n)},
+  /* Für loeschen.js. c: was die Fahrt verbucht hat; ohne c (ältere Fahrten) gehen nur die Fahrt selbst und die Abzeichen zurück, die ohne sie nicht mehr verdient sind. Liefert die Münzen, die schon ausgegeben waren */
+  stand(){read();const bought=Object.keys(k.own).filter(id=>k.book.some(b=>b.n<0&&Math.abs(b.t-k.own[id])<50));return JSON.parse(JSON.stringify({earned:k.earned,own:k.own,paid:k.paid,badges:k.badges,counts:k.counts,bought}))},
+  raw(){read();return JSON.stringify(k)},
+  restore(s){change(()=>{k=tidy(JSON.parse(s))});news.length=0},
+  revoke(r,c){const lost=change(()=>{const o=obj(k.rides[r.id]),z0=totals(),mine=c?b=>b.n>0&&b.t>=c.from&&b.t<=c.to&&!(b.id?.startsWith('fahrt:')&&b.id!=='fahrt:'+r.id):b=>b.id==='fahrt:'+r.id;
+    let n=c?c.earned:num(o.n);delete k.rides[r.id];
+    if(c){for(const q of c.paid)delete k.paid[q];for(const q in c.counts){const[a,b]=c.counts[q],v=num(k.counts[q]);k.counts[q]=v===b?a:q==='serie'?v:Math.max(0,v-(b-a))}}
+    const z=totals(),keep=new Set,gifts=new Set;for(const a of AWARDS)for(const[goal,pay_,gift]of a.steps){const id=a.id+':'+goal,mine=c?.badges.includes(id),text='Abzeichen '+a.name+', '+goal.toLocaleString('de-DE')+' ';if(!Object.hasOwn(k.badges,id))continue;
+     if(a.value(z)>=goal){if(mine){keep.add(text);if(gift)gifts.add(gift);n-=pay_}continue} // mit den übrigen Fahrten trotzdem verdient
+     if(!mine&&a.value(z0)<goal)continue;
+     delete k.badges[id];if(gift)delete k.own[gift];if(!mine)n+=pay_;k.book=k.book.filter(b=>!b.text.startsWith(text))}
+    if(c)for(const q of c.own)if(!gifts.has(q))delete k.own[q];
+    k.book=k.book.filter(b=>!mine(b)||[...keep].some(t=>b.text.startsWith(t)));n=Math.max(0,n);
+    const gone=Math.max(0,n-k.coins);k.coins=Math.max(0,k.coins-n);k.earned=Math.max(0,k.earned-n);return gone});news.length=0;return lost},
   owns(id){return !Object.hasOwn(WARES,id)||Object.hasOwn(k.own,id)},
   unlock(id){return change(()=>{if(Object.hasOwn(k.own,id))return false;k.own[id]=Date.now();return true})},
   settle(r){const D=digest(r),s={d:Math.round(r.d),t:Math.round(r.t),up:Math.round(r.up),kj:Math.round(D.kj),p:D.peak.map(Math.round),kg:r.kg||cfg.kg,rec:r.laps?.some(l=>l.rec)?1:0,name:r.course||''}; // liefert die neu gutgeschriebenen Münzen
@@ -2297,7 +2313,8 @@ const tick=dt=>{
     if(live.trainer&&!ride.test)ride.real+=dt;
     ziele?.tick(dt,cad);
     if((logT+=dt)>=1&&!ride.done&&!ride.test){logT%=1;const y=high(ride.d),q=course?null:at(ride.d,_a); // Zeit, Meter, Höhe, Watt, Trittfrequenz, Puls, Ort auf der Insel
-      ride.log.push([Date.now(),+ride.d.toFixed(1),+y.toFixed(1),Math.round(w),Math.round(cad),now-live.hrAt<5000?live.hr:0,...(q?[Math.round(q.x*10)/10,Math.round(q.z*10)/10]:[])]);if(ride.log.length%30===0){keepRide();cheer()}}
+      if(!ride.log.length){hideUndo();wipe?.start(rideId=Date.now())}
+      ride.log.push([ride.log.length?Date.now():rideId,+ride.d.toFixed(1),+y.toFixed(1),Math.round(w),Math.round(cad),now-live.hrAt<5000?live.hr:0,...(q?[Math.round(q.x*10)/10,Math.round(q.z*10)/10]:[])]);if(ride.log.length%30===0){keepRide();cheer()}}
   }
   erg=goal!==null&&!noErg&&!!control;pedal+=(cad-pedal)*Math.min(1,dt);
   if(goal!==null&&!noErg&&!paused)target(goal);else simulate(paused?0:grade);
@@ -2499,10 +2516,11 @@ const el=(tag,o={},...kids)=>{const e=Object.assign(document.createElement(tag),
 const day=t=>new Date(t).toLocaleString('de-DE',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});
 
 /* Nur Fahrten mit echtem Trainer werden automatisch behalten, und erst ab einer Minute */
+let rideId=0; // Kennung der Fahrt, zugleich Zeit ihres ersten Eintrags
 const record=()=>({id:ride.log[0][0],d:ride.d,t:ride.t,up:ride.up,log:ride.log,laps:ride.laps,climbs:ride.climbs,trainings:ride.trainings,ftp:cfg.ftp,kg:cfg.kg,course:course?.name||(isle.now.id==='ring'?'':isle.now.name),plan:ride.plan||''});
 async function keepRide(){
   if(ride.done||ride.real<60||!ride.log.length)return;const r=record();
-  konto.settle(r);ziele?.check();
+  konto.settle(r);ziele?.check();const booked=wipe?.changes(r.id);if(booked)r.booked=booked;
   try{await box('rides','readwrite',b=>{const q=b.get(r.id);q.onsuccess=()=>b.put({...q.result,...r});return q})}
   catch(e){console.warn('Speichern:',e);say('Die Fahrt konnte nicht gespeichert werden: '+(e?.message||'Speicher gesperrt'),9000)}
 }
@@ -2520,6 +2538,37 @@ async function finish(text){
   say((text||'Fahrt beendet.')+(ride.test?' Testfahrten nach einem Sprung werden nicht gespeichert.':short?' Gespeichert werden nur Fahrten mit Trainer ab einer Minute.':' Du findest sie unter „Fahrten“.'),9000);
   sumAt=-9;konto.news();if(rec&&!seen)openSum(rec,!short);else if(!rec&&!short)openRides();
 }
+
+/* ================= Löschen: ein Klick, danach kurz „Rückgängig“. Was die Fahrt verbucht hat, nimmt loeschen.js zurück ================= */
+const TINY=300; // Sekunden: Kürzere Fahrten schlägt die Zusammenfassung zum Verwerfen vor
+const wipe=self.loeschen?.({accounts,konto,flush:()=>ziele?.flush?.(),recheck:()=>ziele?.check(),
+  local:{get:()=>({bests:cfg.bests,sprint:cfg.sprint,ghosts}),set(o){for(const[a,b]of[[cfg.bests,o.bests],[cfg.sprint,o.sprint],[ghosts,o.ghosts]]){for(const k of Object.keys(a))delete a[k];Object.assign(a,b)}save();keepGhosts()}}})||null;
+let undoT=0,undoCoins=0;const undoBar=el('div',{id:'undo',hidden:true});undoBar.setAttribute('role','status');
+const hideUndo=()=>{clearTimeout(undoT);undoBar.hidden=true};
+const seat=()=>([...document.querySelectorAll('dialog[open]')].at(-1)||document.body).append(undoBar); // über einem offenen Fenster ist nur bedienbar, was darin liegt
+for(const d of document.querySelectorAll('dialog'))d.addEventListener('close',()=>{if(!undoBar.hidden)seat()});
+konto.watch(()=>{if(konto.coins<undoCoins)hideUndo()}); // nach einem Kauf gibt es kein Zurück mehr
+async function discard(r){
+  const now=ride.log[0]?.[0]===r.id;let saved;
+  if(now&&!ride.done){stopWork();await keepRide();ride.done=true;setPause(true);openStart()}
+  try{saved=await box('rides','readonly',b=>b.get(r.id));if(saved)await drop('rides',r.id)}
+  catch(e){console.warn('Löschen:',e);if(saved)return say('Die Fahrt konnte nicht gelöscht werden: '+(e?.message||'Speicher gesperrt'),9000)}
+  const was=wipe?.state(),booked=wipe?.changes(r.id);if(saved&&booked)saved.booked=booked;
+  const{lost=0,open=[],old=false}=wipe?.revert({...r,...saved})||{};
+  if(!konto.owns('muster:'+fit.muster)||!konto.owns('tyre:'+fit.tyre)){for(const k of['muster','tyre'])if(!konto.owns(k+':'+fit[k]))fit[k]=FIT[k];my=stats();cfg.bike=+my.bike.toFixed(2);save();dress()}
+  const text=['Fahrt gelöscht.'];
+  if(old&&(r.laps?.some(l=>l.rec)||r.climbs?.some(c=>c.rec||c.fresh)))text.push('Bestzeiten und Medaillen daraus bleiben, weil sie vor dem Einbau des Löschens entstanden sind.');
+  if(lost)text.push(coin(lost)+' daraus waren schon ausgegeben, die lassen sich nicht zurückholen. Gekauftes behältst du.');
+  if(open.length)text.push('Unverändert bleibt '+open.join(' und ')+', weil du danach weitergefahren bist.');
+  if(saved?.strava)text.push('Auf Strava bleibt sie stehen.');
+  const b=el('button',{textContent:'Rückgängig'});b.onclick=async()=>{hideUndo();
+    try{if(saved)await put('rides',saved)}catch(e){return say('Das ging nicht: '+(e?.message||'Speicher gesperrt'),9000)}
+    wipe?.restore(was);refresh();say('Die Fahrt ist wieder da.');if(!saved)openSum(r,false)};
+  if(lobby)$('sMsg').textContent='';
+  undoBar.replaceChildren(el('span',{textContent:text.join(' ')}),b);undoBar.hidden=false;undoCoins=konto.coins;seat();clearTimeout(undoT);undoT=setTimeout(hideUndo,text.length>1?20000:10000);
+  refresh();
+}
+const refresh=()=>{if($('dRides').open)listRides();showStart()};
 addEventListener('pagehide',keepRide);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)keepRide()});
 
@@ -2791,7 +2840,7 @@ async function listRides(){
     if(r.strava)bar.append(el('a',{href:'https://www.strava.com/activities/'+r.strava,target:'_blank',rel:'noopener',textContent:'Auf Strava ansehen'}));
     else if(strava.refresh)bar.append(el('button',{className:'go',textContent:'An Strava senden',onclick:()=>live_()?tell('Diese Fahrt läuft noch. Beende sie zuerst unter „Mehr“.'):sendRide(r,tell)}));
     bar.append(el('button',{textContent:'Auswertung',onclick:()=>openSum(r,true)}),el('button',{textContent:'Als TCX speichern',onclick:()=>saveTcx(r)}));
-    const del=el('button',{textContent:'Löschen'});del.onclick=async()=>{if(live_())return tell('Diese Fahrt läuft noch. Beende sie zuerst unter „Mehr“.');if(!del.sure){del.sure=true;del.textContent='Wirklich löschen?';return}await drop('rides',r.id);listRides()};bar.append(del);
+    const del=el('button',{textContent:'Löschen',onclick:()=>{del.disabled=true;discard(r)}});bar.append(del);
     return el('div',{className:'item'},el('b',{textContent:title(r)}),el('small',{textContent:`${day(r.id)} · ${dec(r.d/1000)} km · ${clock(r.t)} · ${Math.round(avg)} W · ${Math.round(r.up)} Höhenmeter`}),bar,note)}));
 }
 function openRides(note){$('dSet').close();showStrava(typeof note==='string'?note:'');listRides();if(!$('dRides').open)$('dRides').showModal()}
@@ -2874,6 +2923,8 @@ async function openSum(r,kept,mid=false){ // mid: mitten in der Fahrt, direkt na
   $('sumTop').replaceChildren(el('p',{textContent:title(r)+' · '+day(r.id)}),el('div',{className:'heroRow'},...(hit===null?[]:[ring(hit)]),el('div',{},
     el('p',{textContent:!t?dec(r.d/1000)+' km in '+clock(r.t)+', im Schnitt '+Math.round(D.avg)+' Watt.':t.ftp?'Der Test ist durch. Deine FTP liegt bei etwa '+t.ftp+' Watt.':(!t.done||left?clock(t.t)+' von '+clock(t.full)+' gefahren. ':'')+(hit===null?'':hit>=90?'Du hast die Vorgaben fast durchgehend getroffen.':hit>=70?'Du warst die meiste Zeit im Ziel.':t.done&&!left?'Durchgezogen bis zum Schluss.':'')}),
     ...(kept?[]:[el('p',{textContent:'Ohne Trainer oder unter einer Minute gefahren, deshalb wird diese Fahrt nicht gespeichert.'})]))),...(wow.length?[el('ul',{className:'chips'},...wow.map(textContent=>el('li',{textContent})))]:[]));
+  const tiny=r.t<TINY,B1=$('sumDrop');B1.textContent=tiny?'Fahrt verwerfen':'Fahrt löschen';B1.className=tiny?'go':'';$('sumGo').className=tiny?'':'go';
+  B1.onclick=()=>{sumLive=false;$('dSum').close();discard(r)};
   $('sumRides').hidden=mid;$('sumEnd').hidden=!mid;$('sumGo').textContent=mid?'Weiterfahren':'Schließen';
   B.replaceChildren(...(kept?loot(r):[]),
     tiles([['Strecke',dec(r.d/1000),'km'],['Zeit',clock(r.t)],['Schnitt',dec(r.d/Math.max(1,r.t)*3.6),'km/h'],['Höhenmeter',Math.round(r.up)+'','m'],['Leistung im Schnitt',Math.round(D.avg)+'','W'],D.np&&['Gewichtete Leistung',Math.round(D.np)+'','W'],['Höchste Leistung',Math.round(D.max)+'','W'],['Arbeit',Math.round(D.kj)+'','kJ'],D.load>=1&&['Belastung',Math.round(D.load)+''],D.cad&&['Trittfrequenz',Math.round(D.cad)+'','U/min'],D.hr&&['Puls im Schnitt',Math.round(D.hr)+''],D.hr&&['Höchster Puls',D.hrMax+'']]),

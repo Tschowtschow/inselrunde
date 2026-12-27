@@ -43,7 +43,7 @@ const obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},sheet=q=>({no:0,list
 const tidy=q=>({tag:sheet(q.tag),woche:sheet(q.woche),serie:{n:0,last:0,...obj(q.serie)},days:Array.isArray(q.days)?q.days:[]});
 let st=tidy({});const read=()=>{try{st=tidy(obj(JSON.parse(localStorage.getItem(KEY)||'{}')))}catch(e){console.warn('Aufgaben:',e.message)}};
 let dirty=false;const write=()=>{dirty=false;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){console.warn('Aufgaben:',e.message)}};
-read();addEventListener('storage',e=>{if(e.key===KEY)read()});
+read();addEventListener('storage',e=>{if(e.key===KEY){read();last=null}}); // last: Zähler neu ansetzen, sonst gälte ein geänderter Stand als neues Ereignis
 
 const dice=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=Math.imul(h^h>>>15,2246822519);h=Math.imul(h^h>>>13,3266489917);h^=h>>>16;return(h>>>0)/4294967296}};
 const mid=(a,d)=>{a=a.filter(v=>v>0).sort((x,y)=>x-y);return a.length>2?a[a.length>>1]:d}; // mittlerer Wert, erst ab drei Fahrten
@@ -101,4 +101,4 @@ const show=()=>{check();const d=today(),n=runs(),mon=weekNo(d)*7-3,end=st.serie.
 box.addEventListener('close',()=>api.closed?.());
 /* Kurzfassung für den Startbildschirm */
 const brief=()=>{check();const n=st.tag.list.filter(a=>a.done).length,r=runs();return{done:n,of:st.tag.list.length,text:'Heute '+n+' von '+st.tag.list.length+(r?' · Serie '+days(r):'')}};
-return{tick,visit,check,show,brief,get state(){return st},read}};
+return{tick,visit,check,flush:()=>{if(dirty||saved)write()},show,brief,get state(){return st},read}};
