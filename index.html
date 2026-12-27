@@ -191,7 +191,7 @@ body.lobby #hud,body.garage #start{display:none}
 .route small{display:block;font-weight:500;font-size:14px}
 .route .up{display:block;width:100%;height:22px;margin-top:4px}.route[aria-pressed=true] .up{filter:brightness(1.5)}
 .mini{display:block;height:64px;aspect-ratio:var(--chart,1.5);max-width:110px;border-radius:8px;background:var(--sea) var(--relief,none) center/100% 100% no-repeat}
-.mini.plain{background:#86b04e}.mini.far{--relief:var(--relief2);--chart:var(--chart2)}
+.mini.plain{background:#86b04e}.mini.far{--relief:var(--relief2)}
 .rview{display:flex;flex-direction:column;gap:10px;padding:16px;overflow:hidden}
 .rhead button{float:right;width:44px;padding:0;margin-left:8px;background:#f3dfbd}.rview h2{margin:0;font-size:26px}.rview p{margin:0}
 #rMap{flex:1 1 0;min-height:120px;width:100%;display:block;border-radius:14px;background:var(--sea);touch-action:none}
@@ -387,7 +387,7 @@ body.garage #hud{visibility:hidden}
   <p>Klicke auf einen Ort, um dorthin zu springen. Du landest auf der nächsten Straße, ab dann als Testfahrt ohne Bestzeit und ohne Speichern.</p>
   <svg id="bigMap" viewBox="-1080 -1080 3240 2160" role="img" aria-label="Karte der Inseln"></svg>
   <p id="jumpMsg" class="read"></p>
-  <div class="bar"><button id="bFar" type="button">Nordland zeigen</button></div></dialog>
+  <div class="bar" id="mapBar" role="group" aria-label="Kartenausschnitt"></div></dialog>
 <dialog id="dRoute" aria-label="Strecke wählen">
   <div class="rlist"><button class="pick" id="bFree">Freie Fahrt<small>Ohne feste Strecke: An jeder Kreuzung entscheidest du, wo du abbiegst</small></button><div id="tourList"></div>
     <label class="wide">Eigene Strecke laden (.gpx)<input id="gpx" type="file" accept=".gpx,.xml"></label>
@@ -1227,9 +1227,9 @@ const mixed=[],nearby=new Map(),lands=(x,z)=>{const nordic=z<-EXT,L=nordic?LANDS
  for(const l of list){const w=1-(l.d-m)/W;if(w>0){mixed.push([l,w*w]);sum+=w*w}}for(const e of mixed)e[1]/=sum;return mixed};
 const landAt=(x,z,q=0)=>{let r=q;for(const[l,w]of lands(x,z))if((r-=w)<0)return l;return mixed[0][0]}; // q zwischen 0 und 1 würfelt im Übergang zwischen den Nachbarn
 /* Schneegrenze in Metern, im Shader steht dieselbe Rechnung (GL.snow). Im Weißland reicht der Schnee bis ans Meer, im heißen Osten gibt es keinen. snowy: 0 kein Schnee, 1 geschlossene Decke. Der Vulkan ist zu warm */
-const snowLine=(x,z)=>z<-EXT?465+40*Math.sin(x/310+1.3*Math.sin(z/230))-110*smooth(-z,12500,16000)-470*smooth(-z,17300,19500)*smooth(x,-9000,-7600)*(1-smooth(x,9800,11400))+900*smooth(x,17500,19500):x>2650?9999:255+14*Math.sin(x/90+z/130);
+const snowLine=(x,z)=>z<-EXT?465+40*Math.sin(x/310+1.3*Math.sin(z/230))-110*smooth(-z,12500,16000)-470*(1-smooth(Math.hypot((x-1200)/9900,(z+25200)/7900)+.05*Math.sin(x/900+z/1700)+.035*Math.sin(z/420-x/610),.84,1.03))+900*smooth(x+7000*smooth(-z,14000,17000),17500,19500):x>2650?9999:255+14*Math.sin(x/90+z/130);
 const snowy=(x,z,y)=>smooth(y-snowLine(x,z),-45,45);
-GL.snow=`float snowOf(vec3 w,float add){float l=w.z<-2700.?465.+40.*sin(w.x/310.+1.3*sin(w.z/230.))-110.*smoothstep(12500.,16000.,-w.z)-470.*smoothstep(17300.,19500.,-w.z)*smoothstep(-9000.,-7600.,w.x)*(1.-smoothstep(9800.,11400.,w.x))+900.*smoothstep(17500.,19500.,w.x):w.x>2650.?9999.:255.+14.*sin(w.x/90.+w.z/130.);return smoothstep(-45.,45.,w.y-l+add);}`;
+GL.snow=`float snowOf(vec3 w,float add){float l=w.z<-2700.?465.+40.*sin(w.x/310.+1.3*sin(w.z/230.))-110.*smoothstep(12500.,16000.,-w.z)-470.*(1.-smoothstep(.84,1.03,length(vec2((w.x-1200.)/9900.,(w.z+25200.)/7900.))+.05*sin(w.x/900.+w.z/1700.)+.035*sin(w.z/420.-w.x/610.)))+900.*smoothstep(17500.,19500.,w.x+7000.*smoothstep(14000.,17000.,-w.z)):w.x>2650.?9999.:255.+14.*sin(w.x/90.+w.z/130.);return smoothstep(-45.,45.,w.y-l+add);}`;
 let sketch=1; // auf der Karte sind einzelne Felder nur angedeutet
 const FIELDS=['#e8c81c','#d9b65a','#7fae3c','#e8c81c','#8a6a48','#a8c050','#cfa64a'].map(c=>new T.Color(c)); // Raps, Weizen, Klee, Acker
 const meadow=(x,z,y,c)=>{const a=smooth(fbm(x/120,z/120),.38,.62),b=smooth(noise(x/75+9,z/75),.55,.95)*.75;let r=0,g=0,h=0;
@@ -2271,8 +2271,9 @@ const crowd=self.publikum?.({T,S,sound,clock:clock_,at,dirAt,high,lap,open:()=>!
 const push=(v,w,m,grade,cda,dt,crr=.004)=>{const s=grade/100,n=1/Math.hypot(1,s),f=w*.97/Math.max(v,.6)-m*9.81*(s*n+crr*n)-.5*1.2*cda*v*v;v=Math.max(0,v+f/m*dt);return v>18?mix(v,18,Math.min(1,dt)):v};
 
 /* ================= Anzeigen ================= */
-const MAP=1080/EXT,xy=r=>r.P.filter((_,i)=>i%8===0||!r.closed&&i===r.N-1).map(p=>(p.x*MAP).toFixed()+','+(p.z*MAP).toFixed()).join(' '); // Karte: 2160 Einheiten breit, mit Relief aus dem Höhenraster
-const HOMEMAP={x0:-EXT,z0:-EXT,x1:2*EXT*GX/G-EXT,z1:EXT},NORTHMAP={x0:-8400,z0:-16900,x1:17000,z1:-3900},WORLD={x0:-8400,z0:-16900,x1:17000,z1:EXT}; // Kartenausschnitte in Metern
+const MAP=1080/EXT,xy=r=>r.P.filter((_,i)=>i%(r.far?20:8)===0||!r.closed&&i===r.N-1).map(p=>(p.x*MAP).toFixed()+','+(p.z*MAP).toFixed()).join(' '); // Karte: 2160 Einheiten breit, mit Relief aus dem Höhenraster
+const HOMEMAP={x0:-EXT,z0:-EXT,x1:2*EXT*GX/G-EXT,z1:EXT},NORTHMAP={x0:-8400,z0:-16900,x1:17000,z1:-3900},WORLD=self.WELT?.KARTE||{x0:-8400,z0:-16900,x1:17000,z1:EXT}, // Kartenausschnitte in Metern
+ AREAS=[['Hauptinsel',HOMEMAP],['Nordland',NORTHMAP],...(self.WELT?.GEBIETE||[]),...(self.WELT?.KARTE?[['Ganze Welt',WORLD]]:[])]; // Ausschnitte der großen Karte beim Springen und Erobern
 const tone=(x,z,c,m)=>{const far=z<-EXT,f=far?wild:ground,o=far?Math.max(40,m):18,y=f(x,z);if(y<.3)return false; // Kartenfarbe an einem Punkt, im Meer durchsichtig. m: Meter je Bildpunkt
   if(wet(x,z,y))c.set('#5fb4c4');else{const a=tall(y,z);if(y<3)c.set(east(x,z)?'#8a7a68':'#e6d3a0');else{sketch=.3;meadow(x,z,y,c).multiplyScalar(1.25).lerp(new T.Color('#c9bfa6'),east(x,z)?0:smooth(a,130,280)*.7).lerp(new T.Color('#ffffff'),snowy(x,z,y));sketch=1}c.multiplyScalar(clamp(1+(y-f(x-o,z-o))*(far?.45/o:.018),.6,1.25))}
   c.getRGB(c,T.SRGBColorSpace);return true};
@@ -2281,8 +2282,9 @@ const sheet=(b,w,W)=>{const at=w=>[w,Math.round(w*(b.z1-b.z0)/(b.x1-b.x0))],pic=
   return{...b,pic,relief:pic.toDataURL(),sharpen:()=>fine??=(async()=>{const c=document.createElement('canvas'),[w,h]=at(W);c.width=w;c.height=h;const g=c.getContext('2d');
    for(let j=0;j<h;){const t=performance.now();while(j<h&&performance.now()-t<12){toneRows(b,g,w,h,j,Math.min(h,j+4));j+=4}await new Promise(ok=>setTimeout(ok))}
    return URL.createObjectURL(await new Promise(ok=>c.toBlob(ok)))})()}};
-const sheets=[sheet(NORTHMAP,280,1680),sheet(HOMEMAP,450,1500)];
-const world_=paint(360,Math.round(360*(WORLD.z1-WORLD.z0)/(WORLD.x1-WORLD.x0)),(g,w)=>{const k=w/(WORLD.x1-WORLD.x0);for(const b of sheets)g.drawImage(b.pic,(b.x0-WORLD.x0)*k,(b.z0-WORLD.z0)*k,(b.x1-b.x0)*k,(b.z1-b.z0)*k)}).toDataURL();
+/* Die Karte der weiten Welt ist fertig gemalt (werkzeug/welt/karte.mjs), das Rechnen würde den Start zu lange aufhalten */
+const sheets=[self.WELT?.KARTE?{...WORLD,relief:WORLD.bild,fine:WORLD.bild}:sheet(NORTHMAP,280,1680),sheet(HOMEMAP,450,1500)];
+const world_=WORLD.bild||paint(360,Math.round(360*(WORLD.z1-WORLD.z0)/(WORLD.x1-WORLD.x0)),(g,w)=>{const k=w/(WORLD.x1-WORLD.x0);for(const b of sheets)g.drawImage(b.pic,(b.x0-WORLD.x0)*k,(b.z0-WORLD.z0)*k,(b.x1-b.x0)*k,(b.z1-b.z0)*k)}).toDataURL();
 if(cfg.best&&cfg.loop===Math.round(ring.LEN))cfg.bests.ring??=[cfg.loop,cfg.best];cfg.best=0; // früher gab es nur eine Bestzeit
 const mark=(real=live.trainer)=>(course?course.id:way.id)+(real?'+trainer':'');
 const best=(k=mark())=>{const b=cfg.bests[k];return b?.[0]===Math.round(lap())?b[1]:0}; // gilt nur, solange die Strecke gleich lang bleibt
@@ -2423,20 +2425,20 @@ const PLACES=[...TOWNS.map(t=>({name:t.name,kind:'ort',town:t.city?650:320,r:60,
  {name:'Leuchtturm',kind:'ort',r:60,...xyz(on(ring,()=>at(CAPE)))},{name:'Bergsee',kind:'ort',r:LAKE.r+90,x:LAKE.x,y:LAKE.y,z:LAKE.z}];
 const via=new Map(),route=name=>{if(!via.has(name)){const p=PLACES.find(q=>q.name===name);via.set(name,p?TOURS.filter(q=>q.P.some(a=>Math.hypot(a.x-p.x,a.z-p.z)<p.r)).sort((a,b)=>a.LEN-b.LEN)[0]:null)}const q=via.get(name);return q&&{name:q.name,len:q.LEN}}; // kürzeste Strecke dorthin
 isle.route=route;
-album=self.album?.({T,S,C,R,el,konto,ride,herd,beast,gulls,pods,landAt,ground,treesAt,coin,note,route,places:PLACES,lands:Object.entries(LANDS).flatMap(([k,L])=>L.map(l=>({id:l.id,name:l.name,where:{haupt:'auf der Hauptinsel',feuer:'auf der Feuerinsel',nord:'im Nordland'}[k]}))),
+album=self.album?.({T,S,C,R,el,konto,ride,herd,beast,gulls,pods,landAt,ground,treesAt,coin,note,route,places:PLACES,lands:Object.entries(LANDS).flatMap(([k,L])=>L.map(l=>({id:l.id,name:l.name,where:{haupt:'auf der Hauptinsel',feuer:'auf der Feuerinsel',nord:l.wo||'im Nordland'}[k]}))),
  visit:(k,n)=>ziele?.visit(k,n),get cat(){return alley?.cat?.g.position},closed:()=>showStart(),heading:()=>Math.atan2(Rt.x,Rt.z),get me(){return me},get paused(){return paused},get lobby(){return lobby},get garage(){return garage}});
 /* Erobern der Insel liegt in insel.js, der Geist von Freunden in geist.js. Fehlen die Dateien, läuft alles andere normal */
 insel=self.insel?.({el:(...a)=>el(...a),konto,ride,live,roads,landAt,coin,dec,note,meter:(...a)=>meter(...a),MAP,ui:()=>charts,lands:Object.entries(LANDS).flatMap(([isle,L])=>L.map(l=>({id:l.id,name:l.name,isle}))),
  at:d=>at(d),rides:()=>own('rides'),colour:()=>{const c=new T.Color(),h={},l=[...(trikots.colours(fit.muster,fit.cJersey,fit.cAccent)||[])];return l.find(q=>c.set(q).getHSL(h)&&h.s>.3&&h.l>.12&&h.l<.75)||'#ff5a3c'}, // Weiß, Grau und Schwarz gingen auf der Karte unter
  changed(){for(const e of document.querySelectorAll('#map .mineWon'))e.setAttribute('d',insel.path())},
- map:far=>{const b=far?NORTHMAP:HOMEMAP,was=zoom;zoom=(b.x1-b.x0)/(HOMEMAP.x1-HOMEMAP.x0);const o={zoom,html:land(),view:[b.x0,b.z0,b.x1-b.x0,b.z1-b.z0].map(v=>(v*MAP).toFixed()).join(' ')};zoom=was;return o},
+ maps:AREAS.map(a=>a[0]),map:k=>{const b=AREAS[k][1],was=zoom;zoom=(b.x1-b.x0)/(HOMEMAP.x1-HOMEMAP.x0);const o={zoom,html:land(),view:[b.x0,b.z0,b.x1-b.x0,b.z1-b.z0].map(v=>(v*MAP).toFixed()).join(' ')};zoom=was;return o},
  get course(){return course},get paused(){return paused},get lobby(){return lobby}})||null;if(insel)drawCourse();
 /* Eastereggs liegen in eastereggs.js. Fehlt die Datei, läuft alles andere normal */
 eggs=self.eastereggs?.({T,S,C,renderer:R,cfg,ride,live,sound,say,at,dirAt,slope,ground,push,put,bend,rider,loft,lathe,tint,std,merge,tex,paint,beast,herd,pods,free,treesAt,LAKE,VOLCANO,TOWNS,byId,clock:clock_,bots:BOTS,sea:out,
  found:(id,o)=>album?.found(id,o),summit:on(ring,()=>at(TOP)),busyAt:atJoint,busy:d=>atJoint(at(d,new V3()),45),cafes:typeof CAFES==='undefined'?null:CAFES,
  get me(){return me},get way(){return way},get paused(){return paused},get lobby(){return lobby},get garage(){return garage},get night(){return timeNow==='nacht'?1:0},
  nextBorder,places:PLACES,get duel(){return duel}});
-self.__sim={get berge(){return berge},get events(){return events},airNow:()=>[forced,airId(),airNow],PLACES,LANDS,route,get album(){return album},get insel(){return insel},get gast(){return gast},get ziele(){return ziele},gulls,COME,alley,strollers,haven,paved,built,world,lots,beast,landAt,snowy,forests,away,lotOf:lotAt,detail,fill(){stream(eye,true);toil(1e6)},get jobs(){return jobs.length+!!grove+later.length},borders,nextBorder,challenge,wins,get duel(){return duel},answer:y=>answer(y),crowd,get eggs(){return eggs},EMOTES,readKeys,gather,reroute,form,faster,brakes,setBrake:v=>braking(v),seen,cfg,sound,inGear,setPedal(v){pedal=v},ride,isle,roads,joints,TOURS,samp,D,BOTS,get LEN(){return LEN},TOP,tick,gradeAt,readBike,live,ground,get P(){return P},get me(){return me},get my(){return my},push,herd,pods,C,R,S,drawCourse,shot(){first=true;hudT=1;wT=9;tick(.016);if(garage)develop();R.render(S,C)},snaps(n){for(let i=0;i<n;i++)develop()},setCam(c){cam=c}};
+self.__sim={malen:(b,w,j0,j1,g)=>toneRows(b,g,w,Math.round(w*(b.z1-b.z0)/(b.x1-b.x0)),j0,j1),get berge(){return berge},get events(){return events},airNow:()=>[forced,airId(),airNow],PLACES,LANDS,route,get album(){return album},get insel(){return insel},get gast(){return gast},get ziele(){return ziele},gulls,COME,alley,strollers,haven,paved,built,world,lots,beast,landAt,snowy,forests,away,lotOf:lotAt,detail,fill(){stream(eye,true);toil(1e6)},get jobs(){return jobs.length+!!grove+later.length},borders,nextBorder,challenge,wins,get duel(){return duel},answer:y=>answer(y),crowd,get eggs(){return eggs},EMOTES,readKeys,gather,reroute,form,faster,brakes,setBrake:v=>braking(v),seen,cfg,sound,inGear,setPedal(v){pedal=v},ride,isle,roads,joints,TOURS,samp,D,BOTS,get LEN(){return LEN},TOP,tick,gradeAt,readBike,live,ground,get P(){return P},get me(){return me},get my(){return my},push,herd,pods,C,R,S,drawCourse,shot(){first=true;hudT=1;wT=9;tick(.016);if(garage)develop();R.render(S,C)},snaps(n){for(let i=0;i<n;i++)develop()},setCam(c){cam=c}};
 /* Karriere mit Rivalen liegt in karriere.js. Fehlt die Datei, läuft alles andere normal */
 career=self.karriere?.({cfg,save,ride,live,say,sound,konto,slope,high,push,rider,add:g=>S.add(g),BOTS,seen,el:(...a)=>el(...a),ui:()=>charts,dec,coin,clock,emote:n=>emote(n),work:()=>work,
  calm:()=>quiet()&&!work&&!lobby&&!self.turnOpen&&ride.t-askedAt>90&&!document.querySelector('dialog[open]'), // passt gerade eine Herausforderung?
@@ -2468,14 +2470,14 @@ const jump=(x,z)=>{
   restart();course=null;isle.use(hit.r.id);Object.assign(ride,{d:hit.d,test:true});gather();
   say('Gesprungen: '+(r.name||'Ringstraße')+', Strecke '+hit.r.name+'. Diese Testfahrt zählt nicht. „Neu starten“ im Pausenmenü beendet sie.',8000)};
 isle.jump=jump;
-let goOn=false,far=false;const onMap=e=>{const q=new DOMPoint(e.clientX,e.clientY).matrixTransform($('bigMap').getScreenCTM().inverse());return[q.x/MAP,q.y/MAP]};
+let goOn=false,area=0;const onMap=e=>{const q=new DOMPoint(e.clientX,e.clientY).matrixTransform($('bigMap').getScreenCTM().inverse());return[q.x/MAP,q.y/MAP]};
 const setDot=(e,p)=>{e.setAttribute('cx',p.x*MAP);e.setAttribute('cy',p.z*MAP)};
-const drawJump=()=>{const b=far?NORTHMAP:HOMEMAP,m=$('bigMap'),was=zoom;zoom=(b.x1-b.x0)/(HOMEMAP.x1-HOMEMAP.x0);
-  m.setAttribute('viewBox',[b.x0,b.z0,b.x1-b.x0,b.z1-b.z0].map(v=>(v*MAP).toFixed()).join(' '));m.style.fontSize=52*zoom+'px';m.style.strokeWidth=12*zoom+'px';$('bFar').textContent=far?'Hauptinsel zeigen':'Nordland zeigen';
-  m.innerHTML=land()+(course?'':mine())+TOWNS.map(t=>`<text x="${(t.x*MAP).toFixed()}" y="${(t.z*MAP-50*zoom).toFixed()}">${t.name}</text>`).join('');scaleDots();zoom=was;
+const drawJump=()=>{const b=AREAS[area][1],m=$('bigMap'),was=zoom;zoom=(b.x1-b.x0)/(HOMEMAP.x1-HOMEMAP.x0);
+  m.setAttribute('viewBox',[b.x0,b.z0,b.x1-b.x0,b.z1-b.z0].map(v=>(v*MAP).toFixed()).join(' '));m.style.fontSize=52*zoom+'px';m.style.strokeWidth=12*zoom+'px';$('mapBar').replaceChildren(...AREAS.map(([n],i)=>{const e=el('button',{type:'button',textContent:n,onclick:()=>{area=i;drawJump()}});e.setAttribute('aria-pressed',i===area);return e}));
+  m.innerHTML=land()+(course?'':mine())+TOWNS.filter(t=>t.x>b.x0&&t.x<b.x1&&t.z>b.z0&&t.z<b.z1&&(b!==WORLD||t.n>=20)).map(t=>`<text x="${(t.x*MAP).toFixed()}" y="${(t.z*MAP-50*zoom).toFixed()}">${t.name}</text>`).join('');scaleDots();zoom=was;
   spot.style.display='none';if(!course){setDot(hereDot,at(ride.d));m.append(hereDot)}m.append(spot)};
-$('bFar').onclick=()=>{far=!far;drawJump()};
-const openJump=()=>{if(lobby||$('dJump').open)return;$('dSet').close();goOn=!paused;setPause(true);far=!course&&at(ride.d).z<-3300;drawJump();
+const whereAt=p=>Math.max(0,p.z>-3300?0:AREAS.findIndex(([,b],i)=>i&&p.x>b.x0&&p.x<b.x1&&p.z>b.z0&&p.z<b.z1)); // Kartenausschnitt, in dem ein Punkt liegt
+const openJump=()=>{if(lobby||$('dJump').open)return;$('dSet').close();goOn=!paused;setPause(true);area=course?0:whereAt(at(ride.d));drawJump();
   $('jumpMsg').textContent=course?'':'Gelb: hier bist du gerade.';$('dJump').showModal()};
 $('bigMap').onpointermove=e=>{const{r,p}=roadAt(...onMap(e));spot.style.display='';setDot(spot,p);$('jumpMsg').textContent=(r.name||'Ringstraße')+', '+Math.round(p.y)+' m Höhe'};
 $('bigMap').onclick=e=>{const q=onMap(e);goOn=false;$('dJump').close();jump(...q)};
@@ -2817,7 +2819,9 @@ const line=(r,n)=>thin(r.pts,n).concat(r.loop?[r.pts[0]]:[]).map(p=>p.x.toFixed(
 const span=r=>{let x0=1/0,x1=-1/0,z0=1/0,z1=-1/0,lo=1/0,hi=-1/0;for(const p of r.pts){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);z0=Math.min(z0,p.z);z1=Math.max(z1,p.z);lo=Math.min(lo,p.y);hi=Math.max(hi,p.y)}return{x0,x1,z0,z1,lo,hi}};
 const slopeShape=(r,lo,high,n=200)=>{let d='';for(let i=0;i<=n;i++)d+=`L${i*1000/n},${(98-(r.pts[Math.round(i/n*(r.pts.length-1))].y-lo)/high*90).toFixed(1)}`;return`M0,100${d}L1000,100Z`};
 const mini=(s,r)=>{ // kleine Übersicht: die ganze Karte mit dieser Strecke
-  const c=r.far?isle.chart.world:isle.chart,b=r.gpx&&span(r),k=b&&Math.max(b.x1-b.x0,b.z1-b.z0,100)*1.3;
+  const w=isle.chart.world,b=r.gpx&&span(r),k=b&&Math.max(b.x1-b.x0,b.z1-b.z0,100)*1.3;let c=isle.chart;
+  if(r.far){const q=span(r),W=Math.min(w.x1-w.x0,Math.max(9000,(q.x1-q.x0)*1.15,(q.z1-q.z0)*1.15*1.5)),H=W/1.5,x0=clamp((q.x0+q.x1-W)/2,w.x0,w.x1-W),z0=clamp((q.z0+q.z1-H)/2,w.z0,w.z1-H);c={x0,z0,x1:x0+W,z1:z0+H};const f=(a,b)=>b>1e-6?a/b*100:0; // die Strecke mit etwas Umgebung
+   s.style.backgroundSize=`${(w.x1-w.x0)/W*100}% ${(w.z1-w.z0)/H*100}%`;s.style.backgroundPosition=`${f(x0-w.x0,w.x1-w.x0-W)}% ${f(z0-w.z0,w.z1-w.z0-H)}%`}
   s.setAttribute('class','mini'+(r.gpx?' plain':r.far?' far':''));s.setAttribute('viewBox',b?`${(b.x0+b.x1-k)/2} ${(b.z0+b.z1-k)/2} ${k} ${k}`:`${c.x0} ${c.z0} ${c.x1-c.x0} ${c.z1-c.z0}`);
   s.innerHTML=[['#10303a',5],['#fff6e6',2.5]].map(([q,w])=>`<polyline points="${line(r,160)}" fill="none" stroke="${q}" stroke-width="${w}" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`).join('');return s};
 const svg=()=>document.createElementNS('http://www.w3.org/2000/svg','svg');
