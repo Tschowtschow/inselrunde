@@ -395,30 +395,31 @@ body.garage #hud{visibility:hidden}
   <header><div class="gh"><h2 id="gTitle" tabindex="-1" autofocus></h2><p id="gPurse"></p><button id="gOther"></button><button data-close class="x" aria-label="Schließen">✕</button></div><div class="tabs" id="gTabs" role="tablist"></div><dl id="gStats"></dl></header>
   <div id="gBody" role="tabpanel"></div><div id="gBuy" hidden><p id="gBuyText" role="status"></p><button id="gBuyGo" class="go"></button></div></div></dialog>
 
-<script src="tiere.js?v=20261228i"></script>
-<script src="tiere-formen.js?v=20261228i" async></script>
+<script src="tiere.js?v=20261228j"></script>
+<script src="tiere-formen.js?v=20261228j" async></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="accounts.js?v=20261228i"></script>
-<script src="trikots.js?v=20261228i"></script>
-<script src="eastereggs.js?v=20261228i"></script>
-<script src="aufgaben.js?v=20261228i"></script>
-<script src="emotes.js?v=20261228i"></script>
-<script src="fahrer.js?v=20261228i"></script>
-<script src="album.js?v=20261228i"></script>
-<script src="publikum.js?v=20261228i"></script>
-<script src="nordstadt.js?v=20261228i"></script>
-<script src="bergwertung.js?v=20261228i"></script>
-<script src="liga.js?v=20261228i"></script>
-<script src="rundfahrt.js?v=20261228i"></script>
-<script src="kapitel.js?v=20261228i"></script>
-<script src="faehigkeiten.js?v=20261228i"></script>
-<script src="kampagne.js?v=20261228i"></script>
-<script src="rennen.js?v=20261228i"></script>
-<script src="insel.js?v=20261228i"></script>
-<script src="geist.js?v=20261228i"></script>
-<script src="loeschen.js?v=20261228i"></script>
-<script src="karriere.js?v=20261228i"></script>
-<script src="ereignisse.js?v=20261228i"></script>
+<script src="accounts.js?v=20261228j"></script>
+<script src="trikots.js?v=20261228j"></script>
+<script src="eastereggs.js?v=20261228j"></script>
+<script src="aufgaben.js?v=20261228j"></script>
+<script src="emotes.js?v=20261228j"></script>
+<script src="raeder.js?v=20261228j"></script>
+<script src="fahrer.js?v=20261228j"></script>
+<script src="album.js?v=20261228j"></script>
+<script src="publikum.js?v=20261228j"></script>
+<script src="nordstadt.js?v=20261228j"></script>
+<script src="bergwertung.js?v=20261228j"></script>
+<script src="liga.js?v=20261228j"></script>
+<script src="rundfahrt.js?v=20261228j"></script>
+<script src="kapitel.js?v=20261228j"></script>
+<script src="faehigkeiten.js?v=20261228j"></script>
+<script src="kampagne.js?v=20261228j"></script>
+<script src="rennen.js?v=20261228j"></script>
+<script src="insel.js?v=20261228j"></script>
+<script src="geist.js?v=20261228j"></script>
+<script src="loeschen.js?v=20261228j"></script>
+<script src="karriere.js?v=20261228j"></script>
+<script src="ereignisse.js?v=20261228j"></script>
 <script>
 {
 const $=i=>document.getElementById(i), T=self.THREE;
@@ -438,8 +439,9 @@ const PARTS={
  pose:{hoch:['Oberlenker',0,.035],griff:['Bremsgriffe',0,0],tief:['Unterlenker',0,-.02]},
  helm:{basis:['Einfacher Helm',0,.001],luft:['Belüfteter Helm',0,0],aero:['Aerohelm',0,-.006]},
  kit:{basis:['Shirt und Radhose',0,.004],weit:['Lockerer Schnitt',0,.003],eng:['Enger Schnitt',0,0],anzug:['Aeroanzug',0,-.008]},
- frame:{basis:['Altes Rad',7.4,.002],allround:['Allrounder',6.6,0],berg:['Bergrad',5.3,.001],aero:['Aerorad',6.4,-.012],stahl:['Stahlklassiker',7,.002]},
- wheel:{basis:['Einfache Felgen',1.95,.001],flach:['Alu, flach',1.75,0],mittel:['Carbon, 45 mm',1.4,-.004],hoch:['Carbon, 65 mm',1.6,-.007],scheibe:['Scheibe hinten',1.95,-.01]},
+ frame:{basis:['Altes Rad',7.4,.002],allround:['Allrounder',6.6,0],berg:['Bergrad',5.3,.001],aero:['Aerorad',6.4,-.012],stahl:['Stahlklassiker',7,.002],
+  falke:['Falke',6.9,-.016],holz:['Bootsbauer',6.9,.001],tiefsee:['Tiefsee',6.1,-.012],gletscher:['Gletscher',4.9,-.001],glut:['Glutkern',5.8,-.011],nordlicht:['Nordlicht',5.5,-.015]}, // ab Falke besondere Räder, gebaut in raeder.js
+ wheel:{basis:['Einfache Felgen',1.95,.001],flach:['Alu, flach',1.75,0],mittel:['Carbon, 45 mm',1.4,-.004],hoch:['Carbon, 65 mm',1.6,-.007],scheibe:['Scheibe hinten',1.95,-.01],drei:['Dreizack',1.6,-.009],sonne:['Sonnenrad',1.3,-.005],polar:['Polarstern',1.4,-.01]},
  tyre:{basis:['Einfache Reifen',.7,0,.0045],pannen:['Pannenschutz',.75,0,.0042],allround:['Allroundreifen',.65,0,.004],rennen:['Rennreifen',.55,0,.003]}};
 const trikots=self.trikots({T,ani:8,mobile:matchMedia('(pointer:coarse)').matches}); // Trikotgrafiken, siehe trikots.js
 /* Auswahl, die nur das Aussehen ändert */
@@ -503,6 +505,11 @@ const WARES={
  'muster:ring':{price:120}, 'muster:streifen':{price:150},'muster:halb':{price:150},'muster:karo':{price:250},'muster:wellen':{price:350},'muster:verlauf':{price:400},'muster:retro':{price:450},'muster:karte':{price:500},'muster:gipfel':{price:500},'muster:abendrot':{price:600},'muster:katze':{price:600},'muster:tropen':{price:650},'muster:pop':{price:700},'muster:moewe':{price:400},'muster:orkan':{price:800,level:3},'muster:lava':{price:900,level:4},'muster:nordlicht':{price:1000,level:5},
  'lens:dunkel':{price:100},'lens:orange':{price:150},'lens:blau':{price:250},'lens:pink':{price:250},'farbe:kleidung':{price:400},'farbe:rad':{price:400},
  'lack:matt':{price:200},'lack:metallic':{price:500},'lack:sprenkel':{price:600},'lack:carbon':{price:1200,level:3},'lack:gold':{price:4000,level:8},'deko:tasche':{price:100},'deko:wimpel':{price:150},'deko:ente':{price:300},'glow:an':{price:800,level:3},
+ 'frame:falke':{price:6000,level:9},'wheel:drei':{price:4000,level:7},
+ 'frame:holz':{how:'Fahre acht Wochen in Folge',goal:8,value:z=>z.weeks,unit:'Wochen in Folge'},'frame:tiefsee':{how:'Sammle 50 Entdeckungen im Album',goal:50,value:z=>z.album,unit:'Entdeckungen'},
+ 'frame:gletscher':{how:'Hol dir an 30 Bergwertungen eine Medaille',goal:30,value:z=>z.climbs,unit:'Bergwertungen'},'frame:glut':{how:'Hol dir 15-mal Gold am Berg',goal:15,value:z=>z.gold,unit:'Goldmedaillen'},
+ 'frame:nordlicht':{how:'Klettere insgesamt 50.000 Höhenmeter',goal:50000,value:z=>z.up,unit:'Höhenmeter'},
+ 'wheel:sonne':{how:'Gewinne 25 Ortsschildsprints',goal:25,value:z=>z.sprints,unit:'Sprintsiege'},'wheel:polar':{how:'Fahre insgesamt 5.000 km',goal:5000,value:z=>z.d/1000,unit:'km'},
  'muster:sprint':{how:'Gewinne fünf Ortsschildsprints'},'muster:berg':{how:'Klettere insgesamt 8.849 Höhenmeter, so hoch wie der Mount Everest'},'muster:regenbogen':{how:'Fahre 15 verschiedene Strecken mit Trainer zu Ende'},'muster:gelb':{how:'Gewinne in der Karriere eine Rundfahrt'},'muster:kuppe':{how:'Gewinne die Bergwertung einer Rundfahrt'},'muster:eroberer':{how:'Erobere drei Regionen, indem du dort jede Straße fährst'}}; // 'Merkmal:Auswahl' -> {price, level} zum Kaufen oder {how:'So bekommst du es'} zum Verdienen
 for(const[id,,ware]of self.emoteList)if(ware)WARES['emote:'+id]=ware; // Emotes aus emotes.js
 /* Verdientes mit messbarem Ziel: {how:'Fahre insgesamt 500 km', goal:500, value:z=>z.d/1000, unit:'km'}. value bekommt die Gesamtzahlen aus konto.totals() und das, was einem schon gehört.
@@ -1753,14 +1760,15 @@ const loft=(sec,f,seg=22,R_=18)=>{ // Querschnitte entlang der Wirbelsäule: [y,
 /* Emotes: Haltungen, Gegenstände und Antworten der Mitfahrer liegen in emotes.js */
 const{EMOTES,REPLY,props:things}=self.emotes({T,PI,clamp,mix,smooth,std,tex,paint});
 /* Fahrer und Räder liegen in fahrer.js */
-const{rider,tailM,drop}=self.fahrer({T,V3,PI,clamp,mix,smooth,rnd,std,ANI,EMOTES,props:things,trikots,tex,paint,wrapDot});
+const finest=self.raeder?.({T,std,canvas:paint}); // besondere Räder
+const{rider,tailM,drop}=self.fahrer({finest,T,V3,PI,clamp,mix,smooth,rnd,std,ANI,EMOTES,props:things,trikots,tex,paint,wrapDot});
 let worn={}; // Trikot, das du gerade in der Rundfahrt trägst
 let trial={}; // was im Shop gerade nur anprobiert wird
 const colourOf=f=>!konto.owns('farbe:kleidung')&&trikots.stock(f.muster)||[f.cJersey,f.cAccent]; // Trikots kommen in ihren Farben ab Werk, bis dir alle Farben gehören
 const wearing=(f,more={})=>rider(...colourOf(f),f.cFrame,f.cSkin,f.cHair,{big:true,pose:f.pose,helmet:f.helm,kit:f.kit,frame:f.frame,wheel:f.wheel,tyre:f.tyre,muster:f.muster,figur:f.figur,hair:f.hair,beard:f.beard,lens:f.lens,lack:f.lack,deko:f.deko,glow:f.glow,
  hand:f.hand,socken:f.socken,schuh:f.schuh,band:f.band,flasche:f.flasche,helm:f.cHelm,shoe:f.cShoe,tape:f.cTape,k:f.cm/180,wide:clamp(Math.sqrt(cfg.kg/(f.cm/100)**2/23.1),.88,1.25)*(1+(f.breite-50)*.0044),fit:f.fitness/50-1,...more}),myRider=()=>wearing({...fit,...worn,...trial});
-let me=myRider();S.add(me.g);
-const dress=()=>{const old=me.g;me=myRider();me.g.position.copy(old.position);me.g.rotation.copy(old.rotation);S.remove(old);S.add(me.g);if(spirit)S.remove(spirit.g);
+let me=myRider();S.add(me.g);finest?.wear(me.own);
+const dress=()=>{const old=me.g;me=myRider();finest?.wear(me.own);me.g.position.copy(old.position);me.g.rotation.copy(old.rotation);S.remove(old);S.add(me.g);if(spirit)S.remove(spirit.g);
  const gone=spirit?.g;spirit=null;for(const o of[old,gone])if(o)drop(o)};
 /* bot: cut ist die Frisur einer Mitfahrerin, ohne cut ist es ein Mitfahrer */
 /* Mitfahrer. Jeder hat eine eigene Leistung (b.w) und fährt sein eigenes Tempo, egal wie schnell du bist. Wer auf ein ähnlich schnelles Hinterrad aufläuft, hängt sich eine Weile dran;
@@ -1907,7 +1915,7 @@ function settleDuel(lead){ // lead: Vorsprung in Metern im Ziel, negativ bei ein
   say(t,9000)}
 /* Der Geist: dein eigener Fahrer, durchscheinend und ohne Schatten */
 let spirit=null;
-const haunt=()=>{spirit=myRider();spirit.step(0,0,0);spirit.g.traverse(q=>{if(!q.isMesh)return;q.castShadow=false;const m=q.material;if(m.transparent)return;
+const haunt=()=>{spirit=myRider();spirit.step(0,0,0);spirit.g.traverse(q=>{if(!q.isMesh)return;q.castShadow=false;const m=q.material;if(m.isShaderMaterial){q.visible=false;return}if(m.transparent)return;
  Object.assign(m,{transparent:true,opacity:.42,roughness:1,metalness:0});m.color.lerp(new T.Color(0xbfe9ff),.65);m.emissive?.set(0x3f7f9c);m.emissiveIntensity=.55});S.add(spirit.g)};
 const spook=dt=>{const g=!lobby&&!garage&&rival();if(!g){if(spirit)spirit.g.visible=false;return}
  if(!spirit)haunt();const d=ghostAt(g,ride.lapT),v=paused||d>=g.len?0:(ghostAt(g,ride.lapT+1)-ghostAt(g,Math.max(0,ride.lapT-1)))/Math.min(2,ride.lapT+1);
@@ -2120,7 +2128,7 @@ const light=(t,w,mirror=true)=>{ // überträgt Tageszeit t und Wetter w auf Lic
  sun.color.setRGB(...t.ray);sun.intensity=t.power*w.sun;sun.sky.color.setRGB(...mix3(t.sky,w.grey*.7));sun.sky.groundColor.setRGB(...t.soil);sun.sky.intensity=t.fill*w.fill;R.toneMappingExposure=t.expo;
  // Die Bilder der fernen Bäume sind bei Mittagslicht gemalt und werden passend abgetönt
  const D=TIMES.tag,li=(q,s,f)=>q.ray.map((v,i)=>v*q.power*s*.45+q.sky[i]*q.fill*f*.55),base=li(D,1,1),here=li(t,w.sun,w.fill);for(const k in farM)farM[k].color.setRGB(...here.map((v,i)=>v/base[i]));
- const n=nightNow=Math.max(t.night,w.dim<.6?.3:0);for(const m of glowM)m.emissiveIntensity=n*.95;bulbM.visible=poolM.visible=n>.2;poolM.opacity=.42*n;lampM.emissiveIntensity=.7+n*4;beamM.visible=n>.2;tailM.visible=n>.2;
+ const n=nightNow=Math.max(t.night,w.dim<.6?.3:0);for(const m of glowM)m.emissiveIntensity=n*.95;bulbM.visible=poolM.visible=n>.2;poolM.opacity=.42*n;lampM.emissiveIntensity=.7+n*4;beamM.visible=n>.2;tailM.visible=n>.2;finest?.night(n);
  // Ein Licht mehr heißt, dass alle Materialien neu übersetzt werden. Das darf nur mit der Tageszeit passieren, nicht mitten im Wetterwechsel
  if(t.night>.2&&!lamp.parent)S.add(lamp,lamp.target);if(t.night<=.2&&lamp.parent)S.remove(lamp,lamp.target);lamp.intensity=95*n;
  for(const m of tar){m.roughness=mix(.86,.3,w.wet);m.color.setScalar(mix(1,.55,w.wet));m.envMapIntensity=mix(.45,1.1,w.wet)}
@@ -2128,7 +2136,8 @@ const light=(t,w,mirror=true)=>{ // überträgt Tageszeit t und Wetter w auf Lic
  drops=w.rain;rain.visible=drops>.02;rain.material.uniforms.k.value=drops;rain.material.uniforms.c.value.setRGB(...haze).multiplyScalar(1.25).addScalar(.03);flakes.material.uniforms.c.value.setRGB(...t.day).multiplyScalar(mix(1,w.dim,.6)*1.1).addScalar(.03);
  paintSky(mirror)};
 const mix3=(c,k)=>{const l=lum(c);return c.map(v=>mix(v,l,k))};
-const timeId=()=>{if(garage)return'tag';if(cfg.zeit!=='uhr')return TIMES[cfg.zeit]?cfg.zeit:'tag';const h=new Date().getHours();return h<6||h>=21?'nacht':h<10?'morgen':h<17?'tag':'abend'};
+const showy=()=>{const f={...fit,...trial};return!!finest&&(finest.lit(f.frame)||finest.lit(f.wheel))}; // leuchtende Räder zeigt die Garage bei Nacht
+const timeId=()=>{if(garage)return showy()?'nacht':'tag';if(cfg.zeit!=='uhr')return TIMES[cfg.zeit]?cfg.zeit:'tag';const h=new Date().getHours();return h<6||h>=21?'nacht':h<10?'morgen':h<17?'tag':'abend'};
 let turnAt=0,from=null,goalAir='heiter',step_=0; // Wechselhaft: alle paar Minuten neues Wetter mit Übergang
 let forced=null; // Wetter eines Zufallsereignisses, geht vor der eigenen Einstellung
 const blow=id=>{forced=id;from=airNow;turnAt=clock_.value;step_=0};
@@ -2274,6 +2283,7 @@ const hud=(w,cad,grade)=>{
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const eye=new T.Vector3(),look=new T.Vector3(),want=new T.Vector3(),wl=new T.Vector3();let first=true;
 const tick=dt=>{
+  finest?.step(dt,garage?9:paused?0:ride.v);
   const grade=slope(ride.d),now=performance.now(),mass=my.mass;
   let w=live.trainer?(now-live.at<3000?live.w:0):cfg.watt,cad=live.trainer?live.cad:(w?clamp(66+w/9-Math.max(0,grade)*1.6,55,100):0);
   const goal=paused?null:workTick(dt,cad);if(!live.trainer&&goal!==null)w=goal; // ohne Trainer fährt die Vorgabe mit
@@ -2435,9 +2445,9 @@ const snap=id=>{const[k,v]=id.split(':');
   if(!studio){const s=new T.Scene(),c=new T.PerspectiveCamera(27,PW/PH,.05,30),a=new T.DirectionalLight(0xfff4e2,2.6),b=new T.DirectionalLight(0xbfe0ff,1.1);a.position.set(3,5,3);b.position.set(-3,2,-2);s.background=new T.Color('#f7ecd7');s.add(a,b,new T.HemisphereLight(0xffffff,0xd8c39c,1.5));studio={s,c}}
   const{s,c}=studio,[eye,to,bike]=SNAP[id]||SNAP[k],f={...(shop?{...FIT,cJersey:'#1c8c96',cAccent:'#ffd24a',cFrame:'#d8472b',cTape:'#1c6f9c',cHelm:'#f6f1e4'}:{...fit,cm:180}),figur:fit.figur,hair:fit.hair,beard:fit.beard,cSkin:fit.cSkin,cHair:fit.cHair,...(k==='pose'||k==='figur'?{}:k==='lack'||k==='glow'?shop?{frame:'allround',wheel:'flach'}:{}:{}),[k]:v};
   if(k==='figur'&&v==='frau'&&f.hair==='kurz')f.hair='zopf';if(k==='kit')f.schuh='klick';
-  const r=wearing(f,{big:false,ph:-PI/2,k:1,wide:1,fit:0,...(shop&&{muster:'uni'}),...(bike&&{only:'rad'})}),pr=R.getPixelRatio(),el=R.domElement,ex=R.toneMappingExposure;r.step(0,0,0);if(k==='emote'){r.emote(v);for(let t=EMOTES[v].shot||EMOTES[v].len*.45;t>0;t-=.05)r.step(.05,0,0)}r.g.updateMatrixWorld(true);s.background.set(k==='glow'?'#17343f':'#f7ecd7');s.add(r.g);s.environment=S.environment;c.position.set(...eye);c.lookAt(...to);
+  const r=wearing(f,{big:false,ph:-PI/2,k:1,wide:1,fit:0,...(shop&&{muster:'uni'}),...(bike&&{only:'rad'})}),pr=R.getPixelRatio(),el=R.domElement,ex=R.toneMappingExposure;r.step(0,0,0);if(k==='emote'){r.emote(v);for(let t=EMOTES[v].shot||EMOTES[v].len*.45;t>0;t-=.05)r.step(.05,0,0)}r.g.updateMatrixWorld(true);const lit=!!finest?.lit(v);s.background.set(k==='glow'||lit?'#17343f':'#f7ecd7');if(lit)finest.night(1);s.add(r.g);s.environment=S.environment;c.position.set(...eye);c.lookAt(...to);
   R.toneMappingExposure=.95;R.setViewport(0,0,PW/pr,PH/pr);R.setScissor(0,0,PW/pr,PH/pr);R.setScissorTest(true);R.render(s,c);const o=paint(PW,PH,g=>g.drawImage(el,0,el.height-PH,PW,PH,0,0,PW,PH));
-  R.setScissorTest(false);R.setViewport(0,0,innerWidth,innerHeight);R.toneMappingExposure=ex;s.remove(r.g);drop(r.g);return o};
+  R.setScissorTest(false);R.setViewport(0,0,innerWidth,innerHeight);R.toneMappingExposure=ex;s.remove(r.g);drop(r.g);if(lit)finest.night(nightNow);return o};
 const develop=()=>{let w;while(w=waiting.shift()){if(!w.e.isConnected)continue;if(!pics.has(w.id))pics.set(w.id,snap(w.id));w.e.getContext('2d').drawImage(pics.get(w.id),0,0);return}};
 const wareCard=id=>{const e=mk('canvas',{className:'pic',width:PW,height:PH});e.setAttribute('aria-hidden','true');if(pics.has(id))e.getContext('2d').drawImage(pics.get(id),0,0);else waiting.push({id,e});
   const k=id.split(':')[0],b=mk('button',{type:'button'},e,mk('b',{textContent:wareName(id)}),...(PARTS[k]?[mk('small',{textContent:effect(k,id.split(':')[1])})]:[]));b.dataset.id=id;return b};
@@ -2462,13 +2472,15 @@ const showShop=B=>{let left=0;const put=(title,ids)=>{if(!ids.length)return;left
   for(const[,key]of AISLES[aisle][1])put('Nur zu verdienen',shelf(key).filter(id=>WARES[id].how));
   if(!left)B.append(mk('p',{textContent:'Hier hast du schon alles gekauft.'}));
   B.append(mk('p',{className:'fine',textContent:'Tippe etwas an, um es anzuprobieren. Münzen gibt es für Fahrten mit Trainer: 10 je Kilometer, 1 je 4 Höhenmeter und 50 extra für eine neue Bestzeit, dazu Abzeichen.'}))};
+const paintable=()=>!['holz','tiefsee','gletscher','glut','nordlicht'].includes(fit.frame); // die anderen haben ihre eigene Oberfläche, ohne Lack und Farbe
 const showOwn=B=>{
   for(const[title,key,a,lo,hi,say]of FORM[tab]){
+    if(key==='lack'&&!paintable())continue;
     if(key==='reg'){const i=mk('input',{type:'range',min:lo,max:hi,step:1}),o=mk('small',{textContent:say(fit[a])});i.value=fit[a];i.oninput=()=>{fit[a]=+i.value;o.textContent=say(fit[a]);changed()};B.append(mk('label',{className:'reg'},mk('span',{},title,o),i));continue}
     if(key==='num'){const src=a==='kg'?cfg:fit,i=mk('input',{type:'number',min:lo,max:hi,value:src[a],inputMode:'decimal'});i.onchange=()=>{i.value=src[a]=clamp(+i.value||src[a],lo,hi);changed()};B.append(mk('label',{},title,i));continue}
     const f=mk('fieldset',{},mk('legend',{},mk('span',{textContent:title}))),more=(key,at)=>{const b=mk('button',{type:'button',textContent:'Mehr im Shop',onclick:()=>{aisle=AISLES.findIndex(q=>q[1].some(r=>r[1]===key));openSide(true);[...$('gBody').querySelectorAll('fieldset')].find(q=>q.querySelector(`[data-id^="${key}:"]`))?.scrollIntoView()}});b.setAttribute('aria-label',title+': mehr im Shop');f.firstChild.append(b)};B.append(f);
     if(key==='cols'){const all=!lo||konto.owns('farbe:'+lo),g=mk('div',{className:all?'cols':''});if(!all)more('farbe');f.append(g);
-      for(const c in a){if(!all&&(c==='cJersey'||c==='cAccent')&&fit.muster!=='uni')continue; // Trikots haben bis dahin ihre Farben ab Werk
+      for(const c in a){if(c==='cFrame'&&!paintable())continue;if(!all&&(c==='cJersey'||c==='cAccent')&&fit.muster!=='uni')continue; // Trikots haben bis dahin ihre Farben ab Werk
         if(all){const i=mk('input',{type:'color',value:fit[c]});i.oninput=()=>{fit[c]=i.value;changed()};g.append(mk('label',{},a[c],i));continue}
         const row=mk('div',{className:'sw',role:'group'},mk('span',{textContent:a[c]}));row.setAttribute('aria-label',a[c]);g.append(row);
         for(const h in COLOURS){const x=mk('button',{type:'button'});x.style.background=h;x.setAttribute('aria-label',COLOURS[h]);x.setAttribute('aria-pressed',fit[c]===h);x.onclick=()=>{fit[c]=h;for(const y of row.querySelectorAll('button'))y.setAttribute('aria-pressed',y===x);changed()};row.append(x)}}
@@ -2477,7 +2489,7 @@ const showOwn=B=>{
     if(shelf(key).length)more(key);
     const g=mk('div',{className:'wares'});f.append(g);
     for(const v in PARTS[key]||LOOKS[key]){const id=key+':'+v;if(!konto.owns(id))continue;const b=wareCard(id);g.append(b);
-      b.onclick=()=>{fit[key]=v;if(key==='figur'){if(v==='frau'&&fit.hair==='kurz')fit.hair='zopf';for(const q of[...pics.keys()])if(/^(hair|beard|figur|pose|kit|helm|lens|hand|socken|schuh):/.test(q))pics.delete(q)}changed();marks();if(key==='figur'||key==='muster'){showForm(true);$('gBody').querySelector(`[data-id="${id}"]`)?.focus()}}}}};
+      b.onclick=()=>{fit[key]=v;if(key==='figur'){if(v==='frau'&&fit.hair==='kurz')fit.hair='zopf';for(const q of[...pics.keys()])if(/^(hair|beard|figur|pose|kit|helm|lens|hand|socken|schuh):/.test(q))pics.delete(q)}changed();marks();if(key==='figur'||key==='muster'||key==='frame'){showForm(true);$('gBody').querySelector(`[data-id="${id}"]`)?.focus()}}}}};
 const showForm=stay=>{const B=$('gBody'),top=B.scrollTop,P=document.querySelector('.gp');P.className='gp '+(shop?'shop':'own');box.setAttribute('aria-label',shop?'Shop':'Meine Garage');$('gTitle').textContent=shop?'Shop':'Meine Garage';$('gOther').textContent=shop?'Garage':'Shop';
   $('gTabs').replaceChildren(...(shop?AISLES.map(q=>q[0]):Object.keys(FORM)).map((t,i)=>{const b=mk('button',{textContent:t,role:'tab',onclick:()=>{if(shop)aisle=i;else tab=t;showForm();$('gTabs').children[i].focus()}});b.setAttribute('aria-selected',shop?i===aisle:t===tab);return b}));
   waiting.length=0;B.replaceChildren();trying(null);shop?showShop(B):showOwn(B);marks();B.scrollTop=stay?top:0};
