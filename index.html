@@ -162,6 +162,8 @@ dialog .bar{margin-top:14px}dialog .bar button{background:#f3dfbd}dialog .bar .g
 .task>i{display:grid;place-content:center;width:34px;height:34px;border-radius:50%;border:3px solid #f0dcb4;font-style:normal;font-weight:700}.task.done>i{background:#17693f;border-color:#17693f;color:#fff}
 .week{display:grid;grid-template-columns:repeat(7,1fr);max-width:380px;margin:0 0 12px;text-align:center}.week i{display:grid;place-content:center;width:34px;height:34px;margin:0 auto 4px;border-radius:50%;background:#f3dfbd;font-style:normal;font-weight:700}.week .ok i{background:#17693f;color:#fff}.week .now{font-weight:700}.week .now i{outline:3px solid var(--ink);outline-offset:2px}
 .album{list-style:none;margin:0 0 18px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:16px 14px}.album b,.album small{display:block;line-height:1.25}.album small{font-size:14px;margin-top:2px}
+.photo{display:block;width:100%;min-height:0;padding:0;background:none;border-radius:10px;cursor:zoom-in}.photo:hover{background:none}.photo:hover img{filter:brightness(1.07)}
+#dPhoto{width:min(1000px,calc(100vw - 24px),calc((100dvh - 190px)*1.5 + 32px));padding:16px;overflow:visible}#dPhoto img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:10px;background:#f3dfbd;touch-action:pan-y pinch-zoom;user-select:none}#dPhoto p{margin:10px 0 0}#dPhoto b{font-size:20px}#dPhoto small{display:block;font-size:15px}#dPhoto .bar{margin-top:10px}
 .album img,.blank{display:grid;place-content:center;width:100%;height:auto;aspect-ratio:3/2;border-radius:10px;margin-bottom:6px;background:#f3dfbd;font-size:34px;font-weight:700}.miss .blank{color:#8b7a57}
 #note{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:min(420px,calc(100vw - 24px));padding:10px 16px 10px 10px;border-radius:14px;background:var(--paper);box-shadow:0 6px 0 #10303a33;pointer-events:none;line-height:1.25}
 #note[hidden]{display:none}#note img{width:108px;border-radius:8px;flex:none}#note img[hidden]{display:none}#note img[hidden]+span{padding-left:6px}#note b,#note small{display:block}#note small{font-size:15px}
@@ -400,14 +402,14 @@ body.garage #hud{visibility:hidden}
 <script src="tiere.js?v=20261228p"></script>
 <script src="tiere-formen.js?v=20261228p" async></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="accounts.js?v=20261228p"></script>
+<script src="accounts.js?v=20261228q"></script>
 <script src="trikots.js?v=20261228p"></script>
 <script src="eastereggs.js?v=20261228p"></script>
 <script src="aufgaben.js?v=20261228p"></script>
 <script src="emotes.js?v=20261228p"></script>
 <script src="raeder.js?v=20261228p"></script>
 <script src="fahrer.js?v=20261228p"></script>
-<script src="album.js?v=20261228p"></script>
+<script src="album.js?v=20261228q"></script>
 <script src="publikum.js?v=20261228p"></script>
 <script src="nordstadt.js?v=20261228p"></script>
 <script src="bergwertung.js?v=20261228p"></script>

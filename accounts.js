@@ -23,7 +23,7 @@ const check=(b,name,self_)=>{name=clean(name);if(!name)throw Error('Bitte gib ei
 /* Gelöschtes wegräumen. Das passiert beim Laden, weil die Daten des eigenen Accounts bis zum Verlassen der Seite in Gebrauch sind */
 try{for(const g of read().gone){
   const wipe=()=>{for(const k of names(g))localStorage.removeItem(keyOf(g,k))};wipe();
-  const q=indexedDB.deleteDatabase(keyOf(g,'inselrunde'));q.onsuccess=()=>{try{wipe();const b=read();b.gone=b.gone.filter(x=>x!==g);write(b)}catch(e){console.warn('Accounts:',e.message)}};
+  indexedDB.deleteDatabase(keyOf(g,'inselrunde-fotos'));const q=indexedDB.deleteDatabase(keyOf(g,'inselrunde'));q.onsuccess=()=>{try{wipe();const b=read();b.gone=b.gone.filter(x=>x!==g);write(b)}catch(e){console.warn('Accounts:',e.message)}};
 }}catch(e){console.warn('Accounts:',e.message)}
 return{
   id,MAX,key:k=>keyOf(id,k),keyOf,names,peek:(who,k)=>json(keyOf(who,k),{}),
