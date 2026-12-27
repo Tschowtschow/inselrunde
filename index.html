@@ -47,9 +47,9 @@ button.go{background:var(--hot);color:#2a0a02}
 #shift{flex:0 1 auto;padding:0 6px}#shift b{min-width:76px;text-align:center;font-variant-numeric:tabular-nums}
 .turn{justify-self:center;width:min(620px,100%);background:var(--paper);border-radius:14px;padding:8px 12px 12px;text-align:center}.turn>b{font-size:20px;font-variant-numeric:tabular-nums}
 #turnGo{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;margin-top:6px}#turnGo button{min-height:84px;padding:6px 8px;background:#f3dfbd;line-height:1.2;font-size:18px}#turnGo i{display:block;font-style:normal;font-size:32px;line-height:1}#turnGo small{display:block;font-weight:500;font-size:14px}#turnGo button[aria-pressed=true]{background:var(--hot)}
-#emo{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}#emo button{padding:0 6px}#emo small{margin-left:7px;font-size:13px;font-weight:500}#emo [data-on]{background:var(--ink);color:#fff}
+#emo{display:flex;flex-wrap:wrap;gap:8px}#emo button{flex:1 1 auto;padding:0 10px;white-space:nowrap}#emo small{margin-left:7px;font-size:13px;font-weight:500}#emo [data-on]{background:var(--ink);color:#fff}
 @media(max-height:760px){.low:has(#turn:not([hidden])) .prof{display:none}}@media(max-width:560px){#turnGo button{min-height:72px;font-size:16px}}
-@media(max-width:700px){#emo{grid-template-columns:repeat(3,1fr)}}@media(hover:none){#emo small{display:none}}@media(max-height:760px){.low:has(#emo:not([hidden])) .prof{display:none}}
+@media(hover:none){#emo small{display:none}}@media(max-height:760px){.low:has(#emo:not([hidden])) .prof{display:none}}
 .wo{background:var(--paper);border-radius:14px;padding:8px 12px}
 .wo .stats{font-size:16px;align-items:baseline}.wo .stats b{font-size:22px}
 #duel{border:4px solid var(--ink);background:#f7c62f}#duel .stats b{font-size:24px;line-height:1.15}#duel .stats span{font-size:16px}
@@ -234,7 +234,7 @@ body.garage #hud{visibility:hidden}
   <p>Mit der Taste M schaltest du den Ton während der Fahrt aus und ein.</p>
   <p>In der freien Fahrt wählst du vor jeder Kreuzung mit den Pfeiltasten links und rechts, den Knöpfen im Bild oder dem Steuerkreuz am Zwift Ride. Ohne Wahl geht es geradeaus weiter.</p>
   <label>Kamera bei Emotes nach vorn schwenken<input id="emoCam" type="checkbox"></label>
-  <p>Emotes startest du mit den Tasten 1 bis 6 oder dem Knopf „Emotes“. Am Zwift Ride winkst du mit dem Steuerkreuz nach oben, nach unten gibt es den Daumen hoch. Mit Y blätterst du durch alle.</p>
+  <p>Emotes startest du mit den Tasten 1 bis 7 oder dem Knopf „Emotes“. Am Zwift Ride winkst du mit dem Steuerkreuz nach oben, nach unten gibt es den Daumen hoch. Mit Y blätterst du durch alle.</p>
   <p>Gänge schaltest du mit den Pfeiltasten hoch und runter, den Knöpfen unten oder den Lenkertasten deines Zwift Ride. Bei Gang 12 bremst der Trainer wie ohne virtuelle Gänge.</p>
   <div class="bar"><button id="bHome">Startbildschirm</button><button id="bEnd">Fahrt beenden</button><button id="bRides">Fahrten und Strava</button><button id="reset">Neu starten</button><button data-close class="go">Fertig</button></div></dialog>
 <dialog id="dWork"><h2 tabindex="-1" autofocus>Training</h2>
@@ -1386,14 +1386,14 @@ const rider=(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})=>{
     if(mt>=E.len){mood=next;next='';mt=0;if(!mood)hush();return}
     if(!body)wakeUp();if(!body.visible||rest[0].visible){body.visible=true;for(const q of rest)q.visible=false}
     const w=smooth(mt,0,.42)*(1-smooth(mt,E.len-.48,E.len)),up=(E.sit||0)*w,A=.51*k;
-    hips.parent.rotation.x=lean*.4-up*.35;torso.parent.rotation.x=top.parent.rotation.x=lean-up;hd.rotation.set(.1-lean*.85+up*.85,(E.turn||0)*w,0);
+    hips.parent.rotation.x=lean*.4-up*.35;torso.parent.rotation.x=top.parent.rotation.x=lean-up;const eyes=E.look?.(mt)||[0,E.turn||0];hd.rotation.set(.1-lean*.85+up*.85+eyes[0]*w,eyes[1]*w,0);
     for(const a of arms){const s=a.s,L=lean-up,c=Math.cos(L),i=Math.sin(L),sy=hy+a.ry*c-a.rz*i,sz=hz+a.ry*i+a.rz*c,p=E.arm(s,mt),v=p?w:0;
       _h.set(a.hx,a.wy,a.wz);_o.set(s*.85,-.45,-.25);facing(_q0,[0,-.3,1],[0,-1,0]);
       if(p){_h.lerp(_n.set(a.sx+s*p.to[0]*A,sy+p.to[1]*A,sz+p.to[2]*A),v);_o.lerp(_n.set(s*p.elbow[0],p.elbow[1],p.elbow[2]),v);_q0.slerp(facing(_q,[s*p.dir[0],p.dir[1],p.dir[2]],[s*p.palm[0],p.palm[1],p.palm[2]]),v)}
       _n.set(_h.x-a.sx,_h.y-sy,_h.z-sz);let d=_n.length();_n.divideScalar(d);if(p&&d>A*.985){d=mix(d,A*.985,v);_h.set(a.sx,sy,sz).addScaledVector(_n,d)}
       _o.addScaledVector(_n,-_o.dot(_n)*v).normalize();const be=Math.sqrt(Math.max(.0008,(.256*k)**2-d*d/4)),ex=(a.sx+_h.x)/2+_o.x*be,ey=(sy+_h.y)/2+_o.y*be,ez=(sz+_h.z)/2+_o.z*be;
       a.sh.position.set(a.sx,sy,sz);limb(a.u,a.sx,sy,sz,ex,ey,ez);limb(a.l,ex,ey,ez,_h.x,_h.y,_h.z);a.H.position.copy(_h);a.H.quaternion.copy(_q0);
-      const flatHand=!!p&&v>.35&&!p.fist;a.open.visible=flatHand;a.fist.visible=!flatHand;a.up.visible=!!p?.thumb&&v>.35}};
+      const flatHand=!!p&&v>.35&&!p.fist;a.open.visible=flatHand;a.fist.visible=!flatHand;a.up.visible=!!p?.thumb&&v>.35;if(p?.phone&&!a.phone)a.H.add(a.phone=phone());if(a.phone)a.phone.visible=!!p?.phone}};
   return{g,hush,get busy(){return mood},
    emote(name,wait=0){if(!EMOTES[name])return;if(mood&&mt>0){next=name;mt=Math.max(mt,EMOTES[mood].len-.48)}else{mood=name;mt=-wait}}, // läuft schon eines, wird es zu Ende geführt und das neue schließt an
    step(dt,v,cad){if(mood)act(dt);ph+=cad/60*6.2832*dt;for(const w of wheels)w.rotation.x+=v*dt/.34;b.rotation.z=Math.sin(ph)*.016;
@@ -1402,13 +1402,22 @@ const rider=(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})=>{
 /* Emotes: len = Dauer in s, sit = wie weit der Oberkörper sich aufrichtet, turn = Kopfdrehung nach links.
    arm(s,t) liefert je Seite (s: 1 links, -1 rechts) die Haltung oder null, dann bleibt die Hand am Lenker. Alles in x nach außen, y nach oben, z nach vorn:
    to = Hand ab Schulter in Armlängen, elbow = wohin der Ellbogen zeigt, dir = Fingerrichtung, palm = Handfläche */
+const keys=(k,t)=>{let i=0;while(i<k.length-2&&t>k[i+1][0])i++;const q=smooth(t,k[i][0],k[i+1][0]);return k[i].slice(1).map((v,j)=>v.map((x,n)=>mix(x,k[i+1][j+1][n],q)))}; // Haltungen über die Zeit: [s, to, elbow, dir, palm]
+const SIDE=[[.42,-.72,-.1],[1,-.1,-.5],[.1,-1,-.1],[-1,0,0]],BACK=[[-.12,-.5,-.72],[1,.1,-.5],[-.5,-.8,-.2],[-.2,0,1]],SHOW=[[.06,-.36,.62],[1,-.8,-.2],[-.2,1,.45],[-.1,.5,-1]],
+ PHONE=[[.4,...SIDE],[.95,...BACK],[1.2,...BACK],[1.6,...SIDE],[2.15,...SHOW],[5.3,...SHOW],[5.8,...SIDE],[6.25,...BACK],[6.45,...BACK],[6.85,...SIDE]];
+let phoneM=null; // Handy: Hülle und leuchtender Bildschirm, für alle Fahrer gemeinsam
+const phone=()=>{phoneM??=[std(0x1d2126,{roughness:.35}),new T.MeshBasicMaterial({map:tex(paint(96,200,(g,w,h)=>{g.fillStyle='#eef6f7';g.fillRect(0,0,w,h);g.fillStyle='#1c8c96';g.fillRect(0,0,w,34);[[8,48,58,22,'#fff'],[30,78,58,34,'#ffb4a3'],[8,120,64,22,'#fff'],[38,150,50,22,'#ffb4a3']].forEach(([x,y,a,b,c])=>{g.fillStyle=c;g.beginPath();g.roundRect(x,y,a,b,8);g.fill()})}))}),std(0x8fa3ad,{roughness:.2,metalness:.6})];
+ const G=new T.Group(),add=(geo,m,x,y,z)=>{const q=new T.Mesh(geo,m);q.position.set(x,y,z);G.add(q);return q};add(new T.BoxGeometry(.078,.16,.01),phoneM[0],0,0,0).castShadow=true;add(new T.PlaneGeometry(.07,.15),phoneM[1],0,0,.0056);
+ for(const y of[.058,.034])add(new T.CylinderGeometry(.009,.009,.004,14).rotateX(PI/2),phoneM[2],.022,y,-.006);G.position.set(0,.088,.032);G.visible=false;return G};
 const EMOTES={
  winken:{len:3,sit:.05,turn:.45,arm:(s,t)=>{const q=Math.sin(t*9.5);return s>0?{to:[.4+.17*q,.72,.2],elbow:[1,-.5,.1],dir:[.35*q+.05,1,0],palm:[0,0,1]}:null}},
  jubeln:{len:3.2,sit:.62,arm:(s,t)=>{const q=Math.abs(Math.sin(t*6));return{to:[.34,.74+.17*q,.12],elbow:[1,-.2,.25],dir:[-.1,1,0],palm:[0,0,1],fist:1}}},
  daumen:{len:2.6,sit:.03,turn:.3,arm:(s,t)=>s>0?{to:[.56,.26+.05*Math.sin(t*7)*smooth(t,.5,.8),.5],elbow:[.7,-1,0],dir:[-.15,.1,1],palm:[-1,0,-.1],fist:1,thumb:1}:null},
  posen:{len:4.2,sit:.72,arm:(s,t)=>({to:[.93,.16+.04*Math.sin(t*2.2),-.04],elbow:[0,-1,-.3],dir:[1,.2,0],palm:[0,.35,1]})},
  muskeln:{len:3.2,sit:.6,arm:(s,t)=>{const q=.5+.5*Math.sin(t*5.5);return{to:[.42-.1*q,.56,.06],elbow:[.82,-.57,0],dir:[-.45-.3*q,1,0],palm:[-1,-.4,0],fist:1}}},
- herz:{len:3.4,sit:.62,arm:(s,t)=>({to:[-.29,.73+.02*Math.sin(t*5),.06],elbow:[1,.1,.1],dir:[-.75,-.65,0],palm:[0,0,1]})}};
+ herz:{len:3.4,sit:.62,arm:(s,t)=>({to:[-.29,.73+.02*Math.sin(t*5),.06],elbow:[1,.1,.1],dir:[-.75,-.65,0],palm:[0,0,1]})},
+ handy:{len:7.3,sit:.12,look:t=>{const q=smooth(t,1.7,2.3)*(1-smooth(t,5.2,5.7));return[.5*q,.14*q]},arm:(s,t)=>{if(s<0)return null;const[to,elbow,dir,palm]=keys(PHONE,t),q=smooth(t,2.2,2.5)*(1-smooth(t,5,5.3));
+  to[1]+=.012*q*Math.sin(t*9);return{to,elbow,dir,palm,fist:t<.9||t>6.5,phone:t>1.05&&t<6.35}}}};
 const myRider=()=>rider(fit.cJersey,fit.cAccent,fit.cFrame,fit.cSkin,fit.cHair,{pose:fit.pose,helmet:fit.helm,kit:fit.kit,frame:fit.frame,wheel:fit.wheel,tyre:fit.tyre,muster:fit.muster,hair:fit.hair,beard:fit.beard,
  helm:fit.cHelm,shoe:fit.cShoe,tape:fit.cTape,k:clamp(fit.cm/180,.86,1.14),wide:clamp(Math.sqrt(cfg.kg/(fit.cm/100)**2/23.1),.88,1.25)});
 let me=myRider();S.add(me.g);
@@ -1523,7 +1532,7 @@ for(const r of[me,...BOTS.map(b=>b.r)])r.step(0,0,0); // Beine auch dann richtig
 const Rt=new V3();
 /* Emote auslösen. Mitfahrer in der Nähe antworten */
 const REPLY={winken:[['winken','winkt zurück']],jubeln:[['jubeln','jubelt mit'],['daumen','zeigt dir den Daumen hoch']],daumen:[['daumen','zeigt auch den Daumen hoch'],['winken','winkt dir zu']],
- posen:[['jubeln','feuert dich an'],['posen','fährt auch freihändig']],muskeln:[['muskeln','hält dagegen'],['daumen','zeigt dir den Daumen hoch']],herz:[['herz','schickt ein Herz zurück'],['winken','winkt zurück']]};
+ posen:[['jubeln','feuert dich an'],['posen','fährt auch freihändig']],muskeln:[['muskeln','hält dagegen'],['daumen','zeigt dir den Daumen hoch']],herz:[['herz','schickt ein Herz zurück'],['winken','winkt zurück']],handy:[['winken','winkt in dein Handy'],['posen','posiert für dein Foto']]};
 let faceCam=0,answerT=0;
 emote=name=>{if(lobby||garage||!EMOTES[name])return;me.emote(name);if(paused)return;
  const near=BOTS.filter(b=>Math.abs(b.d-ride.d)<45&&!b.r.busy&&seen(b)).sort((a,b)=>Math.abs(a.d-ride.d)-Math.abs(b.d-ride.d)).slice(0,3);clearTimeout(answerT);
@@ -1914,8 +1923,8 @@ const watt=w=>{cfg.watt=clamp(w,0,500);$('slider').value=cfg.watt;save()};
 $('slider').oninput=e=>watt(+e.target.value);$('slider').onpointerup=e=>e.target.blur(); // damit die Pfeiltasten wieder schalten und abbiegen
 $('minus').onclick=()=>watt(cfg.watt-10);$('plus').onclick=()=>watt(cfg.watt+10);
 addEventListener('keydown',e=>{if(lobby||e.target.tagName==='INPUT'||document.querySelector('dialog[open]'))return;const n=e.key==='ArrowUp'?1:e.key==='ArrowDown'?-1:0;if(n){e.preventDefault();control?shift(n):live.trainer||watt(cfg.watt+n*10)}const s=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;if(s){e.preventDefault();self.steer?.(s)}if(e.key===' '&&e.target.tagName!=='BUTTON')$('bPause').click();if(e.key==='c')$('bCam').click();if(e.key==='j'||e.key==='n')answer(e.key==='j');if(!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){if(e.key==='e')$('bEmo').click();const m=EMO[e.key-1];if(m)doEmote(m[0])}if(e.key==='m'){ton(!cfg.ton);say(cfg.ton?'Ton an':'Ton aus',1500)}});
-/* Emotes: Knopfreihe, Tasten 1 bis 6, am Lenker blättert Y und löst nach kurzem Warten aus */
-const EMO=[['winken','Winken'],['jubeln','Jubeln'],['daumen','Daumen hoch'],['posen','Freihändig'],['muskeln','Muskeln'],['herz','Herz']];let emoAt=-1,emoT;
+/* Emotes: Knopfreihe, Tasten 1 bis 7, am Lenker blättert Y und löst nach kurzem Warten aus */
+const EMO=[['winken','Winken'],['jubeln','Jubeln'],['daumen','Daumen hoch'],['posen','Freihändig'],['muskeln','Muskeln'],['herz','Herz'],['handy','Handy']];let emoAt=-1,emoT;
 const showEmo=on=>{$('emo').hidden=!on;$('bEmo').setAttribute('aria-expanded',on);emoAt=-1;clearTimeout(emoT);for(const b of $('emo').children)b.removeAttribute('data-on')};
 const doEmote=name=>{showEmo(false);emote(name)};
 const stepEmote=()=>{const i=emoAt<0?1:(emoAt+1)%EMO.length;showEmo(true);emoAt=i;$('emo').children[i].dataset.on='';emoT=setTimeout(()=>doEmote(EMO[i][0]),1100)};
