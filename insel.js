@@ -1,4 +1,4 @@
-/* Insel erobern: Jede Straße, die du mit Trainer fährst, färbt sich auf der Karte dauerhaft in der Farbe deines Trikots.
+/* Insel erobern: Jede Straße, die du mit Trainer fährst, färbt sich auf der Karte dauerhaft in der Farbe deines Trikots, bei weißen und grauen Trikots in Orange.
 
    Jede Straße aus roads ist in Stücke von etwa 100 Metern geteilt, jedes Stück gehört zu der Landschaft, in der seine Mitte liegt.
    Neue Straßen zählen von selbst mit, sie brauchen nur eine eigene id. Ist eine Landschaft komplett, gibt es Münzen, nach drei Landschaften ein Trikot.
@@ -28,7 +28,7 @@ const full=q=>q.all>0&&q.got>=q.all-Math.floor(q.all*SPARE),part=q=>full(q)?1:q.
 let road=-1;const take=(x,z)=>{const h=find(x,z,road);road=h?h[0]:-1;if(!h)return null;const o=nets[h[0]],l=st.road[o.r.id]??={};if(l[h[1]])return null;l[h[1]]=1;const q=regions[o.land[h[1]]];if(q)q.got++;version++;return q||{}};
 function reward(quiet){ // was neu komplett ist, auszahlen
  for(const q of open())if(full(q)&&!st.won[q.id]){st.won[q.id]=Date.now();write();const n=konto.earn(pay(q),'Erobert: '+q.name,{key:'insel:'+q.id,free:1});note({title:q.name+' erobert!',text:'Jede Straße hier gehört dir.'+(n?' +'+coin(n):'')})}
- if(open().filter(full).length>=SHIRT&&konto.unlock('muster:karte'))note({title:'Neues Trikot: Eroberer',text:'Du findest es in der Garage.'})}
+ if(open().filter(full).length>=SHIRT&&konto.unlock('muster:eroberer'))note({title:'Neues Trikot: Eroberer',text:'Du findest es in der Garage.'})}
 read();addEventListener('storage',e=>{if(e.key===KEY)read()});
 
 let last=-99; // erst ab dem ersten Eintrag der Fahrt, vorher kennt loeschen.js den Stand davor noch nicht

@@ -201,7 +201,7 @@ body.lobby #hud,body.garage #start{display:none}
 #dRoute .rview .bar{margin:0}
 @media(max-width:699px){#dRoute[open]{grid-template-columns:1fr;grid-template-rows:62% 1fr}.rlist{order:2;border-right:0;border-top:2px solid #f3dfbd;padding:12px}.rview{padding:12px;gap:6px}.rview h2{font-size:22px}.rprof svg{height:48px}}
 @media(max-height:480px){.rview{padding:10px;gap:4px}.rview h2{font-size:20px}.rprof svg{height:34px}#rMap{min-height:60px}#dRoute .bar button{min-height:40px}}
-@media(max-width:699px){#start h1{font-size:46px}#sTop{gap:8px}#sTop .card{padding:4px!important;min-height:52px;min-width:52px;justify-content:center}#sTop .card>span:not(.face){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#sNav{grid-template-columns:repeat(3,1fr);gap:8px}#sNav .card{flex-direction:column;justify-content:center;gap:6px;min-height:86px;padding:8px 4px;text-align:center}#sNav svg{width:32px;height:32px}#sNav b{font-size:18px}#sNav small{display:none}.rpic{height:clamp(120px,calc(100dvh - 650px),176px)}}
+@media(max-width:699px){#start h1{font-size:46px}#sTop{gap:8px}#sTop .card{padding:4px!important;min-height:52px;min-width:52px;justify-content:center}#sTop .card>span:not(.face){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#sNav{grid-template-columns:repeat(4,1fr);gap:6px}#sNav .card{flex-direction:column;justify-content:center;gap:6px;min-height:86px;padding:8px 4px;text-align:center}#sNav svg{width:32px;height:32px}#sNav b{font-size:clamp(14px,4.1vw,18px)}#sNav small{display:none}.rpic{height:clamp(120px,calc(100dvh - 650px),176px)}}
 @media(min-width:700px){#start{grid-template:"title top" max-content "ride nav" max-content "foot foot" 1fr / minmax(0,1fr) minmax(0,1fr);padding:14px 20px 0}#sNav,#sRide{align-self:start}.foot{align-self:end}.foot button{width:min(440px,100%)}}
 @media(min-width:1080px){#start{grid-template:"title top" max-content "ride nav" minmax(0,1fr) "foot nav" max-content / clamp(360px,31vw,440px) clamp(290px,25vw,360px);justify-content:space-between;min-height:100%;padding:20px 28px 0;gap:14px 24px;background:linear-gradient(100deg,#10303a8c,#10303a00 38%)}
  #start h1{white-space:nowrap}#sRide,#sNav{align-self:end}#sNav{margin-bottom:28px}.foot{align-self:end;bottom:0;padding:0 0 28px;gap:12px}.foot button{width:100%}.rpic{height:clamp(110px,calc(100dvh - 590px),300px)}}
@@ -210,8 +210,25 @@ body.lobby #hud,body.garage #start{display:none}
 #garage{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;background:none;overflow:hidden;touch-action:none;cursor:grab}
 #garage::backdrop{background:none}
 .gp{position:absolute;right:0;top:0;bottom:0;width:min(440px,54vw);display:flex;flex-direction:column;background:var(--paper);border-radius:18px 0 0 18px;cursor:auto;touch-action:auto}
+/* Shop und Garage sind zwei Bildschirme im selben Fenster: .shop schaltet um */
+.gp.shop{width:min(620px,58vw);background:#f3e2c4}
 .gp header{padding:14px 16px 10px;border-bottom:2px solid #f3dfbd}
-.gp .bar{margin:0}.gp .bar button[aria-selected=true]{background:var(--ink);color:#fff}
+.gp.shop header{padding-top:40px;background:var(--ink);color:var(--paper);border:0;position:relative}
+.gp.shop header::before{content:"";position:absolute;inset:0 0 auto;height:26px;background:radial-gradient(circle at 50% 0,#0000 0,#0000 0) 0 0,repeating-linear-gradient(90deg,var(--hot) 0 32px,#fff6e6 32px 64px);border-radius:18px 0 0;--m:radial-gradient(circle at 16px 10px,#000 15.5px,#0000 16px) 0 0/32px 26px,linear-gradient(#000,#000) 0 0/100% 10px no-repeat;-webkit-mask:var(--m);mask:var(--m)}
+.gh{display:flex;align-items:center;gap:8px 12px}.gh>*{flex:none}.gh h2{margin:0;min-width:0;font-size:30px;line-height:1.1;flex:1}
+#garage .own #gPurse{display:none}#gPurse{margin:0;font-weight:700;background:#ffd24a;color:var(--ink);border-radius:20px;padding:4px 14px}
+.gh button{background:#f3dfbd;color:var(--ink)}.gh .x{padding:0;min-width:44px}
+.tabs{display:flex;gap:6px;margin-top:12px;overflow-x:auto;scrollbar-width:none;padding:3px;margin-inline:-3px}.tabs button{flex:none;padding:6px 14px;background:#f3dfbd;color:var(--ink)}.tabs button[aria-selected=true]{background:var(--ink);color:#fff}
+.shop .tabs button{background:#ffffff1f;color:var(--paper)}.shop .tabs button[aria-selected=true]{background:var(--paper);color:var(--ink)}
+.wares{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.own .wares{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.wares button{position:relative;display:flex;flex-direction:column;gap:2px;padding:0 0 10px;background:#fffaf0;color:var(--ink);text-align:left;line-height:1.2;border-radius:14px;overflow:hidden;font-size:17px;box-shadow:0 1px 0 #10303a22;content-visibility:auto;contain-intrinsic-size:auto 190px}
+.wares button:hover{background:#fff}.wares button[aria-pressed=true]{box-shadow:0 0 0 4px var(--hot)}.own .wares button[aria-pressed=true]{box-shadow:0 0 0 4px var(--sea)}
+.wares .pic{display:block;width:100%;aspect-ratio:6/5;background:#f7ecd7;margin-bottom:6px}.wares b,.wares small,.wares .cost{margin:0 12px}.wares small{font-weight:500;font-size:14px}
+.own .wares button{font-size:15px;padding-bottom:8px}.own .wares b,.own .wares small{margin-inline:9px}.own .wares small{font-size:13px}
+.wares .cost{margin-top:auto;padding-top:4px;font-weight:700}.wares .off .cost{font-weight:500}
+.tick::after{content:"Angelegt";position:absolute;top:8px;left:8px;background:var(--sea);color:#fff;border-radius:8px;padding:1px 8px;font-size:13px;font-weight:700}
+.own legend{display:flex;width:100%;align-items:center;justify-content:space-between}.own legend button{background:none;text-decoration:underline;padding:0 4px;min-height:32px;font-size:15px}
+.shop #gBuy{background:var(--paper)}
 #gStats{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 12px;margin:10px 0 0}
 #gStats div{display:flex;flex-direction:column}
 #gStats dt{font-size:13px;order:2;line-height:1.2}
@@ -235,17 +252,16 @@ body.lobby #hud,body.garage #start{display:none}
 .key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin:0 0 6px}.key span::before{content:"";display:inline-block;width:16px;margin-right:6px;vertical-align:middle;height:12px;background:#1c8c9655}.key span+span::before{height:3px;background:#d8402b}
 .fine{font-size:14px}
 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;text-decoration:underline}
-#gPurse{margin:8px 0 0;font-weight:700}
-.opts .cost{font-weight:700}.opts button.off:not([aria-pressed=true]){background:#f7ecd7}
 #gBuy{display:flex;align-items:center;gap:12px;padding:10px 16px max(12px,env(safe-area-inset-bottom));border-top:2px solid #f3dfbd}#gBuy p{flex:1;margin:0;line-height:1.25}#gBuy small{display:block;font-size:14px}
 .sw{display:flex;align-items:center;gap:clamp(3px,1vw,6px);margin:0 0 8px;flex-wrap:wrap}.sw span{flex:0 0 76px}
 .sw button{width:clamp(28px,8vw,34px);min-height:clamp(28px,8vw,34px);padding:0;border-radius:50%;border:2px solid #10303a55}.sw button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
-.more{width:100%;background:#f3dfbd}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
 #garage input[type=color]{width:56px;height:44px;padding:3px;border:2px solid var(--ink);border-radius:8px;background:#fff}
 body.garage #hud{visibility:hidden}
 @media(orientation:portrait){.gp{left:0;top:auto;width:auto;height:58%;border-radius:18px 18px 0 0}}
-@media(max-height:480px){.gp header{padding:8px 12px 6px}#gStats{margin-top:6px}#gStats dd{font-size:16px}}
+@media(orientation:portrait){.gp.shop{width:auto;height:64%}.gp.shop header::before{border-radius:18px 18px 0 0}.gh h2{font-size:24px}}
+@media(max-width:560px){.gh{gap:8px}.gh button{padding-inline:12px;font-size:16px}#gPurse{font-size:15px;padding-inline:10px}#gPurse span{display:none}.wares{grid-template-columns:repeat(auto-fill,minmax(136px,1fr))}.own .wares{grid-template-columns:repeat(3,1fr)}#gStats dt{font-size:12px}}
+@media(max-height:480px){.gp.shop header{padding-top:32px}.gh h2{font-size:22px}.tabs{margin-top:6px}.gp header{padding:8px 12px 6px}#gStats{margin-top:6px}#gStats dd{font-size:16px}}
 @media(max-width:560px){#rank{display:none}.nums{gap:0 12px;padding:8px 12px}.wo .bar button{font-size:14px}}
 @media(max-height:480px){#rank{display:none}#prof{height:34px}#woBars{height:16px}.wo .bar button{min-height:36px}.wo:not([hidden])+.prof{display:none}.wo{padding:4px 12px 6px}.nums b{font-size:26px}.nums .w b{font-size:40px}.side{width:112px}.low{gap:6px}#hud{padding:8px}}
 </style>
@@ -263,7 +279,7 @@ body.garage #hud{visibility:hidden}
     <button id="bSky" class="line"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="4"/><path d="M9 1.5v1M9 15.5v0M1.5 9h1M3.7 3.7l.7.7M14.3 3.7l-.7.7M9 20h9a3.5 3.5 0 0 0 .3-7 5 5 0 0 0-9.300 1.500A2.800 2.800 0 0 0 9 20z"/></svg><span><b>Tageszeit und Wetter</b><small id="oSky"></small></span></button>
     <button id="bGear" class="line"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7.500l10 9-5 4.500V3l5 4.500-10 9"/></svg><span><b>Trainer und Geräte</b><small id="oGear" role="status"></small></span></button>
   </section>
-  <nav id="sNav" aria-label="Bereiche"><button id="bCareer" class="card" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.500H3.500c0 3.500 1.500 5 4 5M17 5.500h3.500c0 3.500-1.500 5-4 5M12 14v4M8 20.500h8M9.500 18h5"/></svg><span><b>Karriere</b><small id="oCareer"></small></span></button><button id="bProgress" class="card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-7M21.500 20H2.500"/></svg><span><b>Fortschritt</b><small id="oZiel"></small></span></button><button id="bGarageStart" class="card" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.500" cy="16" r="4"/><circle cx="18.500" cy="16" r="4"/><path d="M5.500 16l4-8h6.500l3 8M9.500 8l3.500 8 3.500-7M5.500 16H13M8 5.500h3M16 8l-.6-2.500H18"/></svg><span><b>Garage</b><small id="oGarage"></small></span></button></nav>
+  <nav id="sNav" aria-label="Bereiche"><button id="bCareer" class="card" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.500H3.500c0 3.500 1.500 5 4 5M17 5.500h3.500c0 3.500-1.500 5-4 5M12 14v4M8 20.500h8M9.500 18h5"/></svg><span><b>Karriere</b><small id="oCareer"></small></span></button><button id="bProgress" class="card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-7M21.500 20H2.500"/></svg><span><b>Fortschritt</b><small id="oZiel"></small></span></button><button id="bGarageStart" class="card" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.500" cy="16" r="4"/><circle cx="18.500" cy="16" r="4"/><path d="M5.500 16l4-8h6.500l3 8M9.500 8l3.500 8 3.500-7M5.500 16H13M8 5.500h3M16 8l-.6-2.500H18"/></svg><span><b>Garage</b><small id="oGarage"></small></span></button><button id="bShopStart" class="card" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 8h15l1 12.500h-17zM8.500 10.500V7a3.500 3.500 0 0 1 7 0v3.500"/></svg><span><b>Shop</b><small id="oShop"></small></span></button></nav>
   <div class="foot"><div id="fresh" hidden><b>Eine neue Version ist da.</b><button id="bFresh">Neu laden</button></div><p id="loadmsg" role="status">Die Insel wird gebaut …</p><p id="sMsg" role="status"></p><button id="bPairGo" class="go" hidden>Trainer verbinden</button><button id="sGo" class="go" disabled>Losfahren</button></div>
 </main>
 <div id="hud">
@@ -372,26 +388,27 @@ body.garage #hud{visibility:hidden}
   <h3>Neuer Account</h3><form id="accNew"><label class="wide">Name<input id="accName" type="text" maxlength="24" autocomplete="off"></label><div class="bar" style="margin-top:0"><button class="go">Anlegen und wechseln</button></div></form>
   <p id="accMsg" role="status" style="margin:12px 0 0"></p></dialog>
 <dialog id="garage" aria-label="Fahrer und Rad anpassen"><div class="gp">
-  <header><div class="bar" role="tablist"><button role="tab" id="gFahrer">Fahrer</button><button role="tab" id="gRad">Rad</button><button role="tab" id="gShop">Shop</button><button data-close class="go">Fertig</button></div><p id="gPurse"></p><dl id="gStats"></dl></header>
+  <header><div class="gh"><h2 id="gTitle" tabindex="-1" autofocus></h2><p id="gPurse"></p><button id="gOther"></button><button data-close class="x" aria-label="Schließen">✕</button></div><div class="tabs" id="gTabs" role="tablist"></div><dl id="gStats"></dl></header>
   <div id="gBody" role="tabpanel"></div><div id="gBuy" hidden><p id="gBuyText" role="status"></p><button id="gBuyGo" class="go"></button></div></div></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="accounts.js?v=20261227g"></script>
-<script src="eastereggs.js?v=20261227g"></script>
-<script src="aufgaben.js?v=20261227g"></script>
-<script src="album.js?v=20261227g"></script>
-<script src="publikum.js?v=20261227g"></script>
-<script src="nordstadt.js?v=20261227g"></script>
-<script src="bergwertung.js?v=20261227g"></script>
-<script src="liga.js?v=20261227g"></script>
-<script src="rundfahrt.js?v=20261227g"></script>
-<script src="kampagne.js?v=20261227g"></script>
-<script src="rennen.js?v=20261227g"></script>
-<script src="insel.js?v=20261227g"></script>
-<script src="geist.js?v=20261227g"></script>
-<script src="loeschen.js?v=20261227g"></script>
-<script src="karriere.js?v=20261227g"></script>
-<script src="ereignisse.js?v=20261227g"></script>
+<script src="accounts.js?v=20261227i"></script>
+<script src="trikots.js?v=20261227i"></script>
+<script src="eastereggs.js?v=20261227i"></script>
+<script src="aufgaben.js?v=20261227i"></script>
+<script src="album.js?v=20261227i"></script>
+<script src="publikum.js?v=20261227i"></script>
+<script src="nordstadt.js?v=20261227i"></script>
+<script src="bergwertung.js?v=20261227i"></script>
+<script src="liga.js?v=20261227i"></script>
+<script src="rundfahrt.js?v=20261227i"></script>
+<script src="kampagne.js?v=20261227i"></script>
+<script src="rennen.js?v=20261227i"></script>
+<script src="insel.js?v=20261227i"></script>
+<script src="geist.js?v=20261227i"></script>
+<script src="loeschen.js?v=20261227i"></script>
+<script src="karriere.js?v=20261227i"></script>
+<script src="ereignisse.js?v=20261227i"></script>
 <script>
 {
 const $=i=>document.getElementById(i), T=self.THREE;
@@ -406,23 +423,28 @@ let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
 const cfg={kg:75,bike:9,real:50,watt:180,best:0,bests:{},tour:'ring',ftp:200,geist:true,zeit:'tag',wetter:'heiter',ton:true,laut:60,emoCam:true,sprints:true,events:true};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem(accounts.key('inselrunde'))||'{}'))}catch{}
 /* Fahrer und Rad. Jede Auswahl: [Name, kg, Änderung der Luftwiderstandsfläche cdA in m², Rollwiderstand (nur Reifen)].
-   Bezug ist ein Fahrer mit 180 cm und 75 kg auf dem Allrounder: 9 kg, cdA 0,32, Rollwiderstand 0,004. Alle Werte sind Richtwerte. */
+   Alle Werte sind Richtwerte für einen Fahrer mit 180 cm und 75 kg. „basis“ ist die Grundausstattung: Damit fängt jeder an, alles andere kostet etwas */
 const PARTS={
  pose:{hoch:['Oberlenker',0,.035],griff:['Bremsgriffe',0,0],tief:['Unterlenker',0,-.02]},
- helm:{luft:['Belüftet',0,0],aero:['Aerohelm',0,-.006]},
- kit:{weit:['Locker',0,.012],eng:['Eng',0,0],anzug:['Aeroanzug',0,-.008]},
- frame:{allround:['Allrounder',6.6,0],berg:['Bergrad',5.3,.001],aero:['Aerorad',6.4,-.012],stahl:['Stahlklassiker',7.9,.004]},
- wheel:{flach:['Alu, flach',1.75,0],mittel:['Carbon, 45 mm',1.4,-.004],hoch:['Carbon, 65 mm',1.6,-.007],scheibe:['Scheibe hinten',1.95,-.01]},
- tyre:{pannen:['Pannenschutz',.75,0,.006],allround:['Allround',.65,0,.004],rennen:['Rennreifen',.55,0,.003]}};
+ helm:{basis:['Einfacher Helm',0,.001],luft:['Belüfteter Helm',0,0],aero:['Aerohelm',0,-.006]},
+ kit:{basis:['Shirt und Radhose',0,.004],weit:['Lockerer Schnitt',0,.003],eng:['Enger Schnitt',0,0],anzug:['Aeroanzug',0,-.008]},
+ frame:{basis:['Altes Rad',7.4,.002],allround:['Allrounder',6.6,0],berg:['Bergrad',5.3,.001],aero:['Aerorad',6.4,-.012],stahl:['Stahlklassiker',7,.002]},
+ wheel:{basis:['Einfache Felgen',1.95,.001],flach:['Alu, flach',1.75,0],mittel:['Carbon, 45 mm',1.4,-.004],hoch:['Carbon, 65 mm',1.6,-.007],scheibe:['Scheibe hinten',1.95,-.01]},
+ tyre:{basis:['Einfache Reifen',.7,0,.0045],pannen:['Pannenschutz',.75,0,.0042],allround:['Allroundreifen',.65,0,.004],rennen:['Rennreifen',.55,0,.003]}};
+const trikots=self.trikots({T,ani:8,mobile:matchMedia('(pointer:coarse)').matches}); // Trikotgrafiken, siehe trikots.js
 /* Auswahl, die nur das Aussehen ändert */
 const LOOKS={
- muster:{ring:'Brustring',uni:'Einfarbig',streifen:'Streifen',halb:'Zweigeteilt',karo:'Karo',wellen:'Inselwellen',verlauf:'Farbverlauf',sprint:'Ortsschild',berg:'Bergtrikot',regenbogen:'Regenbogentrikot',gelb:'Gelbes Trikot',kuppe:'Bergkönig',karte:'Eroberer'},
- figur:{mann:'Mann',frau:'Frau'},hair:{kurz:'Kurz',zopf:'Pferdeschwanz',flecht:'Flechtzopf',zwei:'Zwei Zöpfe',dutt:'Dutt',bob:'Bob',offen:'Lang, offen'},beard:{ohne:'Ohne Bart',bart:'Bart'},lens:{dunkel:'Dunkel',orange:'Orange',blau:'Blau verspiegelt',pink:'Pink verspiegelt'},
- lack:{glanz:'Glanzlack',matt:'Mattlack',metallic:'Metallic',gold:'Gold'},deko:{ohne:'Nichts',tasche:'Satteltasche',wimpel:'Wimpel',ente:'Quietscheente'},glow:{ohne:'Normal',an:'Leuchtringe'},
+ muster:Object.fromEntries(Object.entries(trikots.LIST).map(([k,v])=>[k,v[0]])),
+ figur:{mann:'Mann',frau:'Frau'},hair:{kurz:'Kurz',zopf:'Pferdeschwanz',flecht:'Flechtzopf',zwei:'Zwei Zöpfe',dutt:'Dutt',bob:'Bob',offen:'Lang, offen'},beard:{ohne:'Ohne Bart',bart:'Bart'},
+ lens:{ohne:'Keine Brille',dunkel:'Dunkle Brille',orange:'Orange Brille',blau:'Blau verspiegelt',pink:'Pink verspiegelt'},
+ hand:{ohne:'Keine Handschuhe',kurz:'Kurze Handschuhe',lang:'Lange Handschuhe'},socken:{ohne:'Keine Socken',kurz:'Kurze Socken',hoch:'Hohe Socken',ringel:'Ringelsocken'},schuh:{basis:'Turnschuhe',klick:'Rennradschuhe'},
+ band:{basis:'Einfache Gummigriffe',band:'Lenkerband',kork:'Korkband',gel:'Gelband, gelocht',zwei:'Band in zwei Farben'},flasche:{ohne:'Keine Flasche',eine:'Trinkflasche',zwei:'Zwei Flaschen',thermo:'Thermosflasche'},
+ lack:{glanz:'Glanzlack',matt:'Mattlack',metallic:'Metallic',sprenkel:'Sprenkellack',carbon:'Sichtcarbon',gold:'Gold'},deko:{ohne:'Nichts',tasche:'Satteltasche',wimpel:'Wimpel',ente:'Quietscheente'},glow:{ohne:'Normal',an:'Leuchtringe'},
  farbe:{kleidung:'Alle Farben für Kleidung',rad:'Alle Farben fürs Rad'}};
-const COLOURS=['#f6f1e4','#e04a2a','#f0b92c','#2b7a4b','#1c8c96','#245fa8','#8a8f94','#101214']; // für alle frei, jede andere Farbe gibt es im Shop
-const FIT={lens:'dunkel',lack:'glanz',deko:'ohne',glow:'ohne',cm:180,pose:'griff',helm:'luft',kit:'eng',frame:'allround',wheel:'flach',tyre:'allround',muster:'ring',figur:'mann',hair:'kurz',beard:'ohne',
- cJersey:'#e04a2a',cAccent:'#f6f1e4',cHelm:'#f3f1ea',cShoe:'#f4f2ec',cSkin:'#c98f6b',cHair:'#3a2a20',cFrame:'#f0ece2',cTape:'#101214'};
+const COLOURS={'#f6f1e4':'Weiß','#8a8f94':'Grau','#101214':'Schwarz'}; // für alle frei, jede andere Farbe gibt es im Shop
+const TINTS={kleidung:['cJersey','cAccent','cHelm','cShoe'],rad:['cFrame','cTape']}; // welche Farben eine Ware öffnet
+const FIT={lens:'ohne',hand:'ohne',socken:'ohne',schuh:'basis',band:'basis',flasche:'ohne',lack:'glanz',deko:'ohne',glow:'ohne',cm:180,pose:'griff',helm:'basis',kit:'basis',frame:'basis',wheel:'basis',tyre:'basis',muster:'uni',figur:'mann',hair:'kurz',beard:'ohne',
+ cJersey:'#f6f1e4',cAccent:'#101214',cHelm:'#8a8f94',cShoe:'#f6f1e4',cSkin:'#c98f6b',cHair:'#3a2a20',cFrame:'#8a8f94',cTape:'#101214'}; // Grundausstattung, muss ohne Kauf auskommen
 const wins=cfg.sprint={won:0,lost:0,row:0,top:0,...cfg.sprint};wins.level={...wins.level};wins.towns={...wins.towns}; // Ortsschildsprints: Siege, Niederlagen, Serie, längste Serie, eigenes Sprintniveau in Watt, Siege je Ort
 const fit=cfg.fit={...FIT,...cfg.fit};
 for(const k in PARTS)if(!Object.hasOwn(PARTS[k],fit[k]))fit[k]=FIT[k];
@@ -465,13 +487,15 @@ const forget=id=>{for(const k of[id,id+'+trainer']){delete ghosts[k];delete cfg.
      konto.owns('frame:aero')                           gehört es dir? Was nicht in WARES steht, ist für alle frei
    Fahrten rechnet settle() selbst ab, je Fahrt nur einmal, auch wenn sie später gelöscht wird. */
 const WARES={
- 'helm:aero':{price:600},'kit:anzug':{price:900,level:2},
- 'frame:stahl':{price:500},'frame:berg':{price:1800,level:2},'frame:aero':{price:2200,level:3},
- 'wheel:mittel':{price:900},'wheel:hoch':{price:1600,level:3},'wheel:scheibe':{price:2800,level:5},'tyre:rennen':{price:400},
- 'muster:streifen':{price:150},'muster:halb':{price:150},'muster:karo':{price:250},'muster:wellen':{price:350},'muster:verlauf':{price:400},
- 'lens:orange':{price:150},'lens:blau':{price:250},'lens:pink':{price:250},'farbe:kleidung':{price:400},'farbe:rad':{price:400},
- 'lack:matt':{price:200},'lack:metallic':{price:500},'lack:gold':{price:4000,level:8},'deko:tasche':{price:100},'deko:wimpel':{price:150},'deko:ente':{price:300},'glow:an':{price:800,level:3},
- 'muster:sprint':{how:'Gewinne fünf Ortsschildsprints'},'muster:berg':{how:'Klettere insgesamt 8.849 Höhenmeter, so hoch wie der Mount Everest'},'muster:regenbogen':{how:'Fahre 15 verschiedene Strecken mit Trainer zu Ende'},'muster:gelb':{how:'Gewinne in der Karriere eine Rundfahrt'},'muster:kuppe':{how:'Gewinne die Bergwertung einer Rundfahrt'},'muster:karte':{how:'Erobere drei Regionen, indem du dort jede Straße fährst'}}; // 'Merkmal:Auswahl' -> {price, level} zum Kaufen oder {how:'So bekommst du es'} zum Verdienen
+ 'helm:luft':{price:150},'helm:aero':{price:600},'kit:weit':{price:100},'kit:eng':{price:200},'kit:anzug':{price:900,level:2},
+ 'frame:stahl':{price:500},'frame:allround':{price:700},'frame:berg':{price:1800,level:2},'frame:aero':{price:2200,level:3},
+ 'wheel:flach':{price:300},'wheel:mittel':{price:900},'wheel:hoch':{price:1600,level:3},'wheel:scheibe':{price:2800,level:5},'tyre:pannen':{price:100},'tyre:allround':{price:150},'tyre:rennen':{price:400},
+ 'band:band':{price:80},'band:kork':{price:150},'band:gel':{price:200},'band:zwei':{price:220},'flasche:eine':{price:60},'flasche:zwei':{price:120},'flasche:thermo':{price:180},
+ 'hand:kurz':{price:80},'hand:lang':{price:120},'socken:kurz':{price:50},'socken:hoch':{price:80},'socken:ringel':{price:140},'schuh:klick':{price:200},
+ 'muster:ring':{price:120}, 'muster:streifen':{price:150},'muster:halb':{price:150},'muster:karo':{price:250},'muster:wellen':{price:350},'muster:verlauf':{price:400},'muster:retro':{price:450},'muster:karte':{price:500},'muster:gipfel':{price:500},'muster:abendrot':{price:600},'muster:katze':{price:600},'muster:tropen':{price:650},'muster:pop':{price:700},'muster:moewe':{price:400},'muster:orkan':{price:800,level:3},'muster:lava':{price:900,level:4},'muster:nordlicht':{price:1000,level:5},
+ 'lens:dunkel':{price:100},'lens:orange':{price:150},'lens:blau':{price:250},'lens:pink':{price:250},'farbe:kleidung':{price:400},'farbe:rad':{price:400},
+ 'lack:matt':{price:200},'lack:metallic':{price:500},'lack:sprenkel':{price:600},'lack:carbon':{price:1200,level:3},'lack:gold':{price:4000,level:8},'deko:tasche':{price:100},'deko:wimpel':{price:150},'deko:ente':{price:300},'glow:an':{price:800,level:3},
+ 'muster:sprint':{how:'Gewinne fünf Ortsschildsprints'},'muster:berg':{how:'Klettere insgesamt 8.849 Höhenmeter, so hoch wie der Mount Everest'},'muster:regenbogen':{how:'Fahre 15 verschiedene Strecken mit Trainer zu Ende'},'muster:gelb':{how:'Gewinne in der Karriere eine Rundfahrt'},'muster:kuppe':{how:'Gewinne die Bergwertung einer Rundfahrt'},'muster:eroberer':{how:'Erobere drei Regionen, indem du dort jede Straße fährst'}}; // 'Merkmal:Auswahl' -> {price, level} zum Kaufen oder {how:'So bekommst du es'} zum Verdienen
 /* Abzeichen: Reihen mit Stufen [Ziel, Münzen, Freigeschaltetes]. value bekommt die Gesamtzahlen aus konto.totals() */
 const AWARDS=[
  {id:'km',name:'Kilometer',unit:'km insgesamt',value:z=>z.d/1000,steps:[[25,50],[100,100],[250,150],[500,250],[1000,400],[2500,800],[5000,1500]]},
@@ -491,7 +515,7 @@ const AWARDS=[
  {id:'ereignis',name:'Zufallsereignisse',unit:'geschafft',value:z=>z.events,steps:[[1,50],[10,150],[30,300],[75,600]]}];
 const konto=(()=>{
  const KEY=accounts.key('inselrunde-konto'),subs=[],obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},num=v=>Number.isFinite(v)&&v>0?v:0;
- const tidy=q=>({coins:num(q.coins),earned:num(q.earned),own:obj(q.own),paid:obj(q.paid),rides:obj(q.rides),badges:obj(q.badges),shop:!!q.shop,counts:obj(q.counts),book:Array.isArray(q.book)?q.book.slice(0,60):[]});
+ const tidy=q=>({coins:num(q.coins),earned:num(q.earned),own:obj(q.own),paid:obj(q.paid),rides:obj(q.rides),badges:obj(q.badges),counts:obj(q.counts),book:Array.isArray(q.book)?q.book.slice(0,60):[]});
  let k=tidy({coins:250});
  const read=()=>{try{const s=localStorage.getItem(KEY);if(s)k=tidy(obj(JSON.parse(s)))}catch(e){console.warn('Konto:',e.message)}};
  const change=f=>{read();const l=level(),r=f();review();if(level()>l)news.push('Level '+level()+' erreicht');try{localStorage.setItem(KEY,JSON.stringify(k))}catch(e){console.warn('Konto:',e.message)}for(const s of subs)s();return r}; // immer frisch lesen, falls die App zweimal offen ist
@@ -510,7 +534,6 @@ const konto=(()=>{
   need,pay,totals,get level(){return level()},levelFor(n){let l=1;while(need(l+1)<=n)l++;return l},
   news(){return news.splice(0)},
   buy(id){return change(()=>{const w=WARES[id];if(!w?.price||Object.hasOwn(k.own,id)||level()<(w.level||1)||k.coins<w.price)return false;k.coins-=w.price;k.own[id]=Date.now();k.book=[{t:Date.now(),n:-w.price,text:'Gekauft: '+wareName(id)},...k.book].slice(0,60);return true})},
-  begin(ids){if(!k.shop)change(()=>{k.shop=true;for(const id of ids)if(Object.hasOwn(WARES,id))k.own[id]??=Date.now()})},
   watch(f){subs.push(f)},
   earn(n,text,{key,free}={}){n=Math.round(clamp(+n||0,0,10000));if(!n||ride.test||!free&&!live.trainer)return 0;return change(()=>{if(key&&Object.hasOwn(k.paid,key))return 0;if(key)k.paid[key]=n;note(n,text);return n})},
   count(name,n=1){return change(()=>k.counts[name]=num(k.counts[name])+n)},
@@ -533,11 +556,11 @@ const konto=(()=>{
   settle(r){const D=digest(r),s={d:Math.round(r.d),t:Math.round(r.t),up:Math.round(r.up),kj:Math.round(D.kj),p:D.peak.map(Math.round),kg:r.kg||cfg.kg,rec:r.laps?.some(l=>l.rec)?1:0,name:r.course||''}; // liefert die neu gutgeschriebenen Münzen
    return change(()=>{const o=obj(k.rides[r.id]),n=pay(s),more=Math.max(0,n-num(o.n));if(num(o.t)<=s.t)k.rides[r.id]={...s,n:Math.max(n,num(o.n))};if(more)note(more,'Fahrt über '+dec(s.d/1000)+' km','fahrt:'+r.id);const b=more&&k.book.find(b=>b.id==='fahrt:'+r.id);if(b)b.text='Fahrt über '+dec(s.d/1000)+' km';return more})}};
 })();
-/* Womit du beim ersten Start mit Shop unterwegs warst, gehört dir. Danach fährt nur mit, was dir gehört */
 const wareName=id=>{const[k,v]=id.split(':'),p=PARTS[k]?.[v];return p?p[0]:LOOKS[k][v]};
-{const free=c=>COLOURS.includes(fit[c])||fit[c]===FIT[c];
- konto.begin([...[...Object.keys(PARTS),...Object.keys(LOOKS)].map(k=>k+':'+fit[k]),...(['cJersey','cAccent','cHelm','cShoe'].every(c=>free(c))?[]:['farbe:kleidung']),...(['cFrame','cTape'].every(c=>free(c))?[]:['farbe:rad'])]);
- for(const k of[...Object.keys(PARTS),...Object.keys(LOOKS)])if(k!=='farbe'&&!konto.owns(k+':'+fit[k]))fit[k]=FIT[k];my=stats();cfg.bike=+my.bike.toFixed(2)}
+/* Nur was dir gehört, fährt mit. Alles andere wird durch die Grundausstattung ersetzt. true, wenn sich etwas geändert hat */
+const strip=()=>{let n=0;const back=k=>{if(fit[k]!==FIT[k]){fit[k]=FIT[k];n++}};for(const k of[...Object.keys(PARTS),...Object.keys(LOOKS)])if(k!=='farbe'&&!konto.owns(k+':'+fit[k]))back(k);
+ for(const k in TINTS)if(!konto.owns('farbe:'+k))for(const c of TINTS[k])if(!Object.hasOwn(COLOURS,fit[c]))back(c);my=stats();cfg.bike=+my.bike.toFixed(2);return n>0};
+strip();
 self.__konto=konto;
 
 /* ================= Ton =================
@@ -1650,39 +1673,52 @@ const UP=new V3(0,1,0),_d=new V3();
 const limb=(m,ax,ay,az,bx,by,bz)=>{_d.set(bx-ax,by-ay,bz-az);const l=_d.length();m.position.set(ax,ay,az);m.scale.y=l;m.quaternion.setFromUnitVectors(UP,_d.divideScalar(l))};
 const lathe=(pr,f)=>tint(new T.LatheGeometry(pr.map(p=>new T.Vector2(p[0],p[1])),16),f);
 const loft=(sec,f,seg=22,R_=18)=>{ // Querschnitte entlang der Wirbelsäule: [y, z, halbe Breite, halbe Tiefe]
-  const v=[],ix=[],c=[],k=new T.Color(),n=sec.length,sm=[];const cv=new T.CatmullRomCurve3(sec.map(s=>new V3(0,s[0],s[1]))),cr=new T.CatmullRomCurve3(sec.map(s=>new V3(s[2],s[3],0)));
-  for(let i=0;i<=R_;i++){const t=i/R_,p=cv.getPoint(t),r=cr.getPoint(t),d=cv.getTangent(t);for(let j=0;j<=seg;j++){const a=j/seg*2*PI,x=Math.sin(a)*r.x,o=Math.cos(a)*r.y;v.push(x,p.y+d.z*o,p.z-d.y*o);k.set(f(t,Math.sin(a),Math.cos(a)));c.push(k.r,k.g,k.b);if(i<R_&&j<seg){const q=i*(seg+1)+j;ix.push(q,q+1,q+seg+1,q+1,q+seg+2,q+seg+1)}}}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(ix);g.computeVertexNormals();return g};
-const FIXED={sprint:['#f7c62f','#16191b'],berg:['#f8f5ec','#d1302a'],regenbogen:['#f8f5ec','#f8f5ec'],gelb:['#f7c62f','#f7c62f'],kuppe:['#f8f5ec','#2b5fb4'],karte:['#1c8c96','#f2dfb2']},BOW=['#2b5fb4','#d1302a','#15181c','#f0b92c','#2f9e44']; // verdiente Trikots haben feste Farben
-/* Trikotmuster: t läuft vom Bund zum Kragen, a einmal um den Körper */
-const PATTERN={karo:(t,a,J,A)=>(Math.floor(a*2.547)+Math.floor(t*10))%2?A:J,wellen:(t,a,J,A)=>{const q=t*7+Math.sin(a*6)*.32;return q>1.2&&q<5.8&&q%1.5<.62?A:J},
- verlauf:(t,a,J,A)=>'#'+new T.Color(J).lerp(new T.Color(A),smooth(t,.15,.85)).getHexString(),sprint:(t,a,J,A)=>t>.33&&t<.42||t>.68&&t<.77||Math.abs(Math.sin(a))>.9?A:J,
- berg:(t,a,J,A)=>{const v=t*11,row=Math.floor(v),u=a*2.0690+(row%2)*.5;return Math.hypot(u-Math.floor(u)-.5,(v-row-.5)*.95)<.33?A:J},regenbogen:(t,a,J)=>t>.44&&t<.66?BOW[Math.min(4,Math.floor((t-.44)*22.8))]:J,
- karte:(t,a,J,A)=>{const q=t*9+Math.sin(a*2)*.8+Math.sin(a*3+t*7)*.55;return q%1.5<.34?A:J}};PATTERN.kuppe=PATTERN.berg; // karte: Höhenlinien
+  const v=[],ix=[],c=[],uv=[],k=new T.Color();let way_=0,was=null;const cv=new T.CatmullRomCurve3(sec.map(s=>new V3(0,s[0],s[1]))),cr=new T.CatmullRomCurve3(sec.map(s=>new V3(s[2],s[3],0)));
+  for(let i=0;i<=R_;i++){const t=i/R_,p=cv.getPoint(t),r=cr.getPoint(t),d=cv.getTangent(t);if(was)way_+=p.distanceTo(was);was=p;for(let j=0;j<=seg;j++){const a=j/seg*2*PI,x=Math.sin(a)*r.x,o=Math.cos(a)*r.y;v.push(x,p.y+d.z*o,p.z-d.y*o);k.set(f(t,Math.sin(a),Math.cos(a)));c.push(k.r,k.g,k.b);uv.push(.5-j/seg,way_);if(i<R_&&j<seg){const q=i*(seg+1)+j;ix.push(q,q+1,q+seg+1,q+1,q+seg+2,q+seg+1)}}}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(ix);g.computeVertexNormals();for(let i=1;i<uv.length;i+=2)uv[i]/=way_;g.setAttribute('uv',new T.Float32BufferAttribute(uv,2)); // u: Rückenmitte .5, v: Bund 0, Kragen 1
+  const N=g.attributes.normal;for(let i=0;i<=R_;i++){const a=i*(seg+1),b=a+seg,q=new V3().fromBufferAttribute(N,a).add(_d.fromBufferAttribute(N,b)).normalize();N.setXYZ(a,q.x,q.y,q.z);N.setXYZ(b,q.x,q.y,q.z)}return g}; // Naht unsichtbar machen
+/* Kleine Muster für Lenkerband und Lack. Gleiche Wünsche teilen sich eine Textur */
+const swatches=new Map(),swatch=(key,n,rx,ry,f)=>{let t=swatches.get(key);if(!t){t=tex(paint(n,n,f));t.repeat.set(rx,ry);swatches.set(key,t);if(swatches.size>40){const[k,o]=swatches.entries().next().value;o.dispose();swatches.delete(k)}}return t};
+const speckle=(g,n,c,k,r)=>{let s=k+1;const q=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<k;i++){g.fillStyle=c[i%c.length];wrapDot(g,n,n,q()*n,q()*n,r*(.4+q()))}};
+const winding=(g,n)=>{g.lineWidth=n*.09;for(const[c,o]of[['#00000059',0],['#ffffff40',.09]]){g.strokeStyle=c;g.beginPath();for(const a of[-1,0,1]){g.moveTo((a+o)*n,0);g.lineTo((a+1+o)*n,n)}g.stroke()}}; // Kante des gewickelten Bandes
+const TAPE={band:c=>({color:c,map:swatch('band',64,13,1,(g,n)=>{g.fillStyle='#fff';g.fillRect(0,0,n,n);winding(g,n)})}),
+ kork:()=>({color:0xffffff,map:swatch('kork',128,13,1,(g,n)=>{g.fillStyle='#cfa473';g.fillRect(0,0,n,n);speckle(g,n,['#8f6236','#e8cda2','#5f3f22','#b98a55'],240,4);winding(g,n)})}),
+ gel:c=>({color:c,map:swatch('gel',64,26,3,(g,n)=>{g.fillStyle='#fff';g.fillRect(0,0,n,n);g.fillStyle='#0009';for(const[x,y]of[[.25,.25],[.75,.75]])wrapDot(g,n,n,x*n,y*n,n*.12)})}),
+ zwei:(c,a)=>({color:0xffffff,map:swatch('zwei'+c+a,64,7,1,(g,n)=>{g.fillStyle=c;g.fillRect(0,0,n,n);g.fillStyle=a;for(const o of[-n,0]){g.beginPath();g.moveTo(o,0);g.lineTo(o+n*.45,0);g.lineTo(o+n*1.45,n);g.lineTo(o+n,n);g.fill()}winding(g,n)})})};
+const LACQUER={matt:{roughness:.85,metalness:0,envMapIntensity:.35},metallic:{roughness:.3,metalness:.75,envMapIntensity:1.3},gold:{roughness:.2,metalness:.95,envMapIntensity:1.5},
+ get sprenkel(){return{map:swatch('sprenkel',256,1,3,(g,n)=>{g.fillStyle='#d8d8d8';g.fillRect(0,0,n,n);speckle(g,n,['#fff','#2a2a2a','#fff','#6e6e6e'],420,4)})}},
+ get carbon(){return{roughness:.18,metalness:.3,map:swatch('carbon',64,4,22,(g,n)=>{const q=n/4;for(let i=0;i<4;i++)for(let j=0;j<4;j++){const v=(i+j)%4<2,l=v?g.createLinearGradient(0,j*q,0,j*q+q):g.createLinearGradient(i*q,0,i*q+q,0);l.addColorStop(0,v?'#363c42':'#23272b');l.addColorStop(.5,v?'#4c5359':'#2e3338');l.addColorStop(1,v?'#363c42':'#23272b');g.fillStyle=l;g.fillRect(i*q,j*q,q,q)}})}}};
 const tailM=new T.MeshBasicMaterial({color:0xff2a18,transparent:true,visible:false}),tailG=new T.SphereGeometry(.028,10,8); // Rücklicht, nur nachts an
 const rider=(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})=>{
   // o: Auswahl aus der Garage. k = Größe zu 180 cm, wide = Statur, lean = Oberkörper gegenüber Bremsgriffhaltung
-  const k=o.k||1,wide=o.wide||1,lean={hoch:-.2,tief:.15}[o.pose]||0,hy=.28+.705*k,hz=-.235,depth={flach:.026,mittel:.048,hoch:.068,scheibe:.068}[o.wheel]||.048,sleeve={weit:.68,anzug:.76}[o.kit]||.56,loose=o.kit==='weit'?1.07:1;
+  const k=o.k||1,wide=o.wide||1,lean={hoch:-.2,tief:.15}[o.pose]||0,hy=.28+.705*k,hz=-.235,depth={basis:.02,flach:.026,mittel:.048,hoch:.068,scheibe:.068}[o.wheel]||.048,sleeve={weit:.72,anzug:.84,basis:.6}[o.kit]||.64,loose={weit:1.07,basis:1.045}[o.kit]||1,muster=o.muster||(o.kit==='weit'?'uni':'ring');
   const W=o.figur==='frau',bust=W?.9:1,slim=W?.88:1; // Figur: Schulterbreite und Umfang der Arme, ändert nur das Aussehen
-  const g=new T.Group(),b=new T.Group();g.rotation.order='YXZ';g.add(b);const css=h=>'#'+new T.Color(h).getHexString(),[J,A]=(FIXED[o.muster]||[jersey,accent]).map(css),motif=PATTERN[o.muster],K='#15181c';
-  const cloth=std(0xffffff,{vertexColors:true,roughness:.78,side:T.DoubleSide}),carbon=std(0x14171a,{roughness:.35,metalness:.2,envMapIntensity:.8}),F=std(o.lack==='gold'?0xe0ab3c:frame,{roughness:.24,metalness:.25,envMapIntensity:1,...{matt:{roughness:.85,metalness:0,envMapIntensity:.35},metallic:{roughness:.3,metalness:.75,envMapIntensity:1.3},gold:{roughness:.2,metalness:.95,envMapIntensity:1.5}}[o.lack]}),chrome=std(0xc9ced1,{metalness:.9,roughness:.25,envMapIntensity:1}),SK=std(skin,{roughness:.6}),rubber=std(0x101214,{roughness:.9}),tape=std(o.tape||0x101214,{roughness:.9}),alu=o.wheel==='flach'?std(0xaeb4b8,{metalness:.8,roughness:.35}):carbon;
+  const g=new T.Group(),b=new T.Group();g.rotation.order='YXZ';g.add(b);const css=h=>'#'+new T.Color(h).getHexString(),[J,A]=trikots.colours(muster,css(jersey),css(accent)),K='#15181c';
+  const cloth=std(0xffffff,{vertexColors:true,roughness:.78,side:T.DoubleSide}),print=std(0xffffff,{map:trikots.texture(muster,J,A,o.big),roughness:o.kit==='anzug'?.5:.82,side:T.DoubleSide}),carbon=std(0x14171a,{roughness:.35,metalness:.2,envMapIntensity:.8}),F=std(o.lack==='gold'?0xe0ab3c:o.lack==='carbon'?new T.Color(0xffffff).lerp(new T.Color(frame),.25):frame,{roughness:.24,metalness:.25,envMapIntensity:1,...LACQUER[o.lack]}),chrome=std(0xc9ced1,{metalness:.9,roughness:.25,envMapIntensity:1}),SK=std(skin,{roughness:.6}),rubber=std(0x101214,{roughness:.9}),tapeC=css(o.tape||0x101214),tape=std(0xffffff,{roughness:o.band==='gel'?.7:.9,...TAPE[o.band||'band']?.(tapeC,A)}),bar=std(0x9aa0a4,{metalness:.75,roughness:.45}),alu=o.wheel==='basis'?std(0x8f9498,{metalness:.6,roughness:.55}):o.wheel==='flach'?std(0xc3c8cc,{metalness:.85,roughness:.28}):carbon;
   const add=(geo,m)=>{const q=new T.Mesh(geo,m);q.castShadow=true;b.add(q);return q},tube=(r,m,...p)=>{const q=add(new T.CylinderGeometry(r,r,1,12).translate(0,.5,0),m);limb(q,...p);return q};
   const curveT=(pts,r,m)=>add(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new V3(...p))),26,r,8),m);
   const wheels=[-.5,.52].map((z,back)=>{back=!back;const w=new T.Group(),ax=PI/2,T1=(geo,m)=>{const q=new T.Mesh(geo,m);q.castShadow=true;w.add(q);return q};
-    T1(new T.TorusGeometry(.326,.014,10,44).rotateY(ax),rubber);if(o.tyre==='rennen')T1(new T.TorusGeometry(.32,.0135,8,44).rotateY(ax),std(0xb98a55,{roughness:.9}));if(o.tyre==='pannen')T1(new T.TorusGeometry(.33,.0145,8,44).rotateY(ax),rubber);
+    T1(new T.TorusGeometry(.326,.014,10,44).rotateY(ax),rubber);if(o.tyre==='rennen')T1(new T.TorusGeometry(.32,.0135,8,44).rotateY(ax),std(0xb98a55,{roughness:.9}));if(o.tyre==='pannen')T1(new T.TorusGeometry(.33,.0145,8,44).rotateY(ax),rubber);if(o.tyre==='allround')T1(new T.TorusGeometry(.322,.0137,8,44).rotateY(ax),std(0x59636a,{roughness:.7}));
+    if(o.wheel==='basis')T1(merge([0,1].map(i=>new T.BoxGeometry(.012,.07,.022).translate(0,.2,0).rotateX(i*PI+.6))),std(0xff9a2e,{roughness:.3,emissive:0x5a2600}));
     const ri=.318-depth,rm=mix(ri,.318,.62),rim=[[ri,0],[rm,.011],[.318,.012],[.318,-.012],[rm,-.011],[ri,0]].map(p=>new T.Vector2(...p));T1(new T.LatheGeometry(rim,44).rotateZ(ax),alu);
     if(o.wheel==='scheibe'&&back)T1(new T.LatheGeometry([[.02,.022],[.29,.012],[.29,-.012],[.02,-.022]].map(p=>new T.Vector2(...p)),44).rotateZ(ax),carbon);T1(new T.CylinderGeometry(.022,.022,.07,10).rotateZ(ax),chrome);
     const sp=[];for(let i=0;i<20;i++)sp.push(new T.CylinderGeometry(.0016,.0016,ri,4).translate(0,ri/2,0).rotateZ(i%2?.09:-.09).translate(i%2?.02:-.02,0,0).rotateX(i/20*2*PI));if(o.wheel!=='scheibe'||!back)w.add(new T.Mesh(merge(sp),chrome));T1(new T.RingGeometry(.045,.075,24).rotateY(-ax).translate(-.045,0,0),new T.MeshStandardMaterial({color:0x9aa0a4,metalness:.8,roughness:.4,side:T.DoubleSide}));if(o.glow==='an')w.add(new T.Mesh(new T.TorusGeometry(ri-.008,.0045,6,44).rotateY(ax),new T.MeshBasicMaterial({color:new T.Color(accent).lerp(new T.Color(0x7ff0ff),.35)})));w.position.set(0,.34,z);b.add(w);return w});
   // Rahmen
-  const ft=o.frame,fr={aero:1.05,stahl:.62,berg:.85}[ft]||1,flat=(q,d)=>{q.scale.x=ft==='aero'?.62:fr;q.scale.z=ft==='aero'?d:fr;return q},seatY=ft==='stahl'?.85:ft==='berg'?.77:.8;
+  const ft=o.frame,thin=ft==='stahl'||ft==='basis',fr={aero:1.05,stahl:.62,basis:.74,berg:.85}[ft]||1,flat=(q,d)=>{q.scale.x=ft==='aero'?.62:fr;q.scale.z=ft==='aero'?d:fr;return q},seatY=thin?.85:ft==='berg'?.77:.8;
   flat(tube(.027,F,0,.28,0,0,.78,.385),1.75);flat(tube(.021,F,0,.28,0,0,seatY,-.17),1.9);flat(tube(.02,F,0,seatY-.01,-.165,0,.87,.36),1.2);flat(tube(.027,F,0,.76,.39,0,.9,.35),1.5);
-  {const q=tube(ft==='aero'?.016:.013,ft==='stahl'?chrome:carbon,0,seatY-.02,-.168,0,hy-.05,-.215);if(ft==='aero'){q.scale.x=.7;q.scale.z=1.9}}
+  {const q=tube(ft==='aero'?.016:.013,thin?chrome:carbon,0,seatY-.02,-.168,0,hy-.05,-.215);if(ft==='aero'){q.scale.x=.7;q.scale.z=1.9}}
   for(const s of[-1,1]){tube(.011,F,s*.03,.29,-.02,s*.055,.34,-.5);tube(.009,F,s*.015,ft==='aero'?.6:seatY-.06,ft==='aero'?-.115:-.155,s*.055,.34,-.5);curveT([[s*.02,.78,.385],[s*.052,.7,.41],[s*.055,.5,.455],[s*.055,.34,.52]],.013,F)}
-  add(new T.SphereGeometry(1,16,10).scale(.066,.024,.135),carbon).position.set(0,hy-.04,-.225);tube(.014,carbon,0,.9,.35,0,.965,.46);
-  curveT([[-.21,.86,.42],[-.21,.83,.5],[-.21,.9,.565],[-.21,.965,.53],[-.2,.97,.47],[-.1,.97,.46],[.1,.97,.46],[.2,.97,.47],[.21,.965,.53],[.21,.9,.565],[.21,.83,.5],[.21,.86,.42]],.0145,tape);
-  for(const s of[-1,1])add(new T.CapsuleGeometry(.017,.07,4,8).rotateX(.5),rubber).position.set(s*.21,1.0,.57);
+  add(new T.SphereGeometry(1,16,10).scale(.066,.024,.135),carbon).position.set(0,hy-.04,-.225);tube(.014,thin?chrome:carbon,0,.9,.35,0,.965,.46);
+  // Lenker: blankes Rohr, darüber Band oder einfache Gummigriffe
+  curveT([[-.2,.97,.47],[-.1,.97,.46],[.1,.97,.46],[.2,.97,.47]],o.band==='basis'?.0115:.0125,bar);
+  for(const s of[-1,1]){const bow=[[.055,.97,.46],[.12,.97,.461],[.19,.97,.468],[.21,.965,.53],[.21,.9,.565],[.21,.83,.5],[.21,.86,.42]].map(([x,y,z])=>[s*x,y,z]);
+   if(o.band==='basis'){curveT(bow,.0115,bar);curveT([[s*.21,.845,.535],[s*.21,.832,.505],[s*.21,.838,.46],[s*.21,.86,.42]],.017,rubber);for(let i=0;i<5;i++){const q=add(new T.TorusGeometry(.0165,.0022,6,14),rubber);q.position.set(s*.21,.836+i*.004,.485-i*.013)}}
+   else curveT(bow,o.band==='gel'?.0172:.0148,tape);add(new T.SphereGeometry(.0165,10,8),o.band==='basis'?rubber:bar).position.set(s*.21,.861,.417);
+   add(new T.CapsuleGeometry(.017,.07,4,8).rotateX(.5),rubber).position.set(s*.21,1.0,.57);curveT([[s*.21,1.0,.59],[s*.212,.95,.612],[s*.214,.89,.606]],.0048,bar)}
   add(new T.TorusGeometry(.085,.006,6,32).rotateY(PI/2),chrome).position.set(.045,.28,0);add(new T.TorusGeometry(.035,.012,6,20).rotateY(PI/2),chrome).position.set(.05,.34,-.5);tube(.004,rubber,.047,.365,0,.05,.38,-.5);tube(.004,rubber,.047,.195,0,.05,.3,-.5);
-  const bt=add(new T.CylinderGeometry(.034,.034,.17,14),std(accent,{roughness:.4}));bt.position.set(0,.5,.2);bt.rotation.x=.66;
+  // Flaschen im Halter
+  const bottle=(m,cap,y,z,rot)=>{for(const[geo,q]of[[new T.LatheGeometry([[0,-.09],[.034,-.09],[.036,-.082],[.036,.028],[.031,.04],[.036,.052],[.036,.078],[.028,.088]].map(p=>new T.Vector2(...p)),18),m],[new T.LatheGeometry([[.03,.084],[.027,.1],[.012,.106],[.012,.122],[0,.124]].map(p=>new T.Vector2(...p)),16),cap],[new T.TorusGeometry(.038,.0026,6,20).rotateX(PI/2).translate(0,-.03,0),carbon]]){const e=add(geo,q);e.position.set(0,y,z);e.rotation.x=rot}};
+  if(o.flasche!=='ohne'){const th=o.flasche==='thermo';bottle(th?std(0xb9c2c7,{metalness:.9,roughness:.28,envMapIntensity:1}):std(accent,{roughness:.4}),th?rubber:std(jersey,{roughness:.5}),.5,.2,.66);if(o.flasche==='zwei')bottle(std(jersey,{roughness:.4}),std(accent,{roughness:.5}),.56,-.055,-.31)}
   // Anhängsel am Rad
   if(o.deko==='tasche'){const q=add(new T.CapsuleGeometry(.042,.075,6,14),std(0x23272b,{roughness:.8}));q.position.set(0,hy-.115,-.31);q.rotation.x=1.15;q.scale.x=.8;tube(.006,std(accent),-.034,hy-.09,-.33,.034,hy-.09,-.33)}
   if(o.deko==='wimpel'){tube(.004,std(0xe8e8e4),.03,.36,-.52,.06,1.32,-.66);const q=new T.Shape();q.moveTo(0,0);q.lineTo(0,.17);q.lineTo(-.27,.085);const m=add(new T.ShapeGeometry(q),std(accent,{side:T.DoubleSide,roughness:.8}));m.rotation.y=-PI/2;m.position.set(.058,1.14,-.65)}
@@ -1692,8 +1728,8 @@ const rider=(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})=>{
   const part=(sx,rot)=>{const q=new T.Group(),i=new T.Group();q.position.set(0,hy,hz);q.rotation.x=rot;q.scale.set(k*sx,k,k);i.position.set(0,-.985,.235);q.add(i);b.add(q);return i},
    hips=part(wide,lean*.4),torso=part(wide*loose,lean),top=part(1,lean),into=(p,m)=>{p.add(m);return m};
   into(hips,add(loft(W?[[.9,-.31,.06,.05],[.96,-.285,.156,.103],[1.05,-.21,.15,.116]]:[[.9,-.31,.06,.05],[.96,-.285,.145,.1],[1.05,-.21,.15,.118]],()=>K),cloth));
-  into(torso,add(loft(W?[[1.02,-.235,.15,.113],[1.13,-.135,.119,.096],[1.262,.026,.149,.122],[1.355,.15,.164,.11],[1.405,.235,.114,.082],[1.435,.275,.054,.054]]:[[1.02,-.235,.148,.115],[1.13,-.135,.146,.108],[1.27,.02,.168,.12],[1.355,.15,.186,.118],[1.405,.235,.13,.09],[1.435,.275,.062,.06]],(t,x,z)=>t<.06||t>.93?A:motif?motif(t,Math.atan2(x,z)+PI,J,A):o.muster==='streifen'?(Math.floor(t*11)%2?A:J):o.muster==='halb'?(x>0?A:J):(o.muster!=='uni'&&t>.5&&t<.6)?A:Math.abs(x)>.93?K:J,...(motif?[96,72]:[])),cloth));
-  for(let i=-1;i<2;i++)into(torso,add(new T.SphereGeometry(1,10,8).scale(.036,.05,.018).rotateX(-.75),std(J,{roughness:.8}))).position.set(i*.075,1.16,-.215);
+  {const q=loft(W?[[1.015,-.24,.159,.127],[1.13,-.135,.122,.099],[1.262,.026,.149,.122],[1.355,.15,.164,.11],[1.405,.235,.114,.082],[1.435,.275,.054,.054]]:[[1.015,-.24,.156,.13],[1.13,-.135,.148,.111],[1.27,.02,.168,.12],[1.355,.15,.186,.118],[1.405,.235,.13,.09],[1.435,.275,.062,.06]],()=>'#fff',o.big?44:28,o.big?34:20),v=q.attributes.uv;
+   for(let i=0;i<v.count;i++)v.setY(i,1-trikots.BODY*(1-v.getY(i)));into(torso,add(q,print))}
   // Kopf: Schädel mit Kinn, Ohren, Haare, Brille und Helm mit vertieften Lüftungsschlitzen
   into(top,add(new T.CylinderGeometry(W?.04:.047,W?.052:.06,.15,18).rotateX(.62),SK)).position.set(0,1.455,.285);
   const mouth='#'+new T.Color(skin).lerp(new T.Color(W?'#a03c42':'#8a3f3a'),W?.55:.4).getHexString(),hd=new T.Group(),on=(geo,m,x=0,y=0,z=0)=>{const q=new T.Mesh(geo,m);q.position.set(x,y,z);q.castShadow=true;hd.add(q);return q};hd.position.set(0,1.548,.335);hd.rotation.x=.1-lean*.85;top.add(hd);
@@ -1719,33 +1755,39 @@ const rider=(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})=>{
    if(o.hair==='offen')lock([[.0,-.075,.06,.02],[-.03,-.135,.082,.026],[-.062,-.2,.092,.024],[-.1,-.275,.09,.021],[-.148,-.35,.08,.015],[-.163,-.372,.07,.005],[-.164,-.374,.01,.002]])}
   for(const s of[-1,1]){on(new T.SphereGeometry(1,12,10).scale(.009,.024,.015).rotateY(s*.35),SK,s*.073,-.012,.004);
    const st=(...q)=>on(new T.TubeGeometry(new T.CatmullRomCurve3(q.map(p=>new V3(s*p[0],p[1],p[2]))),12,.0028,5),rubber);st([.083,.03,.045],[.074,-.03,.034],[.058,-.075,.03],[.0,-.112,.05]);st([.083,.02,-.045],[.076,-.03,.0],[.069,-.045,.032])}
-  {const v=[],ix=[],n=28,m=6;for(let k=0;k<=m;k++)for(let i=0;i<=n;i++){const a=(i/n-.5)*2.5,h=(k/m-.5)*(.040-.012*Math.abs(a)-.008*Math.exp(-((a/.16)**2))),r=1-.05*Math.abs(k/m-.5);v.push(Math.sin(a)*.083*r,.020+h,Math.cos(a)*.103*r+.004);if(k<m&&i<n){const q=k*(n+1)+i;ix.push(q,q+1,q+n+1,q+1,q+n+2,q+n+1)}}
+  if(o.lens!=='ohne'){const v=[],ix=[],n=28,m=6;for(let k=0;k<=m;k++)for(let i=0;i<=n;i++){const a=(i/n-.5)*2.5,h=(k/m-.5)*(.040-.012*Math.abs(a)-.008*Math.exp(-((a/.16)**2))),r=1-.05*Math.abs(k/m-.5);v.push(Math.sin(a)*.083*r,.020+h,Math.cos(a)*.103*r+.004);if(k<m&&i<n){const q=k*(n+1)+i;ix.push(q,q+1,q+n+1,q+1,q+n+2,q+n+1)}}
    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();on(g,new T.MeshStandardMaterial({color:{orange:0xe8842a,blau:0x2a7fe0,pink:0xe0488f}[o.lens]||0x27303a,metalness:.85,roughness:.12,envMapIntensity:1.5,side:T.DoubleSide}))}
-  {const v=[],c=[],ix=[],nu=112,nv=52,k=new T.Color(),white=new T.Color(o.helm||'#f3f1ea'),deep=new T.Color('#0d0f12'),ac=new T.Color(o.helm||accent===0xf6f1e4||accent===0xf4f2ec?jersey:accent);
+  {const v=[],c=[],ix=[],nu=112,nv=52,k=new T.Color(),white=new T.Color(o.helm||'#f3f1ea'),deep=new T.Color('#0d0f12'),ac=new T.Color(o.helmet==='basis'?0x3a3f44:o.helm||accent===0xf6f1e4||accent===0xf4f2ec?jersey:accent);
    for(let a=0;a<=nv;a++)for(let u=0;u<=nu;u++){const f=u/nu*2*PI,co=Math.cos(f),back=(1-co)/2,mx=1.30+.12*Math.sin(f)**2+.42*back**2,t=a/nv*mx,X=Math.sin(t)*Math.sin(f),Z=Math.sin(t)*co,Y=Math.cos(t);
-    let vent=0;const ax=Math.abs(X);if(o.helmet!=='aero')for(const[cx,w,z0,z1]of[[0,.075,.22,.80],[.27,.07,.18,.84],[.52,.065,.10,.72],[.0,.075,-.42,.04],[.27,.07,-.46,-.02],[.55,.06,-.42,-.06],[.14,.07,-.88,-.58],[.42,.06,-.80,-.58]]){const bend=cx*(1-.22*Z*Z);vent=Math.max(vent,smooth(w-Math.abs(ax-bend),0,.035)*smooth(Z,z0,z0+.08)*smooth(z1-Z,0,.08))}
+    let vent=0;const ax=Math.abs(X);if(o.helmet!=='aero')for(const[cx,w,z0,z1]of o.helmet==='basis'?[[0,.11,-.05,.62],[.42,.1,-.15,.5],[.2,.1,-.8,-.4]]:[[0,.075,.22,.80],[.27,.07,.18,.84],[.52,.065,.10,.72],[.0,.075,-.42,.04],[.27,.07,-.46,-.02],[.55,.06,-.42,-.06],[.14,.07,-.88,-.58],[.42,.06,-.80,-.58]]){const bend=cx*(1-.22*Z*Z);vent=Math.max(vent,smooth(w-Math.abs(ax-bend),0,.035)*smooth(Z,z0,z0+.08)*smooth(z1-Z,0,.08))}
     const edge=smooth(a/nv,.95,.985),r=(1-.13*vent)*(1-.045*edge),tail=smooth(-Z,.45,1);
     v.push(X*.092*r*(1-.10*tail),.022+Y*.104*r-.004*tail,Z*(Z<0?(o.helmet==='aero'?.18:.142):.126)*r-.006);
     k.copy(white).lerp(ac,Math.max(smooth(a/nv,.70,.73),smooth(-Z,.60,.66)));k.lerp(deep,Math.max(smooth(vent,.25,.7),edge));c.push(k.r,k.g,k.b);
     if(a<nv&&u<nu){const q=a*(nu+1)+u;ix.push(q,q+nu+1,q+1,q+1,q+nu+1,q+nu+2)}}
-   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(ix);g.computeVertexNormals();on(g,std(0xffffff,{vertexColors:true,roughness:.32,side:T.DoubleSide,envMapIntensity:.7}))}
-  const upA=()=>lathe([[.0,-.02],[.045,0],[.05,.2],[.043,.55],[.0385,.6],[.036,.95],[.03,1.02]],(x,y)=>y<sleeve?J:y<sleeve+.06?A:skin),loA=()=>lathe([[.03,-.02],[.037,.12],[.035,.4],[.026,.85],[.026,.9],[.024,1]],(x,y)=>y>.86?K:skin);
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(ix);g.computeVertexNormals();on(g,std(0xffffff,{vertexColors:true,roughness:o.helmet==='basis'?.7:.32,side:T.DoubleSide,envMapIntensity:.7}))}
+  const long=o.hand==='lang',nude=o.hand==='ohne',upA=()=>lathe([[.0,-.02],[.045,0],[.05,.2],[.043,.55],[.0385,.6],[.036,.95],[.03,1.02]],skin),loA=()=>lathe([[.03,-.02],[.037,.12],[.035,.4],[.026,.85],[.026,.9],[.024,1]],(x,y)=>y>.86&&!nude?K:skin);
+  /* Ärmel: von der Schulterkuppel bis zum Bündchen aus einem Stück. Links und rechts haben je ein eigenes Feld auf der Trikotgrafik */
+  const cloak=s=>{const w=o.kit==='basis'||o.kit==='weit'?.006:0,pr=[[.0,-.236],[.022,-.222],[.041,-.168],[.054,-.085],[.0605,.0],[.06,.12],[.056,.3],[.052+w,.48],[.049+w*1.6,sleeve],[.044+w*1.4,sleeve+.004]],q=new T.LatheGeometry(pr.map(p=>new T.Vector2(...p)),20),v=q.attributes.uv,L=[0];
+   for(let i=1;i<pr.length;i++)L.push(L[i-1]+Math.hypot(pr[i][0]-pr[i-1][0],(pr[i][1]-pr[i-1][1])*.256));for(let i=0;i<v.count;i++)v.setXY(i,(s>0?0:.5)+.5*(1-v.getX(i)),(1-trikots.BODY)*(1-L[Math.round(v.getY(i)*(pr.length-1))]/L.at(-1))*.985+.004);return q};
   // Arme: Schultern folgen dem Rumpf, die Hände liegen je nach Haltung am Lenker
   const hand={hoch:[.11,.99,.455],tief:[.21,.89,.555]}[o.pose]||[.21,1.01,.54],cl=Math.cos(lean),sl=Math.sin(lean);
   const arms=[];for(const s of[-1,1]){const sx=s*.17*wide*bust,ry=.38*k,rz=.4*k,sy=hy+ry*cl-rz*sl,sz=hz+ry*sl+rz*cl,hx=s*hand[0],wy=hand[1]+.005,wz=hand[2]-.02,
     half=Math.hypot(hx-sx,wy-sy,wz-sz)/2,be=Math.sqrt(Math.max(.0008,(.256*k)**2-half*half)),ex=(sx+hx)/2+s*be*.85,ey=(sy+wy)/2-be*.45,ez=(sz+wz)/2-be*.25;
-    const sh=add(new T.SphereGeometry(.061*k*wide*loose*slim,14,10),std(J,{roughness:.8}));sh.position.set(sx,sy,sz);
-    const u=add(upA(),cloth),l=add(loA(),cloth);u.scale.x=u.scale.z=wide*loose*slim;l.scale.x=l.scale.z=Math.sqrt(wide)*slim;limb(u,sx,sy,sz,ex,ey,ez);limb(l,ex,ey,ez,hx,wy,wz);
-    const h=add(new T.SphereGeometry(1,10,8).scale(.028,.03,.045),std(K));h.position.set(hx,hand[1],hand[2]);arms.push({s,sx,ry,rz,hx,wy,wz,sh,u,l,h})}
-  const th=()=>lathe([[0,-.09],[.07,-.05],[.088,.08],[.086,.3],[.07,.62],[.064,.68],[.055,.9],[.05,1]],(x,y)=>y<.62?K:y<.67?A:skin),shn=()=>lathe([[.048,-.03],[.05,.04],[.046,.12],[.057,.3],[.05,.5],[.034,.76],[.035,.78],[.032,.97],[.03,1.02]],(x,y)=>y>.75?'#f4f2ec':skin);
-  const legs=[-1,1].map(s=>{const ft=new T.Group();const sh=new T.Mesh(new T.SphereGeometry(1,14,10).scale(.04,.038,.128),std(o.shoe||0xf4f2ec,{roughness:.4}));sh.castShadow=true;const so=new T.Mesh(new T.BoxGeometry(.06,.014,.2).translate(0,-.032,.01),carbon);ft.add(sh,so);b.add(ft);const t=add(th(),cloth),c=add(shn(),cloth);t.scale.x=t.scale.z=wide*(W?.97:1);c.scale.x=c.scale.z=Math.sqrt(wide)*(W?.93:1);return{s,th:t,sh:c,kn:add(new T.SphereGeometry(.051,12,8),SK),ft,cr:tube(.011,chrome,0,0,0,0,1,0)}});
+    const sh=new T.Object3D,u=new T.Group();b.add(u);for(const[geo,m]of[[upA(),cloth],[cloak(s),print]]){const q=new T.Mesh(geo,m);q.castShadow=true;u.add(q)}const l=add(loA(),cloth);u.scale.x=u.scale.z=wide*slim*Math.min(loose,1.05);l.scale.x=l.scale.z=Math.sqrt(wide)*slim;limb(u,sx,sy,sz,ex,ey,ez);limb(l,ex,ey,ez,hx,wy,wz);
+    const h=add(new T.SphereGeometry(1,10,8).scale(.028,.03,.045),nude?SK:std(K));h.position.set(hx,hand[1],hand[2]);arms.push({s,sx,ry,rz,hx,wy,wz,sh,u,l,h})}
+  const th=()=>lathe([[0,-.09],[.07,-.05],[.088,.08],[.086,.3],[.0712,.61],[.0708,.612],[.0672,.655],[.067,.657],[.055,.9],[.05,1]],(x,y)=>y<.611?K:y<.656?o.kit==='basis'?K:A:skin),sock=o.socken||'mittel',shn=()=>{const top={ohne:2,kurz:.88,mittel:.755,hoch:.56,ringel:.6}[sock],w=sock==='ringel'||sock==='hoch'?css(A):'#f4f2ec',pr=new T.SplineCurve([[.048,-.03],[.05,.04],[.046,.12],[.057,.3],[.05,.5],[.036,.74],[.034,.86],[.031,.97],[.03,1.02]].map(p=>new T.Vector2(...p))).getPoints(sock==='ringel'?52:36).map(p=>[p.x+(p.y>top?.0022:0),p.y]);
+   return lathe(pr,(x,y)=>y<top?skin:sock==='ringel'?(Math.floor((y-top)/.062)%2?css(J):w):sock==='hoch'&&y<top+.05?css(J):w)};
+  const legs=[-1,1].map(s=>{const ft=new T.Group();const low=o.schuh==='basis',M=(geo,m)=>{const q=new T.Mesh(geo,m);q.castShadow=true;ft.add(q)},sm=std(o.shoe||0xf4f2ec,{roughness:low?.9:.3}); // Turnschuh: hoher Schaft, dicke Gummisohle, Schnürung. Rennradschuh: flach, Carbonsohle, Drehrad
+   if(low){M(new T.SphereGeometry(1,16,12).scale(.043,.04,.125),sm);M(new T.CylinderGeometry(.04,.043,.05,14).scale(.95,1,1.15).translate(0,.032,-.05),sm);M(new T.CapsuleGeometry(.044,.15,6,14).rotateX(PI/2).scale(1.04,.36,1).translate(0,-.03,.002),std(0xe9e4d8,{roughness:.8}));M(merge([0,1,2].map(i=>new T.BoxGeometry(.045,.006,.009).rotateX(.35).translate(0,.041-i*.006,.012+i*.022))),std(0x5a6066))}
+   else{M(new T.SphereGeometry(1,16,12).scale(.04,.038,.128),sm);M(new T.BoxGeometry(.06,.014,.2).translate(0,-.032,.01),carbon);M(merge([new T.CylinderGeometry(.011,.011,.01,14).rotateZ(PI/2).translate(-s*.036,.017,.01),new T.BoxGeometry(.056,.005,.018).rotateX(.3).translate(0,.034,.03),new T.BoxGeometry(.05,.005,.016).rotateX(.45).translate(0,.029,.062)]),carbon)}b.add(ft);const t=add(th(),cloth),c=add(shn(),cloth);t.scale.x=t.scale.z=wide*(W?.97:1);c.scale.x=c.scale.z=Math.sqrt(wide)*(W?.93:1);return{s,th:t,sh:c,kn:add(new T.SphereGeometry(.051,12,8),SK),ft,cr:tube(.011,chrome,0,0,0,0,1,0)}});
+  if(o.only==='rad'){for(const q of[hips.parent,torso.parent,top.parent,...arms.flatMap(a=>[a.u,a.l,a.h])])b.remove(q);for(const l of legs)for(const q of[l.th,l.sh,l.kn,l.ft])q.visible=false}
   // Alles Unbewegte je Material zu einem Stück verschmelzen, das spart dem Handy viele Zeichenaufrufe
   const rest=[],loose_=[]; // rest: verschmolzen, für die normale Fahrt. loose_: die Einzelteile, aus denen beim ersten Emote der bewegliche Körper entsteht
   {const moving=new Set([...wheels,...legs.flatMap(l=>[l.th,l.sh,l.kn,l.ft,l.cr])]),by=new Map();b.updateMatrixWorld(true); // b steht hier noch im Ursprung
    const take=q=>{if(moving.has(q))return;if(q.isMesh){const e=q.geometry.clone().applyMatrix4(q.matrixWorld);by.has(q.material)?by.get(q.material).push(e):by.set(q.material,[e])}q.children.forEach(take)};take(b);
    for(const q of[...b.children])if(!moving.has(q)){b.remove(q);loose_.push(q)}for(const[m,l]of by){const q=new T.Mesh(merge(l),m);q.castShadow=true;b.add(q);rest.push(q)}}
   {const q=new T.Mesh(tailG,tailM);q.position.set(0,.7*k,-.27);b.add(q)}
-  let ph=rnd()*6;
+  let ph=o.ph??rnd()*6;
   /* Emotes: Rumpf, Kopf und Arme als bewegliche Teile. Außerhalb eines Emotes fährt der verschmolzene Körper */
   let body=null,mood='',next='',mt=0;
   const wakeUp=()=>{body=new T.Group();
@@ -1755,8 +1797,8 @@ const rider=(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})=>{
     for(const n of[hips,torso,top,hd]){const q=flatten(meshes(n,n===top?hd:null),n);n.clear();n.add(...q);if(n===top)n.add(hd)}
     body.add(...turning);
     for(const a of arms){const s=a.s,H=new T.Group(),M=(geo,m)=>{const q=new T.Mesh(geo,m);q.castShadow=true;H.add(q);return q},ball=(x,y,z,a,b,c)=>new T.SphereGeometry(1,10,8).scale(a,b,c).translate(x,y,z),cap=(r,l,x,y,z,rot)=>new T.CapsuleGeometry(r,l,4,8).rotateZ(rot).translate(x,y,z),row=[-.026,-.009,.009,.026]; // Hand: y zeigt zu den Fingern, z aus der Handfläche
-      M(ball(0,.035,0,.038,.046,.024),a.h.material);a.open=M(merge([...row.map((x,i)=>cap(.0088,.052,x*1.15,.1+(i%3?.006:0),.002,-x*3)),cap(.0105,.042,-s*.047,.05,.006,s*.7)]),SK);
-      a.fist=M(merge([...row.map(x=>ball(x,.066,.014,.0105,.021,.028)),cap(.0105,.034,-s*.012,.048,.038,1.3)]),SK);a.up=M(cap(.0125,.055,-s*.066,.04,.008,PI/2),SK);
+      M(ball(0,.035,0,.038,.046,.024),a.h.material);a.open=M(merge([...row.map((x,i)=>cap(.0088,.052,x*1.15,.1+(i%3?.006:0),.002,-x*3)),cap(.0105,.042,-s*.047,.05,.006,s*.7)]),long?a.h.material:SK);
+      a.fist=M(merge([...row.map(x=>ball(x,.066,.014,.0105,.021,.028)),cap(.0105,.034,-s*.012,.048,.038,1.3)]),long?a.h.material:SK);a.up=M(cap(.0125,.055,-s*.066,.04,.008,PI/2),long?a.h.material:SK);
       H.scale.setScalar(1.18*k);a.H=H;body.add(a.sh,a.u,a.l,H)}
     b.add(body)};
   const _h=new V3(),_n=new V3(),_o=new V3(),_x=new V3(),_y=new V3(),_z=new V3(),_m=new T.Matrix4(),_q=new T.Quaternion(),_q0=new T.Quaternion(),
@@ -1800,15 +1842,17 @@ const EMOTES={
   to[1]+=.012*q*Math.sin(t*9);return{to,elbow,dir,palm,fist:t<.9||t>6.5,phone:t>1.05&&t<6.35}}}};
 let worn={}; // Trikot, das du gerade in der Rundfahrt trägst
 let trial={}; // was im Shop gerade nur anprobiert wird
-const myRider=()=>{const f={...fit,...worn,...trial};return rider(f.cJersey,f.cAccent,f.cFrame,f.cSkin,f.cHair,{pose:f.pose,helmet:f.helm,kit:f.kit,frame:f.frame,wheel:f.wheel,tyre:f.tyre,muster:f.muster,figur:f.figur,hair:f.hair,beard:f.beard,lens:f.lens,lack:f.lack,deko:f.deko,glow:f.glow,
- helm:f.cHelm,shoe:f.cShoe,tape:f.cTape,k:clamp(f.cm/180,.86,1.14),wide:clamp(Math.sqrt(cfg.kg/(f.cm/100)**2/23.1),.88,1.25)})};
+const colourOf=f=>!konto.owns('farbe:kleidung')&&trikots.stock(f.muster)||[f.cJersey,f.cAccent]; // Trikots kommen in ihren Farben ab Werk, bis dir alle Farben gehören
+const wearing=(f,more={})=>rider(...colourOf(f),f.cFrame,f.cSkin,f.cHair,{big:true,pose:f.pose,helmet:f.helm,kit:f.kit,frame:f.frame,wheel:f.wheel,tyre:f.tyre,muster:f.muster,figur:f.figur,hair:f.hair,beard:f.beard,lens:f.lens,lack:f.lack,deko:f.deko,glow:f.glow,
+ hand:f.hand,socken:f.socken,schuh:f.schuh,band:f.band,flasche:f.flasche,helm:f.cHelm,shoe:f.cShoe,tape:f.cTape,k:clamp(f.cm/180,.86,1.14),wide:clamp(Math.sqrt(cfg.kg/(f.cm/100)**2/23.1),.88,1.25),...more}),myRider=()=>wearing({...fit,...worn,...trial});
 let me=myRider();S.add(me.g);
 const dress=()=>{const old=me.g;me=myRider();me.g.position.copy(old.position);me.g.rotation.copy(old.rotation);S.remove(old);S.add(me.g);if(spirit)S.remove(spirit.g);
  const gone=spirit?.g;spirit=null;for(const o of[old,gone])o?.traverse(q=>{if(q.isMesh){q.geometry.dispose();q.material.dispose()}})};
 /* bot: cut ist die Frisur einer Mitfahrerin, ohne cut ist es ein Mitfahrer */
 /* Mitfahrer. Jeder hat eine eigene Leistung (b.w) und fährt sein eigenes Tempo, egal wie schnell du bist. Wer auf ein ähnlich schnelles Hinterrad aufläuft, hängt sich eine Weile dran;
    so entstehen und zerfallen Gruppen, auch hinter dir. Wer außer Sicht ist, kommt als neuer Fahrer zurück: langsamere vor dir, schnellere von hinten. */
-const bot=(name,j,h,skin,hair,cut)=>{const r=rider(j,h,h,skin,hair,cut?{figur:'frau',hair:cut,k:.95,wide:.97}:{});S.add(r.g);return{name,woman:!!cut,r,d:0,x:0,v:6}};
+const CLUBS=['ring','streifen','halb','wellen','karo','verlauf','retro'];let club=0; // die Trikots der Mitfahrer reihum
+const bot=(name,j,h,skin,hair,cut)=>{const r=rider(j,h,h,skin,hair,{muster:CLUBS[club++%CLUBS.length],...cut&&{figur:'frau',hair:cut,k:.95,wide:.97}});S.add(r.g);return{name,woman:!!cut,r,d:0,x:0,v:6}};
 const BOTS=[['Mika',0x245fa8,0xf2c23a,'#e0ac86'],['Lotte',0xf0b92c,0x1d3c48,'#d9a27c','#a8743a','flecht'],['Emre',0x5b3a96,0xf4f2ec,'#b57a52','#17130f'],['Ida',0xf4f2ec,0xd1402e,'#e6b792','#7a3f22','zopf'],['Bo',0x15805f,0xf2c23a,'#7a4a30','#17130f'],
  ['',0xd96a8c,0xf4f2ec,'#e0ac86','#c79a4a','zwei'],['',0x2f8fb5,0x14323f,'#b57a52'],['',0x9aa53a,0xf4f2ec,'#d9a27c','#7a3f22','bob'],['',0x23272b,0xff7a2e,'#e6b792'],['',0xc7502c,0xf2dfb2,'#7a4a30','#17130f','dutt'],['',0x7fc4b8,0x23424a,'#d9a27c','#a8743a','offen'],['',0x8d2f45,0xf2c23a,'#e0ac86']].map(q=>bot(...q));
 const NAMES=['Bo,Emre,Mika,Ben,David,Finn,Hugo,Jan,Karim,Malik,Oskar,Quentin,Samir,Uwe,Willi','Anna,Carla,Elif,Greta,Ida,Ines,Lotte,Lea,Nora,Pia,Rosa,Tilda,Vera,Yara,Zoe'].map(q=>q.split(','));
@@ -2384,7 +2428,7 @@ const size=()=>{const w=innerWidth,h=innerHeight;R.setSize(w,h,false);C.aspect=w
     C.fov=50;gDist=2.3*h/(2*Math.tan(25*Math.PI/180)*Math.min(fw,fh))+.5;C.setViewOffset(w,h,(w-fw)/2,(h-fh)/2,w,h);return C.updateProjectionMatrix()}
   C.fov=w<h?72:58;const wide=innerWidth>=700&&w>h||w>=900;C.setViewOffset(w,h,lobby&&w>=1080?-w*.015:0,h*(lobby?wide?0:.33:w<h?.13:.06),w,h);C.updateProjectionMatrix()};
 addEventListener('resize',size);size();
-let prev=0;const loop=t=>{const raw=(t-prev)/1000||0,dt=Math.min(.1,raw);prev=t;adapt(raw);tick(dt);R.render(S,C);if(!self.__hold)requestAnimationFrame(loop)};
+let prev=0;const loop=t=>{const raw=(t-prev)/1000||0,dt=Math.min(.1,raw);prev=t;if(!garage)adapt(raw);tick(dt);if(garage)develop();R.render(S,C);if(!self.__hold)requestAnimationFrame(loop)};
 const LAP=[]; // Steigungen der gewählten Strecke für die Schätzung in der Garage
 for(const q of TOURS)q.marks=PASS.flatMap(([n,d,,r=ring])=>{const p=on(r,()=>at(d)),o=[];q.P.forEach((a,i)=>{if(Math.hypot(a.x-p.x,a.z-p.z)<4&&!(i*q.STEP-(o.at(-1)?.[1]??-99)<50))o.push([n,i*q.STEP])});return o}).filter(m=>on(q,()=>at(m[1]-300).y<at(m[1]).y-6)).sort((a,b)=>a[1]-b[1]).filter((m,i,l)=>!i||m[1]-l[i-1][1]>250); // nur bergauf erreichte Höhen, welche Passhöhen auf der Strecke liegen
 const HOME=[ring,0,1];let depart=HOME; // Start der freien Fahrt: Straße, Punkt, Richtung
@@ -2407,14 +2451,15 @@ album=self.album?.({T,S,C,R,el,konto,ride,herd,beast,gulls,pods,landAt,ground,tr
  visit:(k,n)=>ziele?.visit(k,n),get cat(){return alley?.cat?.g.position},closed:()=>showStart(),heading:()=>Math.atan2(Rt.x,Rt.z),get me(){return me},get paused(){return paused},get lobby(){return lobby},get garage(){return garage}});
 /* Erobern der Insel liegt in insel.js, der Geist von Freunden in geist.js. Fehlen die Dateien, läuft alles andere normal */
 insel=self.insel?.({el:(...a)=>el(...a),konto,ride,live,roads,landAt,coin,dec,note,meter:(...a)=>meter(...a),MAP,ui:()=>charts,lands:Object.entries(LANDS).flatMap(([isle,L])=>L.map(l=>({id:l.id,name:l.name,isle}))),
- at:d=>at(d),rides:()=>own('rides'),colour:()=>'#'+new T.Color(fit.cJersey).getHexString(),changed(){for(const e of document.querySelectorAll('#map .mineWon'))e.setAttribute('d',insel.path())},
+ at:d=>at(d),rides:()=>own('rides'),colour:()=>{const c=new T.Color(),h={},l=[...(trikots.colours(fit.muster,fit.cJersey,fit.cAccent)||[])];return l.find(q=>c.set(q).getHSL(h)&&h.s>.3&&h.l>.12&&h.l<.75)||'#ff5a3c'}, // Weiß, Grau und Schwarz gingen auf der Karte unter
+ changed(){for(const e of document.querySelectorAll('#map .mineWon'))e.setAttribute('d',insel.path())},
  map:far=>{const b=far?NORTHMAP:HOMEMAP,was=zoom;zoom=(b.x1-b.x0)/(HOMEMAP.x1-HOMEMAP.x0);const o={zoom,html:land(),view:[b.x0,b.z0,b.x1-b.x0,b.z1-b.z0].map(v=>(v*MAP).toFixed()).join(' ')};zoom=was;return o},
  get course(){return course},get paused(){return paused},get lobby(){return lobby}})||null;if(insel)drawCourse();
 /* Eastereggs liegen in eastereggs.js. Fehlt die Datei, läuft alles andere normal */
 eggs=self.eastereggs?.({T,S,C,renderer:R,cfg,ride,live,sound,say,at,dirAt,slope,ground,push,put,bend,rider,loft,lathe,tint,std,merge,tex,paint,beast,herd,pods,free,treesAt,LAKE,VOLCANO,TOWNS,byId,clock:clock_,bots:BOTS,sea:out,
  found:(id,o)=>album?.found(id,o),summit:on(ring,()=>at(TOP)),busyAt:atJoint,busy:d=>atJoint(at(d,new V3()),45),cafes:typeof CAFES==='undefined'?null:CAFES,
  get me(){return me},get way(){return way},get paused(){return paused},get lobby(){return lobby},get garage(){return garage},get night(){return timeNow==='nacht'?1:0}});
-self.__sim={get berge(){return berge},get events(){return events},airNow:()=>[forced,airId(),airNow],PLACES,LANDS,route,get album(){return album},get insel(){return insel},get gast(){return gast},get ziele(){return ziele},gulls,COME,alley,strollers,haven,paved,built,world,lots,beast,landAt,snowy,forests,away,lotOf:lotAt,detail,fill(){stream(eye,true);toil(1e6)},get jobs(){return jobs.length+!!grove+later.length},borders,nextBorder,challenge,wins,get duel(){return duel},answer:y=>answer(y),crowd,get eggs(){return eggs},EMOTES,readKeys,gather,reroute,form,faster,brakes,setBrake:v=>braking(v),seen,cfg,sound,inGear,setPedal(v){pedal=v},ride,isle,roads,joints,TOURS,samp,D,BOTS,get LEN(){return LEN},TOP,tick,gradeAt,readBike,live,ground,get P(){return P},get me(){return me},get my(){return my},push,herd,pods,C,R,S,drawCourse,shot(){first=true;hudT=1;wT=9;tick(.016);R.render(S,C)},setCam(c){cam=c}};
+self.__sim={get berge(){return berge},get events(){return events},airNow:()=>[forced,airId(),airNow],PLACES,LANDS,route,get album(){return album},get insel(){return insel},get gast(){return gast},get ziele(){return ziele},gulls,COME,alley,strollers,haven,paved,built,world,lots,beast,landAt,snowy,forests,away,lotOf:lotAt,detail,fill(){stream(eye,true);toil(1e6)},get jobs(){return jobs.length+!!grove+later.length},borders,nextBorder,challenge,wins,get duel(){return duel},answer:y=>answer(y),crowd,get eggs(){return eggs},EMOTES,readKeys,gather,reroute,form,faster,brakes,setBrake:v=>braking(v),seen,cfg,sound,inGear,setPedal(v){pedal=v},ride,isle,roads,joints,TOURS,samp,D,BOTS,get LEN(){return LEN},TOP,tick,gradeAt,readBike,live,ground,get P(){return P},get me(){return me},get my(){return my},push,herd,pods,C,R,S,drawCourse,shot(){first=true;hudT=1;wT=9;tick(.016);if(garage)develop();R.render(S,C)},snaps(n){for(let i=0;i<n;i++)develop()},setCam(c){cam=c}};
 /* Karriere mit Rivalen liegt in karriere.js. Fehlt die Datei, läuft alles andere normal */
 career=self.karriere?.({cfg,save,ride,live,say,sound,konto,slope,high,push,rider,add:g=>S.add(g),BOTS,seen,el:(...a)=>el(...a),ui:()=>charts,dec,coin,clock,emote:n=>emote(n),work:()=>work,
  calm:()=>quiet()&&!work&&!lobby&&!self.turnOpen&&ride.t-askedAt>90&&!document.querySelector('dialog[open]'), // passt gerade eine Herausforderung?
@@ -2462,55 +2507,83 @@ const lapTime=(z,w)=>{ // Runde mit festen Watt, fliegender Start, ohne Windscha
   const q=way===roam?ring:way,LEN=q.LEN;if(!LAP.length)on(q,()=>{for(let i=0;i<LEN/5;i++)LAP.push(gradeAt(i*5))});let v=8,d=0,t=0;while(d<LEN&&t<36000){v=push(v,w,z.mass,LAP[Math.min(LAP.length-1,d/5|0)],z.cda,.25,z.crr);d+=v*.25;t+=.25}return t};
 const steady=(z,w,grade)=>{let v=5;for(let i=0;i<1200;i++)v=push(v,w,z.mass,grade,z.cda,.25,z.crr);return v*3.6};
 const G_W=200,rate=z=>({m:z.mass,a:z.cda,r:z.crr*1000,f:steady(z,G_W,0),b:steady(z,G_W,8),l:lapTime(z,G_W)});
-let base,tab='Fahrer',queued=0;
+let base,tab='Fahrer',shop=false,aisle=0,queued=0; // shop: der Shop ist offen, sonst die Garage
 const showStats=()=>{const n=rate(my),row=(label,key,k,unit,more,f=x=>dec(x,k))=>{const q=n[key]-base[key],z=Math.abs(q)<.5*10**-k;
    return`<div><dt>${label}</dt><dd>${f(n[key])}${unit}${z?'':`<small class="${q>0===more?'up':'down'}">${q>0?'+':'−'}${f(Math.abs(q))}</small>`}</dd></div>`};
   $('gStats').innerHTML=row('Fahrer und Rad','m',1,' kg',false)+row('Luft (cdA)','a',3,'',false)+row('Rollen (‰)','r',1,'',false)+row(`Ebene, ${G_W} W`,'f',1,' km/h',true)+row(`8 % Berg, ${G_W} W`,'b',1,' km/h',true)+row(`Runde, ${G_W} W`,'l',0,'',false,clock)};
 const changed=()=>{my=stats({...fit,...trial});cfg.bike=+stats().bike.toFixed(2);save();showStats();if(!queued){queued=1;requestAnimationFrame(()=>{queued=0;dress()})}};
-const effect=(key,id)=>{const p=PARTS[key][id],o=[];if(key==='tyre')o.push('Rollen '+dec(p[3]*1000,0)+' ‰');if(p[1])o.push(dec(p[1],2)+' kg');if(key!=='tyre')o.push(p[2]?'Luft '+(p[2]>0?'+':'−')+dec(Math.abs(p[2]),3):'Luft ±0');return o.join(', ')};
-/* cols: Farben mit ihrer Ware im Shop. Ohne sie gibt es nur die Farben aus COLOURS */
-const FORM={Fahrer:[['look','Figur','figur'],['num','Größe in cm','cm',140,210],['num','Gewicht in kg','kg',35,160],['pick','Haltung','pose'],['pick','Helm','helm'],['pick','Kleidung','kit'],
-  ['look','Trikotmuster','muster'],['cols','Farben der Kleidung',{cJersey:'Trikot',cAccent:'Akzent',cHelm:'Helm',cShoe:'Schuhe'},'farbe:kleidung'],['look','Brille','lens'],['look','Frisur','hair'],['look','Gesicht','beard'],['cols','Haut und Haare',{cSkin:'Haut',cHair:'Haare'}]],
- Rad:[['pick','Rahmen','frame'],['pick','Laufräder','wheel'],['pick','Reifen','tyre'],['look','Lack','lack'],['cols','Farben am Rad',{cFrame:'Rahmen',cTape:'Lenkerband'},'farbe:rad'],['look','Laufradlicht','glow'],['look','Anhängsel','deko']]};
-const AISLES=[['Rahmen','frame'],['Laufräder','wheel'],['Reifen','tyre'],['Helm','helm'],['Kleidung','kit'],['Trikotmuster','muster'],['Farben','farbe'],['Brille','lens'],['Lack','lack'],['Laufradlicht','glow'],['Anhängsel','deko']];
-const mk=(t,o={},...c)=>{const e=Object.assign(document.createElement(t),o);e.append(...c);return e};
+const effect=(key,id)=>{const p=PARTS[key][id],o=[];if(key==='tyre')o.push('Rollen '+dec(p[3]*1000)+' ‰');if(p[1])o.push(dec(p[1],2)+' kg');if(key!=='tyre')o.push(p[2]?'Luft '+(p[2]>0?'+':'−')+dec(Math.abs(p[2]),3):'Luft ±0');return o.join(', ')};
+/* Garage: was dir gehört. [Titel, Merkmal]. num und cols sind eigene Felder; cols: Farben, die ohne die genannte Ware auf COLOURS beschränkt sind */
+const FORM={Fahrer:[['Figur','figur'],['Größe in cm','num','cm',140,210],['Gewicht in kg','num','kg',35,160],['Haltung','pose'],['Trikot','muster'],['Farben der Kleidung','cols',{cJersey:'Trikot',cAccent:'Akzent',cHelm:'Helm',cShoe:'Schuhe'},'kleidung'],
+  ['Schnitt','kit'],['Helm','helm'],['Brille','lens'],['Handschuhe','hand'],['Socken','socken'],['Schuhe','schuh'],['Frisur','hair'],['Gesicht','beard'],['Haut und Haare','cols',{cSkin:'Haut',cHair:'Haare'}]],
+ Rad:[['Rahmen','frame'],['Laufräder','wheel'],['Reifen','tyre'],['Lenker','band'],['Flaschen','flasche'],['Lack','lack'],['Farben am Rad','cols',{cFrame:'Rahmen',cTape:'Lenkerband'},'rad'],['Laufradlicht','glow'],['Anhängsel','deko']]};
+/* Shop: Abteilungen mit ihren Regalen */
+const AISLES=[['Trikots',[['Zum Kaufen','muster']]],['Kleidung',[['Schnitt','kit'],['Helme','helm'],['Brillen','lens'],['Handschuhe','hand'],['Socken','socken'],['Schuhe','schuh']]],['Rad',[['Rahmen','frame'],['Laufräder','wheel'],['Reifen','tyre']]],
+ ['Zubehör',[['Lenkerband und Griffe','band'],['Flaschen','flasche'],['Laufradlicht','glow'],['Anhängsel','deko']]],['Farbe',[['Farben','farbe'],['Lack','lack']]]];
+const box=$('garage'),mk=(t,o={},...c)=>{const e=Object.assign(document.createElement(t),o);e.append(...c);return e};
+/* Bilder der Teile. Trikots liegen flach, alles andere wird fotografiert: je Bild der Spielschleife ein Foto in die Ecke der 3D-Ansicht, bevor die Insel darüber gemalt wird.
+   SNAP: Merkmal -> [Kamera, Blickpunkt, nur das Rad?], bei Bedarf je Auswahl */
+const SNAP={frame:[[3.7,.95,.5],[0,.55,.01],1],wheel:[[1.75,.62,1.1],[0,.36,.5],1],'wheel:scheibe':[[1.8,.62,-1.1],[0,.36,-.48],1],glow:[[1.75,.62,1.1],[0,.36,.5],1],tyre:[[.5,.8,1.12],[0,.52,.62],1],band:[[.72,1.4,1.12],[0,.92,.49],1],flasche:[[1.75,.8,.35],[0,.53,.08],1],lack:[[1.5,.95,.85],[0,.6,.14],1],
+ 'deko:ohne':[[3.7,.95,.5],[0,.55,.01],1],'deko:tasche':[[.9,1,-1.05],[0,.86,-.27],1],'deko:wimpel':[[2.4,1.1,-1.3],[0,.85,-.3],1],'deko:ente':[[.42,1.2,.95],[0,1.01,.46],1],
+ helm:[[.66,1.72,1.02],[0,1.51,.33]],lens:[[.33,1.58,1.0],[0,1.51,.36]],beard:[[.36,1.5,1.0],[0,1.47,.36]],hair:[[.82,1.7,-.62],[0,1.46,.2]],kit:[[3,1.2,1.25],[0,.98,.08]],pose:[[3.7,1.1,.6],[0,.87,.05]],figur:[[2.1,1.5,2.4],[0,1.05,.1]],
+ hand:[[.68,1.24,1.1],[.2,.95,.58]],socken:[[1.15,.6,.62],[.1,.42,.12]],schuh:[[.8,.52,.62],[.1,.31,.17]]};
+const PW=300,PH=250,pics=new Map(),waiting=[];let studio=null;
+const snap=id=>{const[k,v]=id.split(':');
+  if(k==='muster')return trikots.flat(v,...colourOf({...fit,muster:v}),PW,PH);
+  if(k==='farbe')return paint(PW,PH,g=>{const L=v==='rad'?['cFrame']:['cJersey'],q=g.createConicGradient(0,PW/2,PH/2);for(let i=0;i<=12;i++)q.addColorStop(i/12,`hsl(${i*30} 78% 56%)`);g.fillStyle='#10303a22';g.beginPath();g.arc(PW/2,PH/2+7,92,0,7);g.fill();g.fillStyle=q;g.beginPath();g.arc(PW/2,PH/2,90,0,2*PI);g.moveTo(PW/2+40,PH/2);g.arc(PW/2,PH/2,40,0,2*PI,true);g.fill()});
+  if(!studio){const s=new T.Scene(),c=new T.PerspectiveCamera(27,PW/PH,.05,30),a=new T.DirectionalLight(0xfff4e2,2.6),b=new T.DirectionalLight(0xbfe0ff,1.1);a.position.set(3,5,3);b.position.set(-3,2,-2);s.background=new T.Color('#f7ecd7');s.add(a,b,new T.HemisphereLight(0xffffff,0xd8c39c,1.5));studio={s,c}}
+  const{s,c}=studio,[eye,to,bike]=SNAP[id]||SNAP[k],f={...(shop?{...FIT,cJersey:'#1c8c96',cAccent:'#ffd24a',cFrame:'#d8472b',cTape:'#1c6f9c',cHelm:'#f6f1e4'}:{...fit,cm:180}),figur:fit.figur,hair:fit.hair,beard:fit.beard,cSkin:fit.cSkin,cHair:fit.cHair,...(k==='pose'||k==='figur'?{}:k==='lack'||k==='glow'?shop?{frame:'allround',wheel:'flach'}:{}:{}),[k]:v};
+  if(k==='figur'&&v==='frau'&&f.hair==='kurz')f.hair='zopf';if(k==='kit')f.schuh='klick';
+  const r=wearing(f,{big:false,ph:-PI/2,k:1,wide:1,...(shop&&{muster:'uni'}),...(bike&&{only:'rad'})}),pr=R.getPixelRatio(),el=R.domElement,ex=R.toneMappingExposure;r.step(0,0,0);r.g.updateMatrixWorld(true);s.background.set(k==='glow'?'#17343f':'#f7ecd7');s.add(r.g);s.environment=S.environment;c.position.set(...eye);c.lookAt(...to);
+  R.toneMappingExposure=.95;R.setViewport(0,0,PW/pr,PH/pr);R.setScissor(0,0,PW/pr,PH/pr);R.setScissorTest(true);R.render(s,c);const o=paint(PW,PH,g=>g.drawImage(el,0,el.height-PH,PW,PH,0,0,PW,PH));
+  R.setScissorTest(false);R.setViewport(0,0,innerWidth,innerHeight);R.toneMappingExposure=ex;s.remove(r.g);r.g.traverse(q=>{if(q.isMesh&&q.geometry!==tailG){q.geometry.dispose();q.material.dispose()}});return o};
+const develop=()=>{let w;while(w=waiting.shift()){if(!w.e.isConnected)continue;if(!pics.has(w.id))pics.set(w.id,snap(w.id));w.e.getContext('2d').drawImage(pics.get(w.id),0,0);return}};
+const wareCard=id=>{const e=mk('canvas',{className:'pic',width:PW,height:PH});e.setAttribute('aria-hidden','true');if(pics.has(id))e.getContext('2d').drawImage(pics.get(id),0,0);else waiting.push({id,e});
+  const k=id.split(':')[0],b=mk('button',{type:'button'},e,mk('b',{textContent:wareName(id)}),...(PARTS[k]?[mk('small',{textContent:effect(k,id.split(':')[1])})]:[]));b.dataset.id=id;return b};
+const marks=()=>{for(const b of $('gBody').querySelectorAll('[data-id]')){const[k,v]=b.dataset.id.split(':');b.setAttribute('aria-pressed',shop?b.dataset.id===want_:fit[k]===v)}};
 let want_=null; // im Shop ausgewählte Ware
-const trying=id=>{want_=id;const[k,v]=id?id.split(':'):[];trial=id&&k!=='farbe'?{[k]:v}:{};base=rate(stats());changed();showBuy()};
-const showBuy=()=>{const w=want_&&WARES[want_];$('gBuy').hidden=!w;$('gPurse').textContent='Level '+konto.level+' · '+coin(konto.coins);if(!w)return;
+const trying=id=>{want_=id;const[k,v]=id?id.split(':'):[];trial=id&&k!=='farbe'?{[k]:v}:{};base=rate(stats());changed();$('gStats').hidden=shop&&!PARTS[k];showBuy()};
+const purse=()=>$('gPurse').replaceChildren(coin(konto.coins),mk('span',{textContent:' · Level '+konto.level}));
+const showBuy=()=>{const w=want_&&WARES[want_];$('gBuy').hidden=!w;purse();if(!w)return;
   const lack=w.price-konto.coins,low=konto.level<(w.level||1),why=w.how?w.how+'.':low?'Gibt es ab Level '+w.level+'. Du bist auf Level '+konto.level+'.':lack>0?'Dir fehlen noch '+coin(lack)+', das sind etwa '+Math.ceil(lack/12)+' km auf der Insel.':want_.startsWith('farbe')?'Danach wählst du jede Farbe frei.':'Du probierst es gerade an.';
-  $('gBuyText').replaceChildren(mk('b',{textContent:wareName(want_)}),mk('small',{textContent:why}));$('gBuyGo').hidden=!!why&&(!!w.how||low||lack>0);$('gBuyGo').textContent='Für '+coin(w.price)+' kaufen';$('gBuyGo').sure=false};
-$('gBuyGo').onclick=()=>{const b=$('gBuyGo'),id=want_,[k,v]=id.split(':');if(!b.sure){b.sure=true;b.textContent='Wirklich kaufen?';return}
-  if(!konto.buy(id))return showBuy();if(k!=='farbe')fit[k]=v;sound.ping('rekord');trying(null);showForm(true);$('gBuy').hidden=false;$('gBuyGo').hidden=true;
-  $('gBuyText').replaceChildren(mk('b',{textContent:wareName(id)+' gehört jetzt dir'}),mk('small',{textContent:k==='farbe'?'Du findest die Farbwahl unter „'+(v==='rad'?'Rad':'Fahrer')+'“.':'Es ist schon angelegt. Wechseln kannst du unter „'+(FORM.Rad.some(q=>q[2]===k)?'Rad':'Fahrer')+'“.'}))};
-const showShop=B=>{const mark_=()=>{for(const b of B.querySelectorAll('[data-id]'))b.setAttribute('aria-pressed',b.dataset.id===want_)};let left=0;
-  B.append(mk('p',{textContent:'Münzen bekommst du für Fahrten mit Trainer: 10 je Kilometer, 1 je 4 Höhenmeter und 50 extra für eine neue Bestzeit. Dazu kommen Abzeichen. Tippe etwas an, um es anzuprobieren.'}));
-  for(const[title,key]of AISLES){const ids=Object.keys(WARES).filter(id=>id.startsWith(key+':')&&!konto.owns(id));if(!ids.length)continue;left+=ids.length;const g=mk('div',{className:'opts'});
-    for(const id of ids){const w=WARES[id],v=id.split(':')[1],low=konto.level<(w.level||1),b=mk('button',{type:'button',className:w.how||low||w.price>konto.coins?'off':''},wareName(id),...(PARTS[key]?[mk('small',{textContent:effect(key,v)})]:[]),mk('small',{className:'cost',textContent:w.how?'Zum Verdienen':coin(w.price)+(low?', ab Level '+w.level:'')}));
-      b.dataset.id=id;b.onclick=()=>{trying(want_===id?null:id);mark_()};g.append(b)}
-    B.append(mk('fieldset',{},mk('legend',{textContent:title}),g))}
-  if(!left)B.append(mk('p',{textContent:'Du hast alles. Mehr gibt es gerade nicht zu kaufen.'}));mark_()};
-const showForm=stay=>{for(const t of['Fahrer','Rad','Shop'])$('g'+t).setAttribute('aria-selected',t===tab);const B=$('gBody'),top=B.scrollTop;B.replaceChildren();if(!stay)trying(null);
-  if(tab==='Shop')showShop(B);else{let locked=0;
-  for(const[type,title,key,a,b]of FORM[tab]){
-    if(type==='num'){const src=key==='kg'?cfg:fit,i=mk('input',{type:'number',min:a,max:b,value:src[key],inputMode:'decimal'});i.onchange=()=>{i.value=src[key]=clamp(+i.value||src[key],a,b);changed()};B.append(mk('label',{},title,i));continue}
-    const f=mk('fieldset',{},mk('legend',{textContent:title}));B.append(f);
-    if(type==='cols'){const all=!a||konto.owns(a),g=mk('div',{className:all?'cols':''});if(!all)locked++;f.append(g);
-      for(const c in key){if(all){const i=mk('input',{type:'color',value:fit[c]});i.oninput=()=>{fit[c]=i.value;changed()};g.append(mk('label',{},key[c],i));continue}
-        const row=mk('div',{className:'sw',role:'group'},mk('span',{textContent:key[c]})),pale=/^#f/.test(FIT[c])&&FIT[c]!=='#f0b92c';row.setAttribute('aria-label',key[c]);g.append(row);
-        for(const h of[...new Set([...COLOURS.map(h=>h==='#f6f1e4'&&pale?FIT[c]:h)])]){const x=mk('button',{type:'button'});x.style.background=h;x.setAttribute('aria-label',{'#e04a2a':'Rot','#f0b92c':'Gelb','#2b7a4b':'Grün','#1c8c96':'Türkis','#245fa8':'Blau','#8a8f94':'Grau','#101214':'Schwarz'}[h]||'Weiß');x.setAttribute('aria-pressed',fit[c]===h);
-          x.onclick=()=>{fit[c]=h;for(const y of row.querySelectorAll('button'))y.setAttribute('aria-pressed',y===x);changed()};row.append(x)}}
+  $('gBuyText').replaceChildren(mk('b',{textContent:wareName(want_)}),mk('small',{textContent:why}));const b=$('gBuyGo');b.hidden=!!w.how||low||lack>0;b.textContent='Für '+coin(w.price)+' kaufen';let sure=false;
+  b.onclick=()=>{if(!sure){sure=true;b.textContent='Wirklich kaufen?';return}const id=want_,[k,v]=id.split(':'),dyes=colourOf(fit);if(!konto.buy(id))return showBuy();sound.ping('rekord');
+    if(id==='farbe:kleidung'){[fit.cJersey,fit.cAccent]=dyes;for(const q of[...pics.keys()])if(q.startsWith('muster:'))pics.delete(q)} // das Trikot behält erst einmal seine Farben
+    const next=$('gBody').querySelector(`[data-id="${id}"]`);next?.remove();for(const f of $('gBody').querySelectorAll('fieldset'))f.hidden=!f.querySelector('[data-id]');want_=null;marks();purse();if(k==='farbe')changed();
+    $('gBuyText').replaceChildren(mk('b',{textContent:wareName(id)+(k==='farbe'?': ab jetzt frei wählbar':' gehört jetzt dir')}),mk('small',{textContent:'Du findest es in deiner Garage.'}));b.textContent=k==='farbe'?'Farben aussuchen':'Gleich anlegen';b.focus();
+    b.onclick=()=>{if(k==='farbe'){tab=v==='rad'?'Rad':'Fahrer';openSide(false);return $('gBody').querySelector('input[type=color]')?.scrollIntoView({block:'center'})}fit[k]=v;trying(null);$('gBuy').hidden=false;b.hidden=true;$('gBuyText').replaceChildren(mk('b',{textContent:wareName(id)+' ist angelegt'}))}}};
+const shelf=key=>Object.keys(WARES).filter(id=>id.startsWith(key+':')&&!konto.owns(id));
+const showShop=B=>{let left=0;const put=(title,ids)=>{if(!ids.length)return;left+=ids.length;const g=mk('div',{className:'wares'});
+    for(const id of ids){const w=WARES[id],low=konto.level<(w.level||1),b=wareCard(id);b.append(mk('span',{className:'cost',textContent:w.how?'Zum Verdienen':coin(w.price)+(low?', ab Level '+w.level:'')}));if(w.how||low||w.price>konto.coins)b.classList.add('off');b.onclick=()=>{trying(want_===id?null:id);marks()};g.append(b)}
+    B.append(mk('fieldset',{},mk('legend',{textContent:title}),g))};
+  for(const[title,key]of AISLES[aisle][1])put(title,shelf(key).filter(id=>WARES[id].price).sort((a,b)=>WARES[a].price-WARES[b].price));
+  for(const[,key]of AISLES[aisle][1])put('Nur zu verdienen',shelf(key).filter(id=>WARES[id].how));
+  if(!left)B.append(mk('p',{textContent:'Hier hast du schon alles gekauft.'}));
+  B.append(mk('p',{className:'fine',textContent:'Tippe etwas an, um es anzuprobieren. Münzen gibt es für Fahrten mit Trainer: 10 je Kilometer, 1 je 4 Höhenmeter und 50 extra für eine neue Bestzeit, dazu Abzeichen.'}))};
+const showOwn=B=>{
+  for(const[title,key,a,lo,hi]of FORM[tab]){
+    if(key==='num'){const src=a==='kg'?cfg:fit,i=mk('input',{type:'number',min:lo,max:hi,value:src[a],inputMode:'decimal'});i.onchange=()=>{i.value=src[a]=clamp(+i.value||src[a],lo,hi);changed()};B.append(mk('label',{},title,i));continue}
+    const f=mk('fieldset',{},mk('legend',{},mk('span',{textContent:title}))),more=(key,at)=>{const b=mk('button',{type:'button',textContent:'Mehr im Shop',onclick:()=>{aisle=AISLES.findIndex(q=>q[1].some(r=>r[1]===key));openSide(true);[...$('gBody').querySelectorAll('fieldset')].find(q=>q.querySelector(`[data-id^="${key}:"]`))?.scrollIntoView()}});b.setAttribute('aria-label',title+': mehr im Shop');f.firstChild.append(b)};B.append(f);
+    if(key==='cols'){const all=!lo||konto.owns('farbe:'+lo),g=mk('div',{className:all?'cols':''});if(!all)more('farbe');f.append(g);
+      for(const c in a){if(!all&&(c==='cJersey'||c==='cAccent')&&fit.muster!=='uni')continue; // Trikots haben bis dahin ihre Farben ab Werk
+        if(all){const i=mk('input',{type:'color',value:fit[c]});i.oninput=()=>{fit[c]=i.value;changed()};g.append(mk('label',{},a[c],i));continue}
+        const row=mk('div',{className:'sw',role:'group'},mk('span',{textContent:a[c]}));row.setAttribute('aria-label',a[c]);g.append(row);
+        for(const h in COLOURS){const x=mk('button',{type:'button'});x.style.background=h;x.setAttribute('aria-label',COLOURS[h]);x.setAttribute('aria-pressed',fit[c]===h);x.onclick=()=>{fit[c]=h;for(const y of row.querySelectorAll('button'))y.setAttribute('aria-pressed',y===x);changed()};row.append(x)}}
       continue}
-    const list=type==='pick'?PARTS[key]:LOOKS[key],g=mk('div',{className:'opts'});f.append(g);let n=0;
-    for(const id in list){if(!konto.owns(key+':'+id)){locked++;continue}n++;const x=mk('button',{type:'button',textContent:type==='pick'?list[id][0]:list[id]});if(type==='pick')x.append(mk('small',{textContent:effect(key,id)}));x.setAttribute('aria-pressed',fit[key]===id);
-      x.onclick=()=>{fit[key]=id;if(key==='figur'){if(id==='frau'&&fit.hair==='kurz')fit.hair='zopf';changed();showForm(true);return $('gBody').querySelector(`[aria-pressed=true]`)?.focus()}for(const y of g.children)y.setAttribute('aria-pressed',y===x);changed()};g.append(x)}
-    if(n<2||key==='beard'&&fit.figur==='frau')f.hidden=true} // nichts zu wählen, solange nichts gekauft ist
-  if(locked)B.append(mk('button',{type:'button',className:'more',textContent:'Mehr davon im Shop',onclick:()=>{tab='Shop';showForm()}}))}
-  B.scrollTop=stay?top:0};
-for(const t of['Fahrer','Rad','Shop'])$('g'+t).onclick=()=>{tab=t;showForm()};
+    if(key==='beard'&&fit.figur==='frau'){f.remove();continue}
+    if(shelf(key).length)more(key);
+    const g=mk('div',{className:'wares'});f.append(g);
+    for(const v in PARTS[key]||LOOKS[key]){const id=key+':'+v;if(!konto.owns(id))continue;const b=wareCard(id);g.append(b);
+      b.onclick=()=>{fit[key]=v;if(key==='figur'){if(v==='frau'&&fit.hair==='kurz')fit.hair='zopf';for(const q of[...pics.keys()])if(/^(hair|beard|figur|pose|kit|helm|lens|hand|socken|schuh):/.test(q))pics.delete(q)}changed();marks();if(key==='figur'||key==='muster'){showForm(true);$('gBody').querySelector(`[data-id="${id}"]`)?.focus()}}}}};
+const showForm=stay=>{const B=$('gBody'),top=B.scrollTop,P=document.querySelector('.gp');P.className='gp '+(shop?'shop':'own');box.setAttribute('aria-label',shop?'Shop':'Meine Garage');$('gTitle').textContent=shop?'Shop':'Meine Garage';$('gOther').textContent=shop?'Garage':'Shop';
+  $('gTabs').replaceChildren(...(shop?AISLES.map(q=>q[0]):Object.keys(FORM)).map((t,i)=>{const b=mk('button',{textContent:t,role:'tab',onclick:()=>{if(shop)aisle=i;else tab=t;showForm();$('gTabs').children[i].focus()}});b.setAttribute('aria-selected',shop?i===aisle:t===tab);return b}));
+  waiting.length=0;B.replaceChildren();trying(null);shop?showShop(B):showOwn(B);marks();B.scrollTop=stay?top:0};
+const openSide=q=>{shop=q;pics.clear();showForm();size()};
+$('gOther').onclick=()=>{openSide(!shop);$('gTitle').focus()};
 self.garageInfo=()=>`${dec(cfg.kg,cfg.kg%1?1:0)} kg, ${PARTS.frame[fit.frame][0]}, Rad ${dec(my.bike)} kg`; // Kurztext für die Startseite
-let resume=false;const box=$('garage');
+let resume=false;
 const nearShadow=on=>{const r=on?5:38,q=sun.shadow;Object.assign(q.camera,{left:-r,right:r,top:r,bottom:-r});q.normalBias=on?.008:.05;q.camera.updateProjectionMatrix()}; // feiner Schatten, damit auch die Räder einen werfen
-self.openGarage=(t='Fahrer')=>{if(garage)return;tab=t;garage=true;resume=!paused;setPause(true);base=rate(my);showForm();document.body.classList.add('garage');box.showModal();nearShadow(true);size();applySky()};
+self.openGarage=(t='Fahrer')=>{if(garage)return;shop=t==='Shop';if(!shop)tab=t;pics.clear();garage=true;resume=!paused;setPause(true);base=rate(my);showForm();document.body.classList.add('garage');box.showModal();nearShadow(true);size();applySky()};
 box.addEventListener('close',()=>{garage=false;if(Object.keys(trial).length){trial={};changed()}applySky();drag=0;nearShadow(false);document.body.classList.remove('garage');size();first=true;if(resume)setPause(false)});
 box.addEventListener('pointerdown',e=>{if(e.target===box){drag=1;box.setPointerCapture(e.pointerId)}});
 box.addEventListener('pointermove',e=>{if(drag)spin-=e.movementX*.01});
@@ -2641,7 +2714,7 @@ async function discard(r){
   catch(e){console.warn('Löschen:',e);if(saved)return say('Die Fahrt konnte nicht gelöscht werden: '+(e?.message||'Speicher gesperrt'),9000)}
   const was=wipe?.state(),booked=wipe?.changes(r.id);if(saved&&booked)saved.booked=booked;
   const{lost=0,open=[],old=false}=wipe?.revert({...r,...saved})||{};
-  if(!konto.owns('muster:'+fit.muster)||!konto.owns('tyre:'+fit.tyre)){for(const k of['muster','tyre'])if(!konto.owns(k+':'+fit[k]))fit[k]=FIT[k];my=stats();cfg.bike=+my.bike.toFixed(2);save();dress()}
+  if(strip()){save();dress()}
   const text=['Fahrt gelöscht.'];
   if(old&&(r.laps?.some(l=>l.rec)||r.climbs?.some(c=>c.rec||c.fresh)))text.push('Bestzeiten und Medaillen daraus bleiben, weil sie vor dem Einbau des Löschens entstanden sind.');
   if(lost)text.push(coin(lost)+' daraus waren schon ausgegeben, die lassen sich nicht zurückholen. Gekauftes behältst du.');
@@ -3155,7 +3228,7 @@ function showStart(){
   if(!lobby)return;
   $('bRoute').disabled=!ready;if(ready)showPick();
   $('oWork').textContent=work?work.plan.name+', '+Math.round(total(work.plan.steps)/60)+' min':'Ohne, einfach fahren';$('bNoPlan').hidden=!work;
-  $('oSky').textContent=DAYTIME[cfg.zeit]+', '+AIR[cfg.wetter].toLowerCase();$('bGarageStart').hidden=!self.openGarage;$('oGarage').textContent='Fahrer, Rad, Shop · '+coin(konto.coins);
+  $('oSky').textContent=DAYTIME[cfg.zeit]+', '+AIR[cfg.wetter].toLowerCase();$('bGarageStart').hidden=$('bShopStart').hidden=!self.openGarage;$('oGarage').textContent='Was dir gehört';$('oShop').textContent=coin(konto.coins)+' zum Ausgeben';
   $('bCareer').hidden=!career;$('oCareer').textContent=career?.brief()||'';$('oZiel').textContent=ziele?.brief().text||'Fahrten und Statistik';
   $('oName').textContent=accounts.name;$('oFace').textContent=face(accounts.name);$('oLevel').textContent='Level '+konto.level;
   const G=gear.trainer.state==='off'&&hasMeter()?gear.meter:gear.trainer,more=['meter','hr','keys'].filter(k=>gear[k].state==='on'&&gear[k]!==G).map(k=>gear[k].title);
@@ -3178,7 +3251,7 @@ $('sGo').onclick=()=>{
   if(anew)restart(true);else setPause(false);
   if(!live.trainer)say(work?'Ohne Trainer fährst du die Watt des Trainings automatisch.':'Ohne Trainer stellst du die Watt unten am Regler ein.');
 };
-$('bCareer').onclick=()=>career?.open();$('bHome').onclick=openStart;$('bGarageStart').onclick=()=>self.openGarage();$('bPairGo').onclick=()=>gear.trainer.dev?link('trainer',true):pair('trainer');
+$('bCareer').onclick=()=>career?.open();$('bHome').onclick=openStart;$('bGarageStart').onclick=()=>self.openGarage();$('bShopStart').onclick=()=>self.openGarage('Shop');$('bPairGo').onclick=()=>gear.trainer.dev?link('trainer',true):pair('trainer');
 $('bPlan').onclick=()=>{openWork();$('dWork').scrollTop=0};$('bRoute').onclick=openRoutes;$('bNoPlan').onclick=()=>{stopWork();showStart()};
 for(const d of document.querySelectorAll('dialog'))d.addEventListener('close',showStart);
 showGear();setInterval(()=>{if(lobby||$('dTrain').open)showGear()},500);
