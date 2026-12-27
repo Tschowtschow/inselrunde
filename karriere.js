@@ -25,9 +25,9 @@ const CAST=[
   hallo:'Fahr du ruhig vor. Ich schaue mir das an.',sieg:'Mit Köpfchen, nicht mit Kraft.',pleite:'Respekt. So etwas sehe ich selten.',rache:'Noch mal lasse ich dich nicht so ziehen.',top:'Du lernst es schon noch.'},
  {id:'suki',name:'Suki',typ:'Ausreißerin',info:'Geht sofort in die Vollen und hofft, dass es bis oben reicht.',kg:59,f:.83,cda:.285,berg:.65,art:'vorn',look:[0xe0559a,0x23272b,'#e0ac86','#17130f',{figur:'frau',hair:'dutt',k:.94,wide:.94,muster:'karo'}],
   hallo:'Wer zuerst zuckt, verliert!',sieg:'Und tschüss!',pleite:'Zu schnell los. Schon wieder.',rache:'Diesmal gehe ich noch früher!',top:'Kommst du diesmal mit?'}];
-/* Gastfahrerin der Kampagne: kein Rivale, also ohne Duelle unterwegs, Liga und freie Rundfahrt */
+/* Gastfahrer der Kampagne, dazu Trainer Jochen aus jochen.js: keine Rivalen, also ohne Duelle unterwegs, Liga und freie Rundfahrt */
 const GUEST=[{id:'vega',name:'Vega',typ:'Team Orkan',info:'',kg:63,f:.98,cda:.29,berg:.6,art:'gleich',look:[0x23272b,0x8fa3b5,'#e6b792','#8a2f1c',{figur:'frau',hair:'zopf',helmet:'aero',pose:'tief',wheel:'hoch',muster:'halb'}],
- hallo:'Fangen wir an.',sieg:'Wie erwartet.',pleite:'Das war ... schön.',rache:'Noch einmal.',top:'Noch einmal.'}],FOLK=[...CAST,...GUEST];
+ hallo:'Fangen wir an.',sieg:'Wie erwartet.',pleite:'Das war ... schön.',rache:'Noch einmal.',top:'Noch einmal.'},...(self.jochen?[self.jochen.cast]:[])],FOLK=[...CAST,...GUEST];
 const byId=Object.fromEntries(CAST.map(c=>[c.id,c]));
 
 /* ================= Spielstand =================
@@ -105,7 +105,7 @@ function challenge(c,s){
  duel={b,c,...s,len:s.goal-s.from,state:'ask',t:0,p:o.w*hold(T),T,sum:0,secs:0,done:0};
  const old=o.last;$('duel').setAttribute('aria-label','Duell mit '+c.name);$('duel').hidden=false;$('duB').hidden=false;$('duL').hidden=true;
  $('duT').textContent=c.name+' fordert dich heraus: '+(s.wo?'bis zur Höhe '+s.wo:dec(duel.len/1000)+' km '+(s.g>2.5?'bergauf':'flach'))+'!';
- say(c.name+': „'+(!old?c.hallo:old.won?c.rache:c.top)+'“',7000);sound.ping('duell');b.r.emote('winken',1.5);show();return true}
+ say(c.name+': „'+(!old?c.hallo:old.won?c.rache:c.top)+'“',7000);sound.ping('duell');b.r.emote(c.gruss||'winken',1.5);show();return true}
 const stand=o=>o.won+':'+o.lost;
 const show=()=>{const{b,c,goal,from,len,state,t}=duel,m=ride.d-b.d,o=k.r[c.id];
  if(state==='ask')$('duS').textContent=(o.won+o.lost?'Bilanz '+stand(o)+' · ':c.typ+' · ')+'noch '+Math.max(1,Math.ceil(ASK-t))+' s';

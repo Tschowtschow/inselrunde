@@ -362,6 +362,7 @@ body.garage #hud{visibility:hidden}
   <h3>Unterwegs</h3>
   <label class="set"><span><b>Ortsschildsprints</b><small>Mitfahrer fordern dich ab und zu zum Sprint heraus</small></span><input id="sprints" type="checkbox"></label>
   <label class="set"><span><b>Zufallsereignisse</b><small>Lieferaufträge, Ausreißer und Wetterumschwünge</small></span><input id="events" type="checkbox"></label>
+  <label class="set"><span><b>Trainer Jochen</b><small>Treibt dich in Workouts über Funk an, nicht immer höflich</small></span><input id="jochen" type="checkbox"></label>
   <h3>Ton und Bild</h3>
   <label class="set"><span><b>Ton</b><small>Auch mit der Taste M</small></span><input id="ton" type="checkbox"></label>
   <label class="set"><span><b>Lautstärke</b></span><input id="laut" type="range" min="5" max="100" step="5"></label>
@@ -425,36 +426,37 @@ body.garage #hud{visibility:hidden}
   <header><div class="gh"><h2 id="gTitle" tabindex="-1" autofocus></h2><p id="gPurse"></p><button id="gOther"></button><button data-close class="x" aria-label="Schließen">✕</button></div><div class="tabs" id="gTabs" role="tablist"></div><dl id="gStats"></dl></header>
   <div id="gBody" role="tabpanel"></div><div id="gBuy" hidden><p id="gBuyText" role="status"></p><button id="gBuyGo" class="go"></button></div></div></dialog>
 
-<script src="tiere.js?v=20261229c"></script>
-<script src="tiere-formen.js?v=20261229c" async></script>
+<script src="tiere.js?v=20261229d"></script>
+<script src="tiere-formen.js?v=20261229d" async></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="welt.js?v=20261229c"></script>
-<script src="welt-deko.js?v=20261229c"></script>
-<script src="welt-strassen.js?v=20261229c"></script>
-<script src="accounts.js?v=20261229c"></script>
-<script src="trikots.js?v=20261229c"></script>
-<script src="eastereggs.js?v=20261229c"></script>
-<script src="aufgaben.js?v=20261229c"></script>
-<script src="emotes.js?v=20261229c"></script>
-<script src="raeder.js?v=20261229c"></script>
-<script src="fahrer.js?v=20261229c"></script>
-<script src="album.js?v=20261229c"></script>
-<script src="publikum.js?v=20261229c"></script>
-<script src="nordstadt.js?v=20261229c"></script>
-<script src="bergwertung.js?v=20261229c"></script>
-<script src="liga.js?v=20261229c"></script>
-<script src="rundfahrt.js?v=20261229c"></script>
-<script src="kapitel.js?v=20261229c"></script>
-<script src="faehigkeiten.js?v=20261229c"></script>
-<script src="kampagne.js?v=20261229c"></script>
-<script src="rennen.js?v=20261229c"></script>
-<script src="insel.js?v=20261229c"></script>
-<script src="geist.js?v=20261229c"></script>
-<script src="loeschen.js?v=20261229c"></script>
-<script src="karriere.js?v=20261229c"></script>
-<script src="ereignisse.js?v=20261229c"></script>
-<script src="freunde.js?v=20261229c"></script>
-<script src="workouts.js?v=20261229c"></script>
+<script src="welt.js?v=20261229d"></script>
+<script src="welt-deko.js?v=20261229d"></script>
+<script src="welt-strassen.js?v=20261229d"></script>
+<script src="accounts.js?v=20261229d"></script>
+<script src="trikots.js?v=20261229d"></script>
+<script src="eastereggs.js?v=20261229d"></script>
+<script src="aufgaben.js?v=20261229d"></script>
+<script src="jochen.js?v=20261229d"></script>
+<script src="emotes.js?v=20261229d"></script>
+<script src="raeder.js?v=20261229d"></script>
+<script src="fahrer.js?v=20261229d"></script>
+<script src="album.js?v=20261229d"></script>
+<script src="publikum.js?v=20261229d"></script>
+<script src="nordstadt.js?v=20261229d"></script>
+<script src="bergwertung.js?v=20261229d"></script>
+<script src="liga.js?v=20261229d"></script>
+<script src="rundfahrt.js?v=20261229d"></script>
+<script src="kapitel.js?v=20261229d"></script>
+<script src="faehigkeiten.js?v=20261229d"></script>
+<script src="kampagne.js?v=20261229d"></script>
+<script src="rennen.js?v=20261229d"></script>
+<script src="insel.js?v=20261229d"></script>
+<script src="geist.js?v=20261229d"></script>
+<script src="loeschen.js?v=20261229d"></script>
+<script src="karriere.js?v=20261229d"></script>
+<script src="ereignisse.js?v=20261229d"></script>
+<script src="freunde.js?v=20261229d"></script>
+<script src="workouts.js?v=20261229d"></script>
 <script>
 {
 const $=i=>document.getElementById(i), T=self.THREE;
@@ -466,7 +468,7 @@ const smooth=(v,a,b)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
 let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
 
 /* ================= Einstellungen und Fahrzustand ================= */
-const cfg={kg:75,bike:9,real:50,watt:180,best:0,bests:{},tour:'ring',ftp:200,geist:true,zeit:'tag',wetter:'heiter',ton:true,laut:60,emoCam:true,sprints:true,events:true,grafik:'mittel'};
+const cfg={kg:75,bike:9,real:50,watt:180,best:0,bests:{},tour:'ring',ftp:200,geist:true,zeit:'tag',wetter:'heiter',ton:true,laut:60,emoCam:true,sprints:true,events:true,jochen:true,grafik:'mittel'};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem(accounts.key('inselrunde'))||'{}'))}catch{}
 /* Fahrer und Rad. Jede Auswahl: [Name, kg, Änderung der Luftwiderstandsfläche cdA in m², Rollwiderstand (nur Reifen)].
    Alle Werte sind Richtwerte für einen Fahrer mit 180 cm und 75 kg. „basis“ ist die Grundausstattung: Damit fängt jeder an, alles andere kostet etwas */
@@ -2662,7 +2664,7 @@ const showEmo=on=>{if(on)listEmo();$('emo').hidden=!on;$('bEmo').setAttribute('a
 const doEmote=name=>{showEmo(false);if(konto.owns('emote:'+name))emote(name)};
 const stepEmote=()=>{const i=emoAt<0?(EMO[2]?2:0):(emoAt+1)%EMO.length;showEmo(true);emoAt=i;const b=$('emo').children[i];b.dataset.on='';b.scrollIntoView({block:'nearest'});emoT=setTimeout(()=>doEmote(EMO[i][0]),1100)};
 konto.watch(()=>{EMO=myEmo();if(!$('emo').hidden)listEmo()});
-$('bEmo').onclick=()=>showEmo($('emo').hidden);$('emoCam').checked=cfg.emoCam;$('emoCam').onchange=e=>{cfg.emoCam=e.target.checked;save()};
+$('bEmo').onclick=()=>showEmo($('emo').hidden);$('emoCam').checked=cfg.emoCam;$('emoCam').onchange=e=>{cfg.emoCam=e.target.checked;save()};$('jochen').checked=cfg.jochen;$('jochen').onchange=e=>{cfg.jochen=e.target.checked;save()};
 document.addEventListener('pointerdown',awake,{once:true});
 /* ================= Menüs ohne Maus: Pfeiltasten oder Steuerkreuz springen zum nächsten Knopf in dieser Richtung ================= */
 const HITS='button:not(:disabled),a[href],input:not(:disabled),summary,[tabindex="0"]';
