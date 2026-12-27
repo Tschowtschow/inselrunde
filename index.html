@@ -352,7 +352,8 @@ body.garage #hud{visibility:hidden}
 <script src="album.js"></script>
 <script src="publikum.js"></script>
 <script src="liga.js"></script>
-<script src="karriere.js?v=2"></script>
+<script src="rundfahrt.js"></script>
+<script src="karriere.js?v=3"></script>
 <script src="ereignisse.js"></script>
 <script>
 {
@@ -375,7 +376,7 @@ const PARTS={
  tyre:{pannen:['Pannenschutz',.75,0,.006],allround:['Allround',.65,0,.004],rennen:['Rennreifen',.55,0,.003]}};
 /* Auswahl, die nur das Aussehen ändert */
 const LOOKS={
- muster:{ring:'Brustring',uni:'Einfarbig',streifen:'Streifen',halb:'Zweigeteilt',karo:'Karo',wellen:'Inselwellen',verlauf:'Farbverlauf',sprint:'Ortsschild',berg:'Bergtrikot',regenbogen:'Regenbogentrikot'},
+ muster:{ring:'Brustring',uni:'Einfarbig',streifen:'Streifen',halb:'Zweigeteilt',karo:'Karo',wellen:'Inselwellen',verlauf:'Farbverlauf',sprint:'Ortsschild',berg:'Bergtrikot',regenbogen:'Regenbogentrikot',gelb:'Gelbes Trikot',kuppe:'Bergkönig'},
  figur:{mann:'Mann',frau:'Frau'},hair:{kurz:'Kurz',zopf:'Pferdeschwanz',flecht:'Flechtzopf',zwei:'Zwei Zöpfe',dutt:'Dutt',bob:'Bob',offen:'Lang, offen'},beard:{ohne:'Ohne Bart',bart:'Bart'},lens:{dunkel:'Dunkel',orange:'Orange',blau:'Blau verspiegelt',pink:'Pink verspiegelt'},
  lack:{glanz:'Glanzlack',matt:'Mattlack',metallic:'Metallic',gold:'Gold'},deko:{ohne:'Nichts',tasche:'Satteltasche',wimpel:'Wimpel',ente:'Quietscheente'},glow:{ohne:'Normal',an:'Leuchtringe'},
  farbe:{kleidung:'Alle Farben für Kleidung',rad:'Alle Farben fürs Rad'}};
@@ -430,7 +431,7 @@ const WARES={
  'muster:streifen':{price:150},'muster:halb':{price:150},'muster:karo':{price:250},'muster:wellen':{price:350},'muster:verlauf':{price:400},
  'lens:orange':{price:150},'lens:blau':{price:250},'lens:pink':{price:250},'farbe:kleidung':{price:400},'farbe:rad':{price:400},
  'lack:matt':{price:200},'lack:metallic':{price:500},'lack:gold':{price:4000,level:8},'deko:tasche':{price:100},'deko:wimpel':{price:150},'deko:ente':{price:300},'glow:an':{price:800,level:3},
- 'muster:sprint':{how:'Gewinne fünf Ortsschildsprints'},'muster:berg':{how:'Klettere insgesamt 8.849 Höhenmeter, so hoch wie der Mount Everest'},'muster:regenbogen':{how:'Fahre 15 verschiedene Strecken mit Trainer zu Ende'}}; // 'Merkmal:Auswahl' -> {price, level} zum Kaufen oder {how:'So bekommst du es'} zum Verdienen
+ 'muster:sprint':{how:'Gewinne fünf Ortsschildsprints'},'muster:berg':{how:'Klettere insgesamt 8.849 Höhenmeter, so hoch wie der Mount Everest'},'muster:regenbogen':{how:'Fahre 15 verschiedene Strecken mit Trainer zu Ende'},'muster:gelb':{how:'Gewinne in der Karriere eine Rundfahrt'},'muster:kuppe':{how:'Gewinne die Bergwertung einer Rundfahrt'}}; // 'Merkmal:Auswahl' -> {price, level} zum Kaufen oder {how:'So bekommst du es'} zum Verdienen
 /* Abzeichen: Reihen mit Stufen [Ziel, Münzen, Freigeschaltetes]. value bekommt die Gesamtzahlen aus konto.totals() */
 const AWARDS=[
  {id:'km',name:'Kilometer',unit:'km insgesamt',value:z=>z.d/1000,steps:[[25,50],[100,100],[250,150],[500,250],[1000,400],[2500,800],[5000,1500]]},
@@ -1585,11 +1586,11 @@ const loft=(sec,f,seg=22,R_=18)=>{ // Querschnitte entlang der Wirbelsäule: [y,
   const v=[],ix=[],c=[],k=new T.Color(),n=sec.length,sm=[];const cv=new T.CatmullRomCurve3(sec.map(s=>new V3(0,s[0],s[1]))),cr=new T.CatmullRomCurve3(sec.map(s=>new V3(s[2],s[3],0)));
   for(let i=0;i<=R_;i++){const t=i/R_,p=cv.getPoint(t),r=cr.getPoint(t),d=cv.getTangent(t);for(let j=0;j<=seg;j++){const a=j/seg*2*PI,x=Math.sin(a)*r.x,o=Math.cos(a)*r.y;v.push(x,p.y+d.z*o,p.z-d.y*o);k.set(f(t,Math.sin(a),Math.cos(a)));c.push(k.r,k.g,k.b);if(i<R_&&j<seg){const q=i*(seg+1)+j;ix.push(q,q+1,q+seg+1,q+1,q+seg+2,q+seg+1)}}}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(ix);g.computeVertexNormals();return g};
-const FIXED={sprint:['#f7c62f','#16191b'],berg:['#f8f5ec','#d1302a'],regenbogen:['#f8f5ec','#f8f5ec']},BOW=['#2b5fb4','#d1302a','#15181c','#f0b92c','#2f9e44']; // verdiente Trikots haben feste Farben
+const FIXED={sprint:['#f7c62f','#16191b'],berg:['#f8f5ec','#d1302a'],regenbogen:['#f8f5ec','#f8f5ec'],gelb:['#f7c62f','#f7c62f'],kuppe:['#f8f5ec','#2b5fb4']},BOW=['#2b5fb4','#d1302a','#15181c','#f0b92c','#2f9e44']; // verdiente Trikots haben feste Farben
 /* Trikotmuster: t läuft vom Bund zum Kragen, a einmal um den Körper */
 const PATTERN={karo:(t,a,J,A)=>(Math.floor(a*2.547)+Math.floor(t*10))%2?A:J,wellen:(t,a,J,A)=>{const q=t*7+Math.sin(a*6)*.32;return q>1.2&&q<5.8&&q%1.5<.62?A:J},
  verlauf:(t,a,J,A)=>'#'+new T.Color(J).lerp(new T.Color(A),smooth(t,.15,.85)).getHexString(),sprint:(t,a,J,A)=>t>.33&&t<.42||t>.68&&t<.77||Math.abs(Math.sin(a))>.9?A:J,
- berg:(t,a,J,A)=>{const v=t*11,row=Math.floor(v),u=a*2.0690+(row%2)*.5;return Math.hypot(u-Math.floor(u)-.5,(v-row-.5)*.95)<.33?A:J},regenbogen:(t,a,J)=>t>.44&&t<.66?BOW[Math.min(4,Math.floor((t-.44)*22.8))]:J};
+ berg:(t,a,J,A)=>{const v=t*11,row=Math.floor(v),u=a*2.0690+(row%2)*.5;return Math.hypot(u-Math.floor(u)-.5,(v-row-.5)*.95)<.33?A:J},regenbogen:(t,a,J)=>t>.44&&t<.66?BOW[Math.min(4,Math.floor((t-.44)*22.8))]:J};PATTERN.kuppe=PATTERN.berg;
 const tailM=new T.MeshBasicMaterial({color:0xff2a18,transparent:true,visible:false}),tailG=new T.SphereGeometry(.028,10,8); // Rücklicht, nur nachts an
 const rider=(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})=>{
   // o: Auswahl aus der Garage. k = Größe zu 180 cm, wide = Statur, lean = Oberkörper gegenüber Bremsgriffhaltung
@@ -1729,8 +1730,9 @@ const EMOTES={
  herz:{len:3.4,sit:.62,arm:(s,t)=>({to:[-.29,.73+.02*Math.sin(t*5),.06],elbow:[1,.1,.1],dir:[-.75,-.65,0],palm:[0,0,1]})},
  handy:{len:7.3,sit:.12,look:t=>{const q=smooth(t,1.7,2.3)*(1-smooth(t,5.2,5.7));return[.5*q,.14*q]},arm:(s,t)=>{if(s<0)return null;const[to,elbow,dir,palm]=keys(PHONE,t),q=smooth(t,2.2,2.5)*(1-smooth(t,5,5.3));
   to[1]+=.012*q*Math.sin(t*9);return{to,elbow,dir,palm,fist:t<.9||t>6.5,phone:t>1.05&&t<6.35}}}};
+let worn={}; // Trikot, das du gerade in der Rundfahrt trägst
 let trial={}; // was im Shop gerade nur anprobiert wird
-const myRider=()=>{const f={...fit,...trial};return rider(f.cJersey,f.cAccent,f.cFrame,f.cSkin,f.cHair,{pose:f.pose,helmet:f.helm,kit:f.kit,frame:f.frame,wheel:f.wheel,tyre:f.tyre,muster:f.muster,figur:f.figur,hair:f.hair,beard:f.beard,lens:f.lens,lack:f.lack,deko:f.deko,glow:f.glow,
+const myRider=()=>{const f={...fit,...worn,...trial};return rider(f.cJersey,f.cAccent,f.cFrame,f.cSkin,f.cHair,{pose:f.pose,helmet:f.helm,kit:f.kit,frame:f.frame,wheel:f.wheel,tyre:f.tyre,muster:f.muster,figur:f.figur,hair:f.hair,beard:f.beard,lens:f.lens,lack:f.lack,deko:f.deko,glow:f.glow,
  helm:f.cHelm,shoe:f.cShoe,tape:f.cTape,k:clamp(f.cm/180,.86,1.14),wide:clamp(Math.sqrt(cfg.kg/(f.cm/100)**2/23.1),.88,1.25)})};
 let me=myRider();S.add(me.g);
 const dress=()=>{const old=me.g;me=myRider();me.g.position.copy(old.position);me.g.rotation.copy(old.rotation);S.remove(old);S.add(me.g);if(spirit)S.remove(spirit.g);
@@ -1762,8 +1764,8 @@ function gather(){ // Aufstellung am Start: ein lockeres Feld, das sich nach und
 }
 const mine_={d:0,v:0,x:1.5}; // du, aus Sicht der anderen
 let alone=0;
-const held=b=>b===duel?.b||b===career?.b||!!events?.holds(b); // fährt gerade Sprint, Duell oder Zufallsereignis und wird dort gesteuert
-const quiet=()=>!duel&&!career?.b&&!events?.busy; // weder Sprint noch Duell noch Zufallsereignis fragt oder läuft
+const held=b=>b===duel?.b||!!career?.holds(b)||!!events?.holds(b); // fährt gerade Sprint, Duell, Etappe oder Zufallsereignis und wird dort gesteuert
+const quiet=()=>!duel&&!career?.busy&&!events?.busy; // weder Sprint noch Duell, Etappe oder Zufallsereignis fragt oder läuft
 function mates(dt,w){
   form.w+=(w-form.w)*Math.min(1,dt/30);mine_.d=ride.d;mine_.v=ride.v;
   for(const b of BOTS){
@@ -2231,13 +2233,13 @@ let shownW=0,hudT=0,logT=0;
 const hud=(w,cad,grade)=>{
   const now=performance.now();$('nW').textContent=Math.round(w);$('nV').textContent=dec(ride.v*3.6);$('nG').textContent=dec(grade);$('nC').textContent=cad?Math.round(cad):'–';$('nH').textContent=now-live.hrAt<5000&&live.hr?live.hr:'–';
   $('sD').textContent=(ride.test?'bei ':'')+dec(ride.d/1000,2)+(course?' von '+dec(course.len/1000):'')+' km';$('sT').textContent=clock(ride.t);$('sU').textContent=Math.round(ride.up)+' Höhenmeter';
-  $('sL').textContent=ride.test?'Testfahrt · '+way.name:(course?course.name:'Runde '+(Math.floor(ride.d/LEN)+1))+(best()?' · Bestzeit '+clock(best()):'');
+  $('sL').textContent=ride.test?'Testfahrt · '+way.name:(course?course.name:'Runde '+(Math.floor(ride.d/LEN)+1))+(best()?' · Bestzeit '+clock(best()):'');const race=career?.board();if(race)$('sL').textContent=career.status();
   const g=rival(),from=ride.d-ride.d%lap(),gd=g&&from+ghostAt(g,ride.lapT),gap=g&&ride.lapT-ghostTime(g,ride.d-from);
   ghostDot.style.display=g?'':'none';$('sG').hidden=!g;if(g)$('sG').textContent=Math.abs(gap)<.5?'Gleichauf mit dem Geist':dec(Math.abs(gap),Math.abs(gap)<10?1:0)+' s '+(gap<0?'vor':'hinter')+' dem Geist';
   if(!course&&way===roam){if(ride.d-from0>500)drawPath();$('map').setAttribute('viewBox',frame());$('sL').textContent=(ride.test?'Testfahrt':'Freie Fahrt')+' · '+roadName(roam.road)}showTurn();
   $('doneR').setAttribute('width',(ride.d%lap()-from0)/span0*1000);showWork();showShift();
   for(const[e,d]of[...BOTS.map(b=>[b.dot,b.d]),...(g?[[ghostDot,gd]]:[]),[myDot,ride.d]]){const p=course?course.map(d):at(d,_a);const k=course?1:MAP;e.setAttribute('cx',p.x*k);e.setAttribute('cy',p.z*k)}
-  $('rank').innerHTML=[...BOTS.map(b=>[b.name,b.d]),...(g?[['Geist',gd]]:[]),['Du',ride.d,1]].sort((a,b)=>Math.abs(a[1]-ride.d)-Math.abs(b[1]-ride.d)).slice(0,8).sort((a,b)=>b[1]-a[1]).map(([n,d,m])=>`<li${m?' class="me"':''}><span>${n}</span><span>${m?'':(d>ride.d?'+':'−')+Math.abs(Math.round(d-ride.d))+' m'}</span></li>`).join('');
+  $('rank').innerHTML=race?race.map(([n,g,m])=>`<li${m?' class="me"':''}><span>${n}</span><span>${g}</span></li>`).join(''):[...BOTS.map(b=>[b.name,b.d]),...(g?[['Geist',gd]]:[]),['Du',ride.d,1]].sort((a,b)=>Math.abs(a[1]-ride.d)-Math.abs(b[1]-ride.d)).slice(0,8).sort((a,b)=>b[1]-a[1]).map(([n,d,m])=>`<li${m?' class="me"':''}><span>${n}</span><span>${m?'':(d>ride.d?'+':'−')+Math.abs(Math.round(d-ride.d))+' m'}</span></li>`).join('');
 };
 /* ================= Schleife ================= */
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -2321,7 +2323,10 @@ career=self.karriere?.({cfg,save,ride,live,say,sound,konto,slope,high,push,rider
  calm:()=>quiet()&&!work&&!lobby&&!self.turnOpen&&ride.t-askedAt>90&&!document.querySelector('dialog[open]'), // passt gerade eine Herausforderung?
  end:()=>way===roam&&!course?roam.nodes[0]?.d??pathEnd()-60:course?course.len-20:1/0, // so weit steht der Weg fest
  tops:()=>{if(course)return[];const l=way===roam?0:Math.floor(ride.d/LEN)*LEN;return way.marks.map(([n,d])=>[n,d+l])}, // Passhöhen in Metern der Fahrt
- line:d=>{if(d===null)chalk.visible=false;else finishLine(d)},settled:()=>{chalkT=0}})||null;
+ line:d=>{if(d===null)chalk.visible=false;else finishLine(d)},settled:()=>{chalkT=0},
+ berge:()=>self.__sim?.berge,tours:()=>TOURS,my:()=>my,way:()=>course?'':way.id,lobby:()=>lobby,rideTour:q=>rideTour(q),
+ wear:m=>{if((worn.muster||null)!==m){worn=m?{muster:m}:{};dress()}},
+ hold:f=>{setPause(true);f();$('dCareer').addEventListener('close',()=>{if(!lobby&&!ride.done)setPause(false)},{once:true})}})||null; // Fahrt anhalten, solange das Fenster offen ist
 self.__sim.career=career;
 /* Zufallsereignisse liegen in ereignisse.js. Fehlt die Datei, fährt man ohne */
 events=self.ereignisse?.({T,S,cfg,ride,live,sound,say,at,dirAt,slope,high,ground,push,std,dot,MAP,bots:BOTS,held,enter,clamp,clock,dec,konto,emote:n=>emote(n),nextBorder,cafes:CAFES,quiet,blow,my:()=>my,answer:y=>answer(y),
