@@ -18,9 +18,9 @@ const lauf=async(datei,width,height)=>{
   const f=await createImageBitmap(r.foto);return{foto:await webp(f,f.width,f.height,.7),karte:r.karte}});
  fs.writeFileSync(datei,Buffer.from(o.foto.split(',')[1],'base64'));
  if(datei==='start-quer.webp'){ // die Karte ohne Höhenprofil, das steht als Pfad in VORGABE
-  await p.evaluate(k=>{document.body.innerHTML=`<svg id="k" width="640" height="352" viewBox="${k.view}" preserveAspectRatio="xMidYMid slice" style="position:fixed;left:0;top:0;z-index:9;background:#1c8c96">${k.map}</svg>`},o.karte);await p.waitForTimeout(1500);
+  await p.evaluate(k=>{document.body.innerHTML=`<svg id="k" width="960" height="352" viewBox="${k.view}" preserveAspectRatio="xMidYMid meet" style="position:fixed;left:0;top:0;z-index:9;background:#1c8c96">${k.map}</svg>`},o.karte);await p.waitForTimeout(1500);
   const png=(await p.locator('#k').screenshot()).toString('base64');
-  const w=await p.evaluate(async s=>{const i=new Image;i.src='data:image/png;base64,'+s;await i.decode();const c=document.createElement('canvas');c.width=640;c.height=352;c.getContext('2d').drawImage(i,0,0);return c.toDataURL('image/webp',.8)},png);
+  const w=await p.evaluate(async s=>{const i=new Image;i.src='data:image/png;base64,'+s;await i.decode();const c=document.createElement('canvas');c.width=960;c.height=352;c.getContext('2d').drawImage(i,0,0);return c.toDataURL('image/webp',.8)},png);
   fs.writeFileSync('start-karte.webp',Buffer.from(w.split(',')[1],'base64'));console.log('VORGABE: len',o.karte.len,'\nprof',o.karte.prof.replace(/L[^L]+(?=L)/g,(m,i,s)=>(s.slice(0,i).match(/L/g)||[]).length%3?'':m))}
  await c.close()};
 await Promise.all([lauf('start-quer.webp',1600,1000),lauf('start-hoch.webp',750,1500)]);
