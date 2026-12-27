@@ -2,9 +2,10 @@
    Hier steht nur das Aussehen. Gewicht und Luftwiderstand stehen in PARTS, Preise und Bedingungen in WARES und AWARDS (index.html).
 
    Schnittstelle, in index.html heißt das Objekt finest:
-     finest.frame(id,{F,carbon,accent,hy})  {parts:[[Geometrie,Stoff]], extras:[Object3D], ring:Material|null, bottle, pulse} oder null für die üblichen Rahmen
+     finest.frame(id,{F,carbon,accent,hy})  {parts:[[Geometrie,Stoff]], extras:[Object3D], ring:Material|null, bottle: Platz für die zweite Flasche, pulse} oder null für die üblichen Rahmen
      finest.wheel(id,{carbon})              {parts, rim:Stoff, ring} oder null für die üblichen Laufräder
      finest.meshes(parts)                   Netze für alle Teile, deren Stoff ein eigenes Material ist
+     Extras mit userData.loose wachsen nicht mit der Körpergröße mit (Lichtschein, Schleier)
      Ein Stoff ist entweder {c:Farbe, f:[Rauheit, Metall, Spiegelung]} wie in fahrer.js, dann kommt das Teil ins gemeinsame Netz, oder ein Material
      finest.ring(radius,material)                  Leuchtring samt Schein für ein Laufrad
      finest.wear(frame)                            welches Rad im Takt glüht, also das eigene
@@ -37,12 +38,12 @@ const glowMesh=(geos,m)=>geos.map(g=>{const q=new T.Mesh(g,m);q.renderOrder=3;re
 const pool=cols=>{const m=new T.ShaderMaterial({uniforms:{t:time,s:shine,a:{value:new T.Color(cols[0])},b:{value:new T.Color(cols[1])}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-8,
   vertexShader:'varying vec2 U;void main(){U=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:'uniform float t,s;uniform vec3 a,b;varying vec2 U;void main(){float d=max(0.,1.-length(U));gl_FragColor=vec4(mix(a,b,.5+.5*sin(U.y*3.+t*1.4))*d*d*s*.55,1.);\n#include <colorspace_fragment>\n}'});
- const q=new T.Mesh(new T.PlaneGeometry(1.7,2.9).rotateX(-PI/2),m);q.position.y=.002;q.renderOrder=2;return q};
+ const q=new T.Mesh(new T.PlaneGeometry(1.7,2.9).rotateX(-PI/2),m);q.userData.loose=true;q.position.y=.002;q.renderOrder=2;return q};
 /* Nordlichtschleier hinter dem Rad, wird mit dem Tempo länger und kräftiger */
 const veil=cols=>{const m=new T.ShaderMaterial({uniforms:{t:time,s:shine,v:speed,a:{value:new T.Color(cols[0])},b:{value:new T.Color(cols[2])}},transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,
   vertexShader:'uniform float t,v;varying vec2 U;void main(){U=uv;vec3 p=position;float l=uv.x;p.z*=.45+v*.75;p.x+=l*(.11*sin(l*5.-t*4.)+.05*sin(l*11.-t*7.));p.y+=l*.06*sin(l*4.-t*2.6);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',
   fragmentShader:'uniform float t,s,v;uniform vec3 a,b;varying vec2 U;void main(){float r=.76+.24*sin(U.x*34.+sin(U.x*9.-t*2.)*4.);float k=smoothstep(0.,.3,U.x)*pow(1.-U.x,1.3)*smoothstep(0.,.16,U.y)*pow(1.-U.y,1.5)*r;gl_FragColor=vec4(mix(a,b,U.y)*k*(.25+.75*v)*(.35+.65*s),1.);\n#include <colorspace_fragment>\n}'});
- const g=new T.PlaneGeometry(1,.5,36,4);g.translate(.5,.25,0);const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setXYZ(i,0,p.getY(i)+.38,-.62-p.getX(i)*1.7);const q=new T.Mesh(g,m);q.renderOrder=4;q.frustumCulled=false;return q};
+ const g=new T.PlaneGeometry(1,.5,36,4);g.translate(.5,.25,0);const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setXYZ(i,0,p.getY(i)+.38,-.62-p.getX(i)*1.7);const q=new T.Mesh(g,m);q.userData.loose=true;q.renderOrder=4;q.frustumCulled=false;return q};
 
 /* Bilder für die Oberflächen, erst beim ersten Gebrauch gemalt und danach behalten */
 const kept={},map=(id,w,h,f,color=true)=>kept[id]??=(()=>{const t=new T.CanvasTexture(canvas(w,h,g=>f(g,w,h)));t.wrapS=t.wrapT=T.RepeatWrapping;if(color)t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t})();
