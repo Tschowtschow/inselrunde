@@ -1085,7 +1085,8 @@ const choose=k=>{const q=gate_();if(!q||k===q.sel||!q.opts[k])return;q.sel=k;
  drawPath();showTurn()};
 const freeTick=()=>{const q=roam.nodes[0];if(q&&ride.d>q.d+2*TURN){const o=q.opts[q.sel];roam.seen[o.key]=(roam.seen[o.key]|0)+1;roam.road=o.r;roam.nodes.shift()}if(pathEnd()<ride.d+AHEAD-200)grow()};
 for(const t of TOWNS){t.on=byId[t.road||'ring'];t.d=on(t.on,()=>near(t.x,t.z))}
-const atJoint=(p,r)=>Object.values(joints).some(J=>Math.hypot(J.p.x-p.x,J.p.z-p.z)<r);
+const knots=new Map();for(const{p}of Object.values(joints))for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const k=(Math.floor(p.x/100)+i)*1e4+Math.floor(p.z/100)+j;knots.has(k)?knots.get(k).push(p):knots.set(k,[p])} // Kreuzungen in Kacheln von 100 m samt Nachbarn
+const atJoint=(p,r)=>knots.get(Math.floor(p.x/100)*1e4+Math.floor(p.z/100))?.some(q=>(q.x-p.x)**2+(q.z-p.z)**2<r*r)||false; // r höchstens 100
 const _a=new V3(),_b=new V3();
 const gradeAt=d=>{at(d-12,_a);at(d+12,_b);return (_b.y-_a.y)/(Math.hypot(_b.x-_a.x,_b.z-_a.z)||1)*100};
 const slope=d=>course?course.grade(d):gradeAt(d), high=d=>course?course.y(d):at(d,_a).y, lap=()=>course?course.len:LEN; // Runde oder GPX-Strecke
@@ -1478,7 +1479,7 @@ const posts=list=>{place(postG,list.flatMap(r=>r.P.flatMap((p,i)=>[-1,1].filter(
 place(reflectG,list.flatMap(r=>r.P.flatMap((p,i)=>i%10||atJoint(p,30)||paved(p.x,p.z)>.3?[]:[-5,5].filter(o=>!rail(r,i,o)).map(o=>({x:p.x+r.right[i].x*o,y:p.y-.2,z:p.z+r.right[i].z*o})))),false,600,300)};
 posts(home);
 /* Was im Norden an den Straßen steht, entsteht erst, wenn der Fahrer in die Nähe der Straße r kommt, oder nach und nach auf der Startseite */
-const later=[],soon=(r,f)=>later.push({r,f}),reach=(r,e)=>r.P.reduce((m,p,i)=>i%40?m:Math.min(m,Math.hypot(p.x-e.x,p.z-e.z)),1/0); // reach: Abstand eines Orts zur Straße
+const later=[],soon=(r,f)=>later.push({r,f}),reach=(r,e)=>{let m=1/0;for(let i=0;i<r.P.length;i+=40){const p=r.P[i];m=Math.min(m,(p.x-e.x)**2+(p.z-e.z)**2)}return Math.sqrt(m)}; // reach: Abstand eines Orts zur Straße
 /* Lange Straßen der weiten Welt entstehen in Stücken von etwa 2,6 km (cuts) und verschwinden wieder, wenn sie weit hinter dem Fahrer liegen */
 const CUT=600;for(const r of north)if(r.far){const n=Math.max(1,Math.round((r.N-1)/CUT)),end=r.closed?r.N:r.N-1;r.cuts=Array.from({length:n},(_,k)=>{const i=Math.round(end*k/n),j=Math.round(end*(k+1)/n),P=[],right=[];for(let q=i;q<=j;q++){P.push(r.P[q%r.N]);right.push(r.right[q%r.N])}
  return{...r,whole:r,first:i,P,right,N:P.length,LEN:(P.length-1)*r.STEP,closed:false,cuts:null,a:!r.closed&&!k?r.a:null,b:!r.closed&&k===n-1?r.b:null}})}
