@@ -446,7 +446,7 @@ const FIT={lens:'ohne',hand:'ohne',socken:'ohne',schuh:'basis',band:'basis',flas
 const wins=cfg.sprint={won:0,lost:0,row:0,top:0,...cfg.sprint};wins.level={...wins.level};wins.towns={...wins.towns}; // Ortsschildsprints: Siege, Niederlagen, Serie, längste Serie, eigenes Sprintniveau in Watt, Siege je Ort
 const fit=cfg.fit={...FIT,...cfg.fit};
 for(const k in PARTS)if(!Object.hasOwn(PARTS[k],fit[k]))fit[k]=FIT[k];
-for(const k in LOOKS)if(k!=='farbe'&&!Object.hasOwn(LOOKS[k],fit[k]))fit[k]=FIT[k];
+for(const k in LOOKS)if(k in FIT&&!Object.hasOwn(LOOKS[k],fit[k]))fit[k]=FIT[k];
 for(const k in FIT)if(k[0]==='c'&&k!=='cm'&&!/^#[0-9a-f]{6}$/i.test(fit[k]))fit[k]=FIT[k];
 const stats=(f=fit,kg=cfg.kg)=>{let bike=0,cda=.07+.25*(f.cm/180)**.725*(kg/75)**.425; // Körperanteil wächst mit der Körperoberfläche
   for(const k in PARTS){const p=PARTS[k][f[k]];bike+=p[1];cda+=p[2]}return{bike,mass:kg+bike,cda,crr:PARTS.tyre[f.tyre][3]}};
@@ -492,6 +492,8 @@ const WARES={
  'lens:dunkel':{price:100},'lens:orange':{price:150},'lens:blau':{price:250},'lens:pink':{price:250},'farbe:kleidung':{price:400},'farbe:rad':{price:400},
  'lack:matt':{price:200},'lack:metallic':{price:500},'lack:sprenkel':{price:600},'lack:carbon':{price:1200,level:3},'lack:gold':{price:4000,level:8},'deko:tasche':{price:100},'deko:wimpel':{price:150},'deko:ente':{price:300},'glow:an':{price:800,level:3},
  'muster:sprint':{how:'Gewinne fünf Ortsschildsprints'},'muster:berg':{how:'Klettere insgesamt 8.849 Höhenmeter, so hoch wie der Mount Everest'},'muster:regenbogen':{how:'Fahre 15 verschiedene Strecken mit Trainer zu Ende'},'muster:gelb':{how:'Gewinne in der Karriere eine Rundfahrt'},'muster:kuppe':{how:'Gewinne die Bergwertung einer Rundfahrt'}}; // 'Merkmal:Auswahl' -> {price, level} zum Kaufen oder {how:'So bekommst du es'} zum Verdienen
+/* Verdientes mit messbarem Ziel: {how:'Fahre insgesamt 500 km', goal:500, value:z=>z.d/1000, unit:'km'}. value bekommt die Gesamtzahlen aus konto.totals() und das, was einem schon gehört.
+   Ist das Ziel erreicht, schaltet review() die Ware frei. Wird die Fahrt gelöscht, die das Ziel erreicht hat, geht sie wieder zurück. Ohne goal schaltet jemand mit konto.unlock() frei */
 /* Abzeichen: Reihen mit Stufen [Ziel, Münzen, Freigeschaltetes]. value bekommt die Gesamtzahlen aus konto.totals() */
 const AWARDS=[
  {id:'km',name:'Kilometer',unit:'km insgesamt',value:z=>z.d/1000,steps:[[25,50],[100,100],[250,150],[500,250],[1000,400],[2500,800],[5000,1500]]},
@@ -522,7 +524,8 @@ const konto=(()=>{
   for(const[,r]of L){z.d+=num(r.d);z.t+=num(r.t);z.up+=num(r.up);z.kj+=num(r.kj);z.far=Math.max(z.far,num(r.d));z.long=Math.max(z.long,num(r.t));z.high=Math.max(z.high,num(r.up))}
   let run=0,last;for(const w of[...new Set(L.map(([id])=>week(id)))].sort((a,b)=>a-b)){run=w-last===1?run+1:1;last=w;z.weeks=Math.max(z.weeks,run)}if(week(Date.now())-last<=1)z.now=run;return z}; // weeks: längste Serie, now: laufende Serie
  const review=()=>{const z=totals();for(const a of AWARDS)for(const[goal,n,gift]of a.steps){const id=a.id+':'+goal;if(Object.hasOwn(k.badges,id)||a.value(z)<goal)continue;
-   k.badges[id]=Date.now();note(n,'Abzeichen '+a.name+', '+goal.toLocaleString('de-DE')+' '+a.unit);if(gift&&!Object.hasOwn(k.own,gift))k.own[gift]=Date.now();news.push('Abzeichen „'+a.name+'“, '+goal.toLocaleString('de-DE')+' '+a.unit+': '+n+' Münzen'+(gift?' und das Trikot „'+LOOKS.muster[gift.split(':')[1]]+'“':''))}};
+   k.badges[id]=Date.now();note(n,'Abzeichen '+a.name+', '+goal.toLocaleString('de-DE')+' '+a.unit);if(gift&&!Object.hasOwn(k.own,gift))k.own[gift]=Date.now();news.push('Abzeichen „'+a.name+'“, '+goal.toLocaleString('de-DE')+' '+a.unit+': '+n+' Münzen'+(gift?' und '+giftName(gift):''))}
+  for(const id in WARES){const w=WARES[id];if(w.goal&&!Object.hasOwn(k.own,id)&&w.value(z,k.own)>=w.goal){k.own[id]=Date.now();news.push('Freigeschaltet: '+giftName(id))}}};
  const pay=s=>Math.floor(s.d/100+s.up/4)+(s.rec?50:0); // 10 je Kilometer, 1 je 4 Höhenmeter, 50 für eine Bestzeit
  read();addEventListener('storage',e=>{if(e.key===KEY){read();for(const s of subs)s()}});
  return{
@@ -531,13 +534,15 @@ const konto=(()=>{
   news(){return news.splice(0)},
   buy(id){return change(()=>{const w=WARES[id];if(!w?.price||Object.hasOwn(k.own,id)||level()<(w.level||1)||k.coins<w.price)return false;k.coins-=w.price;k.own[id]=Date.now();k.book=[{t:Date.now(),n:-w.price,text:'Gekauft: '+wareName(id)},...k.book].slice(0,60);return true})},
   watch(f){subs.push(f)},
+  check(){return change(()=>news.splice(0))}, // beim Start: was durch ein Update neu dazukam und längst verdient ist. Liefert die Meldungen
+  progress(id){const w=WARES[id];return w?.goal?Math.min(w.goal,w.value(totals(),k.own)):0},
   earn(n,text,{key,free}={}){n=Math.round(clamp(+n||0,0,10000));if(!n||ride.test||!free&&!live.trainer)return 0;return change(()=>{if(key&&Object.hasOwn(k.paid,key))return 0;if(key)k.paid[key]=n;note(n,text);return n})},
   count(name,n=1){return change(()=>k.counts[name]=num(k.counts[name])+n)},
   /* Für loeschen.js. c: was die Fahrt verbucht hat; ohne c (ältere Fahrten) gehen nur die Fahrt selbst und die Abzeichen zurück, die ohne sie nicht mehr verdient sind. Liefert die Münzen, die schon ausgegeben waren */
   stand(){read();const bought=Object.keys(k.own).filter(id=>k.book.some(b=>b.n<0&&Math.abs(b.t-k.own[id])<50));return JSON.parse(JSON.stringify({earned:k.earned,own:k.own,paid:k.paid,badges:k.badges,counts:k.counts,bought}))},
   raw(){read();return JSON.stringify(k)},
   restore(s){change(()=>{k=tidy(JSON.parse(s))});news.length=0},
-  revoke(r,c){const lost=change(()=>{const o=obj(k.rides[r.id]),z0=totals(),mine=c?b=>b.n>0&&b.t>=c.from&&b.t<=c.to&&!(b.id?.startsWith('fahrt:')&&b.id!=='fahrt:'+r.id):b=>b.id==='fahrt:'+r.id;
+  revoke(r,c){const lost=change(()=>{const o=obj(k.rides[r.id]),z0=totals(),own0={...k.own},mine=c?b=>b.n>0&&b.t>=c.from&&b.t<=c.to&&!(b.id?.startsWith('fahrt:')&&b.id!=='fahrt:'+r.id):b=>b.id==='fahrt:'+r.id;
     let n=c?c.earned:num(o.n);delete k.rides[r.id];
     if(c){for(const q of c.paid)delete k.paid[q];for(const q in c.counts){const[a,b]=c.counts[q],v=num(k.counts[q]);k.counts[q]=v===b?a:q==='serie'?v:Math.max(0,v-(b-a))}}
     const z=totals(),keep=new Set,gifts=new Set;for(const a of AWARDS)for(const[goal,pay_,gift]of a.steps){const id=a.id+':'+goal,mine=c?.badges.includes(id),text='Abzeichen '+a.name+', '+goal.toLocaleString('de-DE')+' ';if(!Object.hasOwn(k.badges,id))continue;
@@ -545,6 +550,7 @@ const konto=(()=>{
      if(!mine&&a.value(z0)<goal)continue;
      delete k.badges[id];if(gift)delete k.own[gift];if(!mine)n+=pay_;k.book=k.book.filter(b=>!b.text.startsWith(text))}
     if(c)for(const q of c.own)if(!gifts.has(q))delete k.own[q];
+    for(const id in WARES){const w=WARES[id];if(w.goal&&Object.hasOwn(k.own,id)&&w.value(z0,own0)>=w.goal&&w.value(z,k.own)<w.goal)delete k.own[id]}
     k.book=k.book.filter(b=>!mine(b)||[...keep].some(t=>b.text.startsWith(t)));n=Math.max(0,n);
     const gone=Math.max(0,n-k.coins);k.coins=Math.max(0,k.coins-n);k.earned=Math.max(0,k.earned-n);return gone});news.length=0;return lost},
   owns(id){return !Object.hasOwn(WARES,id)||Object.hasOwn(k.own,id)},
@@ -553,8 +559,9 @@ const konto=(()=>{
    return change(()=>{const o=obj(k.rides[r.id]),n=pay(s),more=Math.max(0,n-num(o.n));if(num(o.t)<=s.t)k.rides[r.id]={...s,n:Math.max(n,num(o.n))};if(more)note(more,'Fahrt über '+dec(s.d/1000)+' km','fahrt:'+r.id);const b=more&&k.book.find(b=>b.id==='fahrt:'+r.id);if(b)b.text='Fahrt über '+dec(s.d/1000)+' km';return more})}};
 })();
 const wareName=id=>{const[k,v]=id.split(':'),p=PARTS[k]?.[v];return p?p[0]:LOOKS[k][v]};
+const giftName=id=>(id.startsWith('muster:')?'das Trikot ':'')+'„'+wareName(id)+'“';
 /* Nur was dir gehört, fährt mit. Alles andere wird durch die Grundausstattung ersetzt. true, wenn sich etwas geändert hat */
-const strip=()=>{let n=0;const back=k=>{if(fit[k]!==FIT[k]){fit[k]=FIT[k];n++}};for(const k of[...Object.keys(PARTS),...Object.keys(LOOKS)])if(k!=='farbe'&&!konto.owns(k+':'+fit[k]))back(k);
+const strip=()=>{let n=0;const back=k=>{if(fit[k]!==FIT[k]){fit[k]=FIT[k];n++}};for(const k of[...Object.keys(PARTS),...Object.keys(LOOKS)])if(k in FIT&&!konto.owns(k+':'+fit[k]))back(k);
  for(const k in TINTS)if(!konto.owns('farbe:'+k))for(const c of TINTS[k])if(!Object.hasOwn(COLOURS,fit[c]))back(c);my=stats();cfg.bike=+my.bike.toFixed(2);return n>0};
 strip();
 self.__konto=konto;
@@ -2381,11 +2388,12 @@ const wareCard=id=>{const e=mk('canvas',{className:'pic',width:PW,height:PH});e.
   const k=id.split(':')[0],b=mk('button',{type:'button'},e,mk('b',{textContent:wareName(id)}),...(PARTS[k]?[mk('small',{textContent:effect(k,id.split(':')[1])})]:[]));b.dataset.id=id;return b};
 const marks=()=>{for(const b of $('gBody').querySelectorAll('[data-id]')){const[k,v]=b.dataset.id.split(':');b.setAttribute('aria-pressed',shop?b.dataset.id===want_:fit[k]===v)}};
 let want_=null; // im Shop ausgewählte Ware
-const trying=id=>{want_=id;const[k,v]=id?id.split(':'):[];trial=id&&k!=='farbe'?{[k]:v}:{};base=rate(stats());changed();$('gStats').hidden=shop&&!PARTS[k];showBuy()};
+const trying=id=>{want_=id;const[k,v]=id?id.split(':'):[];trial=k in fit?{[k]:v}:{};base=rate(stats());changed();$('gStats').hidden=shop&&!PARTS[k];showBuy()};
 const purse=()=>$('gPurse').replaceChildren(coin(konto.coins),mk('span',{textContent:' · Level '+konto.level}));
+const standOf=id=>{const w=WARES[id],v=konto.progress(id),n=x=>Number.isInteger(x)?whole_(x):dec(Math.floor(x*10)/10);return n(v)+' von '+whole_(w.goal)+(w.unit?' '+w.unit:'')}; // Stand auf dem Weg zu einer Ware, die man sich verdient
 const showBuy=()=>{const w=want_&&WARES[want_];$('gBuy').hidden=!w;purse();if(!w)return;
   const lack=w.price-konto.coins,low=konto.level<(w.level||1),why=w.how?w.how+'.':low?'Gibt es ab Level '+w.level+'. Du bist auf Level '+konto.level+'.':lack>0?'Dir fehlen noch '+coin(lack)+', das sind etwa '+Math.ceil(lack/12)+' km auf der Insel.':want_.startsWith('farbe')?'Danach wählst du jede Farbe frei.':'Du probierst es gerade an.';
-  $('gBuyText').replaceChildren(mk('b',{textContent:wareName(want_)}),mk('small',{textContent:why}));const b=$('gBuyGo');b.hidden=!!w.how||low||lack>0;b.textContent='Für '+coin(w.price)+' kaufen';let sure=false;
+  $('gBuyText').replaceChildren(mk('b',{textContent:wareName(want_)}),mk('small',{textContent:why}),...(w.goal>1?[meter(konto.progress(want_),w.goal,standOf(want_)),mk('small',{textContent:standOf(want_)})]:[]));const b=$('gBuyGo');b.hidden=!!w.how||low||lack>0;b.textContent='Für '+coin(w.price)+' kaufen';let sure=false;
   b.onclick=()=>{if(!sure){sure=true;b.textContent='Wirklich kaufen?';return}const id=want_,[k,v]=id.split(':'),dyes=colourOf(fit);if(!konto.buy(id))return showBuy();sound.ping('rekord');
     if(id==='farbe:kleidung'){[fit.cJersey,fit.cAccent]=dyes;for(const q of[...pics.keys()])if(q.startsWith('muster:'))pics.delete(q)} // das Trikot behält erst einmal seine Farben
     const next=$('gBody').querySelector(`[data-id="${id}"]`);next?.remove();for(const f of $('gBody').querySelectorAll('fieldset'))f.hidden=!f.querySelector('[data-id]');want_=null;marks();purse();if(k==='farbe')changed();
@@ -2393,7 +2401,7 @@ const showBuy=()=>{const w=want_&&WARES[want_];$('gBuy').hidden=!w;purse();if(!w
     b.onclick=()=>{if(k==='farbe'){tab=v==='rad'?'Rad':'Fahrer';openSide(false);return $('gBody').querySelector('input[type=color]')?.scrollIntoView({block:'center'})}fit[k]=v;trying(null);$('gBuy').hidden=false;b.hidden=true;$('gBuyText').replaceChildren(mk('b',{textContent:wareName(id)+' ist angelegt'}))}}};
 const shelf=key=>Object.keys(WARES).filter(id=>id.startsWith(key+':')&&!konto.owns(id));
 const showShop=B=>{let left=0;const put=(title,ids)=>{if(!ids.length)return;left+=ids.length;const g=mk('div',{className:'wares'});
-    for(const id of ids){const w=WARES[id],low=konto.level<(w.level||1),b=wareCard(id);b.append(mk('span',{className:'cost',textContent:w.how?'Zum Verdienen':coin(w.price)+(low?', ab Level '+w.level:'')}));if(w.how||low||w.price>konto.coins)b.classList.add('off');b.onclick=()=>{trying(want_===id?null:id);marks()};g.append(b)}
+    for(const id of ids){const w=WARES[id],low=konto.level<(w.level||1),b=wareCard(id);b.append(mk('span',{className:'cost',textContent:w.how?w.goal>1?standOf(id):'Zum Verdienen':coin(w.price)+(low?', ab Level '+w.level:'')}));if(w.how||low||w.price>konto.coins)b.classList.add('off');b.onclick=()=>{trying(want_===id?null:id);marks()};g.append(b)}
     B.append(mk('fieldset',{},mk('legend',{textContent:title}),g))};
   for(const[title,key]of AISLES[aisle][1])put(title,shelf(key).filter(id=>WARES[id].price).sort((a,b)=>WARES[a].price-WARES[b].price));
   for(const[,key]of AISLES[aisle][1])put('Nur zu verdienen',shelf(key).filter(id=>WARES[id].how));
@@ -2885,7 +2893,8 @@ const ring=n=>{const e=el('div',{className:'ring'}),q=2*Math.PI*42;e.innerHTML=`
 function loot(r){ // was diese Fahrt an Münzen gebracht hat, mit Level
   const n=konto.rides[r.id]?.n||0,end=(r.log.at(-1)?.[0]||r.id)+15000,more=konto.book.filter(b=>b.n>0&&!String(b.id||'').startsWith('fahrt:')&&b.t>=r.id-1000&&b.t<=end).reverse(),sum=n+more.reduce((a,b)=>a+b.n,0);if(!sum)return[];
   const l=konto.level,a=konto.need(l),b=konto.need(l+1),fresh=r===ride.last_,was=(()=>{let k=1;while(konto.need(k+1)<=konto.earned-sum)k++;return k})();
-  return[el('div',{className:'loot'},el('h3',{textContent:'Verdient: '+coin(sum)}),el('dl',{},...[...(n?[['Fahrt',n]]:[]),...more.map(b=>[b.text,b.n])].flatMap(([t,v])=>[el('dt',{textContent:t}),el('dd',{textContent:'+'+whole_(v)})])),
+  const got=Object.keys(WARES).filter(id=>WARES[id].goal&&konto.own[id]>=r.id-1000&&konto.own[id]<=end);
+  return[el('div',{className:'loot'},el('h3',{textContent:'Verdient: '+coin(sum)}),el('dl',{},...[...(n?[['Fahrt',n]]:[]),...more.map(b=>[b.text,b.n])].flatMap(([t,v])=>[el('dt',{textContent:t}),el('dd',{textContent:'+'+whole_(v)})])),...(got.length?[el('p',{textContent:'Freigeschaltet: '+got.map(giftName).join(', ')+'.'})]:[]),
     ...(fresh?[meter(konto.earned-a,b-a,'Fortschritt zum nächsten Level'),el('p',{textContent:(l>was?'Aufgestiegen auf Level '+l+'! ':'Level '+l+'. ')+'Noch '+coin(b-konto.earned)+' bis Level '+(l+1)+'.'})]:[]))];
 }
 function planned(o,r){ // Vorgabe und gefahrene Leistung eines Trainings
@@ -2972,7 +2981,7 @@ function openKonto(){
     el('div',{className:'bar'},el('button',{textContent:'Zum Shop',className:'go',disabled:!self.openGarage,onclick:()=>{$('dKonto').close();self.openGarage('Shop')}}),el('button',{textContent:'Gesamtstatistik',onclick:()=>openProg()})),
     el('h3',{textContent:'Abzeichen'}),...AWARDS.map(q=>{const v=q.value(z),done=q.steps.filter(([g])=>Object.hasOwn(konto.badges,q.id+':'+g)).length,next=q.steps.find(([g])=>!Object.hasOwn(konto.badges,q.id+':'+g)),gift=next?.[2];
       return el('div',{className:'award'},el('div',{className:'pips'},el('b',{textContent:q.name}),el('span',{textContent:done+' von '+q.steps.length})),meter(next?v:1,next?next[0]:1,done+' von '+q.steps.length+' Stufen'),
-        el('small',{textContent:next?(Number.isInteger(v)?whole_(v):dec(v))+' von '+whole_(next[0])+' '+q.unit+' · '+coin(next[1])+(gift?' und das Trikot „'+wareName(gift)+'“':''):'Alle Stufen geschafft'}))}),
+        el('small',{textContent:next?(Number.isInteger(v)?whole_(v):dec(v))+' von '+whole_(next[0])+' '+q.unit+' · '+coin(next[1])+(gift?' und '+giftName(gift):''):'Alle Stufen geschafft'}))}),
     ...(konto.book.length?[el('h3',{textContent:'Letzte Buchungen'}),table(['Wofür','Wann','Münzen'],konto.book.slice(0,12).map(o=>[o.text,new Date(o.t).toLocaleDateString('de-DE'),(o.n>0?'+':'−')+whole_(Math.abs(o.n))]))]:[]));
   if(!$('dKonto').open)$('dKonto').showModal();$('dKonto').scrollTop=0;
 }
@@ -2994,7 +3003,8 @@ $('saveIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';$('sa
 /* Fahrten aus der Zeit vor dem Konto nachträglich gutschreiben */
 own('rides').then(rs=>{let n=0;const had=Object.keys(konto.badges).length;for(const r of rs)if(!Object.hasOwn(konto.rides,r.id)&&r.log?.length)n+=konto.settle(r);
   if(rs.length)navigator.storage?.persist?.().catch(()=>{}); // der Browser soll die Fahrten nicht von selbst aufräumen
-  const b=Object.keys(konto.badges).length-had;if(n&&lobby){konto.news();$('sMsg').textContent='Deine bisherigen Fahrten zählen mit: '+coin(n)+(b?' und '+b+' Abzeichen':'')+'.';showStart()}});
+  const b=Object.keys(konto.badges).length-had;if(n&&lobby){konto.news();$('sMsg').textContent='Deine bisherigen Fahrten zählen mit: '+coin(n)+(b?' und '+b+' Abzeichen':'')+'.';showStart()}
+  const got=konto.check().filter(t=>t.startsWith('Freigeschaltet'));if(got.length)note({title:got.length>1?got.length+' Dinge freigeschaltet':got[0],text:got.length>1?got.map(t=>t.slice(16)).join(', '):'Das Ziel dafür hattest du schon erreicht.'})});
 
 /* ================= Accounts (accounts.js) ================= */
 const face=name=>[...name][0].toUpperCase();
