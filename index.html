@@ -186,6 +186,9 @@ body.garage #hud{visibility:hidden}
   <p>100 % heißt: Der Trainer bremst so stark wie der echte Berg. Das Tempo im Spiel ändert sich dadurch nicht.</p>
   <label>Geist deiner Bestzeit mitfahren lassen<input id="geist" type="checkbox"></label>
   <p>Der Geist fährt deine beste Runde auf der gewählten Strecke noch einmal. Fahrten mit Trainer und mit dem Wattregler haben getrennte Bestzeiten.</p>
+  <label>Ton<input id="ton" type="checkbox"></label>
+  <label>Lautstärke<input id="laut" type="range" min="5" max="100" step="5"></label>
+  <p>Mit der Taste M schaltest du den Ton während der Fahrt aus und ein.</p>
   <p>Gänge schaltest du mit den Pfeiltasten hoch und runter, den Knöpfen unten oder den Lenkertasten deines Zwift Ride. Bei Gang 12 bremst der Trainer wie ohne virtuelle Gänge.</p>
   <div class="bar"><button id="bHome">Startbildschirm</button><button id="bEnd">Fahrt beenden</button><button id="bRides">Fahrten und Strava</button><button id="reset">Neu starten</button><button data-close class="go">Fertig</button></div></dialog>
 <dialog id="dWork"><h2 tabindex="-1" autofocus>Training</h2>
@@ -229,7 +232,7 @@ const smooth=(v,a,b)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
 let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
 
 /* ================= Einstellungen und Fahrzustand ================= */
-const cfg={kg:75,bike:9,real:50,watt:180,best:0,bests:{},tour:'ring',ftp:200,geist:true,zeit:'tag',wetter:'heiter'};
+const cfg={kg:75,bike:9,real:50,watt:180,best:0,bests:{},tour:'ring',ftp:200,geist:true,zeit:'tag',wetter:'heiter',ton:true,laut:60};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('inselrunde')||'{}'))}catch{}
 /* Fahrer und Rad. Jede Auswahl: [Name, kg, Änderung der Luftwiderstandsfläche cdA in m², Rollwiderstand (nur Reifen)].
    Bezug ist ein Fahrer mit 180 cm und 75 kg auf dem Allrounder: 9 kg, cdA 0,32, Rollwiderstand 0,004. Alle Werte sind Richtwerte. */
@@ -269,6 +272,43 @@ const ghostTime=(g,d)=>{const p=g.p,n=p.length-1;if(d>=g.len)return g.t;let a=0,
   const end=a<n?p[a+1]:g.len,dt=a<n?GEIST_S:g.t-n*GEIST_S;return a*GEIST_S+(end>p[a]?(d-p[a])/(end-p[a])*dt:0)};
 const forget=id=>{for(const k of[id,id+'+trainer']){delete ghosts[k];delete cfg.bests[k]}save();keepGhosts()};
 
+/* ================= Ton =================
+   Alles wird live erzeugt, es gibt keine Audiodateien. Browser erlauben Ton erst nach dem ersten Tipp oder Tastendruck */
+const sound=(()=>{
+ let A=null,out,L={},hiss,phase=0,birdAt=0,beastAt=0;
+ const to=(p,v,s=.12)=>p.setTargetAtTime(v,A.currentTime,s);
+ const build=()=>{
+  A=new(self.AudioContext||self.webkitAudioContext)();out=A.createGain();out.gain.value=0;const c=A.createDynamicsCompressor();out.connect(c).connect(A.destination);
+  const n=A.sampleRate*5,noise=pink=>{const b=A.createBuffer(1,n,A.sampleRate),d=b.getChannelData(0);let l=0,m=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;if(pink){l=.985*l+.05*w;m=.85*m+.12*w;d[i]=(l+m*.5+w*.02)*2}else d[i]=w*.5}
+    const f=A.sampleRate*.2|0;for(let i=0;i<f;i++){const k=i/f;d[n-f+i]=d[n-f+i]*Math.sqrt(1-k)+d[i]*Math.sqrt(k)}return b}, // Ende in den Anfang überblenden, damit die Schleife nicht knackt
+   white=noise(false),pink=noise(true);hiss=white;
+  const layer=(buf,...filters)=>{const s=A.createBufferSource(),g=A.createGain();s.buffer=buf;s.loop=true;s.loopStart=.2;s.loopEnd=5;g.gain.value=0;let q=s;const fs=filters.map(([type,freq,Q=.7])=>{const f=A.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=Q;q=q.connect(f);return f});q.connect(g).connect(out);s.start(0,Math.random()*4);return{g:g.gain,f:fs.map(f=>f.frequency)}};
+  L={wind:layer(pink,['bandpass',400,.6]),tyre:layer(white,['lowpass',600],['highpass',90]),wet:layer(white,['bandpass',3200,.5]),chain:layer(white,['bandpass',2600,4]),sea:layer(pink,['lowpass',650]),rain:layer(white,['highpass',1100],['lowpass',7500])};
+  const o=A.createOscillator(),k=33,re=new Float32Array(k).fill(1),g=A.createGain(),f=A.createBiquadFilter();re[0]=0;o.setPeriodicWave(A.createPeriodicWave(re,new Float32Array(k)));o.frequency.value=60;f.type='bandpass';f.frequency.value=2700;f.Q.value=.8;g.gain.value=0;o.connect(f).connect(g).connect(out);o.start();L.hub={g:g.gain,f:[o.frequency]}}; // Klicken des Freilaufs
+ const note=(type,f0,f1,at,len,vol,pan=0)=>{const o=A.createOscillator(),g=A.createGain(),p=A.createStereoPanner(),t=A.currentTime+at;o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+len);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+Math.min(.012,len*.3));g.gain.exponentialRampToValueAtTime(.0004,t+len);p.pan.value=pan;o.connect(g).connect(p).connect(out);o.start(t);o.stop(t+len+.02)};
+ const on=()=>A&&cfg.ton&&A.state==='running';
+ const bird=()=>{const pan=Math.random()*1.6-.8,f=2300+Math.random()*2200,n=2+Math.random()*5|0,v=.012+Math.random()*.03,up=Math.random()<.5;for(let i=0;i<n;i++)note('sine',f*(up?.85:1.15)*(1+Math.random()*.08),f*(up?1.15:.85),i*(.09+Math.random()*.05),.07+Math.random()*.05,v,pan)};
+ const cricket=()=>{const pan=Math.random()*1.6-.8,f=4100+Math.random()*500;for(let i=0;i<4;i++)note('sine',f,f,i*.055,.045,.012,pan)};
+ const beasts={kuh(v,p){for(const[f,k]of[[562,1],[845,.7],[1420,.25]])note('triangle',f,f*.995,0,.5,v*k,p);if(Math.random()<.6)for(const[f,k]of[[562,.8],[845,.5]])note('triangle',f,f*.995,.24,.4,v*k,p)},
+  schaf(v,p){for(let i=0;i<7;i++)note('sawtooth',430-i*8,400-i*8,i*.075,.08,v*.35,p)}};
+ return{
+  wake(){if(!cfg.ton)return;try{if(!A)build();if(A.state!=='running')A.resume();to(out.gain,cfg.laut/100*1.4,.2)}catch(e){console.warn('Ton:',e.message)}},
+  apply(){if(cfg.ton)this.wake();else if(A)A.suspend()},
+  ping(kind){if(!on())return;
+   if(kind==='gang')return note('square',1500,500,0,.03,.05),note('triangle',300,180,.015,.05,.12);
+   ({runde:[523,659,784],rekord:[523,659,784,1047,1319],schritt:[784,1047]})[kind].forEach((f,i)=>{note('triangle',f,f,i*.13,.55,.16);note('sine',f*2,f*2,i*.13,.35,.05)})},
+  frame(dt,q){ // q: Tempo, Trittfrequenz, Watt, Meer 0 bis 1, Regen 0 bis 1, Nässe, Nacht, nächstes Tier
+   if(!on())return;const go=q.still?0:1,v=q.v*go,s=Math.min(1,v/16);
+   to(L.wind.g,.55*s*s+.02*go);to(L.wind.f[0],280+v*48);to(L.tyre.g,.13*Math.min(1,v/11));to(L.tyre.f[0],350+v*38);to(L.wet.g,.11*q.wet*s);
+   phase+=dt*q.cad/60*2*Math.PI;to(L.chain.g,go&&q.cad>20&&q.w>0?.035*(.55+.45*Math.sin(phase*2)):0,.03);
+   const roll=go&&v>1.2&&(q.cad<20||q.w<=0);to(L.hub.g,roll?.05:0,.05);if(v>0)to(L.hub.f[0],Math.max(12,v/2.1*24),.08);
+   const T=A.currentTime;to(L.sea.g,go*q.sea*(.32+.2*Math.sin(T*.62)*Math.sin(T*.23+1)),.4);to(L.rain.g,go*q.rain*.13,.5);
+   if(go&&T>birdAt){birdAt=T+(q.night>.6?.5+Math.random()*1.3:1.2+Math.random()*5);if(q.rain<.3)q.night>.6?cricket():q.night<.2&&q.sea<.8&&bird()}
+   if(go&&q.beast&&T>beastAt){beastAt=T+1.4+Math.random()*4;beasts[q.beast.kind]?.(.09*(1-q.beast.m/80)**1.5,q.beast.pan)}},
+  get ctx(){return A},get out(){return out}}})();
+for(const n of['pointerdown','keydown'])document.addEventListener(n,()=>sound.wake());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)sound.ctx?.suspend();else if(sound.ctx)sound.wake()});
+
 /* ================= Virtuelle Gänge =================
    Gang 12 ist neutral. Ein anderer Gang ändert die Kraft am Pedal so, als liefe das Rad bei gleicher Trittfrequenz schneller oder langsamer. */
 const RATIO=[.75,.87,.99,1.11,1.23,1.38,1.53,1.68,1.86,2.04,2.22,2.4,2.61,2.82,3.03,3.24,3.49,3.74,3.99,4.24,4.54,4.84,5.14,5.49], NEUTRAL=12;
@@ -281,7 +321,7 @@ const inGear=grade=>{ // Steigung, die der Trainer in diesem Gang nachstellen mu
 function shift(n){
   if(erg)return $(n>0?'woMore':'woLess').click(); // bei fester Wattvorgabe ändern die Tasten die Vorgabe
   const g=clamp(cfg.gang+n,1,RATIO.length);if(g===cfg.gang)return;
-  cfg.gang=g;save();showShift();lastSim=Math.min(lastSim,performance.now()-800); // gleich an den Trainer schicken
+  cfg.gang=g;save();sound.ping('gang');showShift();lastSim=Math.min(lastSim,performance.now()-800); // gleich an den Trainer schicken
 }
 const showShift=()=>{$('shift').hidden=!control||erg;const t='Gang '+cfg.gang;if($('gNow').textContent!==t)$('gNow').textContent=t};
 $('gDown').onclick=()=>shift(-1);$('gUp').onclick=()=>shift(1);
@@ -1197,6 +1237,11 @@ const weather=(dt,e)=>{
  if(!from&&clock_.value>turnAt&&!paused){const o=['heiter','wolken','regen','nebel','heiter','wolken'].filter(k=>k!==goalAir);goalAir=o[Math.random()*o.length|0];from=airNow;turnAt=clock_.value;step_=0}
  if(from){const k=smooth(clock_.value,turnAt,turnAt+30),last=k>=1;if(last||clock_.value>turnAt+step_*1.2){step_++;airNow=last?SKIES[goalAir]:blendOf(from,SKIES[goalAir],k);light(TIMES[timeNow],airNow,last||step_%5===0);if(last){from=null;turnAt=clock_.value+240+Math.random()*240}}}};
 self.skyChanged=applySky;
+/* Was es an dieser Stelle zu hören gibt: Meeresnähe und das nächste Tier */
+let hearT=9,coast=0,close=null;
+const hear=(dt,w,cad)=>{if((hearT+=dt)>.5){hearT=0;const p=me.g.position;let n=0;for(const r of[40,90,160])for(let i=0;i<8;i++)if(ground(p.x+Math.cos(i*PI/4)*r,p.z+Math.sin(i*PI/4)*r)<.2)n+=r<60?2:1;coast=Math.min(1,n/12);
+  close=null;let m=80;for(const h of herd)if(h.kind==='kuh'||h.kind==='schaf'){const x=h.x-p.x,z=h.z-p.z,d=Math.hypot(x,z);if(d<m){m=d;close={kind:h.kind,m:d,pan:clamp((x*-Rt.z+z*Rt.x)/(d+5),-1,1)}}}}
+ sound.frame(dt,{v:ride.v,cad,w,sea:coast,rain:drops,wet:airNow?.wet||0,night:TIMES[timeNow]?.night||0,beast:close,still:paused||lobby||garage})};
 
 /* Pro Bild: Wind, Bäume, Gras. Ist das Gerät zu langsam, wird die Grafik stufenweise einfacher */
 let wT=9,fT=0,fN=0,level=0;
@@ -1219,7 +1264,7 @@ const rival=()=>{if(!cfg.geist)return null;const g=ghosts[mark()];return g&&Math
 const lapDone=()=>{ // Runde oder GPX-Strecke zu Ende: mit der Bestzeit vergleichen, liefert den Satz für die Meldung
   const t=ride.lapT,k=mark(ride.lapReal>t*.98),old=best(k),rec=!old||t<old,len=lap(),full=ride.trace.length>=Math.floor(t/GEIST_S);
   if(rec){cfg.bests[k]=[Math.round(len),t];save();if(full)ghosts[k]={len,t,p:ride.trace.map(d=>Math.round(d*10)/10)};else delete ghosts[k];keepGhosts()}
-  ride.laps.push({t:+t.toFixed(1),rec});ride.lapT=0;ride.lapReal=0;ride.trace=[0];
+  sound.ping(rec?'rekord':'runde');ride.laps.push({t:+t.toFixed(1),rec});ride.lapT=0;ride.lapReal=0;ride.trace=[0];
   return clock(t)+(!old?'. Deine erste Bestzeit!':rec?'. Neue Bestzeit, '+dec(old-t)+' s schneller!':', '+dec(t-old)+' s hinter der Bestzeit.')};
 const NS='http://www.w3.org/2000/svg',dot=(r,c)=>{const e=document.createElementNS(NS,'circle');e.setAttribute('r',r);e.setAttribute('fill',c);e.setAttribute('stroke','#10303a');e.setAttribute('stroke-width',14);return e};
 for(const b of BOTS)b.dot=dot(b.fast===undefined?40:28,'#ffd24a');const myDot=dot(66,'#ff5a3c'),ghostDot=dot(50,'#bfe9ff');
@@ -1282,7 +1327,7 @@ const tick=dt=>{
   if(garage){me.g.visible=true;me.step(dt,0,28);if(!drag)spin+=dt*.18;const a=Math.atan2(Rt.x,Rt.z)+spin;
     eye.set(p.x+Math.sin(a)*gDist,p.y+1.35,p.z+Math.cos(a)*gDist);eye.y=Math.max(eye.y,ground(eye.x,eye.z)+.5);look.copy(p);look.y+=.93}
   spook(dt);
-  C.position.copy(eye);C.lookAt(look);sky.position.copy(eye);world(dt,eye,ride.d);sun.target.position.copy(p);sun.position.copy(p).addScaledVector(SUN,120);
+  C.position.copy(eye);C.lookAt(look);sky.position.copy(eye);world(dt,eye,ride.d);hear(dt,w,cad);sun.target.position.copy(p);sun.position.copy(p).addScaledVector(SUN,120);
   boats.forEach((b,i)=>{b.position.y=Math.sin(now/900+i)*.3;b.rotation.z=Math.sin(now/1100+i*2)*.06});
   shownW+=(w-shownW)*Math.min(1,dt*4);if((hudT+=dt)>.2){hudT=0;hud(paused?0:shownW,paused?0:cad,grade)}
 };
@@ -1297,7 +1342,7 @@ const LAP=[]; // Steigungen der gewählten Strecke für die Schätzung in der Ga
 for(const q of TOURS)q.marks=PASS.flatMap(([n,d,,r=ring])=>{const p=on(r,()=>at(d)),o=[];q.P.forEach((a,i)=>{if(Math.hypot(a.x-p.x,a.z-p.z)<4&&!(i*q.STEP-(o.at(-1)?.[1]??-99)<50))o.push([n,i*q.STEP])});return o}).filter(m=>on(q,()=>at(m[1]-300).y<at(m[1]).y-6)).sort((a,b)=>a[1]-b[1]).filter((m,i,l)=>!i||m[1]-l[i-1][1]>250); // nur bergauf erreichte Höhen, welche Passhöhen auf der Strecke liegen
 isle={tours:TOURS,get now(){return way},use(id){use(TOURS.find(q=>q.id===id)||TOURS[0]);LAP.length=0;startGate.put(0);for(const c of chunks)c.k=undefined;wT=9;first=true;drawCourse()}};
 isle.use(cfg.tour);applySky();gather();
-self.__sim={gather,reroute,pack,GROUP,ROAD,seen,cfg,inGear,setPedal(v){pedal=v},ride,isle,roads,joints,TOURS,samp,D,BOTS,get LEN(){return LEN},TOP,tick,gradeAt,readBike,live,ground,get P(){return P},get me(){return me},get my(){return my},push,herd,pods,C,R,S,drawCourse,shot(){first=true;hudT=1;wT=9;tick(.016);R.render(S,C)},setCam(c){cam=c}};
+self.__sim={gather,reroute,pack,GROUP,ROAD,seen,cfg,sound,inGear,setPedal(v){pedal=v},ride,isle,roads,joints,TOURS,samp,D,BOTS,get LEN(){return LEN},TOP,tick,gradeAt,readBike,live,ground,get P(){return P},get me(){return me},get my(){return my},push,herd,pods,C,R,S,drawCourse,shot(){first=true;hudT=1;wT=9;tick(.016);R.render(S,C)},setCam(c){cam=c}};
 restart=keepWork=>{keepRide();Object.assign(ride,{d:0,v:5,t:0,up:0,lapT:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[]});gather();first=true;logT=0;if(work)keepWork===true?startWork(work.plan):stopWork();setPause(false)};
 $('bCam').onclick=()=>{cam=(cam+1)%3;first=true};
 
@@ -1350,11 +1395,12 @@ $('bPause').onclick=()=>{$('msg').hidden=true;setPause(!paused);if(paused)keepRi
 $('reset').onclick=()=>{$('dSet').close();restart()};
 const watt=w=>{cfg.watt=clamp(w,0,500);$('slider').value=cfg.watt;save()};
 $('slider').oninput=e=>watt(+e.target.value);$('minus').onclick=()=>watt(cfg.watt-10);$('plus').onclick=()=>watt(cfg.watt+10);
-addEventListener('keydown',e=>{if(lobby||e.target.tagName==='INPUT'||document.querySelector('dialog[open]'))return;const n=e.key==='ArrowUp'?1:e.key==='ArrowDown'?-1:0;if(n){e.preventDefault();control?shift(n):live.trainer||watt(cfg.watt+n*10)}if(e.key===' '&&e.target.tagName!=='BUTTON')$('bPause').click();if(e.key==='c')$('bCam').click()});
+addEventListener('keydown',e=>{if(lobby||e.target.tagName==='INPUT'||document.querySelector('dialog[open]'))return;const n=e.key==='ArrowUp'?1:e.key==='ArrowDown'?-1:0;if(n){e.preventDefault();control?shift(n):live.trainer||watt(cfg.watt+n*10)}if(e.key===' '&&e.target.tagName!=='BUTTON')$('bPause').click();if(e.key==='c')$('bCam').click();if(e.key==='m'){ton(!cfg.ton);say(cfg.ton?'Ton an':'Ton aus',1500)}});
 document.addEventListener('pointerdown',awake,{once:true});
 $('bTrain').onclick=()=>{$('gearRide').append($('gear'));showGear();$('dTrain').showModal()};$('bSet').onclick=()=>$('dSet').showModal();
 for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close();
 for(const k of['real','ftp']){$(k).value=cfg[k];$(k).onchange=e=>{const i=e.target,v=clamp(+i.value||cfg[k],+i.min,+i.max);i.value=cfg[k]=v;save()}}
+const ton=on=>{cfg.ton=$('ton').checked=on;save();sound.apply()};$('ton').checked=cfg.ton;$('ton').onchange=e=>ton(e.target.checked);$('laut').value=cfg.laut;$('laut').oninput=e=>{cfg.laut=+e.target.value;save();sound.wake()};
 $('geist').checked=cfg.geist;$('geist').onchange=e=>{cfg.geist=e.target.checked;save()};
 const showReal=()=>$('realOut').textContent=$('real').value+' %';$('real').oninput=showReal;showReal();
 watt(cfg.watt);
@@ -1413,7 +1459,7 @@ function stopWork(){
   $('ftpTake').onclick=()=>{cfg.ftp=clamp(ftp,60,500);$('ftp').value=cfg.ftp;save();$('ftpNew').hidden=true;listPlans()};$('ftpNew').hidden=false;openWork();
 }
 const goalNow=()=>{const s=work.plan.steps[work.i];return s[1]===null?null:mix(s[1],s[2],work.t/s[0])*cfg.ftp*work.bias};
-const nextStep=()=>{work.t=0;if(++work.i>=work.plan.steps.length){stopWork();say('Workout geschafft. Ab hier fährst du wieder frei.',9000)}};
+const nextStep=()=>{sound.ping('schritt');work.t=0;if(++work.i>=work.plan.steps.length){stopWork();say('Workout geschafft. Ab hier fährst du wieder frei.',9000)}};
 function workTick(dt,cad){ // liefert die Zielwatt oder null, wenn frei gefahren wird
   if(!work)return null;work.t+=dt;if(work.t>=work.plan.steps[work.i][0])nextStep();if(!work)return null;
   const g=goalNow();if(g===null)return null;
