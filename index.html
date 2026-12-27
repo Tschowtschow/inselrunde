@@ -1761,48 +1761,53 @@ function oncoming(dt){
 }
 const face=b=>{put(b.r,b.d,b.x,-bend(b.d,b.v));b.r.g.rotation.y+=Math.PI;b.r.g.rotation.x*=-1}; // in die Gegenrichtung drehen
 /* ================= Ortsschildsprint =================
-   Vor einer Ortseinfahrt fordert dich ab und zu ein Fahrer in deiner Nähe heraus. Ablauf: ask (Frage), ready (nebeneinander zur Startlinie rollen), run (Sprint).
+   Vor einer Ortseinfahrt fordert dich ab und zu ein Fahrer in deiner Nähe heraus. Ablauf: ask (Frage), ready (nebeneinander zum Ortsschild rollen), run (Sprint).
+   Der Sprint startet genau am Ortsschild. Ziel ist das Schild am Ortsausgang, wenn es passend nah liegt, sonst ein Bogen nach 300 m.
    Der Gegner hat dein Gewicht und deinen Luftwiderstand, es zählen also Watt und Windschatten. Seine Leistung richtet sich nach deinen letzten Sprints. */
 const ASK_S=12, SHIRT=5; // Sekunden zum Antworten; Siege bis zum Ortsschild-Trikot
 let events=null; // Zufallsereignisse, siehe ereignisse.js
 let duel=null, lookT=0, asked=-1e9, askedAt=-1e9, chalkT=0; // asked: Meter des zuletzt geprüften Schilds; askedAt: Fahrzeit der letzten Frage
-const chalk=new T.Mesh(new T.PlaneGeometry(7.6,1).rotateX(-PI/2),new T.MeshStandardMaterial({map:tex(paint(512,64,(g,w,h)=>{for(let i=0;i<32;i++)for(let j=0;j<4;j++){g.fillStyle=(i+j)%2?'#f4f2ea':'#16191b';g.fillRect(i*16,j*16,16,16)}})),roughness:.9,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-12}));chalk.receiveShadow=true;chalk.visible=false;S.add(chalk); // Ziellinie am Schild
+const chalk=new T.Mesh(new T.PlaneGeometry(7.6,1).rotateX(-PI/2),new T.MeshStandardMaterial({map:tex(paint(512,64,(g,w,h)=>{for(let i=0;i<32;i++)for(let j=0;j<4;j++){g.fillStyle=(i+j)%2?'#f4f2ea':'#16191b';g.fillRect(i*16,j*16,16,16)}})),roughness:.9,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-12}));chalk.receiveShadow=true;chalk.visible=false;S.add(chalk); // Ziellinie
+const startLine=new T.Mesh(new T.PlaneGeometry(7.6,.4).rotateX(-PI/2),new T.MeshStandardMaterial({color:0xf4f2ea,roughness:.9,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-12}));startLine.receiveShadow=true;startLine.visible=false;S.add(startLine); // Startlinie am Ortsschild
+const arch=gate(0,'ZIEL','#16191b');arch.visible=false;
 const freed=()=>{const b=duel?.b;duel=null;$('duel').hidden=true;if(b){b.on=b.skip=null;b.cool=5}}; // der Gegner fährt wieder sein eigenes Tempo
-const dropDuel=()=>{freed();chalk.visible=false;lookT=0;asked=askedAt=-1e9};
+const noLine=()=>{chalk.visible=arch.visible=startLine.visible=false};
+const dropDuel=()=>{freed();noLine();lookT=0;asked=askedAt=-1e9};
 const nextBorder=(a,b)=>{for(let d=a;d<=b;d+=4){const p=at(d);for(const o of borders)if((o.p.x-p.x)**2+(o.p.z-p.z)**2<49&&Math.abs(o.p.y-p.y)<6&&dirAt(d,Rt).dot(o.q)>.6){const t=(o.p.x-p.x)*Rt.x+(o.p.z-p.z)*Rt.z;return{town:o.town,d:d+t}}}return null}; // nächste Ortseinfahrt zwischen a und b, auf jeder Art von Weg
+const townEnd=(from,town)=>{for(let d=from+200;d<=from+380;d+=4){const p=at(d);for(const o of borders)if(o.town===town&&(o.p.x-p.x)**2+(o.p.z-p.z)**2<49&&Math.abs(o.p.y-p.y)<6&&dirAt(d,Rt).dot(o.q)<-.6)return d+(o.p.x-p.x)*Rt.x+(o.p.z-p.z)*Rt.z}return from+300}; // Ziel des Sprints: das Schild am Ortsausgang oder 300 m
 const track=()=>live.trainer?'trainer':'regler';
-function challenge(b,goal,town,len){
-  duel={b,goal,town,len,state:'ask',t:0,go:false,sum:0,secs:0,w:(wins.level[track()]||cfg.ftp*1.5)*chance(.87,1.05)};
-  $('duel').hidden=false;$('duB').hidden=false;$('duL').hidden=true;$('duT').textContent=b.name+' fordert dich zum Sprint bis '+town+' heraus!';sound.ping('duell');b.r.emote('winken');showDuel()}
+function challenge(b,from,town){
+  const goal=townEnd(from,town);duel={b,from,goal,town,len:goal-from,state:'ask',t:0,go:false,sum:0,secs:0,w:(wins.level[track()]||cfg.ftp*1.5)*chance(.87,1.05)};
+  $('duel').hidden=false;$('duB').hidden=false;$('duL').hidden=true;$('duT').textContent=b.name+' fordert dich zum Sprint heraus, Start am Ortsschild '+town+'!';sound.ping('duell');b.r.emote('winken');showDuel()}
 answer=yes=>{if(lobby||paused)return false;if(career?.answer(yes)||events?.answer(yes))return true;if(duel?.state!=='ask')return false;const{b}=duel;
   if(!yes){freed();say(b.name+': Schade, dann beim nächsten Schild.',4000);return true}
   duel.state='ready';duel.go=true;$('duB').hidden=true;$('duL').hidden=false;$('duT').textContent='Sprint gegen '+b.name;sound.ping('schritt');showDuel();
-  finishLine(duel.goal);return true};
-const finishLine=d=>{at(d,chalk.position);dirAt(d,Rt);chalk.rotation.set(-Math.asin(Rt.y),Math.atan2(Rt.x,Rt.z),0,'YXZ');chalk.position.y+=.06;chalk.visible=true};
+  finishLine(duel.goal);arch.put(duel.goal);layLine(startLine,duel.from);arch.visible=true;return true};
+const layLine=(m,d)=>{at(d,m.position);dirAt(d,Rt);m.rotation.set(-Math.asin(Rt.y),Math.atan2(Rt.x,Rt.z),0,'YXZ');m.position.y+=.06;m.visible=true},finishLine=d=>{noLine();layLine(chalk,d)};
 $('duYes').onclick=()=>answer(true);$('duNo').onclick=()=>answer(false);
-const showDuel=()=>{const{b,goal,len,state,t}=duel,m=ride.d-b.d,left=goal-ride.d;
+const showDuel=()=>{const{b,from,goal,len,state,t}=duel,m=ride.d-b.d,left=goal-ride.d;
   if(state==='ask')$('duS').textContent='noch '+Math.max(1,Math.ceil(ASK_S-t))+' s';
-  else if(state==='ready')$('duS').textContent='Start in '+Math.max(0,Math.round(left-len))+' m, dann '+Math.round(len)+' m bis zum Schild';
+  else if(state==='ready')$('duS').textContent='Start am Ortsschild in '+Math.max(0,Math.round(from-ride.d))+' m, dann '+Math.round(len)+' m bis ins Ziel';
   else{$('duT').textContent=Math.abs(m)<.3?'Gleichauf mit '+b.name:dec(Math.abs(m))+' m '+(m>0?'vor ':'hinter ')+b.name;$('duS').textContent='noch '+Math.max(0,Math.round(left))+' m'}
   for(const[id,d]of[['duMe',ride.d],['duHe',b.d]])$(id).style.left=clamp(1-(goal-d)/len,0,1)*100+'%'};
 function lookout(dt){ // steht bald ein Ortsschild an und passt es gerade?
   if((lookT+=dt)<1)return;lookT=0;if(!cfg.sprints||!quiet()||course||work||ride.t<20||ride.v<4||document.querySelector('dialog[open]')||self.turnOpen)return;
-  const len=clamp(ride.v*28,130,300),n=nextBorder(ride.d+len+ride.v*15,ride.d+len+ride.v*24);if(!n||Math.abs(n.d-asked)<60)return;asked=n.d;
-  const hill=(high(n.d)-high(n.d-len))/len*100;if(hill<-3.5||hill>6)return; // bergab rollt man nur, steil bergauf ist es kein Sprint
+  const n=nextBorder(ride.d+ride.v*15,ride.d+ride.v*24);if(!n||Math.abs(n.d-asked)<60)return;asked=n.d;
+  const end=townEnd(n.d,n.town),hill=(high(end)-high(n.d))/(end-n.d)*100;if(hill<-3.5||hill>6)return; // bergab rollt man nur, steil bergauf ist es kein Sprint
   if(askedAt>-1e8&&(ride.t-askedAt<240||Math.random()>.6))return; // das erste Schild einer Fahrt gilt immer, danach ab und zu
-  const b=BOTS.filter(o=>Math.abs(o.d-ride.d)<40&&!o.r.busy).sort(()=>Math.random()-.5)[0];if(!b)return;askedAt=ride.t;challenge(b,n.d,n.town,len)}
+  const b=BOTS.filter(o=>Math.abs(o.d-ride.d)<40&&!o.r.busy).sort(()=>Math.random()-.5)[0];if(!b)return;askedAt=ride.t;challenge(b,n.d,n.town)}
 function duelTick(dt,w,was){ // was: deine Meter vor diesem Schritt
-  if(chalk.visible&&!duel&&!career?.b&&(chalkT+=dt)>8){chalk.visible=false}
+  if(chalk.visible&&!duel&&!career?.b&&(chalkT+=dt)>8)noLine();
   if(!duel)return lookout(dt);
-  const q=duel,{b}=q;if(work||course){freed();chalk.visible=false;return}
+  const q=duel,{b}=q;if(work||course){freed();noLine();return}
   if(q.state==='ready'&&ride.v<.5&&(q.halt=(q.halt||0)+dt)>6){dropDuel();return say('Du hältst an, der Sprint fällt aus.')}
   q.t+=dt;const b0=b.d,gap=b.d-ride.d;
   if(q.state==='run'){const p=clamp(1-(q.goal-b.d)/q.len,0,1),band=gap>5?.88:gap<-5?1.03:1; // hält den Abstand spannend
     b.v=push(b.v,q.w*(p<.5?.88:1.13)*band,my.mass,slope(b.d),my.cda*(gap<-1.5&&gap>-7?.86:1),dt,my.crr);q.sum+=w*dt;q.secs+=dt}
   else b.v+=clamp(ride.v+clamp(-gap*.45,-2,2.5)-b.v,-3*dt,3*dt);
   b.d+=b.v*dt;b.x+=clamp((q.state==='ask'&&Math.abs(gap)>2.5?-1.2:.25)-b.x,-.7*dt,.7*dt);
-  if(q.state==='ask'&&(q.t>ASK_S||q.goal-ride.d<q.len))return void answer(false);
-  if(q.state==='ready'&&q.goal-ride.d<=q.len){q.state='run';q.t=0;sound.ping('los');say('Los!',1500)}
+  if(q.state==='ask'&&(q.t>ASK_S||ride.d>=q.from))return void answer(false);
+  if(q.state==='ready'&&ride.d>=q.from){q.state='run';q.t=0;sound.ping('los');say('Los!',1500)}
   if(ride.d>=q.goal){const f=(q.goal-was)/Math.max(1e-6,ride.d-was);return settleDuel(q.goal-mix(b0,b.d,f))}
   if(q.state==='run'&&b.d>q.goal+120)return settleDuel(ride.d-b.d); // aufgegeben
   showDuel()}
@@ -2281,7 +2286,7 @@ career=self.karriere?.({cfg,save,ride,live,say,sound,konto,slope,high,push,rider
  calm:()=>quiet()&&!work&&!lobby&&!self.turnOpen&&ride.t-askedAt>90&&!document.querySelector('dialog[open]'), // passt gerade eine Herausforderung?
  end:()=>way===roam&&!course?roam.nodes[0]?.d??pathEnd()-60:course?course.len-20:1/0, // so weit steht der Weg fest
  tops:()=>{if(course)return[];const l=way===roam?0:Math.floor(ride.d/LEN)*LEN;return way.marks.map(([n,d])=>[n,d+l])}, // Passhöhen in Metern der Fahrt
- line:d=>{if(d===null)chalk.visible=false;else finishLine(d)},settled:()=>{chalkT=0},
+ line:d=>{if(d===null)noLine();else finishLine(d)},settled:()=>{chalkT=0},
  fit:()=>fit,name:()=>accounts.name,startWork:p=>startWork(p),berge:()=>self.__sim?.berge,tours:()=>TOURS,my:()=>my,way:()=>course?'':way.id,lobby:()=>lobby,rideTour:q=>rideTour(q),
  wear:m=>{if((worn.muster||null)!==m){worn=m?{muster:m}:{};dress()}},
  hold:f=>{setPause(true);f();$('dCareer').addEventListener('close',()=>{if(!lobby&&!ride.done)setPause(false)},{once:true})}})||null; // Fahrt anhalten, solange das Fenster offen ist
