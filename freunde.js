@@ -12,7 +12,7 @@
 self.freunde=api=>{
 const{T,S,C,ride,el,note,clamp,dec,at,dirAt,bend,dot,MAP,FIT,choices,wearing,EMOTES}=api,$=i=>document.getElementById(i);
 const VERSION=1,OTHERS=5,KEY=accounts.key('inselrunde-freunde'),STAY='inselrunde-gruppe',ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789',LEN=12;
-const LANES=[.5,2.5,-.5,3.3,-1.4],TINTS=['#ff5fa2','#7a5cff','#1fb0ff','#ff9a2e','#35b34a']; // je Freund eine Spur neben dir und eine Farbe
+const LANES=[.5,2.5,3.3,-.4,-1.2],TINTS=['#ff5fa2','#7a5cff','#1fb0ff','#ff9a2e','#35b34a']; // je Freund eine Spur neben dir und eine Farbe
 const STUN=[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}];
 const random=n=>{let s='';while(s.length<n)for(const b of crypto.getRandomValues(new Uint8Array(n)))if(b<ABC.length*8&&s.length<n)s+=ABC[b%ABC.length];return s};
 const clean=s=>String(s??'').replace(/[<>&"'`\p{C}\s]+/gu,' ').trim().slice(0,accounts.MAX);
