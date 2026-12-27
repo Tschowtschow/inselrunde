@@ -58,6 +58,7 @@ dialog h4{margin:14px 0 6px;font-size:16px}.pick svg{display:block;width:100%;he
 .item .bar{margin-top:8px}.item a{display:inline-flex;align-items:center;min-height:44px;color:#a8380f;font-weight:700}
 .item .pick{flex:1}
 dialog{border:0;border-radius:18px;background:var(--paper);color:var(--ink);padding:22px;width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto}
+#dSky::backdrop{background:none}
 dialog::backdrop{background:#10303a99}
 dialog h2{margin:0 0 10px;font-size:26px;line-height:1.1}
 dialog p{margin:0 0 12px}
@@ -142,6 +143,7 @@ body.garage #hud{visibility:hidden}
     <h2>Fahrt</h2>
     <div class="opt"><div><b>Strecke</b><small id="oRoute"></small></div><div class="btns"><button id="bRoute" aria-label="Strecke wählen">Wählen</button></div></div>
     <div class="opt"><div><b>Workout</b><small id="oWork"></small></div><div class="btns"><button id="bNoPlan" aria-label="Workout abwählen">Ohne</button><button id="bPlan" aria-label="Workout wählen">Wählen</button></div></div>
+    <div class="opt"><div><b>Tageszeit und Wetter</b><small id="oSky"></small></div><div class="btns"><button id="bSky" aria-label="Tageszeit und Wetter wählen">Wählen</button></div></div>
     <div class="opt" id="rGarage" hidden><div><b>Fahrer und Rad</b><small id="oGarage"></small></div><div class="btns"><button id="bGarageStart" aria-label="Fahrer und Rad anpassen">Anpassen</button></div></div>
     <div class="opt"><div><b>Fahrten und Strava</b><small id="oStrava"></small></div><div class="btns"><button id="bRides2" aria-label="Fahrten und Strava öffnen">Öffnen</button></div></div>
     <div class="foot"><p id="loadmsg" role="status">Die Insel wird gebaut …</p><p id="sMsg" role="status"></p><button id="sGo" class="go" disabled>Losfahren</button></div>
@@ -179,7 +181,7 @@ body.garage #hud{visibility:hidden}
 <dialog id="dTrain"><h2 tabindex="-1" autofocus>Geräte</h2><div id="gearRide"></div>
   <div class="bar"><button data-close>Schließen</button></div></dialog>
 <dialog id="dSet"><h2>Einstellungen</h2>
-  <div class="bar" style="margin:0 0 14px"><button id="bGarage">Fahrer und Rad anpassen</button></div>
+  <div class="bar" style="margin:0 0 14px"><button id="bGarage">Fahrer und Rad anpassen</button><button id="bSky2">Tageszeit und Wetter</button></div>
   <label>Steigung am Trainer<span id="realOut"></span><input id="real" type="range" min="0" max="100" step="10" value="50"></label>
   <p>100 % heißt: Der Trainer bremst so stark wie der echte Berg. Das Tempo im Spiel ändert sich dadurch nicht.</p>
   <label>Geist deiner Bestzeit mitfahren lassen<input id="geist" type="checkbox"></label>
@@ -198,6 +200,10 @@ body.garage #hud{visibility:hidden}
   <label class="wide">Strecke laden (.gpx)<input id="gpx" type="file" accept=".gpx,.xml"></label>
   <p id="fileMsg" role="status" hidden></p>
   <div class="bar"><button data-close class="go">Schließen</button></div></dialog>
+<dialog id="dSky"><h2 tabindex="-1" autofocus>Tageszeit und Wetter</h2>
+  <h3>Tageszeit</h3><div class="opts" id="skyTime"></div><h3>Wetter</h3><div class="opts" id="skyAir"></div>
+  <p style="margin-top:14px">Das Wetter ändert nur, wie die Insel aussieht. Tempo und Widerstand bleiben gleich.</p>
+  <div class="bar"><button data-close class="go">Fertig</button></div></dialog>
 <dialog id="dRides"><h2 tabindex="-1" autofocus>Fahrten</h2>
   <div class="bar" style="margin:0 0 14px"><button id="bProg">Fortschritt ansehen</button></div>
   <div id="stravaBox"><p id="stravaMsg" role="status"></p>
@@ -223,7 +229,7 @@ const smooth=(v,a,b)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
 let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
 
 /* ================= Einstellungen und Fahrzustand ================= */
-const cfg={kg:75,bike:9,real:50,watt:180,best:0,bests:{},tour:'ring',ftp:200,geist:true};
+const cfg={kg:75,bike:9,real:50,watt:180,best:0,bests:{},tour:'ring',ftp:200,geist:true,zeit:'tag',wetter:'heiter'};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('inselrunde')||'{}'))}catch{}
 /* Fahrer und Rad. Jede Auswahl: [Name, kg, Änderung der Luftwiderstandsfläche cdA in m², Rollwiderstand (nur Reifen)].
    Bezug ist ein Fahrer mit 180 cm und 75 kg auf dem Allrounder: 9 kg, cdA 0,32, Rollwiderstand 0,004. Alle Werte sind Richtwerte. */
@@ -562,28 +568,32 @@ const ANI=Math.min(8,R.capabilities.getMaxAnisotropy());
 const S=new T.Scene(),HAZE=new T.Color(0xb9d3e2);S.fog=new T.Fog(HAZE,140,4300);
 const C=new T.PerspectiveCamera(60,1,.3,6000);
 const SUN=new V3(-.6,.62,.5).normalize();
-const lights=s=>{const h=new T.HemisphereLight(0xbfdcff,0x6d6a3c,1.5),d=new T.DirectionalLight(0xffe6bd,3.6);d.position.copy(SUN).multiplyScalar(120);s.add(h,d,d.target);return d};
+const lights=s=>{const h=new T.HemisphereLight(0xbfdcff,0x6d6a3c,1.5),d=new T.DirectionalLight(0xffe6bd,3.6);d.position.copy(SUN).multiplyScalar(120);s.add(h,d,d.target);d.sky=h;return d};
 const sun=lights(S);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
 Object.assign(sun.shadow.camera,{left:-38,right:38,top:38,bottom:-38,near:1,far:300});sun.shadow.normalBias=.05;sun.shadow.bias=-.0004;
 const GL={noise:`float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<6;i++){s+=a*vn(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}`};
-/* Der Himmel wird einmal in eine Textur gemalt und dient auch als Spiegelbild */
+/* Was sich mit Tageszeit und Wetter ändert. Die Grundwerte entsprechen dem heiteren Mittag */
+const U={mid:{value:new T.Color(.22,.47,.82)},zen:{value:new T.Color(.07,.21,.55)},lit:{value:new T.Color(1.25,1.2,1.12)},dark:{value:new T.Color(.5,.58,.7)},far:{value:new T.Color(.3,.44,.58)},glow:{value:new T.Color(1,.78,.5)},
+ ray:{value:new T.Color(1,.85,.6)},cover:{value:.5},murk:{value:0},disc:{value:14},stars:{value:0},day:{value:new T.Color(1,1,1)},fog:{value:new T.Vector2(140,4300)}};
+/* Der Himmel wird in eine Textur gemalt und dient auch als Spiegelbild. Neu gemalt wird nur, wenn sich Tageszeit oder Wetter ändern */
 const skyRT=new T.WebGLRenderTarget(2048,1024,{type:T.HalfFloatType});skyRT.texture.mapping=T.EquirectangularReflectionMapping;skyRT.texture.wrapS=T.RepeatWrapping;
-{const q=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({depthTest:false,uniforms:{s:{value:SUN},hz:{value:HAZE}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
- fragmentShader:`varying vec2 u;uniform vec3 s,hz;${GL.noise}
- float cl(vec2 p){float n=fb(p*1.1+3.7);return smoothstep(.50,.72,n+.16*(fb(p*4.)-.5));}
+let paintSky;{const q=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({depthTest:false,uniforms:{s:{value:SUN},hz:{value:HAZE},...U},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
+ fragmentShader:`varying vec2 u;uniform vec3 s,hz,mid,zen,lit,dark,far,glow;uniform float cover,murk,disc,stars;${GL.noise}
+ float cl(vec2 p){float n=fb(p*1.1+3.7);return smoothstep(cover,cover+.22,n+.16*(fb(p*4.)-.5));}
  void main(){float th=(u.y-.5)*3.14159265,ph=(u.x-.5)*6.2831853;vec3 n=vec3(cos(th)*cos(ph),sin(th),cos(th)*sin(ph));
  float y=max(n.y,0.),d=max(dot(n,s),0.);
- vec3 c=mix(hz*1.02,vec3(.22,.47,.82),pow(smoothstep(0.,.42,y),.75));c=mix(c,vec3(.07,.21,.55),smoothstep(.25,1.,y));
- c+=vec3(1.,.78,.5)*(pow(d,6.)*.12+pow(d,60.)*.35);c+=vec3(1.,.92,.75)*smoothstep(.9990,.9996,d)*14.;
+ vec3 c=mix(hz*1.02,mid,pow(smoothstep(0.,.42,y),.75));c=mix(c,zen,smoothstep(.25,1.,y));
+ c+=glow*(pow(d,6.)*.12+pow(d,60.)*.35);c+=mix(glow,vec3(1.),.6)*smoothstep(.9990,.9996,d)*disc;
+ if(stars>0.){vec2 g=vec2(ph*cos(th)*70.,th*70.),i=floor(g);float h=h2(i);vec2 o=vec2(h2(i+7.),h2(i+13.))*.6+.2;c+=vec3(.8,.88,1.)*stars*step(.86,h)*smoothstep(.13,.02,length(fract(g)-o))*(.25+h2(i+3.))*smoothstep(.03,.25,n.y);}
  if(n.y>.01){vec2 p=n.xz/(n.y+.11);float k=cl(p),l=cl(p+s.xz*.16);float sh=clamp(k-l*.75+.42,0.,1.);
-  vec3 cc=mix(vec3(.50,.58,.70),vec3(1.25,1.2,1.12),sh);cc=mix(cc,hz*1.12,smoothstep(.22,.02,n.y)*.75);c=mix(c,cc+vec3(1.,.8,.5)*pow(d,10.)*.3,k*smoothstep(.015,.11,n.y)*.94);}
+  vec3 cc=mix(dark,lit,sh);cc=mix(cc,hz*1.12,smoothstep(.22,.02,n.y)*.75);c=mix(c,cc+glow*pow(d,10.)*.3,k*smoothstep(.015,.11,n.y)*.94);}
  float a=ph*3.,r=.012+.040*smoothstep(.42,.8,fb(vec2(cos(ph)*4.+9.,sin(ph)*4.+2.)))*(.55+.7*fb(vec2(cos(ph)*14.,sin(ph)*14.)));
- float m=smoothstep(.42,.5,fb(vec2(cos(ph)*4.+9.,sin(ph)*4.+2.)));c=mix(c,mix(hz,vec3(.30,.44,.58),.5),smoothstep(r+.0015,r-.0015,n.y)*m);
- gl_FragColor=vec4(c,1.);}`}));
- const s=new T.Scene();s.add(q);R.setRenderTarget(skyRT);R.render(s,new T.Camera());R.setRenderTarget(null)}
-{const g=new T.PMREMGenerator(R);S.environment=g.fromEquirectangular(skyRT.texture).texture;g.dispose()}
+ float m=smoothstep(.42,.5,fb(vec2(cos(ph)*4.+9.,sin(ph)*4.+2.)));c=mix(c,mix(hz,far,.5),smoothstep(r+.0015,r-.0015,n.y)*m);
+ gl_FragColor=vec4(mix(c,hz,murk*smoothstep(1.3,.1,n.y)),1.);}`}));
+ const s=new T.Scene(),cam=new T.Camera(),g=new T.PMREMGenerator(R);let env=null;s.add(q);
+ paintSky=mirror=>{R.setRenderTarget(skyRT);R.render(s,cam);R.setRenderTarget(null);if(mirror){env=g.fromEquirectangular(skyRT.texture,env);S.environment=env.texture}};paintSky(true)}
 const EQ='vec3 skyAt(vec3 n){return texture2D(sk,vec2(atan(n.z,n.x)/6.2831853+.5,asin(clamp(n.y,-1.,1.))/3.14159265+.5)).rgb;}';
 const sky=new T.Mesh(new T.SphereGeometry(5000,48,24),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{sk:{value:skyRT.texture}},
  vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -715,9 +725,9 @@ const sea=new T.Mesh();
  const nt=new T.DataTexture(d,n,n);nt.wrapS=nt.wrapT=T.RepeatWrapping;nt.generateMipmaps=true;nt.minFilter=T.LinearMipmapLinearFilter;nt.magFilter=T.LinearFilter;nt.anisotropy=ANI;nt.needsUpdate=true;
  const hd=new Uint8Array((GX+1)*(G+1)*4);for(let i=0;i<H.length;i++)hd[i*4]=clamp((H[i]+16)*12,0,255);
  const ht=new T.DataTexture(hd,GX+1,G+1);ht.minFilter=ht.magFilter=T.LinearFilter;ht.needsUpdate=true;
- const water=lake=>new T.ShaderMaterial({defines:lake?{LAKE:1}:{},uniforms:{t:clock_,nt:{value:nt},ht:{value:ht},sk:{value:skyRT.texture},s:{value:SUN},hz:{value:HAZE}},
+ const water=lake=>new T.ShaderMaterial({defines:lake?{LAKE:1}:{},uniforms:{t:clock_,nt:{value:nt},ht:{value:ht},sk:{value:skyRT.texture},s:{value:SUN},hz:{value:HAZE},day:U.day,ray:U.ray,fog_:U.fog},
   vertexShader:'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
-  fragmentShader:`varying vec3 w;uniform float t;uniform sampler2D nt,ht,sk;uniform vec3 s,hz;${EQ}
+  fragmentShader:`varying vec3 w;uniform float t;uniform sampler2D nt,ht,sk;uniform vec3 s,hz,day,ray;uniform vec2 fog_;${EQ}
   void main(){vec3 v=cameraPosition-w;float d=length(v);v/=d;
   vec2 a=texture2D(nt,w.xz/19.+t*vec2(.018,.011)).xy+texture2D(nt,w.zx/61.-t*vec2(.008,.012)).xy+texture2D(nt,w.xz/240.+t*.003).xy-1.5;
   vec3 n=normalize(vec3(a.x*.42,1.,a.y*.42));
@@ -727,10 +737,10 @@ const sea=new T.Mesh();
   #endif
   vec3 r=reflect(-v,n);r.y=abs(r.y)+.02;float f=.03+.97*pow(1.-max(dot(n,v),0.),5.);f=min(f,.72);
   vec3 c=mix(vec3(.10,.46,.44),vec3(.012,.15,.24),smoothstep(0.,9.,dep));c=mix(c,vec3(.46,.55,.42),smoothstep(1.6,0.,dep)*.6);
-  c=c*(.85+.5*a.x)+vec3(.0);c=mix(c,min(skyAt(normalize(r)),vec3(1.6)),f);
-  c+=vec3(1.,.85,.6)*pow(max(dot(normalize(v+s),n),0.),420.)*5.;
-  float fo=a.y*1.4+sin(dep*3.2+t*.9)*.35;c=mix(c,vec3(.93),smoothstep(.95,.35,dep+fo*.6)*.8);c=mix(c,vec3(.9),smoothstep(.12,.3,sin(dep*2.4+t*.7)*.3+a.x-.25)*smoothstep(3.2,1.2,dep)*.5);
-  c=mix(c,hz,smoothstep(140.,4300.,d));gl_FragColor=vec4(c,1.);
+  c=c*(.85+.5*a.x)*day;c=mix(c,min(skyAt(normalize(r)),vec3(1.6)),f);
+  c+=ray*pow(max(dot(normalize(v+s),n),0.),420.)*5.;
+  float fo=a.y*1.4+sin(dep*3.2+t*.9)*.35;c=mix(c,vec3(.93)*day,smoothstep(.95,.35,dep+fo*.6)*.8);c=mix(c,vec3(.9)*day,smoothstep(.12,.3,sin(dep*2.4+t*.7)*.3+a.x-.25)*smoothstep(3.2,1.2,dep)*.5);
+  c=mix(c,hz,smoothstep(fog_.x,fog_.y,d));gl_FragColor=vec4(c,1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
   }`});
@@ -822,13 +832,13 @@ const treeGeo={
   const g=merge(cards),p=g.attributes.position,c=g.attributes.color;for(let i=0;i<p.count;i++){const r=Math.hypot(p.getX(i),p.getZ(i)),f=.55+.6*Math.min(1,r/1.7);c.setXYZ(i,c.getX(i)*f,c.getY(i)*f,c.getZ(i)*f)}
   return[merge([branch(new V3(0,-.3,0),new V3(0,9.4,0),.24,.03)]),g,6.2,10.8]},
  cypress(){const cards=[];for(let i=0;i<64;i++){const k=i/64,y=.9+k*6.9,r=.62*Math.pow(Math.sin(Math.min(1,k*1.05+.12)*PI*.93),.7),a=i*2.4;cards.push(card(new V3(Math.cos(a)*r,y,Math.sin(a)*r),new V3(0,y-.3,0),rnd()*.5-.25,rnd()*6.28,rnd()*6,1.05,1.35,.85+k*.4+rnd()*.2))}return[merge([branch(new V3(0,-.3,0),new V3(0,3,0),.15,.1)]),merge(cards),3,9]}};
-const forests=[],nearT={value:new V3(1e6,0,0)}; // Mitte und Radius, in dem statt der Bilder echte Bäume stehen
+const farM={},forests=[],nearT={value:new V3(1e6,0,0)}; // Mitte und Radius, in dem statt der Bilder echte Bäume stehen
 for(const k in kinds){const[wood,leaves,w,h]=treeGeo[k](),spots=kinds[k],n=spots.length;
  const wm=new T.MeshLambertMaterial({map:barkT}),lm=windy(new T.MeshLambertMaterial({map:k==='fir'?firT:k==='palm'?palmT:leafT,alphaTest:.42,side:T.DoubleSide,vertexColors:true,color:k==='cypress'?0x9fb58c:k==='fir'?0xffffff:0xfafff0}),k==='cypress'?.03:k==='palm'?.035:.05);
  const rt=new T.WebGLRenderTarget(1024,512,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,samples:4});
  {const s=new T.Scene();lights(s);s.add(new T.Mesh(wood,wm),new T.Mesh(leaves,lm));const cam=new T.OrthographicCamera(-w/2,w/2,h,0,.1,80);R.setClearColor(0,0);R.autoClear=false;rt.scissorTest=true;
   for(let i=0;i<4;i++){rt.viewport.set(i*256,0,256,512);rt.scissor.set(i*256,0,256,512);cam.position.set(Math.sin(i*PI/2)*40,0,Math.cos(i*PI/2)*40);cam.lookAt(0,0,0);R.setRenderTarget(rt);R.clear();R.render(s,cam)}R.setRenderTarget(null);R.autoClear=true}
- const fm=new T.MeshBasicMaterial();fm.onBeforeCompile=s=>{s.uniforms.at={value:rt.texture};s.uniforms.nearT=nearT;
+ const fm=farM[k]=new T.MeshBasicMaterial();fm.onBeforeCompile=s=>{s.uniforms.at={value:rt.texture};s.uniforms.nearT=nearT;
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vU;uniform vec3 nearT;').replace('#include <project_vertex>',`vec4 wp=instanceMatrix*vec4(0.,0.,0.,1.);float sc=length(instanceMatrix[1].xyz);vec2 f=normalize(cameraPosition.xz-wp.xz);
    wp.xyz+=vec3(f.y,0.,-f.x)*position.x*sc+vec3(0.,position.y*sc,0.);vec4 mvPosition=viewMatrix*wp;gl_Position=projectionMatrix*mvPosition;vU=vec2((clamp(uv.x,.01,.99)+floor(mod(atan(f.x,f.y)/1.5707963+.5,4.)))/4.,uv.y);if(distance(wp.xz,nearT.xy)<nearT.z)gl_Position=vec4(2.,2.,2.,1.);`);
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vU;uniform sampler2D at;').replace('#include <map_fragment>','vec4 tx=texture2D(at,vU);if(tx.a<.36)discard;diffuseColor.rgb*=tx.rgb/tx.a;')};
@@ -868,7 +878,10 @@ const showGrass=(d,all)=>{const K=Math.floor(LEN/CH),c=Math.floor(((d%LEN)+LEN)%
  for(const q of chunks){const e=q.k===undefined?99:off(q),v=e>=-1&&e<=4;q[0].visible=q[1].visible=v&&lush>0;q[0].count=q[0].full*lush*(e>2?.55:1)|0}};
 
 /* ================= Häuser, Kirche, Hafen ================= */
-const faceT=v=>tex(paint(512,512,(g,w,h)=>{g.fillStyle='#f1ece2';g.fillRect(0,0,w,h);for(let i=0;i<130;i++){g.fillStyle=rnd()<.5?'rgba(255,255,255,.1)':'rgba(120,95,65,.055)';wrapDot(g,w,h,rnd()*w,rnd()*h,14+rnd()*50)}
+/* Fensterlicht für die Nacht, an denselben Stellen wie auf der Fassade */
+const paneT=v=>tex(paint(512,512,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);const on=(x,y,W,H_)=>{const q=g.createLinearGradient(0,y,0,y+H_);q.addColorStop(0,'#ffdf9e');q.addColorStop(1,'#e08a34');g.fillStyle=q;g.fillRect(x,y,W,H_);g.fillStyle='#3a2a18';g.fillRect(x+W/2-2.5,y,5,H_);g.fillRect(x,y+H_*.45,W,5)};
+  for(const x of[[96,368],[232],[232,368]][v])on(x,70,48,88);if(v!==1)on(96,300,48,92);else on(340,306,130,130)}));
+const glowM=[],faceT=v=>tex(paint(512,512,(g,w,h)=>{g.fillStyle='#f1ece2';g.fillRect(0,0,w,h);for(let i=0;i<130;i++){g.fillStyle=rnd()<.5?'rgba(255,255,255,.1)':'rgba(120,95,65,.055)';wrapDot(g,w,h,rnd()*w,rnd()*h,14+rnd()*50)}
   const q=g.createLinearGradient(0,h*.72,0,h);q.addColorStop(0,'#0000');q.addColorStop(1,'rgba(80,65,50,.3)');g.fillStyle=q;g.fillRect(0,0,w,h);g.fillStyle='#a5988a';g.fillRect(0,h-34,w,34);
   const sh=['#3f6f74','#5c7a4a','#7d4a38'][v],win=(x,y,W,H_)=>{g.fillStyle='#d9d0c0';g.fillRect(x-7,y-7,W+14,H_+14);const s=g.createLinearGradient(x,y,x+W,y+H_);s.addColorStop(0,'#7f9fb0');s.addColorStop(.5,'#3c5260');s.addColorStop(1,'#26343d');g.fillStyle=s;g.fillRect(x,y,W,H_);g.fillStyle='#f7f3ea';g.fillRect(x+W/2-2.5,y,5,H_);g.fillRect(x,y+H_*.45,W,5);
    for(const X of[x-W*.55-9,x+W+9]){g.fillStyle=sh;g.fillRect(X,y-4,W*.55,H_+8);g.fillStyle='rgba(0,0,0,.2)';for(let k=0;k<H_;k+=8)g.fillRect(X+4,y+k,W*.55-8,2)}g.fillStyle='rgba(60,45,30,.28)';g.fillRect(x-9,y+H_+7,W+18,7);
@@ -881,16 +894,21 @@ const houseGeo=(w,h,l,rh)=>{const box=new T.BoxGeometry(w,h,l).translate(0,h/2,0
   const roof=[],sl=Math.hypot(w/2,rh),a=Math.atan2(rh,w/2);for(const s of[-1,1]){const r=new T.BoxGeometry(sl+.7,.16,l+1.1);const uv=r.attributes.uv;for(let i=8;i<16;i++)uv.setXY(i,uv.getY(i)*l/2,uv.getX(i)*sl/2*s);r.translate((sl+.7)/2,.1,0).rotateZ(-a);if(s<0)r.rotateY(PI);roof.push(r.translate(0,h+rh,0))}
   return[merge([box,gb]),merge(roof),new T.BoxGeometry(.8,1.7,.8).translate(w*.24,h+rh*.8,l*.2)]};
 const roofM=std(0xffffff,{map:tileT,roughness:.9}),brick=std(0x9a6a55);
-[[8,6.4,10,2.6],[7.4,6.8,8.4,2.3],[9,5.6,11,3]].forEach((q,i)=>{const h=houses.filter(o=>o.t===i),n=h.map(({c,...o})=>o),[b,r,k]=houseGeo(...q);place([[b,std(0xffffff,{map:faceT(i),roughness:.95})]],h);place([[r,roofM],[k,brick]],n)});
+[[8,6.4,10,2.6],[7.4,6.8,8.4,2.3],[9,5.6,11,3]].forEach((q,i)=>{const h=houses.filter(o=>o.t===i),n=h.map(({c,...o})=>o),[b,r,k]=houseGeo(...q);glowM.push(std(0xffffff,{map:faceT(i),emissiveMap:paneT(i),emissive:0xffffff,emissiveIntensity:0,roughness:.95}));place([[b,glowM[i]]],h);place([[r,roofM],[k,brick]],n)});
 for(const w of TOWNS)if(w.church){const d=w.d+20,q=at(d),t=dirAt(d,new V3()),o=-34,A=new T.Group(),add=(g,m)=>{const e=new T.Mesh(g,m);e.castShadow=e.receiveShadow=true;A.add(e)},pl=std(0xf2e8d5,{roughness:.95}),dark=std(0x3b4a50);
  // die Kirche steht hinter der ersten Häuserreihe
  let bx=q.x-t.z*o,bz=q.z+t.x*o;for(let r=30;r<110;r+=4)for(const s of[-1,1]){const x=q.x-t.z*r*s,z=q.z+t.x*r*s;if(ground(x,z)>4&&free(x,z,17)){bx=x;bz=z;r=999;break}}
  add(new T.BoxGeometry(5.4,19,5.4).translate(0,9.5,0),pl);add(new T.ConeGeometry(4.3,7.5,4).rotateY(PI/4).translate(0,22.7,0),roofM);const[b,r]=houseGeo(9,8,17,4);add(b.translate(0,0,-10),pl);add(r.translate(0,0,-10),roofM);
  for(let i=0;i<4;i++)add(new T.CylinderGeometry(.8,.8,5.5,12,1).rotateX(PI/2).scale(1,1.5,1).rotateY(i*PI/2).translate(0,15.6,0),dark);A.position.set(bx,ground(bx,bz)-.5,bz);A.rotation.y=Math.atan2(t.x,t.z);S.add(A)}
-/* Straßenlaternen im Dorf */
+/* Straßenlaternen im Dorf. Nachts leuchten die Köpfe und ein Lichtfleck auf der Straße */
+const bulbM=new T.MeshBasicMaterial({color:0xffe2a8,visible:false}),poolM=new T.MeshBasicMaterial({color:0xffb866,transparent:true,opacity:.42,depthWrite:false,blending:T.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-40,visible:false,
+ map:tex(paint(128,128,(g,w)=>{const q=g.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);q.addColorStop(0,'#fff');q.addColorStop(.35,'#888');q.addColorStop(1,'#000');g.fillStyle=q;g.fillRect(0,0,w,w)}))});
 {const g=merge([new T.CylinderGeometry(.05,.09,4.6,8).translate(0,2.3,0),new T.TorusGeometry(.5,.035,6,10,PI).translate(.5,4.6,0),new T.CylinderGeometry(.08,.2,.3,10).translate(1,4.5,0)]);
- place([[g,std(0x26383d,{metalness:.5,roughness:.5})]],P.flatMap((p,i)=>i%7===0&&!atJoint(p,28)&&TOWNS.some(w=>{if(w.on!==ring)return false;const e=((i*STEP-w.d)%LEN+LEN*1.5)%LEN-LEN/2;return w.lamps&&e>-w.a&&e<w.b})?[{x:p.x-right[i].x*5.3,y:p.y-.3,z:p.z-right[i].z*5.3,r:Math.atan2(-right[i].z,right[i].x)}]:[]),true,700)}
+ const spots=P.flatMap((p,i)=>i%7===0&&!atJoint(p,28)&&TOWNS.some(w=>{if(w.on!==ring)return false;const e=((i*STEP-w.d)%LEN+LEN*1.5)%LEN-LEN/2;return w.lamps&&e>-w.a&&e<w.b})?[{x:p.x-right[i].x*5.3,y:p.y-.3,z:p.z-right[i].z*5.3,r:Math.atan2(-right[i].z,right[i].x)}]:[]);place([[g,std(0x26383d,{metalness:.5,roughness:.5})]],spots,true,700);
+ place([[new T.SphereGeometry(.17,10,8).translate(1,4.32,0),bulbM],[new T.CircleGeometry(4.6,24).rotateX(-PI/2).translate(2.2,.42,0),poolM]],spots,false,700)}
 
+const lampM=std(0xffe9b0,{emissive:0xffc860,emissiveIntensity:.7,roughness:.15}),beam=new T.Group(),beamM=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,visible:false,
+ vertexShader:'varying float k;void main(){k=length(position.xz)/260.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying float k;void main(){gl_FragColor=vec4(vec3(1.,.86,.55)*pow(max(0.,1.-k),1.6)*.16,1.);}'}); // Lichtfinger des Leuchtturms
 /* Pässe: die höchsten Punkte der beiden Anstiege. Der Leuchtturm steht am Ostkap */
 const crest=(x,z)=>{const m=Math.round(near(x,z)/STEP);let b=m;for(let i=m-120;i<m+120;i++)if(P[(i+N)%N].y>P[(b+N)%N].y)b=i;return b*STEP};
 const peak=r=>r.P.reduce((b,p,i)=>p.y>r.P[b].y?i:b,0)*r.STEP;
@@ -899,7 +917,8 @@ const PASS=[['Waldpass',crest(1130,-760),near(2130,260)-420],['Gipfelpass',crest
  const pr=[];for(let i=0;i<=30;i++){const k=i/30;pr.push(new T.Vector2(2.1+2.3*Math.pow(1-k,1.8),k*25))}
  const tower=new T.LatheGeometry(pr,40),tx=tex(paint(256,512,(g,w,h)=>{for(let i=0;i<5;i++){g.fillStyle=i%2?'#bf3a2b':'#f3eee3';g.fillRect(0,h-(i+1)*h/5,w,h/5+1)}g.fillStyle='#31424a';for(const y of[120,250,390])g.fillRect(120,y,14,30);for(let i=0;i<60;i++){g.fillStyle='rgba(90,70,50,.05)';g.fillRect(rnd()*w,rnd()*h,3+rnd()*5,40+rnd()*110)}grain(g,w,h,10)}));
  add(tower,std(0xffffff,{map:tx,roughness:.7}),0);const dk=std(0x24383f,{metalness:.4,roughness:.5});add(new T.CylinderGeometry(3.1,2.5,.7,32),dk,25.2);const rg=add(new T.TorusGeometry(3,.05,6,40).rotateX(PI/2),dk,26.6);rg.clone();for(let i=0;i<16;i++){const e=add(new T.CylinderGeometry(.03,.03,1.1,5),dk,26.05);e.position.x=Math.cos(i/16*6.283)*3;e.position.z=Math.sin(i/16*6.283)*3}
- add(new T.CylinderGeometry(1.6,1.6,2.8,20),std(0xffe9b0,{emissive:0xffc860,emissiveIntensity:.7,roughness:.15}),27);add(new T.SphereGeometry(1.95,24,10,0,7,0,PI/2),std(0xbf3a2b,{roughness:.45}),28.4);L.position.set(x,ground(x,z)-1,z);S.add(L)}
+ add(new T.CylinderGeometry(1.6,1.6,2.8,20),lampM,27);
+ for(const s of[0,PI]){const e=new T.Mesh(new T.CylinderGeometry(13,1,260,20,1,true).translate(0,130,0).rotateX(PI/2-.02).rotateY(s),beamM);e.frustumCulled=false;beam.add(e)}beam.position.y=27;L.add(beam);add(new T.SphereGeometry(1.95,24,10,0,7,0,PI/2),std(0xbf3a2b,{roughness:.45}),28.4);L.position.set(x,ground(x,z)-1,z);S.add(L)}
 /* Aufblasbare Bögen: Start/Ziel und Passhöhe */
 const gate=(d,text,bg)=>{const A=new T.Group(),pts=[[-6.2,-.6],[-6.2,3.4],[-5.6,5.6],[-3.9,6.9],[0,7.1],[3.9,6.9],[5.6,5.6],[6.2,3.4],[6.2,-.6]].map(p=>new V3(p[0],p[1],0));
  const t=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),70,.72,18),std(bg,{roughness:.42}));t.castShadow=true;A.add(t);
@@ -943,6 +962,7 @@ const loft=(sec,f,seg=22)=>{ // Querschnitte entlang der Wirbelsäule: [y, z, ha
   const v=[],ix=[],c=[],k=new T.Color(),n=sec.length,sm=[];const cv=new T.CatmullRomCurve3(sec.map(s=>new V3(0,s[0],s[1]))),cr=new T.CatmullRomCurve3(sec.map(s=>new V3(s[2],s[3],0)));
   const R_=18;for(let i=0;i<=R_;i++){const t=i/R_,p=cv.getPoint(t),r=cr.getPoint(t),d=cv.getTangent(t);for(let j=0;j<=seg;j++){const a=j/seg*2*PI,x=Math.sin(a)*r.x,o=Math.cos(a)*r.y;v.push(x,p.y+d.z*o,p.z-d.y*o);k.set(f(t,Math.sin(a),Math.cos(a)));c.push(k.r,k.g,k.b);if(i<R_&&j<seg){const q=i*(seg+1)+j;ix.push(q,q+1,q+seg+1,q+1,q+seg+2,q+seg+1)}}}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(ix);g.computeVertexNormals();return g};
+const tailM=new T.MeshBasicMaterial({color:0xff2a18,transparent:true,visible:false}),tailG=new T.SphereGeometry(.028,10,8); // Rücklicht, nur nachts an
 const rider=(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})=>{
   // o: Auswahl aus der Garage. k = Größe zu 180 cm, wide = Statur, lean = Oberkörper gegenüber Bremsgriffhaltung
   const k=o.k||1,wide=o.wide||1,lean={hoch:-.2,tief:.15}[o.pose]||0,hy=.28+.705*k,hz=-.235,depth={flach:.026,mittel:.048,hoch:.068,scheibe:.068}[o.wheel]||.048,sleeve={weit:.68,anzug:.76}[o.kit]||.56,loose=o.kit==='weit'?1.07:1;
@@ -1007,6 +1027,7 @@ const rider=(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})=>{
   {const moving=new Set([...wheels,...legs.flatMap(l=>[l.th,l.sh,l.kn,l.ft,l.cr])]),by=new Map();b.updateMatrixWorld(true); // b steht hier noch im Ursprung
    const take=q=>{if(moving.has(q))return;if(q.isMesh){const e=q.geometry.clone().applyMatrix4(q.matrixWorld);by.has(q.material)?by.get(q.material).push(e):by.set(q.material,[e])}q.children.forEach(take)};take(b);
    for(const q of[...b.children])if(!moving.has(q))b.remove(q);for(const[m,l]of by){const q=new T.Mesh(merge(l),m);q.castShadow=true;b.add(q)}}
+  {const q=new T.Mesh(tailG,tailM);q.position.set(0,.7*k,-.27);b.add(q)}
   let ph=rnd()*6;
   return{g,step(dt,v,cad){ph+=cad/60*6.2832*dt;for(const w of wheels)w.rotation.x+=v*dt/.34;b.rotation.z=Math.sin(ph)*.016;
     for(const l of legs){const a=ph+(l.s>0?PI:0),x=l.s*.1,fy=.28+Math.cos(a)*.17,fz=Math.sin(a)*.17,ay=fy+.09,az=fz-.075,dy=ay-hy,dz=az-hz,q=Math.min(.908*k,Math.hypot(dy,dz)),h=Math.sqrt(Math.max(0,(.455*k)**2-q*q/4)),ky=hy+dy/2+h*(dz/q),kz=hz+dz/2-h*(dy/q);
@@ -1084,9 +1105,63 @@ const fauna=(dt,e)=>{const now=clock_.value,m=me.g.position;
  for(const b of gulls){const a=now*b.s+b.p;b.g.position.set(b.x+Math.cos(a)*b.R,b.y+Math.sin(a*2.3)*2,b.z+Math.sin(a)*b.R);b.g.rotation.set(0,Math.atan2(-Math.sin(a)*b.s,Math.cos(a)*b.s),-Math.sign(b.s)*.3,'YXZ');const f=Math.sin(now*8+b.p*3)*.5*smooth(Math.sin(now*.6+b.p),-.2,.3)+.12;b.l.rotation.z=-f;b.r.rotation.z=f}
  for(const p of pods){const t=(now+p.p)%7,u=t/1.7;if(!(p.q.visible=u<1.15))continue;const f=(u-.5)*7.5,y=2.1*(1-(2*u-1)**2)-.7;p.q.position.set(p.x+Math.sin(p.a)*f,y,p.z+Math.cos(p.a)*f);p.q.rotation.set((2*u-1)*.95,p.a,0,'YXZ')}};
 
+/* ================= Tageszeit und Wetter ================= */
+/* Zeit: Richtung und Farbe der Sonne, Himmel, Dunst. night schaltet Fenster, Laternen und Radlicht */
+const TIMES={
+ morgen:{sun:[.86,.24,.38],ray:[1,.72,.46],power:2.9,sky:[.78,.82,1],soil:[.42,.4,.26],fill:1.15,haze:[.86,.70,.58],mid:[.36,.52,.76],zen:[.12,.25,.55],lit:[1.3,1.0,.84],dark:[.50,.48,.62],far:[.36,.38,.52],glow:[1.1,.62,.3],disc:14,stars:0,day:[.80,.72,.68],night:0,expo:.95},
+ tag:{sun:[-.6,.62,.5],ray:[1,.79,.51],power:3.6,sky:[.52,.72,1],soil:[.153,.144,.045],fill:1.5,haze:[HAZE.r,HAZE.g,HAZE.b],mid:[.22,.47,.82],zen:[.07,.21,.55],lit:[1.25,1.2,1.12],dark:[.5,.58,.7],far:[.3,.44,.58],glow:[1,.78,.5],disc:14,stars:0,day:[1,1,1],night:0,expo:.92},
+ abend:{sun:[-.88,.15,-.36],ray:[1,.42,.16],power:3.6,sky:[.72,.60,.80],soil:[.36,.26,.2],fill:1.5,haze:[.86,.36,.16],mid:[.40,.30,.46],zen:[.08,.11,.32],lit:[1.35,.62,.36],dark:[.32,.24,.36],far:[.26,.18,.28],glow:[1.5,.55,.16],disc:12,stars:0,day:[.58,.44,.42],night:.35,expo:1},
+ nacht:{sun:[.42,.5,-.62],ray:[.42,.55,1],power:.85,sky:[.24,.34,.66],soil:[.06,.07,.1],fill:1,haze:[.022,.036,.072],mid:[.012,.024,.062],zen:[.004,.008,.026],lit:[.085,.105,.16],dark:[.014,.02,.04],far:[.008,.013,.026],glow:[.10,.13,.2],disc:4,stars:1,day:[.055,.075,.12],night:1,expo:1.12}};
+/* Wetter: Anteil der direkten Sonne, Streulicht, Bewölkung (kleiner heißt mehr), Grauwert, Sichtweite */
+const SKIES={
+ heiter:{sun:1,fill:1,cover:.5,grey:0,murk:0,fog:[140,4300],rain:0,wet:0,dim:1},
+ wolken:{sun:.34,fill:1.18,cover:.3,grey:.55,murk:.12,fog:[110,3300],rain:0,wet:0,dim:.84},
+ regen:{sun:.1,fill:1.0,cover:.14,grey:.85,murk:.5,fog:[30,1500],rain:1,wet:1,dim:.58},
+ nebel:{sun:.16,fill:1.1,cover:.3,grey:.8,murk:1,fog:[8,340],rain:0,wet:.35,dim:.86}};
+const rain=(()=>{const n=2600,p=new Float32Array(n*6),e=new Float32Array(n*2);for(let i=0;i<n;i++){const a=[Math.random(),Math.random(),Math.random()];p.set(a,i*6);p.set(a,i*6+3);e[i*2+1]=1}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('e',new T.BufferAttribute(e,1));
+ const m=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:clock_,k:{value:0},c:{value:new T.Color()}},
+  vertexShader:'attribute float e;uniform float t;varying float a;void main(){vec3 B=vec3(26.,15.,26.),q=(fract(position+vec3(t*.06,-t*.75,t*.03)-cameraPosition/B)-.5)*B;a=smoothstep(13.,5.,length(q.xz))*smoothstep(.6,2.2,length(q));q+=e*vec3(-.045,.5,-.022);gl_Position=projectionMatrix*viewMatrix*vec4(q+cameraPosition,1.);}',
+  fragmentShader:'uniform float k;uniform vec3 c;varying float a;void main(){gl_FragColor=vec4(c,a*k*.5);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'});
+ const l=new T.LineSegments(g,m);l.frustumCulled=false;l.visible=false;S.add(l);return l})();
+const tar=new Set();S.traverse(q=>{if(q.isMesh&&q.material.map===roadT)tar.add(q.material)});
+const lamp=new T.SpotLight(0xffefcf,0,70,.42,.55,1.1); // Frontlicht, kommt erst nachts in die Szene
+const blendOf=(a,b,k)=>{const o={};for(const n in a)o[n]=Array.isArray(a[n])?a[n].map((v,i)=>mix(v,b[n][i],k)):mix(a[n],b[n],k);return o};
+const lum=c=>c[0]*.3+c[1]*.55+c[2]*.15;
+let airNow=null,timeNow='',drops=0,nightNow=0; // airNow: das gerade sichtbare Wetter, auch mitten im Übergang
+const light=(t,w,mirror=true)=>{ // überträgt Tageszeit t und Wetter w auf Licht, Himmel, Meer und Materialien
+ const grey=c=>{const l=lum(c)*w.dim;return c.map(v=>mix(v,l*1.02,w.grey)*mix(1,w.dim,.5))},set=(u,c)=>u.value.setRGB(...c),haze=grey(t.haze);if(t.stars)for(let i=0;i<3;i++)haze[i]+=.02*w.murk; // Regen und Nebel bleiben nachts etwas heller, sonst sieht man nichts
+
+ SUN.set(...t.sun).normalize();HAZE.setRGB(...haze);S.fog.color.copy(HAZE);S.fog.near=w.fog[0];S.fog.far=w.fog[1];U.fog.value.set(...w.fog);
+ set(U.mid,grey(t.mid));set(U.zen,grey(t.zen));set(U.lit,grey(t.lit).map(v=>v*mix(1,.62,w.grey)));set(U.dark,grey(t.dark));set(U.far,grey(t.far));set(U.glow,t.glow.map(v=>v*w.sun));set(U.ray,t.ray.map(v=>v*w.sun*Math.min(1,t.power/3)));set(U.day,t.day.map(v=>v*mix(1,w.dim,.7)));
+ U.cover.value=w.cover;U.murk.value=w.murk;U.disc.value=t.disc*Math.max(0,w.sun*1.2-.2);U.stars.value=t.stars*Math.max(0,1-w.grey*1.6);
+ sun.color.setRGB(...t.ray);sun.intensity=t.power*w.sun;sun.sky.color.setRGB(...mix3(t.sky,w.grey*.7));sun.sky.groundColor.setRGB(...t.soil);sun.sky.intensity=t.fill*w.fill;R.toneMappingExposure=t.expo;
+ // Die Bilder der fernen Bäume sind bei Mittagslicht gemalt und werden passend abgetönt
+ const D=TIMES.tag,li=(q,s,f)=>q.ray.map((v,i)=>v*q.power*s*.45+q.sky[i]*q.fill*f*.55),base=li(D,1,1),here=li(t,w.sun,w.fill);for(const k in farM)farM[k].color.setRGB(...here.map((v,i)=>v/base[i]));
+ const n=nightNow=Math.max(t.night,w.dim<.6?.3:0);for(const m of glowM)m.emissiveIntensity=n*.95;bulbM.visible=poolM.visible=n>.2;poolM.opacity=.42*n;lampM.emissiveIntensity=.7+n*4;beamM.visible=n>.2;tailM.visible=n>.2;
+ // Ein Licht mehr heißt, dass alle Materialien neu übersetzt werden. Das darf nur mit der Tageszeit passieren, nicht mitten im Wetterwechsel
+ if(t.night>.2&&!lamp.parent)S.add(lamp,lamp.target);if(t.night<=.2&&lamp.parent)S.remove(lamp,lamp.target);lamp.intensity=95*n;
+ for(const m of tar){m.roughness=mix(.86,.3,w.wet);m.color.setScalar(mix(1,.55,w.wet));m.envMapIntensity=mix(.45,1.1,w.wet)}
+ for(const{q}of smoke)q.material.color.set(0xb9b2ae).multiplyScalar(Math.max(.04,lum(t.day)*w.dim));
+ drops=w.rain;rain.visible=drops>.02;rain.material.uniforms.k.value=drops;rain.material.uniforms.c.value.setRGB(...haze).multiplyScalar(1.25).addScalar(.03);
+ paintSky(mirror)};
+const mix3=(c,k)=>{const l=lum(c);return c.map(v=>mix(v,l,k))};
+const timeId=()=>{if(garage)return'tag';if(cfg.zeit!=='uhr')return TIMES[cfg.zeit]?cfg.zeit:'tag';const h=new Date().getHours();return h<6||h>=21?'nacht':h<10?'morgen':h<17?'tag':'abend'};
+let turnAt=0,from=null,goalAir='heiter',step_=0; // Wechselhaft: alle paar Minuten neues Wetter mit Übergang
+const airId=()=>garage?'heiter':cfg.wetter==='wechsel'?goalAir:SKIES[cfg.wetter]?cfg.wetter:'heiter';
+const applySky=()=>{from=null;turnAt=clock_.value+240+Math.random()*240;timeNow=timeId();airNow=SKIES[airId()];light(TIMES[timeNow],airNow)};
+const weather=(dt,e)=>{
+ if(beamM.visible)beam.rotation.y+=dt*.55;
+ if(lamp.parent){lamp.position.copy(me.g.position).addScaledVector(Rt,.7);lamp.position.y+=.95;lamp.target.position.copy(me.g.position).addScaledVector(Rt,17)}
+ if(timeId()!==timeNow)return applySky();
+ if(cfg.wetter!=='wechsel'||garage)return;
+ if(!from&&clock_.value>turnAt&&!paused){const o=['heiter','wolken','regen','nebel','heiter','wolken'].filter(k=>k!==goalAir);goalAir=o[Math.random()*o.length|0];from=airNow;turnAt=clock_.value;step_=0}
+ if(from){const k=smooth(clock_.value,turnAt,turnAt+30),last=k>=1;if(last||clock_.value>turnAt+step_*1.2){step_++;airNow=last?SKIES[goalAir]:blendOf(from,SKIES[goalAir],k);light(TIMES[timeNow],airNow,last||step_%5===0);if(last){from=null;turnAt=clock_.value+240+Math.random()*240}}}};
+self.skyChanged=applySky;
+
 /* Pro Bild: Wind, Bäume, Gras. Ist das Gerät zu langsam, wird die Grafik stufenweise einfacher */
 let wT=9,fT=0,fN=0,level=0;
-const world=(dt,e,d)=>{clock_.value+=dt;fauna(dt,e);sea.position.set(e.x,0,e.z);for(const r of rotors)r.r.rotation.z-=dt*r.s;drift();if((wT+=dt)>.5){const jump=wT>5;wT=0;sortTrees(e);showGrass(d,jump);tiles.update(e)}};
+const world=(dt,e,d)=>{clock_.value+=dt;fauna(dt,e);weather(dt,e);sea.position.set(e.x,0,e.z);for(const r of rotors)r.r.rotation.z-=dt*r.s;drift();if((wT+=dt)>.5){const jump=wT>5;wT=0;sortTrees(e);showGrass(d,jump);tiles.update(e)}};
 const adapt=dt=>{if(document.hidden||dt>.5)return;fT+=dt;if(++fN<90)return;const fps=fN/fT;fT=fN=0;if(fps>31||level>4)return;level++;
   if(level===1)dpr=Math.min(dpr,1.25);if(level===2){lush=.5;nearR=65}if(level===3)dpr=Math.min(dpr,1);if(level===4){lush=.25;sun.shadow.mapSize.set(1024,1024);sun.shadow.map?.dispose();sun.shadow.map=null;nearR=45}if(level===5)dpr=.75;R.setPixelRatio(dpr);size();wT=9};
 
@@ -1182,7 +1257,7 @@ let prev=0;const loop=t=>{const raw=(t-prev)/1000||0,dt=Math.min(.1,raw);prev=t;
 const LAP=[]; // Steigungen der gewählten Strecke für die Schätzung in der Garage
 for(const q of TOURS)q.marks=PASS.flatMap(([n,d,,r=ring])=>{const p=on(r,()=>at(d)),o=[];q.P.forEach((a,i)=>{if(Math.hypot(a.x-p.x,a.z-p.z)<4&&!(i*q.STEP-(o.at(-1)?.[1]??-99)<50))o.push([n,i*q.STEP])});return o}).filter(m=>on(q,()=>at(m[1]-300).y<at(m[1]).y-6)).sort((a,b)=>a[1]-b[1]).filter((m,i,l)=>!i||m[1]-l[i-1][1]>250); // nur bergauf erreichte Höhen, welche Passhöhen auf der Strecke liegen
 isle={tours:TOURS,get now(){return way},use(id){use(TOURS.find(q=>q.id===id)||TOURS[0]);LAP.length=0;startGate.put(0);for(const c of chunks)c.k=undefined;wT=9;first=true;drawCourse()}};
-isle.use(cfg.tour);
+isle.use(cfg.tour);applySky();
 self.__sim={cfg,inGear,setPedal(v){pedal=v},ride,isle,roads,joints,TOURS,samp,D,BOTS,get LEN(){return LEN},TOP,tick,gradeAt,readBike,live,ground,get P(){return P},get me(){return me},get my(){return my},push,herd,pods,C,R,S,drawCourse,shot(){first=true;hudT=1;wT=9;tick(.016);R.render(S,C)},setCam(c){cam=c}};
 restart=keepWork=>{keepRide();Object.assign(ride,{d:0,v:5,t:0,up:0,lapT:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[]});for(const b of BOTS){b.d=b.st;b.v=6}first=true;logT=0;if(work)keepWork===true?startWork(work.plan):stopWork();setPause(false)};
 $('bCam').onclick=()=>{cam=(cam+1)%3;first=true};
@@ -1215,8 +1290,8 @@ for(const t of['Fahrer','Rad'])$('g'+t).onclick=()=>{tab=t;showForm()};
 self.garageInfo=()=>`${dec(cfg.kg,cfg.kg%1?1:0)} kg, ${PARTS.frame[fit.frame][0]}, Rad ${dec(my.bike)} kg`; // Kurztext für den Startbildschirm
 let resume=false;const box=$('garage');
 const nearShadow=on=>{const r=on?5:38,q=sun.shadow;Object.assign(q.camera,{left:-r,right:r,top:r,bottom:-r});q.normalBias=on?.008:.05;q.camera.updateProjectionMatrix()}; // feiner Schatten, damit auch die Räder einen werfen
-self.openGarage=(t='Fahrer')=>{if(garage)return;tab=t;garage=true;resume=!paused;setPause(true);base=rate(my);showForm();showStats();document.body.classList.add('garage');box.showModal();nearShadow(true);size()};
-box.addEventListener('close',()=>{garage=false;drag=0;nearShadow(false);document.body.classList.remove('garage');size();first=true;if(resume)setPause(false)});
+self.openGarage=(t='Fahrer')=>{if(garage)return;tab=t;garage=true;resume=!paused;setPause(true);base=rate(my);showForm();showStats();document.body.classList.add('garage');box.showModal();nearShadow(true);size();applySky()};
+box.addEventListener('close',()=>{garage=false;applySky();drag=0;nearShadow(false);document.body.classList.remove('garage');size();first=true;if(resume)setPause(false)});
 box.addEventListener('pointerdown',e=>{if(e.target===box){drag=1;box.setPointerCapture(e.pointerId)}});
 box.addEventListener('pointermove',e=>{if(drag)spin-=e.movementX*.01});
 for(const n of['pointerup','pointercancel'])box.addEventListener(n,()=>drag=0);
@@ -1531,6 +1606,13 @@ async function openProg(){
     el('h3',{textContent:'Bestleistungen'}),table(['Dauer','Leistung','W/kg','Fahrt'],SPAN.flatMap(([,name],i)=>top[i][0]?[[name,Math.round(top[i][0])+' W',dec(top[i][0]/(top[i][1].kg||cfg.kg)),new Date(top[i][1].id).toLocaleDateString('de-DE')]]:[])),...times);
 }
 
+/* ================= Auswahl von Tageszeit und Wetter ================= */
+const DAYTIME={morgen:'Morgen',tag:'Mittag',abend:'Abend',nacht:'Nacht',uhr:'Wie bei dir'},AIR={heiter:'Heiter',wolken:'Bewölkt',regen:'Regen',nebel:'Nebel',wechsel:'Wechselhaft'};
+if(!Object.hasOwn(DAYTIME,cfg.zeit))cfg.zeit='tag';if(!Object.hasOwn(AIR,cfg.wetter))cfg.wetter='heiter';
+function showSky(){for(const[id,key,o]of[['skyTime','zeit',DAYTIME],['skyAir','wetter',AIR]])$(id).replaceChildren(...Object.entries(o).map(([k,name])=>{
+  const b=el('button',{onclick:()=>{cfg[key]=k;save();self.skyChanged?.();showSky();$(id).children[Object.keys(o).indexOf(k)].focus()}},name,...(k==='uhr'?[el('small',{textContent:'nach deiner Uhr'})]:k==='wechsel'?[el('small',{textContent:'alle paar Minuten anders'})]:[]));b.setAttribute('aria-pressed',cfg[key]===k);return b}))}
+$('bSky').onclick=$('bSky2').onclick=()=>{$('dSet').close();showSky();$('dSky').showModal()};
+
 /* ================= Startbildschirm ================= */
 const underway=()=>ride.t>1&&!ride.done; // eine angefangene Fahrt wartet
 function showStart(){
@@ -1538,7 +1620,7 @@ function showStart(){
   $('oRoute').textContent=course?course.name+', '+dec(course.len/1000)+' km':isle?isle.now.name+', '+dec(isle.now.LEN/1000)+' km':'Inselrunde';
   $('oWork').textContent=work?work.plan.name+', '+Math.round(total(work.plan.steps)/60)+' min':'Ohne, einfach fahren';$('bNoPlan').hidden=!work;
   $('oStrava').textContent=strava.refresh?'Mit Strava verbunden'+(strava.name?' als '+strava.name:''):'Strava ist nicht verbunden';
-  $('rGarage').hidden=!self.openGarage;$('oGarage').textContent=self.garageInfo?.()||'';
+  $('oSky').textContent=DAYTIME[cfg.zeit]+', '+AIR[cfg.wetter].toLowerCase();$('rGarage').hidden=!self.openGarage;$('oGarage').textContent=self.garageInfo?.()||'';
   const stuck=underway()&&ride.real&&!live.trainer;
   if(underway())$('sMsg').textContent='Deine Fahrt wartet: '+dec(ride.d/1000)+' km in '+clock(ride.t)+'.'+(stuck?' Verbinde den Trainer, um sie fortzusetzen.':'');
   else if(/^Deine Fahrt wartet/.test($('sMsg').textContent))$('sMsg').textContent='';
