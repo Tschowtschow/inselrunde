@@ -23,7 +23,7 @@ const sweep=(pts,size,seg=28,R=14)=>{
   for(let k=0;k<=R;k++){const a=k/R*2*PI,x=Math.cos(a),y=Math.sin(a),s=cap?.0001:1;pos.push(p.x+x*w*s,p.y+n.y*y*h*s,p.z+n.z*y*h*s);
    if(cap)m.copy(d).multiplyScalar(cap);else m.set(x/w,n.y*y/h,n.z*y/h).normalize();nor.push(m.x,m.y,m.z);uv.push(t*len/.4,k/R)}};
  ring(0,-1);for(let i=0;i<=seg;i++)ring(i/seg);ring(1,1);
- for(let i=0;i<seg+2;i++)for(let k=0;k<R;k++){const a=i*(R+1)+k,b=a+R+1;ix.push(a,b,a+1,b,b+1,a+1)}
+ for(let i=0;i<seg+2;i++)for(let k=0;k<R;k++){const a=i*(R+1)+k,b=a+R+1;ix.push(a,a+1,b,b,a+1,b+1)}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);return g};
 
 /* Licht: ein Farbverlauf aus drei Farben, der langsam weiterläuft. soft: weicher Schein um den hellen Kern */
@@ -34,14 +34,14 @@ const light=(cols,soft)=>new T.ShaderMaterial({uniforms:{t:time,s:soft?shine:{va
  ...(soft?{transparent:true,depthWrite:false,blending:T.AdditiveBlending}:{})});
 const glowMesh=(geos,m)=>geos.map(g=>{const q=new T.Mesh(g,m);q.renderOrder=3;return q});
 /* Lichtschein auf der Straße */
-const pool=cols=>{const m=new T.ShaderMaterial({uniforms:{t:time,s:shine,a:{value:new T.Color(cols[0])},b:{value:new T.Color(cols[1])}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+const pool=cols=>{const m=new T.ShaderMaterial({uniforms:{t:time,s:shine,a:{value:new T.Color(cols[0])},b:{value:new T.Color(cols[1])}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-8,
   vertexShader:'varying vec2 U;void main(){U=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:'uniform float t,s;uniform vec3 a,b;varying vec2 U;void main(){float d=max(0.,1.-length(U));gl_FragColor=vec4(mix(a,b,.5+.5*sin(U.y*3.+t*1.4))*d*d*s*.55,1.);\n#include <colorspace_fragment>\n}'});
- const q=new T.Mesh(new T.PlaneGeometry(1.7,2.9).rotateX(-PI/2),m);q.position.y=.035;q.renderOrder=2;return q};
+ const q=new T.Mesh(new T.PlaneGeometry(1.7,2.9).rotateX(-PI/2),m);q.position.y=.002;q.renderOrder=2;return q};
 /* Nordlichtschleier hinter dem Rad, wird mit dem Tempo länger und kräftiger */
 const veil=cols=>{const m=new T.ShaderMaterial({uniforms:{t:time,s:shine,v:speed,a:{value:new T.Color(cols[0])},b:{value:new T.Color(cols[2])}},transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,
   vertexShader:'uniform float t,v;varying vec2 U;void main(){U=uv;vec3 p=position;float l=uv.x;p.z*=.45+v*.75;p.x+=l*(.11*sin(l*5.-t*4.)+.05*sin(l*11.-t*7.));p.y+=l*.06*sin(l*4.-t*2.6);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',
-  fragmentShader:'uniform float t,s,v;uniform vec3 a,b;varying vec2 U;void main(){float r=.62+.38*sin(U.x*46.+sin(U.x*9.-t*2.)*4.);float k=smoothstep(0.,.08,U.x)*pow(1.-U.x,1.4)*smoothstep(0.,.1,U.y)*pow(1.-U.y,1.3)*r;gl_FragColor=vec4(mix(a,b,U.y)*k*(.25+.75*v)*(.35+.65*s),1.);\n#include <colorspace_fragment>\n}'});
+  fragmentShader:'uniform float t,s,v;uniform vec3 a,b;varying vec2 U;void main(){float r=.62+.38*sin(U.x*46.+sin(U.x*9.-t*2.)*4.);float k=smoothstep(0.,.3,U.x)*pow(1.-U.x,1.3)*smoothstep(0.,.16,U.y)*pow(1.-U.y,1.5)*r;gl_FragColor=vec4(mix(a,b,U.y)*k*(.25+.75*v)*(.35+.65*s),1.);\n#include <colorspace_fragment>\n}'});
  const g=new T.PlaneGeometry(1,.5,36,4);g.translate(.5,.25,0);const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setXYZ(i,0,p.getY(i)+.38,-.62-p.getX(i)*1.7);const q=new T.Mesh(g,m);q.renderOrder=4;q.frustumCulled=false;return q};
 
 /* Bilder für die Oberflächen, erst beim ersten Gebrauch gemalt und danach behalten */
@@ -50,8 +50,8 @@ const dice=n=>()=>(n=(n*16807)%2147483647)/2147483647;
 const pixels=(g,w,h,f)=>{const d=g.createImageData(w,h);for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i+=4){const c=f(x/w,y/h);d.data[i]=c[0];d.data[i+1]=c[1];d.data[i+2]=c[2];d.data[i+3]=255}g.putImageData(d,0,0)};
 const cells=(n,seed)=>{const r=dice(seed),P=Array.from({length:n},()=>[r(),r()]);return(x,y)=>{let a=9,b=9;for(const p of P){let u=Math.abs(p[0]-x),v=Math.abs(p[1]-y);if(u>.5)u=1-u;if(v>.5)v=1-v;const d=Math.hypot(u,v*.8);if(d<a){b=a;a=d}else if(d<b)b=d}return b-a}}; // Abstand zur nächsten Zellgrenze, kachelbar
 const wave=(x,y)=>[x+.02*Math.sin(y*2*PI*3)+.012*Math.sin(x*2*PI*5),y+.03*Math.sin(x*2*PI*2)];
-const lavaGlow=()=>map('lava',192,192,(g,w,h)=>{const c=cells(22,77);pixels(g,w,h,(x,y)=>{const d=c(...wave(x,y)),k=Math.max(0,1-d/.05),q=k*k;return[255*Math.min(1,q*1.5),190*q*q,70*q**4]})});
-const rock=()=>map('fels',192,192,(g,w,h)=>{const c=cells(22,77),r=dice(5);pixels(g,w,h,(x,y)=>{const d=Math.min(1,c(...wave(x,y))/.12),v=24+30*d+r()*12;return[v,v*.94,v*.92]})});
+const lavaGlow=()=>map('lava',192,192,(g,w,h)=>{const c=cells(13,77);pixels(g,w,h,(x,y)=>{const d=c(...wave(x,y)),k=Math.max(0,1-d/.034),q=k*k;return[255*Math.min(1,q*1.5),190*q*q,70*q**4]})});
+const rock=()=>map('fels',192,192,(g,w,h)=>{const c=cells(13,77),r=dice(5);pixels(g,w,h,(x,y)=>{const d=Math.min(1,c(...wave(x,y))/.12),v=24+30*d+r()*12;return[v,v*.94,v*.92]})});
 const deepGlow=()=>map('tiefsee',256,128,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);const r=dice(31);
  for(const y of[0,.5])for(let i=0;i<16;i++){const x=(i+.5)/16*w,q=y*h+h*.055*Math.sin(i/16*4*PI),s=i%4?2.6:5;for(const e of[0,h]){const z=g.createRadialGradient(x,q+e,0,x,q+e,s*2.1);z.addColorStop(0,'#e9fffb');z.addColorStop(.35,i%4?'#27e0d0':'#5fb4ff');z.addColorStop(1,'#0000');g.fillStyle=z;g.fillRect(x-14,q+e-14,28,28)}}
  for(let i=0;i<110;i++){g.fillStyle=['#1fae9f','#2d6fd0','#7a4fe0'][i%3];g.beginPath();g.arc(r()*w,r()*h,.5+r()*1.1,0,7);g.fill()}});
