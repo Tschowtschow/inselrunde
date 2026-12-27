@@ -55,13 +55,13 @@ const guess=(c,w,a,b)=>{let d=a,v=7,t=0;while(d<b&&t<3600){v=Math.max(1,push(v,w
 const ASK=14,FIRST=180,PAUSE=600; // Sekunden: zum Antworten, bis zur ersten Frage, zwischen zwei Duellen
 let duel=null,since=0,look=0,next=FIRST;
 const models={};
-const model=c=>models[c.id]??=(()=>{const[j,h,skin,hair,o]=c.look,r=rider(j,h,h,skin,hair,o);r.g.visible=false;add(r.g);r.step(0,0,0);return r})();
+const model=c=>c.model?c.model():models[c.id]??=(()=>{const[j,h,skin,hair,o]=c.look,r=rider(j,h,h,skin,hair,o);r.g.visible=false;add(r.g);r.step(0,0,0);return r})();
 const swap=(b,c)=>{b.own={r:b.r,name:b.name};b.r.g.visible=false;if(b.r.busy)b.r.hush();b.r=model(c);b.name=c.name;b.rival=c.id};
 const release=b=>{if(!b.own)return;b.r.g.visible=false;if(b.r.busy)b.r.hush();b.r=b.own.r;b.name=b.own.name;b.own=null;b.rival=null;b.race=false;if(b.away){b.away=false;b.d=ride.d-999;b.dot.style.display=''}};
 /* Fahrer eines Rennens auf die Straße bringen. list: [{c,d,v,lane}], c ist ein Rivale. Alle anderen haben statt c einen Namen n und fahren im Körper eines Mitfahrers, es kommt also kein Modell dazu.
    start: am Start dürfen sie direkt neben dir stehen. all: Das Rennen hat die Straße für sich, wer nicht mitfährt, ist solange weg */
 const FRAUEN=/^(Clara|Esther|Gesa|Isa|Maren|Paula|Svea|Ulla|Wanda)$/;
-const lend=(b,n)=>{b.own={r:b.r,name:b.name};b.name=n;b.race=true;b.on=b.skip=null};
+const lend=(b,n)=>{api.plain?.(b);b.own={r:b.r,name:b.name};b.name=n;b.race=true;b.on=b.skip=null};
 const park=b=>{if(b.away)return;if(b.own)release(b);b.own={r:b.r,name:b.name};b.race=b.away=true;b.d=-1e9;b.v=0;b.dot.style.display='none'};
 function stage(list,start,all){
  const near=o=>Math.abs(o.d-ride.d),idOf=o=>o.c?o.c.id:o.key||o.n;

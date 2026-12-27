@@ -79,7 +79,7 @@ function tick(dt){
   l.slice(0,4).forEach(([,i],k)=>{const p=Math.round(c.points*SHARE[k]);if(i<0)now.got+=p;else now.b[i]+=p});const k=l.findIndex(x=>x[1]<0),p=k<4?Math.round(c.points*SHARE[k]):0;
   say('Bergwertung '+c.name+': Platz '+(k+1)+(p?', '+p+(p===1?' Bergpunkt':' Bergpunkte'):'')+'.',6000);sound.ping(k?'runde':'sieg')}
  api.stage(now.opp.map((o,i)=>{const d=where(o.s,t,now.len),row=(i>>1)-now.opp.length/4; // am Start stehen alle auf einem Fleck, zu sehen ist eine Aufstellung in zwei Reihen, die sich auf den ersten 300 Metern auflöst
-  return{c:ALLC[o.c],n:o.n,d:d-row*2.8*clamp(1-d/300,0,1),v:o.s.end<t?6:where(o.s,t+1,now.len)-d,lane:LANES[i%LANES.length]}}),t<3,true);
+  return{c:ALLC[o.c]||o.guest,n:o.n,d:d-row*2.8*clamp(1-d/300,0,1),v:o.s.end<t?6:where(o.s,t+1,now.len)-d,lane:LANES[i%LANES.length]}}),t<3,true);
  if(ride.d>=now.len)arrive(t-(ride.d-now.len)/Math.max(1,ride.v))}
 function arrive(time){
  if(now.end){const n=now;now=null;api.done();return n.end({place:1+n.opp.filter(o=>o.s.end<time).length,time,real:n.real,got:n.got,order:n.opp.map((o,i)=>({n:o.n,time:o.s.end,b:n.b[i]}))})}

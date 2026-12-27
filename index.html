@@ -424,33 +424,33 @@ body.garage #hud{visibility:hidden}
   <header><div class="gh"><h2 id="gTitle" tabindex="-1" autofocus></h2><p id="gPurse"></p><button id="gOther"></button><button data-close class="x" aria-label="Schließen">✕</button></div><div class="tabs" id="gTabs" role="tablist"></div><dl id="gStats"></dl></header>
   <div id="gBody" role="tabpanel"></div><div id="gBuy" hidden><p id="gBuyText" role="status"></p><button id="gBuyGo" class="go"></button></div></div></dialog>
 
-<script src="tiere.js?v=20261228r"></script>
-<script src="tiere-formen.js?v=20261228r" async></script>
+<script src="tiere.js?v=20261228s"></script>
+<script src="tiere-formen.js?v=20261228s" async></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="accounts.js?v=20261228r"></script>
-<script src="trikots.js?v=20261228r"></script>
-<script src="eastereggs.js?v=20261228r"></script>
-<script src="aufgaben.js?v=20261228r"></script>
-<script src="emotes.js?v=20261228r"></script>
-<script src="raeder.js?v=20261228r"></script>
-<script src="fahrer.js?v=20261228r"></script>
-<script src="album.js?v=20261228r"></script>
-<script src="publikum.js?v=20261228r"></script>
-<script src="nordstadt.js?v=20261228r"></script>
-<script src="bergwertung.js?v=20261228r"></script>
-<script src="liga.js?v=20261228r"></script>
-<script src="rundfahrt.js?v=20261228r"></script>
-<script src="kapitel.js?v=20261228r"></script>
-<script src="faehigkeiten.js?v=20261228r"></script>
-<script src="kampagne.js?v=20261228r"></script>
-<script src="rennen.js?v=20261228r"></script>
-<script src="insel.js?v=20261228r"></script>
-<script src="geist.js?v=20261228r"></script>
-<script src="loeschen.js?v=20261228r"></script>
-<script src="karriere.js?v=20261228r"></script>
-<script src="ereignisse.js?v=20261228r"></script>
-<script src="freunde.js?v=20261228r"></script>
-<script src="workouts.js?v=20261228r"></script>
+<script src="accounts.js?v=20261228s"></script>
+<script src="trikots.js?v=20261228s"></script>
+<script src="eastereggs.js?v=20261228s"></script>
+<script src="aufgaben.js?v=20261228s"></script>
+<script src="emotes.js?v=20261228s"></script>
+<script src="raeder.js?v=20261228s"></script>
+<script src="fahrer.js?v=20261228s"></script>
+<script src="album.js?v=20261228s"></script>
+<script src="publikum.js?v=20261228s"></script>
+<script src="nordstadt.js?v=20261228s"></script>
+<script src="bergwertung.js?v=20261228s"></script>
+<script src="liga.js?v=20261228s"></script>
+<script src="rundfahrt.js?v=20261228s"></script>
+<script src="kapitel.js?v=20261228s"></script>
+<script src="faehigkeiten.js?v=20261228s"></script>
+<script src="kampagne.js?v=20261228s"></script>
+<script src="rennen.js?v=20261228s"></script>
+<script src="insel.js?v=20261228s"></script>
+<script src="geist.js?v=20261228s"></script>
+<script src="loeschen.js?v=20261228s"></script>
+<script src="karriere.js?v=20261228s"></script>
+<script src="ereignisse.js?v=20261228s"></script>
+<script src="freunde.js?v=20261228s"></script>
+<script src="workouts.js?v=20261228s"></script>
 <script>
 {
 const $=i=>document.getElementById(i), T=self.THREE;
@@ -1824,16 +1824,17 @@ const faster=b=>{const g=clamp(slope(ride.d),-1,6);return pace(b.w,b.kg+9,.32,g)
 const farthest=()=>Math.min(way===roam?pathEnd()-60:1/0,course?course.len:1/0);
 function strength(b,w){b.kg=chance(56,84);b.w=clamp(w??legs()*b.kg,60,360);b.on=b.skip=null;b.cool=chance(0,20);b.itch=b.stay=0;b.lane=chance(2.3,3);b.wave=chance(0,6)}
 function enter(b,near=330){ // als neuer Fahrer auf die Straße kommen
-  career?.release(b);
+  career?.release(b);friends?.plain(b);
   const names=NAMES[+b.woman].filter(n=>!BOTS.some(o=>o.name===n));b.name=names[Math.random()*names.length|0];
-  let e;for(let i=0;i<8;i++){strength(b);e=faster(b);if(Math.abs(e)>.25)break}
+  const pal=friends?.join(b); // manchmal ein Freund, siehe freunde.js
+  let e;for(let i=0;i<8;i++){strength(b);pal?.();e=faster(b);if(Math.abs(e)>.25)break}
   if(e>0){b.d=Math.max(ride.d-320,Math.min(ride.d-60,...BOTS.filter(o=>o!==b&&o.d<ride.d-40).map(o=>o.d))-chance(20,120));b.v=ride.v+Math.min(e,2)}
   else{const far=BOTS.filter(o=>o!==b&&o.d>ride.d+near-60).sort((p,q)=>q.d-p.d)[0],duo=far&&Math.random()<.35; // manche kommen zu zweit oder zu dritt
-    if(duo)b.w=clamp(far.w*(b.kg+9)/(far.kg+9)*chance(.96,1.06),60,360);b.d=Math.min(farthest(),duo?far.d+5:Math.max(ride.d+near,far?far.d:0)+chance(30,130));b.v=duo?far.v:pace(b.w,b.kg+9,.32,slope(b.d))}
+    if(duo&&!pal)b.w=clamp(far.w*(b.kg+9)/(far.kg+9)*chance(.96,1.06),60,360);b.d=Math.min(farthest(),duo?far.d+5:Math.max(ride.d+near,far?far.d:0)+chance(30,130));b.v=duo?far.v:pace(b.w,b.kg+9,.32,slope(b.d))}
   b.x=b.lane}
 function gather(){ // Aufstellung am Start: ein lockeres Feld, das sich nach und nach sortiert
   career?.reset();dropDuel();events?.drop();clearCome();form.w=live.trainer?150:Math.max(80,cfg.watt);
-  BOTS.forEach((b,i)=>b.d=-1e9);BOTS.forEach((b,i)=>{if(i<5){strength(b,form.w*chance(.7,1.3));b.d=ride.d+[13,8.5,4,-9,-14][i];b.x=b.lane=i%2?-.4:.2;b.v=Math.max(5,ride.v)}else enter(b,60)});
+  BOTS.forEach((b,i)=>b.d=-1e9);BOTS.forEach((b,i)=>{friends?.plain(b);if(i<5){strength(b,form.w*chance(.7,1.3));if(i<2)friends?.join(b,.7)?.();b.d=ride.d+[13,8.5,4,-9,-14][i];b.x=b.lane=i%2?-.4:.2;b.v=Math.max(5,ride.v)}else enter(b,60)});
 }
 const mine_={d:0,v:0,x:1.5}; // du, aus Sicht der anderen
 let alone=0;
@@ -1857,7 +1858,7 @@ function mates(dt,w){
   }
   if(BOTS.some(b=>b.d-ride.d>2&&b.d-ride.d<170))alone=0;
   else if((alone+=dt)>8&&ride.v>1){alone=0; // länger niemand in Sicht: den Nächstbesten als langsameren Fahrer nach vorn holen
-    const b=BOTS.filter(b=>!held(b)).sort((p,q)=>Math.abs(q.d-ride.d)-Math.abs(p.d-ride.d))[0];if(!b)return;enter(b);strength(b,form.w*chance(.45,.7));b.d=Math.min(farthest(),ride.d+chance(180,230));b.v=pace(b.w,b.kg+9,.32,slope(b.d));b.x=b.lane}
+    const b=BOTS.filter(b=>!held(b)).sort((p,q)=>Math.abs(q.d-ride.d)-Math.abs(p.d-ride.d))[0];if(!b)return;enter(b);friends?.plain(b);strength(b,form.w*chance(.45,.7));b.d=Math.min(farthest(),ride.d+chance(180,230));b.v=pace(b.w,b.kg+9,.32,slope(b.d));b.x=b.lane}
 }
 function reroute(d){ // Ab d führt der Weg jetzt woanders hin: wer schon weiter ist, kommt als neuer Fahrer zurück
   events?.reroute(d);
@@ -2413,7 +2414,7 @@ eggs=self.eastereggs?.({T,S,C,renderer:R,cfg,ride,live,sound,say,at,dirAt,slope,
  nextBorder,places:PLACES,get duel(){return duel}});
 self.__sim={get berge(){return berge},get events(){return events},airNow:()=>[forced,airId(),airNow],PLACES,LANDS,route,get album(){return album},get insel(){return insel},get gast(){return gast},get ziele(){return ziele},gulls,COME,alley,strollers,haven,paved,built,world,lots,beast,landAt,snowy,forests,away,lotOf:lotAt,detail,fill(){stream(eye,true);toil(1e6)},get jobs(){return jobs.length+!!grove+later.length},borders,nextBorder,challenge,wins,get duel(){return duel},answer:y=>answer(y),crowd,get eggs(){return eggs},EMOTES,readKeys,gather,reroute,form,faster,brakes,setBrake:v=>braking(v),seen,cfg,sound,inGear,setPedal(v){pedal=v},ride,isle,roads,joints,TOURS,samp,D,BOTS,get LEN(){return LEN},TOP,tick,gradeAt,readBike,live,ground,get P(){return P},get me(){return me},get my(){return my},push,herd,pods,C,R,S,drawCourse,shot(){first=true;hudT=1;wT=9;tick(.016);if(garage)develop();R.render(S,C)},snaps(n){for(let i=0;i<n;i++)develop()},setCam(c){cam=c}};
 /* Karriere mit Rivalen liegt in karriere.js. Fehlt die Datei, läuft alles andere normal */
-career=self.karriere?.({cfg,save,ride,live,say,sound,konto,slope,high,push,rider,add:g=>S.add(g),BOTS,seen,el:(...a)=>el(...a),ui:()=>charts,dec,coin,clock,emote:n=>emote(n),work:()=>work,
+career=self.karriere?.({guests:()=>friends?.guests()||[],plain:b=>friends?.plain(b),cfg,save,ride,live,say,sound,konto,slope,high,push,rider,add:g=>S.add(g),BOTS,seen,el:(...a)=>el(...a),ui:()=>charts,dec,coin,clock,emote:n=>emote(n),work:()=>work,
  calm:()=>quiet()&&!work&&!lobby&&!self.turnOpen&&ride.t-askedAt>90&&!document.querySelector('dialog[open]'), // passt gerade eine Herausforderung?
  end:()=>way===roam&&!course?roam.nodes[0]?.d??pathEnd()-60:course?course.len-20:1/0, // so weit steht der Weg fest
  tops:()=>{if(course)return[];const l=way===roam?0:Math.floor(ride.d/LEN)*LEN;return way.marks.map(([n,d])=>[n,d+l])}, // Passhöhen in Metern der Fahrt
@@ -2426,10 +2427,10 @@ self.__sim.career=career;
 events=self.ereignisse?.({T,S,cfg,ride,live,sound,say,at,dirAt,slope,high,ground,push,std,dot,MAP,bots:BOTS,held,enter,clamp,clock,dec,konto,emote:n=>emote(n),nextBorder,cafes:CAFES,quiet,blow,my:()=>my,answer:y=>answer(y),
  end:()=>way===roam?pathEnd():1/0,get work(){return work},get course(){return course},get zoom(){return zoom},get cam(){return cam}})||null;
 /* Mit Freunden fahren liegt in freunde.js. Fehlt die Datei, fährt man allein */
-friends=self.freunde?.({T,S,C,ride,el,note,clamp,dec,at,dirAt,bend,dot,MAP,FIT,EMOTES,wearing,drop,colourOf,fromMenu,choices:{...PARTS,...LOOKS},fit:()=>({...fit,...worn}),kg:()=>cfg.kg,closed:()=>showStart(),
+friends=self.freunde?.({bots:BOTS,clock,tours:()=>TOURS,table:(...a)=>charts.table(...a),cda:(f,kg)=>stats({...FIT,...f},kg).cda,best:()=>myBest(),T,S,C,ride,el,note,clamp,dec,at,dirAt,bend,dot,MAP,FIT,EMOTES,wearing,drop,colourOf,fromMenu,choices:{...PARTS,...LOOKS},fit:()=>({...fit,...worn}),kg:()=>cfg.kg,closed:()=>showStart(),
  go(p,d,v){const[r,i,dir]=nearRoad(p,d),k=i-2*dir;rideFree(r,r.closed?(k+r.N)%r.N:clamp(k,0,r.N-1),dir);ride.v=Math.max(5,v);if(lobby)$('sGo').click()}, // freie Fahrt ein paar Meter hinter dem Freund
  get me(){return me},get paused(){return paused},get lobby(){return lobby},get garage(){return garage},get course(){return course},get zoom(){return zoom},get watt(){return shownW},get cad(){return pedal}})||null;
-if(friends){const own=emote;emote=n=>{own(n);friends?.emote(n)}}self.__sim.friends=friends;
+if(friends){const own=emote;emote=n=>{own(n);friends?.emote(n)}}self.__sim.friends=friends;if(friends?.saved().length)gather(); // gemerkte Freunde schon beim ersten Start dabei
 restart=keepWork=>{const plan=keepWork===true&&work?.plan;stopWork();keepRide();Object.assign(ride,{d:0,v:5,t:0,up:0,lapT:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[],climbs:[],trainings:[],test:false,echt:null,skill:false,lapSkill:false});if(!course&&way===roam)isle.free(...depart);gather();first=true;logT=0;if(plan)startWork(plan);setPause(false)};
 $('bCam').onclick=()=>{cam=(cam+1)%3;first=true};
 
@@ -2970,6 +2971,9 @@ const digest=r=>{const L=r.log,w=L.map(p=>p[3]),mean=a=>a.length?a.reduce((x,y)=
   let s=0,q=0,n=0;for(let i=0;i<w.length;i++){s+=w[i]-(i>=30?w[i-30]:0);if(i>=29){q+=(s/30)**4;n++}}const np=n?(q/n)**.25:0; // gleitendes Mittel über 30 s, harte Abschnitte zählen stärker
   return{w,avg:mean(w),max:w.reduce((a,b)=>Math.max(a,b),0),np,kj:w.reduce((a,b)=>a+b,0)/1000,load:np?r.t/36*(np/ftp)**2:0,hr:mean(hr),hrMax:hr.reduce((a,b)=>Math.max(a,b),0),cad:mean(cad),ftp,
     peak:SPAN.map(([n])=>topMean(w,n)),zone:w.reduce((z,v)=>{z[ZONES.findIndex(q=>v<q[1]*ftp)]++;return z},ZONES.map(()=>0))}};
+/* Eigene Bestleistungen für freunde.js, aus den schon gerechneten Werten jeder Fahrt */
+const myBest=()=>{const all=Object.values(konto.rides),sum=k=>all.reduce((a,r)=>a+(+r[k]||0),0);
+  return{ftp:cfg.ftp,p:SPAN.map((_,i)=>Math.max(0,...all.map(r=>+r.p?.[i]||0))),km:sum('d')/1000,up:sum('up'),lv:konto.level,t:Object.fromEntries(isle.tours.flatMap(q=>{const b=cfg.bests[q.id+'+trainer'];return b?[[q.id,[b[0],+b[1].toFixed(1)]]]:[]}))}};
 const tiles=l=>el('dl',{className:'tiles'},...l.filter(Boolean).map(([name,v,unit])=>el('div',{},el('dt',{textContent:name}),el('dd',{},v,...(unit?[el('small',{textContent:' '+unit})]:[])))));
 const table=(head,rows)=>el('table',{},el('thead',{},el('tr',{},...head.map(h=>el('th',{scope:'col',textContent:h})))),el('tbody',{},...rows.map(r=>el('tr',{},...r.map(c=>el('td',{},...[c].flat()))))));
 const charts={tiles,table}; // für Teile, die innerhalb von build entstehen: dort heißen die Bodenkacheln tiles
