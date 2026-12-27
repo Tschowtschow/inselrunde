@@ -375,19 +375,19 @@ body.garage #hud{visibility:hidden}
   <div id="gBody" role="tabpanel"></div><div id="gBuy" hidden><p id="gBuyText" role="status"></p><button id="gBuyGo" class="go"></button></div></div></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="accounts.js?v=20261227e"></script>
-<script src="eastereggs.js?v=20261227e"></script>
-<script src="aufgaben.js?v=20261227e"></script>
-<script src="album.js?v=20261227e"></script>
-<script src="publikum.js?v=20261227e"></script>
-<script src="nordstadt.js?v=20261227e"></script>
-<script src="bergwertung.js?v=20261227e"></script>
-<script src="liga.js?v=20261227e"></script>
-<script src="rundfahrt.js?v=20261227e"></script>
-<script src="kampagne.js?v=20261227e"></script>
-<script src="loeschen.js?v=20261227e"></script>
-<script src="karriere.js?v=20261227e"></script>
-<script src="ereignisse.js?v=20261227e"></script>
+<script src="accounts.js?v=20261227f"></script>
+<script src="eastereggs.js?v=20261227f"></script>
+<script src="aufgaben.js?v=20261227f"></script>
+<script src="album.js?v=20261227f"></script>
+<script src="publikum.js?v=20261227f"></script>
+<script src="nordstadt.js?v=20261227f"></script>
+<script src="bergwertung.js?v=20261227f"></script>
+<script src="liga.js?v=20261227f"></script>
+<script src="rundfahrt.js?v=20261227f"></script>
+<script src="kampagne.js?v=20261227f"></script>
+<script src="loeschen.js?v=20261227f"></script>
+<script src="karriere.js?v=20261227f"></script>
+<script src="ereignisse.js?v=20261227f"></script>
 <script>
 {
 const $=i=>document.getElementById(i), T=self.THREE;
@@ -851,6 +851,7 @@ const TOURS=[
  {id:'taeler',name:'Zwei Täler',info:'Quer durchs Nordland und an der Nordküste zurück',start:[-120,-9880],legs:[['pass','talwest','talost'],['osttal','talost','ostkueste'],['kueste','ostkueste','westkueste',1],['westtal','westkueste','talwest']]},
  {id:'nordland',name:'Nordlandküste',info:'Einmal um das ganze Nordland, lange flache Abschnitte',start:[4300,-5570],legs:[['kueste']]},
  {id:'koenigspass',name:'Königspass',info:'In Kehren auf 790 m, zurück an der Westküste',start:[-600,-5580],legs:[['pass','suedtor','nordtor'],['kueste','nordtor','suedtor',1]]},
+ {id:'gipfelsturm',name:'Gipfelsturm',info:'Vom Talgrund direkt in die Kehren zum Königspass',start:[-130,-9950],legs:[['pass','suedtor','nordtor'],['kueste','nordtor','suedtor',1]]},
  {id:'uebersee',name:'Zwei Länder',info:'Von der Hafenstadt über die Nordbrücke und rund ums Nordland',start:[-150,2050],legs:[['ring','abfahrt','abfahrt',1],['nordbruecke','abfahrt','landung'],['kueste','landung','landung',1],['nordbruecke','landung','abfahrt']]},
  {id:'fondo',name:'Gran Fondo',info:'Beide Nordlandpässe, beide Täler, die Inselrunde und die Weinrunde',start:[-150,2050],legs:[['ring','abfahrt','hafen',1],['tal','hafen','wiese'],['west','wiese','reben'],['ring','reben','abfahrt',1],['nordbruecke','abfahrt','landung'],['kueste','landung','westkueste',-1],['westtal','westkueste','talwest'],['pass','talwest','nordtor'],['kueste','nordtor','ostkueste',-1],['osttal','ostkueste','talost'],['pass','talost','suedtor'],['kueste','suedtor','landung',1],['nordbruecke','landung','abfahrt']]},
  {id:'ultra',name:'Drei Inseln',info:'Vulkan, Königspass und jede Küste, für die längsten Tage',start:[-150,2050],legs:[['ring','abfahrt','ostufer',1],['bruecke','ostufer','westufer'],['feuer','westufer','westufer',1],['bruecke','westufer','ostufer'],['ring','ostufer','abfahrt',1],['nordbruecke','abfahrt','landung'],['kueste','landung','nordtor',1],['pass','nordtor','suedtor'],['kueste','suedtor','landung',-1],['nordbruecke','landung','abfahrt']]}];
