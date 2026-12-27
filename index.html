@@ -285,7 +285,7 @@ const listen=async(svc,id,f)=>{const c=await svc.getCharacteristic(id);c.addEven
 const OPEN={
   async trainer(srv,ok){
     let smart=true,svc;live.bikeCad=false;control=null;if(!hasMeter())crank=null;
-    try{svc=await srv.getPrimaryService(FTMS)}catch{smart=false;svc=await srv.getPrimaryService(CPS)}
+    try{svc=await srv.getPrimaryService(FTMS)}catch{smart=false;svc=await srv.getPrimaryService(CPS).catch(e=>{throw e.name==='NotFoundError'?Error('Dieses Gerät sendet keine Trainerdaten.'):e})}
     if(smart){
       await listen(svc,0x2AD2,readBike);
       try{
@@ -307,8 +307,9 @@ const OPEN={
     await listen(await srv.getPrimaryService('heart_rate'),0x2A37,v=>{live.hr=v.getUint8(0)&1?v.getUint16(1,true):v.getUint8(1);live.hrAt=gear.hr.at=performance.now()});
     return 'Verbunden.';
   }};
-const SEEK={trainer:{filters:[{services:[FTMS]},{services:[CPS]}],optionalServices:[FTMS,CPS]},meter:{filters:[{services:[CPS]}]},hr:{filters:[{services:['heart_rate']}]}};
-const HINT={trainer:'Nicht in der Liste? Tritt kurz an und schließe Zwift und die Wahoo-App.',meter:'Nicht in der Liste? Dreh kurz die Kurbel, dann wacht er auf.',hr:'Nicht in der Liste? Leg den Gurt an und feuchte ihn etwas an.'};
+// Manche Trainer melden ihre Dienste bei der Suche nicht, deshalb zählt auch der Name
+const SEEK={trainer:{filters:[{services:[FTMS]},{services:[CPS]},...['KICKR','Kickr','Wahoo','WAHOO'].map(namePrefix=>({namePrefix}))],optionalServices:[FTMS,CPS]},meter:{filters:[{services:[CPS]}]},hr:{filters:[{services:['heart_rate']}]}};
+const HINT={trainer:'Nicht in der Liste? Tritt kurz an, schließe Zwift und die Wahoo-App oder lass dir alle Geräte zeigen.',meter:'Nicht in der Liste? Dreh kurz die Kurbel, dann wacht er auf.',hr:'Nicht in der Liste? Leg den Gurt an und feuchte ihn etwas an.'};
 const tell=(t,ms)=>{if(!lobby)say(t,ms)}; // auf dem Startbildschirm steht alles beim Gerät selbst
 function release(k){ // Werte eines getrennten Geräts zurücknehmen
   const g=gear[k];g.w=g.cad=g.at=0;
@@ -319,10 +320,10 @@ function source(){ // live.trainer heißt: Die Watt kommen von einem echten Ger�
   if(was&&!live.trainer&&!paused){setPause(true);dropped=true}
 }
 function unlink(k){const g=gear[k];g.run++;g.state='off';g.text='';try{g.dev?.gatt.disconnect()}catch{}release(k);showGear()}
-async function pair(k){
+async function pair(k,all){
   const g=gear[k];let d;
-  try{d=await navigator.bluetooth.requestDevice(SEEK[k])}
-  catch(e){if(g.state==='off'){g.text=e.name!=='NotFoundError'?'Die Suche hat nicht geklappt: '+e.message:/adapter/i.test(e.message)?'Bluetooth ist an diesem Gerät ausgeschaltet.':HINT[k];showGear()}return}
+  try{d=await navigator.bluetooth.requestDevice(all?{acceptAllDevices:true,optionalServices:SEEK[k].optionalServices}:SEEK[k])}
+  catch(e){if(g.state==='off'){g.miss=k==='trainer';g.text=e.name!=='NotFoundError'?'Die Suche hat nicht geklappt: '+e.message:/adapter/i.test(e.message)?'Bluetooth ist an diesem Gerät ausgeschaltet.':HINT[k];showGear()}return}
   const other=Object.keys(gear).find(o=>o!==k&&gear[o].dev===d&&gear[o].state!=='off');
   if(other){if(g.state==='off')g.text='Dieses Gerät ist schon als '+gear[other].title+' verbunden.';return showGear()}
   if(g.state!=='off')unlink(k);
@@ -374,10 +375,11 @@ function showGear(){
     const text=(on||g.state!=='off'||g.dev?g.name+(g.text?' · ':''):'')+(g.text||(g.dev?'':last?'Zuletzt: '+last:k==='trainer'?'Nicht verbunden':'Nur falls du einen hast'));
     const sm=e.querySelector('small');if(sm.textContent!==text)sm.textContent=text;
     e.querySelector('output').textContent=!on?'':!fresh?'–':k==='hr'?live.hr+' bpm':g.w+' W'+(k==='trainer'&&live.cad?' · '+Math.round(live.cad)+' U/min':'');
-    e.dataset.state=g.state;const key=g.state+!!g.dev;if(g.key===key)continue;g.key=key;
+    e.dataset.state=g.state;const key=g.state+!!g.dev+!!g.miss;if(g.key===key)continue;g.key=key;
     const btn=(t,f,go)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;b.setAttribute('aria-label',g.title+': '+t);if(go)b.className='go';return b};
     e.querySelector('.btns').replaceChildren(...!canBle?[]:on?[btn('Trennen',()=>unlink(k))]:g.state!=='off'?[btn('Abbrechen',()=>unlink(k))]
       :g.dev?[btn('Andere suchen',()=>pair(k)),btn('Verbinden',()=>link(k,true),k==='trainer')]:[btn('Suchen',()=>pair(k),k==='trainer')]);
+    if(canBle&&g.miss&&g.state==='off')e.querySelector('.btns').append(btn('Alle Geräte zeigen',()=>pair(k,true)));
   }
   showStart();
 }
