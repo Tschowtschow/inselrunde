@@ -51,7 +51,7 @@ const gap=s=>(s<0?'−':'+')+clock(Math.abs(s)+.5);
 let armed=null,now=null; // armed: gewählte Etappe, wartet auf den Start; now: die laufende Etappe
 /* Einzelnes Rennen. o: {q, len, field, f, seed, title, end}, f ist die Leistung der Gegner als Anteil ihrer Schwelle. end bekommt {place, time, real, order, got}.
    total: deine Gesamtzeit vor einer Etappe, dann zählen auch die Zeiten t im Feld und die Bergwertungen */
-const launch=o=>{const S=stageTimes(o.q,o.field,o.f,o.seed,o.len);now={...o,opp:o.field.map((x,i)=>({...x,s:S[i],c:CAST.findIndex(c=>c.id===x.id)})),mine:[0],real:0,tops:o.total===undefined?[]:climbs(o.q).map(c=>({...c})),got:0,b:o.field.map(()=>0)};shown=null};
+const launch=o=>{const S=stageTimes(o.q,o.field,o.f,o.seed,o.len);now={...o,opp:o.field.map((x,i)=>({...x,s:S[i],c:CAST.findIndex(c=>c.id===x.id)})),mine:[0],real:0,tops:o.total===undefined?[]:climbs(o.q).filter(c=>c.to<=o.len).map(c=>({...c})),got:0,b:o.field.map(()=>0)};shown=null};
 function begin(){
  const t=state().tour,r=race(),q=tourOf(r.on[t.stage]),S=stageTimes(q,t.field,LEVELS[t.level][1],t.seed+t.stage);
  now={q,len:q.LEN,stage:t.stage,opp:t.field.map((o,i)=>({...o,s:S[i],c:CAST.findIndex(c=>c.id===o.id)})),mine:[0],real:0,tops:climbs(q).map(c=>({...c})),got:0,b:t.field.map(()=>0)};
