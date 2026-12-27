@@ -3,6 +3,7 @@
    Eine Etappe ist eine Runde auf einer Strecke aus TOURS. Alle Gegner sind simuliert: Beim Start einer Etappe wird für jeden aus Leistung, Gewicht
    und Höhenprofil die ganze Fahrt ausgerechnet (split). Unterwegs wird nur noch abgelesen, wer wo ist. Niemand passt sich deinem Tempo an.
    Die sechs Rivalen fahren mit und sind auf der Straße zu sehen, wenn sie in deiner Nähe sind. Die übrigen Gegner stehen nur in der Wertung.
+   Ligarennen und Rennen der Kampagne laufen über launch() mit derselben Technik.
    karriere.js ruft auf: tick(dt) bei jedem Schritt, reset() bei jedem Neustart, view() für das Fenster. */
 self.rundfahrt=api=>{
 const{ride,live,konto,push,CAST,el,dec,coin,clock,say,sound,state,keep,power,hold}=api;
@@ -21,22 +22,23 @@ const race=()=>RACES.find(r=>r.id===state().tour?.id);
 /* ================= Gegner und ihre Zeiten ================= */
 const grades=q=>q.grades_??=q.P.map((_,i)=>{const a=q.P[(i-3+q.N)%q.N],b=q.P[(i+3)%q.N];return(b.y-a.y)/(Math.hypot(b.x-a.x,b.z-a.z)||1)*100});
 /* Zwischenzeiten alle GAP Meter, am Ende die Zeit im Ziel. even: immer gleiche Leistung, sonst bergauf mehr und bergab weniger */
-function split(q,w,m,cda,even){const G=grades(q),out=[0];let d=0,v=6,t=0;
- while(d<q.LEN&&t<9e4){const g=G[Math.min(q.N-1,d/q.STEP|0)],n=Math.max(1.2,push(v,w*(even?1:g>2?1.08:g<-3?.45:1),m,g,cda,1)),e=d+n;
-  while(out.length*GAP<=Math.min(e,q.LEN))out.push(t+(out.length*GAP-d)/n);if(e>=q.LEN){out.end=t+(q.LEN-d)/n;return out}d=e;v=n;t++}
+function split(q,w,m,cda,even,len=q.LEN){const G=grades(q),out=[0];let d=0,v=6,t=0;
+ while(d<len&&t<9e4){const g=G[(d/q.STEP|0)%q.N],n=Math.max(1.2,push(v,w*(even?1:g>2?1.08:g<-3?.45:1),m,g,cda,1)),e=d+n;
+  while(out.length*GAP<=Math.min(e,len))out.push(t+(out.length*GAP-d)/n);if(e>=len){out.end=t+(len-d)/n;return out}d=e;v=n;t++}
  out.end=t;return out}
 const timeAt=(s,d,len)=>{const f=d/GAP,i=Math.floor(f);if(d>=len)return s.end;const a=s[i],b=s[i+1]??s.end,span=s[i+1]===undefined?len-i*GAP:GAP;return mix(a,b,clamp((d-i*GAP)/span,0,1))};
 const where=(s,t,len)=>{if(t>=s.end)return len+(t-s.end)*6;let a=0,b=s.length-1;while(a<b){const m=(a+b+1)>>1;s[m]<=t?a=m:b=m-1}const e=s[a+1]??s.end,span=s[a+1]===undefined?len-a*GAP:GAP;return a*GAP+(t-s[a])/Math.max(.01,e-s[a])*span};
-const strong=(o,level,T)=>o.w*LEVELS[level][1]*hold(T);
 const field=(id,level)=>{const rnd=dice(id+level+(state().tours?.length||0)),names=[...NAMES].sort(()=>rnd()-.5),ftp=api.ftp();
  return[...CAST.map(c=>({n:c.name,id:c.id,w:Math.round(power(c.id)),kg:c.kg,cda:c.cda})),...Array.from({length:FIELD-1-CAST.length},(_,i)=>{const kg=Math.round(57+rnd()*26);return{n:names[i],kg,w:Math.round(clamp(ftp*(kg/75)**.7*(.62+.36*(i+rnd())/8),kg*1.2,kg*5.4)),cda:.3}})].map(o=>({...o,t:0,b:0}))};
-const stageTimes=(q,list,level,seed)=>list.map(o=>{const rnd=dice(seed+o.n),T=q.LEN/8;return split(q,strong(o,level,T)*(.97+rnd()*.06),o.kg+8.5,o.cda)}); // Tagesform plus oder minus drei Prozent
+const stageTimes=(q,list,f,seed,len=q.LEN)=>list.map(o=>{const rnd=dice(seed+o.n);return split(q,o.w*f*hold(len/8)*(.97+rnd()*.06),o.kg+8.5,o.cda,false,len)}); // Tagesform plus oder minus drei Prozent
 /* Watt, die du im Schnitt für einen Platz brauchst */
 const memo={};
 function need(r,level){const my=api.my(),key=[r.id,level,my.mass.toFixed(1),my.cda.toFixed(3),api.ftp(),state().tours?.length||0,...CAST.map(c=>Math.round(power(c.id)))].join();if(memo[key])return memo[key];
- const list=field(r.id,level),qs=r.on.map(tourOf),all=list.map(()=>0);qs.forEach(q=>stageTimes(q,list,level,r.id).forEach((s,i)=>all[i]+=s.end));all.sort((a,b)=>a-b);
+ const list=field(r.id,level),qs=r.on.map(tourOf),all=list.map(()=>0);qs.forEach(q=>stageTimes(q,list,LEVELS[level][1],r.id).forEach((s,i)=>all[i]+=s.end));all.sort((a,b)=>a-b);
  const watt=goal=>{let a=50,b=500;for(let i=0;i<7;i++){const m=(a+b)/2;qs.reduce((t,q)=>t+split(q,m,my.mass,my.cda,true).end,0)>goal?a=m:b=m}return Math.round((a+b)/10)*5};
  return memo[key]=[watt(all[0]),watt(all[7])]}
+/* Watt, um auf einer einzelnen Strecke die Zeit goal zu fahren */
+const wattsFor=(q,len,goal)=>{const my=api.my();let a=50,b=600;for(let i=0;i<9;i++){const m=(a+b)/2;split(q,m,my.mass,my.cda,true,len).end>goal?a=m:b=m}return Math.round((a+b)/10)*5};
 const climbs=q=>(api.berge()?.on?.(q)||(q.marks||[]).map(([name,to])=>({name,to,points:5}))).filter(c=>c.to<q.LEN); // ohne Bergwertung zählen die Passhöhen
 
 /* ================= Wertungen ================= */
@@ -47,19 +49,21 @@ const gap=s=>(s<0?'−':'+')+clock(Math.abs(s)+.5);
 
 /* ================= Unterwegs ================= */
 let armed=null,now=null; // armed: gewählte Etappe, wartet auf den Start; now: die laufende Etappe
+/* Einzelnes Rennen. o: {q, len, field, f, seed, title, end}, f ist die Leistung der Gegner als Anteil ihrer Schwelle. end bekommt {place, time, real, order} */
+const launch=o=>{const S=stageTimes(o.q,o.field,o.f,o.seed,o.len);now={...o,opp:o.field.map((x,i)=>({...x,s:S[i],c:CAST.findIndex(c=>c.id===x.id)})),mine:[0],real:0,tops:[],got:0,b:[]};shown=null};
 function begin(){
- const t=state().tour,r=race(),q=tourOf(r.on[t.stage]),S=stageTimes(q,t.field,t.level,t.seed+t.stage);
+ const t=state().tour,r=race(),q=tourOf(r.on[t.stage]),S=stageTimes(q,t.field,LEVELS[t.level][1],t.seed+t.stage);
  now={q,len:q.LEN,stage:t.stage,opp:t.field.map((o,i)=>({...o,s:S[i],c:CAST.findIndex(c=>c.id===o.id)})),mine:[0],real:0,tops:climbs(q).map(c=>({...c})),got:0,b:t.field.map(()=>0)};
  const lead=t.stage&&overall(t)[0].me,king=t.stage&&hills(t)[0]?.me;if(lead||king)api.wear(lead?'gelb':'kuppe');
  say('Etappe '+(t.stage+1)+', '+q.name+': Los geht’s!'+(lead?' Du trägst das Gelbe Trikot.':king?' Du trägst das Bergtrikot.':''),6000)}
 /* Abstand zu einem Gegner in Sekunden, positiv, wenn er vor dir ist */
 const ahead=o=>{const t=ride.t,p=where(o.s,t,now.len);if(p>=ride.d)return t-timeAt(o.s,ride.d,now.len);const f=p/GAP,i=Math.min(now.mine.length-1,Math.floor(f)),a=now.mine[i],b=now.mine[i+1]??t,span=now.mine[i+1]===undefined?ride.d-i*GAP:GAP;return-(t-mix(a,b,clamp((p-i*GAP)/Math.max(1,span),0,1)))};
-function standing(){const t=state().tour,l=now.opp.map(o=>({n:o.n,g:ahead(o),t:o.t}));return{l,place:1+l.filter(o=>o.g>0).length,all:1+l.filter(o=>o.t-t.me.t-o.g<0).length}}
+function standing(){const t=state().tour,l=now.opp.map(o=>({n:o.n,g:ahead(o),t:o.t}));if(now.end)return{l,place:1+l.filter(o=>o.g>0).length};return{l,place:1+l.filter(o=>o.g>0).length,all:1+l.filter(o=>o.t-t.me.t-o.g<0).length}}
 let shown=null,shownAt=-9;
 const fresh=()=>{if(!shown||Math.abs(ride.t-shownAt)>.9){shown=standing();shownAt=ride.t}return shown};
 /* Liste rechts im Bild und Zeile unter dem Höhenprofil */
 const board=()=>{if(!now)return null;const s=fresh();return[['Abstand in Minuten',''],...[...s.l,{n:'Du',g:0,me:1}].sort((a,b)=>b.g-a.g||(a.me?-1:1)).map((o,i)=>({...o,i:i+1})).sort((a,b)=>Math.abs(a.g)-Math.abs(b.g)).slice(0,7).sort((a,b)=>a.i-b.i).map(o=>[o.i+'. '+o.n,o.me?'':gap(-o.g),o.me])]};
-const status=()=>{if(!now)return null;const s=fresh();return'Etappe '+(now.stage+1)+': Platz '+s.place+' · Gesamt: Platz '+s.all};
+const status=()=>{if(!now)return null;const s=fresh();if(now.end)return now.title+': Platz '+s.place+' von '+(now.opp.length+1);return'Etappe '+(now.stage+1)+': Platz '+s.place+' · Gesamt: Platz '+s.all};
 function tick(dt){
  if(!now){if(!armed)return;const id=api.way();if(id!==armed){armed=null;return}if(ride.test||ride.d>40)return;begin()}
  if(ride.test||api.way()!==now.q.id){drop();return}
@@ -71,6 +75,7 @@ function tick(dt){
  api.stage(now.opp.filter(o=>o.id).map(o=>({c:CAST[o.c],d:where(o.s,t,now.len),v:o.s.end<t?6:(where(o.s,t+1,now.len)-where(o.s,t,now.len)),lane:[2.5,-.6,.5,2.2,-.9,.1][o.c]})),t<3);
  if(ride.d>=now.len)arrive(t-(ride.d-now.len)/Math.max(1,ride.v))}
 function arrive(time){
+ if(now.end){const n=now;now=null;api.done();return n.end({place:1+n.opp.filter(o=>o.s.end<time).length,time,real:n.real,order:n.opp.map(o=>({n:o.n,time:o.s.end}))})}
  const t=state().tour,r=race(),{q,opp,b,got,stage}=now,counts=now.real>time*.98;now=null;armed=null;api.done();
  if(!counts)return say('Etappe zu Ende. In der Rundfahrt zählt sie nur, wenn du sie ganz mit Trainer fährst.',9000);
  const l=[{time,me:true},...opp.map((o,i)=>({time:o.s.end,i}))].sort((a,b)=>a.time-b.time),place=l.findIndex(x=>x.me)+1,before=t.stage?overall(t)[0].n:null;
@@ -92,7 +97,7 @@ const reset=()=>drop(); // armed bleibt: Ein Neustart am Anfang der Strecke begi
 /* ================= Fenster ================= */
 let level=1,sure=false;
 const badge=(text,c)=>{const e=el('span',{className:'neu',textContent:text});e.style.cssText='background:'+c+';color:#10303a';return e};
-const start=()=>{const t=state().tour,r=race();armed=r.on[t.stage];sure=false;api.go(tourOf(armed));say('Etappe '+(t.stage+1)+': '+tourOf(armed).name+'.'+(live.trainer?'':' Verbinde den Trainer, sonst zählt sie nicht.'),9000);if(api.lobby()&&live.trainer)$('sGo').click()};
+const start=()=>{api.only('tour');const t=state().tour,r=race();armed=r.on[t.stage];sure=false;api.go(tourOf(armed));say('Etappe '+(t.stage+1)+': '+tourOf(armed).name+'.'+(live.trainer?'':' Verbinde den Trainer, sonst zählt sie nicht.'),9000);if(api.lobby()&&live.trainer)$('sGo').click()};
 const ride_=q=>dec(q.LEN/1000)+' km · '+Math.round(q.up)+' Hm';
 function choice(){
  const s=state(),bar=el('div',{className:'bar',role:'group',style:'margin:0 0 12px'},...LEVELS.map(([n],i)=>{const b=el('button',{textContent:n,onclick:()=>{level=i;api.paint()}});b.setAttribute('aria-pressed',i===level);return b}));bar.setAttribute('aria-label','Stärke der Gegner');
@@ -119,4 +124,4 @@ function view(){
   ...(t.done?[]:[el('p',{className:'fine',style:'margin-top:12px',textContent:'Die ersten drei jeder Etappe bekommen 10, 6 und 4 Sekunden gutgeschrieben. Brichst du eine Etappe ab, kannst du sie noch einmal fahren.'}),
    el('div',{className:'bar'},el('button',{textContent:sure?'Wirklich aufgeben? Alle Etappen gehen verloren':'Rundfahrt aufgeben',onclick:()=>{if(!sure){sure=true;return api.paint()}sure=false;armed=null;drop();s_().tour=null;keep();api.paint()}}))])]}
 const brief=()=>{const t=state().tour;return t&&!t.done&&race()?race().name+', Etappe '+(t.stage+1)+' von '+race().on.length:''};
-return{tick,reset,view,board,status,brief,RACES,LEVELS,need,field,split,overall,hills,start,begin,get now(){return now},get armed(){return armed},set armed(v){armed=v}}};
+return{launch,wattsFor,dice,NAMES,tick,reset,view,board,status,brief,RACES,LEVELS,need,field,split,overall,hills,start,begin,get now(){return now},get armed(){return armed},set armed(v){armed=v}}};

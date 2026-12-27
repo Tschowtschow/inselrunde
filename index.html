@@ -96,6 +96,18 @@ dialog .bar{margin-top:14px}dialog .bar button{background:#f3dfbd}dialog .bar .g
 .neu{display:inline-block;background:var(--ink);color:#fff;border-radius:6px;padding:0 7px;font-size:13px;margin-left:6px}
 .ladder{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;padding:0;list-style:none}.ladder li{flex:1 1 auto;text-align:center;background:#f3dfbd;border-radius:8px;padding:4px 10px}.ladder [aria-current]{color:#fff;font-weight:700}
 .broad .liga td:nth-child(2),.broad .liga th:nth-child(2){text-align:left}.liga td:first-child{width:4.5em;padding-left:10px!important}.broad .liga td:last-child,.broad .liga th:last-child{padding-right:10px}.liga .up td:first-child{box-shadow:inset 5px 0 #2f9e44}.liga .down td:first-child{box-shadow:inset 5px 0 #d8402b}.liga .me{background:#f3dfbd;font-weight:700}
+#dStory{width:min(860px,calc(100vw - 24px));margin:auto auto max(24px,env(safe-area-inset-bottom));padding:0;overflow:visible;background:none}#dStory::backdrop{background:linear-gradient(#10303a55,#10303ae6)}
+.scene{display:flex;align-items:flex-end}.scene.mine{flex-direction:row-reverse}.speech{flex:1;background:var(--paper);border-radius:18px;padding:18px 22px;min-height:178px;display:flex;flex-direction:column}.speech>p:first-child{margin:0 0 4px;font-size:20px}.speech small{margin-left:6px;font-size:15px}#stText{flex:1;font-size:20px;line-height:1.35;margin:0}
+.portrait{flex:none;display:block;border-radius:50%;overflow:hidden;border:4px solid var(--paper)}.portrait svg{display:block;width:100%;height:100%}#stFace{flex:none;margin:0 -14px 14px 0;z-index:1}.scene.mine #stFace{margin:0 0 14px -14px}
+#funk{justify-self:center;display:flex;align-items:center;gap:12px;background:var(--ink);color:#fff;border-radius:16px;padding:8px 18px 8px 8px;max-width:680px;font-size:18px;line-height:1.3}#funk p{margin:0}#funk b{color:#ffd24a;margin-right:4px}
+#mission{border-left:8px solid var(--sea)}#mission .stats{font-size:18px}#mission[data-on=nein]{border-color:var(--hot)}
+.chapter{background:var(--ink);color:var(--paper);border-radius:14px;padding:14px 18px;margin:0 0 16px;display:grid;gap:2px}.chapter b{font-size:25px;line-height:1.15}.stars{color:#c98a00;letter-spacing:1px;white-space:nowrap}.chapter .stars{color:#ffd24a;margin-top:4px;letter-spacing:0}
+.brief{display:flex;gap:16px;align-items:center;margin:0 0 12px}.brief .portrait{border-color:#f3dfbd}.brief>div>b{display:block;font-size:24px;line-height:1.15}.brief p{margin:4px 0 8px}.brief .chips{margin:6px 0 0}
+.path{list-style:none;margin:16px 0 0;padding:0}.path li{position:relative}.path li+li::before{content:"";position:absolute;left:35px;top:-8px;height:16px;width:4px;background:#f3dfbd}
+.path button{display:flex;width:100%;align-items:center;gap:12px;background:none;text-align:left;padding:6px 12px;min-height:62px;line-height:1.2}.path button>span:nth-child(2){flex:1}.path b,.path small{display:block}.path small{font-weight:500;font-size:14px}.path button:disabled{color:inherit;cursor:default}.path button:not(:disabled):hover{background:#f3dfbd}.path .portrait{border-width:3px;border-color:#f3dfbd}.path .done .portrait{border-color:#2f9e44}.path .now .portrait{border-color:var(--hot)}.path .shut .portrait{filter:grayscale(1) brightness(.55) opacity(.45)}.path .shut b{font-weight:500}
+.soon{margin:0 0 8px!important}.soon b,.soon small{display:block}.soon small{font-size:15px}
+@media(max-width:560px){#stFace .portrait{width:92px!important;height:92px!important}#stText{font-size:18px}.speech{padding:14px 16px}#funk{font-size:16px}.brief{align-items:flex-start}.brief .portrait{width:72px!important;height:72px!important}}
+@media(max-height:760px){.low:has(#mission:not([hidden])) .prof .stats span:nth-child(n+3){display:none}}
 .cols12{display:grid;grid-template-columns:repeat(12,1fr);height:150px;align-items:end;border-bottom:1px solid var(--ink)}
 .cols12 button{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-height:0;padding:0;background:none;border-radius:0;font-size:13px}
 .cols12 i{display:block;width:min(24px,70%);background:var(--sea);border-radius:4px 4px 0 0}.cols12 button:hover i,.cols12 button:focus-visible i{background:var(--ink)}
@@ -248,6 +260,8 @@ body.garage #hud{visibility:hidden}
   </div>
   <div class="low">
     <div id="msg" role="status" hidden></div>
+    <div id="funk" role="status" hidden><span id="fuFace"></span><p><b id="fuName"></b> <span id="fuText"></span></p></div>
+    <div class="wo" id="mission" role="group" aria-label="Mission" hidden><div class="stats"><b id="miName"></b><span id="miGoal"></span><span id="miLeft"></span></div></div>
     <div class="wo" id="duel" role="group" aria-label="Ortsschildsprint" hidden>
       <div class="stats"><b id="duT" role="status"></b><span id="duS"></span></div>
       <div id="duL" aria-hidden="true"><div class="lane"><i id="duMe"></i></div><div class="lane"><i id="duHe"></i></div></div>
@@ -339,6 +353,7 @@ body.garage #hud{visibility:hidden}
   <div class="bar"><button id="saveOut">Spielstand speichern</button><button id="savePick">Spielstand laden</button></div><input id="saveIn" type="file" accept=".json,application/json" hidden>
   <p id="saveMsg" role="status" style="margin-top:12px"></p><div class="bar"><button id="saveGo" class="go" hidden>Diesen Spielstand laden</button></div>
   <div class="bar"><button data-close class="go">Schließen</button></div></dialog>
+<dialog id="dStory" aria-label="Gespräch"><div class="scene"><div id="stFace"></div><div class="speech"><p><b id="stName"></b> <small id="stRole"></small></p><p id="stText" aria-live="polite"></p><div class="bar"><button id="stSkip">Überspringen</button><button id="stNext" class="go">Weiter</button></div></div></div></dialog>
 <dialog id="dCareer" class="broad"><h2 tabindex="-1" autofocus>Karriere</h2><div id="careerBody"></div>
   <div class="bar"><button data-close class="go">Schließen</button></div></dialog>
 <dialog id="dAccounts"><h2 tabindex="-1" autofocus>Accounts</h2>
@@ -358,9 +373,10 @@ body.garage #hud{visibility:hidden}
 <script src="album.js"></script>
 <script src="publikum.js"></script>
 <script src="bergwertung.js"></script>
-<script src="liga.js"></script>
-<script src="rundfahrt.js"></script>
-<script src="karriere.js?v=3"></script>
+<script src="liga.js?v=2"></script>
+<script src="rundfahrt.js?v=2"></script>
+<script src="kampagne.js"></script>
+<script src="karriere.js?v=4"></script>
 <script src="ereignisse.js"></script>
 <script>
 {
@@ -2342,7 +2358,7 @@ career=self.karriere?.({cfg,save,ride,live,say,sound,konto,slope,high,push,rider
  end:()=>way===roam&&!course?roam.nodes[0]?.d??pathEnd()-60:course?course.len-20:1/0, // so weit steht der Weg fest
  tops:()=>{if(course)return[];const l=way===roam?0:Math.floor(ride.d/LEN)*LEN;return way.marks.map(([n,d])=>[n,d+l])}, // Passhöhen in Metern der Fahrt
  line:d=>{if(d===null)chalk.visible=false;else finishLine(d)},settled:()=>{chalkT=0},
- berge:()=>self.__sim?.berge,tours:()=>TOURS,my:()=>my,way:()=>course?'':way.id,lobby:()=>lobby,rideTour:q=>rideTour(q),
+ fit:()=>fit,name:()=>accounts.name,startWork:p=>startWork(p),berge:()=>self.__sim?.berge,tours:()=>TOURS,my:()=>my,way:()=>course?'':way.id,lobby:()=>lobby,rideTour:q=>rideTour(q),
  wear:m=>{if((worn.muster||null)!==m){worn=m?{muster:m}:{};dress()}},
  hold:f=>{setPause(true);f();$('dCareer').addEventListener('close',()=>{if(!lobby&&!ride.done)setPause(false)},{once:true})}})||null; // Fahrt anhalten, solange das Fenster offen ist
 self.__sim.career=career;
@@ -2493,6 +2509,7 @@ async function keepRide(){
 /* Nach einem Training hält die Fahrt an und zeigt die Zusammenfassung. Danach geht es weiter oder die Fahrt ist zu Ende */
 let sumLive=false,sumAt=-9; // sumLive: die Zusammenfassung unterbricht eine laufende Fahrt; sumAt: Länge der Aufzeichnung, als sie zuletzt zu sehen war
 async function trained(o,text){
+  if(career?.trained(o,o&&share(o)))return; // gehörte zu einer Mission der Kampagne
   if(!o||lobby||ride.log.length<10)return say(text,9000);
   setPause(true);sumLive=true;sumAt=ride.log.length;sound.ping('rekord');const rec=record(),kept=ride.real>=60;await keepRide();konto.news();openSum(rec,kept,true);
 }
