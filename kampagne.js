@@ -177,7 +177,7 @@ function view(){
    :[el('p',{textContent:'Kapitel 1 ist geschafft. Kapitel 2 ist noch nicht fertig. Bis dahin kannst du Sterne nachholen, in der Liga aufsteigen oder eine Rundfahrt gewinnen.'})]),
   el('ol',{className:'path'},...c.missions.map((m,k)=>{const s=stars(m),now=m===n,b=el('button',{disabled:!s||m.typ==='liga',onclick:()=>start(m)},face(lead(m),46),el('span',{},el('b',{textContent:s||now?m.name:'Mission '+(k+1)}),el('small',{textContent:s?m.typ==='liga'?'geschafft':'geschafft, noch einmal fahren':now?'als Nächstes':'noch gesperrt'})),...(s?[star(s)]:[]));const li=el('li',{className:s?'done':now?'now':'shut'},b);return li})),
   el('h3',{textContent:'Wie es weitergeht'}),...SOON.map(([a,b],k)=>el('p',{className:'soon'},el('b',{textContent:'Kapitel '+(CHAPTERS.length+k+1)+': '+a}),el('small',{textContent:b+'. In Arbeit.'}))),
-  el('p',{className:'fine',textContent:'Alle Ziele richten sich nach deiner FTP von '+api.ftp()+' Watt, du änderst sie unter „Training“. Klappt eine Mission nicht, wird sie beim nächsten Mal etwas leichter. Gewertet wird nur mit Trainer.'})]}
+  el('p',{className:'fine',textContent:'Alle Ziele richten sich nach deiner FTP von '+api.ftp()+' Watt, du änderst sie in den Einstellungen. Klappt eine Mission nicht, wird sie beim nächsten Mal etwas leichter. Gewertet wird nur mit Trainer.'})]}
 const brief=()=>{const n=upNext();return n?'Mission '+(ALL.indexOf(n)+1)+': '+n.name:''};
 const ligaOpen=()=>stars(ALL.find(m=>m.id==='startnummer'))>0;
 return{tick,reset,view,brief,start,trained,ligaOpen,outcome,face,demand,CHAPTERS,ALL,WHO,stars,show,step,get scene(){return scene},get run(){return run},get armed(){return armed},set armed(v){armed=v}}};
