@@ -29,9 +29,9 @@ const place=r=>{ // home: Gegend der Strecke, via: alle Gegenden mit mehr als ei
  if(r.gpx)return{home:EIGEN,via:[]};const sum=new Map();let all=0;for(const id in r.trip.roads){const l=LAND.find(l=>l.roads.test(id));if(!l)continue;sum.set(l,(sum.get(l)||0)+r.trip.roads[id]);all+=r.trip.roads[id]}
  const best=[...sum].sort((a,b)=>b[1]-a[1]);return{home:best[0]&&best[0][1]>=all*.8?best[0][0]:REISE,via:best.filter(q=>q[1]>all*.1).map(q=>q[0])}};
 
-self.auswahl=({$,el,dec,cfg,save,show,chart,draw,been,mark:badge,now})=>{
+self.auswahl=({$,el,dec,cfg,save,show,chart,draw,line,kind,mark:badge,now})=>{
 const F={land:null,km:null,pro:null,state:null,q:'',sort:0},narrow=matchMedia('(max-width:699px)');let routes=[],shown=null,top=0,opened=false;
-const fav=()=>Array.isArray(cfg.fav)?cfg.fav:cfg.fav=[],stateOf=r=>r.been.done?2:r.been.part?1:0;
+const fav=()=>Array.isArray(cfg.fav)?cfg.fav:cfg.fav=[],stateOf=r=>['neu','teil','voll'].indexOf(kind(r.been));
 const inside=(r,k)=>k==='fav'?fav().includes(r.id):r.home.id===k,words=()=>plain(F.q).split(/\s+/).filter(Boolean);
 const fits=(r,skip)=>(skip==='km'||F.km===null||r.len/1000>=KM[F.km][1]&&r.len/1000<KM[F.km][2])&&(skip==='pro'||F.pro===null||steep(r)===F.pro)&&(skip==='state'||F.state===null||stateOf(r)===F.state)&&words().every(w=>r.find.includes(w));
 const narrowed=()=>F.km!==null||F.pro!==null||F.state!==null;
@@ -39,7 +39,7 @@ const narrowed=()=>F.km!==null||F.pro!==null||F.state!==null;
 /* Kleine Karte und Profil entstehen erst, wenn die Zeile zu sehen ist: Dafür muss der Verlauf der Strecke gebaut werden */
 const eye=new IntersectionObserver(l=>{for(const e of l)if(e.isIntersecting){eye.unobserve(e.target);e.target.draw()}},{root:$('rLeft'),rootMargin:'200px 0px'});
 const row=r=>{if(!r.row){const mi=el('span',{className:'mi'}),up=el('span',{className:'up'}),
-  e=r.row=el('button',{className:'route',onclick:()=>open(r),ondblclick:()=>r.go()},mi,el('span',{className:'rt'},el('b',{textContent:r.name}),el('small'),el('small',{className:'bt',textContent:been(r.been)}),up));
+  e=r.row=el('button',{className:'route',onclick:()=>open(r),ondblclick:()=>r.go()},mi,el('span',{className:'rt'},el('b',{textContent:r.name}),el('small'),line(r.been),up));
   mi.append(badge(r.been));e.style.setProperty('--lv',COLOR[steep(r)]);e.draw=()=>{const q=draw(r,COLOR[steep(r)]);mi.prepend(q.map);up.append(q.profile)};eye.observe(e)}
  r.row.querySelector('small').textContent=(fav().includes(r.id)?'★ ':'')+dec(r.len/1000)+' km · '+Math.round(r.up)+' Hm · '+time(r.min)+(r.id===now()?' · gewählt':'');r.row.setAttribute('aria-pressed',r===shown);return r.row};
 const time=m=>'~'+(m<60?m+' min':(m/60|0)+' h'+(m%60?' '+m%60:''));
@@ -52,7 +52,7 @@ function chips(){ // was mit den übrigen Filtern nichts mehr findet, ist gesper
 const go=k=>{F.land=k;list();$('rLeft').scrollTop=0;$('tourList').querySelector('button')?.focus({preventScroll:true})};
 const head=(t,n)=>el('h4',{},t,...(n===undefined?[]:[el('small',{textContent:' '+n})]));
 const sorter=()=>{const s=el('select',{ariaLabel:'Reihenfolge',onchange:()=>{F.sort=+s.value;list();$('tourList').querySelector('select')?.focus()}},...SORT.map(([t],i)=>el('option',{value:i,textContent:t,selected:i===F.sort})));return s};
-const score=l=>{const n=l.filter(r=>r.been.done).length;return n?n===l.length?'✓ alle gefahren':n+' gefahren':''};
+const score=l=>{const n=l.filter(r=>stateOf(r)===2).length;return n?n===l.length?'✓ alle gefahren':n+' gefahren':''};
 const crop=([x,z,w],home)=>{ // Ausschnitt des Kartenbilds als Hintergrund, 3 zu 2
  const c=home?chart():chart().world,W=c.x1-c.x0,H=c.z1-c.z0,h=w/1.6,f=(a,b)=>Math.min(1,Math.max(0,a/b))*100;
  return`background-image:url("${c.relief}");background-size:${W/w*100}% ${H/h*100}%;background-position:${f(x-w/2-c.x0,W-w)}% ${f(z-h/2-c.z0,H-h)}%`};
@@ -84,7 +84,7 @@ const open=r=>{if(!$('dRoute').classList.contains('one'))top=$('rLeft').scrollTo
 const toList=()=>{$('dRoute').classList.remove('one');$('rLeft').scrollTop=top;if(shown?.row?.isConnected)shown.row.focus({preventScroll:true})};
 $('rBack').onclick=toList;$('rFind').oninput=e=>{F.q=e.target.value;list()};$('rFilter').onclick=()=>{opened=!opened;chips()};
 $('rStar').onclick=()=>{const f=fav(),i=f.indexOf(shown.id);i<0?f.push(shown.id):f.splice(i,1);save();mark(shown);if(F.land==='fav'&&!fav().length)F.land=null;list()};
-$('rLuck').onclick=()=>{const all=routes.filter(r=>fits(r)&&r!==shown&&(!F.land||inside(r,F.land))),fresh=all.filter(r=>!r.been.done),l=fresh.length?fresh:all;if(l.length)open(l[Math.random()*l.length|0])};
+$('rLuck').onclick=()=>{const all=routes.filter(r=>fits(r)&&r!==shown&&(!F.land||inside(r,F.land))),fresh=all.filter(r=>stateOf(r)<2),l=fresh.length?fresh:all;if(l.length)open(l[Math.random()*l.length|0])};
 $('dRoute').addEventListener('cancel',e=>{if(narrow.matches&&$('dRoute').classList.contains('one')){e.preventDefault();toList()}});
 return{toList,mark,time,
  refresh(l,added){ // added: gerade geladene Strecke, sie soll zu sehen sein

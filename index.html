@@ -190,8 +190,8 @@ body.lobby #hud,body.garage #start{display:none}
 #tourList h4{margin:14px 0 6px;font-size:18px}#tourList h4 small{font-weight:500}#tourList .gi{margin:0 0 8px}.rsort{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:8px}.rsort+h4{margin-top:4px!important}.rsort .back{flex:none;background:none;padding:0 6px 0 0;min-height:40px;color:#a8380f}.rsort select{width:auto;min-width:0;min-height:40px;font-size:15px;margin:0}
 .atlas{position:relative;border-radius:14px;overflow:hidden;background:var(--sea) center/100% 100%}.atlas svg{display:block;width:100%;height:100%}.atlas button{position:absolute;transform:translate(-50%,-50%);min-height:32px;padding:0 9px;border-radius:16px;background:var(--paper);font-size:15px;line-height:1;white-space:nowrap;box-shadow:0 2px 0 #10303a55}.atlas button:hover,.atlas button:focus-visible{background:var(--ink);color:#fff;z-index:1}.atlas small{font-weight:500;font-size:13px}
 .lands{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.lands .land{display:none}.lands button{background:#f3dfbd;padding:0 14px;min-height:44px;text-align:left}.lands button:hover{background:#ecd3a8}.lands i{display:none}.lands small{font-weight:500;font-size:14px;margin-left:8px}
-.mi{position:relative;display:block}.been{position:absolute;right:-6px;bottom:-4px;display:grid;place-content:center;width:26px;height:26px;border-radius:50%;border:3px solid var(--paper);background:#17693f;color:#fff;font-style:normal;font-size:14px;font-weight:700;line-height:1}.been.teil{background:conic-gradient(#e0922e var(--p),#fff 0)}.been.neu{display:none}
-.route .bt,.wo1 .bt{display:block}.bt:empty{display:none!important}.bt{color:#17693f;font-weight:700!important}[aria-pressed=true] .bt{color:#9fe0b4}.rlist h4{margin:16px 0 6px}.rlist h4:first-child{margin-top:0}
+.mi{position:relative;display:block}.been{position:absolute;right:-6px;bottom:-4px;display:grid;place-content:center;width:26px;height:26px;border-radius:50%;border:3px solid var(--paper);background:#17693f;color:#fff;font-style:normal;font-size:14px;font-weight:700;line-height:1}.pb{display:block;height:8px;max-width:260px;margin:4px 0 2px;border-radius:4px;background:linear-gradient(#e0922e,#e0922e) 0/var(--p) 100% no-repeat #10303a26}[aria-pressed=true] .pb{background-color:#ffffff40}
+.route .bt,.wo1 .bt{display:block}.bt:empty{display:none!important}.bt{color:#17693f;font-weight:700!important}.bt.teil{color:#8a4b00}.bt.neu{color:inherit}[aria-pressed=true] .bt{color:#9fe0b4}[aria-pressed=true] .bt.teil{color:#ffc37a}
 .route{display:grid;grid-template-columns:102px minmax(0,1fr);gap:0 14px;align-items:center;width:100%;min-height:84px;text-align:left;margin:0 0 6px;padding:8px 12px 8px 8px;background:#f3dfbd;border-left:6px solid var(--lv);line-height:1.25}
 .route:hover{background:#ecd3a8}.route[aria-pressed=true]{background:var(--ink);color:#fff}
 .route b{display:block}.route small{display:block;font-weight:500;font-size:14px}.route .mi{min-height:64px}
@@ -2898,7 +2898,9 @@ const been=q=>{let n=0,part=0,at=0;const name=q.id==='ring'?'':q.name;
   return{n,part,at,done:!!(n||b||u),best:now?clock(now[1])+(now===b?'':' (Regler)'):''}};
 const beenText=(z,long)=>z.done?'✓ '+(z.n>1?z.n+'-mal gefahren':'Gefahren')+(long&&z.at?', zuletzt am '+new Date(z.at).toLocaleDateString('de-DE',{day:'numeric',month:'numeric',year:'numeric'}):'')+(z.best?' · Bestzeit '+z.best:''):z.part?'Angefangen, bisher '+Math.max(1,Math.min(99,Math.floor(z.part*100)))+' % der Strecke':'';
 const beenKind=z=>z.done?'voll':z.part?'teil':'neu';
-const beenMark=z=>{const i=el('i',{className:'been '+beenKind(z),textContent:z.done?'✓':'',ariaHidden:'true'});i.style.setProperty('--p',Math.max(8,z.part*100)+'%');return i};
+const beenMark=z=>el('i',{className:'been',textContent:'✓',ariaHidden:'true',hidden:!z.done}); // Haken nur für ganz gefahrene Strecken
+const beenBar=z=>{const b=el('i',{className:'pb',hidden:beenKind(z)!=='teil'});b.style.setProperty('--p',Math.max(3,z.part*100)+'%');return b};
+const beenLine=(z,tag='small',long)=>{const e=el(tag,{className:'bt '+beenKind(z),textContent:beenText(z,long)});if(beenKind(z)==='teil')e.append(beenBar(z));return e}; // mit Balken, solange die Strecke nicht ganz gefahren ist
 const thin=(pts,n)=>{const k=Math.max(1,Math.floor(pts.length/n));return pts.filter((_,i)=>i%k===0||i===pts.length-1)};
 const line=(r,n)=>thin(r.pts,n).concat(r.loop?[r.pts[0]]:[]).map(p=>p.x.toFixed()+','+p.z.toFixed()).join(' ');
 const span=r=>{let x0=1/0,x1=-1/0,z0=1/0,z1=-1/0,lo=1/0,hi=-1/0;for(const p of r.pts){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);z0=Math.min(z0,p.z);z1=Math.max(z1,p.z);lo=Math.min(lo,p.y);hi=Math.max(hi,p.y)}return{x0,x1,z0,z1,lo,hi}};
@@ -2912,7 +2914,7 @@ const mini=(s,r)=>{ // kleine Übersicht: die ganze Karte mit dieser Strecke
 const svg=()=>document.createElementNS('http://www.w3.org/2000/svg','svg');
 /* Geschätzte Dauer bei lockeren 70 Prozent der Schwelle: Tempo in der Ebene, dazu Zeit für die Höhenmeter. Bergab kommt nur ein Teil davon zurück */
 const EASY=.7,minutes=r=>{const w=cfg.ftp*EASY,z=isle.my(),v=isle.steady(z,w)/3.6,m=(r.len/v+r.up*z.mass*9.81/(w*.97)*.62)/60;return Math.max(5,Math.round(m/5)*5)};
-const picker=auswahl({$,el,dec,cfg,save,chart:()=>isle.chart,been:beenText,mark:beenMark,now:()=>nowId(),show:r=>showRoute(r),
+const picker=auswahl({$,el,dec,cfg,save,chart:()=>isle.chart,line:beenLine,kind:beenKind,mark:beenMark,now:()=>nowId(),show:r=>showRoute(r),
   draw(r,colour){const b=span(r),up=svg();up.setAttribute('viewBox','0 0 1000 100');up.setAttribute('preserveAspectRatio','none');up.setAttribute('aria-hidden','true');up.innerHTML=`<path d="${slopeShape(r,b.lo,Math.max(100,b.hi-b.lo),100)}" fill="${colour}"/>`;return{map:mini(svg(),r),profile:up}}});
 async function listRoutes(added){
   if(!isle)return;$('bFree').setAttribute('aria-pressed',nowId()==='frei');
@@ -2932,7 +2934,7 @@ function openBerge(){ // alle Anstiege der Inseln, die schwersten zuerst
 function showRoute(r){
   shown=r;picker.mark(r);
   $('rName').textContent=r.name;$('rInfo').textContent=r.info;$('rFacts').replaceChildren(...[['Länge',dec(r.len/1000)+' km'],['Bergauf',Math.round(r.up)+' m'],['Dauer',picker.time(r.min)],['Höchster Punkt',Math.round(r.max)+' m']].map(([k,v])=>el('div',{},el('dt',{textContent:k}),el('dd',{textContent:v}))));
-  $('rWhere').textContent=(r.gpx?'':picker.where(r)+(r.trip.towns.length?', über '+r.trip.towns.join(', '):'')+'. ')+'Die Dauer gilt für lockere '+Math.round(cfg.ftp*EASY)+' Watt.';$('rDone').textContent=beenText(r.been,true)||'Hier bist du noch nicht gefahren.';
+  $('rWhere').textContent=(r.gpx?'':picker.where(r)+(r.trip.towns.length?', über '+r.trip.towns.join(', '):'')+'. ')+'Die Dauer gilt für lockere '+Math.round(cfg.ftp*EASY)+' Watt.';{const p=beenLine(r.been,'p',true);p.id='rDone';if(!p.textContent)p.textContent='Hier bist du noch nicht gefahren.';$('rDone').replaceWith(p)}
   $('rGo').textContent=underway()?'Neue Fahrt auf dieser Strecke':'Diese Strecke wählen';$('rDel').hidden=!r.gpx;$('rDel').textContent='Löschen';$('rAll').hidden=!!r.gpx;
   const b=span(r),high=Math.max(60,b.hi-b.lo);
   $('rProf').innerHTML=`<path d="${slopeShape(r,b.lo,high,400)}" fill="#1c8c96"/><line id="rLine" y1="0" y2="100" stroke="#ff5a3c" stroke-width="3" vector-effect="non-scaling-stroke"/>`;
