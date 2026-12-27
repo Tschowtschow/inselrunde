@@ -179,7 +179,7 @@ const rider=(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})=>{
   /* Emotes bewegen Rumpf, Kopf und Arme. Offene Hand, Faust und Daumen entstehen beim ersten Emote, sonst greift die Hand den Lenker */
   let mood='',next='',mt=0,free=false,fx=null; // fx: was sich bei einem Emote frei bewegt, etwa Konfetti
   const clear=()=>{if(!fx)return;B.remove(fx.o);drop(fx.o);fx.o.dispose?.();fx=null};
-  const _h=new V3(),_n=new V3(),_o=new V3(),_x=new V3(),_y=new V3(),_z=new V3(),_mm=new T.Matrix4(),_qa=new T.Quaternion(),_q0=new T.Quaternion(),
+  const _hp=new V3(),_qh=new T.Quaternion(),_h=new V3(),_n=new V3(),_o=new V3(),_x=new V3(),_y=new V3(),_z=new V3(),_mm=new T.Matrix4(),_qa=new T.Quaternion(),_q0=new T.Quaternion(),
    facing=(q,y,z)=>{_y.set(...y).normalize();_z.set(...z).addScaledVector(_y,-_y.dot(_z.set(...z))).normalize();return q.setFromRotationMatrix(_mm.makeBasis(_x.crossVectors(_y,_z),_y,_z))};
   const wakeUp=()=>{const mat=paintM();for(const a of arms){const H=new T.Group();for(const[n,G]of Object.entries(freeHand(a.s,{skin,K,A,long,nude}))){const q=a[n]=new T.Mesh(G,mat);q.castShadow=true;H.add(q)}H.scale.setScalar(1.12*(W?.92:1));a.H=H;B.add(H)}};
   const rest=()=>{free=false;clear();hips.rotation.x=lean*.4;nod(lean);hd.rotation.set(.1+lean*.15,0,0);for(const a of arms){const[S,E,H]=a.rest;lie(a.ua,S.x,S.y,S.z,E.x,E.y,E.z,a.pole);lie(a.la,E.x,E.y,E.z,H.x,H.y,H.z,a.pole);a.grip.scale.setScalar(1);a.grip.position.set(a.hx,hand[1],hand[2]);if(a.H)a.H.visible=false}};
@@ -191,7 +191,8 @@ const rider=(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})=>{
     hips.rotation.x=lean*.4-up*.35;nod(L);const eyes=E.look?.(mt)||[0,E.turn||0];hd.rotation.set(.1+lean*.15-up*.15+eyes[0]*w,eyes[1]*w,(eyes[2]||0)*w);
     for(const a of arms){const s=a.s,sy=hy+a.ry*c-a.rz*i,sz=hz+a.ry*i+a.rz*c,p=E.arm(s,mt),v=p?w:0;
       _h.set(a.hx,a.wy,a.wz);_o.copy(a.pole);facing(_q0,[0,-.3,1],[0,-1,0]);
-      if(p){_h.lerp(_n.set(a.sx+s*p.to[0]*R_,sy+p.to[1]*R_,sz+p.to[2]*R_),v);_o.lerp(_n.set(s*p.elbow[0],p.elbow[1],p.elbow[2]),v);_q0.slerp(facing(_qa,[s*p.dir[0],p.dir[1],p.dir[2]],[s*p.palm[0],p.palm[1],p.palm[2]]),v)}
+      if(p){_n.set(a.sx+s*p.to[0]*R_,sy+p.to[1]*R_,sz+p.to[2]*R_);const near=p.at?p.near??1:0;if(near)_n.lerp(_hp.set(s*p.at[0],p.at[1],p.at[2]).applyQuaternion(hd.quaternion).add(hd.position),near); // am Kopf zählt der Abstand zum Kopf, nicht zur Schulter
+        _h.lerp(_n,v);_o.lerp(_n.set(s*p.elbow[0],p.elbow[1],p.elbow[2]),v);facing(_qa,[s*p.dir[0],p.dir[1],p.dir[2]],[s*p.palm[0],p.palm[1],p.palm[2]]);if(near)_qa.premultiply(_qh.identity().slerp(hd.quaternion,near));_q0.slerp(_qa,v)}
       _n.set(_h.x-a.sx,_h.y-sy,_h.z-sz);let d=_n.length();_n.divideScalar(d);if(p&&d>R_*.985){d=mix(d,R_*.985,v);_h.set(a.sx,sy,sz).addScaledVector(_n,d)}
       _o.addScaledVector(_n,-_o.dot(_n)).normalize();const be=Math.sqrt(Math.max(.0004,UA*UA-d*d/4)),ex=(a.sx+_h.x)/2+_o.x*be,ey=(sy+_h.y)/2+_o.y*be,ez=(sz+_h.z)/2+_o.z*be;
       lie(a.ua,a.sx,sy,sz,ex,ey,ez,_o);lie(a.la,ex,ey,ez,_h.x,_h.y,_h.z,_o);
