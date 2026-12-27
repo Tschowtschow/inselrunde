@@ -61,7 +61,7 @@ button.go{background:var(--hot);color:#2a0a02}
 .wo .bar{flex-wrap:nowrap}.wo .bar button{flex:1 1 auto;padding:0 6px;background:#f3dfbd}
 dialog h2:focus{outline:0}
 dialog h3{margin:18px 0 8px;font-size:19px}
-dialog input[type=url]{width:100%;height:44px;border:2px solid var(--ink);border-radius:8px;background:#fff;padding:0 10px}
+dialog input[type=url],dialog input[type=text]{width:100%;height:44px;border:2px solid var(--ink);border-radius:8px;background:#fff;padding:0 10px}
 dialog label.wide{display:block}
 dialog .pick{display:block;width:100%;text-align:left;margin:0 0 8px;padding:8px 14px;background:#f3dfbd}
 .pick small,.item small{display:block;font-weight:500;font-size:14px}
@@ -118,8 +118,10 @@ dialog .bar{margin-top:14px}dialog .bar button{background:#f3dfbd}dialog .bar .g
 .pair{display:flex;align-items:stretch}.pair .line{flex:1}#bNoPlan{border-top:2px solid #f3dfbd;border-radius:0;background:var(--paper);color:#a8380f}
 #sNav{grid-area:nav;display:grid;grid-template-columns:repeat(3,1fr)}
 #sNav button{border-radius:0;padding:0 6px;background:var(--paper)}#sNav button:hover{background:#f3dfbd}
-#bKonto{grid-column:1/-1;display:flex;align-items:center;gap:12px;min-height:62px;padding:8px 18px!important;text-align:left;line-height:1.2;border-bottom:2px solid #f3dfbd}
-#bKonto small{display:block;font-size:15px;font-weight:500}
+#bAccount,#bKonto{grid-column:1/-1;display:flex;align-items:center;gap:12px;min-height:62px;padding:8px 18px!important;text-align:left;line-height:1.2;border-bottom:2px solid #f3dfbd}
+#bAccount b{overflow-wrap:anywhere}#bAccount small,#bKonto small{display:block;font-size:15px;font-weight:500}
+.face{flex:none;display:grid;place-content:center;width:46px;height:46px;border-radius:50%;background:var(--ink);color:#fff;font-size:22px;font-weight:700}
+.acc{display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:center}.acc>.bar,.acc>form,.acc>p{grid-column:1/-1}.acc>p{margin:10px 0 0}.acc b{overflow-wrap:anywhere}.acc.on .face{background:var(--sea)}
 #oLevel{flex:none;display:grid;place-content:center;width:46px;height:46px;border-radius:50%;font-size:20px;background:radial-gradient(var(--paper) 58%,#0000 60%),conic-gradient(#e0a21c var(--p,0%),#f0dcb4 0)}
 .foot{grid-area:foot;position:sticky!important;bottom:0;padding:6px 0 max(14px,env(safe-area-inset-bottom));display:grid;gap:8px;justify-items:center}
 .foot p{margin:0;padding:7px 14px;border-radius:10px;background:var(--ink);color:#fff;text-align:center}.foot p:empty{display:none}
@@ -217,7 +219,7 @@ body.garage #hud{visibility:hidden}
     <button id="bGarageStart" class="line" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.500" cy="16" r="4"/><circle cx="18.500" cy="16" r="4"/><path d="M5.500 16l4-8h6.500l3 8M9.500 8l3.500 8 3.500-7M5.500 16H13M8 5.500h3M16 8l-.6-2.500H18"/></svg><span><b>Fahrer und Rad</b><small id="oGarage"></small></span></button>
   </section>
   <section id="sGear" class="card"><h2>Geräte</h2><div id="gearHome"><div id="gear"><p id="tInfo"></p></div></div></section>
-  <nav id="sNav" class="card" aria-label="Dein Konto"><button id="bKonto" hidden><span id="oLevel"></span><span><b>Level und Abzeichen</b><small id="oShop"></small></span></button><button id="bShop" hidden>Shop</button><button id="bStat">Statistik</button><button id="bRides2">Fahrten</button></nav>
+  <nav id="sNav" class="card" aria-label="Dein Account"><button id="bAccount"><span class="face" id="oFace" aria-hidden="true"></span><span><b id="oName"></b><small>Account wechseln oder anlegen</small></span></button><button id="bKonto" hidden><span id="oLevel"></span><span><b>Level und Abzeichen</b><small id="oShop"></small></span></button><button id="bShop" hidden>Shop</button><button id="bStat">Statistik</button><button id="bRides2">Fahrten</button></nav>
   <div class="foot"><p id="loadmsg" role="status">Die Insel wird gebaut …</p><p id="sMsg" role="status"></p><button id="sGo" class="go" disabled>Losfahren</button></div>
 </main>
 <div id="hud">
@@ -313,16 +315,23 @@ body.garage #hud{visibility:hidden}
 <dialog id="dProg" class="broad"><h2 tabindex="-1" autofocus>Statistik</h2><div id="progBody"></div>
   <div class="bar"><button data-close class="go">Schließen</button></div></dialog>
 <dialog id="dKonto" class="broad"><h2 tabindex="-1" autofocus>Erfolge</h2><div id="kontoBody"></div>
-  <h3>Spielstand sichern</h3><p>Alles liegt nur in diesem Browser. Mit einer Sicherung geht nichts verloren, wenn du die Browserdaten löschst oder das Gerät wechselst.</p>
+  <h3>Spielstand sichern</h3><p>Gesichert wird der Account, mit dem du gerade fährst. Alles liegt nur in diesem Browser. Mit einer Sicherung geht nichts verloren, wenn du die Browserdaten löschst oder das Gerät wechselst.</p>
   <div class="bar"><button id="saveOut">Spielstand speichern</button><button id="savePick">Spielstand laden</button></div><input id="saveIn" type="file" accept=".json,application/json" hidden>
   <p id="saveMsg" role="status" style="margin-top:12px"></p><div class="bar"><button id="saveGo" class="go" hidden>Diesen Spielstand laden</button></div>
   <div class="bar"><button data-close class="go">Schließen</button></div></dialog>
+<dialog id="dAccounts"><h2 tabindex="-1" autofocus>Accounts</h2>
+  <p>Jeder Account hat eigene Fahrten, Bestzeiten, Münzen, Einstellungen und eine eigene Strava-Anmeldung. Alles bleibt in diesem Browser.</p>
+  <div id="accList"></div>
+  <h3>Neuer Account</h3><form id="accNew"><label class="wide">Name<input id="accName" type="text" maxlength="24" autocomplete="off"></label><div class="bar" style="margin-top:0"><button class="go">Anlegen und wechseln</button></div></form>
+  <p id="accMsg" role="status" style="margin:12px 0 0"></p>
+  <div class="bar"><button data-close>Schließen</button></div></dialog>
 <dialog id="garage" aria-label="Fahrer und Rad anpassen"><div class="gp">
   <header><div class="bar" role="tablist"><button role="tab" id="gFahrer">Fahrer</button><button role="tab" id="gRad">Rad</button><button role="tab" id="gShop">Shop</button><button data-close class="go">Fertig</button></div><p id="gPurse"></p><dl id="gStats"></dl></header>
   <div id="gBody" role="tabpanel"></div><div id="gBuy" hidden><p id="gBuyText" role="status"></p><button id="gBuyGo" class="go"></button></div></div></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="eastereggs.js"></script>
+<script src="accounts.js"></script>
+<script src="eastereggs.js?v=2"></script>
 <script src="publikum.js"></script>
 <script>
 {
@@ -333,7 +342,7 @@ let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
 
 /* ================= Einstellungen und Fahrzustand ================= */
 const cfg={kg:75,bike:9,real:50,watt:180,best:0,bests:{},tour:'ring',ftp:200,geist:true,zeit:'tag',wetter:'heiter',ton:true,laut:60,emoCam:true,sprints:true};
-try{Object.assign(cfg,JSON.parse(localStorage.getItem('inselrunde')||'{}'))}catch{}
+try{Object.assign(cfg,JSON.parse(localStorage.getItem(accounts.key('inselrunde'))||'{}'))}catch{}
 /* Fahrer und Rad. Jede Auswahl: [Name, kg, Änderung der Luftwiderstandsfläche cdA in m², Rollwiderstand (nur Reifen)].
    Bezug ist ein Fahrer mit 180 cm und 75 kg auf dem Allrounder: 9 kg, cdA 0,32, Rollwiderstand 0,004. Alle Werte sind Richtwerte. */
 const PARTS={
@@ -360,7 +369,7 @@ for(const k in FIT)if(k[0]==='c'&&k!=='cm'&&!/^#[0-9a-f]{6}$/i.test(fit[k]))fit[
 const stats=(f=fit,kg=cfg.kg)=>{let bike=0,cda=.07+.25*(f.cm/180)**.725*(kg/75)**.425; // Körperanteil wächst mit der Körperoberfläche
   for(const k in PARTS){const p=PARTS[k][f[k]];bike+=p[1];cda+=p[2]}return{bike,mass:kg+bike,cda,crr:PARTS.tyre[f.tyre][3]}};
 let my=stats();cfg.bike=+my.bike.toFixed(2);
-const save=()=>{try{localStorage.setItem('inselrunde',JSON.stringify(cfg))}catch{}};
+const save=()=>{try{localStorage.setItem(accounts.key('inselrunde'),JSON.stringify(cfg))}catch{}};
 const ride={d:0,v:5,t:0,up:0,lapT:0,last:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[],trainings:[],test:false}; // test: nach einem Sprung, zählt und speichert nichts; real, lapReal: Sekunden mit echtem Trainer, gesamt und in dieser Runde; trace: Meter in der Runde, siehe Geist
 let course=null, isle=null, work=null, restart=()=>{}, emote=()=>{}, answer=()=>false, drawCourse=()=>{};
 const live={trainer:false,w:0,cad:0,hr:0,at:0,hrAt:0};
@@ -375,8 +384,8 @@ const dec=(n,k=1)=>n.toFixed(k).replace('.',',').replace(/^-(0,0+|0)$/,'$1');
    Je Strecke gibt es zwei Bestzeiten, mit Trainer und mit dem Wattregler. Ein Regler auf 500 Watt soll die echte Bestzeit nicht verderben.
    Der Geist ist die Aufzeichnung der Bestrunde: der zurückgelegte Weg alle GEIST_S Sekunden. */
 const GEIST_S=2;
-let ghosts={};try{ghosts=JSON.parse(localStorage.getItem('inselrunde-geist')||'{}')}catch{}
-const keepGhosts=()=>{try{localStorage.setItem('inselrunde-geist',JSON.stringify(ghosts))}catch(e){console.warn('Geist:',e.message)}};
+let ghosts={};try{ghosts=JSON.parse(localStorage.getItem(accounts.key('inselrunde-geist'))||'{}')}catch{}
+const keepGhosts=()=>{try{localStorage.setItem(accounts.key('inselrunde-geist'),JSON.stringify(ghosts))}catch(e){console.warn('Geist:',e.message)}};
 const ghostAt=(g,t)=>{const f=t/GEIST_S,i=Math.floor(f),n=g.p.length-1;if(t>=g.t)return g.len;return i<n?mix(g.p[i],g.p[i+1],f-i):mix(g.p[n],g.len,(t-n*GEIST_S)/Math.max(.01,g.t-n*GEIST_S))}; // Weg nach t Sekunden
 const ghostTime=(g,d)=>{const p=g.p,n=p.length-1;if(d>=g.len)return g.t;let a=0,b=n;while(a<b){const m=(a+b+1)>>1;p[m]<=d?a=m:b=m-1} // Zeit, zu der er bei d Metern war
   const end=a<n?p[a+1]:g.len,dt=a<n?GEIST_S:g.t-n*GEIST_S;return a*GEIST_S+(end>p[a]?(d-p[a])/(end-p[a])*dt:0)};
@@ -409,7 +418,7 @@ const AWARDS=[
  {id:'strecken',name:'Entdecker',unit:'Strecken zu Ende gefahren',value:z=>z.tours,steps:[[3,75],[8,200],[15,500,'muster:regenbogen']]},
  {id:'sprint',name:'Ortsschildsprints',unit:'gewonnen',value:z=>z.sprints,steps:[[1,50],[5,100,'muster:sprint'],[10,200],[25,400]]}];
 const konto=(()=>{
- const KEY='inselrunde-konto',subs=[],obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},num=v=>Number.isFinite(v)&&v>0?v:0;
+ const KEY=accounts.key('inselrunde-konto'),subs=[],obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},num=v=>Number.isFinite(v)&&v>0?v:0;
  const tidy=q=>({coins:num(q.coins),earned:num(q.earned),own:obj(q.own),paid:obj(q.paid),rides:obj(q.rides),badges:obj(q.badges),shop:!!q.shop,counts:obj(q.counts),book:Array.isArray(q.book)?q.book.slice(0,60):[]});
  let k=tidy({coins:250});
  const read=()=>{try{const s=localStorage.getItem(KEY);if(s)k=tidy(obj(JSON.parse(s)))}catch(e){console.warn('Konto:',e.message)}};
@@ -426,7 +435,7 @@ const konto=(()=>{
  read();addEventListener('storage',e=>{if(e.key===KEY){read();for(const s of subs)s()}});
  return{
   get coins(){return k.coins},get earned(){return k.earned},get rides(){return k.rides},get badges(){return k.badges},get counts(){return k.counts},get book(){return k.book},get own(){return k.own},
-  need,pay,totals,get level(){return level()},
+  need,pay,totals,get level(){return level()},levelFor(n){let l=1;while(need(l+1)<=n)l++;return l},
   news(){return news.splice(0)},
   buy(id){return change(()=>{const w=WARES[id];if(!w?.price||Object.hasOwn(k.own,id)||level()<(w.level||1)||k.coins<w.price)return false;k.coins-=w.price;k.own[id]=Date.now();k.book=[{t:Date.now(),n:-w.price,text:'Gekauft: '+wareName(id)},...k.book].slice(0,60);return true})},
   begin(ids){if(!k.shop)change(()=>{k.shop=true;for(const id of ids)if(Object.hasOwn(WARES,id))k.own[id]??=Date.now()})},
@@ -2325,7 +2334,7 @@ $('sprints').checked=cfg.sprints;$('sprints').onchange=e=>{cfg.sprints=e.target.
 const showReal=()=>$('realOut').textContent=$('real').value+' %';$('real').oninput=showReal;showReal();
 watt(cfg.watt);
 /* ================= Speicher im Browser: Fahrten, Strecken, Workouts ================= */
-const db=new Promise((ok,no)=>{const q=indexedDB.open('inselrunde',1);q.onupgradeneeded=()=>{for(const n of['rides','routes','plans'])q.result.createObjectStore(n,{keyPath:'id'})};q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+const db=new Promise((ok,no)=>{const q=indexedDB.open(accounts.key('inselrunde'),1);q.onupgradeneeded=()=>{for(const n of['rides','routes','plans'])q.result.createObjectStore(n,{keyPath:'id'})};q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
 db.catch(()=>{});
 const box=async(name,mode,f)=>{const d=await db;return new Promise((ok,no)=>{const t=d.transaction(name,mode),q=f(t.objectStore(name));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)})};
 const all=n=>box(n,'readonly',b=>b.getAll()), put=(n,o)=>box(n,'readwrite',b=>b.put(o)), drop=(n,id)=>box(n,'readwrite',b=>b.delete(id));
@@ -2552,8 +2561,8 @@ const title=r=>'Inselrunde'+(r.course?': '+r.course:'')+(r.plan?' – '+r.plan:'
 const saveTcx=r=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([toTcx(r)],{type:'application/xml'}));a.download='inselrunde-'+new Date(r.id).toISOString().slice(0,16).replace(/\D/g,'')+'.tcx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 
 /* ================= Strava, über den eigenen Vermittler (Ordner strava-relay) ================= */
-let strava={relay:''};try{Object.assign(strava,JSON.parse(localStorage.getItem('inselrunde-strava')||'{}'))}catch{}
-const keepStrava=()=>{try{localStorage.setItem('inselrunde-strava',JSON.stringify(strava))}catch{}};
+let strava={relay:''};try{Object.assign(strava,JSON.parse(localStorage.getItem(accounts.key('inselrunde-strava'))||'{}'))}catch{}
+const keepStrava=()=>{try{localStorage.setItem(accounts.key('inselrunde-strava'),JSON.stringify(strava))}catch{}};
 const relay=async(path,init)=>{
   let r;try{r=await fetch(strava.relay+path,init)}catch{throw Error('Der Vermittler antwortet nicht. Stimmt die Adresse?')}
   const j=await r.json().catch(()=>({}));if(r.ok)return j;
@@ -2751,20 +2760,50 @@ $('bKonto').onclick=openKonto;$('savePick').onclick=()=>$('saveIn').click();$('b
 /* Spielstand als Datei. Die Strava-Anmeldung bleibt draußen, damit sie nicht in falsche Hände kommt */
 const SHELVES=['rides','routes','plans'],mineKey=k=>/^inselrunde(-|$)/.test(k)&&k!=='inselrunde-strava';
 $('saveOut').onclick=async()=>{
-  try{await keepRide();const o={app:'inselrunde-spielstand',v:1,at:Date.now(),keys:{},data:{}};for(const k of Object.keys(localStorage))if(mineKey(k))o.keys[k]=localStorage.getItem(k);for(const n of SHELVES)o.data[n]=await own(n);
-    const a=el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'})),download:'inselrunde-spielstand-'+new Date().toLocaleDateString('sv')+'.json'});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);$('saveMsg').textContent='Gesichert mit '+o.data.rides.length+' Fahrten. Leg die Datei an einen Ort, den du wiederfindest.'}
+  try{await keepRide();const o={app:'inselrunde-spielstand',v:1,at:Date.now(),account:accounts.name,keys:{},data:{}};for(const k of accounts.names())if(mineKey(k))o.keys[k]=localStorage.getItem(accounts.key(k));for(const n of SHELVES)o.data[n]=await own(n);
+    const a=el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'})),download:'inselrunde-spielstand-'+(accounts.name.replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'')||'account')+'-'+new Date().toLocaleDateString('sv')+'.json'});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);$('saveMsg').textContent='Gesichert mit '+o.data.rides.length+' Fahrten. Leg die Datei an einen Ort, den du wiederfindest.'}
   catch(e){$('saveMsg').textContent='Sichern hat nicht geklappt. '+e.message}};
 $('saveIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';$('saveGo').hidden=true;if(!f)return;
   try{const o=JSON.parse(await f.text());if(o?.app!=='inselrunde-spielstand'||!o.keys||!o.data)throw Error('Das ist kein Spielstand der Inselrunde.');for(const k in o.keys)if(mineKey(k))JSON.parse(o.keys[k]);
     const rides=(o.data.rides||[]).filter(r=>Number.isFinite(r?.id)&&Array.isArray(r.log)&&r.log.length);
-    $('saveMsg').textContent=`Spielstand vom ${new Date(o.at).toLocaleDateString('de-DE')} mit ${rides.length} Fahrten. Er ersetzt Münzen, Gekauftes und Einstellungen in diesem Browser. Fahrten kommen dazu, keine geht verloren.`;$('saveGo').hidden=false;
-    $('saveGo').onclick=async()=>{try{for(const r of rides)await put('rides',r);for(const n of['routes','plans'])for(const q of o.data[n]||[])if(q?.id)await put(n,q);for(const k in o.keys)if(mineKey(k))localStorage.setItem(k,o.keys[k]);location.reload()}catch(x){$('saveMsg').textContent='Laden hat nicht geklappt. '+x.message}}}
+    $('saveMsg').textContent=`Spielstand${typeof o.account==='string'?' von „'+o.account.slice(0,accounts.MAX)+'“':''} vom ${new Date(o.at).toLocaleDateString('de-DE')} mit ${rides.length} Fahrten. Er ersetzt Münzen, Gekauftes und Einstellungen im Account „${accounts.name}“. Fahrten kommen dazu, keine geht verloren.`;$('saveGo').hidden=false;
+    $('saveGo').onclick=async()=>{try{for(const r of rides)await put('rides',r);for(const n of['routes','plans'])for(const q of o.data[n]||[])if(q?.id)await put(n,q);for(const k in o.keys)if(mineKey(k))localStorage.setItem(accounts.key(k),o.keys[k]);location.reload()}catch(x){$('saveMsg').textContent='Laden hat nicht geklappt. '+x.message}}}
   catch(x){$('saveMsg').textContent='Laden hat nicht geklappt. '+(x instanceof SyntaxError?'Die Datei ist beschädigt oder kein Spielstand.':x.message)}};
 
 /* Fahrten aus der Zeit vor dem Konto nachträglich gutschreiben */
 own('rides').then(rs=>{let n=0;const had=Object.keys(konto.badges).length;for(const r of rs)if(!Object.hasOwn(konto.rides,r.id)&&r.log?.length)n+=konto.settle(r);
   if(rs.length)navigator.storage?.persist?.().catch(()=>{}); // der Browser soll die Fahrten nicht von selbst aufräumen
   const b=Object.keys(konto.badges).length-had;if(n&&lobby){konto.news();$('sMsg').textContent='Deine bisherigen Fahrten zählen mit: '+coin(n)+(b?' und '+b+' Abzeichen':'')+'.';showStart()}});
+
+/* ================= Accounts (accounts.js) ================= */
+const face=name=>[...name][0].toUpperCase();
+const goTo=async id=>{await keepRide();accounts.use(id);location.reload()}; // die Seite startet mit den Daten des anderen Accounts neu
+const accTry=async f=>{try{await f()}catch(e){$('accMsg').textContent=e.name==='QuotaExceededError'||e.name==='SecurityError'?'Der Browser lässt gerade kein Speichern zu.':e.message}};
+function showAccounts(open={}){ // open: {id, what:'name'|'weg'}, der Account, der gerade umbenannt oder gelöscht wird
+  const L=accounts.list;$('accMsg').textContent='';
+  $('accList').replaceChildren(...L.map(a=>{
+    const on=a.id===accounts.id,q=accounts.peek(a.id,'inselrunde-konto'),rides=Object.values(q.rides||{}),km=rides.reduce((s,r)=>s+(+r.d||0),0)/1000,
+      sum='Level '+konto.levelFor(+q.earned||0)+' · '+rides.length+(rides.length===1?' Fahrt':' Fahrten')+' · '+whole_(km)+' km',
+      row=el('div',{className:'item acc'+(on?' on':'')},el('span',{className:'face',textContent:face(a.name),ariaHidden:'true'}),el('span',{},el('b',{textContent:a.name}),el('small',{textContent:(on?'Fährt gerade · ':'')+sum})));
+    const back=()=>showAccounts();
+    if(open.id===a.id&&open.what==='name'){
+      const i=el('input',{type:'text',value:a.name,maxLength:accounts.MAX,autocomplete:'off'});i.setAttribute('aria-label','Neuer Name für '+a.name);
+      row.append(el('form',{className:'bar',onsubmit:e=>{e.preventDefault();accTry(()=>{accounts.rename(a.id,i.value);showAccounts();showStart()})}},i,el('button',{className:'go',textContent:'Speichern'}),el('button',{type:'button',textContent:'Abbrechen',onclick:back})));
+      setTimeout(()=>i.select())}
+    else if(open.id===a.id){
+      const no=el('button',{textContent:'Abbrechen',onclick:back});
+      row.append(el('p',{role:'alert',textContent:'„'+a.name+'“ mit allen Fahrten, Münzen und Bestzeiten löschen? Das lässt sich nicht rückgängig machen. Eine Sicherung kannst du vorher in diesem Account unter „Level und Abzeichen“ speichern.'}),
+        el('div',{className:'bar'},el('button',{className:'go',textContent:'Endgültig löschen',onclick:()=>accTry(()=>{accounts.remove(a.id);location.reload()})}),no));setTimeout(()=>no.focus())}
+    else row.append(el('div',{className:'bar'},...(on?[]:[el('button',{className:'go',textContent:'Wechseln',onclick:()=>accTry(()=>goTo(a.id))})]),
+      el('button',{textContent:'Umbenennen',onclick:()=>showAccounts({id:a.id,what:'name'})}),...(L.length>1?[el('button',{textContent:'Löschen',onclick:()=>showAccounts({id:a.id,what:'weg'})})]:[])));
+    return row}));
+  if(underway()&&!open.id)$('accMsg').textContent='Beim Wechseln endet deine angefangene Fahrt.'+(ride.real>=60?' Sie bleibt unter „Fahrten“ gespeichert.':'');
+}
+$('bAccount').onclick=()=>{showAccounts();$('accName').value='';$('dAccounts').showModal();$('dAccounts').scrollTop=0};
+$('accNew').onsubmit=e=>{e.preventDefault();accTry(()=>{const id=accounts.create($('accName').value);
+  if(strava.relay)try{localStorage.setItem(accounts.keyOf(id,'inselrunde-strava'),JSON.stringify({relay:strava.relay}))}catch{} // der Vermittler gilt fürs Gerät, die Anmeldung nicht
+  return goTo(id)})};
+addEventListener('storage',()=>{if(!accounts.list.some(a=>a.id===accounts.id))location.reload();else if(lobby)showStart()}); // in einem anderen Tab gelöscht oder umbenannt
 
 /* ================= Auswahl von Tageszeit und Wetter ================= */
 const DAYTIME={morgen:'Morgen',tag:'Mittag',abend:'Abend',nacht:'Nacht',uhr:'Wie bei dir'},AIR={heiter:'Heiter',wolken:'Bewölkt',regen:'Regen',nebel:'Nebel',wechsel:'Wechselhaft'};
@@ -2793,6 +2832,7 @@ function showStart(){
   $('bRoute').disabled=!ready;if(ready)showPick();
   $('oWork').textContent=work?work.plan.name+', '+Math.round(total(work.plan.steps)/60)+' min':'Ohne, einfach fahren';$('bNoPlan').hidden=!work;
   $('oSky').textContent=DAYTIME[cfg.zeit]+', '+AIR[cfg.wetter].toLowerCase();$('bGarageStart').hidden=$('bKonto').hidden=$('bShop').hidden=!self.openGarage;$('oGarage').textContent=self.garageInfo?.()||'';
+  $('oName').textContent=accounts.name;$('oFace').textContent=face(accounts.name);
   const l=konto.level,a=konto.need(l);$('oLevel').textContent=l;$('oLevel').style.setProperty('--p',(konto.earned-a)/(konto.need(l+1)-a)*100+'%');$('oShop').textContent=coin(konto.coins);
   const stuck=underway()&&ride.real&&!live.trainer;
   if(underway())$('sMsg').textContent=ride.test?'Deine Testfahrt wartet.':'Deine Fahrt wartet: '+dec(ride.d/1000)+' km in '+clock(ride.t)+'.'+(stuck?' Verbinde den Trainer, um sie fortzusetzen.':'');
