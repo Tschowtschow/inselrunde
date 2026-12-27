@@ -119,17 +119,17 @@ const settle=(o,over)=>{const{c}=o,t=ride.t-over-o.t0,real=o.real>t*.98,test=rid
  if(!real&&!test&&won)s+=' Medaillen gibt es nur mit Trainer.';if(next)s+=' Zu '+LABEL[next]+' fehlen '+clock(Math.max(1,Math.ceil(t-g[next])))+(t-g[next]<60?' min':'')+'.';
  say(s.replace(/ +/g,' '),9000);sound.ping(r.fresh?'sieg':rec&&!test?'rekord':'runde');for(const f of subs)try{f(r)}catch(e){console.error('Bergwertung:',e)}};
 const tick=(dt,was)=>{
- const k=course()?.id||way().id;if(k!==where||Math.abs(was-last)>1){where=k;reset()}last=ride.d;
+ const k=course()?.id||way().id;if(k!==where||Math.abs(was-last)>1){where=k;reset()}last=ride.d;if(ride.skill)for(const o of open)o.skill=true; // mit den Fähigkeiten aus der Karriere zählt ein Anstieg nicht
  if((scanT+=dt)>.5){scanT=0;plan=look()}
  for(const o of open)if(live.trainer)o.real+=dt;
  const step=Math.max(1e-6,ride.d-was),started=o=>was<=o.d0&&ride.d>o.d0;
- for(const o of plan)if(started(o)&&!open.some(q=>q.c===o.c)){const over=dt*(ride.d-o.d0)/step;open.push({...o,t0:ride.t-over,real:live.trainer?over:0})}
+ for(const o of plan)if(started(o)&&!open.some(q=>q.c===o.c)){const over=dt*(ride.d-o.d0)/step;open.push({...o,skill:ride.skill,t0:ride.t-over,real:live.trainer?over:0})}
  for(const o of[...open].sort((a,b)=>b.c.len-a.c.len)){if(ride.d<o.d1||!open.includes(o))continue;open=open.filter(q=>q!==o);
   if(way()===roam&&!course()&&!matches(o.c,o.d0))continue;
   if(open.some(q=>q.c.len>o.c.len&&q.d1-ride.d<150))continue; // gleich endet ein längerer Anstieg an derselben Stelle, dann zählt nur der
-  open=open.filter(q=>q.d1-ride.d>=150);settle(o,dt*(ride.d-o.d1)/step)}};
+  open=open.filter(q=>q.d1-ride.d>=150);if(!o.skill)settle(o,dt*(ride.d-o.d1)/step)}};
 /* Was die Anzeige gerade zeigen soll: der laufende Anstieg oder der nächste kurz davor */
-const now=()=>{const o=[...open].sort((a,b)=>b.c.len-a.c.len)[0];
+const now=()=>{if(ride.skill)return null;const o=[...open].sort((a,b)=>b.c.len-a.c.len)[0];
  if(o){const s=ride.d-o.d0,t=ride.t-o.t0,g=targets(o.c),mark=m=>{const l=g[m].marks,f=clamp(s/20,0,l.length-1.001),i=f|0;return mix(l[i],l[i+1]??g[m].t,f-i)},m=[...ORDER].reverse().find(m=>t<=mark(m)+.5)||'bronze';
   return{c:o.c,run:true,left:o.d1-ride.d,part:clamp(s/o.c.len,0,1),t,m,gap:mark(m)-t}}
  const n=plan.filter(o=>o.d0>ride.d&&o.d0-ride.d<AHEAD).sort((a,b)=>b.c.len-a.c.len)[0];return n?{c:n.c,run:false,left:n.d0-ride.d,part:0}:null};
