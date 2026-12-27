@@ -61,13 +61,14 @@ const FX={
 const keys=(k,t)=>{let i=0;while(i<k.length-2&&t>k[i+1][0])i++;const q=smooth(t,k[i][0],k[i+1][0]);return k[i].slice(1).map((v,j)=>v.map((x,n)=>mix(x,k[i+1][j+1][n],q)))}; // Haltungen über die Zeit: [s, to, elbow, dir, palm]
 const SIDE=[[.42,-.72,-.1],[1,-.1,-.5],[.1,-1,-.1],[-1,0,0]],BACK=[[-.12,-.5,-.72],[1,.1,-.5],[-.5,-.8,-.2],[-.2,0,1]],SHOW=[[.06,-.36,.62],[1,-.8,-.2],[-.2,1,.45],[-.1,.5,-1]],
  PHONE=[[.4,...SIDE],[.95,...BACK],[1.2,...BACK],[1.6,...SIDE],[2.15,...SHOW],[5.3,...SHOW],[5.8,...SIDE],[6.25,...BACK],[6.45,...BACK],[6.85,...SIDE]];
-const MOUTH=[[-.24,.05,.68],[.6,-1,.1],[-.35,1,-.25],[-.15,0,-1]],THROW=[[.5,.25,.8],[.6,-1,0],[.35,.35,1],[0,1,-.2]],KISS=[[.45,...MOUTH],[.95,...MOUTH],[1.35,...THROW],[2,...THROW]];
+const MOUTH=[[-.24,.05,.68],[.6,-1,.1],[-.35,1,-.25],[-.15,0,-1]],THROW=[[.4,-.32,.48],[.6,-1,-.2],[.4,.1,1],[0,1,-.1]],KISS=[[.45,...MOUTH],[.95,...MOUTH],[1.35,...THROW],[2,...THROW]];
 const BITE=[[-.2,.2,.52],[.6,-1,.1],[-.9,.35,.1],[0,0,-1]],CHEW=[[.02,-.1,.6],[.8,-1,-.1],[-.9,.3,.3],[0,0,-1]],TOSS=[[.55,.35,-.35],[1,-.4,0],[.4,.6,-.6],[-.3,.3,.8]],
  LUNCH=[[.4,...SIDE],[.95,...BACK],[1.2,...BACK],[1.6,...SIDE],[2.1,...CHEW],[2.5,...BITE],[2.8,...BITE],[3.2,...CHEW],[3.7,...CHEW],[4.1,...BITE],[4.4,...BITE],[4.8,...CHEW],[5.1,...CHEW],[5.5,...TOSS],[6,...TOSS]],bite=t=>smooth(t,2.3,2.6)*(1-smooth(t,2.8,3.1))+smooth(t,3.9,4.2)*(1-smooth(t,4.4,4.7));
-const UPARM=[[.52,.5,.05],[.9,-.6,0],[0,1,0],[0,0,1]],DOWN=[[.52,-.5,.05],[.9,.6,0],[0,-1,0],[0,0,-1]],FRONT_=[[.12,-.42,.52],[.1,-1,-.3],[0,0,1],[-1,0,0]],OUT=[[.93,.02,.05],[0,-1,-.2],[1,0,0],[0,-1,0]],ROBO=[UPARM,FRONT_,DOWN,OUT],ROBO_LOOK=[.5,0,-.5,0];
+/* Roboter: Ellbogen am Körper, beide Unterarme parallel nach vorn, ruckartig auf und ab. Beide Arme machen immer dasselbe */
+const PISTON=(y,z,up)=>[[.02,y,z],[.12,-1,-.45],[0,up,1],[-1,0,0]],ROBO=[PISTON(-.44,.48,0),PISTON(-.26,.42,.6),PISTON(-.44,.48,0),PISTON(-.6,.42,-.35)],ROBO_LOOK=[.45,0,-.45,0];
 const RIFF=[[0,82],[.3,82],[.45,98],[.75,110],[1.2,82],[1.5,82],[1.65,98],[1.95,117],[2.1,110],[2.7,82],[3,98],[3.3,82]].flatMap(([a,f])=>[['sawtooth',f*2,f*2,.3+a,.24,.06],['sawtooth',f*3,f*3,.3+a,.24,.045]]),BEEP=Array.from({length:7},(_,i)=>['square',[330,440,262,392][i%4],[350,420,280,392][i%4],.35+i*.62,.09,.035]);
 const EMOTES={
- winken:{len:3,sit:.05,turn:.45,arm:(s,t)=>{const q=Math.sin(t*9.5);return s>0?{to:[.4+.17*q,.72,.2],elbow:[1,-.5,.1],dir:[.35*q+.05,1,0],palm:[0,0,1]}:null}},
+ winken:{len:3,sit:.05,turn:.45,arm:(s,t)=>{const q=Math.sin(t*9.5);return s>0?{to:[.5+.1*q,.2,.3],elbow:[.5,-1,-.1],dir:[.45*q,1,0],palm:[0,0,1]}:null}},
  jubeln:{len:3.2,sit:.62,arm:(s,t)=>{const q=Math.abs(Math.sin(t*6));return{to:[.34,.74+.17*q,.12],elbow:[1,-.2,.25],dir:[-.1,1,0],palm:[0,0,1],fist:1}}},
  daumen:{len:2.6,sit:.03,turn:.3,arm:(s,t)=>s>0?{to:[.56,.26+.05*Math.sin(t*7)*smooth(t,.5,.8),.5],elbow:[.7,-1,0],dir:[-.15,.1,1],palm:[-1,0,-.1],fist:1,thumb:1}:null},
  posen:{len:4.2,sit:.72,arm:(s,t)=>({to:[.93,.16+.04*Math.sin(t*2.2),-.04],elbow:[0,-1,-.3],dir:[1,.2,0],palm:[0,.35,1]})},
@@ -78,13 +79,13 @@ const EMOTES={
  applaus:{len:3.2,shot:1.25,sit:.5,arm:(s,t)=>{const q=Math.abs(Math.sin(t*10));return{to:[-.265+.17*q,.0,.62],elbow:[.8,-.7,-.1],dir:[-.05-.15*q,1,.35],palm:[-1,0,.1]}}},
  salut:{len:2.8,sit:.12,look:t=>[-.05,0],arm:(s,t)=>s<0?{to:[.1,.36,.47],elbow:[1,-.25,.1],dir:[-1,.42,.08],palm:[0,-.5,.85]}:null},
  kuss:{len:4.2,shot:1.6,sit:.12,fx:FX.kuss,look:t=>[-.04,.18*(smooth(t,.9,1.3)*(1-smooth(t,1.7,2.1))-smooth(t,2.4,2.8)*(1-smooth(t,3.4,3.8)))],arm:(s,t)=>{const u=s>0?t:t-1.4;if(s<0&&t<1.35)return null;const[to,elbow,dir,palm]=keys(KISS,u);return{to,elbow,dir,palm}}},
- gaehnen:{len:4,sit:.6,look:t=>{const q=smooth(t,.5,1.3)*(1-smooth(t,2.8,3.5));return[-.42*q,0,.12*q]},arm:(s,t)=>{const q=smooth(t,.6,1.5)*(1-smooth(t,2.8,3.4));
-  return s>0?{to:[-.2,.17+.12*q,.52-.16*q],elbow:[.7,-.8,0],dir:[-.75,.7,-.1],palm:[-.1,-.1,-1]}:{to:[.35+.2*q,.5+.35*q,-.05],elbow:[1,0,-.1],dir:[.3,1,0],palm:[0,0,1],fist:1}}},
+ gaehnen:{len:4,shot:1.9,sit:.12,look:t=>{const q=smooth(t,.6,1.4)*(1-smooth(t,2.8,3.5));return[-.26*q,0,.1*q]},arm:(s,t)=>{const q=smooth(t,1.6,1.8)*(1-smooth(t,2.7,2.9)); // eine Hand klopft vor dem Mund, der Ellbogen bleibt unten, die andere Hand am Lenker
+  return s>0?{to:[-.22,.04,.7+.035*q*Math.sin(t*14)],elbow:[.2,-1,.1],dir:[-.55,.85,-.12],palm:[-.1,0,-1]}:null}},
  facepalm:{len:3.4,sit:.12,look:t=>{const q=smooth(t,.35,.8)*(1-smooth(t,2.8,3.2));return[.42*q,.16*q*Math.sin((t-.8)*5.2)*smooth(t,.9,1.2)]},arm:(s,t)=>s<0?{to:[-.24+.03*Math.sin((t-.8)*5.2),.06,.66],elbow:[.6,-1,.1],dir:[-.3,1,-.12],palm:[-.1,.1,-1]}:null},
  banane:{len:6.6,shot:2.1,sit:.15,look:t=>[.1*bite(t),0],arm:(s,t)=>{if(s>0)return null;const[to,elbow,dir,palm]=keys(LUNCH,t);return{to,elbow,dir,palm,fist:t<.9||t>1.05,prop:t>1.05&&t<5.5&&'banane'}}},
  gitarre:{len:4.6,shot:1.2,sit:.62,klang:RIFF,look:t=>[.12+.3*Math.sin(t*10.5),.12,.1*Math.sin(t*5.25)],arm:(s,t)=>s>0?{to:[.62+.1*Math.sin(t*2.6),.02+.05*Math.sin(t*2.6),.5],elbow:[.5,-1,-.1],dir:[-.2,.75,.5],palm:[-.5,.2,-.9],fist:1}
   :{to:[-.12,-.42+.13*Math.sin(t*21),.5],elbow:[1,.05,-.35],dir:[-1,-.25-.3*Math.sin(t*21),.1],palm:[0,.1,-1]}},
- roboter:{len:5,shot:1.2,sit:.68,klang:BEEP,look:t=>{const i=t/.62|0,q=smooth(t%.62,0,.13);return[0,mix(ROBO_LOOK[i%4],ROBO_LOOK[(i+1)%4],q)]},arm:(s,t)=>{const i=t/.62|0,q=smooth(t%.62,0,.13),A=ROBO[(i+(s>0?0:2))%4],B=ROBO[(i+1+(s>0?0:2))%4];return Object.fromEntries(['to','elbow','dir','palm'].map((n,j)=>[n,A[j].map((v,m)=>mix(v,B[j][m],q))]))}},
+ roboter:{len:5,shot:1.2,sit:.68,klang:BEEP,look:t=>{const i=t/.62|0,q=smooth(t%.62,0,.13);return[0,mix(ROBO_LOOK[i%4],ROBO_LOOK[(i+1)%4],q)]},arm:(s,t)=>{const i=t/.62|0,q=smooth(t%.62,0,.13),A=ROBO[i%4],B=ROBO[(i+1)%4];return Object.fromEntries(['to','elbow','dir','palm'].map((n,j)=>[n,A[j].map((v,m)=>mix(v,B[j][m],q))]))}},
  konfetti:{len:4.2,shot:1.3,sit:.6,klang:[['square',220,60,.72,.12,.12],['triangle',900,1500,.8,.2,.05],['triangle',1200,2000,.95,.2,.04]],fx:FX.konfetti,look:t=>[-.25*smooth(t,.7,1.1),0],arm:(s,t)=>{const q=smooth(t,.5,.78);return{to:[mix(-.2,.42,q),mix(-.15,.82,q),mix(.55,.1,q)],elbow:[1,-.6,0],dir:[mix(-.3,.4,q),1,mix(.5,0,q)],palm:[mix(-.4,0,q),mix(.6,0,q),mix(-.6,1,q)],fist:t<.62}}},
  pokal:{len:5,shot:2.2,sit:.66,klang:[[523,0],[659,.16],[784,.32],[1047,.5]].map(([f,a],i)=>['triangle',f,f,.9+a,i>2?.7:.16,.09]),fx:FX.pokal,look:t=>[-.28*smooth(t,1.1,1.6),0],arm:(s,t)=>{const q=smooth(t,.8,1.4),h=.04*Math.sin(t*7)*smooth(t,1.6,1.9);return{to:[-.13,mix(-.3,.86+h,q),mix(.66,.2,q)],elbow:[1,-.5,.1],dir:[-.1,1,.1],palm:[-1,0,0]}}}};
 /* Wie Mitfahrer in der Nähe antworten: [Emote, Text] */
