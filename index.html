@@ -1585,7 +1585,7 @@ function enter(b,d){ // als neuer Fahrer auf die Straße kommen
 }
 const ahead=()=>Math.min(way===roam?pathEnd()-60:1/0,Math.max(ride.d+250,...ROAD.filter(b=>!b.fast).map(b=>b.d))+chance(50,130));
 function gather(){ // Aufstellung am Start
-  dropDuel();
+  dropDuel();clearCome();
   Object.assign(pack,{d:ride.d+7,v:Math.max(5,ride.v),w:live.trainer?150:cfg.watt,turn:0});
   GROUP.sort((a,b)=>a.seat-b.seat).forEach((b,i)=>{b.seat=b.spot=i;b.off=SPOT(i);b.x=i%2?.25:-.3;b.d=pack.d+b.off;b.v=pack.v});
   let a=ride.d+60,z=ride.d-40;for(const b of ROAD)b.fast?enter(b,z-=chance(60,140)):enter(b,a+=chance(50,110));
@@ -1610,11 +1610,37 @@ function mates(dt,w){
 }
 function reroute(d){ // Ab d führt der Weg jetzt woanders hin: alle, die schon weiter sind, hinter dir einreihen
   if(duel&&duel.goal>d){dropDuel();say('Du bist abgebogen, der Sprint fällt aus.')}
+  for(const b of COME)if(b.on&&b.d>d)leave(b);
   if(pack.d+SPOT(0)>d)pack.d=Math.min(pack.d,ride.d-18);for(const b of GROUP)b.d=pack.d+b.off;
   for(const b of ROAD)if(b.d>d){b.d=ride.d-chance(30,55);if(!b.fast)b.w=pack.w*1.5}
 }
 const seen=b=>{const g=b.d-ride.d;return !garage&&g>-30&&g<320&&(!lobby||Math.abs(g)>9)&&!(course&&(b.d<0||b.d>course.len))};
 GROUP.forEach((b,i)=>b.seat=i);
+/* Gegenverkehr (COME): einzeln oder in kleinen Gruppen auf der anderen Spur. Gehört nicht zu BOTS, also kein Windschatten, keine Liste, kein Punkt auf der Karte.
+   Nur wer unterwegs ist, wird gezeichnet; dazwischen ist die Gegenspur ein paar Sekunden frei */
+const COME=[[0x2c6e5a,0xf4f2ec,'#d9a27c','#3a2a20'],[0xe07b39,0x23272b,'#b57a52','#17130f'],[0x3d4f9e,0xf0b92c,'#e6b792','#c79a4a'],[0xb8435c,0x1d3c48,'#7a4a30','#17130f'],[0xe9e3d2,0x2f8fb5,'#e0ac86','#7a3f22']].map(q=>({...bot('',...q),on:false}));
+let comeT=3; // Sekunden bis zu den nächsten
+const clearCome=()=>{for(const b of COME)leave(b);comeT=chance(2,5)}, leave=b=>{b.on=false;b.r.g.visible=false;if(b.r.busy)b.r.hush()};
+function oncoming(dt){
+  const busy=COME.filter(b=>b.on);
+  if(!busy.length&&ride.v>1&&(comeT-=dt)<0){
+    const p=Math.random(),n=level>2||p<.55?1:p<.8?2:p<.93?3:4,d=ride.d+chance(290,340),w=chance(2,3.3),end=course?course.len:way===roam?pathEnd():1/0;
+    comeT=chance(5,16);
+    if(d+n*5<end)COME.slice().sort(()=>Math.random()-.5).slice(0,n).forEach((b,i)=>{ // Tempo passend zur Steigung aus ihrer Richtung
+      const g=-slope(d);Object.assign(b,{on:true,d:d+i*4.6,x:-2.9+(i%2?.3:0),w:w*75,v:g>2?Math.max(2.5,w*75*.97/(84*.0981*g+9)):g<-2?12:8.5,hi:!i&&Math.random()<.6||i&&Math.random()<.2,lead:i?b.lead:null});b.gap=i*4.6});
+    const f=COME.filter(b=>b.on).sort((a,b)=>a.d-b.d)[0];for(const b of COME)if(b.on)b.lead=b===f?null:f; // die anderen bleiben am Hinterrad
+  }
+  for(const b of busy){
+    if(!b.lead){b.v=push(b.v,b.w,84,-slope(b.d),.3,dt);b.d-=Math.max(b.v,1.5)*dt}
+  }
+  for(const b of busy){
+    if(b.lead){b.v=b.lead.v;b.d=b.lead.d+b.gap}
+    const g=b.d-ride.d;if(g<-30&&(b.lead||!busy.some(o=>o.lead===b))||b.d<0){leave(b);continue}
+    if(b.hi&&g>6&&g<16+(b.v+ride.v)*.8){b.hi=false;b.r.emote('winken')} // im Vorbeifahren grüßen
+    b.r.step(dt,b.v,-slope(b.d)<-3?0:82);
+  }
+}
+const face=b=>{put(b.r,b.d,b.x,-bend(b.d,b.v));b.r.g.rotation.y+=Math.PI;b.r.g.rotation.x*=-1}; // in die Gegenrichtung drehen
 /* ================= Ortsschildsprint =================
    Vor einer Ortseinfahrt fordert dich ab und zu einer aus der Gruppe heraus. Ablauf: ask (Frage), ready (nebeneinander zur Startlinie rollen), run (Sprint).
    Der Gegner hat dein Gewicht und deinen Luftwiderstand, es zählen also Watt und Windschatten. Seine Leistung richtet sich nach deinen letzten Sprints. */
@@ -1675,7 +1701,7 @@ const spook=dt=>{const g=!lobby&&!garage&&rival();if(!g){if(spirit)spirit.g.visi
  if(!spirit)haunt();const d=ghostAt(g,ride.lapT),v=paused||d>=g.len?0:(ghostAt(g,ride.lapT+1)-ghostAt(g,Math.max(0,ride.lapT-1)))/Math.min(2,ride.lapT+1);
  put(spirit,d,.1,v?bend(d,v):0);if(v)spirit.step(dt,v,slope(d)<-3?0:84);
  spirit.g.visible=d<g.len&&spirit.g.position.distanceTo(eye)>2.6}; // nicht direkt vor der Kamera
-for(const r of[me,...BOTS.map(b=>b.r)])r.step(0,0,0); // Beine auch dann richtig stellen, wenn die Fahrt noch nicht läuft
+for(const r of[me,...BOTS.map(b=>b.r),...COME.map(b=>b.r)])r.step(0,0,0); // Beine auch dann richtig stellen, wenn die Fahrt noch nicht läuft
 const Rt=new V3();
 /* Emote auslösen. Mitfahrer in der Nähe antworten */
 const REPLY={winken:[['winken','winkt zurück']],jubeln:[['jubeln','jubelt mit'],['daumen','zeigt dir den Daumen hoch']],daumen:[['daumen','zeigt auch den Daumen hoch'],['winken','winkt dir zu']],
@@ -1981,7 +2007,7 @@ const tick=dt=>{
     if(course){if(ride.d>=course.len)finish('Strecke geschafft: '+course.name+' in '+lapDone())}
     else if(Math.floor(was/LEN)<Math.floor(ride.d/LEN))say('Runde in '+lapDone(),7000)
     if(!course)for(const[n,d]of way.marks)if(was%LEN<d&&ride.d%LEN>=d)say(n+' geschafft. Jetzt rollen lassen!');
-    if(dt>0){mates(dt,w);duelTick(dt,w,was)}for(const b of BOTS)if(seen(b))b.r.step(dt,b.v,b.v<1||slope(b.d)<-3?0:82);else if(b.r.busy)b.r.hush();
+    if(dt>0){mates(dt,w);oncoming(dt);duelTick(dt,w,was)}for(const b of BOTS)if(seen(b))b.r.step(dt,b.v,b.v<1||slope(b.d)<-3?0:82);else if(b.r.busy)b.r.hush();
     me.step(dt,ride.v,cad);
     if(live.trainer&&!ride.test)ride.real+=dt;
     if((logT+=dt)>=1&&!ride.done&&!ride.test){logT%=1;const y=high(ride.d),q=course?null:at(ride.d,_a); // Zeit, Meter, Höhe, Watt, Trittfrequenz, Puls, Ort auf der Insel
@@ -1991,6 +2017,7 @@ const tick=dt=>{
   if(goal!==null&&!noErg&&!paused)target(goal);else simulate(paused?0:grade);
   const rock=paused?0:Math.min(1,ride.v/5);
   put(me,ride.d,1.5,bend(ride.d,ride.v)*rock);for(const b of BOTS)if(b.r.g.visible=seen(b))put(b.r,b.d,b.x,bend(b.d,b.v)*rock);
+  for(const b of COME)if(b.r.g.visible=b.on&&!lobby&&!garage&&b.d-ride.d<300)face(b);
   const p=me.g.position;dirAt(ride.d,Rt);
   if(lobby){const a=still?.7:now/14000+.7;want.set(p.x+Math.sin(a)*5.2,p.y+1.7,p.z+Math.cos(a)*5.2);want.y=Math.max(want.y,ground(want.x,want.z)+.8);wl.copy(p);wl.y+=.8} // Startbildschirm: langsam um den Fahrer
   else if(cam===0){at(ride.d-6.2,want);want.x-=Rt.z*2;want.z+=Rt.x*2;want.y+=2.35;at(ride.d+9,wl);wl.x-=Rt.z*.7;wl.z+=Rt.x*.7;wl.y+=1.1}
@@ -2026,7 +2053,7 @@ isle.use(cfg.tour);applySky();gather();
 eggs=self.eastereggs?.({T,S,C,renderer:R,cfg,ride,live,sound,say,at,dirAt,slope,ground,push,put,bend,rider,loft,lathe,tint,std,merge,tex,paint,beast,herd,pods,free,treesAt,LAKE,VOLCANO,TOWNS,byId,clock:clock_,bots:BOTS,sea:out,
  summit:on(ring,()=>at(TOP)),busyAt:atJoint,busy:d=>atJoint(at(d,new V3()),45),cafes:typeof CAFES==='undefined'?null:CAFES,
  get me(){return me},get way(){return way},get paused(){return paused},get lobby(){return lobby},get garage(){return garage},get night(){return timeNow==='nacht'?1:0}});
-self.__sim={strollers,away,lotOf:lotAt,detail,fill(){stream(eye,true);toil(1e6)},get jobs(){return jobs.length+!!grove+later.length},borders,nextBorder,challenge,wins,get duel(){return duel},answer:y=>answer(y),crowd,get eggs(){return eggs},EMOTES,readKeys,gather,reroute,pack,GROUP,ROAD,seen,cfg,sound,inGear,setPedal(v){pedal=v},ride,isle,roads,joints,TOURS,samp,D,BOTS,get LEN(){return LEN},TOP,tick,gradeAt,readBike,live,ground,get P(){return P},get me(){return me},get my(){return my},push,herd,pods,C,R,S,drawCourse,shot(){first=true;hudT=1;wT=9;tick(.016);R.render(S,C)},setCam(c){cam=c}};
+self.__sim={COME,strollers,away,lotOf:lotAt,detail,fill(){stream(eye,true);toil(1e6)},get jobs(){return jobs.length+!!grove+later.length},borders,nextBorder,challenge,wins,get duel(){return duel},answer:y=>answer(y),crowd,get eggs(){return eggs},EMOTES,readKeys,gather,reroute,pack,GROUP,ROAD,seen,cfg,sound,inGear,setPedal(v){pedal=v},ride,isle,roads,joints,TOURS,samp,D,BOTS,get LEN(){return LEN},TOP,tick,gradeAt,readBike,live,ground,get P(){return P},get me(){return me},get my(){return my},push,herd,pods,C,R,S,drawCourse,shot(){first=true;hudT=1;wT=9;tick(.016);R.render(S,C)},setCam(c){cam=c}};
 restart=keepWork=>{keepRide();Object.assign(ride,{d:0,v:5,t:0,up:0,lapT:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[],test:false});if(!course&&way===roam)isle.free(...depart);gather();first=true;logT=0;if(work)keepWork===true?startWork(work.plan):stopWork();setPause(false)};
 $('bCam').onclick=()=>{cam=(cam+1)%3;first=true};
 
