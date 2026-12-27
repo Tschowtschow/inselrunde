@@ -1075,7 +1075,7 @@ $('sGo').onclick=()=>{
   if(anew)restart(true);else setPause(false);
   if(!live.trainer)say(work?'Ohne Trainer fährst du die Watt des Workouts automatisch.':'Ohne Trainer stellst du die Watt unten am Regler ein.');
 };
-$('bHome').onclick=openStart;$('bRides2').onclick=()=>openRides();$("bGarageStart").onclick=()=>self.openGarage();
+$('bHome').onclick=openStart;$('bRides2').onclick=()=>openRides();$('bGarageStart').onclick=()=>self.openGarage();
 $('bPlan').onclick=()=>{openWork();$('dWork').scrollTop=0};$('bRoute').onclick=()=>{openWork();$('gpxHead').scrollIntoView()};$('bNoPlan').onclick=()=>{stopWork();showStart()};
 for(const d of document.querySelectorAll('dialog'))d.addEventListener('close',showStart);
 showGear();setInterval(()=>{if(lobby||$('dTrain').open)showGear()},500);
