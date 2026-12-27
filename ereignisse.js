@@ -73,7 +73,7 @@ const list=a=>a.length<2?a[0]:a.slice(0,-1).join(', ')+' und '+a.at(-1);
 function escape_(){
   const h=hill(1500);if(h<-1.5||h>6||api.end()<ride.d+2500)return null; // bergab holt niemand jemanden ein
   const gap=clamp(ride.v*22,80,230),far_=bots.filter(b=>!held(b)&&!b.own&&!b.r.busy&&(b.d-ride.d>330||b.d-ride.d<(api.cam===1?-35:-14))).sort(()=>Math.random()-.5).slice(0,Math.random()<.5?2:3);if(far_.length<2)return null; // nur wer gerade außer Sicht ist
-  far_.forEach((b,i)=>{enter(b);b.on=b.skip=null;b.d=ride.d+gap+i*4.6;b.v=ride.v;b.x=.3});
+  far_.forEach((b,i)=>{enter(b);b.on=b.skip=null;b.d=ride.d+gap+i*4.6;b.v=ride.v;b.x=.45});
   const names=list(far_.map(b=>b.name)),e={kind:'flucht',gang:far_,no:'Dann ziehen '+names+' davon.',
     title:()=>e.state==='ask'?names+' sind ausgerissen! Holst du sie ein?':'Hol '+names+' ein',
     gap:()=>far_[0].d-ride.d-5,line:()=>far(e.gap())+(e.state==='ask'?' vor dir':' Rückstand · noch '+left(e.limit-e.t)),part:()=>1-e.gap()/e.from,
@@ -83,11 +83,11 @@ function escape_(){
       e.limit=s+10;return true},
     run(dt){if(e.gap()<=0)return win('Eingeholt! '+names+' nehmen dich in ihre Gruppe auf.',60,'Ausreißer eingeholt');
       if(e.t>e.limit)return lose(names+' sind weg, dir fehlten noch '+far(Math.max(10,e.gap()))+'.')},
-    move(dt){const L=far_[0],near=bots.some(b=>!far_.includes(b)&&b.d-L.d>-14&&b.d-L.d<14); // an anderen links vorbei
+    move(dt){const L=far_[0],near=bots.some(b=>!far_.includes(b)&&b.d-L.d>-14&&b.d-L.d<14); // an anderen links vorbei, auf der eigenen Spur
       L.v=e.state==='ask'?L.v+clamp(ride.v+(gap-(L.d-ride.d))*.1-L.v,-2*dt,2*dt):push(L.v,e.w*(e.gap()>e.from*1.4?.92:1),my().mass,slope(L.d),my().cda,dt,my().crr);L.d+=L.v*dt;
-      far_.forEach((b,i)=>{b.v=L.v;b.d=L.d+i*4.6;b.x+=clamp((near?-.9:.3)-b.x,-.7*dt,.7*dt)})},
+      far_.forEach((b,i)=>{b.v=L.v;b.d=L.d+i*4.6;b.x+=clamp((near?.45:.8)-b.x,-.7*dt,.7*dt)})},
     turned:d=>far_.at(-1).d<=d,gone:'Du bist abgebogen, die Ausreißer sind weg.',
-    free(){for(const b of far_){b.w=clamp((e.w||level(1))*rand(.94,1.02),60,360);b.lane=b.x;b.cool=rand(5,20)}}};
+    free(){for(const b of far_){b.w=clamp((e.w||level(1))*rand(.94,1.02),60,360);b.lane=rand(2.3,3);b.cool=rand(5,20)}}};
   return e}
 
 /* ================= Wetterumschwung ================= */
