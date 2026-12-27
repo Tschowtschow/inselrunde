@@ -34,7 +34,7 @@ const load=()=>{let q={};try{q=obj(JSON.parse(localStorage.getItem(KEY)||'{}'))}
  const k={...q,ftp:num(q.ftp,cfg.ftp),n:num(q.n),r:{...obj(q.r)},log:Array.isArray(q.log)?q.log:[],liga:obj(q.liga),tour:q.tour||null,tours:Array.isArray(q.tours)?q.tours:[],story:q.story&&obj(q.story).done?{done:obj(q.story.done),fails:obj(q.story.fails)}:{done:{},fails:{}}};
  for(const c of CAST){const o=obj(k.r[c.id]),w=num(o.w,k.ftp*c.f);k.r[c.id]={won:num(o.won),lost:num(o.lost),row:num(o.row),w,w0:num(o.w0,w),last:o.last||null}}
  return k};
-let k=load();
+let k=load();addEventListener('storage',e=>{if(e.key===KEY)k=load()});
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(k))}catch(e){console.warn('Karriere:',e.message)}};
 const bound=(c,w)=>clamp(w,c.kg*1.3,c.kg*5.4); // glaubhafte Grenzen je Kilogramm
 /* Neue FTP: Die Rivalen gehen einen Teil des Wegs mit */
