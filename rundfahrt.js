@@ -14,7 +14,7 @@ const RACES=[
  {id:'insel',name:'Inselrundfahrt',info:'Fünf Tage über alle Pässe der Insel, zum Schluss die Königsetappe',on:['alm','quer','bruecke','ring','koenig']},
  {id:'gross',name:'Große Rundfahrt',info:'Sieben Etappen auf drei Inseln, für lange Tage',on:['ring','bruecke','koenig','feuer','zwei','suedsattel','marathon']}];
 const LEVELS=[['Locker',.7,.7],['Sportlich',.83,1],['Hart',.95,1.4]]; // Name, Leistung der Gegner als Anteil ihrer Schwelle, Faktor für Münzen
-const LANES=[2.6,-.7,.45,2.1,-1.2,.1]; // Meter rechts der Mitte, du fährst bei 1,5
+const LANES=[2.5,-.4,.45,3.2]; // Meter rechts der Mitte, du fährst bei 1,5
 const FIELD=15,GAP=100,BONUS=[10,6,4],SHARE=[1,.6,.4,.2]; // Fahrer mit dir; Meter zwischen zwei Zwischenzeiten; Bonussekunden im Ziel; Anteil der Bergpunkte für Platz 1 bis 4
 const NAMES='Bastian,Clara,Dario,Esther,Falk,Gesa,Henning,Isa,Jasper,Kim,Leif,Maren,Noel,Paula,Ruben,Svea,Till,Ulla,Vito,Wanda'.split(',');
 const dice=s=>{let a=2166136261;for(const c of s)a=Math.imul(a^c.charCodeAt(0),16777619);return()=>{a=a+0x6d2b79f5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};

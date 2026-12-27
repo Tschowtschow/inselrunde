@@ -30,6 +30,7 @@ button.go{background:var(--hot);color:#2a0a02}
 #map{pointer-events:auto;width:100%;aspect-ratio:1;background:var(--sea);border-radius:14px;display:block;cursor:pointer}
 #dJump{width:min(1200px,calc(100vw - 32px),calc((100dvh - 310px)*1.5))}
 #bigMap{display:block;width:100%;aspect-ratio:3/2;background:var(--sea);border-radius:14px;cursor:crosshair}
+#mapBar button[aria-pressed=true]{background:var(--ink);color:#fff}
 #bigMap text{font-weight:700;fill:#10303a;stroke:#fff6e6;paint-order:stroke;text-anchor:middle;pointer-events:none}
 #rank{margin:0;padding:8px 12px;list-style:none;background:var(--paper);border-radius:14px;font-size:17px}
 #rank li{display:flex;justify-content:space-between;gap:8px;white-space:nowrap}
@@ -193,7 +194,7 @@ body.lobby #hud,body.garage #start{display:none}
 .route small{display:block;font-weight:500;font-size:14px}
 .route .up{display:block;width:100%;height:22px;margin-top:4px}.route[aria-pressed=true] .up{filter:brightness(1.5)}
 .mini{display:block;height:64px;aspect-ratio:var(--chart,1.5);max-width:110px;border-radius:8px;background:var(--sea) var(--relief,none) center/100% 100% no-repeat}
-.mini.plain{background:#86b04e}.mini.far{--relief:var(--relief2);--chart:var(--chart2)}
+.mini.plain{background:#86b04e}.mini.far{--relief:var(--relief2)}
 .rview{display:flex;flex-direction:column;gap:10px;padding:16px;overflow:hidden}
 .rhead button{float:right;width:44px;padding:0;margin-left:8px;background:#f3dfbd}.rview h2{margin:0;font-size:26px}.rview p{margin:0}
 #rMap{flex:1 1 0;min-height:120px;width:100%;display:block;border-radius:14px;background:var(--sea);touch-action:none}
@@ -361,6 +362,7 @@ body.garage #hud{visibility:hidden}
   <h3>Unterwegs</h3>
   <label class="set"><span><b>Ortsschildsprints</b><small>Mitfahrer fordern dich ab und zu zum Sprint heraus</small></span><input id="sprints" type="checkbox"></label>
   <label class="set"><span><b>Zufallsereignisse</b><small>Lieferaufträge, Ausreißer und Wetterumschwünge</small></span><input id="events" type="checkbox"></label>
+  <label class="set"><span><b>Trainer Jochen</b><small>Treibt dich in Workouts über Funk an, nicht immer höflich</small></span><input id="jochen" type="checkbox"></label>
   <h3>Ton und Bild</h3>
   <label class="set"><span><b>Ton</b><small>Auch mit der Taste M</small></span><input id="ton" type="checkbox"></label>
   <label class="set"><span><b>Lautstärke</b></span><input id="laut" type="range" min="5" max="100" step="5"></label>
@@ -389,7 +391,7 @@ body.garage #hud{visibility:hidden}
   <p>Klicke auf einen Ort, um dorthin zu springen. Du landest auf der nächsten Straße, ab dann als Testfahrt ohne Bestzeit und ohne Speichern.</p>
   <svg id="bigMap" viewBox="-1080 -1080 3240 2160" role="img" aria-label="Karte der Inseln"></svg>
   <p id="jumpMsg" class="read"></p>
-  <div class="bar"><button id="bFar" type="button">Nordland zeigen</button></div></dialog>
+  <div class="bar" id="mapBar" role="group" aria-label="Kartenausschnitt"></div></dialog>
 <dialog id="dRoute" aria-label="Strecke wählen">
   <div class="rlist"><button class="pick" id="bFree">Freie Fahrt<small>Ohne feste Strecke: An jeder Kreuzung entscheidest du, wo du abbiegst</small></button><div id="tourList"></div>
     <label class="wide">Eigene Strecke laden (.gpx)<input id="gpx" type="file" accept=".gpx,.xml"></label>
@@ -424,33 +426,37 @@ body.garage #hud{visibility:hidden}
   <header><div class="gh"><h2 id="gTitle" tabindex="-1" autofocus></h2><p id="gPurse"></p><button id="gOther"></button><button data-close class="x" aria-label="Schließen">✕</button></div><div class="tabs" id="gTabs" role="tablist"></div><dl id="gStats"></dl></header>
   <div id="gBody" role="tabpanel"></div><div id="gBuy" hidden><p id="gBuyText" role="status"></p><button id="gBuyGo" class="go"></button></div></div></dialog>
 
-<script src="tiere.js?v=20261228w"></script>
-<script src="tiere-formen.js?v=20261228w" async></script>
+<script src="tiere.js?v=20261229f"></script>
+<script src="tiere-formen.js?v=20261229f" async></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="accounts.js?v=20261228w"></script>
-<script src="trikots.js?v=20261228w"></script>
-<script src="eastereggs.js?v=20261228w"></script>
-<script src="aufgaben.js?v=20261228w"></script>
-<script src="emotes.js?v=20261228w"></script>
-<script src="raeder.js?v=20261228w"></script>
-<script src="fahrer.js?v=20261228w"></script>
-<script src="album.js?v=20261228w"></script>
-<script src="publikum.js?v=20261228w"></script>
-<script src="nordstadt.js?v=20261228w"></script>
-<script src="bergwertung.js?v=20261228w"></script>
-<script src="liga.js?v=20261228w"></script>
-<script src="rundfahrt.js?v=20261228w"></script>
-<script src="kapitel.js?v=20261228w"></script>
-<script src="faehigkeiten.js?v=20261228w"></script>
-<script src="kampagne.js?v=20261228w"></script>
-<script src="rennen.js?v=20261228w"></script>
-<script src="insel.js?v=20261228w"></script>
-<script src="geist.js?v=20261228w"></script>
-<script src="loeschen.js?v=20261228w"></script>
-<script src="karriere.js?v=20261228w"></script>
-<script src="ereignisse.js?v=20261228w"></script>
-<script src="freunde.js?v=20261228w"></script>
-<script src="workouts.js?v=20261228w"></script>
+<script src="welt.js?v=20261229f"></script>
+<script src="welt-deko.js?v=20261229f"></script>
+<script src="welt-strassen.js?v=20261229f"></script>
+<script src="accounts.js?v=20261229f"></script>
+<script src="trikots.js?v=20261229f"></script>
+<script src="eastereggs.js?v=20261229f"></script>
+<script src="aufgaben.js?v=20261229f"></script>
+<script src="jochen.js?v=20261229f"></script>
+<script src="emotes.js?v=20261229f"></script>
+<script src="raeder.js?v=20261229f"></script>
+<script src="fahrer.js?v=20261229f"></script>
+<script src="album.js?v=20261229f"></script>
+<script src="publikum.js?v=20261229f"></script>
+<script src="nordstadt.js?v=20261229f"></script>
+<script src="bergwertung.js?v=20261229f"></script>
+<script src="liga.js?v=20261229f"></script>
+<script src="rundfahrt.js?v=20261229f"></script>
+<script src="kapitel.js?v=20261229f"></script>
+<script src="faehigkeiten.js?v=20261229f"></script>
+<script src="kampagne.js?v=20261229f"></script>
+<script src="rennen.js?v=20261229f"></script>
+<script src="insel.js?v=20261229f"></script>
+<script src="geist.js?v=20261229f"></script>
+<script src="loeschen.js?v=20261229f"></script>
+<script src="karriere.js?v=20261229f"></script>
+<script src="ereignisse.js?v=20261229f"></script>
+<script src="freunde.js?v=20261229f"></script>
+<script src="workouts.js?v=20261229f"></script>
 <script>
 {
 const $=i=>document.getElementById(i), T=self.THREE;
@@ -462,7 +468,7 @@ const smooth=(v,a,b)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
 let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
 
 /* ================= Einstellungen und Fahrzustand ================= */
-const cfg={kg:75,bike:9,real:50,watt:180,best:0,bests:{},tour:'ring',ftp:200,geist:true,zeit:'tag',wetter:'heiter',ton:true,laut:60,emoCam:true,sprints:true,events:true,grafik:'mittel'};
+const cfg={kg:75,bike:9,real:50,watt:180,best:0,bests:{},tour:'ring',ftp:200,geist:true,zeit:'tag',wetter:'heiter',ton:true,laut:60,emoCam:true,sprints:true,events:true,jochen:true,grafik:'mittel'};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem(accounts.key('inselrunde'))||'{}'))}catch{}
 /* Fahrer und Rad. Jede Auswahl: [Name, kg, Änderung der Luftwiderstandsfläche cdA in m², Rollwiderstand (nur Reifen)].
    Alle Werte sind Richtwerte für einen Fahrer mit 180 cm und 75 kg. „basis“ ist die Grundausstattung: Damit fängt jeder an, alles andere kostet etwas */
@@ -984,6 +990,8 @@ const LANDS={
   {id:'almen',name:'Almen',herds:['kuh','murmel','ziege','schaf'],at:[[-300,-9700],[-300,-7300],[300,-11600],[200,-13400]],grass:['#879f58','#728a4e','#a9aa6a'],rock:'#b4bcc8',high:.8,dens:1.1,trees:[['fir',.85],['bush',.15,['#c4325c','#5f7a40']]],flowers:['#5a48c8','#7a62e0','#ffffff','#ffd23e'],bloom:.3},
   {id:'lavendel',name:'Lavendelküste',herds:['esel','schnucke','hase'],at:[[9900,-8900],[11800,-8500],[13900,-8800],[12400,-10200]],grass:['#8b7aa6','#7f8b5c','#a48fc4'],rock:'#efe2cc',high:1.1,dens:.7,trees:[['cypress',.45],['leaf',.2,['#a8b48c','#97a67e']],['bush',.35,['#8a6cc0','#a084d0','#7d9455']]],flowers:['#7a4fd0','#9a72e0','#b79af0'],bloom:.05},
   {id:'pinien',name:'Pinienkap',herds:['ziege','reh','pferd'],at:[[15300,-10700],[14200,-12500],[11700,-12700],[9700,-12300]],grass:['#a9a866','#8a9a55','#c7b67c'],rock:'#e6cbaa',high:.9,dens:1.4,trees:[['pine',.75,['#5f8a48','#6f9a50','#527a40']],['bush',.25,['#e0b030','#7f9a4a','#c9d070']]],flowers:['#ffd23e','#ffffff','#e85a8a'],bloom:.45}]};
+/* Die weite Welt rund um das Nordland liegt in welt.js. Fehlt die Datei, endet die Karte am Nordland */
+if(self.WELT?.ringe.length){RINGS.push(...WELT.ringe);ROADS.push(...WELT.strassen);TOWNS.push(...WELT.orte());TOURS.push(...WELT.strecken());LANDS.nord.push(...WELT.LANDS)}
 /* Das berechnete Gelände bleibt im Browser liegen, der nächste Start spart sich die Rechnung. mark ändert sich mit jedem Zeichen in diesem Skript,
    eine neue Version der App rechnet also immer neu. Ohne Speicher läuft alles wie beim ersten Start */
 const store=(()=>{
@@ -1009,7 +1017,7 @@ const trace=(pts,closed)=>{const c=new T.CatmullRomCurve3(pts,closed,'centripeta
  return{P,N:m,LEN,STEP:LEN/n,closed}};
 const near=(x,z)=>{let b=0,m=1/0;P.forEach((p,i)=>{const d=(p.x-x)**2+(p.z-z)**2;if(d<m){m=d;b=i}});return b*STEP}; // Streckenmeter am nächsten zu einem Punkt
 const at=(d,out=new V3())=>{const f=closed?((d/STEP)%N+N)%N:clamp((d+(way.off||0))/STEP,0,N-1.001),i=f|0;return out.lerpVectors(P[i],P[(i+1)%N],f-i)};
-const ring={id:'ring',rank:0,...trace(PTS.map(p=>new V3(p[0],p[2],p[1])),true)},roads=[ring,...RINGS.map(q=>({...q,rank:0,...trace(q.pts.map(p=>new V3(p[0],p[2],p[1])),true)}))],byId=Object.fromEntries(roads.map(r=>[r.id,r])),joints={};use(ring);
+const ring={id:'ring',rank:0,...trace(PTS.map(p=>new V3(p[0],p[2],p[1])),true)},roads=[ring,...RINGS.map(q=>({...q,rank:0,...(q.far?WELT.spur(q.pts,true,V3):trace(q.pts.map(p=>new V3(p[0],p[2],p[1])),true))}))],byId=Object.fromEntries(roads.map(r=>[r.id,r])),joints={};use(ring);
 /* Kreuzungen: Rund um die Einmündung liegt die Querstraße genau in der Fläche der Hauptstraße */
 const TURN=22,ease=s=>smooth(s,32,80); // Länge der Abbiegebögen; ab wann die Querstraße ihre eigene Höhe hat
 const surf=(J,x,z)=>{const h=J.host;let m=1/0,y=0;for(let k=-22;k<22;k++){const i=J.i+k,a=h.P[h.closed?(i+h.N)%h.N:clamp(i,0,h.N-1)],b=h.P[h.closed?(i+1+h.N)%h.N:clamp(i+1,0,h.N-1)],ux=b.x-a.x,uz=b.z-a.z,l=ux*ux+uz*uz;if(!l)continue;
@@ -1017,7 +1025,7 @@ const surf=(J,x,z)=>{const h=J.host;let m=1/0,y=0;for(let k=-22;k<22;k++){const 
 for(const q of ROADS){
  const join=([id,host,x,z],to)=>on(byId[host],()=>{const i=Math.round(near(x,z)/STEP),p=P[i],u=dirOf(i),s=(to[0]-p.x)*-u.z+(to[1]-p.z)*u.x>0?1:-1;return joints[id]={id,host:byId[host],i,p,out:new V3(p.x-u.z*s*55,p.y,p.z+u.x*s*55)}}),
   dirOf=i=>{const a=P[(i-1+N)%N],b=P[(i+1)%N];return new V3(b.x-a.x,0,b.z-a.z).normalize()},
-  a=join(q.from,q.pts[0]),b=join(q.to,q.pts.at(-1)),r={...q,rank:Math.max(a.host.rank,b.host.rank)+1,...trace([a.p.clone(),a.out,...q.pts.map(p=>new V3(p[0],p[2],p[1])),b.out,b.p.clone()],false),a,b};
+  a=join(q.from,q.pts[0]),b=join(q.to,q.pts.at(-1)),r={...q,rank:Math.max(a.host.rank,b.host.rank)+1,...(q.far?WELT.spur([...[a.p,a.out].map(p=>[p.x,p.z,p.y]),...q.pts,...[b.out,b.p].map(p=>[p.x,p.z,p.y])],false,V3):trace([a.p.clone(),a.out,...q.pts.map(p=>new V3(p[0],p[2],p[1])),b.out,b.p.clone()],false)),a,b};
  r.P.forEach((p,i)=>{for(const[J,s]of[[a,i*r.STEP],[b,(r.N-1-i)*r.STEP]])if(s<80)p.y=mix(surf(J,p.x,p.z),p.y,ease(s))});
  a.road=b.road=r;a.end=0;b.end=1;roads.push(r);byId[r.id]=r}
 const home=roads.filter(r=>!r.north),north=roads.filter(r=>r.north); // home liegt im festen Höhenraster der Hauptinsel
@@ -1210,19 +1218,22 @@ const samp=(A,x,z)=>{const u=clamp((x+EXT)/CELL,0,GX-.001),v=clamp((z+EXT)/CELL,
 await breathe();
 /* ================= Nordland: Gelände in Feldern von 450 m, berechnet erst beim Näherkommen ================= */
 // Rohes Gelände des Nordlands: Küste, Hügel, Gebirge. Die Straßen in NORTH sind darauf abgestimmt
-const wild=(x,z)=>{const m=Math.max(1-Math.hypot((x-NORD.x)/NORD.a,(z-NORD.z)/NORD.b),x>6000?.5*(1-Math.hypot((x-CAPLAND.x)/CAPLAND.a,(z-CAPLAND.z)/CAPLAND.b)):-9)+(fbm(x/2600+3,z/2600+8)-.5)*.62;if(m<-.04)return-16;
+const mask=(x,z)=>Math.max(1-Math.hypot((x-NORD.x)/NORD.a,(z-NORD.z)/NORD.b),x>6000?.5*(1-Math.hypot((x-CAPLAND.x)/CAPLAND.a,(z-CAPLAND.z)/CAPLAND.b)):-9)+(fbm(x/2600+3,z/2600+8)-.5)*.62; // Küstenmaß: 0 an der Küste, wächst ins Land
+const inland=(x,z,m)=>{if(m<-.04)return-16;
  const hill=fbm(x/950+21,z/950),inner=smooth(m,.2,.62),u=x*.83+z*.56,v=z*.83-x*.56,r=1-Math.abs(fbm(u/2900+9,v/2900+4)*2-1);
  const h=-16+20*smooth(m,-.04,.012)+smooth(m,.012,.14)*(6+120*hill*hill*hill*2.2)+inner*(170*hill+980*r*r*r*smooth(noise(u/3300+2,v/3300+6),.12,.6))+(fbm(x/170,z/170)-.45)*(8+46*inner)*smooth(m,.02,.15);
  return h<0?h:mix(CITY.y,h,smooth(Math.hypot(x-CITY.x,z-CITY.z),CITY.r,CITY.r+350))};
+const wide=self.WELT?.gelaende({fbm,noise,hash}),wild=(x,z)=>wide?wide(x,z,(x,z)=>{const m=mask(x,z);return[m,inland(x,z,m)]}):inland(x,z,mask(x,z));
 const LOT=450,NC=LOT/9,fields=new Map(); // Kantenlänge eines Felds, Zellen je Kante
 const segs=pieces.filter(t=>t.Q[0].z<=-EXT).flatMap(({r,Q,closed,off})=>Q.flatMap((a,i)=>{const b=Q[i+1]||closed&&Q[0];if(!b)return[];const s=(off+i)*4*r.STEP,ux=b.x-a.x,uz=b.z-a.z,J=r.closed?null:s<80?r.a:r.LEN-s<100?r.b:null;return[{r,i:(off+i)*4,x:a.x,y:a.y,z:a.z,ux,uz,uy:b.y-a.y,l:ux*ux+uz*uz,s,J}]}));
+const plots=new Map();for(const a of segs){const k=Math.floor(a.x/900)+','+Math.floor(a.z/900);plots.has(k)?plots.get(k).push(a):plots.set(k,[a])} // nach Kacheln von 900 m sortiert, damit ein Feld nicht alle Straßen durchsucht
 let nY=0,nD=0;const lean=(list,x,z)=>{ // gewichtete Straßenhöhe und Abstand zur nächsten Straße
  let m=1e6,sw=0,sy=0;for(let q=0;q<list.length;q++){const a=list[q],t=clamp(((x-a.x)*a.ux+(z-a.z)*a.uz)/a.l,0,1),ex=x-a.x-a.ux*t,ez=z-a.z-a.uz*t,e=ex*ex+ez*ez;let y=a.y+a.uy*t;if(e<m)m=e;
   if(a.J&&e<3844){const s=a.J.end?a.r.LEN-a.s-t*4*a.r.STEP:a.s+t*4*a.r.STEP;if(s<80)y=mix(surf(a.J,x,z),y,ease(s))}
   const w=1/(e*e*e+1);sw+=w;sy+=w*y}
  nD=Math.sqrt(m);nY=sw?sy/sw:0};
 const lot=(i,j)=>{const k=i+','+j;let e=fields.get(k);if(e)return e; // Stützpunkte alle 45 m, dazwischen reicht es zu mitteln. Nah an der Straße wird genau gerechnet
- const x0=i*LOT,z0=j*LOT,by=m=>segs.filter(a=>a.x>x0-m&&a.x<x0+LOT+m&&a.z>z0-m&&a.z<z0+LOT+m),wide=by(720);e={i,j,x0,z0,near:by(90),Y:new Float32Array(144),D:new Float32Array(144).fill(999)};
+ const x0=i*LOT,z0=j*LOT,around=[];for(let b=Math.floor((z0-720)/900);b<=(z0+LOT+720)/900;b++)for(let a=Math.floor((x0-720)/900);a<=(x0+LOT+720)/900;a++)around.push(...plots.get(a+','+b)||[]);const by=m=>around.filter(a=>a.x>x0-m&&a.x<x0+LOT+m&&a.z>z0-m&&a.z<z0+LOT+m),wide=by(720);e={i,j,x0,z0,near:by(90),Y:new Float32Array(144),D:new Float32Array(144).fill(999)};
  if(wide.length)for(let b=0;b<12;b++)for(let a=0;a<12;a++){lean(wide,x0+a*45,z0+b*45);e.Y[b*12+a]=nY;e.D[b*12+a]=nD}
  e.dry=!wide.length;fields.set(k,e);return e};
 let rD=0;const rise=(e,x,z,list=e.near)=>{const w=wild(x,z);rD=999;if(e.dry)return w; // Höhe an einem Punkt, rD ist der Abstand zur Straße
@@ -1243,16 +1254,22 @@ for(const r of roads)r.right=r.P.map((_,i)=>{const a=r.P[r.closed?(i+r.N-1)%r.N:
 if(!kept)for(let k=0;k<3;k++)for(const r of home)r.P.forEach((p,i)=>{if(p.z>-EXT)for(const o of[-4,-2,2,4]){const x=p.x+r.right[i].x*o,z=p.z+r.right[i].z*o,e=ground(x,z)-p.y+.12;if(e<=0)continue;
   const n=Math.floor((z+EXT)/CELL)*(GX+1)+Math.floor((x+EXT)/CELL);for(const q of[n,n+1,n+GX+1,n+GX+2])H[q]-=e}});
 const ash=new T.Color(0x514943),east=(x,z)=>x>2650&&z>-EXT,tall=(y,z)=>z<-EXT?y*.3:y; // Im Nordland liegen Baumgrenze und Fels gut dreimal so hoch
-/* Welche Landschaft gilt wo? lands(x, z) füllt mixed mit [Landschaft, Anteil], die ersten 90 m (im Norden 260 m) gehen ineinander über */
+/* Welche Landschaft gilt wo? lands(x, z) füllt mixed mit [Landschaft, Anteil], auf 210 m (im Norden 820 m) gehen sie ineinander über */
 for(const l of Object.values(LANDS).flat()){l.g=l.grass.map(c=>new T.Color(c));l.r=new T.Color(l.rock);l.trees=l.trees.map(([k,w,c])=>[k,w,c?.map(q=>new T.Color(q))])}
-const mixed=[],lands=(x,z)=>{const nordic=z<-EXT,L=nordic?LANDS.nord:x>2650?LANDS.feuer:LANDS.haupt,W=nordic?260:90,A=nordic?900:260,q=nordic?1500:420;mixed.length=0;
- const X=x+(noise(x/q+3,z/q)-.5)*A,Z=z+(noise(x/q,z/q+40)-.5)*A;let m=1/0,sum=0;for(const l of L){let d=1/0;for(const p of l.at)d=Math.min(d,(p[0]-X)**2+(p[1]-Z)**2);l.d=Math.sqrt(d);if(l.d<m)m=l.d}
- for(const l of L){const w=1-(l.d-m)/W;if(w>0){mixed.push([l,w*w]);sum+=w*w}}for(const e of mixed)e[1]/=sum;return mixed};
+{let n=0;for(const l of Object.values(LANDS).flat())l.n=n+=17.3}
+const mixed=[],nearby=new Map(),lands=(x,z)=>{const nordic=z<-EXT,L=nordic?LANDS.nord:x>2650?LANDS.feuer:LANDS.haupt,W=nordic?820:210,A=nordic?900:260,q=nordic?1500:420,B=nordic?460:120;mixed.length=0;
+ // je Kachel von 1 km kommen nur wenige Landschaften infrage
+ let list=L;if(nordic){const i=Math.floor(x/1024),j=Math.floor(z/1024),k=i*4096+j;list=nearby.get(k);if(!list){const d=L.map(l=>Math.min(...l.at.map(p=>Math.hypot(p[0]-i*1024-512,p[1]-j*1024-512)))),m=Math.min(...d)+W+B*1.4+2*(724+A*.71);nearby.set(k,list=L.filter((_,n)=>d[n]<m))}}
+ if(list.length<2){mixed.push([list[0],1]);return mixed}
+ const X=x+(noise(x/q+3,z/q)-.5)*A,Z=z+(noise(x/q,z/q+40)-.5)*A;let m=1/0,sum=0;for(const l of list){let d=1/0;for(const p of l.at)d=Math.min(d,(p[0]-X)**2+(p[1]-Z)**2);l.d=Math.sqrt(d);if(l.d<m)m=l.d}
+ // im Übergang greifen die Landschaften mit Zungen und Inseln ineinander
+ const far=m+W+B*1.4;let c=0;for(const l of list)if(l.d<far)c++;if(c>1){m=1/0;for(const l of list)if(l.d<far){l.d+=(noise(x/170+l.n,z/170)-.5)*B+(noise(x/48,z/48+l.n)-.5)*B*.4;if(l.d<m)m=l.d}}
+ for(const l of list){const w=1-(l.d-m)/W;if(w>0){mixed.push([l,w*w]);sum+=w*w}}for(const e of mixed)e[1]/=sum;return mixed};
 const landAt=(x,z,q=0)=>{let r=q;for(const[l,w]of lands(x,z))if((r-=w)<0)return l;return mixed[0][0]}; // q zwischen 0 und 1 würfelt im Übergang zwischen den Nachbarn
-/* Schneegrenze in Metern, im Shader steht dieselbe Rechnung (GL.snow). snowy: 0 kein Schnee, 1 geschlossene Decke. Der Vulkan ist zu warm */
-const snowLine=(x,z)=>z<-EXT?465+40*Math.sin(x/310+1.3*Math.sin(z/230))-110*smooth(-z,12500,16000):x>2650?9999:255+14*Math.sin(x/90+z/130);
+/* Schneegrenze in Metern, im Shader steht dieselbe Rechnung (GL.snow). Im Weißland reicht der Schnee bis ans Meer, im heißen Osten gibt es keinen. snowy: 0 kein Schnee, 1 geschlossene Decke. Der Vulkan ist zu warm */
+const snowLine=(x,z)=>z<-EXT?465+40*Math.sin(x/310+1.3*Math.sin(z/230))-110*smooth(-z,12500,16000)-470*(1-smooth(Math.hypot((x-1200)/9900,(z+25200)/7900)+.05*Math.sin(x/900+z/1700)+.035*Math.sin(z/420-x/610),.84,1.03))+900*smooth(x+7000*smooth(-z,14000,17000),17500,19500):x>2650?9999:255+14*Math.sin(x/90+z/130);
 const snowy=(x,z,y)=>smooth(y-snowLine(x,z),-45,45);
-GL.snow=`float snowOf(vec3 w,float add){float l=w.z<-2700.?465.+40.*sin(w.x/310.+1.3*sin(w.z/230.))-110.*smoothstep(12500.,16000.,-w.z):w.x>2650.?9999.:255.+14.*sin(w.x/90.+w.z/130.);return smoothstep(-45.,45.,w.y-l+add);}`;
+GL.snow=`float snowOf(vec3 w,float add){float l=w.z<-2700.?465.+40.*sin(w.x/310.+1.3*sin(w.z/230.))-110.*smoothstep(12500.,16000.,-w.z)-470.*(1.-smoothstep(.84,1.03,length(vec2((w.x-1200.)/9900.,(w.z+25200.)/7900.))+.05*sin(w.x/900.+w.z/1700.)+.035*sin(w.z/420.-w.x/610.)))+900.*smoothstep(17500.,19500.,w.x+7000.*smoothstep(14000.,17000.,-w.z)):w.x>2650.?9999.:255.+14.*sin(w.x/90.+w.z/130.);return smoothstep(-45.,45.,w.y-l+add);}`;
 let sketch=1; // auf der Karte sind einzelne Felder nur angedeutet
 const FIELDS=['#e8c81c','#d9b65a','#7fae3c','#e8c81c','#8a6a48','#a8c050','#cfa64a'].map(c=>new T.Color(c)); // Raps, Weizen, Klee, Acker
 const meadow=(x,z,y,c)=>{const a=smooth(fbm(x/120,z/120),.38,.62),b=smooth(noise(x/75+9,z/75),.55,.95)*.75;let r=0,g=0,h=0;
@@ -1304,7 +1321,7 @@ let greens;
 /* Osterhaven, die Holzstadt im Nordland, siehe nordstadt.js. Hier entsteht nur der Plan, gebaut wird beim Näherkommen */
 const dice=s=>()=>{s=s+0x6d2b79f5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 /* Bewuchs zuerst verteilen, damit der Boden darunter dunkler wird */
-const village=(x,z)=>TOWNS.some(t=>Math.hypot(x-t.x,z-t.z)<t.r);
+const near0=TOWNS.filter(t=>t.z+t.r>-EXT),village=(x,z)=>(z>-EXT?near0:TOWNS).some(t=>Math.hypot(x-t.x,z-t.z)<t.r); // nur für die Hauptinsel gefragt
 const kinds={leaf:[],fir:[],cypress:[],palm:[],bunt:[],birch:[],pine:[],bush:[],dead:[]},stones=[],houses=[],shade=new Float32Array((GX+1)*(G+1));
 haven=self.nordstadt?.({T,S,byId,on,at,dirAt,off,mouth,ground,rnd:dice(4711),pond:POND,tree:(k,o)=>kinds[k].push(o),kit:()=>({std,tex,paint,grain,merge,tint,strip,place,watch,bow,glowM,bulbM,poolM,water:harbour,night:()=>nightNow})})||null;
 for(const w of TOWNS)on(w.on,()=>{for(let i=0,tries=0;i<w.n&&tries<6000;tries++){const d=w.d-w.a+rnd()*(w.a+w.b),sd=rnd()<.6?-1:1,q=at(d),t=dirAt(d,new V3()),o=w.city?-36-rnd()*80:sd*(13.5+rnd()*(sd<0?75:14)),x=q.x-t.z*o,z=q.z+t.x*o,y=ground(x,z);
@@ -1436,14 +1453,14 @@ const frost=(m,how)=>{const was=m.onBeforeCompile,key=m.customProgramCacheKey();
 await breathe();
 /* ================= Straße ================= */
 const right=ring.right;
-const strip=(rows,m,per,{keep=()=>true,shadow=false,max=1/0,sink=.03}={},r=ring)=>{ // rows: [seitlicher Abstand, Höhe, Textur u], in Abschnitten von 200 Punkten
-  const{P,N,LEN,right,closed}=r,w=rows.length,rep=Math.round(LEN/per)||1,last=closed?N:N-1;
-  const high=(p,x,z,y,i)=>{if(r.J)return surf(r.J,x,z)+y-sink;if(!closed)for(const[J,s]of[[r.a,i*r.STEP],[r.b,(N-1-i)*r.STEP]])if(s<80)return mix(surf(J,x,z)+Math.min(0,y)-sink,p.y+y,ease(s));return p.y+y};
-  for(let s=0;s<last;s+=200){const v=[],uv=[],ix=[],e=Math.min(last,s+200);
-   for(let i=s;i<=e;i++){const p=P[i%N],n=right[i%N];for(const[o,y,u]of rows){const x=p.x+n.x*o,z=p.z+n.z*o;v.push(x,high(p,x,z,y,i),z);uv.push(u,i/N*rep)}
+const strip=(rows,m,per,{keep=()=>true,shadow=false,max=1/0,sink=.03,hue=null}={},r=ring)=>{ // rows: [seitlicher Abstand, Höhe, Textur u], in Abschnitten von 200 Punkten
+  const{P,N,LEN,right,closed}=r,w=rows.length,whole=r.whole||r,first=r.first||0,rep=Math.round(whole.LEN/per)||1,last=closed?N:N-1;
+  const high=(p,x,z,y,i)=>{if(r.J)return surf(r.J,x,z)+y-sink;if(!closed)for(const[J,s]of[[r.a,i*r.STEP],[r.b,(N-1-i)*r.STEP]])if(J&&s<80)return mix(surf(J,x,z)+Math.min(0,y)-sink,p.y+y,ease(s));return p.y+y};
+  for(let s=0;s<last;s+=200){const v=[],uv=[],ix=[],col=[],e=Math.min(last,s+200);
+   for(let i=s;i<=e;i++){const p=P[i%N],n=right[i%N];for(const[o,y,u]of rows){const x=p.x+n.x*o,z=p.z+n.z*o;v.push(x,high(p,x,z,y,i),z);uv.push(u,(i+first)/whole.N*rep);if(hue)col.push(...hue[i%N])}
     if(i<e&&keep(i))for(let k=0;k<w-1;k++){const a=(i-s)*w+k,b=a+1,c=a+w,d=c+1;ix.push(a,b,c,b,d,c)}}
    if(!ix.length)continue;
-   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();g.computeBoundingSphere();
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));if(hue)g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(ix);g.computeVertexNormals();g.computeBoundingSphere();
    const q=new T.Mesh(g,m),b=g.boundingSphere;q.receiveShadow=true;q.castShadow=shadow;S.add(q);watch(q,b.center.x,b.center.z,b.radius,max)}};
 const roadT=tex(paint(512,1024,(g,w,h)=>{g.fillStyle='#6b6b6c';g.fillRect(0,0,w,h);
   for(let i=0;i<170;i++){const v=rnd()<.5?70:140;g.fillStyle=`rgba(${v},${v},${v},.05)`;wrapDot(g,w,h,rnd()*w,rnd()*h,20+rnd()*70)}
@@ -1460,11 +1477,13 @@ const asphalt=s=>{s.fragmentShader=s.fragmentShader.replace('#include <map_fragm
  if(e<.3){vec2 a=vec2(o*1.1,2.+o*4.),b=a+vec2(1.1+o*.6,2.5+h*6.);vec2 d=min(q-a,b-q);float i=min(d.x,d.y);k*=mix(1.,mix(1.,.66+.26*o,smoothstep(-w,w,i))*(1.-.35*smoothstep(.05+w,.0,abs(i))),far);}
  else if(e<.62){float x=1.4+o+.35*sin(q.y*.7+h*9.)+.4*(vn(vec2(q.y*2.2,c))-.5),t=smoothstep(1.,3.,q.y)*smoothstep(14.5,12.,q.y);k*=1.-.45*far*t*smoothstep(.035+px.x,.0,abs(q.x-x));}
  diffuseColor.rgb*=k;}`)};
+/* In der weiten Welt nimmt der Asphalt die Farbe des Landes an: rötlich im Canyon, sandig in den Dünen. hues: eine Farbe je Punkt */
+const hues=P=>P.map(p=>{const c=[0,0,0];for(const[l,w]of lands(p.x,p.z)){const t=l.t??=l.strasse?new T.Color(l.strasse):new T.Color(1,1,1);c[0]+=t.r*w;c[1]+=t.g*w;c[2]+=t.b*w}return c}),hued=m=>m.hued??=(()=>{const c=m.clone();c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;c.vertexColors=true;return c})();
 let tarmac;const tarO={map:roadT,roughness:.86,bumpMap:roadT,bumpScale:.6,onBeforeCompile:asphalt},under=k=>({polygonOffset:true,polygonOffsetFactor:0,polygonOffsetUnits:k-6}),grav=frost(std(0xffffff,{map:gravT,roughness:1}),'all');
 {const face=[[-4,0,0],[0,.05,.5],[4,0,1]],edges=[[[-5.6,-.5,0],[-4.5,-.08,.6],[-4,0,1]],[[4,0,0],[4.5,-.08,.4],[5.6,-.5,1]]],side=roads.map((_,k)=>frost(std(0xffffff,{...tarO,...under(2*k)}),'road')),low=frost(std(0xffffff,{map:gravT,roughness:1,...under(6)}),'all'), // an Kreuzungen liegt oben, wer den kleineren Rang hat
   plainT=tex(paint(256,256,(g,w,h)=>{g.fillStyle='#69696a';g.fillRect(0,0,w,h);for(let i=0;i<60;i++){const v=rnd()<.5?70:140;g.fillStyle=`rgba(${v},${v},${v},.05)`;wrapDot(g,w,h,rnd()*w,rnd()*h,20+rnd()*50)}grain(g,w,h,52)})),plain=roads.map((_,k)=>std(0xffffff,{map:plainT,roughness:.86,...under(2*k+1)}));
- tarmac=r=>{const far=r.north?2600:r.closed?4700:r.bridge?3500:2200;strip(face,side[r.rank],16,{max:far,sink:.03*r.rank},r);for(const e of edges)strip(e,r.closed?grav:low,2,{max:1500,sink:.09},r);
- for(const J of Object.values(joints))if(J.road===r)for(const s of[-1,1]){const P=bow(J,s),r={P,N:P.length,LEN:32,closed:false,J};r.right=P.map((_,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)];return new V3(-(b.z-a.z),0,b.x-a.x).normalize()});
+ tarmac=r=>{const far=r.north?2600:r.closed?4700:r.bridge?3500:2200,hue=r.whole&&hues(r.P),tone=hue?hued:m=>m;strip(face,tone(side[r.rank]),16,{max:far,sink:.03*r.rank,hue},r);for(const e of edges)strip(e,tone(r.closed||r.whole?.closed?grav:low),2,{max:1500,sink:.09,hue},r);
+ for(const J of Object.values(joints))if(r.whole?J===r.a||J===r.b:J.road===r)for(const s of[-1,1]){const P=bow(J,s),r={P,N:P.length,LEN:32,closed:false,J};r.right=P.map((_,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)];return new V3(-(b.z-a.z),0,b.x-a.x).normalize()});
   strip([[-4,0,0],[4,0,1]],plain[J.host.rank],8,{max:1500,sink:.03*J.host.rank+.015},r);for(const e of edges)strip(e,low,2,{max:900,sink:.1},r)}}}
 /* Leitplanken, wo es neben der Straße steil bergab geht */
 const out=samp(D,P[0].x+right[0].x*40,P[0].z+right[0].z*40)<0?1:-1; // Seite, die zum Meer zeigt
@@ -1495,7 +1514,10 @@ place(reflectG,list.flatMap(r=>r.P.flatMap((p,i)=>i%10||atJoint(p,30)||paved(p.x
 posts(home);
 /* Was im Norden an den Straßen steht, entsteht erst, wenn der Fahrer in die Nähe der Straße r kommt, oder nach und nach auf der Startseite */
 const later=[],soon=(r,f)=>later.push({r,f}),reach=(r,e)=>r.P.reduce((m,p,i)=>i%40?m:Math.min(m,Math.hypot(p.x-e.x,p.z-e.z)),1/0); // reach: Abstand eines Orts zur Straße
-for(const r of north)soon(r,()=>{tarmac(r);fence(r);posts([r]);banks(r)});
+/* Lange Straßen der weiten Welt entstehen in Stücken von etwa 2,6 km (cuts) und verschwinden wieder, wenn sie weit hinter dem Fahrer liegen */
+const CUT=600;for(const r of north)if(r.far){const n=Math.max(1,Math.round((r.N-1)/CUT)),end=r.closed?r.N:r.N-1;r.cuts=Array.from({length:n},(_,k)=>{const i=Math.round(end*k/n),j=Math.round(end*(k+1)/n),P=[],right=[];for(let q=i;q<=j;q++){P.push(r.P[q%r.N]);right.push(r.right[q%r.N])}
+ return{...r,whole:r,first:i,P,right,N:P.length,LEN:(P.length-1)*r.STEP,closed:false,cuts:null,a:!r.closed&&!k?r.a:null,b:!r.closed&&k===n-1?r.b:null}})}
+for(const r of north)for(const q of r.cuts||[r])soon(q,()=>{tarmac(q);fence(q);posts([q]);banks(q)});
 /* Schneewälle und Schneestangen an geräumten Passstraßen. bank: Höhe des Walls im Abstand o von der Straßenmitte */
 const WALL=[[5,0],[5.45,.5],[6.1,.78],[7.2,.6],[9.4,.0]],bank=(x,z,y,o)=>{const k=smooth(snowy(x,z,y),.25,.9);if(!k||o<5||o>9.4)return 0;let i=0;while(o>WALL[i+1][0])i++;const a=WALL[i],b=WALL[i+1];return k*(.65+.7*noise(x/9,z/9))*mix(a[1],b[1],(o-a[0])/(b[0]-a[0]))};
 const snowM=new T.MeshLambertMaterial({color:new T.Color(.80,.85,.92)});
@@ -1522,7 +1544,18 @@ const props={};
  props.bale=[[merge([tint(new T.CylinderGeometry(.75,.75,1.25,18).rotateZ(PI/2).translate(0,.72,0),(x,y,z)=>Math.hypot(y-.72,z)<.4?'#c79a4a':'#e0b862')]),new T.MeshLambertMaterial({vertexColors:true})]];
  const col=[];for(let i=0;i<19;i++){const a=i*2.4,r=.62*Math.sqrt(i),h=5.2-r*1.35+(i*7%5)*.28;col.push(new T.CylinderGeometry(.56,.56,h+1.5,6).rotateY(.5).translate(Math.cos(a)*r,h/2-.75,Math.sin(a)*r))}
  const cg=merge(col.map(g=>g.toNonIndexed()));cg.computeVertexNormals();props.basalt=[[cg,new T.MeshLambertMaterial({color:0x4a4442})]]}
-const decor=(l,x,z,y,k,a,out)=>{const d=away(x,z);if(l.id==='rot'&&k>.99&&d>26)out.tower.push({x,y:y-.4,z,r:a*6,k:.5+a*a*2.1});else if(l.fields&&k>.965&&d>15&&y<90)out.bale.push({x,y:y-.05,z,r:a*6})};
+let deko_;const deko=()=>deko_??=self.WELT.deko({T,merge,tint,noise}),signs=[]; // die Formen entstehen erst, wenn jemand in die weite Welt fährt
+/* Wahrzeichen der weiten Welt: signs merkt sich ihre Plätze, damit dort keine Bäume wachsen. Gebaut werden sie mit ihrem Straßenstück */
+if(self.WELT?.deko)WELT.MARKEN.forEach(([id,f,kind,off,r,k=1,up=0],n)=>{const R=byId[id],i=Math.round(f*(R.N-1)),p=R.P[i],w=R.right[i],s=n%2?1:-1,x=p.x+w.x*off*s,z=p.z+w.z*off*s,name=kind==='ballon'?'ballon'+n%4:kind,q=R.cuts.find(c=>i>=c.first&&i<c.first+c.N);if(r)signs.push({x,z,r:r*k});
+ soon(q,()=>{const y=!off?p.y:kind==='pfahlhaus'?Math.max(.2,ground(x,z)):kind==='pyramiden'?Math.min(...[-80,0,80].map(o=>ground(x+o,z+o))):ground(x,z)+up;place(deko().teile[name],[{x,y,z,k,r:Math.atan2(-w.z,w.x)+(off?(s>0?-PI/2:PI/2):0)}],true,deko().sicht[name])})});
+/* Wasserfälle im Fjordland: wo neben der Straße eine hohe Wand steht, läuft ein weißes Band den Hang hinunter */
+const fallT=tex(paint(128,256,(g,w,h)=>{g.fillStyle='#7fb0cc';g.fillRect(0,0,w,h);for(let i=0;i<420;i++){const x=rnd()*w,y=rnd()*h,l=20+rnd()*70;g.fillStyle=`rgba(255,255,255,${.15+rnd()*.5})`;for(const o of[0,-h])g.fillRect(x,y+o,1+rnd()*4,l)}})),fallM=new T.MeshLambertMaterial({map:fallT,emissive:0x5a7480,emissiveIntensity:.22,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8});
+const falls=r=>{let best=null;for(let i=30;i<r.N-30;i+=30){const p=r.P[i],w=r.right[i];if(landAt(p.x,p.z).id!=='fjordland')continue;for(const s of[-1,1]){let lo=0,hi=0;const y=[];for(let o=30;o<=430;o+=20)y.push(ground(p.x+w.x*s*o,p.z+w.z*s*o));y.forEach((h,k)=>{if(h-p.y>8&&!lo)lo=k;if(h>y[hi])hi=k});const e=y[hi]-p.y;if(lo<1||e<55||hi<=lo||y.slice(lo,hi).some((h,k)=>h>y[lo+k+1]+6))continue;if(!best||e>best.e)best={e,p,w,s,a:30+(lo-1)*20,b:30+hi*20}}}
+ if(!best)return;const{p,w,s,a,b}=best,v=[],uv=[],ix=[],n=Math.round((b-a)/6);let l=0,py=0;for(let k=0;k<=n;k++){const o=a+(b-a)*k/n,wide=(5-2.6*k/n)*(1+1.3*(noise(o/13,3)-.5)),bend=(noise(o/45,7)-.5)*16;let y=0;const q=[-1,1].map(e=>{const t=bend+e*wide,x=p.x+w.x*s*o+w.z*t,z=p.z+w.z*s*o-w.x*t;return[x,ground(x,z),z]});y=Math.max(q[0][1],q[1][1])+.5;if(k)l+=Math.hypot((b-a)/n,y-py);py=y;for(const[e,c]of q.entries()){v.push(c[0],y,c[2]);uv.push(e,-l/14)}if(k){const c=k*2-2;s>0?ix.push(c,c+1,c+2,c+1,c+3,c+2):ix.push(c,c+2,c+1,c+1,c+2,c+3)}}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();if(g.attributes.normal.getY(0)<0){const x=g.index;for(let i=0;i<x.count;i+=3){const c=x.getX(i);x.setX(i,x.getX(i+1));x.setX(i+1,c)}g.computeVertexNormals()}g.computeBoundingSphere();const q=new T.Mesh(g,fallM),c=g.boundingSphere;q.receiveShadow=true;S.add(q);watch(q,c.center.x,c.center.z,c.radius,2600)};
+for(const id of['fjorde','troll','fjordtal','schaeren','kante','sund'])for(const q of byId[id]?.cuts||[])soon(q,()=>falls(q));
+const decor=(l,x,z,y,k,a,out)=>{const own=self.WELT?.DEKO?.[l.id];if(own){let q=k;for(const[n,p,min,lo,hi,top=1e4]of own)if((q-=p)<0){if(y<top&&away(x,z)>min+(hi>2?a*8:0))(out[n]??=[]).push({x,y:y-.06,z,r:a*6.28,k:lo+(hi-lo)*a*a});return}return}
+ if(l.id!=='rot'&&!l.fields)return;const d=away(x,z);if(l.id==='rot'&&k>.99&&d>26)out.tower.push({x,y:y-.4,z,r:a*6,k:.5+a*a*2.1});else if(l.fields&&k>.965&&d>15&&y<90)out.bale.push({x,y:y-.05,z,r:a*6})};
 {const L=[];for(let i=0;i<2600&&L.length<170;i++){const x=2750+rnd()*2230,z=rnd()*2300-350,y=ground(x,z);if(y<5||samp(D,x,z)<18||landAt(x,z).id!=='asche'||!free(x,z,12)||Math.hypot(x-VOLCANO.x,z-VOLCANO.z)<150||fbm(x/90,z/90)<.5||Math.abs(ground(x+4,z)-y)+Math.abs(ground(x,z+4)-y)>2.4)continue;L.push({x,y:y-.6,z,r:rnd()*6,k:.45+rnd()*1.1})}place(props.basalt,L,true,1500,500)}
 
 await breathe();
@@ -1605,7 +1638,7 @@ const CH=40,chunks=[];let dense=GRAFIK[cfg.grafik].grass;
  // Sieben Wiesenstücke wandern mit und werden vor dem Fahrer neu bepflanzt
  const mkI=(geo,mt,n)=>{const I=new T.InstancedMesh(reaching(geo,new Float32Array(n).fill(SICHT.gras[0])),mt,n);I.setColorAt(0,c);I.frustumCulled=false;I.receiveShadow=true;I.visible=false;S.add(I);return I};
  const plant=function*(I,k,n,flower){let q=0;for(let i=0;i<n;i++){if(i%60===59)yield;const d=(k+rnd())*CH,sd=rnd()<.5?-1:1,p=at(d),t=dirAt(d,new V3()),o=sd*(4.75+Math.pow(rnd(),1.7)*14),x=p.x-t.z*o,z=p.z+t.x*o,y=ground(x,z);
-    if(y<3.2+noise(x/9,z/9)*1.6||wet(x,z,y)||!free(x,z,7.5)||atJoint(p,60)&&atJoint({x,z},34)||snowy(x,z,y)>.25+rnd()*.3)continue;const l=landAt(x,z,rnd());if(flower&&noise(x/22,z/22)<l.bloom)continue;O.position.set(x,y,z);O.rotation.set(0,rnd()*6.28,0);O.scale.setScalar((.7+rnd()*.7)*(flower?1:l.high));O.updateMatrix();I.setMatrixAt(q,O.matrix);
+    if(y<3.2+noise(x/9,z/9)*1.6||wet(x,z,y)||!free(x,z,7.5)||atJoint(p,60)&&atJoint({x,z},34)||snowy(x,z,y)>.25+rnd()*.3)continue;const l=landAt(x,z,rnd());if(!flower&&l.halm<1&&rnd()>l.halm)continue;if(flower&&noise(x/22,z/22)<l.bloom)continue;O.position.set(x,y,z);O.rotation.set(0,rnd()*6.28,0);O.scale.setScalar((.7+rnd()*.7)*(flower?1:l.high));O.updateMatrix();I.setMatrixAt(q,O.matrix);
     if(flower)c.set(l.flowers[(noise(x/30+4,z/30)*l.flowers.length+rnd()*.9)%l.flowers.length|0]);else meadow(x,z,y,c).multiplyScalar(1.12+rnd()*.25);I.setColorAt(q++,c)}
    I.count=I.full=q;I.instanceMatrix.needsUpdate=I.instanceColor.needsUpdate=true};
  for(let i=0;i<7;i++){const q=[mkI(g,m,GRAFIK.schoen.grass),mkI(fg,fmat,90)];q.fill=function*(k){yield*plant(q[0],k,dense);thin(q);yield*plant(q[1],k,90,true)};chunks.push(q)}}
@@ -1847,14 +1880,42 @@ const wearing=(f,more={})=>rider(...colourOf(f),f.cFrame,f.cSkin,f.cHair,{big:tr
 let me=myRider();S.add(me.g);finest?.wear(me.own);
 const dress=()=>{const old=me.g;me=myRider();finest?.wear(me.own);me.g.position.copy(old.position);me.g.rotation.copy(old.rotation);S.remove(old);S.add(me.g);if(spirit)S.remove(spirit.g);
  const gone=spirit?.g;spirit=null;for(const o of[old,gone])if(o)drop(o)};
-/* bot: cut ist die Frisur einer Mitfahrerin, ohne cut ist es ein Mitfahrer */
 /* Mitfahrer. Jeder hat eine eigene Leistung (b.w) und fährt sein eigenes Tempo, egal wie schnell du bist. Wer auf ein ähnlich schnelles Hinterrad aufläuft, hängt sich eine Weile dran;
    so entstehen und zerfallen Gruppen, auch hinter dir. Wer außer Sicht ist, kommt als neuer Fahrer zurück: langsamere vor dir, schnellere von hinten. */
-const CLUBS=['ring','streifen','halb','wellen','karo','verlauf','retro'];let club=0; // die Trikots der Mitfahrer reihum
-const bot=(name,j,h,skin,hair,cut)=>{const r=rider(j,h,h,skin,hair,{muster:CLUBS[club++%CLUBS.length],...cut&&{figur:'frau',hair:cut,k:.95,wide:.97}});S.add(r.g);return{name,woman:!!cut,r,d:0,x:0,v:6}};
-const BOTS=[['Mika',0x245fa8,0xf2c23a,'#e0ac86'],['Lotte',0xf0b92c,0x1d3c48,'#d9a27c','#a8743a','flecht'],['Emre',0x5b3a96,0xf4f2ec,'#b57a52','#17130f'],['Ida',0xf4f2ec,0xd1402e,'#e6b792','#7a3f22','zopf'],['Bo',0x15805f,0xf2c23a,'#7a4a30','#17130f'],
- ['',0xd96a8c,0xf4f2ec,'#e0ac86','#c79a4a','zwei'],['',0x2f8fb5,0x14323f,'#b57a52'],['',0x9aa53a,0xf4f2ec,'#d9a27c','#7a3f22','bob'],['',0x23272b,0xff7a2e,'#e6b792'],['',0xc7502c,0xf2dfb2,'#7a4a30','#17130f','dutt'],['',0x7fc4b8,0x23424a,'#d9a27c','#a8743a','offen'],['',0x8d2f45,0xf2c23a,'#e0ac86']].map(q=>bot(...q));
-const NAMES=['Bo,Emre,Mika,Ben,David,Finn,Hugo,Jan,Karim,Malik,Oskar,Quentin,Samir,Uwe,Willi','Anna,Carla,Elif,Greta,Ida,Ines,Lotte,Lea,Nora,Pia,Rosa,Tilda,Vera,Yara,Zoe'].map(q=>q.split(','));
+/* Der Fundus: Körper mit Haut, Haaren, Statur, Trikot und Rad. Wer neu auf die Straße kommt, nimmt sich einen, der lange nicht zu sehen war, und zieht ein anderes Trikot an.
+   So wechseln die Gesichter, ohne dass beim Fahren ein Modell gebaut werden muss: Das kostet auf dem Handy ein paar Bilder und passiert deshalb nur auf der Startseite und in der Pause, siehe tailor() */
+const any=l=>l[Math.random()*l.length|0];
+const KITS=['ring,245fa8,f2c23a','ring,f4f2ec,d1402e','ring,2c6e5a,f4f2ec','ring,8d2f45,f2c23a','ring,ff7a2e,23272b','streifen,f0b92c,1d3c48','streifen,f4f2ec,245fa8','streifen,23272b,7fc4b8','streifen,c7502c,f2dfb2','streifen,5c8f6a,f4f2ec',
+ 'halb,5b3a96,f4f2ec','halb,f4f2ec,15805f','halb,d1402e,23272b','halb,2f8fb5,f2c23a','halb,1d3c48,ff9a76','wellen,2f8fb5,f4f2ec','wellen,7fc4b8,23424a','wellen,e59aa4,3b4660','wellen,f2c23a,245fa8','karo,15805f,f2c23a','karo,d96a8c,f4f2ec','karo,3d4f9e,f0b92c','karo,e9e3d2,8d2f45',
+ 'verlauf,9aa53a,f4f2ec','verlauf,e07b39,5b3a96','verlauf,2f8fb5,d96a8c','retro,b8435c,1d3c48','retro,23272b,ff7a2e','retro,f4f2ec,2c6e5a','retro,245fa8,f4f2ec','uni,d8503e,f4f2ec','uni,3b4660,f2c23a','uni,e8b23c,23272b',
+ 'gipfel,2f6f9a,f4f2ec','tropen,15805f,f4f2ec','pop,d96a8c,f2c23a','memphis,f4f2ec,23272b','kachel,245fa8,f4f2ec','mohn,d1402e,23272b','zitrone,f2c23a,2c6e5a'].map(q=>{const[m,j,a]=q.split(',');return[m,parseInt(j,16),parseInt(a,16)]}); // [Muster, Farbe, zweite Farbe]. Trikots, die man sich verdient, trägt hier niemand
+const FOLK=[['#f0c9a8',['#c79a4a','#a8743a','#8a2f1c','#3a2a20','#b9b4ab']],['#e6b792',['#c79a4a','#7a3f22','#3a2a20','#17130f','#b9b4ab']],['#e0ac86',['#a8743a','#7a3f22','#3a2a20','#17130f']],['#d9a27c',['#7a3f22','#3a2a20','#17130f']],['#c98f6b',['#3a2a20','#17130f']],['#b57a52',['#3a2a20','#17130f']],['#7a4a30',['#17130f']],['#5a3524',['#17130f']]]; // Haut und dazu passende Haare
+const PAINT=[0xf4f2ec,0x23272b,0xd1402e,0x245fa8,0xf0b92c,0x15805f,0x8a8f94,0x7fc4b8,0xd96a8c,0x5b3a96,0xe07b39,0x1d3c48];
+const FUND=[]; // {r, woman, kit, shirt, on: gerade unterwegs, at: wann zuletzt im Bild, 0 = noch nie}
+const freeKit=()=>{const l=KITS.filter(k=>!FUND.some(q=>q.kit===k&&q.on));return any(l.length?l:KITS)};
+const shape=(woman,more)=>{const kit=freeKit(),[muster,j,a]=kit,[skin,hairs]=any(FOLK),sporty=Math.random();
+ const r=rider(j,a,Math.random()<.5?a:any(PAINT),skin,any(hairs),{muster,...woman?{figur:'frau',hair:any(['zopf','flecht','zwei','dutt','bob','offen','kurz']),k:.88+Math.random()*.11,wide:.9+Math.random()*.17}:{beard:Math.random()<.3?'bart':'ohne',k:.95+Math.random()*.12,wide:.92+Math.random()*.24},fit:Math.random()*1.6-.6,
+  helmet:sporty>.85?'aero':sporty>.3?'luft':'basis',kit:any(['eng','eng','eng','basis','weit']),lens:any(['ohne','ohne','dunkel','orange','blau']),pose:sporty>.8?'tief':sporty<.2?'hoch':'griff',frame:any(['allround','allround','berg','aero','stahl','basis']),wheel:sporty>.8?'hoch':any(['basis','flach','mittel']),
+  flasche:any(['ohne','eine','zwei']),socken:any(['mittel','kurz','hoch']),shoe:any(['#f4f2ec','#23272b','#f4f2ec']),...more});
+ let shirt;r.g.traverse(q=>{if(q.isSkinnedMesh&&q.material.map&&!q.material.map.userData.own)shirt=q.material});r.g.visible=false;r.step(0,0,0);return{r,woman,kit,shirt,on:false,at:0}};
+const wearBody=(b,q)=>{q.on=true;b.body=q;b.r=q.r;b.woman=q.woman;S.add(q.r.g)};
+/* Anderer Körper und anderes Trikot für b. Wer gerade als Rivale oder Freund fährt, behält seinen */
+const shed=b=>{const q=b.body;if(b.r!==q.r||b.own)return false;if(q.r.busy)q.r.hush();q.r.g.visible=false;S.remove(q.r.g);q.on=false;b.body=null;return true};
+const recast=b=>{if(b.body&&!shed(b))return;const l=FUND.filter(q=>!q.on).sort((p,q)=>p.at-q.at),new_=l.filter(q=>!q.at).length,q=l[Math.random()*Math.max(new_,Math.ceil(l.length/3))|0]; // am liebsten jemand, den du noch nicht gesehen hast
+ const kit=freeKit();q.shirt.map=trikots.texture(...kit);q.kit=kit;wearBody(b,q)};
+const bot=()=>{const q=shape(FUND.length%2>0);FUND.push(q);const b={name:'',d:0,x:0,v:6};wearBody(b,q);return b};
+const BOTS=Array.from({length:12},bot);
+const SPARE=12; // so viele Körper warten zusätzlich
+let sewT=0;
+const tailor=dt=>{ // Fundus auffüllen und in Ruhe erneuern, höchstens ein Körper je .6 Sekunden
+ const calm=lobby||paused,full=FUND.length>=BOTS.length+COME.length+SPARE;if((sewT+=dt)<(calm?.6:20)||!calm&&full)return;sewT=0;
+ const more={ph:Math.random()*6}; // die Zufallszahlen der Welt nicht verbrauchen
+ if(!full){FUND.push(shape(FUND.length%2>0,more));return}
+ const i=FUND.findIndex(q=>!q.on&&q.at);if(i>=0){const old=FUND[i];FUND[i]=shape(old.woman,more);drop(old.r.g)}};
+const NAMES=['Adam,Anton,Arne,Ben,Bo,Bruno,Carlos,Cem,David,Deniz,Elias,Emil,Emre,Enzo,Fabio,Felix,Finn,Georg,Hugo,Igor,Ivo,Jan,Jonas,Karim,Kofi,Lars,Levin,Luca,Malik,Marek,Mats,Mika,Milan,Nils,Omar,Oskar,Pablo,Paul,Pawel,Quentin,Rafael,Samir,Sven,Tariq,Theo,Tom,Uwe,Viktor,Willi,Yusuf',
+ 'Alma,Amina,Anna,Aylin,Britta,Carla,Celia,Dana,Edda,Elif,Emma,Eva,Fatma,Frida,Greta,Hanna,Heidi,Ida,Imani,Ines,Jana,Joana,Julia,Karla,Lea,Leyla,Lina,Lotte,Luisa,Maja,Marta,Mila,Mira,Nele,Nora,Olga,Pia,Rike,Rosa,Ruth,Sara,Selma,Sofia,Tilda,Thea,Uma,Vera,Yara,Zeynep,Zoe'].map(q=>q.split(',')); // ohne die Namen der Rivalen und Renngegner
+const used=[]; // zuletzt vergebene Namen
+const christen=b=>{const l=NAMES[+b.woman].filter(n=>!used.includes(n)&&!BOTS.some(o=>o.name===n||o.own?.name===n||o.was?.name===n));b.name=any(l);used.push(b.name);if(used.length>36)used.shift()};
 const form={w:150}, chance=(a,b)=>a+Math.random()*(b-a); // form.w: deine Leistung, über etwa eine halbe Minute gemittelt
 const legs=()=>Math.random()<.2?chance(.8,1.6):clamp(2.5+(Math.random()+Math.random()+Math.random()-1.5)*1.7,1.3,4.6); // Watt je kg: ein paar Gemütliche, viele Mittelstarke, wenige sehr Starke
 const pace=(w,m,cda,g)=>{let v=7;for(let i=0;i<40;i++)v=push(v,w,m,g,cda,.6);return v}; // Tempo, das sich bei dieser Leistung einstellt
@@ -1863,7 +1924,7 @@ const farthest=()=>Math.min(way===roam?pathEnd()-60:1/0,course?course.len:1/0);
 function strength(b,w){b.kg=chance(56,84);b.w=clamp(w??legs()*b.kg,60,360);b.on=b.skip=null;b.cool=chance(0,20);b.itch=b.stay=0;b.lane=chance(2.3,3);b.wave=chance(0,6)}
 function enter(b,near=330){ // als neuer Fahrer auf die Straße kommen
   career?.release(b);friends?.plain(b);
-  const names=NAMES[+b.woman].filter(n=>!BOTS.some(o=>o.name===n));b.name=names[Math.random()*names.length|0];
+  recast(b);christen(b);
   const pal=friends?.join(b); // manchmal ein Freund, siehe freunde.js
   let e;for(let i=0;i<8;i++){strength(b);pal?.();e=faster(b);if(Math.abs(e)>.25)break}
   if(e>0){b.d=Math.max(ride.d-320,Math.min(ride.d-60,...BOTS.filter(o=>o!==b&&o.d<ride.d-40).map(o=>o.d))-chance(20,120));b.v=ride.v+Math.min(e,2)}
@@ -1872,9 +1933,12 @@ function enter(b,near=330){ // als neuer Fahrer auf die Straße kommen
   b.x=b.lane}
 function gather(){ // Aufstellung am Start: ein lockeres Feld, das sich nach und nach sortiert
   career?.reset();dropDuel();events?.drop();clearCome();form.w=live.trainer?150:Math.max(80,cfg.watt);
-  BOTS.forEach((b,i)=>b.d=-1e9);BOTS.forEach((b,i)=>{friends?.plain(b);if(i<5){strength(b,form.w*chance(.7,1.3));if(i<2)friends?.join(b,.7)?.();b.d=ride.d+[13,8.5,4,-9,-14][i];b.x=b.lane=i%2?-.4:.2;b.v=Math.max(5,ride.v)}else enter(b,60)});
+  const front=2+(Math.random()*3|0),near=front+1+(Math.random()*2|0);let ahead=0,back=-4; // zwei bis vier vor dir, einer oder zwei dahinter
+  BOTS.forEach(b=>{friends?.plain(b);b.d=-1e9;shed(b)}); // erst alle zurück in den Fundus, dann neu verteilen
+  BOTS.forEach((b,i)=>{if(i>=near)return enter(b,60);recast(b);christen(b);strength(b,form.w*chance(.7,1.3));if(i<2)friends?.join(b,.7)?.();b.d=ride.d+(i<front?ahead+=chance(4,6.5):back-=chance(4.5,6.5));b.x=i%2?b.lane:LEFT+.1;b.v=Math.max(5,ride.v)});
 }
 const mine_={d:0,v:0,x:1.5}; // du, aus Sicht der anderen
+const LEFT=.45; // weiter links fährt niemand, der in deine Richtung unterwegs ist. Die Mittellinie liegt bei 0
 let alone=0;
 const held=b=>b===duel?.b||!!career?.holds(b)||!!events?.holds(b); // fährt gerade Sprint, Duell, Etappe oder Zufallsereignis und wird dort gesteuert
 const quiet=()=>!duel&&!career?.busy&&!events?.busy; // weder Sprint noch Duell, Etappe oder Zufallsereignis fragt oder läuft
@@ -1888,10 +1952,11 @@ function mates(dt,w){
     else if(o&&gap<9&&b.cool<0&&o!==b.skip&&Math.abs(o.v-b.v)<1.8&&!held(o)){if(Math.random()<.65){b.on=o;b.stay=chance(25,180);b.itch=0}else b.skip=o}
     let v=push(b.v,b.on?pow*1.2:pow,b.kg+9,gr,gap>1.5&&gap<7?.23:.32,dt);
     if(b.on){const lim=b.on.v+(b.on.d-b.d-4.6)*.3;b.itch=v-lim>.6&&b.on.v<3?b.itch+dt:0;v=Math.min(v,Math.max(0,lim,b.v-2.5*dt))} // am Hinterrad bleiben, aber nicht hinter einem Stehenden warten
-    b.v=v;b.d+=v*dt;
-    let x=b.on===mine_?.4:b.on?b.on.x+.12*Math.sin(b.wave):b.lane; // Spur: hinter dem Vordermann, zum Überholen links vorbei
+    let x=b.on===mine_?LEFT:b.on?b.on.x+.12*Math.sin(b.wave):b.lane; // Spur: hinter dem Vordermann, zum Überholen links vorbei, aber nur bis zur Mittellinie
     if(!b.on||b.on===mine_)for(const q of[mine_,...BOTS])if(q!==b){const g=q.d-b.d;if(g>-3&&g<12&&(g<3||b.v>q.v)&&(q===mine_||q.x<=b.x+1.2&&q.x>b.x-.5||g>3)&&b.v>=q.v-.3)x=Math.min(x,q.x-1.1)}
-    b.x+=clamp(Math.max(x,-1.5)-b.x,-.8*dt,.5*dt);
+    x=Math.max(x,LEFT);
+    for(const q of[mine_,...BOTS])if(q!==b&&q!==b.on){const g=q.d-b.d;if(g>0&&g<7&&v>q.v-.5&&Math.abs(q.x-b.x)<.7&&(g<3||Math.abs(q.x-x)<.7))v=Math.min(v,Math.max(0,q.v+(g-2.6)*.5,b.v-3*dt))} // kein Platz zum Überholen: dahinter warten
+    b.v=v;b.d+=v*dt;b.x+=clamp(x-b.x,-.8*dt,.5*dt);
     if((b.look=(b.look||0)+dt)>1){b.look=0;const g=b.d-ride.d;if(g<-45||g>330){const e=faster(b);if(g<-45&&e<.15||g>330&&e>-.15||g<-400||g>1500)enter(b)}}
   }
   if(BOTS.some(b=>b.d-ride.d>2&&b.d-ride.d<170))alone=0;
@@ -1908,7 +1973,7 @@ function reroute(d){ // Ab d führt der Weg jetzt woanders hin: wer schon weiter
 const seen=b=>{const g=b.d-ride.d;return !garage&&g>-30&&g<320&&(!lobby||Math.abs(g)>9)&&!(course&&(b.d<0||b.d>course.len))};
 /* Gegenverkehr (COME): einzeln oder in kleinen Gruppen auf der anderen Spur. Gehört nicht zu BOTS, also kein Windschatten, keine Liste, kein Punkt auf der Karte.
    Nur wer unterwegs ist, wird gezeichnet; dazwischen ist die Gegenspur ein paar Sekunden frei */
-const COME=[[0x2c6e5a,0xf4f2ec,'#d9a27c','#3a2a20'],[0xe07b39,0x23272b,'#b57a52','#17130f'],[0x3d4f9e,0xf0b92c,'#e6b792','#c79a4a','offen'],[0xb8435c,0x1d3c48,'#7a4a30','#17130f'],[0xe9e3d2,0x2f8fb5,'#e0ac86','#7a3f22','zopf']].map(q=>({...bot('',...q),on:false}));
+const COME=Array.from({length:5},()=>({...bot(),on:false}));for(let i=0;i<5;i++)FUND.push(shape(i%2>0,{ph:i})); // ein paar Ersatzkörper gleich, die übrigen baut tailor()
 let comeT=3; // Sekunden bis zu den nächsten
 const clearCome=()=>{for(const b of COME)leave(b);comeT=chance(2,5)}, leave=b=>{b.on=false;b.r.g.visible=false;if(b.r.busy)b.r.hush()};
 function oncoming(dt){
@@ -1916,7 +1981,7 @@ function oncoming(dt){
   if(!busy.length&&ride.v>1&&(comeT-=dt)<0){
     const p=Math.random(),n=level>2||p<.55?1:p<.8?2:p<.93?3:4,d=ride.d+chance(290,340),w=chance(2,3.3),end=course?course.len:way===roam?pathEnd():1/0;
     comeT=chance(5,16);
-    if(d+n*5<end)COME.slice().sort(()=>Math.random()-.5).slice(0,n).forEach((b,i)=>{ // Tempo passend zur Steigung aus ihrer Richtung
+    if(d+n*5<end)COME.slice().sort(()=>Math.random()-.5).slice(0,n).forEach((b,i)=>{recast(b); // Tempo passend zur Steigung aus ihrer Richtung
       const g=-slope(d);Object.assign(b,{on:true,d:d+i*4.6,x:-2.9+(i%2?.3:0),w:w*75,v:g>2?Math.max(2.5,w*75*.97/(84*.0981*g+9)):g<-2?12:8.5,hi:!i&&Math.random()<.6||i&&Math.random()<.2,lead:i?b.lead:null});b.gap=i*4.6});
     const f=COME.filter(b=>b.on).sort((a,b)=>a.d-b.d)[0];for(const b of COME)if(b.on)b.lead=b===f?null:f; // die anderen bleiben am Hinterrad
   }
@@ -1976,7 +2041,7 @@ function duelTick(dt,w,was){ // was: deine Meter vor diesem Schritt
   if(q.state==='run'){const p=clamp(1-(q.goal-b.d)/q.len,0,1),band=gap>5?.88:gap<-5?1.03:1; // hält den Abstand spannend
     b.v=push(b.v,q.w*(p<.5?.88:1.13)*band,my.mass,slope(b.d),my.cda*(gap<-1.5&&gap>-7?.86:1),dt,my.crr);q.sum+=w*dt;q.secs+=dt}
   else b.v+=clamp(ride.v+clamp(-gap*.45,-2,2.5)-b.v,-3*dt,3*dt);
-  b.d+=b.v*dt;b.x+=clamp((q.state==='ask'&&Math.abs(gap)>2.5?-1.2:.25)-b.x,-.7*dt,.7*dt);
+  b.d+=b.v*dt;b.x+=clamp(LEFT-b.x,-.7*dt,.7*dt);
   if(q.state==='ask'&&(q.t>ASK_S||ride.d>=q.from))return void answer(false);
   if(q.state==='ready'&&ride.d>=q.from){q.state='run';q.t=0;sound.ping('los');say('Los!',1500)}
   if(ride.d>=q.goal){const f=(q.goal-was)/Math.max(1e-6,ride.d-was);return settleDuel(q.goal-mix(b0,b.d,f))}
@@ -2063,7 +2128,7 @@ const SIZE={schaf:8,kuh:6,reh:4,ziege:7},turnBy={},herdAt=d=>{const p=at(d),l=la
 for(const[km]of[[.72],[1.5],[1.95],[2.5],[3],[3.45],[3.95],[4.4],[4.85],[5.3],[5.75],[6.15],[6.6],[7.05],[7.5],
  [8.95],[9.4],[9.85],[10.25],[10.7],[11.15],[11.55],[12.15],[12.55],[12.95],[13.75],[14.15],[14.6],[15.95]])herdAt(km*1000);
 const graze=(r,gap)=>on(r,()=>{if(!r.bridge)for(let d=260;d<LEN-150;d+=gap)herdAt(d)});
-for(const r of home.slice(1))graze(r,430);for(const r of north)soon(r,()=>graze(r,850));
+for(const r of home.slice(1))graze(r,430);for(const r of north)if(r.far){for(const q of r.cuts)soon(q,()=>on(r,()=>{for(let d=q.first*r.STEP+300;d<(q.first+q.N)*r.STEP-150;d+=850)herdAt(d)}))}else soon(r,()=>graze(r,850));
 for(const d of[120,LEN-190,TOWNS[1].d-120,TOWNS[2].d,TOWNS[3].d+40])settle('hund',d,1,9,50);
 /* ================= Passanten: jedes Körperteil ist ein Instanz-Netz für alle, gezeichnet werden nur die in der Nähe ================= */
 const strollers=(()=>{const CAP=100,L=(pr,n=8)=>tint(new T.LatheGeometry(pr.map(p=>new T.Vector2(p[0],p[1])),n),'#fff'),ball=(x,y,z,a,b,c,t='#fff',n=10)=>tint(new T.SphereGeometry(1,n,Math.ceil(n*.7)).scale(a,b,c).translate(x,y,z),t);
@@ -2244,17 +2309,21 @@ const bare=t=>{if(t){S.remove(t);t.geometry.dispose();if(t.ghost){S.remove(t.gho
 const rough=e=>{const h=new Float32Array(169);for(let b=0;b<13;b++)for(let a=0;a<13;a++)h[b*13+a]=rise(e,e.x0+(a-1)*45,e.z0+(b-1)*45);e.far=turf(10,45,e.x0,e.z0,(i,j)=>h[(clamp(j,-1,11)+1)*13+clamp(i,-1,11)+1],(i,j,x,z,y)=>wooded(x,z,y),60);e.sea=!e.far;e.on=true};
 const depth=(e,on)=>{const d=nd.image.data,a=((e.i%10)+10)%10*50,b=((e.j%10)+10)%10*50;for(let j=0;j<50;j++)for(let i=0;i<50;i++)d[(b+j)*500+a+i]=on?clamp((e.h[(j+1)*MC+i+1]+16)*12,0,255):0;nd.needsUpdate=true};
 const refine=e=>{detail(e);const h=e.h;e.close=turf(NC,9,e.x0,e.z0,(i,j)=>h[(j+1)*MC+i+1],(i,j,x,z,y)=>wooded(x,z,y),30);depth(e,true)};
-const plantGrove=function*(gi,gj){const r=dice(gi*7919+gj*104729),x0=gi*GROVE,z0=gj*GROVE,list=Object.fromEntries(Object.keys(kinds).map(k=>[k,[]])),rocks=[],extra={tower:[],bale:[]},g={gi,gj,x:x0+GROVE/2,z:z0+GROVE/2,patches:[],views:[]};groves.set(gi+','+gj,g);
- for(let i=0;i<4000;i++){if(i%400===399)yield;const x=x0+r()*GROVE,z=z0+r()*GROVE,q=r(),k=r(),a=r();if(z>-EXT)continue;const y=ground(x,z);if(y<3.4)continue;const v=village(x,z),l=landAt(x,z,r());if(q>(v?.09:wooded(x,z,y)*l.dens)){if(k<.012&&away(x,z)>12&&(!v||free(x,z,6)))rocks.push({x,y:y-.25,z,r:a*6,k:.5+a*2.4,c:stoneTint(x,z)});else if(!v)decor(l,x,z,y,k,a,extra);continue}
-  if(away(x,z)<12.5||Math.abs(ground(x+6,z)-y)>4.6||v&&!free(x,z,9))continue;if(herd.some(h=>Math.abs(h.hx-x)<4&&Math.abs(h.hz-z)<4))continue;
-  const s={x,y:y-.25,z,r:a*6,k:.75+k*.65,c:new T.Color().setHSL(.2+r()*.07,.25,.82+r()*.16)};list[pick(l,r(),r(),s)].push(s)}
+const plantGrove=function*(gi,gj){const r=dice(gi*7919+gj*104729),x0=gi*GROVE,z0=gj*GROVE,list=Object.fromEntries(Object.keys(kinds).map(k=>[k,[]])),rocks=[],extra={tower:[],bale:[]},g={gi,gj,x:x0+GROVE/2,z:z0+GROVE/2,patches:[],views:[]},marks=signs.filter(m=>Math.hypot(m.x-g.x,m.z-g.z)<m.r+GROVE);groves.set(gi+','+gj,g);
+ for(let i=0;i<4000;i++){if(i%400===399)yield;const x=x0+r()*GROVE,z=z0+r()*GROVE,q=r(),k=r(),a=r();if(z>-EXT)continue;const y=ground(x,z);if(y<3.4||marks.length&&marks.some(m=>Math.hypot(m.x-x,m.z-z)<m.r))continue;const v=village(x,z),l=landAt(x,z,r());if(q>(v?.09:wooded(x,z,y)*l.dens)){if(k<.012&&away(x,z)>12&&(!v||free(x,z,6)))rocks.push({x,y:y-.25,z,r:a*6,k:.5+a*2.4,c:stoneTint(x,z)});else if(!v)decor(l,x,z,y,k,a,extra);continue}
+  const w=away(x,z);if(w<12.5||Math.abs(ground(x+6,z)-y)>4.6||v&&!free(x,z,9))continue;if(herd.some(h=>Math.abs(h.hx-x)<4&&Math.abs(h.hz-z)<4))continue;
+  const s={x,y:y-.25,z,r:a*6,k:.75+k*.65,c:new T.Color().setHSL(.2+r()*.07,.25,.82+r()*.16)};const kind=pick(l,r(),r(),s);if(l.riesig&&(kind==='fir'||kind==='leaf'))s.k*=clamp((w-5)/2.7,1,1+(l.riesig-1)*(.35+.65*r()));list[kind].push(s)}
  for(const f of forests)if(list[f.kind]?.length){yield;const p=f.grow(list[f.kind]);p.north=true;p.trees=list[f.kind];p.trees.forEach(root);f.patches.push(p);g.patches.push([f,p])}
- bag=g.views;if(rocks.length)place(boulder,rocks,true,1100,900);for(const n in extra)if(extra[n].length)place(props[n],extra[n],true,n==='tower'?3200:700,900);bag=null};
+ bag=g.views;if(rocks.length)place(boulder,rocks,true,1100,900);for(const n in extra)if(extra[n].length)!props[n]?place(deko().teile[n],extra[n],true,deko().sicht[n],300):place(props[n],extra[n],true,n==='tower'?3200:700,900);bag=null};
 const uproot=g=>{for(const[f,p]of g.patches){f.patches.splice(f.patches.indexOf(p),1);S.remove(p.far);p.far.dispose();for(const t of p.trees)woods.delete(woodKey(t))}for(const v of g.views){views.splice(views.indexOf(v),1);S.remove(v.o);v.o.dispose()}};
 let jobs=[],grove=null; // grove: das Waldstück, das gerade entsteht, in kleinen Schritten
 const gapTo=(v,a,len)=>Math.max(0,a-v,v-a-len);
-const NIGH=5600,raise=(e,far=NIGH)=>{ // baut das nächste ausstehende Stück einer Straße, weiter weg als WIDE, damit Bäume den Herden ausweichen
- let m=far,b=-1;later.forEach((q,i)=>{const d=reach(q.r,e);if(d<m){m=d;b=i}});if(b<0)return false;later.splice(b,1)[0].f();return true};
+const NIGH=5600,raised=[],raise=(e,far=NIGH)=>{ // baut das nächste ausstehende Stück einer Straße, weiter weg als WIDE, damit Bäume den Herden ausweichen
+ let m=far,b=-1;later.forEach((q,i)=>{const d=reach(q.r,e);if(d<m&&(d<NIGH||!q.r.whole)){m=d;b=i}});if(b<0)return false;const q=later.splice(b,1)[0];
+ if(q.r.whole){const n=herd.length;bag=q.views=[];q.f();bag=null;q.herd=herd.slice(n);raised.push(q)}else q.f();return true},
+ fold=e=>{for(let i=raised.length;i--;){const q=raised[i];if(reach(q.r,e)<NIGH+1600)continue;raised.splice(i,1); // räumt ein Stück der weiten Welt samt Herden weg, es entsteht beim nächsten Besuch neu
+  const gone=new Set(q.views),beasts=new Set(q.herd);for(const v of q.views){S.remove(v.o);v.o.isInstancedMesh?v.o.dispose():v.o.geometry.dispose()}for(const h of q.herd)S.remove(h.g);
+  let k=0;for(const v of views)if(!gone.has(v))views[k++]=v;views.length=k;k=0;for(const h of herd)if(!beasts.has(h))herd[k++]=h;herd.length=k;later.push({r:q.r,f:q.f})}};
 const stream=(e,jump)=>{jobs=[];if(e.z-WIDE-LOT>-EXT)return; // von der Südküste aus ist das Nordland nicht zu sehen
  for(const l of fields.values()){if(!l.on)continue;const d=Math.hypot(gapTo(e.x,l.x0,LOT),gapTo(e.z,l.z0,LOT));if(d>WIDE+LOT){l.far=bare(l.far);l.on=false}
   if(l.h&&d>FINE+LOT){depth(l,false);l.close=bare(l.close);l.h=null;if(l.far)l.far.visible=true}else if(l.close)tiles.level(l.close,d)}
@@ -2275,7 +2344,7 @@ const shine=p=>{const c=sun.target.position;if(garage)c.copy(p);else{C.getWorldD
   _sx.crossVectors(UP,SUN).normalize();_sy.crossVectors(SUN,_sx);const t=2*shadeR/sun.shadow.mapSize.x;for(const a of[_sx,_sy]){const k=c.dot(a);c.addScaledVector(a,Math.round(k/t)*t-k)}} // in ganzen Bildpunkten der Karte weiterrücken, sonst flimmern die Ränder
  sun.position.copy(c).addScaledVector(SUN,120)};
 let wT=9,fT=0,fN=0,level=GRAFIK[cfg.grafik].level,dpr=1,cap=60; // cap: Bilder pro Sekunde, die gerade höchstens gezeichnet werden
-const world=(dt,e,d)=>{clock_.value+=dt;fauna(dt,e);alley.step(dt);strollers(dt,e);haven?.tick(clock_.value,e);weather(dt,e);sea.position.set(e.x,0,e.z);for(const r of rotors)r.r.rotation.z-=dt*r.s;drift();if((wT+=dt)>.5){const jump=wT>5;wT=0;tiles.still=jump;stream(e,jump);sortTrees(e);showGrass(d,jump);tiles.update(e);if(later.length&&!jump)raise(e,lobby?1/0:NIGH)}nearT.value.set(e.x,e.z,nearR);tiles.blend(dt);tend(1);toil(lobby?9:4)};
+const world=(dt,e,d)=>{clock_.value+=dt;fallT.offset.y=-clock_.value*.55%1;fauna(dt,e);alley.step(dt);strollers(dt,e);haven?.tick(clock_.value,e);weather(dt,e);sea.position.set(e.x,0,e.z);for(const r of rotors)r.r.rotation.z-=dt*r.s;drift();if((wT+=dt)>.5){const jump=wT>5;wT=0;tiles.still=jump;stream(e,jump);sortTrees(e);showGrass(d,jump);tiles.update(e);if(later.length&&!jump)raise(e,lobby?1/0:NIGH);fold(e)}nearT.value.set(e.x,e.z,nearR);tiles.blend(dt);tend(1);toil(lobby?9:4)};
 const adapt=dt=>{if(document.hidden||dt>.5)return;const want=GRAFIK[cfg.grafik].fps===30||(paused||lobby)&&!drag?30:60;if(want!==cap){cap=want;fT=fN=0;return}
   fT+=dt;if(++fN<90)return;const fps=fN/fT;fT=fN=0;if(fps>(cap===30?24:31)||level>4)return;level++;detailTo()};
 const detailTo=()=>{const q=GRAFIK[cfg.grafik],m=level>3||cfg.grafik==='spar'?1024:2048,h=sun.shadow;
@@ -2285,15 +2354,16 @@ const detailTo=()=>{const q=GRAFIK[cfg.grafik],m=level>3||cfg.grafik==='spar'?10
 self.grafikChanged=()=>{level=GRAFIK[cfg.grafik].level;fT=fN=0;detailTo()};
 
 /* Publikum an den Anstiegen, siehe publikum.js */
-const railAt=(d,s)=>{at(d,_a);dirAt(d,_d);const x=_a.x-_d.z*s*4.85,z=_a.z+_d.x*s*4.85;return roads.some(r=>r.rails&&r.P.some((p,i)=>Math.abs(p.x-x)<9&&Math.abs(p.z-z)<9&&[-1,1].some(k=>rail(r,i,k)&&Math.hypot(p.x+r.right[i].x*k*4.85-x,p.z+r.right[i].z*k*4.85-z)<4)))};
+const railAt=(d,s)=>{at(d,_a);dirAt(d,_d);const x=_a.x-_d.z*s*4.85,z=_a.z+_d.x*s*4.85;return roads.some(R=>(R.cuts||[R]).some(r=>r.rails&&r.P.some((p,i)=>Math.abs(p.x-x)<9&&Math.abs(p.z-z)<9&&[-1,1].some(k=>rail(r,i,k)&&Math.hypot(p.x+r.right[i].x*k*4.85-x,p.z+r.right[i].z*k*4.85-z)<4))))};
 const crowd=self.publikum?.({T,S,sound,clock:clock_,at,dirAt,high,lap,open:()=>!!course,ground:(x,z)=>{const y=ground(x,z);return snowy(x,z,y)>.25?y+bank(x,z,y,away(x,z)):y},rails:railAt,blocked:(x,z)=>treesAt(x,z)||!free(x,z,8)||atJoint({x,z},14)||wet(x,z)});
 
 /* ================= Fahrphysik ================= */
 const push=(v,w,m,grade,cda,dt,crr=.004)=>{const s=grade/100,n=1/Math.hypot(1,s),f=w*.97/Math.max(v,.6)-m*9.81*(s*n+crr*n)-.5*1.2*cda*v*v;v=Math.max(0,v+f/m*dt);return v>18?mix(v,18,Math.min(1,dt)):v};
 
 /* ================= Anzeigen ================= */
-const MAP=1080/EXT,xy=r=>r.P.filter((_,i)=>i%8===0||!r.closed&&i===r.N-1).map(p=>(p.x*MAP).toFixed()+','+(p.z*MAP).toFixed()).join(' '); // Karte: 2160 Einheiten breit, mit Relief aus dem Höhenraster
-const HOMEMAP={x0:-EXT,z0:-EXT,x1:2*EXT*GX/G-EXT,z1:EXT},NORTHMAP={x0:-8400,z0:-16900,x1:17000,z1:-3900},WORLD={x0:-8400,z0:-16900,x1:17000,z1:EXT}; // Kartenausschnitte in Metern
+const MAP=1080/EXT,xy=r=>r.P.filter((_,i)=>i%(r.far?20:8)===0||!r.closed&&i===r.N-1).map(p=>(p.x*MAP).toFixed()+','+(p.z*MAP).toFixed()).join(' '); // Karte: 2160 Einheiten breit, mit Relief aus dem Höhenraster
+const HOMEMAP={x0:-EXT,z0:-EXT,x1:2*EXT*GX/G-EXT,z1:EXT},NORTHMAP={x0:-8400,z0:-16900,x1:17000,z1:-3900},WORLD=self.WELT?.KARTE||{x0:-8400,z0:-16900,x1:17000,z1:EXT}, // Kartenausschnitte in Metern
+ AREAS=[['Hauptinsel',HOMEMAP],['Nordland',NORTHMAP],...(self.WELT?.GEBIETE||[]),...(self.WELT?.KARTE?[['Ganze Welt',WORLD]]:[])]; // Ausschnitte der großen Karte beim Springen und Erobern
 const tone=(x,z,c,m)=>{const far=z<-EXT,f=far?wild:ground,o=far?Math.max(40,m):18,y=f(x,z);if(y<.3)return false; // Kartenfarbe an einem Punkt, im Meer durchsichtig. m: Meter je Bildpunkt
   if(wet(x,z,y))c.set('#5fb4c4');else{const a=tall(y,z);if(y<3)c.set(east(x,z)?'#8a7a68':'#e6d3a0');else{sketch=.3;meadow(x,z,y,c).multiplyScalar(1.25).lerp(new T.Color('#c9bfa6'),east(x,z)?0:smooth(a,130,280)*.7).lerp(new T.Color('#ffffff'),snowy(x,z,y));sketch=1}c.multiplyScalar(clamp(1+(y-f(x-o,z-o))*(far?.45/o:.018),.6,1.25))}
   c.getRGB(c,T.SRGBColorSpace);return true};
@@ -2302,8 +2372,9 @@ const sheet=(b,w,W)=>{const at=w=>[w,Math.round(w*(b.z1-b.z0)/(b.x1-b.x0))],pic=
   return{...b,pic,relief:pic.toDataURL(),sharpen:()=>fine??=(async()=>{const c=document.createElement('canvas'),[w,h]=at(W);c.width=w;c.height=h;const g=c.getContext('2d');
    for(let j=0;j<h;){const t=performance.now();while(j<h&&performance.now()-t<12){toneRows(b,g,w,h,j,Math.min(h,j+4));j+=4}await new Promise(ok=>setTimeout(ok))}
    return URL.createObjectURL(await new Promise(ok=>c.toBlob(ok)))})()}};
-const sheets=[sheet(NORTHMAP,280,1680),sheet(HOMEMAP,450,1500)];
-const world_=paint(360,Math.round(360*(WORLD.z1-WORLD.z0)/(WORLD.x1-WORLD.x0)),(g,w)=>{const k=w/(WORLD.x1-WORLD.x0);for(const b of sheets)g.drawImage(b.pic,(b.x0-WORLD.x0)*k,(b.z0-WORLD.z0)*k,(b.x1-b.x0)*k,(b.z1-b.z0)*k)}).toDataURL();
+/* Die Karte der weiten Welt ist fertig gemalt (werkzeug/welt/karte.mjs), das Rechnen würde den Start zu lange aufhalten */
+const sheets=[self.WELT?.KARTE?{...WORLD,relief:WORLD.bild,fine:WORLD.bild}:sheet(NORTHMAP,280,1680),sheet(HOMEMAP,450,1500)];
+const world_=WORLD.bild||paint(360,Math.round(360*(WORLD.z1-WORLD.z0)/(WORLD.x1-WORLD.x0)),(g,w)=>{const k=w/(WORLD.x1-WORLD.x0);for(const b of sheets)g.drawImage(b.pic,(b.x0-WORLD.x0)*k,(b.z0-WORLD.z0)*k,(b.x1-b.x0)*k,(b.z1-b.z0)*k)}).toDataURL();
 if(cfg.best&&cfg.loop===Math.round(ring.LEN))cfg.bests.ring??=[cfg.loop,cfg.best];cfg.best=0; // früher gab es nur eine Bestzeit
 const mark=(real=live.trainer)=>(course?course.id:way.id)+(real?'+trainer':'');
 const best=(k=mark())=>{const b=cfg.bests[k];return b?.[0]===Math.round(lap())?b[1]:0}; // gilt nur, solange die Strecke gleich lang bleibt
@@ -2374,6 +2445,7 @@ const tick=dt=>{
   const goal=paused?null:workTick(dt,cad);if(!live.trainer&&goal!==null)w=goal; // ohne Trainer fährt die Vorgabe mit
   if(!live.trainer&&w)w+=Math.sin(now/900)*4+Math.sin(now/370)*3;
   if(work&&!paused)tally(dt,w);
+  if(!garage)tailor(dt);
   if(!paused){
     ride.t+=dt;ride.lapT+=dt;if(live.trainer)ride.lapReal+=dt;
     const draft=BOTS.some(o=>o.d-ride.d>1.5&&o.d-ride.d<7)?.72:1;
@@ -2398,8 +2470,8 @@ const tick=dt=>{
   erg=goal!==null&&!noErg&&!!control;pedal+=(cad-pedal)*Math.min(1,dt);
   if(goal!==null&&!noErg&&!paused)target(goal);else simulate(paused?0:grade);
   const rock=paused?0:Math.min(1,ride.v/5);
-  put(me,ride.d,1.5,bend(ride.d,ride.v)*rock);for(const b of BOTS)if(b.r.g.visible=seen(b))put(b.r,b.d,b.x,bend(b.d,b.v)*rock);
-  for(const b of COME)if(b.r.g.visible=b.on&&!lobby&&!garage&&b.d-ride.d<300)face(b);
+  put(me,ride.d,1.5,bend(ride.d,ride.v)*rock);for(const b of BOTS)if(b.r.g.visible=seen(b)){put(b.r,b.d,b.x,bend(b.d,b.v)*rock);b.body.at=now}
+  for(const b of COME)if(b.r.g.visible=b.on&&!lobby&&!garage&&b.d-ride.d<300){face(b);b.body.at=now}
   const p=me.g.position;dirAt(ride.d,Rt);
   if(lobby){const a=.6+(still?0:Math.sin(now/11000)*.3);want.set(p.x+Math.sin(a)*5.2,p.y+1.7,p.z+Math.cos(a)*5.2);want.y=Math.max(want.y,ground(want.x,want.z)+.8);wl.copy(p);wl.y+=.8} // Startseite: langsam vor dem Fahrer hin und her, das Starttor bleibt aus dem Bild
   else if(cam===0){at(ride.d-6.2,want);want.x-=Rt.z*2;want.z+=Rt.x*2;want.y+=2.35;at(ride.d+9,wl);wl.x-=Rt.z*.7;wl.z+=Rt.x*.7;wl.y+=1.1}
@@ -2444,20 +2516,20 @@ const PLACES=[...TOWNS.map(t=>({name:t.name,kind:'ort',town:t.city?650:320,r:60,
  {name:'Leuchtturm',kind:'ort',r:60,...xyz(on(ring,()=>at(CAPE)))},{name:'Bergsee',kind:'ort',r:LAKE.r+90,x:LAKE.x,y:LAKE.y,z:LAKE.z}];
 const via=new Map(),route=name=>{if(!via.has(name)){const p=PLACES.find(q=>q.name===name);via.set(name,p?TOURS.filter(q=>q.P.some(a=>Math.hypot(a.x-p.x,a.z-p.z)<p.r)).sort((a,b)=>a.LEN-b.LEN)[0]:null)}const q=via.get(name);return q&&{name:q.name,len:q.LEN}}; // kürzeste Strecke dorthin
 isle.route=route;
-album=self.album?.({T,S,C,R,el,konto,ride,herd,beast,gulls,pods,landAt,ground,treesAt,coin,note,route,places:PLACES,lands:Object.entries(LANDS).flatMap(([k,L])=>L.map(l=>({id:l.id,name:l.name,where:{haupt:'auf der Hauptinsel',feuer:'auf der Feuerinsel',nord:'im Nordland'}[k]}))),
+album=self.album?.({T,S,C,R,el,konto,ride,herd,beast,gulls,pods,landAt,ground,treesAt,coin,note,route,places:PLACES,lands:Object.entries(LANDS).flatMap(([k,L])=>L.map(l=>({id:l.id,name:l.name,where:{haupt:'auf der Hauptinsel',feuer:'auf der Feuerinsel',nord:l.wo||'im Nordland'}[k]}))),
  visit:(k,n)=>ziele?.visit(k,n),get cat(){return alley?.cat?.g.position},closed:()=>showStart(),heading:()=>Math.atan2(Rt.x,Rt.z),get me(){return me},get paused(){return paused},get lobby(){return lobby},get garage(){return garage}});
 /* Erobern der Insel liegt in insel.js, der Geist von Freunden in geist.js. Fehlen die Dateien, läuft alles andere normal */
 insel=self.insel?.({el:(...a)=>el(...a),konto,ride,live,roads,landAt,coin,dec,note,meter:(...a)=>meter(...a),MAP,ui:()=>charts,lands:Object.entries(LANDS).flatMap(([isle,L])=>L.map(l=>({id:l.id,name:l.name,isle}))),
  at:d=>at(d),rides:()=>own('rides'),colour:()=>{const c=new T.Color(),h={},l=[...(trikots.colours(fit.muster,fit.cJersey,fit.cAccent)||[])];return l.find(q=>c.set(q).getHSL(h)&&h.s>.3&&h.l>.12&&h.l<.75)||'#ff5a3c'}, // Weiß, Grau und Schwarz gingen auf der Karte unter
  changed(){for(const e of document.querySelectorAll('#map .mineWon'))e.setAttribute('d',insel.path())},
- map:far=>{const b=far?NORTHMAP:HOMEMAP,was=zoom;zoom=(b.x1-b.x0)/(HOMEMAP.x1-HOMEMAP.x0);const o={zoom,html:land(),view:[b.x0,b.z0,b.x1-b.x0,b.z1-b.z0].map(v=>(v*MAP).toFixed()).join(' ')};zoom=was;return o},
+ maps:AREAS.map(a=>a[0]),map:k=>{const b=AREAS[k][1],was=zoom;zoom=(b.x1-b.x0)/(HOMEMAP.x1-HOMEMAP.x0);const o={zoom,html:land(),view:[b.x0,b.z0,b.x1-b.x0,b.z1-b.z0].map(v=>(v*MAP).toFixed()).join(' ')};zoom=was;return o},
  get course(){return course},get paused(){return paused},get lobby(){return lobby}})||null;if(insel)drawCourse();
 /* Eastereggs liegen in eastereggs.js. Fehlt die Datei, läuft alles andere normal */
 eggs=self.eastereggs?.({T,S,C,renderer:R,cfg,ride,live,sound,say,at,dirAt,slope,ground,push,put,bend,rider,loft,lathe,tint,std,merge,tex,paint,beast,herd,pods,free,treesAt,LAKE,VOLCANO,TOWNS,byId,clock:clock_,bots:BOTS,sea:out,
  found:(id,o)=>album?.found(id,o),summit:on(ring,()=>at(TOP)),busyAt:atJoint,busy:d=>atJoint(at(d,new V3()),45),cafes:typeof CAFES==='undefined'?null:CAFES,
  get me(){return me},get way(){return way},get paused(){return paused},get lobby(){return lobby},get garage(){return garage},get night(){return timeNow==='nacht'?1:0},
  nextBorder,places:PLACES,get duel(){return duel}});
-self.__sim={get berge(){return berge},get events(){return events},airNow:()=>[forced,airId(),airNow],PLACES,LANDS,route,get album(){return album},get insel(){return insel},get gast(){return gast},get ziele(){return ziele},gulls,COME,alley,strollers,haven,paved,built,world,lots,beast,landAt,snowy,forests,away,lotOf:lotAt,detail,fill(){stream(eye,true);toil(1e6)},get jobs(){return jobs.length+!!grove+later.length},borders,nextBorder,challenge,wins,get duel(){return duel},answer:y=>answer(y),crowd,get eggs(){return eggs},EMOTES,readKeys,gather,reroute,form,faster,brakes,setBrake:v=>braking(v),seen,cfg,sound,inGear,setPedal(v){pedal=v},ride,isle,roads,joints,TOURS,samp,D,BOTS,get LEN(){return LEN},TOP,tick,gradeAt,readBike,live,ground,get P(){return P},get me(){return me},get my(){return my},push,herd,pods,C,R,S,drawCourse,shot(){first=true;hudT=1;wT=9;tick(.016);if(garage)develop();R.render(S,C)},snaps(n){for(let i=0;i<n;i++)develop()},setCam(c){cam=c}};
+self.__sim={malen:(b,w,j0,j1,g)=>toneRows(b,g,w,Math.round(w*(b.z1-b.z0)/(b.x1-b.x0)),j0,j1),get berge(){return berge},get events(){return events},airNow:()=>[forced,airId(),airNow],PLACES,LANDS,route,get album(){return album},get insel(){return insel},get gast(){return gast},get ziele(){return ziele},gulls,COME,alley,strollers,haven,paved,built,world,lots,beast,landAt,snowy,forests,away,lotOf:lotAt,detail,fill(){stream(eye,true);toil(1e6)},get jobs(){return jobs.length+!!grove+later.length},borders,nextBorder,challenge,wins,get duel(){return duel},answer:y=>answer(y),crowd,get eggs(){return eggs},EMOTES,readKeys,gather,reroute,form,faster,brakes,setBrake:v=>braking(v),seen,cfg,sound,inGear,setPedal(v){pedal=v},ride,isle,roads,joints,TOURS,samp,D,BOTS,get LEN(){return LEN},TOP,tick,gradeAt,readBike,live,ground,get P(){return P},get me(){return me},get my(){return my},push,herd,pods,C,R,S,drawCourse,shot(){first=true;hudT=1;wT=9;tick(.016);if(garage)develop();R.render(S,C)},snaps(n){for(let i=0;i<n;i++)develop()},setCam(c){cam=c}};
 /* Karriere mit Rivalen liegt in karriere.js. Fehlt die Datei, läuft alles andere normal */
 career=self.karriere?.({guests:()=>friends?.guests()||[],plain:b=>friends?.plain(b),cfg,save,ride,live,say,sound,konto,slope,high,push,rider,add:g=>S.add(g),BOTS,seen,el:(...a)=>el(...a),ui:()=>charts,dec,coin,clock,emote:n=>emote(n),work:()=>work,
  calm:()=>quiet()&&!work&&!lobby&&!self.turnOpen&&ride.t-askedAt>90&&!document.querySelector('dialog[open]'), // passt gerade eine Herausforderung?
@@ -2489,15 +2561,15 @@ const jump=(x,z)=>{
   restart();course=null;isle.use(hit.r.id);Object.assign(ride,{d:hit.d,test:true});gather();
   say('Gesprungen: '+(r.name||'Ringstraße')+', Strecke '+hit.r.name+'. Diese Testfahrt zählt nicht. „Neu starten“ im Pausenmenü beendet sie.',8000)};
 isle.jump=jump;
-let goOn=false,far=false;const onMap=e=>{const q=new DOMPoint(e.clientX,e.clientY).matrixTransform($('bigMap').getScreenCTM().inverse());return[q.x/MAP,q.y/MAP]};
+let goOn=false,area=0;const onMap=e=>{const q=new DOMPoint(e.clientX,e.clientY).matrixTransform($('bigMap').getScreenCTM().inverse());return[q.x/MAP,q.y/MAP]};
 const setDot=(e,p)=>{e.setAttribute('cx',p.x*MAP);e.setAttribute('cy',p.z*MAP)};
-const drawJump=()=>{const b=far?NORTHMAP:HOMEMAP,m=$('bigMap'),was=zoom;zoom=(b.x1-b.x0)/(HOMEMAP.x1-HOMEMAP.x0);
-  m.setAttribute('viewBox',[b.x0,b.z0,b.x1-b.x0,b.z1-b.z0].map(v=>(v*MAP).toFixed()).join(' '));m.style.fontSize=52*zoom+'px';m.style.strokeWidth=12*zoom+'px';$('bFar').textContent=far?'Hauptinsel zeigen':'Nordland zeigen';
-  m.innerHTML=land()+(course?'':mine())+TOWNS.map(t=>`<text x="${(t.x*MAP).toFixed()}" y="${(t.z*MAP-50*zoom).toFixed()}">${t.name}</text>`).join('');scaleDots();zoom=was;
+const drawJump=()=>{const b=AREAS[area][1],m=$('bigMap'),was=zoom;zoom=(b.x1-b.x0)/(HOMEMAP.x1-HOMEMAP.x0);
+  m.setAttribute('viewBox',[b.x0,b.z0,b.x1-b.x0,b.z1-b.z0].map(v=>(v*MAP).toFixed()).join(' '));m.style.fontSize=52*zoom*clamp(700/(m.clientWidth||700),1,1.9)+'px';m.style.strokeWidth=12*zoom+'px';$('mapBar').replaceChildren(...AREAS.map(([n],i)=>{const e=el('button',{type:'button',textContent:n,onclick:()=>{area=i;drawJump()}});e.setAttribute('aria-pressed',i===area);return e}));
+  m.innerHTML=land()+(course?'':mine())+(b===WORLD&&self.WELT?.NAMEN||TOWNS.filter(t=>t.x>b.x0&&t.x<b.x1&&t.z>b.z0&&t.z<b.z1)).map(t=>`<text x="${(t.x*MAP).toFixed()}" y="${(t.z*MAP-50*zoom).toFixed()}">${t.name}</text>`).join('');scaleDots();zoom=was;
   spot.style.display='none';if(!course){setDot(hereDot,at(ride.d));m.append(hereDot)}m.append(spot)};
-$('bFar').onclick=()=>{far=!far;drawJump()};
-const openJump=()=>{if(lobby||$('dJump').open)return;$('dSet').close();goOn=!paused;setPause(true);far=!course&&at(ride.d).z<-3300;drawJump();
-  $('jumpMsg').textContent=course?'':'Gelb: hier bist du gerade.';$('dJump').showModal()};
+const whereAt=p=>Math.max(0,p.z>-3300?0:AREAS.findIndex(([,b],i)=>i&&p.x>b.x0&&p.x<b.x1&&p.z>b.z0&&p.z<b.z1)); // Kartenausschnitt, in dem ein Punkt liegt
+const openJump=()=>{if(lobby||$('dJump').open)return;$('dSet').close();goOn=!paused;setPause(true);area=course?0:whereAt(at(ride.d));
+  $('jumpMsg').textContent=course?'':'Gelb: hier bist du gerade.';$('dJump').showModal();drawJump()};
 $('bigMap').onpointermove=e=>{const{r,p}=roadAt(...onMap(e));spot.style.display='';setDot(spot,p);$('jumpMsg').textContent=(r.name||'Ringstraße')+', '+Math.round(p.y)+' m Höhe'};
 $('bigMap').onclick=e=>{const q=onMap(e);goOn=false;$('dJump').close();jump(...q)};
 $('dJump').addEventListener('close',()=>{scaleDots();if(goOn)setPause(false);goOn=false});
@@ -2636,7 +2708,7 @@ const showEmo=on=>{if(on)listEmo();$('emo').hidden=!on;$('bEmo').setAttribute('a
 const doEmote=name=>{showEmo(false);if(konto.owns('emote:'+name))emote(name)};
 const stepEmote=()=>{const i=emoAt<0?(EMO[2]?2:0):(emoAt+1)%EMO.length;showEmo(true);emoAt=i;const b=$('emo').children[i];b.dataset.on='';b.scrollIntoView({block:'nearest'});emoT=setTimeout(()=>doEmote(EMO[i][0]),1100)};
 konto.watch(()=>{EMO=myEmo();if(!$('emo').hidden)listEmo()});
-$('bEmo').onclick=()=>showEmo($('emo').hidden);$('emoCam').checked=cfg.emoCam;$('emoCam').onchange=e=>{cfg.emoCam=e.target.checked;save()};
+$('bEmo').onclick=()=>showEmo($('emo').hidden);$('emoCam').checked=cfg.emoCam;$('emoCam').onchange=e=>{cfg.emoCam=e.target.checked;save()};$('jochen').checked=cfg.jochen;$('jochen').onchange=e=>{cfg.jochen=e.target.checked;save()};
 document.addEventListener('pointerdown',awake,{once:true});
 /* ================= Menüs ohne Maus: Pfeiltasten oder Steuerkreuz springen zum nächsten Knopf in dieser Richtung ================= */
 const HITS='button:not(:disabled),a[href],input:not(:disabled),summary,[tabindex="0"]';
@@ -2837,7 +2909,9 @@ const line=(r,n)=>thin(r.pts,n).concat(r.loop?[r.pts[0]]:[]).map(p=>p.x.toFixed(
 const span=r=>{let x0=1/0,x1=-1/0,z0=1/0,z1=-1/0,lo=1/0,hi=-1/0;for(const p of r.pts){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);z0=Math.min(z0,p.z);z1=Math.max(z1,p.z);lo=Math.min(lo,p.y);hi=Math.max(hi,p.y)}return{x0,x1,z0,z1,lo,hi}};
 const slopeShape=(r,lo,high,n=200)=>{let d='';for(let i=0;i<=n;i++)d+=`L${i*1000/n},${(98-(r.pts[Math.round(i/n*(r.pts.length-1))].y-lo)/high*90).toFixed(1)}`;return`M0,100${d}L1000,100Z`};
 const mini=(s,r)=>{ // kleine Übersicht: die ganze Karte mit dieser Strecke
-  const c=r.far?isle.chart.world:isle.chart,b=r.gpx&&span(r),k=b&&Math.max(b.x1-b.x0,b.z1-b.z0,100)*1.3;
+  const w=isle.chart.world,b=r.gpx&&span(r),k=b&&Math.max(b.x1-b.x0,b.z1-b.z0,100)*1.3;let c=isle.chart;
+  if(r.far){const q=span(r),W=Math.min(w.x1-w.x0,Math.max(9000,(q.x1-q.x0)*1.15,(q.z1-q.z0)*1.15*1.5)),H=W/1.5,x0=clamp((q.x0+q.x1-W)/2,w.x0,w.x1-W),z0=clamp((q.z0+q.z1-H)/2,w.z0,w.z1-H);c={x0,z0,x1:x0+W,z1:z0+H};const f=(a,b)=>b>1e-6?a/b*100:0; // die Strecke mit etwas Umgebung
+   s.style.backgroundSize=`${(w.x1-w.x0)/W*100}% ${(w.z1-w.z0)/H*100}%`;s.style.backgroundPosition=`${f(x0-w.x0,w.x1-w.x0-W)}% ${f(z0-w.z0,w.z1-w.z0-H)}%`}
   s.setAttribute('class','mini'+(r.gpx?' plain':r.far?' far':''));s.setAttribute('viewBox',b?`${(b.x0+b.x1-k)/2} ${(b.z0+b.z1-k)/2} ${k} ${k}`:`${c.x0} ${c.z0} ${c.x1-c.x0} ${c.z1-c.z0}`);
   s.innerHTML=[['#10303a',5],['#fff6e6',2.5]].map(([q,w])=>`<polyline points="${line(r,160)}" fill="none" stroke="${q}" stroke-width="${w}" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`).join('');return s};
 const svg=()=>document.createElementNS('http://www.w3.org/2000/svg','svg');
