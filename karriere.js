@@ -64,11 +64,12 @@ function stage(list,start){
   if(g<-32||g>318){if(b){release(b);b.v=v}continue}
   if(!b){if(!start&&g>-25&&g<250)continue;b=BOTS.filter(b=>!b.own&&(start||!api.seen(b))).sort((p,q)=>p.d-q.d)[0];if(!b)continue;swap(b,c);b.race=true;b.on=b.skip=null;b.x=lane}
   b.d=d;b.v=v;b.x+=clamp((Math.abs(g)<5&&lane>.2&&lane<2.4?-.2:lane)-b.x,-.01,.01)}}
-const tour=self.rundfahrt?.({...api,CAST,GUEST,state:()=>k,keep,hold,only:()=>{if(story)story.armed=null},power:id=>k.r[id].w,ftp:()=>k.ftp,stage,show:()=>api.hold(()=>{tab='Rundfahrt';open()}),paint:()=>paint(),
+const skill=self.faehigkeiten({state:()=>k,keep,ftp:()=>k.ftp,el,paint:()=>paint()});
+const tour=self.rundfahrt?.({...api,skill,rise:()=>story?.rise()||1,CAST,GUEST,state:()=>k,keep,hold,only:()=>{if(story)story.armed=null},power:id=>k.r[id].w,ftp:()=>k.ftp,stage,show:()=>api.hold(()=>{tab='Rundfahrt';open()}),paint:()=>paint(),
  go:q=>{$('dCareer').close();api.rideTour(q)},done:()=>{api.wear(null);for(const b of BOTS)if(b.race)release(b);since=0;next=240}});
 const liga=tour&&self.liga?.({konto,rivals:CAST,state:()=>k.liga,keep,power:id=>k.r[id].w,ftp:()=>k.ftp,dice:tour.dice,NAMES:tour.NAMES,earn:(n,text)=>konto.earn(n,text)});
 const done=()=>{for(const b of BOTS)if(b.race)release(b);api.wear(null);since=0;next=240};
-const story=liga&&self.kampagne?.({...api,CAST,GUEST,state:()=>k,keep,tour,liga,boss:(...a)=>boss(...a),powerHold:hold,power:id=>k.r[id].w,stage,table:(...a)=>api.ui().table(...a),paint:()=>paint(),ftp:()=>k.ftp,done,only:()=>{tour.armed=null},go:q=>{$('dCareer').close();api.rideTour(q)},open:(...a)=>show_(...a)});
+const story=liga&&self.kampagne?.({...api,skill,CAST,GUEST,state:()=>k,keep,tour,liga,boss:(...a)=>boss(...a),powerHold:hold,power:id=>k.r[id].w,stage,table:(...a)=>api.ui().table(...a),paint:()=>paint(),ftp:()=>k.ftp,done,only:()=>{tour.armed=null},go:q=>{$('dCareer').close();api.rideTour(q)},open:(...a)=>show_(...a)});
 /* Abschnitt vor dir, der sich für ein Rennen eignet: bis zu einer Passhöhe oder ein Stück flache Straße */
 function stretch(){
  const from=ride.d+clamp(ride.v*22,130,300),end=api.end();
@@ -170,10 +171,12 @@ function league(){
   el('p',{textContent:'Nach vier Rennen '+(last?'ist die Saison zu Ende. Höher geht es nicht':'steigen die ersten drei auf')+(s.lv?', die letzten drei steigen ab.':'.')}),t,
   ...(s.hist.length?[el('h3',{textContent:'Vergangene Saisons'}),table(['Datum','Liga','Platz','Punkte'],s.hist.map(h=>[new Date(h.t).toLocaleDateString('de-DE',{day:'numeric',month:'numeric'}),liga.CLASS[h.lv][0]+(h.move?h.move>0?' ▲':' ▼':''),h.place+'',h.pts+'']))]:[]),
   el('p',{className:'fine',style:'margin-top:12px',textContent:'Punkte je Rennen für Platz 1 bis 10: '+liga.POINTS.join(', ')+'. Die neun Gegner sind simuliert. Ihre Stärke richtet sich nach deiner FTP und der Liga, nicht nach deinem Tempo im Rennen. Gewertet wird nur mit Trainer.'})]}
-const TABS=[...(story?[['Kampagne',()=>story.view()]]:[]),...(story?[['Liga',league]]:[]),...(tour?[['Rundfahrt',()=>tour.view()]]:[]),['Rivalen',rivals]];let tab=TABS[0][0];
+const TABS=[...(story?[['Kampagne',()=>story.view()]]:[]),...(story?[['Liga',league]]:[]),...(tour?[['Rundfahrt',()=>tour.view()]]:[]),['Rivalen',rivals],...(story?[['Fähigkeiten',()=>skill.view()]]:[])];let tab=TABS[0][0];
 const paint=()=>{const tabs=TABS.map(([n])=>{const b=el('button',{textContent:n,onclick:()=>{tab=n;paint()}});b.setAttribute('aria-pressed',n===tab);return b});$('careerBody').replaceChildren(el('div',{className:'bar',style:'margin:0 0 14px'},...tabs),...TABS.find(t=>t[0]===tab)[1]())};
 const show_=(_,t)=>{tab=t;open()};
 const open=()=>{k=load();follow();paint();if(!$('dCareer').open)$('dCareer').showModal();$('dCareer').scrollTop=0};
 const brief=()=>{if(story?.brief())return story.brief();if(tour?.brief())return tour.brief();if(liga)return liga.name+', Rennen '+liga.next().nr+' von 4';
  const w=CAST.reduce((a,c)=>a+k.r[c.id].won,0);return'Rivalen: '+w+(w===1?' Sieg':' Siege')};
-return{liga,tick,answer,reroute,reset,release,open,brief,tour,holds:b=>b===duel?.b||!!b.race,story,trained:(o,hit)=>!!story?.trained(o,hit),get busy(){return!!duel||!!tour?.now||!!story?.run},board:()=>tour?.board(),status:()=>tour?.status(),get b(){return duel?.b},get duel(){return duel},get k(){return k},CAST,byId,stretch,challenge,guess,hold,effort,settle}};
+/* Gelten gerade die Fähigkeiten des Charakters? */
+const skilled=()=>!!(story?.skilled||tour?.now&&!story?.run)&&skill.any()&&!ride.test;
+return{skill,get skilled(){return skilled()},boost:(w,g)=>skill.boost(w,g),draft:()=>skill.draft(),liga,tick,answer,reroute,reset,release,open,brief,tour,holds:b=>b===duel?.b||!!b.race,story,trained:(o,hit)=>!!story?.trained(o,hit),get busy(){return!!duel||!!tour?.now||!!story?.run},board:()=>tour?.board(),status:()=>tour?.status(),get b(){return duel?.b},get duel(){return duel},get k(){return k},CAST,byId,stretch,challenge,guess,hold,effort,settle}};

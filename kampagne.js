@@ -18,7 +18,7 @@
    neben: Nebenmission, sie hält die Geschichte nicht auf. gabe: Belohnung beim ersten Mal. PLAUSCH: Gespräche in langen Pausen.
    Gewertet wird nur mit Trainer. Wie schwer alles ist, steht an einer Stelle: TUNE. */
 self.kampagne=api=>{
-const{ride,live,konto,CAST:RIVALS,GUEST,el,dec,coin,clock,say,sound,state,keep,tour,liga}=api;
+const{ride,live,konto,CAST:RIVALS,GUEST,el,dec,coin,clock,say,sound,state,keep,tour,liga,skill}=api;
 /* ================= Schwierigkeit =================
    Jede Vorgabe und jeder Gegner der Kampagne wird mit ease(m) malgenommen. stufen: Auswahl im Fenster, typ: Feinabstimmung je Art der Mission,
    fehl: so viel leichter je Fehlversuch, höchstens max-mal */
@@ -51,44 +51,49 @@ const ALL=CHAPTERS.flatMap(c=>c.missions);
 const st=()=>{const k=state();return k.story??={done:{},fails:{}}},stars=m=>st().done[m.id]?.stars||0;
 const main=ALL.filter(m=>!m.neben),upNext=()=>main.find(m=>!stars(m)),free=m=>!!m.neben&&ALL.slice(0,ALL.indexOf(m)).every(x=>x.neben||stars(x)),soft=m=>Math.min(TUNE.max,st().fails[m.id]||0),grade=()=>TUNE.stufen[st().stufe??1]?st().stufe??1:1;
 const ease=m=>TUNE.stufen[grade()][1]*(TUNE.typ[m.typ]||1)*(1-TUNE.fehl*soft(m)),floor=m=>m.goal+Math.round(soft(m)/2); // floor: Platz, der nach Fehlversuchen noch reicht
+/* So viel stärker sind Gegner und Vorgaben an dieser Stelle der Geschichte. Ligarennen richten sich nach der nächsten offenen Mission */
+skill.missions=ALL;
+const rise=m=>{const i=ALL.indexOf(m?.typ==='liga'||!m?upNext():m);return skill.rise(i<0?ALL.length:i)},might=m=>ease(m)*rise(m);
+const PURE=['training','locker','fahrt']; // hier zählt nur, was du wirklich trittst
 const text=t=>t.replaceAll('{name}',/^Fahrer \d+$/.test(api.name())?'Neuzugang':api.name());
 
 /* ================= Vorgaben ================= */
 const tourOf=m=>api.tours().find(q=>q.id===(m.typ==='liga'?liga.next().tour:m.on));
 const length=m=>{const q=tourOf(m);if(m.typ==='liga')return q.LEN*liga.next().laps;if(m.typ==='duell')return m.from+m.len;if(m.km)return m.km*1000;if(m.bis)return q.marks.find(x=>x[0]===m.bis)?.[1]||q.LEN;return q.LEN*(m.laps||1)};
-const goalTime=m=>{if(!m.gegen)return paceTime(m);const c=CAST.find(c=>c.id===m.gegen);return tour.split(tourOf(m),state().r[c.id].w*(m.f||.95)*ease(m)*api.powerHold(length(m)/9),c.kg+8.5,c.cda,true,length(m))};
-const paceTime=m=>tour.split(tourOf(m),api.ftp()*m.f*ease(m),api.my().mass,api.my().cda,true,length(m),api.my().crr);
+const goalTime=m=>{if(!m.gegen)return paceTime(m);const c=CAST.find(c=>c.id===m.gegen);return tour.split(tourOf(m),state().r[c.id].w*(m.f||.95)*ease(m)*rise(m)*api.powerHold(length(m)/9),c.kg+8.5,c.cda,true,length(m))};
+const paceTime=m=>tour.split(tourOf(m),api.ftp()*m.f*might(m),api.my().mass,api.my().cda,true,length(m),api.my().crr);
 const fieldTimes=(n,e)=>n.field.map(o=>tour.split(api.tours().find(q=>q.id===n.tour),o.w*n.f*e*api.powerHold(length({typ:'liga'})/8),o.kg+8.5,o.cda,false,length({typ:'liga'})).end).sort((a,b)=>a-b);
-const bossWatts=(m,q)=>{const c=CAST.find(c=>c.id===m.gegen),w=state().r[c.id].w*(m.f||.95)*ease(m)*api.powerHold(m.len/9);return tour.wattsFor(q,m.len,tour.split(q,w*(c.art==='antritt'?.99:1),c.kg+8.5,c.cda,true,m.len).end)};
+const bossWatts=(m,q)=>{const c=CAST.find(c=>c.id===m.gegen),w=state().r[c.id].w*(m.f||.95)*ease(m)*rise(m)*api.powerHold(m.len/9);return tour.wattsFor(q,m.len,tour.split(q,w*(c.art==='antritt'?.99:1),c.kg+8.5,c.cda,true,m.len).end)};
 /* Etappenrennen: story.races[race] hält Feld und Ergebnis je Etappe, res[id]={me:[Zeit, Bergpunkte], f:[[Zeit, Bergpunkte], …]}. Eine wiederholte Etappe ersetzt nur ihr eigenes Ergebnis */
 const FIELD=14;
 function raceOf(m){const s=st();if(s.race){(s.races??={})[s.race.id]??=s.race;delete s.race}if(s.races?.[m.race])return s.races[m.race]; // race: Ablage aus der ersten Fassung
  const seed=m.race+Date.now(),rnd=tour.dice(seed),names=[...tour.NAMES].sort(()=>rnd()-.5),who_=[...RIVALS,...GUEST.filter(c=>RACE[m.race].mit?.includes(c.id))],n=FIELD-who_.length;
  (s.races??={})[m.race]={id:m.race,seed,res:{},field:[...who_.map(c=>({n:c.name,id:c.id,kg:c.kg,cda:c.cda,w:Math.round(api.power(c.id)*(GUEST.includes(c)?.94:1))})),...Array.from({length:n},(_,i)=>{const kg=Math.round(57+rnd()*26);return{n:names[i],kg,cda:.3,w:Math.round(clamp(api.ftp()*(kg/75)**.7*(.62+.36*(i+rnd())/n),kg*1.2,kg*5.4))}})]};keep();return s.races[m.race]}
-const hard=m=>Math.round(api.ftp()*m.f*ease(m)/5)*5; // Leistung, die ein Sprint im Schnitt braucht
+const hard=m=>{const w=api.ftp()*m.f*ease(m);return Math.round(w*rise(m)/skill.boost(w,0)/5)*5}; // echte Leistung, die ein Sprint im Schnitt braucht
 const cap=m=>Math.round(api.ftp()*m.f/5)*5; // Obergrenze bei typ locker, bewusst ohne ease
 const climb=(q,len)=>{if(len>=q.LEN)return q.up;let u=0;for(let i=1;i*q.STEP<=len;i++)u+=Math.max(0,q.P[i%q.N].y-q.P[i-1].y);return u};
 const foe=(r,m)=>m.gegen?r.field.findIndex(o=>o.id===m.gegen):-1;
 /* Nach einem Fehlversuch reicht es, den Gegner auf der Etappe selbst zu schlagen. Sonst wäre ein großer Rückstand aus den Tagen davor nicht mehr aufzuholen */
 const easier=m=>!!m.gegen&&soft(m)>0;
-const stageField=(m,r)=>tour.stageTimes(tourOf(m),r.field,m.f*ease(m),r.seed+m.nr,length(m));
+const stageField=(m,r)=>tour.stageTimes(tourOf(m),r.field,m.f*might(m),r.seed+m.nr,length(m));
 /* Gesamtzeit oder Bergpunkte (what 1) vor der Etappe m, ohne m für alle Etappen. i: Platz im Feld, sonst du */
 const total=(r,m,i,what=0)=>ALL.filter(x=>x.race===r.id&&(!m||x.nr<m.nr)&&r.res[x.id]).reduce((a,x)=>a+(i===undefined?r.res[x.id].me:r.res[x.id].f[i])[what],0);
 const ranking=(r,m,what=0)=>[{n:'Du',me:true},...r.field.map((o,i)=>({n:o.n,i}))].map(o=>({...o,t:total(r,m,o.i),b:total(r,m,o.i,1)})).sort((a,b)=>what?b.b-a.b||a.t-b.t:a.t-b.t||!!b.me-!!a.me);
 /* Was die Mission verlangt, in einem Satz */
+const helps=m=>{if(PURE.includes(m.typ))return['ohne Fähigkeiten'];const len=length(m);return['Hilft: '+(m.typ==='sprints'||m.gegen==='rocco'?'Sprint':climb(tourOf(m),len)/len>.016?'Klettern':'Tempo')]};
 const memo={};
 function demand(m){
- const q=tourOf(m),len=length(m),k=[m.id,m.typ,len,m.gegen&&state().r[m.gegen].w,ease(m),api.ftp(),api.my().mass,api.my().cda,api.my().crr,m.typ==='liga'&&liga.next().seed,m.typ==='etappe'&&JSON.stringify([raceOf(m).res,raceOf(m).seed])].join();if(memo[k])return memo[k];
- const km=dec(len/1000)+' km',mins=w=>Math.max(1,Math.round(tour.split(q,w,api.my().mass,api.my().cda,true,len,api.my().crr).end/60));let o;
- if(m.typ==='zeit'){const t=goalTime(m).end;o=[km,'Zeit '+clock(t),'etwa '+(m.gegen?tour.wattsFor(q,len,t):Math.round(api.ftp()*m.f*ease(m)/5)*5)+' W']}
+ const q=tourOf(m),len=length(m),k=[m.id,m.typ,skill.key(),rise(m),len,m.gegen&&state().r[m.gegen].w,ease(m),api.ftp(),api.my().mass,api.my().cda,api.my().crr,m.typ==='liga'&&liga.next().seed,m.typ==='etappe'&&JSON.stringify([raceOf(m).res,raceOf(m).seed])].join();if(memo[k])return memo[k];
+ const km=dec(len/1000)+' km',mins=w=>Math.max(1,Math.round((m.typ==='locker'||m.typ==='fahrt'?tour.split(q,w,api.my().mass,api.my().cda,true,len,api.my().crr):tour.mine(q,w,len)).end/60)),watt=t=>'etwa '+tour.wattsFor(q,len,t)+' W';let o;
+ if(m.typ==='zeit'){const t=goalTime(m).end;o=[km,'Zeit '+clock(t),watt(t)]}
  else if(m.typ==='training')o=[Math.round(m.steps.reduce((a,s)=>a+s[0],0)/60)+' min','Spitze '+Math.round(Math.max(...m.steps.map(s=>s[2]))*api.ftp()*ease(m)/5)*5+' W'];
- else if(m.typ==='liga'){const t=fieldTimes(liga.next(),ease(m)),g=m.goal?floor(m):3;o=[km,'etwa '+Math.round(t[g-1]/60)+' min','etwa '+tour.wattsFor(q,len,t[g-1])+' W für Platz '+g]}
- else if(m.typ==='jagd'){const w=api.ftp()*m.f*ease(m);o=['höchstens '+km,m.vorsprung+' s Vorsprung','etwa '+tour.wattsFor(q,len,tour.split(q,w,api.my().mass,api.my().cda,false,len,api.my().crr).end-m.vorsprung)+' W']}
- else if(m.typ==='flucht'){const w=api.ftp()*m.f*ease(m);o=[km,m.vorsprung+' s Vorsprung','etwa '+tour.wattsFor(q,len,tour.split(q,w,api.my().mass,api.my().cda,false,len,api.my().crr).end+m.vorsprung)+' W']}
+ else if(m.typ==='liga'){const t=fieldTimes(liga.next(),might(m)),g=m.goal?floor(m):3;o=[km,'etwa '+Math.round(t[g-1]/60)+' min','etwa '+tour.wattsFor(q,len,t[g-1])+' W für Platz '+g]}
+ else if(m.typ==='jagd'){const w=api.ftp()*m.f*might(m);o=['höchstens '+km,m.vorsprung+' s Vorsprung','etwa '+tour.wattsFor(q,len,tour.split(q,w,api.my().mass,api.my().cda,false,len,api.my().crr).end-m.vorsprung)+' W']}
+ else if(m.typ==='flucht'){const w=api.ftp()*m.f*might(m);o=[km,m.vorsprung+' s Vorsprung','etwa '+tour.wattsFor(q,len,tour.split(q,w,api.my().mass,api.my().cda,false,len,api.my().crr).end+m.vorsprung)+' W']}
  else if(m.typ==='sprints')o=[km,'etwa '+mins(api.ftp()*.75)+' min',m.brauch+' von '+m.n+' Sprints','mindestens '+hard(m)+' W'];
- else if(m.typ==='steigern')o=[km,m.laps+' Runden','höchstens '+clock(goalTime(m).end),'etwa '+Math.round(api.ftp()*m.f*ease(m)/5)*5+' W'];
+ else if(m.typ==='steigern')o=[km,m.laps+' Runden','höchstens '+clock(goalTime(m).end),watt(goalTime(m).end)];
  else if(m.typ==='locker')o=[km,'etwa '+mins(cap(m)*.95)+' min','höchstens '+cap(m)+' W'];
- else if(m.typ==='folgen')o=[km,'etwa '+mins(api.ftp()*m.f*ease(m))+' min','etwa '+Math.round(api.ftp()*m.f*ease(m)/5)*5+' W'];
+ else if(m.typ==='folgen'){const t=paceTime(m).end;o=[km,'etwa '+Math.round(t/60)+' min',watt(t)]}
  else if(m.typ==='etappe'){const r=raceOf(m),S=stageField(m,r).map(s=>s.end),i=foe(r,m),sum=i<0?0:total(r,m,i)-total(r,m),goal=i<0?[...S].sort((a,b)=>a-b)[4]:S[i]+(easier(m)?Math.max(0,sum):sum);o=[km,Math.round(climb(q,len))+' Hm','etwa '+tour.wattsFor(q,len,goal)+' W '+(i<0?'für Platz 5':'gegen '+who(m.gegen).name)]}
  else o=[km,'etwa '+mins(api.ftp()*.8)+' min',...(m.typ==='duell'?['etwa '+bossWatts(m,q)+' W']:['ohne Zeitvorgabe'])];
  return memo[k]=o}
@@ -117,10 +122,10 @@ function begin(){
  if(m.typ==='zeit'||m.typ==='steigern')run.goal=goalTime(m);
  if(m.typ==='sprints')Object.assign(run,{no:0,got:0,s:null,note:'',noteT:0});
  if(m.typ==='steigern')Object.assign(run,{mine:[0],laps:[],got:0});
- if(m.typ==='liga'){const n=liga.next();run.race=n;tour.launch({q,len,field:n.field,f:n.f*ease(m),seed:n.seed+run.fails,title:'Ligarennen '+n.nr,end:r=>finish({...r,ok:r.place<=place(m)})})}
- if(['folgen','jagd','flucht'].includes(m.typ))run.lead={s:tour.split(q,api.ftp()*m.f*ease(m),api.my().mass,api.my().cda,false,len,api.my().crr),out:0};
+ if(m.typ==='liga'){const n=liga.next();run.race=n;tour.launch({q,len,field:n.field,f:n.f*might(m),seed:n.seed+run.fails,title:'Ligarennen '+n.nr,end:r=>finish({...r,ok:r.place<=place(m)})})}
+ if(['folgen','jagd','flucht'].includes(m.typ))run.lead={s:tour.split(q,api.ftp()*m.f*might(m),api.my().mass,api.my().cda,false,len,api.my().crr),out:0};
  if(m.typ==='etappe'){const r=raceOf(m);if(m.nr){const y=ranking(r,m)[0].me,b=ranking(r,m,1)[0].me;if(y||b)api.wear(y?'gelb':'kuppe')}
-  tour.launch({q,len,field:r.field.map((o,i)=>({...o,t:total(r,m,i)})),total:total(r,m),f:m.f*ease(m),seed:r.seed+m.nr,title:'Etappe '+(m.nr+1),end:o=>stageEnd(m,r,o)})}
+  tour.launch({q,len,field:r.field.map((o,i)=>({...o,t:total(r,m,i)})),total:total(r,m),f:m.f*might(m),seed:r.seed+m.nr,title:'Etappe '+(m.nr+1),end:o=>stageEnd(m,r,o)})}
  if(m.typ==='training'){const f=ease(m);api.startWork({id:'kampagne',name:m.name,steps:m.steps.map(([s,a,b])=>[s,a*f,b*f])});run.total=m.steps.reduce((a,s)=>a+s[0],0)}
  $('miName').textContent=m.name||liga.name+', Rennen '+run.race.nr;$('mission').hidden=false;paint()}
 const place=m=>m.goal?floor(m):10;
@@ -158,7 +163,7 @@ function tick(dt){
  const{m,len}=run;if(live.trainer)run.real+=dt;
  const part=m.typ==='training'?ride.t/run.total:ride.d/len;if(run.radio.length&&part>=run.radio[0][0]){const[,id,t]=run.radio.shift();funk(id,t);run.still=0}
  else if((run.still+=dt)>270&&(run.radio[0]?.[0]??.95)-part>.05&&part<.93&&!run.s){run.still=0;const nr=CHAPTERS.findIndex(c=>c.missions.includes(m))+1,l=PLAUSCH.filter(x=>x[0]<=nr&&x[0]>=nr-2),i=st().plausch=((st().plausch||0)+1)%PLAUSCH.length;if(nr)funk(l[i%l.length][1],l[i%l.length][2])}
- if(m.typ==='duell'&&!run.duel&&ride.d>150)run.duel=api.boss(CAST.find(c=>c.id===m.gegen),m.from,len,(m.f||.95)*ease(m),r=>r?finish({...r,ok:r.won,time:ride.t}):lost());
+ if(m.typ==='duell'&&!run.duel&&ride.d>150)run.duel=api.boss(CAST.find(c=>c.id===m.gegen),m.from,len,(m.f||.95)*might(m),r=>r?finish({...r,ok:r.won,time:ride.t}):lost());
  const show=(id,s,t)=>api.stage([{c:CAST.find(c=>c.id===id),d:tour.where(s,t,len),v:tour.where(s,t+1,len)-tour.where(s,t,len),lane:.5}],ride.t<3);
  if(m.typ==='zeit'&&m.gegen)show(m.gegen,run.goal,ride.t+m.vorsprung);
  if(m.typ==='flucht'){const t=ride.t-m.vorsprung,d=t>0?tour.where(run.lead.s,t,len):0;if(t>0&&!HINTEN[m.wen])show(m.wen,run.lead.s,t);if(t>0&&d>=ride.d||ride.d>=len)return finish({time:ride.t,ok:ride.d>=len&&d<ride.d,gap:t>0?ride.t-timeAt(run.lead.s,len,len)-m.vorsprung:-m.vorsprung,d:ride.d})}
@@ -192,12 +197,12 @@ function finish(r){
  if(m.typ==='etappe')o.facts.push('Platz '+r.place+' von '+(FIELD+1)+', Gesamtrang '+r.all+'.'+(r.got?' '+r.got+(r.got===1?' Bergpunkt.':' Bergpunkte.'):''),...(m.gegen?[(r.byDay?'Auf der Etappe ':'Gesamt ')+(r.ok?'':'fehlen dir ')+(Math.abs(r.lead)<60?dec(Math.abs(r.lead))+' s':clock(Math.abs(r.lead))+' min')+(r.ok?' vor ':' auf ')+who(m.gegen).name+'.']:[]));
  let last=false,fresh=false;
  if(counts){
-  const old=stars(m),book=[];fresh=!old;
+  const old=stars(m),book=[],had=skill.total();fresh=!old;
   if(race){const e=liga.enter(r);o.facts.push(e.pts+(e.pts===1?' Ligapunkt.':' Ligapunkte.'));if(e.end)o.season=e.end}
   if(m.id){if(r.ok){if(!old)last=m===CHAPTERS.find(c=>c.missions.includes(m)).missions.at(-1);if(score>old)s.done[m.id]={stars:score,t:Date.now()};s.fails[m.id]=0;if(!old)book.push([m.boss?200:80,'Mission: '+m.name]);if(score>Math.max(1,old))book.push([20*(score-Math.max(1,old)),'Sterne: '+m.name])}
    else s.fails[m.id]=(s.fails[m.id]||0)+1}
   else book.push([Math.round(40+(liga.POINTS[r.place-1]||0)*3),'Ligarennen, Platz '+r.place]);
-  keep(); // erst merken, dann auszahlen
+  keep();o.points=skill.total()-had; // erst merken, dann auszahlen
   for(const[n,t]of book)o.coins+=konto.earn(n,t);if(r.ok&&m.id)konto.count('mission');
   if(m.gabe&&r.ok&&fresh){if(konto.unlock(m.gabe.id))o.gabe=m.gabe.text;else o.coins+=konto.earn(100,'Belohnung: '+m.name)}
   if(last){const c=CHAPTERS.find(c=>c.missions.includes(m));o.chapter=c;if(konto.unlock(c.preis.id))o.gift=c.preis.text;else o.coins+=konto.earn(300,'Kapitel: '+c.name)}}
@@ -215,7 +220,7 @@ const outcome=()=>{if(!result)return[];const o=result;result=null;const b=[];
  if(o.season)b.push((o.season.move>0?'Aufgestiegen in die '+liga.name+'!':o.season.move<0?'Abgestiegen in die '+liga.name+'.':'Die Saison ist zu Ende: Platz '+o.season.place+'.')+(o.season.coins?' Dafür gibt es '+coin(o.season.coins)+'.':''));
  if(o.chapter)b.push('Kapitel „'+o.chapter.name+'“ geschafft!'+(o.gift?' Du bekommst '+o.gift+'. Du findest das Teil in der Garage.':''));
  if(o.gabe)b.push('Neu in deiner Garage: '+o.gabe+'.');
- if(o.counts&&!o.ok&&o.m.id)b.push(o.m.typ==='etappe'?'Beim nächsten Versuch reicht es, wenn du auf der Etappe vor '+who(o.m.gegen).name+' ins Ziel kommst.':o.m.typ==='locker'?'Bleib beim nächsten Versuch von Anfang an deutlich unter der Grenze.':'Beim nächsten Versuch ist das Ziel etwas leichter.');if(o.coins)b.push('+'+coin(o.coins)+'.');
+ if(o.counts&&!o.ok&&o.m.id)b.push(o.m.typ==='etappe'?'Beim nächsten Versuch reicht es, wenn du auf der Etappe vor '+who(o.m.gegen).name+' ins Ziel kommst.':o.m.typ==='locker'?'Bleib beim nächsten Versuch von Anfang an deutlich unter der Grenze.':'Beim nächsten Versuch ist das Ziel etwas leichter.');if(o.points)b.push('+'+o.points+' Fähigkeitspunkte.');if(o.coins)b.push('+'+coin(o.coins)+'.');
  return[el('div',{className:'loot'},el('h3',{},(o.m.name||'Ligarennen')+(o.counts?o.ok?' geschafft ':' noch nicht geschafft':', Probefahrt'),...(o.counts&&o.ok&&o.m.id?[star(o.stars)]:[])),el('p',{textContent:[...o.facts,...b].join(' ')}))]};
 const path=(c,n)=>el('ol',{className:'path'},...c.missions.map((m,k)=>{const s=stars(m),now=m===n,b=el('button',{disabled:!s&&!free(m)||m.typ==='liga',onclick:()=>start(m)},face(lead(m),46),el('span',{},el('b',{textContent:s||now||free(m)?m.name:m.neben?'Nebenmission':'Mission '+(k+1)}),el('small',{textContent:s?m.typ==='liga'?'geschafft':'geschafft, noch einmal fahren':now?'als Nächstes':free(m)?'Nebenmission, jetzt spielbar: '+demand(m).join(', ')+(m.gabe?', Belohnung: '+m.gabe.text:''):'noch gesperrt'})),...(s?[star(s)]:[]));const li=el('li',{className:s?'done':now||free(m)?'now':'shut'},b);return li}));
 /* Gesamtwertung des Etappenrennens, sobald eine Etappe gefahren ist */
@@ -229,15 +234,15 @@ function standings(c,n){
 const choose=()=>{const b=el('div',{className:'bar',role:'group',style:'margin:0 0 6px'},...TUNE.stufen.map(([n],i)=>{const e=el('button',{textContent:n,onclick:()=>{st().stufe=i;keep();api.paint()}});e.setAttribute('aria-pressed',i===grade());return e}));b.setAttribute('aria-label','Schwierigkeit');return b};
 function view(){
  const n=upNext(),out=outcome(),c=CHAPTERS.find(c=>c.missions.includes(n))||CHAPTERS.at(-1),i=CHAPTERS.indexOf(c),got=c.missions.reduce((a,m)=>a+stars(m),0);
- return[...out,el('div',{className:'chapter'},el('small',{textContent:'Kapitel '+(i+1)+' von '+CHAPTERS.length+' · '+ALL.filter(stars).length+' von '+ALL.length+' Missionen geschafft'}),el('b',{textContent:c.name}),el('span',{textContent:c.info}),el('span',{className:'stars',textContent:'★ '+got+' von '+c.missions.length*3})),
-  ...(n?[el('div',{className:'brief'},face(lead(n),104),el('div',{},el('small',{textContent:'Mission '+(c.missions.indexOf(n)+1)+(n.boss?', Endgegner':'')}),el('b',{textContent:n.name}),el('p',{textContent:easier(n)?'Komm auf der Schlussetappe vor '+who(n.gegen).name+' ins Ziel oder hol den Rückstand in der Gesamtwertung auf.':n.ziel}),chips(...demand(n),...(n.gabe?['Belohnung: '+n.gabe.text]:[])))),
+ return[...out,...(skill.open()?[el('div',{className:'bar',style:'margin:0 0 14px'},el('button',{textContent:'Fähigkeiten verbessern, '+skill.left()+(skill.left()===1?' Punkt frei':' Punkte frei'),onclick:()=>api.open('','Fähigkeiten')}))]:[]),el('div',{className:'chapter'},el('small',{textContent:'Kapitel '+(i+1)+' von '+CHAPTERS.length+' · '+ALL.filter(stars).length+' von '+ALL.length+' Missionen geschafft'}),el('b',{textContent:c.name}),el('span',{textContent:c.info}),el('span',{className:'stars',textContent:'★ '+got+' von '+c.missions.length*3})),
+  ...(n?[el('div',{className:'brief'},face(lead(n),104),el('div',{},el('small',{textContent:'Mission '+(c.missions.indexOf(n)+1)+(n.boss?', Endgegner':'')}),el('b',{textContent:n.name}),el('p',{textContent:easier(n)?'Komm auf der Schlussetappe vor '+who(n.gegen).name+' ins Ziel oder hol den Rückstand in der Gesamtwertung auf.':n.ziel}),chips(...demand(n),...helps(n),...(n.gabe?['Belohnung: '+n.gabe.text]:[])))),
     el('div',{className:'bar',style:'margin:0 0 6px'},el('button',{className:'go',textContent:st().fails[n.id]?'Noch einmal versuchen':'Mission starten',onclick:()=>start(n)}))]
    :[el('p',{textContent:'Du hast die ganze Kampagne geschafft! Du kannst weiter Sterne nachholen, in der Liga aufsteigen oder eine freie Rundfahrt gewinnen.'})]),
   path(c,n),...standings(c,n),
   ...CHAPTERS.slice(0,i).reverse().map((c,j)=>el('details',{className:'past'},el('summary',{textContent:'Kapitel '+(i-j)+': '+c.name+', ★ '+c.missions.reduce((a,m)=>a+stars(m),0)+' von '+c.missions.length*3}),path(c,n))),
   ...(i<CHAPTERS.length-1?[el('h3',{textContent:'Wie es weitergeht'}),...CHAPTERS.slice(i+1).map((c,k)=>el('p',{className:'soon'},el('b',{textContent:'Kapitel '+(i+k+2)+': '+c.name}),el('small',{textContent:c.info})))]:[]),
   el('h3',{textContent:'Schwierigkeit'}),choose(),
-  el('p',{className:'fine',textContent:'Alle Ziele richten sich nach deiner FTP von '+api.ftp()+' Watt, du änderst sie in den Einstellungen. Klappt eine Mission nicht, wird sie beim nächsten Mal etwas leichter. Gewertet wird nur mit Trainer.'})]}
+  el('p',{className:'fine',textContent:'Alle Ziele richten sich nach deiner FTP von '+api.ftp()+' Watt, du änderst sie in den Einstellungen. Die Wattangaben sind echte Watt, die Fähigkeiten deines Charakters sind schon eingerechnet. Gegner werden von Kapitel zu Kapitel stärker. Klappt eine Mission nicht, wird sie beim nächsten Mal etwas leichter. Gewertet wird nur mit Trainer.'})]}
 const brief=()=>{const n=upNext();if(!n)return'';const i=CHAPTERS.findIndex(c=>c.missions.includes(n));return'Kapitel '+(i+1)+', Mission '+(CHAPTERS[i].missions.indexOf(n)+1)+': '+n.name};
 const ligaOpen=()=>stars(ALL.find(m=>m.id==='startnummer'))>0;
-return{tick,reset,view,brief,start,trained,ligaOpen,outcome,face,demand,CHAPTERS,ALL,WHO,TUNE,standings,stars,show,step,get scene(){return scene},get run(){return run},get armed(){return armed},set armed(v){armed=v}}};
+return{rise,get skilled(){return!!run&&!PURE.includes(run.m.typ)},tick,reset,view,brief,start,trained,ligaOpen,outcome,face,demand,CHAPTERS,ALL,WHO,TUNE,standings,stars,show,step,get scene(){return scene},get run(){return run},get armed(){return armed},set armed(v){armed=v}}};
