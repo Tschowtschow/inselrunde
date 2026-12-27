@@ -31,9 +31,9 @@ function reward(quiet){ // was neu komplett ist, auszahlen
  if(open().filter(full).length>=SHIRT&&konto.unlock('muster:karte'))note({title:'Neues Trikot: Eroberer',text:'Du findest es in der Garage.'})}
 read();addEventListener('storage',e=>{if(e.key===KEY)read()});
 
-let last=-99;
+let last=-99; // erst ab dem ersten Eintrag der Fahrt, vorher kennt loeschen.js den Stand davor noch nicht
 function tick(){
- if(api.paused||api.lobby||api.course||ride.test||!live.trainer)return;if(Math.abs(ride.d-last)<12)return;last=ride.d;
+ if(api.paused||api.lobby||api.course||ride.test||!live.trainer||!ride.log.length)return;if(Math.abs(ride.d-last)<12)return;last=ride.d;
  const p=api.at(ride.d),q=take(p.x,p.z);if(!q)return;write();api.changed?.();if(!q.id)return;
  if(q.all>7&&q.got===Math.ceil(q.all/2))note({title:q.name+' halb erobert',text:'Noch '+dec((q.all-q.got)*q.len/q.all/1000)+' km bis zur Belohnung.'});reward()}
 let busy=null;
