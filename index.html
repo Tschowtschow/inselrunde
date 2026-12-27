@@ -200,6 +200,24 @@ body.lobby #hud,body.garage #start{display:none}
 #dRoute .rview .bar{margin:0}
 @media(max-width:699px){#dRoute[open]{grid-template-columns:1fr;grid-template-rows:62% 1fr}.rlist{order:2;border-right:0;border-top:2px solid #f3dfbd;padding:12px}.rview{padding:12px;gap:6px}.rview h2{font-size:22px}.rprof svg{height:48px}}
 @media(max-height:480px){.rview{padding:10px;gap:4px}.rview h2{font-size:20px}.rprof svg{height:34px}#rMap{min-height:60px}#dRoute .bar button{min-height:40px}}
+#dWork{width:min(1120px,calc(100vw - 24px));height:calc(100dvh - 24px);max-height:none;overflow:hidden;padding:18px 18px 0}#dWork[open]{display:flex;flex-direction:column}
+#dWork .dh{margin:-18px -18px 14px;flex:none}.wk{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px}
+#woLeft,#woRight{overflow-y:auto;overscroll-behavior:contain;padding:3px 3px 18px}#woRight{border-left:2px solid #f3dfbd;padding-left:18px}
+#woFind{appearance:none}.wf{display:flex;gap:8px;margin-bottom:8px}.wf button{flex:none;background:#f3dfbd}
+.chipset{display:flex;gap:6px;margin:0 0 8px;align-items:center}.chipset>b{flex:none;width:50px;font-size:15px}.chipset>div{display:flex;flex-wrap:wrap;gap:6px}
+.chipset button{flex:none;padding:0 12px;min-height:40px;font-size:15px;background:#f3dfbd}.chipset button[aria-pressed=true]{background:var(--ink);color:#fff}.chipset button:disabled{opacity:.4;cursor:default}
+.goals{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}.goals button{position:relative;text-align:left;padding:10px 44px 10px 14px;min-height:78px;background:#f3dfbd;line-height:1.25;display:flex;flex-direction:column;justify-content:center}.goals button:hover,.wo1:hover{background:#ecd3a8}.goals b{font-size:19px}.goals small{font-size:14px;font-weight:500}.goals span{position:absolute;right:12px;top:10px;font-size:15px}
+#woList h4{font-size:18px}#woList h4 small{font-weight:500}#woList .back{background:none;padding:0 6px 0 0;min-height:40px;color:#a8380f}#woList .back+h4{margin-top:0}#woList .gi{margin:0 0 8px}
+.wo1{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;min-height:66px;margin:0 0 6px;padding:8px 14px 8px 12px;text-align:left;line-height:1.25;background:#f3dfbd;border-left:6px solid var(--lv);content-visibility:auto;contain-intrinsic-height:auto 84px}
+.wo1 b{display:block}.wo1 small{font-weight:500;font-size:14px}.wt{text-align:right;white-space:nowrap}.wt .lv{font-weight:500;font-size:14px}.wo1 svg{grid-column:1/-1;display:block;width:100%;height:22px;margin-top:2px}
+.wo1[aria-pressed=true],.wo1[aria-pressed=true]:hover{background:var(--ink);color:#fff}.wo1[aria-pressed=true] svg{filter:brightness(1.35)}
+#woBack{display:none;background:#f3dfbd;margin-bottom:10px}#woName{margin:0 0 4px;font-size:26px;line-height:1.15}#woInfo{margin:0 0 12px}#woPic svg{display:block;width:100%;height:120px;border-bottom:2px solid var(--ink)}
+#woFacts{display:grid;grid-template-columns:repeat(4,auto);gap:4px 14px;margin:12px 0}#woFacts dt{font-size:14px}#woFacts dd{margin:0;font-size:19px;font-weight:700;line-height:1.2}
+#woRight .bar{margin:0 0 14px;flex-wrap:wrap}#woGo{flex:1 1 180px;min-height:52px;font-size:19px}#woStar{min-height:52px}
+#woFlow{list-style:none;margin:0 0 14px;padding:0;font-variant-numeric:tabular-nums}#woFlow li{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:2px solid #f3dfbd}#woFlow li>b{flex:none;min-width:42px;font-size:19px}#woFlow li>span{display:grid;gap:2px}#woFlow li>span>span{border-left:6px solid var(--c);padding-left:9px;line-height:1.25}
+@media(max-width:699px){#dWork{padding:14px 12px 0}#dWork .dh{margin:-14px -12px 10px}.wk{display:block;position:relative}#woLeft,#woRight{height:100%}#woRight{border:0;padding-left:3px}#dWork:not(.one) #woRight,#dWork.one #woLeft{display:none}#dWork.one #woBack{display:block}
+ .chipset>b{display:none}.chipset{margin-right:-3px}.chipset>div{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:3px;margin:-3px}.goals{grid-template-columns:1fr 1fr}.goals button{padding:10px 10px 10px 12px;justify-content:flex-start}.goals b{padding-right:24px;font-size:18px}.goals span{right:10px}#woFacts{grid-template-columns:1fr 1fr}#woPic svg{height:96px}}
+@media(max-height:480px){#woPic svg{height:64px}.goals button{min-height:60px}}
 @media(max-width:699px){#start h1{font-size:46px}#sTop{gap:8px}#sTop .card{padding:4px!important;min-height:52px;min-width:52px;justify-content:center}#sTop .card>span:not(.face){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#sNav{grid-template-columns:repeat(4,1fr);gap:6px}#sNav .card{flex-direction:column;justify-content:center;gap:6px;min-height:86px;padding:8px 4px;text-align:center}#sNav svg{width:32px;height:32px}#sNav b{font-size:clamp(14px,4.1vw,18px)}#sNav small{display:none}.rpic{height:clamp(120px,calc(100dvh - 650px),176px)}}
 @media(min-width:700px){#start{grid-template:"title top" max-content "ride nav" max-content "foot foot" 1fr / minmax(0,1fr) minmax(0,1fr);padding:14px 20px 0}#sNav,#sRide{align-self:start}.foot{align-self:end}.foot button{width:min(440px,100%)}}
 @media(min-width:1080px){#start{grid-template:"title top" max-content "ride nav" minmax(0,1fr) "foot nav" max-content / clamp(360px,31vw,440px) clamp(290px,25vw,360px);justify-content:space-between;min-height:100%;padding:20px 28px 0;gap:14px 24px;background:linear-gradient(100deg,#10303a8c,#10303a00 38%)}
@@ -346,11 +364,18 @@ body.garage #hud{visibility:hidden}
   <div class="bar"><button id="saveOut">Spielstand speichern</button><button id="savePick">Spielstand laden</button></div><input id="saveIn" type="file" accept=".json,application/json" hidden>
   <p id="saveMsg" role="status" style="margin-top:12px"></p><div class="bar"><button id="saveGo" class="go" hidden>Diesen Spielstand laden</button></div></dialog>
 <dialog id="dWork"><h2 tabindex="-1" autofocus>Training</h2>
-  <label>Deine Schwellenleistung (FTP) in Watt<input id="ftp" type="number" min="60" max="500" value="200"></label>
-  <p style="margin-top:16px">Der Trainer hält die Wattzahl, egal wie schnell du trittst.</p>
-  <div id="woList"></div>
-  <label class="wide">Trainingsdatei laden (.zwo)<input id="zwo" type="file" accept=".zwo,.xml"></label>
-  <p id="fileMsg" role="status" hidden></p></dialog>
+  <div class="wk"><div id="woLeft">
+    <div class="wf"><input id="woFind" type="text" enterkeyhint="search" autocomplete="off" placeholder="Suchen, zum Beispiel 4 x 8 oder Berg" aria-label="Training suchen"><button id="woLuck">Zufall</button></div>
+    <div class="chipset"><b id="woT">Dauer</b><div id="woTime" role="group" aria-labelledby="woT"></div></div>
+    <div class="chipset"><b id="woH">Härte</b><div id="woHard" role="group" aria-labelledby="woH"></div></div>
+    <div id="woList"></div>
+    <label class="wide" style="margin-top:16px">Eigenes Training laden (.zwo)<input id="zwo" type="file" accept=".zwo,.xml"></label>
+    <p id="fileMsg" role="status" hidden></p></div>
+  <div id="woRight"><button id="woBack">‹ Zur Liste</button><h3 id="woName"></h3><p id="woInfo"></p><div id="woPic"></div><dl id="woFacts"></dl>
+    <div class="bar"><button id="woGo" class="go">Training starten</button><button id="woStar"></button><button id="woDel" hidden></button></div>
+    <ol id="woFlow"></ol>
+    <label>Deine Schwellenleistung (FTP) in Watt<input id="ftp" type="number" min="60" max="500" value="200"></label>
+    <p class="fine">Alle Wattzahlen richten sich danach. Der Trainer hält sie, egal wie schnell du trittst. Eine Belastung von 100 entspricht einer Stunde an der Schwelle.</p></div></div></dialog>
 <dialog id="dJump"><h2 tabindex="-1" autofocus>Karte</h2>
   <p>Klicke auf einen Ort, um dorthin zu springen. Du landest auf der nächsten Straße, ab dann als Testfahrt ohne Bestzeit und ohne Speichern.</p>
   <svg id="bigMap" viewBox="-1080 -1080 3240 2160" role="img" aria-label="Karte der Inseln"></svg>
@@ -406,6 +431,7 @@ body.garage #hud{visibility:hidden}
 <script src="loeschen.js?v=20261227i"></script>
 <script src="karriere.js?v=20261227i"></script>
 <script src="ereignisse.js?v=20261227i"></script>
+<script src="workouts.js?v=20261227i"></script>
 <script>
 {
 const $=i=>document.getElementById(i), T=self.THREE;
@@ -2711,24 +2737,7 @@ const refresh=()=>{if($('dRides').open)listRides();showStart()};
 addEventListener('pagehide',keepRide);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)keepRide()});
 
-/* ================= Trainings: Schritte [Sekunden, Anfang, Ende] als Anteil der FTP, null = frei fahren ================= */
-const times=(n,...st)=>Array.from({length:n},()=>st).flat();
-const warm=[[480,.45,.75],[120,.55,.55]], cool=[300,.55,.4], ramps=(n,s,lo,step)=>Array.from({length:n},(_,i)=>[s,lo+i*step,lo+i*step]);
-const PLANS=[
-  {id:'locker',group:'Locker und Grundlage',name:'Locker rollen',info:'Zum Erholen nach harten Tagen',steps:[[300,.4,.5],[1200,.52,.52],[300,.5,.4]]},
-  {id:'grund45',group:'Locker und Grundlage',name:'Grundlage kurz',info:'Ruhig, Reden geht noch',steps:[[420,.45,.65],[1980,.66,.66],[300,.6,.45]]},
-  {id:'grund75',group:'Locker und Grundlage',name:'Grundlage lang',info:'Ruhige Ausdauer mit kleinen Wellen',steps:[[600,.45,.65],...times(4,[600,.65,.65],[240,.74,.74]),[540,.6,.42]]},
-  {id:'antritte',group:'Locker und Grundlage',name:'Grundlage mit Antritten',info:'Ruhig, dazu acht kurze Antritte',steps:[[600,.45,.65],...times(8,[15,1.4,1.4],[225,.62,.62]),[300,.55,.4]]},
-  {id:'tempo',group:'Tempo und Schwelle',name:'Tempo 2 × 15',info:'Zügig, aber gut auszuhalten',steps:[...warm,...times(2,[900,.8,.8],[300,.55,.55]),cool]},
-  {id:'sweet',group:'Tempo und Schwelle',name:'Sweet Spot 3 × 10',info:'Knapp unter der Schwelle',steps:[...warm,...times(3,[600,.9,.9],[240,.55,.55]),cool]},
-  {id:'berg',group:'Tempo und Schwelle',name:'Langer Anstieg 2 × 20',info:'Gleichmäßig wie an einem langen Pass',steps:[...warm,[1200,.88,.92],[300,.5,.5],[1200,.88,.92],[300,.5,.5],cool]},
-  {id:'wechsel',group:'Tempo und Schwelle',name:'Schwelle im Wechsel 3 × 9',info:'Abwechselnd knapp unter und über der Schwelle',steps:[...warm,...times(3,...times(3,[120,.95,.95],[60,1.05,1.05]),[300,.5,.5]),cool]},
-  {id:'schwelle',group:'Tempo und Schwelle',name:'Schwelle 4 × 8',info:'Hart, genau an der Schwelle',steps:[...warm,...times(4,[480,1,1],[240,.5,.5]),cool]},
-  {id:'vo2',group:'Kurz und hart',name:'VO₂max 5 × 3',info:'Sehr hart, mit langen Pausen',steps:[...warm,[180,.5,.5],...times(5,[180,1.13,1.13],[180,.5,.5]),cool]},
-  {id:'dreissig',group:'Kurz und hart',name:'30/30 zweimal zehn',info:'30 Sekunden hart, 30 Sekunden locker',steps:[...warm,...times(10,[30,1.2,1.2],[30,.5,.5]),[300,.5,.5],...times(10,[30,1.2,1.2],[30,.5,.5]),cool]},
-  {id:'tabata',group:'Kurz und hart',name:'Tabata 2 × 8',info:'Wenig Zeit, volle Anstrengung',steps:[...warm,...times(8,[20,1.5,1.5],[10,.45,.45]),[360,.5,.5],...times(8,[20,1.5,1.5],[10,.45,.45]),cool]},
-  {id:'pyramide',group:'Kurz und hart',name:'Pyramide 1-2-3-2-1',info:'Harte Abschnitte, erst länger, dann kürzer',steps:[...warm,...[60,120,180,120,60].flatMap((x,i)=>[[x,[1.2,1.12,1.06,1.12,1.2][i],[1.2,1.12,1.06,1.12,1.2][i]],[x,.5,.5]]),cool]},
-  {id:'ramp',group:'Test',name:'Rampentest',info:'Jede Minute schwerer, fahre so weit du kannst. Danach kennst du deine FTP.',steps:[[300,.45,.45],...ramps(22,60,.5,.06),[180,.4,.4]]}];
+/* ================= Trainings: Schritte [Sekunden, Anfang, Ende] als Anteil der FTP, null = frei fahren. Die Einheiten und ihre Auswahl stehen in workouts.js ================= */
 const total=st=>st.reduce((a,x)=>a+x[0],0);
 const bars=st=>{const sum=total(st);let x=0;const h=v=>v===null?30:Math.min(1.5,v)/1.5*96;
   return st.map(([s,a,b])=>{const w=s/sum*1000,top=Math.max(a,b),q=`<path d="M${x},100V${100-h(a)}L${x+w},${100-h(b)}V100Z" fill="${a===null?'#9fb3a8':top>1.05?'#ff5a3c':top>.85?'#e0922e':'#1c8c96'}"/>`;x+=w;return q}).join('')};
@@ -2744,7 +2753,7 @@ function stopWork(done=false){ // legt das Training bei der Fahrt ab und liefert
   if(!work)return null;const{plan,from,parts}=work;work=null;$('wo').hidden=true;
   const t=parts.reduce((a,p)=>a+p.t,0);if(t<60||ride.test)return null;const cut=v=>Math.round(v*10)/10;
   const o={id:plan.id,name:plan.name,done,full:total(plan.steps),t:cut(t),from,to:ride.log.length,parts:parts.filter(p=>p.t>=1).map(p=>Object.fromEntries(Object.entries(p).map(([k,v])=>[k,k==='free'?v:cut(v)])))};
-  if(plan.id==='ramp'&&live.trainer){const w=ride.log.slice(from).map(x=>x[3]);if(w.length>=420){o.top=Math.round(topMean(w,60));o.ftp=clamp(Math.round(o.top*.75),60,500)}} // vorher ist es für ein Ergebnis zu früh
+  const q=workouts.TESTS[plan.id];if(q&&live.trainer){const w=ride.log.slice(from).map(x=>x[3]);if(w.length>=q.least){o.top=Math.round(topMean(w,q.s));o.ftp=clamp(Math.round(o.top*q.k),60,500)}} // vorher ist es für ein Ergebnis zu früh
   ride.trainings.push(o);return o;
 }
 const goalNow=()=>{const s=work.plan.steps[work.i];return s[1]===null?null:mix(s[1],s[2],work.t/s[0])*cfg.ftp*work.bias};
@@ -2812,15 +2821,9 @@ const ridePath=c=>{keepRide();course=c;isle.use('ring');$('dRoute').close();rest
 const fileNote=(t,id='fileMsg')=>{$(id).textContent=t;$(id).hidden=!t};
 const pick=(name,info,go,del)=>{const b=el('button',{className:'pick',onclick:go},name,el('small',{textContent:info}));return del?el('div',{className:'bar'},b,el('button',{textContent:'Löschen',onclick:del})):b};
 const own=async n=>{try{return await all(n)}catch{return[]}};
-async function listPlans(){
-  const mine=(await own('plans')).map(p=>({...p,group:'Eigene Dateien'})),out=[];let group='';
-  for(const p of[...PLANS,...mine]){
-    if(p.group!==group)out.push(el('h4',{textContent:group=p.group}));
-    const row=pick(p.name,Math.round(total(p.steps)/60)+' min · '+p.info,()=>{$('dWork').close();if(ride.done)restart();startWork(p);if(paused&&!lobby)setPause(false);tell('Training „'+p.name+'“ läuft.')},mine.includes(p)&&(async()=>{await drop('plans',p.id);listPlans()}));
-    const g=document.createElementNS('http://www.w3.org/2000/svg','svg');g.setAttribute('viewBox','0 0 1000 100');g.setAttribute('preserveAspectRatio','none');g.setAttribute('aria-hidden','true');g.innerHTML=bars(p.steps);
-    (row.matches('.pick')?row:row.querySelector('.pick')).append(g);out.push(row)}
-  $('woList').replaceChildren(...out);
-}
+const trainings=workouts.picker({$,el,cfg,save,own:()=>own('plans'),rides:()=>own('rides'),now:()=>work?.plan,remove:p=>drop('plans',p.id),
+  start:p=>{$('dWork').close();if(ride.done)restart();startWork(p);if(paused&&!lobby)setPause(false);if(lobby)showStart();tell('Training „'+p.name+'“ läuft.')}});
+const listPlans=o=>trainings.refresh(o?.id);$('ftp').addEventListener('change',trainings.ftp);
 /* Streckenauswahl: Liste, Karte und Höhenprofil. Alle Strecken in einer Form, pts sind Punkte in gleichem Abstand */
 const asTour=q=>({id:q.id,name:q.name,info:q.info,len:q.LEN,up:q.up,pts:q.P,marks:q.marks||[],loop:true,far:q.P.some(p=>p.z<-3500),go:()=>rideTour(q)});
 const asGpx=r=>({id:r.id,name:r.name,info:'Eigene Strecke. Steigung und Höhe kommen aus der Datei, die Landschaft bleibt die Insel.',len:r.len,up:r.up,pts:r.x.map((x,i)=>({x,y:r.y[i],z:r.z[i]})),marks:[],gpx:true,go:()=>ridePath(makeCourse(r))});
@@ -2902,9 +2905,9 @@ async function openRoutes(){
   const c=isle.chart.sheets;for(const i of shown?.far?[0,1]:[1,0])if(!c[i].fine){c[i].fine=await c[i].sharpen();$('rRelief'+i)?.setAttribute('href',c[i].fine)}
 }
 $('bRoute2').onclick=fromMenu(openRoutes);$('bFree').onclick=()=>rideFree();
-function openWork(){fileNote('');if(!$('dWork').open)$('dWork').showModal();return listPlans()}
+function openWork(){fileNote('');return trainings.open()}
 const load=(id,store,read,list,msg)=>$(id).onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;fileNote('',msg);
-  try{if(f.size>40e6)throw Error('Die Datei ist zu groß.');const o=read(await f.text(),f.name);await put(store,o);if(store==='routes')shown=o;await list();fileNote('„'+o.name+'“ ist geladen und steht jetzt in der Liste.',msg)}catch(x){fileNote('Laden fehlgeschlagen. '+x.message,msg)}};
+  try{if(f.size>40e6)throw Error('Die Datei ist zu groß.');const o=read(await f.text(),f.name);await put(store,o);if(store==='routes')shown=o;await list(o);fileNote('„'+o.name+'“ ist geladen und steht jetzt in der Liste.',msg)}catch(x){fileNote('Laden fehlgeschlagen. '+x.message,msg)}};
 load('zwo','plans',readZwo,listPlans);load('gpx','routes',readGpx,listRoutes,'gpxMsg');
 $('bWork').onclick=fromMenu(openWork);
 
@@ -3043,7 +3046,7 @@ function planned(o,r){ // Vorgabe und gefahrene Leistung eines Trainings
   const rows=o.parts.map((p,i)=>[(i+1)+'. '+name(p),clock(Math.round(p.t))+(p.t<p.n-2?' von '+clock(p.n):''),p.free?'–':Math.round(aim(p))+' W',Math.round(mean(p))+' W',p.on>3?Math.round(p.hit/p.on*100)+'\u00a0%':'–']),
    list=table(['Abschnitt','Dauer','Vorgabe','Gefahren','Im Ziel'],rows),skipped=o.parts.filter(p=>p.t<p.n-2).length;
   return[el('h3',{textContent:'Training: '+o.name}),el('p',{className:'key'},el('span',{textContent:'Vorgabe in Watt'}),el('span',{textContent:'gefahren'})),wrap,read,
-    ...(o.ftp?[(()=>{const p=el('p',{textContent:`Rampentest: Deine beste Minute lag bei ${o.top} Watt. Das ergibt eine FTP von etwa ${o.ftp} Watt.`}),b=el('button',{className:'go',textContent:o.ftp===cfg.ftp?'Ist deine aktuelle FTP':'Als neue FTP übernehmen',disabled:o.ftp===cfg.ftp});
+    ...(o.ftp?[(()=>{const p=el('p',{textContent:`${(workouts.TESTS[o.id]||workouts.TESTS.ramp).text} ${o.top} Watt. Das ergibt eine FTP von etwa ${o.ftp} Watt.`}),b=el('button',{className:'go',textContent:o.ftp===cfg.ftp?'Ist deine aktuelle FTP':'Als neue FTP übernehmen',disabled:o.ftp===cfg.ftp});
       b.onclick=()=>{cfg.ftp=o.ftp;$('ftp').value=cfg.ftp;save();b.disabled=true;b.textContent='Übernommen: '+o.ftp+' Watt';listPlans()};return el('div',{className:'loot'},p,b)})()]:[]),
     ...(rows.length>8?[el('details',{},el('summary',{textContent:'Alle '+rows.length+' Abschnitte zeigen'}),list)]:[list]),
     el('p',{className:'fine',textContent:'Im Ziel heißt: höchstens 6 Prozent oder 10 Watt neben der Vorgabe. Die ersten Sekunden jedes Abschnitts zählen nicht mit.'+(o.done&&skipped?' Übersprungenes fehlt im Verlauf.':'')})];
@@ -3229,7 +3232,7 @@ $('sGo').onclick=()=>{
   if(!live.trainer)say(work?'Ohne Trainer fährst du die Watt des Trainings automatisch.':'Ohne Trainer stellst du die Watt unten am Regler ein.');
 };
 $('bCareer').onclick=()=>career?.open();$('bHome').onclick=openStart;$('bGarageStart').onclick=()=>self.openGarage();$('bShopStart').onclick=()=>self.openGarage('Shop');$('bPairGo').onclick=()=>gear.trainer.dev?link('trainer',true):pair('trainer');
-$('bPlan').onclick=()=>{openWork();$('dWork').scrollTop=0};$('bRoute').onclick=openRoutes;$('bNoPlan').onclick=()=>{stopWork();showStart()};
+$('bPlan').onclick=openWork;$('bRoute').onclick=openRoutes;$('bNoPlan').onclick=()=>{stopWork();showStart()};
 for(const d of document.querySelectorAll('dialog'))d.addEventListener('close',showStart);
 showGear();setInterval(()=>{if(lobby||$('dTrain').open)showGear()},500);
 
