@@ -86,7 +86,7 @@ addEventListener('pagehide',()=>{if(dirty||saved)write()});
 /* ================= Anzeige ================= */
 const runs=()=>today()-st.serie.last<=REST+1?st.serie.n:0,days=n=>many(n,'Tag','Tage');
 const dayName=n=>new Date(n*864e5).toLocaleDateString('de-DE',{weekday:'long',timeZone:'UTC'});
-const box=el('dialog',{id:'dZiele',className:'broad'}),body=el('div');box.append(el('h2',{tabIndex:-1,autofocus:true,textContent:'Aufgaben'}),body,el('div',{className:'bar'},el('button',{className:'go',textContent:'Schließen',onclick:()=>box.close()})));document.body.append(box);
+const box=el('dialog',{id:'dZiele',className:'broad hub'}),body=el('div');box.append(el('h2',{tabIndex:-1,autofocus:true,textContent:'Fortschritt'}),body);document.body.append(box);
 const rows=(s,weekly)=>standing(s,weekly).filter(q=>q.k).map(({a,k,v})=>{const where=k.place&&!a.done&&api.route?.(a.name),stand=(k.show||plain)(Math.min(v,k.show?v:a.goal),a);
  return el('div',{className:'task'+(a.done?' done':'')},el('i',{ariaHidden:'true',textContent:a.done?'✓':''}),el('div',{},el('div',{className:'pips'},el('b',{textContent:k.text(a)}),el('span',{textContent:a.done?'Geschafft':'+'+(weekly?PAY.woche:PAY.tag)})),
   ...(a.done?[]:[meter(v,a.goal,stand),el('small',{textContent:where?'Zum Beispiel auf „'+where.name+'“, '+dec(where.len/1000)+' km':k.place?'Noch nicht erreicht':stand})])))});
