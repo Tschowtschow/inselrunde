@@ -393,22 +393,22 @@ body.garage #hud{visibility:hidden}
   <div id="gBody" role="tabpanel"></div><div id="gBuy" hidden><p id="gBuyText" role="status"></p><button id="gBuyGo" class="go"></button></div></div></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="accounts.js?v=20261227j"></script>
-<script src="trikots.js?v=20261227j"></script>
-<script src="eastereggs.js?v=20261227j"></script>
-<script src="aufgaben.js?v=20261227j"></script>
-<script src="album.js?v=20261227j"></script>
-<script src="publikum.js?v=20261227j"></script>
-<script src="nordstadt.js?v=20261227j"></script>
-<script src="bergwertung.js?v=20261227j"></script>
-<script src="liga.js?v=20261227j"></script>
-<script src="rundfahrt.js?v=20261227j"></script>
-<script src="kapitel.js?v=20261227j"></script>
-<script src="faehigkeiten.js?v=20261227j"></script>
-<script src="kampagne.js?v=20261227j"></script>
-<script src="loeschen.js?v=20261227j"></script>
-<script src="karriere.js?v=20261227j"></script>
-<script src="ereignisse.js?v=20261227j"></script>
+<script src="accounts.js?v=20261227k"></script>
+<script src="trikots.js?v=20261227k"></script>
+<script src="eastereggs.js?v=20261227k"></script>
+<script src="aufgaben.js?v=20261227k"></script>
+<script src="album.js?v=20261227k"></script>
+<script src="publikum.js?v=20261227k"></script>
+<script src="nordstadt.js?v=20261227k"></script>
+<script src="bergwertung.js?v=20261227k"></script>
+<script src="liga.js?v=20261227k"></script>
+<script src="rundfahrt.js?v=20261227k"></script>
+<script src="kapitel.js?v=20261227k"></script>
+<script src="faehigkeiten.js?v=20261227k"></script>
+<script src="kampagne.js?v=20261227k"></script>
+<script src="loeschen.js?v=20261227k"></script>
+<script src="karriere.js?v=20261227k"></script>
+<script src="ereignisse.js?v=20261227k"></script>
 <script>
 {
 const $=i=>document.getElementById(i), T=self.THREE;
@@ -490,7 +490,9 @@ const WARES={
  'wheel:flach':{price:300},'wheel:mittel':{price:900},'wheel:hoch':{price:1600,level:3},'wheel:scheibe':{price:2800,level:5},'tyre:pannen':{price:100},'tyre:allround':{price:150},'tyre:rennen':{price:400},
  'band:band':{price:80},'band:kork':{price:150},'band:gel':{price:200},'band:zwei':{price:220},'flasche:eine':{price:60},'flasche:zwei':{price:120},'flasche:thermo':{price:180},
  'hand:kurz':{price:80},'hand:lang':{price:120},'socken:kurz':{price:50},'socken:hoch':{price:80},'socken:ringel':{price:140},'schuh:klick':{price:200},
- 'muster:ring':{price:120}, 'muster:streifen':{price:150},'muster:halb':{price:150},'muster:karo':{price:250},'muster:wellen':{price:350},'muster:verlauf':{price:400},'muster:retro':{price:450},'muster:karte':{price:500},'muster:gipfel':{price:500},'muster:abendrot':{price:600},'muster:katze':{price:600},'muster:tropen':{price:650},'muster:pop':{price:700},'muster:moewe':{price:400},'muster:orkan':{price:800,level:3},'muster:lava':{price:900,level:4},'muster:nordlicht':{price:1000,level:5},
+ 'muster:ring':{price:120}, 'muster:streifen':{price:150},'muster:halb':{price:150},'muster:karo':{price:250},'muster:wellen':{price:350},'muster:verlauf':{price:400},'muster:retro':{price:450},'muster:karte':{price:500},'muster:gipfel':{price:500},'muster:abendrot':{price:600},'muster:katze':{price:600},'muster:tropen':{price:650},'muster:pop':{price:700},
+ 'muster:zitrone':{price:300},'muster:kaffee':{price:350},'muster:strick':{price:400},'muster:memphis':{price:450},'muster:dino':{price:450},'muster:kachel':{price:500},'muster:flamingo':{price:550},'muster:mohn':{price:550},'muster:wal':{price:600},'muster:lichter':{price:650},'muster:koi':{price:750},'muster:tiger':{price:800,level:3},'muster:neon':{price:900,level:4},'muster:kosmos':{price:1000,level:5},
+ 'muster:moewe':{price:400},'muster:orkan':{price:800,level:3},'muster:lava':{price:900,level:4},'muster:nordlicht':{price:1000,level:5},
  'lens:dunkel':{price:100},'lens:orange':{price:150},'lens:blau':{price:250},'lens:pink':{price:250},'farbe:kleidung':{price:400},'farbe:rad':{price:400},
  'lack:matt':{price:200},'lack:metallic':{price:500},'lack:sprenkel':{price:600},'lack:carbon':{price:1200,level:3},'lack:gold':{price:4000,level:8},'deko:tasche':{price:100},'deko:wimpel':{price:150},'deko:ente':{price:300},'glow:an':{price:800,level:3},
  'muster:sprint':{how:'Gewinne fünf Ortsschildsprints'},'muster:berg':{how:'Klettere insgesamt 8.849 Höhenmeter, so hoch wie der Mount Everest'},'muster:regenbogen':{how:'Fahre 15 verschiedene Strecken mit Trainer zu Ende'},'muster:gelb':{how:'Gewinne in der Karriere eine Rundfahrt'},'muster:kuppe':{how:'Gewinne die Bergwertung einer Rundfahrt'}}; // 'Merkmal:Auswahl' -> {price, level} zum Kaufen oder {how:'So bekommst du es'} zum Verdienen
