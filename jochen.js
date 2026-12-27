@@ -12,9 +12,9 @@ const trill=(at,len,vol)=>Array.from({length:Math.round(len/.034)},(_,i)=>['tria
 const pfiff=[...trill(0,.17,.07),...trill(.28,.5,.08)];
 
 const cast={id:'jochen',name:'Jochen',typ:'Trainer',info:'',kg:78,f:.96,cda:.31,berg:.5,art:'gleich',
- look:[0x9c2430,0xf4ecd8,'#c98f6b','#85735e',{hair:'licht',helmet:'ohne',lens:'ohne',alter:1,pfeife:1,k:1.03,wide:1.04,frame:'stahl',muster:'ring'}],gruss:'pfeife',
+ look:[0x9c2430,0xf4ecd8,'#b57a55','#85735e',{hair:'licht',helmet:'ohne',lens:'ohne',alter:1,pfeife:1,k:1.03,wide:1.04,frame:'stahl',muster:'ring'}],gruss:'pfeife',
  hallo:SPRUCH,sieg:'Fünfundsechzig! Ich bin FÜNFUNDSECHZIG!',pleite:'Hm. Das war ... ordentlich.',rache:SPRUCH,top:SPRUCH};
-const who={name:'Jochen',rolle:'Trainer, 65',skin:'#cf9a74',hair:'#8d7b66',top:'#9c2430',line:'#f4ecd8',cut:'licht',alter:1,pfeife:1,back:'#c9d3c0'};
+const who={name:'Jochen',rolle:'Trainer, 65',skin:'#cf9a74',hair:'#806c56',brauen:'#6b5743',top:'#9c2430',line:'#f4ecd8',cut:'licht',alter:1,pfeife:1,back:'#c9d3c0'};
 
 const START=['Jochen am Funk. Ich habe die Pfeife dabei. Und Zeit.','Aha, Training. Dann wollen wir mal sehen, was du unter Training verstehst.','Rauf aufs Rad, Rücken lang, Klappe zu. Es geht los.','Warmfahren heißt warm. Nicht lauwarm.'],
  HART=['Und jetzt drücken! Das Pedal hat dir nichts getan, aber das ist egal.','Das hier ist der Teil, für den du gekommen bist!','Nicht auf die Uhr schauen. Die Uhr kann dir nicht helfen.','Atmen! Durch die Nase, durch den Mund, durch die Ohren, mir egal!','Zu meiner Zeit war das der lockere Teil!','Ich bin fünfundsechzig und könnte das im Sitzen. Du SITZT!'],
