@@ -185,6 +185,7 @@ dialog .bar{margin-top:14px}dialog .bar button{background:#f3dfbd}dialog .bar .g
 .btns{display:flex;gap:8px}.dev .btns{flex-direction:column}
 .dev button{background:#f3dfbd}.dev button.go{background:var(--hot)}
 body.lobby #hud,body.garage #start{display:none}
+body.jubel .low>:not(#msg){display:none!important}body.jubel *{cursor:pointer}
 #dRoute{padding:0;width:min(1180px,calc(100vw - 24px));height:calc(100dvh - 24px);max-height:none;max-width:none;overflow:hidden}
 #dRoute[open]{display:grid;grid-template-columns:minmax(300px,380px) 1fr}
 .rlist{overflow-y:auto;overscroll-behavior:contain;padding:16px;border-right:2px solid #f3dfbd}
@@ -364,6 +365,7 @@ body.garage #hud{visibility:hidden}
   <h3>Unterwegs</h3>
   <label class="set"><span><b>Ortsschildsprints</b><small>Mitfahrer fordern dich ab und zu zum Sprint heraus</small></span><input id="sprints" type="checkbox"></label>
   <label class="set"><span><b>Zufallsereignisse</b><small>Lieferaufträge, Ausreißer und Wetterumschwünge</small></span><input id="events" type="checkbox"></label>
+  <label class="set"><span><b>Trainer Jochen</b><small>Treibt dich in Workouts über Funk an, nicht immer höflich</small></span><input id="jochen" type="checkbox"></label>
   <h3>Ton und Bild</h3>
   <label class="set"><span><b>Ton</b><small>Auch mit der Taste M</small></span><input id="ton" type="checkbox"></label>
   <label class="set"><span><b>Lautstärke</b></span><input id="laut" type="range" min="5" max="100" step="5"></label>
@@ -427,37 +429,38 @@ body.garage #hud{visibility:hidden}
   <header><div class="gh"><h2 id="gTitle" tabindex="-1" autofocus></h2><p id="gPurse"></p><button id="gOther"></button><button data-close class="x" aria-label="Schließen">✕</button></div><div class="tabs" id="gTabs" role="tablist"></div><dl id="gStats"></dl></header>
   <div id="gBody" role="tabpanel"></div><div id="gBuy" hidden><p id="gBuyText" role="status"></p><button id="gBuyGo" class="go"></button></div></div></dialog>
 
-<script src="tiere.js?v=20261229c"></script>
-<script src="tiere-formen.js?v=20261229c" async></script>
+<script src="tiere.js?v=20261229p"></script>
+<script src="tiere-formen.js?v=20261229p" async></script>
 <script src="three.min.js?v=0.160.0"></script>
-<script src="leistung.js?v=20261229c"></script>
-<script src="welt.js?v=20261229c"></script>
-<script src="welt-deko.js?v=20261229c"></script>
-<script src="welt-strassen.js?v=20261229c"></script>
-<script src="accounts.js?v=20261229c"></script>
-<script src="trikots.js?v=20261229c"></script>
-<script src="eastereggs.js?v=20261229c"></script>
-<script src="aufgaben.js?v=20261229c"></script>
-<script src="emotes.js?v=20261229c"></script>
-<script src="raeder.js?v=20261229c"></script>
-<script src="fahrer.js?v=20261229c"></script>
-<script src="album.js?v=20261229c"></script>
-<script src="publikum.js?v=20261229c"></script>
-<script src="nordstadt.js?v=20261229c"></script>
-<script src="bergwertung.js?v=20261229c"></script>
-<script src="liga.js?v=20261229c"></script>
-<script src="rundfahrt.js?v=20261229c"></script>
-<script src="kapitel.js?v=20261229c"></script>
-<script src="faehigkeiten.js?v=20261229c"></script>
-<script src="kampagne.js?v=20261229c"></script>
-<script src="rennen.js?v=20261229c"></script>
-<script src="insel.js?v=20261229c"></script>
-<script src="geist.js?v=20261229c"></script>
-<script src="loeschen.js?v=20261229c"></script>
-<script src="karriere.js?v=20261229c"></script>
-<script src="ereignisse.js?v=20261229c"></script>
-<script src="freunde.js?v=20261229c"></script>
-<script src="workouts.js?v=20261229c"></script>
+<script src="leistung.js?v=20261229p"></script>
+<script src="welt.js?v=20261229p"></script>
+<script src="welt-deko.js?v=20261229p"></script>
+<script src="welt-strassen.js?v=20261229p"></script>
+<script src="accounts.js?v=20261229p"></script>
+<script src="trikots.js?v=20261229p"></script>
+<script src="eastereggs.js?v=20261229p"></script>
+<script src="aufgaben.js?v=20261229p"></script>
+<script src="jochen.js?v=20261229p"></script>
+<script src="emotes.js?v=20261229p"></script>
+<script src="raeder.js?v=20261229p"></script>
+<script src="fahrer.js?v=20261229p"></script>
+<script src="album.js?v=20261229p"></script>
+<script src="publikum.js?v=20261229p"></script>
+<script src="nordstadt.js?v=20261229p"></script>
+<script src="bergwertung.js?v=20261229p"></script>
+<script src="liga.js?v=20261229p"></script>
+<script src="rundfahrt.js?v=20261229p"></script>
+<script src="kapitel.js?v=20261229p"></script>
+<script src="faehigkeiten.js?v=20261229p"></script>
+<script src="kampagne.js?v=20261229p"></script>
+<script src="rennen.js?v=20261229p"></script>
+<script src="insel.js?v=20261229p"></script>
+<script src="geist.js?v=20261229p"></script>
+<script src="loeschen.js?v=20261229p"></script>
+<script src="karriere.js?v=20261229p"></script>
+<script src="ereignisse.js?v=20261229p"></script>
+<script src="freunde.js?v=20261229p"></script>
+<script src="workouts.js?v=20261229p"></script>
 <script>
 {
 const $=i=>document.getElementById(i), T=self.THREE;
@@ -469,7 +472,7 @@ const smooth=(v,a,b)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
 let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
 
 /* ================= Einstellungen und Fahrzustand ================= */
-const cfg={kg:75,bike:9,real:50,watt:180,best:0,bests:{},tour:'ring',ftp:200,geist:true,zeit:'tag',wetter:'heiter',ton:true,laut:60,emoCam:true,sprints:true,events:true,grafik:'mittel'};
+const cfg={kg:75,bike:9,real:50,watt:180,best:0,bests:{},tour:'ring',ftp:200,geist:true,zeit:'tag',wetter:'heiter',ton:true,laut:60,emoCam:true,sprints:true,events:true,jochen:true,grafik:'mittel'};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem(accounts.key('inselrunde'))||'{}'))}catch{}
 /* Fahrer und Rad. Jede Auswahl: [Name, kg, Änderung der Luftwiderstandsfläche cdA in m², Rollwiderstand (nur Reifen)].
    Alle Werte sind Richtwerte für einen Fahrer mit 180 cm und 75 kg. „basis“ ist die Grundausstattung: Damit fängt jeder an, alles andere kostet etwas */
@@ -507,7 +510,7 @@ let my=stats();cfg.bike=+my.bike.toFixed(2);
 const save=()=>{try{localStorage.setItem(accounts.key('inselrunde'),JSON.stringify(cfg))}catch{}};
 const ride={d:0,v:5,t:0,up:0,lapT:0,last:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[],climbs:[],trainings:[],test:false,echt:null,skill:false}; /* echt: Tempo, Meter und Höhenmeter ohne die Fähigkeiten des Charakters, nur wenn sie in dieser Fahrt gegolten haben. skill: gelten sie gerade? lapSkill: in dieser Runde? */ // climbs: gefahrene Bergwertungen; test: nach einem Sprung, zählt und speichert nichts; real, lapReal: Sekunden mit echtem Trainer, gesamt und in dieser Runde; trace: Meter in der Runde, siehe Geist
 let ziele=null, album=null, insel=null, gast=null; // Aufgaben (aufgaben.js) und Sammelalbum (album.js)
-let course=null, isle=null, berge=null, work=null, restart=()=>{}, emote=()=>{}, answer=()=>false, career=null, drawCourse=()=>{};
+let course=null, isle=null, berge=null, work=null, restart=()=>{}, emote=()=>{}, jubel=null, jubilate=async()=>{}, answer=()=>false, career=null, drawCourse=()=>{};
 const live={trainer:false,w:0,cad:0,hr:0,at:0,hrAt:0};
 let paused=true, lobby=true, ready=false, dropped=false, cam=0, msgTimer; // lobby: die Startseite ist offen
 const say=(t,ms=5000)=>{if(lobby)return void($('sMsg').textContent=t);$('msg').textContent=t;$('msg').hidden=false;clearTimeout(msgTimer);if(ms)msgTimer=setTimeout(()=>$('msg').hidden=true,ms)};
@@ -2085,16 +2088,24 @@ for(const r of[me,...BOTS.map(b=>b.r),])r.step(0,0,0); // Beine auch dann richti
 const Rt=new V3();
 /* Emote auslösen. Mitfahrer in der Nähe antworten */
 let faceCam=0,answerT=0;
-emote=name=>{if(lobby||garage||!EMOTES[name])return;me.emote(name);for(const q of EMOTES[name].klang||[])sound.tone(...q);if(paused)return;
+emote=name=>{if(lobby||garage||jubel||!EMOTES[name])return;me.emote(name);for(const q of EMOTES[name].klang||[])sound.tone(...q);if(paused)return;
  const near=BOTS.filter(b=>Math.abs(b.d-ride.d)<45&&!b.r.busy&&seen(b)).sort((a,b)=>Math.abs(a.d-ride.d)-Math.abs(b.d-ride.d)).slice(0,3);clearTimeout(answerT);
  near.forEach((b,i)=>{const[e,text]=REPLY[name][Math.random()*REPLY[name].length|0],wait=.9+i*.5+Math.random()*.4;b.r.emote(e,wait);
   if(!i)answerT=setTimeout(()=>{if($('msg').hidden&&!paused)say(b.name+' '+text,2600)},wait*1000)})};
+/* Zieljubel: Nach „Fahrt beendet“ rollt der Fahrer aus und schwingt die Faust, erst danach kommt die Startseite. Jeder Tipp und jede Taste beendet ihn, sobald die Fahrt gespeichert ist */
+jubilate=saved=>new Promise(done=>{
+  const since=performance.now(),L=['pointerdown','click','keydown'],on=e=>{e.preventDefault();e.stopPropagation();if(e.type!=='pointerdown'&&!e.repeat&&performance.now()-since>400)jubel?.end()},away=()=>{if(document.hidden)jubel?.end()};
+  const late=setTimeout(()=>jubel?.end(),15000); // falls keine Bilder mehr gerechnet werden
+  jubel={v:clamp(ride.v,2.5,6),async end(){if(this.over)return;this.over=true;clearTimeout(late);await saved;jubel=null;for(const n of L)removeEventListener(n,on,true);document.removeEventListener('visibilitychange',away);document.body.classList.remove('jubel');me.hush();done()}};
+  for(const n of L)addEventListener(n,on,true);document.addEventListener('visibilitychange',away);document.body.classList.add('jubel');me.hush();me.emote('ziel')});
+const rollOut=dt=>{if(!me.busy)return jubel.end();jubel.v*=Math.exp(-dt*.12);if(closed||(ride.d+(way.off||0))/STEP<N-4)ride.d+=jubel.v*dt; // die Aufzeichnung ist schon gespeichert
+  for(const b of BOTS)if(seen(b)){b.d+=b.v*dt;b.r.step(dt,b.v,b.v<1?0:82)}};
 /* Während des eigenen Emotes schwenkt die Kamera um den Fahrer herum nach vorn */
 const faceMe=(dt,p)=>{const on=me.busy&&cfg.emoCam&&!self.turnOpen&&!still,cutTo=cam===2&&me.busy;faceCam=cutTo?+!!on:clamp(faceCam+(on?dt:-dt)/.8,0,cam===2?0:1);
  if(cutTo&&!on){at(ride.d-6.2,want);want.x-=Rt.z*2;want.z+=Rt.x*2;want.y+=2.35;wl.copy(p);wl.y+=1.2;return} // Ich-Sicht ohne Schwenk: kurz von hinten
  if(!faceCam)return;for(const b of BOTS)if(b.r.g.visible&&b.r.g.position.distanceTo(eye)<2.9)b.r.g.visible=false; // wer direkt vor der Kamera fährt, würde den Fahrer verdecken
- const q=smooth(faceCam,0,1),head=Math.atan2(Rt.x,Rt.z),dx=want.x-p.x,dz=want.z-p.z;let rel=(Math.atan2(dx,dz)-head+PI*4.75)%(2*PI)-PI*.75;if(cam===2)rel=.5; // -135° bis 225°, damit der Weg nie durch den Fahrer führt
- const a=head+mix(rel,rel<0?-.5:.5,q),l=mix(Math.hypot(dx,dz),3.1,q),lag=cam===2||paused?0:ride.v/7*q;want.set(p.x+Math.sin(a)*l+Rt.x*lag,mix(want.y,p.y+1.55,q),p.z+Math.cos(a)*l+Rt.z*lag); // lag: die Kamera läuft dem Ziel sonst hinterher
+ const q=smooth(faceCam,0,1),head=Math.atan2(Rt.x,Rt.z),dx=want.x-p.x,dz=want.z-p.z;let rel=(Math.atan2(dx,dz)-head+PI*4.75)%(2*PI)-PI*.75;if(cam===2)rel=.5;if(jubel&&rel>0)rel-=2*PI; // Zieljubel von rechts, dort schwingt die Faust; -135° bis 225°, damit der Weg nie durch den Fahrer führt
+ const a=head+mix(rel,jubel?-.7:rel<0?-.5:.5,q),l=mix(Math.hypot(dx,dz),3.1,q),lag=jubel?jubel.v/7*q:cam===2||paused?0:ride.v/7*q;want.set(p.x+Math.sin(a)*l+Rt.x*lag,mix(want.y,p.y+1.55,q),p.z+Math.cos(a)*l+Rt.z*lag); // lag: die Kamera läuft dem Ziel sonst hinterher
  want.y=Math.max(want.y,ground(want.x,want.z)+.8);wl.lerp(_a2.copy(p).addScaledVector(Rt,lag).setY(p.y+1.02),q)};
 const put=(r,d,x,lean)=>{at(d,r.g.position);dirAt(d,Rt);r.g.rotation.y=Math.atan2(Rt.x,Rt.z);r.g.rotation.x=-Math.asin(Rt.y);r.g.position.x-=Rt.z*x;r.g.position.z+=Rt.x*x;r.g.position.y+=.05*(1-Math.abs(x)/4);r.g.rotation.z=lean};
 const bend=(d,v)=>{dirAt(d-8,_a2);dirAt(d+8,_b2);const c=(_a2.z*_b2.x-_a2.x*_b2.z)/16;return clamp(-v*v*c/9.81*.8,-.35,.35)},_a2=new V3(),_b2=new V3();
@@ -2495,6 +2506,7 @@ const tick=dt=>{
       if(!ride.log.length){hideUndo();wipe?.start(rideId=Date.now())}
       ride.log.push([ride.log.length?Date.now():rideId,+d.toFixed(1),+y.toFixed(1),Math.round(w),Math.round(cad),now-live.hrAt<5000?live.hr:0,...(q?[Math.round(q.x*10)/10,Math.round(q.z*10)/10]:[])]);if(ride.log.length%30===0){keepRide();cheer()}}
   }
+  if(jubel)rollOut(dt);
   erg=goal!==null&&!noErg&&!!control;pedal+=(cad-pedal)*Math.min(1,dt);
   if(goal!==null&&!noErg&&!paused)target(goal);else simulate(paused?0:grade);
   const rock=paused?0:Math.min(1,ride.v/5);
@@ -2505,7 +2517,7 @@ const tick=dt=>{
   else if(cam===0){at(ride.d-6.2,want);want.x-=Rt.z*2;want.z+=Rt.x*2;want.y+=2.35;at(ride.d+9,wl);wl.x-=Rt.z*.7;wl.z+=Rt.x*.7;wl.y+=1.1}
   else if(cam===1){want.set(p.x-Rt.z*5+Rt.x*2.5,p.y+1.5,p.z+Rt.x*5+Rt.z*2.5);want.y=Math.max(want.y,ground(want.x,want.z)+1);wl.copy(p);wl.y+=.9}
   else{want.copy(p).addScaledVector(Rt,.45);want.y+=1.7;at(ride.d+16,wl);wl.y+=1}
-  if(!lobby&&!garage)faceMe(dt,p);if(paused&&!garage&&me.busy)me.step(dt,0,0);
+  if(!lobby&&!garage)faceMe(dt,p);if(paused&&!garage&&me.busy)me.step(dt,jubel?.v||0,jubel?50:0);
   const e=first||cam===2?1:1-Math.exp(-dt*7);eye.lerp(want,e);look.lerp(wl,e);first=false;me.g.visible=lobby||cam!==2||!!me.busy;
   if(garage){me.g.visible=true;if(!queued&&!me.busy&&want_?.startsWith('emote:'))me.emote(want_.slice(6),.35);me.step(dt,0,28);if(!drag)spin+=dt*.18;const a=Math.atan2(Rt.x,Rt.z)+spin;
     eye.set(p.x+Math.sin(a)*gDist,p.y+1.35,p.z+Math.cos(a)*gDist);eye.y=Math.max(eye.y,ground(eye.x,eye.z)+.5);look.copy(p);look.y+=.93}
@@ -2525,7 +2537,7 @@ const size=()=>{const w=innerWidth,h=innerHeight;R.setSize(w,h,false);C.aspect=w
   C.fov=w<h?72:58;const wide=innerWidth>=700&&w>h||w>=900;C.setViewOffset(w,h,lobby&&w>=1080?-w*.015:0,h*(lobby?wide?0:.33:w<h?.13:.06),w,h);C.updateProjectionMatrix();eng=[3,2.4,1.8,1.2,1][Fein.detail]*2*Math.tan(C.fov*PI/360)/R.domElement.height};
 addEventListener('resize',size);detailTo();
 let prev=0,due=0,sick=0,dark=false;const loop=t=>{if(!self.__hold)requestAnimationFrame(loop); // zuerst das nächste Bild bestellen: Ein Fehler darf die Schleife nicht beenden
- if(dark||t<due-2)return;cap=Fein.fps===30||(paused||lobby)&&!drag&&!probe?30:60;due=Math.max(due,t-1000/cap)+1000/cap; // schnelle Bildschirme lassen Bilder aus
+ if(dark||t<due-2)return;cap=Fein.fps===30||(paused||lobby)&&!drag&&!probe&&!jubel?30:60;due=Math.max(due,t-1000/cap)+1000/cap; // schnelle Bildschirme lassen Bilder aus
  const raw=(t-prev)/1000||0,dt=Math.min(.1,raw),a=performance.now();prev=t;leistung.ablesen();
  try{if(probe)film(dt);else tick(dt);if(garage)develop();leistung.messen(()=>R.render(S,C));sick=0}catch(e){leistung.notiere('Bild',e);if(!sick++)console.error(e);if(sick===30){setPause(true);keepRide();say('Da stimmt etwas nicht. Deine Fahrt ist gespeichert, bitte lade die Seite neu.',20000)}}
  const js=performance.now()-a;leistung.sammle(raw,js);if(!garage)leistung.bild(raw,js,cap,!paused&&!lobby)};
@@ -2722,6 +2734,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&lock)awak
 function setPause(p){
   if(lobby)p=true; // gefahren wird erst nach „Losfahren“
   if(!p&&sumLive){if($('dSum').open)return $('dSum').close();sumLive=false} // auch über die Lenkertasten; das Schließen fährt weiter
+  if(!p&&jubel)return jubel.end(); // auch über die Lenkertasten
   if(!p&&ride.done)return restart();
   if(!p&&ride.real&&!live.trainer)return say('Der Trainer ist getrennt. Verbinde ihn neu oder starte im Pausenmenü neu.',9000);
   if(p)letGo();paused=p;$('bPause').textContent=p?'Weiter':'Pause';if(!p)$('dMenu').close();showActs()}
@@ -2755,7 +2768,7 @@ const showEmo=on=>{if(on)listEmo();$('emo').hidden=!on;$('bEmo').setAttribute('a
 const doEmote=name=>{showEmo(false);if(konto.owns('emote:'+name))emote(name)};
 const stepEmote=()=>{const i=emoAt<0?(EMO[2]?2:0):(emoAt+1)%EMO.length;showEmo(true);emoAt=i;const b=$('emo').children[i];b.dataset.on='';b.scrollIntoView({block:'nearest'});emoT=setTimeout(()=>doEmote(EMO[i][0]),1100)};
 konto.watch(()=>{EMO=myEmo();if(!$('emo').hidden)listEmo()});
-$('bEmo').onclick=()=>showEmo($('emo').hidden);$('emoCam').checked=cfg.emoCam;$('emoCam').onchange=e=>{cfg.emoCam=e.target.checked;save()};
+$('bEmo').onclick=()=>showEmo($('emo').hidden);$('emoCam').checked=cfg.emoCam;$('emoCam').onchange=e=>{cfg.emoCam=e.target.checked;save()};$('jochen').checked=cfg.jochen;$('jochen').onchange=e=>{cfg.jochen=e.target.checked;save()};
 document.addEventListener('pointerdown',awake,{once:true});
 /* ================= Menüs ohne Maus: Pfeiltasten oder Steuerkreuz springen zum nächsten Knopf in dieser Richtung ================= */
 const HITS='button:not(:disabled),a[href],input:not(:disabled),summary,[tabindex="0"]';
@@ -2820,7 +2833,10 @@ async function trained(o,text){
 $('dSum').addEventListener('close',()=>{if(!sumLive)return;sumLive=false;setPause(false)});
 $('sumEnd').onclick=()=>{sumLive=false;$('dSum').close();finish('Training und Fahrt beendet.')};
 async function finish(text){
-  stopWork();const seen=ride.log.length-sumAt<5,short=ride.real<60,rec=ride.log.length>9&&record();const saved=keepRide();ride.done=true;setPause(true);await saved;openStart();
+  stopWork();const seen=ride.log.length-sumAt<5,short=ride.real<60,rec=ride.log.length>9&&record();const saved=keepRide();ride.done=true;setPause(true);
+  if(!lobby&&!$('garage').open&&!document.hidden&&!ride.test&&ride.t>10&&ride.d>30){showEmo(false);say((text||'Fahrt beendet.')+' Tippe irgendwo, um weiterzugehen.',0);await jubilate(saved)} // gespeichert wird nebenher
+  await saved;
+  openStart();
   say((text||'Fahrt beendet.')+(ride.test?' Testfahrten nach einem Sprung werden nicht gespeichert.':short?' Gespeichert werden nur Fahrten mit Trainer ab einer Minute.':' Du findest sie unter „Fahrten“.'),9000);
   sumAt=-9;konto.news();if(rec&&!seen)openSum(rec,!short);else if(!rec&&!short)openRides();
 }
