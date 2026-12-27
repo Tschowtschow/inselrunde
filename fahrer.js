@@ -187,7 +187,7 @@ const rider=(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})=>{
   const act=dt=>{const E=EMOTES[mood];mt+=dt;if(mt<0)return;
     if(mt>=E.len){mood=next;next='';mt=0;if(!mood)hush();return}
     if(!arms[0].H)wakeUp();free=true;
-    const w=smooth(mt,0,.42)*(1-smooth(mt,E.len-.48,E.len)),up=(E.sit||0)*w,R_=2*UA,L=lean-up,c=Math.cos(L),i=Math.sin(L);
+    const w=smooth(mt,0,.42)*(1-smooth(mt,E.len-.48,E.len)),up=(E.sit?.call?E.sit(mt):E.sit||0)*w,R_=2*UA,L=lean-up,c=Math.cos(L),i=Math.sin(L);
     hips.rotation.x=lean*.4-up*.35;nod(L);const eyes=E.look?.(mt)||[0,E.turn||0];hd.rotation.set(.1+lean*.15-up*.15+eyes[0]*w,eyes[1]*w,(eyes[2]||0)*w);
     for(const a of arms){const s=a.s,sy=hy+a.ry*c-a.rz*i,sz=hz+a.ry*i+a.rz*c,p=E.arm(s,mt),v=p?w:0;
       _h.set(a.hx,a.wy,a.wz);_o.copy(a.pole);facing(_q0,[0,-.3,1],[0,-1,0]);
