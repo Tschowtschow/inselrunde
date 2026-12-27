@@ -38,7 +38,7 @@ const gelaende=({fbm,noise,hash})=>{
   riesen:(x,z,m)=>smooth(m,.01,.1)*(8+70*fbm(x/800+3,z/800))+smooth(m,.12,.4)*170*Math.pow(fbm(x/1900+9,z/1900+2),1.3)};
  const W=LAENDER.map(()=>0);
  return(x,z,alt)=>{const[m0,h0]=alt(x,z),n=(fbm(x/2600+3,z/2600+8)-.5)*.62;let M=m0,any=false;
-  for(let i=0;i<LAENDER.length;i++){const l=LAENDER[i],dx=(x-l.x)/l.a,dz=(z-l.z)/l.b,r=dx*dx+dz*dz;W[i]=r<2.2?l.k*(1-Math.sqrt(r))+n:-9;if(W[i]>-.2)any=true;if(W[i]>M)M=W[i]}
+  for(let i=0;i<LAENDER.length;i++){const l=LAENDER[i],dx=(x-l.x)/l.a,dz=(z-l.z)/l.b,r=dx*dx+dz*dz;W[i]=r<2.2?l.k*(1-Math.sqrt(r))+n-.8*smooth(z,-3900,-3000):-9;if(W[i]>-.2)any=true;if(W[i]>M)M=W[i]}
   if(!any)return h0;if(M<-.04)return-16;
   const base=-16+20*smooth(M,-.04,.012);let s=0,h=0,w=smooth(m0-M,-.17,0);if(w){s=w;h=w*(h0-(m0<-.04?-16:-16+20*smooth(m0,-.04,.012)))}
   for(let i=0;i<LAENDER.length;i++){w=smooth(W[i]-M,-.17,0);if(w){s+=w;h+=w*form[LAENDER[i].id](x,z,W[i])}}
