@@ -471,7 +471,8 @@ const PARTS={
  helm:{basis:['Einfacher Helm',0,.001],luft:['Belüfteter Helm',0,0],aero:['Aerohelm',0,-.006]},
  kit:{basis:['Shirt und Radhose',0,.004],weit:['Lockerer Schnitt',0,.003],eng:['Enger Schnitt',0,0],anzug:['Aeroanzug',0,-.008]},
  frame:{basis:['Altes Rad',7.4,.002],allround:['Allrounder',6.6,0],berg:['Bergrad',5.3,.001],aero:['Aerorad',6.4,-.012],stahl:['Stahlklassiker',7,.002],
-  falke:['Falke',6.9,-.016],holz:['Bootsbauer',6.9,.001],tiefsee:['Tiefsee',6.1,-.012],gletscher:['Gletscher',4.9,-.001],glut:['Glutkern',5.8,-.011],nordlicht:['Nordlicht',5.5,-.015]}, // ab Falke besondere Räder, gebaut in raeder.js
+  falke:['Falke',6.9,-.016],holz:['Bootsbauer',6.9,.001],tiefsee:['Tiefsee',6.1,-.012],gletscher:['Gletscher',4.9,-.001],glut:['Glutkern',5.8,-.011],nordlicht:['Nordlicht',5.5,-.015],
+  bambus:['Bambus',6.3,0],zucker:['Zuckerstange',6.4,-.006],neon:['Neonnacht',6.3,-.013],koralle:['Korallenriff',6.2,-.005],prisma:['Prisma',5.6,-.01],gewitter:['Gewitter',5.7,-.012],geist:['Geisterrad',4.8,-.004],drache:['Drache',5.9,-.01],dampf:['Dampfross',7.4,-.006],sterne:['Milchstraße',6,-.011]}, // ab Falke besondere Räder, gebaut in raeder.js
  wheel:{basis:['Einfache Felgen',1.95,.001],flach:['Alu, flach',1.75,0],mittel:['Carbon, 45 mm',1.4,-.004],hoch:['Carbon, 65 mm',1.6,-.007],scheibe:['Scheibe hinten',1.95,-.01],drei:['Dreizack',1.6,-.009],sonne:['Sonnenrad',1.3,-.005],polar:['Polarstern',1.4,-.01]},
  tyre:{basis:['Einfache Reifen',.7,0,.0045],pannen:['Pannenschutz',.75,0,.0042],allround:['Allroundreifen',.65,0,.004],rennen:['Rennreifen',.55,0,.003]}};
 const trikots=self.trikots({T,ani:8,mobile:matchMedia('(pointer:coarse)').matches}); // Trikotgrafiken, siehe trikots.js
@@ -542,6 +543,11 @@ const WARES={
  'frame:holz':{how:'Fahre acht Wochen in Folge',goal:8,value:z=>z.weeks,unit:'Wochen in Folge'},'frame:tiefsee':{how:'Sammle 50 Entdeckungen im Album',goal:50,value:z=>z.album,unit:'Entdeckungen'},
  'frame:gletscher':{how:'Hol dir an 30 Bergwertungen eine Medaille',goal:30,value:z=>z.climbs,unit:'Bergwertungen'},'frame:glut':{how:'Hol dir 15-mal Gold am Berg',goal:15,value:z=>z.gold,unit:'Goldmedaillen'},
  'frame:nordlicht':{how:'Klettere insgesamt 50.000 Höhenmeter',goal:50000,value:z=>z.up,unit:'Höhenmeter'},
+ 'frame:bambus':{price:1500,level:3},'frame:zucker':{price:2500,level:4},'frame:neon':{price:8000,level:11},
+ 'frame:koralle':{how:'Fahre 12 verschiedene Strecken mit Trainer zu Ende',goal:12,value:z=>z.tours,unit:'Strecken'},'frame:prisma':{how:'Schaffe 100 Aufgaben',goal:100,value:z=>z.tasks,unit:'Aufgaben'},
+ 'frame:gewitter':{how:'Schaffe 30 Zufallsereignisse',goal:30,value:z=>z.events,unit:'Ereignisse'},'frame:geist':{how:'Schaffe 30 Tage in Folge eine Tagesaufgabe',goal:30,value:z=>z.streak,unit:'Tage in Folge'},
+ 'frame:drache':{how:'Gewinne 40 Duelle gegen Rivalen',goal:40,value:z=>z.rivals,unit:'Duelle'},'frame:dampf':{how:'Leiste insgesamt 25.000 Kilojoule Arbeit',goal:25000,value:z=>z.kj,unit:'kJ'},
+ 'frame:sterne':{how:'Fahre 100 km am Stück',goal:100,value:z=>z.far/1000,unit:'km am Stück'},
  'wheel:sonne':{how:'Gewinne 25 Ortsschildsprints',goal:25,value:z=>z.sprints,unit:'Sprintsiege'},'wheel:polar':{how:'Fahre insgesamt 5.000 km',goal:5000,value:z=>z.d/1000,unit:'km'},
  'muster:sprint':{how:'Gewinne fünf Ortsschildsprints'},'muster:berg':{how:'Klettere insgesamt 8.849 Höhenmeter, so hoch wie der Mount Everest'},'muster:regenbogen':{how:'Fahre 15 verschiedene Strecken mit Trainer zu Ende'},'muster:gelb':{how:'Gewinne in der Karriere eine Rundfahrt'},'muster:kuppe':{how:'Gewinne die Bergwertung einer Rundfahrt'},'muster:eroberer':{how:'Erobere drei Regionen, indem du dort jede Straße fährst'}}; // 'Merkmal:Auswahl' -> {price, level} zum Kaufen oder {how:'So bekommst du es'} zum Verdienen
 for(const[id,,ware]of self.emoteList)if(ware)WARES['emote:'+id]=ware; // Emotes aus emotes.js
@@ -1948,7 +1954,7 @@ function settleDuel(lead){ // lead: Vorsprung in Metern im Ziel, negativ bei ein
   say(t,9000)}
 /* Der Geist: dein eigener Fahrer, durchscheinend und ohne Schatten */
 let spirit=null;
-const haunt=()=>{spirit=myRider();spirit.step(0,0,0);spirit.g.traverse(q=>{if(!q.isMesh)return;q.castShadow=false;const m=q.material;if(m.isShaderMaterial){q.visible=false;return}if(m.transparent)return;
+const haunt=()=>{spirit=myRider();spirit.step(0,0,0);spirit.g.traverse(q=>{if(!q.isMesh)return;q.castShadow=false;const m=q.material;if(m.isShaderMaterial){if(m.blending===T.AdditiveBlending){q.visible=false;return}m.dispose();return void(q.material=std(0xbfe9ff,{transparent:true,opacity:.42,roughness:1,emissive:0x3f7f9c,emissiveIntensity:.55}))}if(m.transparent)return;
  Object.assign(m,{transparent:true,opacity:.42,roughness:1,metalness:0});m.color.lerp(new T.Color(0xbfe9ff),.65);m.emissive?.set(0x3f7f9c);m.emissiveIntensity=.55});S.add(spirit.g)};
 const spook=dt=>{const g=!lobby&&!garage&&rival();if(!g){if(spirit)spirit.g.visible=false;return}
  if(!spirit)haunt();const d=ghostAt(g,ride.lapT),v=paused||d>=g.len?0:(ghostAt(g,ride.lapT+1)-ghostAt(g,Math.max(0,ride.lapT-1)))/Math.min(2,ride.lapT+1);
@@ -2511,7 +2517,7 @@ const showShop=B=>{let left=0;const put=(title,ids)=>{if(!ids.length)return;left
   for(const[,key]of AISLES[aisle][1])put('Nur zu verdienen',shelf(key).filter(id=>WARES[id].how));
   if(!left)B.append(mk('p',{textContent:'Hier hast du schon alles gekauft.'}));
   B.append(mk('p',{className:'fine',textContent:'Tippe etwas an, um es anzuprobieren. Münzen gibt es für Fahrten mit Trainer: 10 je Kilometer, 1 je 4 Höhenmeter und 50 extra für eine neue Bestzeit, dazu Abzeichen.'}))};
-const paintable=()=>!['holz','tiefsee','gletscher','glut','nordlicht'].includes(fit.frame); // die anderen haben ihre eigene Oberfläche, ohne Lack und Farbe
+const paintable=()=>!finest||finest.plain(fit.frame); // die anderen haben ihre eigene Oberfläche, ohne Lack und Farbe
 const showOwn=B=>{
   for(const[title,key,a,lo,hi,say]of FORM[tab]){
     if(key==='lack'&&!paintable())continue;
