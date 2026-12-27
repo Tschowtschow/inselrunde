@@ -66,7 +66,8 @@ button.go{background:var(--hot);color:#2a0a02}
 dialog h2:focus{outline:0}.byKey :focus{outline:4px solid var(--hot);outline-offset:2px}.byKey .go:focus{outline-color:var(--ink)}.byKey h2:focus{outline:0}
 .dh{position:sticky;top:-22px;z-index:3;display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 12px;margin:-22px -22px 14px;padding:14px 16px 12px 22px;background:var(--paper);border-bottom:2px solid #f3dfbd}
 .dh h2{margin:0}.x{width:48px;min-height:48px;padding:0;background:#f3dfbd;font-size:20px}
-.tabs{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px;padding-right:6px}.tabs button,.dh~div>.bar:first-child button[aria-pressed]{padding:0 4px;background:#f3dfbd;font-size:17px;min-height:48px}.tabs [aria-current],.dh~div>.bar:first-child button[aria-pressed=true]{background:var(--ink);color:#fff}
+.won{display:block;width:100%;border-radius:12px;background:var(--sea)}
+.tabs{grid-column:1/-1;display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px;padding-right:6px}.tabs button,.dh~div>.bar:first-child button[aria-pressed]{padding:0 4px;background:#f3dfbd;font-size:17px;min-height:48px}.tabs [aria-current],.dh~div>.bar:first-child button[aria-pressed=true]{background:var(--ink);color:#fff}
 .dh+*>h3:first-child,.dh+h3{margin-top:0}
 #dMenu{width:min(620px,calc(100vw - 24px));padding:24px}#dMenu h2{font-size:34px;margin:0}#mInfo{font-size:19px}#mGo{width:100%;min-height:68px;font-size:25px}
 .menu{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}.menu button{display:grid;justify-items:center;align-content:center;gap:6px;min-height:96px;padding:8px 4px;background:#f3dfbd;font-size:17px}
@@ -77,7 +78,7 @@ dialog .set input[type=checkbox]{appearance:none;position:relative;width:58px;he
 .keys{width:100%;border-collapse:collapse;margin-bottom:10px}.keys th,.keys td{text-align:left;padding:7px 8px 7px 0;border-top:2px solid #f3dfbd;vertical-align:top}.keys th{font-weight:500}.keys td{font-weight:700}.keys thead th{font-size:14px;border:0}
 dialog h3{margin:18px 0 8px;font-size:19px}
 dialog input[type=url],dialog input[type=text]{width:100%;height:44px;border:2px solid var(--ink);border-radius:8px;background:#fff;padding:0 10px}
-dialog label.wide{display:block}
+dialog label.wide{display:block}dialog select{display:block;width:100%;min-height:48px;margin-top:6px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-weight:700;padding:0 10px}
 dialog .pick{display:block;width:100%;text-align:left;margin:0 0 8px;padding:8px 14px;background:#f3dfbd}
 .pick small,.item small{display:block;font-weight:500;font-size:14px}
 dialog .pick[aria-pressed=true]{outline:3px solid var(--sea);outline-offset:-3px}
@@ -122,7 +123,7 @@ dialog .bar{margin-top:14px}dialog .bar button{background:#f3dfbd}dialog .bar .g
 .path{list-style:none;margin:16px 0 0;padding:0}.path li{position:relative}.path li+li::before{content:"";position:absolute;left:35px;top:-8px;height:16px;width:4px;background:#f3dfbd}
 .path button{display:flex;width:100%;align-items:center;gap:12px;background:none;text-align:left;padding:6px 12px;min-height:62px;line-height:1.2}.path button>span:nth-child(2){flex:1}.path b,.path small{display:block}.path small{font-weight:500;font-size:14px}.path button:disabled{color:inherit;cursor:default}.path button:not(:disabled):hover{background:#f3dfbd}.path .portrait{border-width:3px;border-color:#f3dfbd}.path .done .portrait{border-color:#2f9e44}.path .now .portrait{border-color:var(--hot)}.path .shut .portrait{filter:grayscale(1) brightness(.55) opacity(.45)}.path .shut b{font-weight:500}
 .soon{margin:0 0 8px!important}.soon b,.soon small{display:block}.soon small{font-size:15px}
-@media(max-width:560px){.tabs{grid-template-columns:repeat(3,1fr)}.menu{gap:8px;grid-template-columns:1fr 1fr}.menu button{display:flex;justify-content:flex-start;align-items:center;gap:10px;min-height:54px;padding:4px 12px}.set b{line-height:1.2}#bar .pow{flex:1 1 100%}#acts{flex:1 1 auto}#acts button{flex:1;padding:0 8px}#bPause{min-width:96px}#stFace .portrait{width:92px!important;height:92px!important}#stText{font-size:18px}.speech{padding:14px 16px}#funk{font-size:16px}.brief{align-items:flex-start}.brief .portrait{width:72px!important;height:72px!important}}
+@media(max-width:700px){.tabs{grid-template-columns:repeat(4,1fr)}}@media(max-width:560px){.menu{gap:8px;grid-template-columns:1fr 1fr}.menu button{display:flex;justify-content:flex-start;align-items:center;gap:10px;min-height:54px;padding:4px 12px}.set b{line-height:1.2}#bar .pow{flex:1 1 100%}#acts{flex:1 1 auto}#acts button{flex:1;padding:0 8px}#bPause{min-width:96px}#stFace .portrait{width:92px!important;height:92px!important}#stText{font-size:18px}.speech{padding:14px 16px}#funk{font-size:16px}.brief{align-items:flex-start}.brief .portrait{width:72px!important;height:72px!important}}
 @media(max-height:760px){.low:has(#mission:not([hidden])) .prof .stats span:nth-child(n+3){display:none}}
 .cols12{display:grid;grid-template-columns:repeat(12,1fr);height:150px;align-items:end;border-bottom:1px solid var(--ink)}
 .cols12 button{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-height:0;padding:0;background:none;border-radius:0;font-size:13px}
@@ -196,7 +197,7 @@ body.lobby #hud,body.garage #start{display:none}
 .rprof{position:relative}.rprof svg{display:block;width:100%;height:84px}
 #dRoute .rprof input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:crosshair}
 .rprof:focus-within{outline:3px solid var(--ink);outline-offset:2px;border-radius:4px}
-#rRead{font-variant-numeric:tabular-nums}
+#rRead{font-variant-numeric:tabular-nums}#rMore{flex:0 1 auto;min-height:56px;max-height:46%;overflow:auto}#rMore h3{margin-top:0}#rGeist h3{margin-top:14px}
 #dRoute .rview .bar{margin:0}
 @media(max-width:699px){#dRoute[open]{grid-template-columns:1fr;grid-template-rows:62% 1fr}.rlist{order:2;border-right:0;border-top:2px solid #f3dfbd;padding:12px}.rview{padding:12px;gap:6px}.rview h2{font-size:22px}.rprof svg{height:48px}}
 @media(max-height:480px){.rview{padding:10px;gap:4px}.rview h2{font-size:20px}.rprof svg{height:34px}#rMap{min-height:60px}#dRoute .bar button{min-height:40px}}
@@ -367,7 +368,7 @@ body.garage #hud{visibility:hidden}
   <div class="rview"><div class="rhead"><button data-close aria-label="Schließen">✕</button><h2 id="rName" tabindex="-1" autofocus></h2><p id="rInfo"></p></div>
     <svg id="rMap" role="img"></svg>
     <div class="rprof"><svg id="rProf" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"></svg><input id="rAt" type="range" min="0" max="1000" value="0" aria-label="Punkt auf der Strecke"></div>
-    <p id="rRead"></p><div id="rBerg"></div>
+    <p id="rRead"></p><div id="rMore"><div id="rBerg"></div><div id="rGeist"></div></div>
     <div class="bar"><button id="rGo" class="go"></button><button id="rAll" aria-pressed="false">Ganze Karte</button><button id="rDel">Löschen</button></div></div></dialog>
 <dialog id="dSky"><h2 tabindex="-1" autofocus>Tageszeit und Wetter</h2>
   <h3>Tageszeit</h3><div class="opts" id="skyTime"></div><h3>Wetter</h3><div class="opts" id="skyAir"></div>
@@ -394,25 +395,28 @@ body.garage #hud{visibility:hidden}
   <header><div class="gh"><h2 id="gTitle" tabindex="-1" autofocus></h2><p id="gPurse"></p><button id="gOther"></button><button data-close class="x" aria-label="Schließen">✕</button></div><div class="tabs" id="gTabs" role="tablist"></div><dl id="gStats"></dl></header>
   <div id="gBody" role="tabpanel"></div><div id="gBuy" hidden><p id="gBuyText" role="status"></p><button id="gBuyGo" class="go"></button></div></div></dialog>
 
-<script src="tiere.js?v=20261228f"></script>
-<script src="tiere-formen.js?v=20261228f" async></script>
+<script src="tiere.js?v=20261228g"></script>
+<script src="tiere-formen.js?v=20261228g" async></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="accounts.js?v=20261228f"></script>
-<script src="trikots.js?v=20261228f"></script>
-<script src="eastereggs.js?v=20261228f"></script>
-<script src="aufgaben.js?v=20261228f"></script>
-<script src="album.js?v=20261228f"></script>
-<script src="publikum.js?v=20261228f"></script>
-<script src="nordstadt.js?v=20261228f"></script>
-<script src="bergwertung.js?v=20261228f"></script>
-<script src="liga.js?v=20261228f"></script>
-<script src="rundfahrt.js?v=20261228f"></script>
-<script src="kapitel.js?v=20261228f"></script>
-<script src="faehigkeiten.js?v=20261228f"></script>
-<script src="kampagne.js?v=20261228f"></script>
-<script src="loeschen.js?v=20261228f"></script>
-<script src="karriere.js?v=20261228f"></script>
-<script src="ereignisse.js?v=20261228f"></script>
+<script src="accounts.js?v=20261228g"></script>
+<script src="trikots.js?v=20261228g"></script>
+<script src="eastereggs.js?v=20261228g"></script>
+<script src="aufgaben.js?v=20261228g"></script>
+<script src="album.js?v=20261228g"></script>
+<script src="publikum.js?v=20261228g"></script>
+<script src="nordstadt.js?v=20261228g"></script>
+<script src="bergwertung.js?v=20261228g"></script>
+<script src="liga.js?v=20261228g"></script>
+<script src="rundfahrt.js?v=20261228g"></script>
+<script src="kapitel.js?v=20261228g"></script>
+<script src="faehigkeiten.js?v=20261228g"></script>
+<script src="kampagne.js?v=20261228g"></script>
+<script src="rennen.js?v=20261228g"></script>
+<script src="insel.js?v=20261228g"></script>
+<script src="geist.js?v=20261228g"></script>
+<script src="loeschen.js?v=20261228g"></script>
+<script src="karriere.js?v=20261228g"></script>
+<script src="ereignisse.js?v=20261228g"></script>
 <script>
 {
 const $=i=>document.getElementById(i), T=self.THREE;
@@ -459,7 +463,7 @@ const stats=(f=fit,kg=cfg.kg)=>{let bike=0,cda=.07+.25*(f.cm/180)**.725*(kg/75)*
 let my=stats();cfg.bike=+my.bike.toFixed(2);
 const save=()=>{try{localStorage.setItem(accounts.key('inselrunde'),JSON.stringify(cfg))}catch{}};
 const ride={d:0,v:5,t:0,up:0,lapT:0,last:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[],climbs:[],trainings:[],test:false,echt:null,skill:false}; /* echt: Tempo, Meter und Höhenmeter ohne die Fähigkeiten des Charakters, nur wenn sie in dieser Fahrt gegolten haben. skill: gelten sie gerade? lapSkill: in dieser Runde? */ // climbs: gefahrene Bergwertungen; test: nach einem Sprung, zählt und speichert nichts; real, lapReal: Sekunden mit echtem Trainer, gesamt und in dieser Runde; trace: Meter in der Runde, siehe Geist
-let ziele=null, album=null; // Aufgaben (aufgaben.js) und Sammelalbum (album.js)
+let ziele=null, album=null, insel=null, gast=null; // Aufgaben (aufgaben.js) und Sammelalbum (album.js)
 let course=null, isle=null, berge=null, work=null, restart=()=>{}, emote=()=>{}, answer=()=>false, career=null, drawCourse=()=>{};
 const live={trainer:false,w:0,cad:0,hr:0,at:0,hrAt:0};
 let paused=true, lobby=true, ready=false, dropped=false, cam=0, msgTimer; // lobby: die Startseite ist offen
@@ -497,7 +501,7 @@ const WARES={
  'muster:ring':{price:120}, 'muster:streifen':{price:150},'muster:halb':{price:150},'muster:karo':{price:250},'muster:wellen':{price:350},'muster:verlauf':{price:400},'muster:retro':{price:450},'muster:karte':{price:500},'muster:gipfel':{price:500},'muster:abendrot':{price:600},'muster:katze':{price:600},'muster:tropen':{price:650},'muster:pop':{price:700},'muster:moewe':{price:400},'muster:orkan':{price:800,level:3},'muster:lava':{price:900,level:4},'muster:nordlicht':{price:1000,level:5},
  'lens:dunkel':{price:100},'lens:orange':{price:150},'lens:blau':{price:250},'lens:pink':{price:250},'farbe:kleidung':{price:400},'farbe:rad':{price:400},
  'lack:matt':{price:200},'lack:metallic':{price:500},'lack:sprenkel':{price:600},'lack:carbon':{price:1200,level:3},'lack:gold':{price:4000,level:8},'deko:tasche':{price:100},'deko:wimpel':{price:150},'deko:ente':{price:300},'glow:an':{price:800,level:3},
- 'muster:sprint':{how:'Gewinne fünf Ortsschildsprints'},'muster:berg':{how:'Klettere insgesamt 8.849 Höhenmeter, so hoch wie der Mount Everest'},'muster:regenbogen':{how:'Fahre 15 verschiedene Strecken mit Trainer zu Ende'},'muster:gelb':{how:'Gewinne in der Karriere eine Rundfahrt'},'muster:kuppe':{how:'Gewinne die Bergwertung einer Rundfahrt'}}; // 'Merkmal:Auswahl' -> {price, level} zum Kaufen oder {how:'So bekommst du es'} zum Verdienen
+ 'muster:sprint':{how:'Gewinne fünf Ortsschildsprints'},'muster:berg':{how:'Klettere insgesamt 8.849 Höhenmeter, so hoch wie der Mount Everest'},'muster:regenbogen':{how:'Fahre 15 verschiedene Strecken mit Trainer zu Ende'},'muster:gelb':{how:'Gewinne in der Karriere eine Rundfahrt'},'muster:kuppe':{how:'Gewinne die Bergwertung einer Rundfahrt'},'muster:eroberer':{how:'Erobere drei Regionen, indem du dort jede Straße fährst'}}; // 'Merkmal:Auswahl' -> {price, level} zum Kaufen oder {how:'So bekommst du es'} zum Verdienen
 /* Abzeichen: Reihen mit Stufen [Ziel, Münzen, Freigeschaltetes]. value bekommt die Gesamtzahlen aus konto.totals() */
 const AWARDS=[
  {id:'km',name:'Kilometer',unit:'km insgesamt',value:z=>z.d/1000,steps:[[25,50],[100,100],[250,150],[500,250],[1000,400],[2500,800],[5000,1500]]},
@@ -1955,7 +1959,7 @@ function mates(dt,w){
   }
   if(BOTS.some(b=>b.d-ride.d>2&&b.d-ride.d<170))alone=0;
   else if((alone+=dt)>8&&ride.v>1){alone=0; // länger niemand in Sicht: den Nächstbesten als langsameren Fahrer nach vorn holen
-    const b=BOTS.filter(b=>!held(b)).sort((p,q)=>Math.abs(q.d-ride.d)-Math.abs(p.d-ride.d))[0];enter(b);strength(b,form.w*chance(.45,.7));b.d=Math.min(farthest(),ride.d+chance(180,230));b.v=pace(b.w,b.kg+9,.32,slope(b.d));b.x=b.lane}
+    const b=BOTS.filter(b=>!held(b)).sort((p,q)=>Math.abs(q.d-ride.d)-Math.abs(p.d-ride.d))[0];if(!b)return;enter(b);strength(b,form.w*chance(.45,.7));b.d=Math.min(farthest(),ride.d+chance(180,230));b.v=pace(b.w,b.kg+9,.32,slope(b.d));b.x=b.lane}
 }
 function reroute(d){ // Ab d führt der Weg jetzt woanders hin: wer schon weiter ist, kommt als neuer Fahrer zurück
   events?.reroute(d);
@@ -2360,14 +2364,15 @@ const world_=paint(360,Math.round(360*(WORLD.z1-WORLD.z0)/(WORLD.x1-WORLD.x0)),(
 if(cfg.best&&cfg.loop===Math.round(ring.LEN))cfg.bests.ring??=[cfg.loop,cfg.best];cfg.best=0; // früher gab es nur eine Bestzeit
 const mark=(real=live.trainer)=>(course?course.id:way.id)+(real?'+trainer':'');
 const best=(k=mark())=>{const b=cfg.bests[k];return b?.[0]===Math.round(lap())?b[1]:0}; // gilt nur, solange die Strecke gleich lang bleibt
-const rival=()=>{if(!cfg.geist||ride.test)return null;const g=ghosts[mark()];return g&&Math.abs(g.len-lap())<1&&g.t===best()?g:null};
+const rival=()=>{if(!cfg.geist||ride.test)return null;const v=!course&&gast?.on(way);if(v)return v;const g=ghosts[mark()];return g&&Math.abs(g.len-lap())<1&&g.t===best()?g:null};
 const lapDone=()=>{ // Runde oder GPX-Strecke zu Ende: mit der Bestzeit vergleichen, liefert den Satz für die Meldung
   if(ride.test){const t=ride.lapT;ride.lapT=0;ride.lapReal=0;ride.trace=[0];return clock(t)+'. Testfahrt, zählt nicht als Bestzeit.'}
   if(ride.lapSkill){const t=ride.lapT;sound.ping('runde');Object.assign(ride,{lapSkill:ride.skill,lapT:0,lapReal:0,trace:[0]});return clock(t)+'. Mit Fähigkeiten zählt sie nicht als Bestzeit.'}
   const t=ride.lapT,k=mark(ride.lapReal>t*.98),old=best(k),rec=!old||t<old,len=lap(),full=ride.trace.length>=Math.floor(t/GEIST_S);
   if(rec){cfg.bests[k]=[Math.round(len),t];save();if(full)ghosts[k]={len,t,p:ride.trace.map(d=>Math.round(d*10)/10)};else delete ghosts[k];keepGhosts()}
-  sound.ping(rec?'rekord':'runde');ride.laps.push({t:+t.toFixed(1),rec});ride.lapT=0;ride.lapReal=0;ride.trace=[0];
-  return clock(t)+(!old?'. Deine erste Bestzeit!':rec?'. Neue Bestzeit, '+dec(old-t)+' s schneller!':', '+dec(t-old)+' s hinter der Bestzeit.')};
+  const duel=!course&&gast?.lap(way,t,ride.lapReal>t*.98)||'';
+  sound.ping(duel&&gast.won?'sieg':rec?'rekord':'runde');ride.laps.push({t:+t.toFixed(1),rec});ride.lapT=0;ride.lapReal=0;ride.trace=[0];
+  return clock(t)+(!old?'. Deine erste Bestzeit!':rec?'. Neue Bestzeit, '+dec(old-t)+' s schneller!':', '+dec(t-old)+' s hinter der Bestzeit.')+duel};
 const NS='http://www.w3.org/2000/svg',dot=(r,c)=>{const e=document.createElementNS(NS,'circle');e.setAttribute('r',r);e.setAttribute('fill',c);e.setAttribute('stroke','#10303a');e.setAttribute('stroke-width',14);return e};
 for(const b of BOTS)b.dot=dot(34,'#ffd24a');const myDot=dot(66,'#ff5a3c'),ghostDot=dot(50,'#bfe9ff');
 let zoom=1; // auf großen Ausschnitten werden Linien und Punkte dicker gezeichnet
@@ -2383,7 +2388,7 @@ const scaleDots=()=>{for(const[e,q]of[...BOTS.map(b=>[b.dot,34]),[ghostDot,50],[
 const spot=dot(44,'#ff5a3c'),hereDot=dot(44,'#ffd24a');
 drawCourse=()=>{
   $('map').setAttribute('viewBox',frame());
-  $('map').innerHTML=(course?`<rect x="-1080" y="-1080" width="2160" height="2160" fill="#86b04e"/><polyline points="${course.line}" fill="none" stroke="#fff6e6" stroke-width="44" stroke-linejoin="round"/>`:land(way===roam||northern(way))+mine())+'<g id="dots"></g>';scaleDots();
+  $('map').innerHTML=(course?`<rect x="-1080" y="-1080" width="2160" height="2160" fill="#86b04e"/><polyline points="${course.line}" fill="none" stroke="#fff6e6" stroke-width="44" stroke-linejoin="round"/>`:land(way===roam||northern(way))+mine()+(insel?insel.line(zoom*1.1):''))+'<g id="dots"></g>';scaleDots();
   $('dots').append(...BOTS.map(b=>b.dot),ghostDot,myDot);drawProf()};
 let from0=0,span0=1; // Ausschnitt im Höhenprofil: die ganze Runde, in der freien Fahrt die nächsten Kilometer
 const drawPath=()=>{for(const e of document.querySelectorAll('#map .mine'))e.setAttribute('points',line());drawProf()};
@@ -2410,11 +2415,11 @@ const hud=(w,cad,grade)=>{
   $('sD').textContent=(ride.test?'bei ':'')+dec(ride.d/1000,2)+(course?' von '+dec(course.len/1000):'')+' km';$('sT').textContent=clock(ride.t);$('sU').textContent=Math.round(ride.up)+' Höhenmeter';
   $('sL').textContent=ride.test?'Testfahrt · '+way.name:(course?course.name:'Runde '+(Math.floor(ride.d/LEN)+1))+(best()?' · Bestzeit '+clock(best()):'');const race=career?.board();if(race)$('sL').textContent=career.status();
   const g=rival(),from=ride.d-ride.d%lap(),gd=g&&from+ghostAt(g,ride.lapT),gap=g&&ride.lapT-ghostTime(g,ride.d-from);
-  ghostDot.style.display=g?'':'none';$('sG').hidden=!g;if(g)$('sG').textContent=Math.abs(gap)<.5?'Gleichauf mit dem Geist':dec(Math.abs(gap),Math.abs(gap)<10?1:0)+' s '+(gap<0?'vor':'hinter')+' dem Geist';
+  ghostDot.style.display=g?'':'none';$('sG').hidden=!g;if(g)$('sG').textContent=Math.abs(gap)<.5?'Gleichauf mit '+(g.name||'dem Geist'):dec(Math.abs(gap),Math.abs(gap)<10?1:0)+' s '+(gap<0?'vor ':'hinter ')+(g.name||'dem Geist');
   if(!course&&way===roam){if(ride.d-from0>500)drawPath();$('map').setAttribute('viewBox',frame());$('sL').textContent=(ride.test?'Testfahrt':'Freie Fahrt')+' · '+roadName(roam.road)}showTurn();showBerg();
   $('doneR').setAttribute('width',(ride.d%lap()-from0)/span0*1000);showWork();showShift();
   for(const[e,d]of[...BOTS.map(b=>[b.dot,b.d]),...(g?[[ghostDot,gd]]:[]),[myDot,ride.d]]){const p=course?course.map(d):at(d,_a);const k=course?1:MAP;e.setAttribute('cx',p.x*k);e.setAttribute('cy',p.z*k)}
-  $('rank').innerHTML=race?race.map(([n,g,m])=>`<li${m?' class="me"':''}><span>${n}</span><span>${g}</span></li>`).join(''):[...BOTS.map(b=>[b.name,b.d]),...(g?[['Geist',gd]]:[]),['Du',ride.d,1]].sort((a,b)=>Math.abs(a[1]-ride.d)-Math.abs(b[1]-ride.d)).slice(0,5).sort((a,b)=>b[1]-a[1]).map(([n,d,m])=>`<li${m?' class="me"':''}><span>${n}</span><span>${m?'':(d>ride.d?'+':'−')+Math.abs(Math.round(d-ride.d))+' m'}</span></li>`).join('');
+  $('rank').innerHTML=race?race.map(([n,g,m])=>`<li${m?' class="me"':''}><span>${n}</span><span>${g}</span></li>`).join(''):[...BOTS.map(b=>[b.name,b.d]),...(g?[[g.name||'Geist',gd]]:[]),['Du',ride.d,1]].sort((a,b)=>Math.abs(a[1]-ride.d)-Math.abs(b[1]-ride.d)).slice(0,5).sort((a,b)=>b[1]-a[1]).map(([n,d,m])=>`<li${m?' class="me"':''}><span>${n}</span><span>${m?'':(d>ride.d?'+':'−')+Math.abs(Math.round(d-ride.d))+' m'}</span></li>`).join('');
 };
 /* ================= Schleife ================= */
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -2463,6 +2468,7 @@ const tick=dt=>{
   spook(dt);
   C.position.copy(eye);C.lookAt(look);sky.position.copy(eye);world(dt,eye,ride.d);hear(dt,w,cad);crowd?.frame(ride.d,p,paused||lobby||garage,level,course?.id||way.id);sun.target.position.copy(p);sun.position.copy(p).addScaledVector(SUN,120);
   if(eggs)try{eggs.tick(dt,w)}catch(e){console.error('Eastereggs:',e);eggs=null}
+  if(insel)try{insel.tick()}catch(e){console.error('Insel:',e);insel=null}
   if(album)try{album.tick(dt)}catch(e){console.error('Album:',e);album=null}
   boats.forEach((b,i)=>{b.position.y=Math.sin(now/900+i)*.3;b.rotation.z=Math.sin(now/1100+i*2)*.06});
   shownW+=(w-shownW)*Math.min(1,dt*4);if((hudT+=dt)>.2){hudT=0;hud(paused?0:shownW,paused?0:cad,grade)}
@@ -2495,12 +2501,18 @@ const via=new Map(),route=name=>{if(!via.has(name)){const p=PLACES.find(q=>q.nam
 isle.route=route;
 album=self.album?.({T,S,C,R,el,konto,ride,herd,beast,gulls,pods,landAt,ground,treesAt,coin,note,route,places:PLACES,lands:Object.entries(LANDS).flatMap(([k,L])=>L.map(l=>({id:l.id,name:l.name,where:{haupt:'auf der Hauptinsel',feuer:'auf der Feuerinsel',nord:'im Nordland'}[k]}))),
  visit:(k,n)=>ziele?.visit(k,n),get cat(){return alley?.cat?.g.position},closed:()=>showStart(),heading:()=>Math.atan2(Rt.x,Rt.z),get me(){return me},get paused(){return paused},get lobby(){return lobby},get garage(){return garage}});
+/* Erobern der Insel liegt in insel.js, der Geist von Freunden in geist.js. Fehlen die Dateien, läuft alles andere normal */
+insel=self.insel?.({el:(...a)=>el(...a),konto,ride,live,roads,landAt,coin,dec,note,meter:(...a)=>meter(...a),MAP,ui:()=>charts,lands:Object.entries(LANDS).flatMap(([isle,L])=>L.map(l=>({id:l.id,name:l.name,isle}))),
+ at:d=>at(d),rides:()=>own('rides'),colour:()=>{const c=new T.Color(),h={},l=[...(trikots.colours(fit.muster,fit.cJersey,fit.cAccent)||[])];return l.find(q=>c.set(q).getHSL(h)&&h.s>.3&&h.l>.12&&h.l<.75)||'#ff5a3c'}, // Weiß, Grau und Schwarz gingen auf der Karte unter
+ changed(){for(const e of document.querySelectorAll('#map .mineWon'))e.setAttribute('d',insel.path())},
+ map:far=>{const b=far?NORTHMAP:HOMEMAP,was=zoom;zoom=(b.x1-b.x0)/(HOMEMAP.x1-HOMEMAP.x0);const o={zoom,html:land(),view:[b.x0,b.z0,b.x1-b.x0,b.z1-b.z0].map(v=>(v*MAP).toFixed()).join(' ')};zoom=was;return o},
+ get course(){return course},get paused(){return paused},get lobby(){return lobby}})||null;if(insel)drawCourse();
 /* Eastereggs liegen in eastereggs.js. Fehlt die Datei, läuft alles andere normal */
 eggs=self.eastereggs?.({T,S,C,renderer:R,cfg,ride,live,sound,say,at,dirAt,slope,ground,push,put,bend,rider,loft,lathe,tint,std,merge,tex,paint,beast,herd,pods,free,treesAt,LAKE,VOLCANO,TOWNS,byId,clock:clock_,bots:BOTS,sea:out,
  found:(id,o)=>album?.found(id,o),summit:on(ring,()=>at(TOP)),busyAt:atJoint,busy:d=>atJoint(at(d,new V3()),45),cafes:typeof CAFES==='undefined'?null:CAFES,
  get me(){return me},get way(){return way},get paused(){return paused},get lobby(){return lobby},get garage(){return garage},get night(){return timeNow==='nacht'?1:0},
  nextBorder,places:PLACES,get duel(){return duel}});
-self.__sim={get berge(){return berge},get events(){return events},airNow:()=>[forced,airId(),airNow],PLACES,LANDS,route,get album(){return album},get ziele(){return ziele},gulls,COME,alley,strollers,haven,paved,built,world,lots,beast,landAt,snowy,forests,away,lotOf:lotAt,detail,fill(){stream(eye,true);toil(1e6)},get jobs(){return jobs.length+!!grove+later.length},borders,nextBorder,challenge,wins,get duel(){return duel},answer:y=>answer(y),crowd,get eggs(){return eggs},EMOTES,readKeys,gather,reroute,form,faster,brakes,setBrake:v=>braking(v),seen,cfg,sound,inGear,setPedal(v){pedal=v},ride,isle,roads,joints,TOURS,samp,D,BOTS,get LEN(){return LEN},TOP,tick,gradeAt,readBike,live,ground,get P(){return P},get me(){return me},get my(){return my},push,herd,pods,C,R,S,drawCourse,shot(){first=true;hudT=1;wT=9;tick(.016);if(garage)develop();R.render(S,C)},snaps(n){for(let i=0;i<n;i++)develop()},setCam(c){cam=c}};
+self.__sim={get berge(){return berge},get events(){return events},airNow:()=>[forced,airId(),airNow],PLACES,LANDS,route,get album(){return album},get insel(){return insel},get gast(){return gast},get ziele(){return ziele},gulls,COME,alley,strollers,haven,paved,built,world,lots,beast,landAt,snowy,forests,away,lotOf:lotAt,detail,fill(){stream(eye,true);toil(1e6)},get jobs(){return jobs.length+!!grove+later.length},borders,nextBorder,challenge,wins,get duel(){return duel},answer:y=>answer(y),crowd,get eggs(){return eggs},EMOTES,readKeys,gather,reroute,form,faster,brakes,setBrake:v=>braking(v),seen,cfg,sound,inGear,setPedal(v){pedal=v},ride,isle,roads,joints,TOURS,samp,D,BOTS,get LEN(){return LEN},TOP,tick,gradeAt,readBike,live,ground,get P(){return P},get me(){return me},get my(){return my},push,herd,pods,C,R,S,drawCourse,shot(){first=true;hudT=1;wT=9;tick(.016);if(garage)develop();R.render(S,C)},snaps(n){for(let i=0;i<n;i++)develop()},setCam(c){cam=c}};
 /* Karriere mit Rivalen liegt in karriere.js. Fehlt die Datei, läuft alles andere normal */
 career=self.karriere?.({cfg,save,ride,live,say,sound,konto,slope,high,push,rider,add:g=>S.add(g),BOTS,seen,el:(...a)=>el(...a),ui:()=>charts,dec,coin,clock,emote:n=>emote(n),work:()=>work,
  calm:()=>quiet()&&!work&&!lobby&&!self.turnOpen&&ride.t-askedAt>90&&!document.querySelector('dialog[open]'), // passt gerade eine Herausforderung?
@@ -2740,7 +2752,7 @@ async function finish(text){
 
 /* ================= Löschen: ein Klick, danach kurz „Rückgängig“. Was die Fahrt verbucht hat, nimmt loeschen.js zurück ================= */
 const TINY=300; // Sekunden: Kürzere Fahrten schlägt die Zusammenfassung zum Verwerfen vor
-const wipe=self.loeschen?.({accounts,konto,flush:()=>ziele?.flush?.(),recheck:()=>ziele?.check(),
+const wipe=self.loeschen?.({accounts,konto,flush:()=>ziele?.flush?.(),recheck:()=>{ziele?.check();insel?.rescan()},
   local:{get:()=>({bests:cfg.bests,sprint:cfg.sprint,ghosts}),set(o){for(const[a,b]of[[cfg.bests,o.bests],[cfg.sprint,o.sprint],[ghosts,o.ghosts]]){for(const k of Object.keys(a))delete a[k];Object.assign(a,b)}save();keepGhosts()}}})||null;
 let undoT=0,undoCoins=0;const undoBar=el('div',{id:'undo',hidden:true});undoBar.setAttribute('role','status');
 const hideUndo=()=>{clearTimeout(undoT);undoBar.hidden=true};
@@ -2923,7 +2935,7 @@ function showRoute(r){
   $('rGo').textContent=underway()?'Neue Fahrt auf dieser Strecke':'Diese Strecke wählen';$('rDel').hidden=!r.gpx;$('rDel').textContent='Löschen';$('rAll').hidden=!!r.gpx;
   const b=span(r),high=Math.max(60,b.hi-b.lo);
   $('rProf').innerHTML=`<path d="${slopeShape(r,b.lo,high,400)}" fill="#1c8c96"/><line id="rLine" y1="0" y2="100" stroke="#ff5a3c" stroke-width="3" vector-effect="non-scaling-stroke"/>`;
-  $('rBerg').replaceChildren(...climbTable(r));$('rAt').value=0;drawMap();
+  $('rBerg').replaceChildren(...climbTable(r));$('rGeist').replaceChildren(...!r.gpx&&gast?gast.view(isle.tours.find(q=>q.id===r.id)):[]);$('rAt').value=0;$('rMore').scrollTop=0;drawMap();
 }
 function drawMap(){
   const r=shown,m=$('rMap'),w=m.clientWidth,h=m.clientHeight;if(!r||!w||!h)return;
@@ -3239,8 +3251,10 @@ const openSky=()=>{showSky();$('dSky').showModal()};$('bSky').onclick=openSky;$(
 
 /* ================= Aufgaben und Album ================= */
 ziele=self.aufgaben?.({$,el,meter,konto,cfg,ride,live,coin,dec,note,route:n=>isle?.route?.(n),closed:()=>showStart()});
-/* Fortschritt: sechs Fenster, die sich wie eines mit Reitern verhalten */
-const HUB=[['dZiele','Aufgaben',()=>ziele.show(),()=>ziele],['dRides','Fahrten',async()=>{await keepRide();openRides()}],['dProg','Statistik',()=>openProg()],['dBerg','Berge',()=>openBerge(),()=>berge],['dKonto','Abzeichen',()=>openKonto()],['dAlbum','Album',()=>album.show(),()=>album]];
+/* Geister von Freunden */
+gast=self.geist?.({el,konto,ghosts:()=>ghosts,STEP:GEIST_S,clock,coin,dec,tours:()=>isle?.tours||[],on:()=>cfg.geist,redraw:async id=>{if(!$('dRoute').open)return;const r=routes.find(r=>r.id===(id||shown?.id));if(r){showRoute(r);$('rGeist').scrollIntoView({block:'nearest'})}}})||null;
+/* Fortschritt: sieben Fenster, die sich wie eines mit Reitern verhalten */
+const HUB=[['dZiele','Aufgaben',()=>ziele.show(),()=>ziele],['dRides','Fahrten',async()=>{await keepRide();openRides()}],['dProg','Statistik',()=>openProg()],['dBerg','Berge',()=>openBerge(),()=>berge],['dKonto','Abzeichen',()=>openKonto()],['dInsel','Insel',()=>insel.show(),()=>insel],['dAlbum','Album',()=>album.show(),()=>album]];
 async function openHub(id,from){
   if(id===from)return;if($(id)?.open)$(id).close(); // lag schon unter einem anderen Fenster
   await HUB.find(h=>h[0]===id)[2]();if(from)$(from).close();

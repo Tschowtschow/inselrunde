@@ -114,12 +114,14 @@ const LIST={
  sprint:['Ortsschild',['#f7c62f','#16191b'],(g,w,h,J,A,p)=>{fill(g,J,0,0,w,h);if(p==='arm'){fill(g,A,0,h*.42,w,34);fill(g,A,0,h*.58,w,34);return}
    poly(g,A,[[340,0],[520,0],[430,h],[250,h]]);poly(g,A,[[w-340,0],[w-520,0],[w-430,h],[w-250,h]]);g.strokeStyle=A;g.lineWidth=20;g.beginPath();g.roundRect(w/2-440,330,880,450,46);g.stroke();word(g,'Inselrunde',w/2,480,170,A);word(g,'Sprintsieger',w/2,650,112,A);for(const x of[0,w]){word(g,'Sprint',x,520,130,A);fill(g,A,x-190,600,380,16)}}],
  berg:['Bergtrikot',['#f8f5ec','#d1302a'],(g,w,h,J,A,p)=>{fill(g,J,0,0,w,h);dots(g,w,h,A,p==='body'?186:186,()=>56)}],
+ eroberer:['Eroberer',['#1c8c96','#f2dfb2'],(g,w,h,J,A,p)=>{const f=field(w,53);fill(g,J,0,0,w,h);contours(g,w,h,f,Array.from({length:15},(_,i)=>-3+i*.43),A,p==='arm'?7:11);if(p==='arm')return;
+   fill(g,dark(J,.35),0,440,w,250);fill(g,A,0,428,w,14);fill(g,A,0,688,w,14);both(g,w,'EROBERER',568,568,170,A,{space:14})}],
  kuppe:['Bergkönig',['#f8f5ec','#2b5fb4'],(g,w,h,J,A,p)=>{fill(g,J,0,0,w,h);dots(g,w,h,A,186,()=>56);if(p==='arm')return;fill(g,A,0,420,w,250);for(const[x,s]of[[w/2,1],[0,.72],[w,.72]]){poly(g,'#f0b92c',[[-120,70],[-140,-60],[-66,0],[0,-92],[66,0],[140,-60],[120,70]].map(([a,b])=>[x+a*s,545+b*s]));fill(g,'#f8f5ec',x-120*s,545+82*s,240*s,16*s)}}],
  regenbogen:['Regenbogentrikot',['#f8f5ec','#f8f5ec'],(g,w,h,J,A,p)=>{fill(g,J,0,0,w,h);const y=p==='body'?430:h*.52,s=p==='body'?58:26;RAINBOW.forEach((c,i)=>fill(g,c,0,y+i*s,w,s+1));if(p==='body')word(g,'INSELMEISTER',w/2,850,104,'#15181c',{space:16})}],
  gelb:['Gelbes Trikot',['#f7c62f','#16191b'],(g,w,h,J,A,p)=>{g.fillStyle=down(g,h,[0,'#ffd84d'],[1,'#f2b51e']);g.fillRect(0,0,w,h);const f=field(w,52);contours(g,w,h,f,[-3,-2.2,-1.4,-.6,.2,1,1.8,2.6],'#d99a12',6);if(p==='arm')return;
    for(const[x,s]of[[w/2,1],[0,.7],[w,.7]]){for(const k of[-1,1])for(let i=0;i<9;i++){const t=(.18+i*.082)*Math.PI,R=230*s,X=x+k*Math.sin(t)*R*1.05,Y=560+Math.cos(t)*R;g.fillStyle=A;blob(g,X,Y,42*s,17*s,k>0?-t+.35:t-.35)}word(g,'1',x,566,250*s,A)}word(g,'GESAMTSIEG',w/2,900,96,A,{space:14})}]};
 
-const EDGE={moewe:'#fbf3e2',orkan:'#14181d',gelb:'#16191b',sprint:'#16191b',berg:'#d1302a',kuppe:'#2b5fb4',regenbogen:'#f8f5ec',pop:'#17141f',katze:'#123b45',lava:'#120d10',karte:'#8d4524',tropen:'#08252e',gipfel:'#171d3a',abendrot:'#0c3850',nordlicht:'#050b18'}; // Kragen und Bündchen
+const EDGE={eroberer:'#f2dfb2',moewe:'#fbf3e2',orkan:'#14181d',gelb:'#16191b',sprint:'#16191b',berg:'#d1302a',kuppe:'#2b5fb4',regenbogen:'#f8f5ec',pop:'#17141f',katze:'#123b45',lava:'#120d10',karte:'#8d4524',tropen:'#08252e',gipfel:'#171d3a',abendrot:'#0c3850',nordlicht:'#050b18'}; // Kragen und Bündchen
 const edgeOf=(id,J,A)=>EDGE[id]||(id==='uni'?dark(J,.12):A);
 const STOCK={ring:['#e04a2a','#f6f1e4'],streifen:['#1d3f66','#f6f1e4'],halb:['#245fa8','#f6f1e4'],karo:['#2b7a4b','#f4e9c8'],wellen:['#2f8fb5','#f6f1e4'],verlauf:['#e0559a','#ffb84d'],retro:['#e04a2a','#f6f1e4']}; // Farben ab Werk, bis alle Farben freigeschaltet sind
 /* Schnitt des Trikots: Kragen, Reißverschluss, Nähte, Taschen, Bündchen und weiche Schatten. Das einfache Shirt hat nichts davon */
