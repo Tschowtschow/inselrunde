@@ -53,7 +53,7 @@ function chase(dt){
  if(h.t>START){h.v=Math.max(1.5,push(h.v,watts(h.t),my.mass,api.slope(Math.max(0,h.d)),my.cda,dt));h.d+=h.v*dt}
  const gap=ride.d-h.d;
  /* das Feld auf der Straße: zwei Reihen, die erst dicht hinter dir auftauchen */
- if(h.t>START&&gap<60)api.stage(Array.from({length:10},(_,i)=>({key:'feld'+i,n:tour.NAMES[i],d:h.d-(i>>1)*2.6-(i&1)*1.1,v:h.v,lane:i&1?.35:-.75})),false,true);else api.stage([],false,true);
+ if(h.t>START&&gap<60)api.stage(Array.from({length:10},(_,i)=>({key:'feld'+i,n:tour.NAMES[i],d:h.d-(i>>1)*2.6-(i&1)*1.1,v:h.v,lane:i&1?.45:-.4})),false,true);else api.stage([],false,true);
  if(h.over){if((h.over-=dt)<=0)caught();return}
  if(gap<=0){h.over=SHOW;h.got={d:ride.d,t:h.t};sound.ping('zweiter');say('Eingeholt nach '+dec(ride.d/1000,2)+' km! Das Feld zieht vorbei.',SHOW*1000);return}
  if(h.best&&ride.d>h.best&&!h.rec){h.rec=true;sound.ping('rekord');say('Neuer Rekord! Ab jetzt zählt jeder Meter.',5000)}

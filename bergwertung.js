@@ -43,7 +43,9 @@ for(const f of found.sort((a,b)=>a.len-b.len)){
  if(f.from){const l=lists.get(f.from.id)||[];lists.set(f.from.id,l);l.push({c:f.c,from:f.i*f.step,to:f.j*f.step})}}
 
 /* Namen: nach dem Pass am Ende, sonst nach der Straße. Gibt es den Namen mehrmals, kommt der Ort oder die Straße am Fuß dazu, dann die Himmelsrichtung */
-const roadOf=p=>{let m=1/0,o=roads[0];for(const r of roads)for(let i=0;i<r.N;i+=2){const d=flat2(r.P[i],p);if(d<m){m=d;o=r}}return o};
+const box=roads.map(r=>{let a=1/0,b=1/0,c=-1/0,d=-1/0;for(const p of r.P){a=Math.min(a,p.x);b=Math.min(b,p.z);c=Math.max(c,p.x);d=Math.max(d,p.z)}return[a,b,c,d]});
+const roadOf=p=>{let m=1/0,o=roads[0];for(const[n,r]of roads.entries()){const[a,b,e,f]=box[n];if(Math.max(a-p.x,p.x-e,0)**2+Math.max(b-p.z,p.z-f,0)**2>m)continue;let c=1/0;for(let i=0;i<r.N;i+=40)c=Math.min(c,flat2(r.P[i],p));if(Math.sqrt(c)-42*r.STEP>Math.sqrt(m))continue; // erst grob, ob die Straße überhaupt infrage kommt
+ for(let i=0;i<r.N;i+=2){const d=flat2(r.P[i],p);if(d<m){m=d;o=r}}}return o};
 const zum=n=>(/(weg|steig|pfad|tal|ring)$/.test(n)?'vom ':'von der ')+n.replace(/^Die /,'');
 const wind=c=>{const p=c.pts[0],e=c.pts.at(-1),x=e.x-p.x,z=e.z-p.z;return' nach '+(Math.abs(x)>Math.abs(z)?x>0?'Osten':'Westen':z>0?'Süden':'Norden')};
 for(const c of list){const p=c.pts[0],e=c.pts.at(-1),mid=c.pts[c.pts.length>>1],foot=towns.map(t=>[Math.hypot(t.x-p.x,t.z-p.z)-(t.r||0),t.name]).sort((a,b)=>a[0]-b[0])[0];
