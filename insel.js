@@ -47,11 +47,11 @@ const path=()=>{if(at===version)return drawn;at=version;drawn='';for(const{r,n,s
    for(let i=a;;i=Math.min(b,i+6)){const p=r.closed?r.P[i%L]:r.P[Math.min(L-1,i)];q+=(q?'L':'M')+(p.x*MAP).toFixed()+' '+(p.z*MAP).toFixed();if(i>=b)break}drawn+=q;s=e}}
  return drawn};
 const box=el('dialog',{id:'dInsel',className:'broad hub'}),body=el('div');box.append(el('h2',{tabIndex:-1,autofocus:true,textContent:'Fortschritt'}),body);document.body.append(box);
-let far=false;
+let far=0;
 function show(){
  const L=open(),all=L.reduce((a,q)=>a+q.all,0),got=L.reduce((a,q)=>a+q.got,0),len=L.reduce((a,q)=>a+q.len,0),wins=L.filter(full).length,map=document.createElementNS('http://www.w3.org/2000/svg','svg'),m=api.map(far);
  map.setAttribute('viewBox',m.view);map.setAttribute('class','won');map.setAttribute('role','img');map.setAttribute('aria-label','Karte mit deinen eroberten Straßen');map.innerHTML=m.html+line(m.zoom);
- const tabs=el('div',{className:'bar',role:'group',style:'margin:0 0 10px'},...[['Hauptinseln',false],['Nordland',true]].map(([t,v])=>{const b=el('button',{textContent:t,onclick:()=>{far=v;show()}});b.setAttribute('aria-pressed',v===far);return b}));tabs.setAttribute('aria-label','Kartenausschnitt');
+ const tabs=el('div',{className:'bar',role:'group',style:'margin:0 0 10px'},...api.maps.map((t,v)=>{const b=el('button',{textContent:t,onclick:()=>{far=v;show()}});b.setAttribute('aria-pressed',v===far);return b}));tabs.setAttribute('aria-label','Kartenausschnitt');
  const row=q=>el('div',{className:'award'},el('div',{className:'pips'},el('b',{textContent:q.name}),el('span',{textContent:full(q)?'Erobert':Math.floor(part(q)*100)+' %'})),meter(part(q),1,q.name+': '+Math.floor(part(q)*100)+' Prozent'),
   el('small',{textContent:dec(q.got*q.len/q.all/1000)+' von '+dec(q.len/1000)+' km'+(full(q)?'':' · '+coin(pay(q))+', wenn alles dir gehört')}));
  body.replaceChildren(api.ui().tiles([['Erobert',got&&got<all*.01?'unter 1':Math.floor(got/all*100)+'','%'],['Straßen',dec(got/all*len/1000),'von '+Math.round(len/1000)+' km'],['Regionen',wins+'','von '+L.length]]),
