@@ -318,6 +318,38 @@ const ghostTime=(g,d)=>{const p=g.p,n=p.length-1;if(d>=g.len)return g.t;let a=0,
   const end=a<n?p[a+1]:g.len,dt=a<n?GEIST_S:g.t-n*GEIST_S;return a*GEIST_S+(end>p[a]?(d-p[a])/(end-p[a])*dt:0)};
 const forget=id=>{for(const k of[id,id+'+trainer']){delete ghosts[k];delete cfg.bests[k]}save();keepGhosts()};
 
+/* ================= Punktekonto: Münzen, Level, Gekauftes, Gesamtzahlen =================
+   Das einzige Belohnungssystem der App. Andere Teile zahlen hier ein:
+     konto.earn(50,'Ortsschildsprint gewonnen')         Münzen gutschreiben, liefert den gutgeschriebenen Betrag. Ohne echten Trainer und auf Testfahrten 0.
+     konto.earn(200,'Ei gefunden',{key:'ei:7',free:1})  key: nur ein einziges Mal, free: auch ohne Trainer
+     konto.count('sprint')                              Zähler für die Statistik erhöhen, liefert den neuen Stand
+     konto.unlock('muster:sprint')                      etwas aus Fahrer und Rad freischalten, true beim ersten Mal
+     konto.owns('frame:aero')                           gehört es dir? Was nicht in WARES steht, ist für alle frei
+   Fahrten rechnet settle() selbst ab, je Fahrt nur einmal, auch wenn sie später gelöscht wird. */
+const WARES={}; // 'Merkmal:Auswahl' -> {price, level} zum Kaufen oder {how:'So bekommst du es'} zum Verdienen
+const konto=(()=>{
+ const KEY='inselrunde-konto',subs=[],obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},num=v=>Number.isFinite(v)&&v>0?v:0;
+ const tidy=q=>({coins:num(q.coins),earned:num(q.earned),own:obj(q.own),paid:obj(q.paid),rides:obj(q.rides),badges:obj(q.badges),counts:obj(q.counts),book:Array.isArray(q.book)?q.book.slice(0,60):[]});
+ let k=tidy({coins:250});
+ const read=()=>{try{const s=localStorage.getItem(KEY);if(s)k=tidy(obj(JSON.parse(s)))}catch(e){console.warn('Konto:',e.message)}};
+ const change=f=>{read();const r=f();try{localStorage.setItem(KEY,JSON.stringify(k))}catch(e){console.warn('Konto:',e.message)}for(const s of subs)s();return r}; // immer frisch lesen, falls die App zweimal offen ist
+ const note=(n,text,id)=>{k.coins+=n;k.earned+=n;const o=id&&k.book.find(b=>b.id===id);if(o)o.n+=n;else k.book=[{t:Date.now(),n,text,...(id?{id}:{})},...k.book].slice(0,60)};
+ const need=l=>150*l*(l-1); // Münzen, die man für ein Level insgesamt verdient haben muss
+ const pay=s=>Math.floor(s.d/100+s.up/4)+(s.rec?50:0); // 10 je Kilometer, 1 je 4 Höhenmeter, 50 für eine Bestzeit
+ read();addEventListener('storage',e=>{if(e.key===KEY){read();for(const s of subs)s()}});
+ return{
+  get coins(){return k.coins},get earned(){return k.earned},get rides(){return k.rides},get badges(){return k.badges},get counts(){return k.counts},get book(){return k.book},get own(){return k.own},
+  need,pay,get level(){let l=1;while(need(l+1)<=k.earned)l++;return l},
+  watch(f){subs.push(f)},
+  earn(n,text,{key,free}={}){n=Math.round(clamp(+n||0,0,10000));if(!n||ride.test||!free&&!live.trainer)return 0;return change(()=>{if(key&&Object.hasOwn(k.paid,key))return 0;if(key)k.paid[key]=n;note(n,text);return n})},
+  count(name,n=1){return change(()=>k.counts[name]=num(k.counts[name])+n)},
+  owns(id){return !Object.hasOwn(WARES,id)||Object.hasOwn(k.own,id)},
+  unlock(id){return change(()=>{if(Object.hasOwn(k.own,id))return false;k.own[id]=Date.now();return true})},
+  settle(r){const D=digest(r),s={d:Math.round(r.d),t:Math.round(r.t),up:Math.round(r.up),kj:Math.round(D.kj),p:D.peak.map(Math.round),kg:r.kg||cfg.kg,rec:r.laps?.some(l=>l.rec)?1:0,name:r.course||''}; // liefert die neu gutgeschriebenen Münzen
+   return change(()=>{const o=obj(k.rides[r.id]),n=pay(s),more=Math.max(0,n-num(o.n));if(num(o.t)<=s.t)k.rides[r.id]={...s,n:Math.max(n,num(o.n))};if(more)note(more,'Fahrt über '+dec(s.d/1000)+' km','fahrt:'+r.id);const b=more&&k.book.find(b=>b.id==='fahrt:'+r.id);if(b)b.text='Fahrt über '+dec(s.d/1000)+' km';return more})}};
+})();
+self.__konto=konto;
+
 /* ================= Ton =================
    Alles wird live erzeugt, es gibt keine Audiodateien. Browser erlauben Ton erst nach dem ersten Tipp oder Tastendruck */
 const sound=(()=>{
@@ -1622,6 +1654,7 @@ const day=t=>new Date(t).toLocaleString('de-DE',{weekday:'short',day:'numeric',m
 const record=()=>({id:ride.log[0][0],d:ride.d,t:ride.t,up:ride.up,log:ride.log,laps:ride.laps,ftp:cfg.ftp,kg:cfg.kg,course:course?.name||(isle.now.id==='ring'?'':isle.now.name),plan:ride.plan||''});
 async function keepRide(){
   if(ride.done||ride.real<60||!ride.log.length)return;const r=record();
+  konto.settle(r);
   try{await box('rides','readwrite',b=>{const q=b.get(r.id);q.onsuccess=()=>b.put({...q.result,...r});return q})}
   catch(e){console.warn('Speichern:',e);say('Die Fahrt konnte nicht gespeichert werden: '+(e?.message||'Speicher gesperrt'),9000)}
 }
@@ -1960,6 +1993,9 @@ async function openProg(){
     el('h3',{textContent:'Die letzten zwölf Wochen'}),chart,
     el('h3',{textContent:'Bestleistungen'}),table(['Dauer','Leistung','W/kg','Fahrt'],SPAN.flatMap(([,name],i)=>top[i][0]?[[name,Math.round(top[i][0])+' W',dec(top[i][0]/(top[i][1].kg||cfg.kg)),new Date(top[i][1].id).toLocaleDateString('de-DE')]]:[])),...times);
 }
+
+/* Fahrten aus der Zeit vor dem Konto nachträglich gutschreiben */
+own('rides').then(rs=>{for(const r of rs)if(!Object.hasOwn(konto.rides,r.id)&&r.log?.length)konto.settle(r)});
 
 /* ================= Auswahl von Tageszeit und Wetter ================= */
 const DAYTIME={morgen:'Morgen',tag:'Mittag',abend:'Abend',nacht:'Nacht',uhr:'Wie bei dir'},AIR={heiter:'Heiter',wolken:'Bewölkt',regen:'Regen',nebel:'Nebel',wechsel:'Wechselhaft'};
