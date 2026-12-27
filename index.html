@@ -364,6 +364,7 @@ async function lost(k,d){ // Verbindung abgerissen: von selbst wieder aufbauen
 const canBle=!!navigator.bluetooth&&!framed;
 $('tInfo').textContent=canBle?'Tritt kurz an, damit der Trainer aufwacht. Schließe vorher Zwift, Zwift Companion und die Wahoo-App.'
  :framed?'In dieser Vorschau ist Bluetooth gesperrt, hier fährst du mit dem Regler. Mit der HTML-Datei auf einer eigenen https-Adresse funktioniert die Verbindung in Chrome.'
+ :/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1?'Auf iPhone und iPad lässt sich der Trainer nicht verbinden, denn Safari und Chrome können dort kein Bluetooth. Öffne die Seite in Chrome oder Edge an einem Computer oder Android-Handy. Hier kannst du mit dem Regler fahren.'
  :'Dieser Browser kann hier kein Bluetooth. Nimm Chrome oder Edge auf Android, Windows oder Mac und öffne die Seite über https.';
 if(canBle)navigator.bluetooth.getAvailability?.().then(on=>{const t=$('tInfo').textContent,set=on=>$('tInfo').textContent=on?t:'Bluetooth ist ausgeschaltet. Schalte es ein, dann kannst du deine Geräte verbinden.';
   set(on);navigator.bluetooth.addEventListener?.('availabilitychanged',e=>set(e.value))}).catch(()=>{});
