@@ -2,7 +2,7 @@
      kurier    Lieferauftrag: ein Paket rechtzeitig zu einem Ort oder Café auf dem Weg bringen
      flucht    Ausreißer: zwei oder drei Mitfahrer vor dir einholen, bevor sie weg sind
      wetter    Wetterumschwung: ein paar Minuten anderes Wetter, danach gilt wieder die eigene Einstellung
-   Kurier und Flucht fragen vorher (annehmen oder ablehnen) und kommen nicht im Workout, nicht auf GPX-Strecken und nie zusammen mit einem Ortsschildsprint.
+   Kurier und Flucht fragen vorher (annehmen oder ablehnen) und kommen nicht im Workout, nicht auf GPX-Strecken und nie zusammen mit einem Ortsschildsprint oder Rivalenduell.
    Wie schwer sie sind, richtet sich nach deiner Leistung der letzten Minuten. Das Wetter verlangt nichts und darf immer kommen.
    index.html ruft self.ereignisse(api) nach dem Aufbau der Welt auf und danach tick(dt, watt) in jedem Bild, in dem gefahren wird. */
 self.ereignisse=api=>{
@@ -72,7 +72,7 @@ function courier(){
 const list=a=>a.length<2?a[0]:a.slice(0,-1).join(', ')+' und '+a.at(-1);
 function escape_(){
   const h=hill(1500);if(h<-1.5||h>6||api.end()<ride.d+2500)return null; // bergab holt niemand jemanden ein
-  const gap=clamp(ride.v*22,80,230),far_=bots.filter(b=>!held(b)&&!b.r.busy&&(b.d-ride.d>330||b.d-ride.d<(api.cam===1?-35:-14))).sort(()=>Math.random()-.5).slice(0,Math.random()<.5?2:3);if(far_.length<2)return null; // nur wer gerade außer Sicht ist
+  const gap=clamp(ride.v*22,80,230),far_=bots.filter(b=>!held(b)&&!b.own&&!b.r.busy&&(b.d-ride.d>330||b.d-ride.d<(api.cam===1?-35:-14))).sort(()=>Math.random()-.5).slice(0,Math.random()<.5?2:3);if(far_.length<2)return null; // nur wer gerade außer Sicht ist
   far_.forEach((b,i)=>{enter(b);b.on=b.skip=null;b.d=ride.d+gap+i*4.6;b.v=ride.v;b.x=.3});
   const names=list(far_.map(b=>b.name)),e={kind:'flucht',gang:far_,no:'Dann ziehen '+names+' davon.',
     title:()=>e.state==='ask'?names+' sind ausgerissen! Holst du sie ein?':'Hol '+names+' ein',
