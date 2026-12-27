@@ -161,7 +161,7 @@ body.lobby #hud,body.garage #start{display:none}
 .award{padding:10px 0;border-top:2px solid #f3dfbd}.award small{font-size:14px}.pips{display:flex;justify-content:space-between;gap:10px}.pips span{font-variant-numeric:tabular-nums}
 .hero{background:var(--ink);color:var(--paper);margin:-22px -22px 18px;padding:24px 22px 20px}.hero h2{font-size:34px;margin:0 0 4px}.hero p{margin:0}
 .heroRow{display:flex;gap:18px;align-items:center;margin-top:14px}.heroRow>div:not(.ring){flex:1}
-.ring{flex:none;position:relative;width:92px;height:92px}.ring svg{display:block;width:100%;height:100%;transform:rotate(-90deg)}.ring span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;line-height:1.1}.ring b{font-size:24px;line-height:1}
+.ring{flex:none;position:relative;width:92px;height:92px}.ring svg{display:block;width:100%;height:100%;transform:rotate(-90deg)}.ring span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;line-height:1.1}.ring b{font-size:21px;line-height:1}
 #dSum{padding-bottom:0}#dSum>.bar{position:sticky;bottom:0;background:var(--paper);margin:14px -22px 0;padding:12px 22px 16px;border-top:2px solid #f3dfbd}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0;padding:0;list-style:none}.chips li{background:#ffd24a;color:var(--ink);border-radius:8px;padding:3px 10px;font-weight:700}
 .loot{background:#f3dfbd;border-radius:12px;padding:12px 14px;margin:0 0 18px}.loot h3{margin:0 0 6px}.loot dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:2px 12px}.loot dd{margin:0;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.loot .meter{background:#fff6e6;margin:10px 0 4px}.loot p{margin:0;font-size:15px}
@@ -2116,7 +2116,7 @@ let lock;const awake=async()=>{try{lock=await navigator.wakeLock.request('screen
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&lock)awake()});
 function setPause(p){
   if(lobby)p=true; // gefahren wird erst nach „Losfahren“
-  if(!p&&sumLive)return $('dSum').close(); // auch über die Lenkertasten; das Schließen fährt weiter
+  if(!p&&sumLive){if($('dSum').open)return $('dSum').close();sumLive=false} // auch über die Lenkertasten; das Schließen fährt weiter
   if(!p&&ride.done)return restart();
   if(!p&&ride.real&&!live.trainer)return say('Der Trainer ist getrennt. Verbinde ihn neu oder tippe unter „Mehr“ auf „Neu starten“.',9000);
   paused=p;$('bPause').textContent=p?'Weiter':'Pause';$('bStop').hidden=!p}
