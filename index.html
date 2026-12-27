@@ -379,7 +379,7 @@ body.garage #hud{visibility:hidden}
     <div class="bar"><button id="stravaOn" class="go">Mit Strava verbinden</button><button id="stravaOff">Strava trennen</button></div>
     <p><a id="stravaHelp" href="https://github.com/Tschowtschow/inselrunde/blob/main/strava-relay/README.md" target="_blank" rel="noopener">So richtest du Strava ein</a></p></details></dialog>
 <dialog id="dSum" class="broad"><div class="hero"><h2 id="sumH" tabindex="-1" autofocus></h2><div id="sumTop"></div></div><div id="sumBody"></div>
-  <div class="bar"><p id="sumNote" role="status" hidden></p><button id="sumDrop">Fahrt löschen</button><button id="sumRides">Fahrten</button><button id="sumProg">Statistik</button><a id="sumStrava" class="go btn" target="_blank" rel="noopener"></a><button id="sumEnd">Fahrt beenden</button><button id="sumGo" data-close class="go">Schließen</button></div></dialog>
+  <div class="bar"><p id="sumNote" role="status" hidden></p><button id="sumDrop">Fahrt löschen</button><button id="sumRides">Fahrten</button><button id="sumProg">Statistik</button><a id="sumGarmin" class="go btn" target="_blank" rel="noopener"></a><a id="sumStrava" class="go btn" target="_blank" rel="noopener"></a><button id="sumEnd">Fahrt beenden</button><button id="sumGo" data-close class="go">Schließen</button></div></dialog>
 <dialog id="dProg" class="broad hub"><h2 tabindex="-1" autofocus>Fortschritt</h2><div id="progBody"></div></dialog>
 <dialog id="dBerg" class="broad hub"><h2 tabindex="-1" autofocus>Fortschritt</h2><div id="bergBody"></div></dialog>
 <dialog id="dKonto" class="broad hub"><h2 tabindex="-1" autofocus>Fortschritt</h2><div id="kontoBody"></div></dialog>
@@ -2980,6 +2980,12 @@ async function sendRide(r,tell){
     r.upload=up;tell('Strava verarbeitet die Fahrt noch. Tippe später noch einmal auf Senden.');
   }catch(e){tell('Senden fehlgeschlagen. '+e.message)}finally{busy.delete(r.id)}
 }
+const saved_=new Set(); // Fahrten, deren Datei seit dem Öffnen der Seite schon in den Downloads liegt
+const running=r=>!ride.done&&ride.log[0]?.[0]===r.id, halt='Diese Fahrt läuft noch. Beende sie zuerst im Pausenmenü.';
+const handOver=(r,tell,where)=>{const again=saved_.has(r.id);if(!again){saveTcx(r);saved_.add(r.id)}
+  tell('Die Fahrt liegt '+(again?'schon ':'')+'als „'+tcxName(r)+'“ in deinen Downloads. '+where)};
+const toGarmin=(a,r,tell)=>{a.textContent='Zu Garmin';a.href='https://connect.garmin.com/modern/import-data';
+  a.onclick=e=>{if(running(r)){e.preventDefault();return tell(halt)}handOver(r,tell,'Wähle sie auf der Garmin-Seite aus und starte dort den Import.')};return a};
 /* Link zu Strava. Ohne Strava-Abo gibt es keinen direkten Versand: Dann speichert der Klick die Datei und öffnet die Upload-Seite.
    Ein echter Link statt window.open, damit kein Popup-Blocker dazwischenkommt */
 const toStrava=(a,r,tell)=>{
@@ -2987,16 +2993,16 @@ const toStrava=(a,r,tell)=>{
   a.href=r.strava?'https://www.strava.com/activities/'+r.strava:'https://www.strava.com/upload/select';
   a.onclick=e=>{
     if(r.strava)return;
-    if(!ride.done&&ride.log[0]?.[0]===r.id){e.preventDefault();return tell('Diese Fahrt läuft noch. Beende sie zuerst im Pausenmenü.')}
+    if(running(r)){e.preventDefault();return tell(halt)}
     if(on){e.preventDefault();return sendRide(r,tell)}
-    saveTcx(r);tell('Die Fahrt liegt als „'+tcxName(r)+'“ in deinen Downloads. Wähle sie auf der Strava-Seite aus und speichere sie dort.')};
+    handOver(r,tell,'Wähle sie auf der Strava-Seite aus und speichere sie dort.')};
   return a};
 async function listRides(){
   let rs;try{rs=await all('rides')}catch{return $('rideList').replaceChildren('Dieser Browser gibt hier keinen Speicher frei, Fahrten werden nicht behalten.')}
   if(!rs.length)return $('rideList').replaceChildren(el('p',{textContent:'Noch keine Fahrt gespeichert. Fahrten mit Trainer ab einer Minute landen automatisch hier.'}));
   $('rideList').replaceChildren(...rs.sort((a,b)=>b.id-a.id).map(r=>{
     const avg=r.log.reduce((a,p)=>a+p[3],0)/r.log.length,note=el('small'),tell=t=>note.textContent=t,bar=el('div',{className:'bar'});
-    bar.append(toStrava(el('a',{className:'go btn',target:'_blank',rel:'noopener'}),r,tell));
+    const out=()=>el('a',{className:'go btn',target:'_blank',rel:'noopener'});bar.append(toGarmin(out(),r,tell),toStrava(out(),r,tell));
     bar.append(el('button',{textContent:'Auswertung',onclick:()=>openSum(r,true)}),el('button',{textContent:'Als TCX speichern',onclick:()=>saveTcx(r)}));
     const del=el('button',{textContent:'Löschen',onclick:()=>{del.disabled=true;discard(r)}});bar.append(del);
     return el('div',{className:'item'},el('b',{textContent:title(r)}),el('small',{textContent:`${day(r.id)} · ${dec(r.d/1000)} km · ${clock(r.t)} · ${Math.round(avg)} W · ${Math.round(r.up)} Höhenmeter`}),bar,note)}));
@@ -3082,7 +3088,7 @@ async function openSum(r,kept,mid=false){ // mid: mitten in der Fahrt, direkt na
     ...(kept?[]:[el('p',{textContent:'Ohne Trainer oder unter einer Minute gefahren, deshalb wird diese Fahrt nicht gespeichert.'})]))),...(wow.length?[el('ul',{className:'chips'},...wow.map(textContent=>el('li',{textContent})))]:[]));
   const tiny=r.t<TINY,B1=$('sumDrop');B1.textContent=tiny?'Fahrt verwerfen':'Fahrt löschen';B1.className=tiny?'go':'';$('sumGo').className=tiny?'':'go';
   B1.onclick=()=>{sumLive=false;$('dSum').close();discard(r)};
-  const N=$('sumNote');N.hidden=true;$('sumStrava').hidden=!kept||mid;toStrava($('sumStrava'),r,t=>{N.textContent=t;N.hidden=false});
+  const N=$('sumNote');N.hidden=true;const tell=t=>{N.textContent=t;N.hidden=false};$('sumGarmin').hidden=$('sumStrava').hidden=!kept||mid;toGarmin($('sumGarmin'),r,tell);toStrava($('sumStrava'),r,tell);
   $('sumRides').hidden=mid;$('sumEnd').hidden=!mid;$('sumGo').textContent=mid?'Weiterfahren':'Schließen';
   B.replaceChildren(...(kept?loot(r):[]),
     ...(r.spiel?[el('p',{textContent:'Im Spiel bist du dank der Fähigkeiten deines Charakters '+dec(r.spiel.d/1000)+' km und '+Math.round(r.spiel.up)+' Höhenmeter gefahren. Unten stehen deine Werte ohne Fähigkeiten, so gehen sie auch in den Export und an Strava.'})]:[]),
