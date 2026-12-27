@@ -822,6 +822,7 @@ const dress=()=>{const old=me.g;me=myRider();me.g.position.copy(old.position);me
  old.traverse(q=>{if(q.isMesh){q.geometry.dispose();q.material.dispose()}})};
 const BOTS=[['Mika',1.9,70,0x245fa8,0xf2c23a,-14,-1.5,'#e0ac86'],['Lotte',2.2,62,0xf0b92c,0x1d3c48,24,2.7,'#d9a27c'],['Emre',2.45,74,0x5b3a96,0xf4f2ec,11,-.6,'#b57a52'],['Ida',2.75,60,0xf4f2ec,0xd1402e,46,1.4,'#e6b792'],['Bo',3.1,78,0x15805f,0xf2c23a,70,-1.2,'#7a4a30']]
  .map(([name,wkg,kg,j,h,d,x,sk])=>{const r=rider(j,h,h,sk,{Lotte:'#a8743a',Ida:'#7a3f22',Emre:'#17130f',Bo:'#17130f'}[name]);S.add(r.g);return{name,wkg,kg,r,d,x,v:6,st:d}});
+for(const r of[me,...BOTS.map(b=>b.r)])r.step(0,0,0); // Beine auch dann richtig stellen, wenn die Fahrt noch nicht läuft
 const Rt=new V3();
 const put=(r,d,x,lean)=>{at(d,r.g.position);dirAt(d,Rt);r.g.rotation.y=Math.atan2(Rt.x,Rt.z);r.g.rotation.x=-Math.asin(Rt.y);r.g.position.x-=Rt.z*x;r.g.position.z+=Rt.x*x;r.g.position.y+=.05*(1-Math.abs(x)/4);r.g.rotation.z=lean};
 const bend=(d,v)=>{dirAt(d-8,_a2);dirAt(d+8,_b2);const c=(_a2.z*_b2.x-_a2.x*_b2.z)/16;return clamp(-v*v*c/9.81*.8,-.35,.35)},_a2=new V3(),_b2=new V3();
