@@ -280,6 +280,8 @@ body.garage #hud{visibility:hidden}
   <p>Der Geist fährt deine beste Runde auf der gewählten Strecke noch einmal. Fahrten mit Trainer und mit dem Wattregler haben getrennte Bestzeiten.</p>
   <label>Herausforderungen zum Ortsschildsprint<input id="sprints" type="checkbox"></label>
   <p>Ab und zu fordert dich ein Mitfahrer zum Sprint bis zum nächsten Ortsschild heraus. Mit J oder A am Zwift Ride nimmst du an, mit N oder B lehnst du ab. Während eines Workouts fragt niemand.</p>
+  <label>Zufallsereignisse<input id="events" type="checkbox"></label>
+  <p>Alle paar Minuten passiert etwas: ein Lieferauftrag, Ausreißer zum Einholen oder ein Wetterumschwung. Annehmen und ablehnen geht wie beim Sprint. Im Workout wechselt höchstens das Wetter, danach gilt wieder deine Einstellung.</p>
   <label>Ton<input id="ton" type="checkbox"></label>
   <label>Lautstärke<input id="laut" type="range" min="5" max="100" step="5"></label>
   <p>Mit der Taste M schaltest du den Ton während der Fahrt aus und ein.</p>
@@ -351,6 +353,7 @@ body.garage #hud{visibility:hidden}
 <script src="publikum.js"></script>
 <script src="liga.js"></script>
 <script src="karriere.js?v=2"></script>
+<script src="ereignisse.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i), T=self.THREE;
@@ -359,7 +362,7 @@ const smooth=(v,a,b)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
 let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
 
 /* ================= Einstellungen und Fahrzustand ================= */
-const cfg={kg:75,bike:9,real:50,watt:180,best:0,bests:{},tour:'ring',ftp:200,geist:true,zeit:'tag',wetter:'heiter',ton:true,laut:60,emoCam:true,sprints:true};
+const cfg={kg:75,bike:9,real:50,watt:180,best:0,bests:{},tour:'ring',ftp:200,geist:true,zeit:'tag',wetter:'heiter',ton:true,laut:60,emoCam:true,sprints:true,events:true};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem(accounts.key('inselrunde'))||'{}'))}catch{}
 /* Fahrer und Rad. Jede Auswahl: [Name, kg, Änderung der Luftwiderstandsfläche cdA in m², Rollwiderstand (nur Reifen)].
    Bezug ist ein Fahrer mit 180 cm und 75 kg auf dem Allrounder: 9 kg, cdA 0,32, Rollwiderstand 0,004. Alle Werte sind Richtwerte. */
@@ -441,7 +444,8 @@ const AWARDS=[
  {id:'aufgaben',name:'Aufgaben',unit:'geschafft',value:z=>z.tasks,steps:[[5,50],[25,150],[100,400],[250,800]]},
  {id:'serie',name:'Serie',unit:'Tage mit einer Tagesaufgabe in Folge',value:z=>z.streak,steps:[[3,50],[7,100],[14,200],[30,500],[60,1000]]},
  {id:'album',name:'Sammelalbum',unit:'Entdeckungen',value:z=>z.album,steps:[[5,50],[15,100],[30,200],[50,400],[75,800]]},
- {id:'rivalen',name:'Rivalen',unit:'Duelle gewonnen',value:z=>z.rivals,steps:[[1,50],[5,100],[15,250],[40,500]]}];
+ {id:'rivalen',name:'Rivalen',unit:'Duelle gewonnen',value:z=>z.rivals,steps:[[1,50],[5,100],[15,250],[40,500]]},
+ {id:'ereignis',name:'Zufallsereignisse',unit:'geschafft',value:z=>z.events,steps:[[1,50],[10,150],[30,300],[75,600]]}];
 const konto=(()=>{
  const KEY=accounts.key('inselrunde-konto'),subs=[],obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},num=v=>Number.isFinite(v)&&v>0?v:0;
  const tidy=q=>({coins:num(q.coins),earned:num(q.earned),own:obj(q.own),paid:obj(q.paid),rides:obj(q.rides),badges:obj(q.badges),shop:!!q.shop,counts:obj(q.counts),book:Array.isArray(q.book)?q.book.slice(0,60):[]});
@@ -451,7 +455,7 @@ const konto=(()=>{
  const note=(n,text,id)=>{k.coins+=n;k.earned+=n;const o=id&&k.book.find(b=>b.id===id);if(o)o.n+=n;else k.book=[{t:Date.now(),n,text,...(id?{id}:{})},...k.book].slice(0,60)};
  const need=l=>150*l*(l-1),level=()=>{let l=1;while(need(l+1)<=k.earned)l++;return l},news=[]; // need: Münzen, die man für ein Level insgesamt verdient haben muss; news: noch nicht gemeldete Erfolge
  const week=t=>{const d=new Date(+t);return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5+3)/7)}; // fortlaufende Nummer der Woche ab Montag
- const totals=()=>{const L=Object.entries(k.rides),z={n:L.length,d:0,t:0,up:0,kj:0,far:0,long:0,high:0,weeks:0,now:0,tours:Object.keys(cfg.bests).filter(b=>b.endsWith('+trainer')).length,sprints:num(cfg.sprint?.won),tasks:num(k.counts.aufgabe),streak:num(k.counts.serie),album:num(k.counts.album),rivals:num(k.counts.rivale)};
+ const totals=()=>{const L=Object.entries(k.rides),z={n:L.length,d:0,t:0,up:0,kj:0,far:0,long:0,high:0,weeks:0,now:0,tours:Object.keys(cfg.bests).filter(b=>b.endsWith('+trainer')).length,sprints:num(cfg.sprint?.won),tasks:num(k.counts.aufgabe),streak:num(k.counts.serie),album:num(k.counts.album),rivals:num(k.counts.rivale),events:num(k.counts.ereignis)};
   for(const[,r]of L){z.d+=num(r.d);z.t+=num(r.t);z.up+=num(r.up);z.kj+=num(r.kj);z.far=Math.max(z.far,num(r.d));z.long=Math.max(z.long,num(r.t));z.high=Math.max(z.high,num(r.up))}
   let run=0,last;for(const w of[...new Set(L.map(([id])=>week(id)))].sort((a,b)=>a-b)){run=w-last===1?run+1:1;last=w;z.weeks=Math.max(z.weeks,run)}if(week(Date.now())-last<=1)z.now=run;return z}; // weeks: längste Serie, now: laufende Serie
  const review=()=>{const z=totals();for(const a of AWARDS)for(const[goal,n,gift]of a.steps){const id=a.id+':'+goal;if(Object.hasOwn(k.badges,id)||a.value(z)<goal)continue;
@@ -1753,13 +1757,13 @@ function enter(b,near=330){ // als neuer Fahrer auf die Straße kommen
     if(duo)b.w=clamp(far.w*(b.kg+9)/(far.kg+9)*chance(.96,1.06),60,360);b.d=Math.min(farthest(),duo?far.d+5:Math.max(ride.d+near,far?far.d:0)+chance(30,130));b.v=duo?far.v:pace(b.w,b.kg+9,.32,slope(b.d))}
   b.x=b.lane}
 function gather(){ // Aufstellung am Start: ein lockeres Feld, das sich nach und nach sortiert
-  career?.reset();dropDuel();clearCome();form.w=live.trainer?150:Math.max(80,cfg.watt);
+  career?.reset();dropDuel();events?.drop();clearCome();form.w=live.trainer?150:Math.max(80,cfg.watt);
   BOTS.forEach((b,i)=>b.d=-1e9);BOTS.forEach((b,i)=>{if(i<5){strength(b,form.w*chance(.7,1.3));b.d=ride.d+[13,8.5,4,-9,-14][i];b.x=b.lane=i%2?-.4:.2;b.v=Math.max(5,ride.v)}else enter(b,60)});
 }
 const mine_={d:0,v:0,x:1.5}; // du, aus Sicht der anderen
 let alone=0;
-const held=b=>b===duel?.b||b===career?.b; // fährt gerade Sprint oder Duell und wird dort gesteuert
-const quiet=()=>!duel&&!career?.b; // weder Sprint noch Duell fragt oder läuft
+const held=b=>b===duel?.b||b===career?.b||!!events?.holds(b); // fährt gerade Sprint, Duell oder Zufallsereignis und wird dort gesteuert
+const quiet=()=>!duel&&!career?.b&&!events?.busy; // weder Sprint noch Duell noch Zufallsereignis fragt oder läuft
 function mates(dt,w){
   form.w+=(w-form.w)*Math.min(1,dt/30);mine_.d=ride.d;mine_.v=ride.v;
   for(const b of BOTS){
@@ -1781,6 +1785,7 @@ function mates(dt,w){
     const b=BOTS.filter(b=>!held(b)).sort((p,q)=>Math.abs(q.d-ride.d)-Math.abs(p.d-ride.d))[0];enter(b);strength(b,form.w*chance(.45,.7));b.d=Math.min(farthest(),ride.d+chance(180,230));b.v=pace(b.w,b.kg+9,.32,slope(b.d));b.x=b.lane}
 }
 function reroute(d){ // Ab d führt der Weg jetzt woanders hin: wer schon weiter ist, kommt als neuer Fahrer zurück
+  events?.reroute(d);
   if(duel&&duel.goal>d){dropDuel();say('Du bist abgebogen, der Sprint fällt aus.')}
   for(const b of COME)if(b.on&&b.d>d)leave(b);
   career?.reroute(d);
@@ -1816,6 +1821,7 @@ const face=b=>{put(b.r,b.d,b.x,-bend(b.d,b.v));b.r.g.rotation.y+=Math.PI;b.r.g.r
    Vor einer Ortseinfahrt fordert dich ab und zu ein Fahrer in deiner Nähe heraus. Ablauf: ask (Frage), ready (nebeneinander zur Startlinie rollen), run (Sprint).
    Der Gegner hat dein Gewicht und deinen Luftwiderstand, es zählen also Watt und Windschatten. Seine Leistung richtet sich nach deinen letzten Sprints. */
 const ASK_S=12, SHIRT=5; // Sekunden zum Antworten; Siege bis zum Ortsschild-Trikot
+let events=null; // Zufallsereignisse, siehe ereignisse.js
 let duel=null, lookT=0, asked=-1e9, askedAt=-1e9, chalkT=0; // asked: Meter des zuletzt geprüften Schilds; askedAt: Fahrzeit der letzten Frage
 const chalk=new T.Mesh(new T.PlaneGeometry(7.6,1).rotateX(-PI/2),new T.MeshStandardMaterial({map:tex(paint(512,64,(g,w,h)=>{for(let i=0;i<32;i++)for(let j=0;j<4;j++){g.fillStyle=(i+j)%2?'#f4f2ea':'#16191b';g.fillRect(i*16,j*16,16,16)}})),roughness:.9,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-12}));chalk.receiveShadow=true;chalk.visible=false;S.add(chalk); // Ziellinie am Schild
 const freed=()=>{const b=duel?.b;duel=null;$('duel').hidden=true;if(b){b.on=b.skip=null;b.cool=5}}; // der Gegner fährt wieder sein eigenes Tempo
@@ -1825,7 +1831,7 @@ const track=()=>live.trainer?'trainer':'regler';
 function challenge(b,goal,town,len){
   duel={b,goal,town,len,state:'ask',t:0,go:false,sum:0,secs:0,w:(wins.level[track()]||cfg.ftp*1.5)*chance(.87,1.05)};
   $('duel').hidden=false;$('duB').hidden=false;$('duL').hidden=true;$('duT').textContent=b.name+' fordert dich zum Sprint bis '+town+' heraus!';sound.ping('duell');b.r.emote('winken');showDuel()}
-answer=yes=>{if(lobby||paused)return false;if(career?.answer(yes))return true;if(duel?.state!=='ask')return false;const{b}=duel;
+answer=yes=>{if(lobby||paused)return false;if(career?.answer(yes)||events?.answer(yes))return true;if(duel?.state!=='ask')return false;const{b}=duel;
   if(!yes){freed();say(b.name+': Schade, dann beim nächsten Schild.',4000);return true}
   duel.state='ready';duel.go=true;$('duB').hidden=true;$('duL').hidden=false;$('duT').textContent='Sprint gegen '+b.name;sound.ping('schritt');showDuel();
   finishLine(duel.goal);return true};
@@ -1843,7 +1849,7 @@ function lookout(dt){ // steht bald ein Ortsschild an und passt es gerade?
   if(askedAt>-1e8&&(ride.t-askedAt<240||Math.random()>.6))return; // das erste Schild einer Fahrt gilt immer, danach ab und zu
   const b=BOTS.filter(o=>Math.abs(o.d-ride.d)<40&&!o.r.busy).sort(()=>Math.random()-.5)[0];if(!b)return;askedAt=ride.t;challenge(b,n.d,n.town,len)}
 function duelTick(dt,w,was){ // was: deine Meter vor diesem Schritt
-  if(chalk.visible&&quiet()&&(chalkT+=dt)>8){chalk.visible=false}
+  if(chalk.visible&&!duel&&!career?.b&&(chalkT+=dt)>8){chalk.visible=false}
   if(!duel)return lookout(dt);
   const q=duel,{b}=q;if(work||course){freed();chalk.visible=false;return}
   if(q.state==='ready'&&ride.v<.5&&(q.halt=(q.halt||0)+dt)>6){dropDuel();return say('Du hältst an, der Sprint fällt aus.')}
@@ -2109,17 +2115,19 @@ const light=(t,w,mirror=true)=>{ // überträgt Tageszeit t und Wetter w auf Lic
 const mix3=(c,k)=>{const l=lum(c);return c.map(v=>mix(v,l,k))};
 const timeId=()=>{if(garage)return'tag';if(cfg.zeit!=='uhr')return TIMES[cfg.zeit]?cfg.zeit:'tag';const h=new Date().getHours();return h<6||h>=21?'nacht':h<10?'morgen':h<17?'tag':'abend'};
 let turnAt=0,from=null,goalAir='heiter',step_=0; // Wechselhaft: alle paar Minuten neues Wetter mit Übergang
-const airId=()=>garage?'heiter':cfg.wetter==='wechsel'?goalAir:SKIES[cfg.wetter]?cfg.wetter:'heiter';
+let forced=null; // Wetter eines Zufallsereignisses, geht vor der eigenen Einstellung
+const blow=id=>{forced=id;from=airNow;turnAt=clock_.value;step_=0};
+const airId=()=>garage?'heiter':forced?forced:cfg.wetter==='wechsel'?goalAir:SKIES[cfg.wetter]?cfg.wetter:'heiter';
 const applySky=()=>{from=null;turnAt=clock_.value+240+Math.random()*240;timeNow=timeId();airNow=SKIES[airId()];light(TIMES[timeNow],airNow)};
 const weather=(dt,e)=>{
  snowfall(e);
  if(beamM.visible)beam.rotation.y+=dt*.55;
  if(lamp.parent){lamp.position.copy(me.g.position).addScaledVector(Rt,.7);lamp.position.y+=.95;lamp.target.position.copy(me.g.position).addScaledVector(Rt,17)}
  if(timeId()!==timeNow)return applySky();
- if(cfg.wetter!=='wechsel'||garage)return;
- if(!from&&clock_.value>turnAt&&!paused){const o=['heiter','wolken','regen','nebel','heiter','wolken'].filter(k=>k!==goalAir);goalAir=o[Math.random()*o.length|0];from=airNow;turnAt=clock_.value;step_=0}
- if(from){const k=smooth(clock_.value,turnAt,turnAt+30),last=k>=1;if(last||clock_.value>turnAt+step_*1.2){step_++;airNow=last?SKIES[goalAir]:blendOf(from,SKIES[goalAir],k);light(TIMES[timeNow],airNow,last||step_%5===0);if(last){from=null;turnAt=clock_.value+240+Math.random()*240}}}};
-self.skyChanged=applySky;
+ if(garage)return;
+ if(cfg.wetter==='wechsel'&&!forced&&!from&&clock_.value>turnAt&&!paused){const o=['heiter','wolken','regen','nebel','heiter','wolken'].filter(k=>k!==goalAir);goalAir=o[Math.random()*o.length|0];from=airNow;turnAt=clock_.value;step_=0}
+ if(from){const k=smooth(clock_.value,turnAt,turnAt+(cfg.wetter==='wechsel'?30:15)),to=SKIES[airId()],last=k>=1;if(last||clock_.value>turnAt+step_*1.2){step_++;airNow=last?to:blendOf(from,to,k);light(TIMES[timeNow],airNow,last||step_%5===0);if(last){from=null;turnAt=clock_.value+240+Math.random()*240}}}};
+self.skyChanged=applySky;self.ownSky=()=>{forced=null;events?.calm()};
 /* Was es an dieser Stelle zu hören gibt: Meeresnähe und das nächste Tier */
 let hearT=9,coast=0,close=null;
 const hear=(dt,w,cad)=>{if((hearT+=dt)>.5){hearT=0;const p=me.g.position;let n=0;for(const r of[40,90,160])for(let i=0;i<8;i++)if(ground(p.x+Math.cos(i*PI/4)*r,p.z+Math.sin(i*PI/4)*r)<.2)n+=r<60?2:1;coast=Math.min(1,n/12);
@@ -2250,7 +2258,7 @@ const tick=dt=>{
     if(course){if(ride.d>=course.len)finish('Strecke geschafft: '+course.name+' in '+lapDone())}
     else if(Math.floor(was/LEN)<Math.floor(ride.d/LEN))say('Runde in '+lapDone(),7000)
     if(!course)for(const[n,d]of way.marks)if(was%LEN<d&&ride.d%LEN>=d)say(n+' geschafft. Jetzt rollen lassen!');
-    if(dt>0){mates(dt,w);oncoming(dt);duelTick(dt,w,was);career?.tick(dt,w,was)}for(const b of BOTS)if(seen(b))b.r.step(dt,b.v,b.v<1||slope(b.d)<-3?0:82);else if(b.r.busy)b.r.hush();
+    if(dt>0){mates(dt,w);oncoming(dt);duelTick(dt,w,was);career?.tick(dt,w,was);if(events)try{events.tick(dt,w)}catch(e){console.error('Zufallsereignisse:',e);events=null;forced=null;$('event').hidden=true}}for(const b of BOTS)if(seen(b))b.r.step(dt,b.v,b.v<1||slope(b.d)<-3?0:82);else if(b.r.busy)b.r.hush();
     me.step(dt,ride.v,cad);
     if(live.trainer&&!ride.test)ride.real+=dt;
     ziele?.tick(dt,cad);
@@ -2307,7 +2315,7 @@ album=self.album?.({T,S,C,R,el,konto,ride,herd,beast,gulls,pods,landAt,ground,tr
 eggs=self.eastereggs?.({T,S,C,renderer:R,cfg,ride,live,sound,say,at,dirAt,slope,ground,push,put,bend,rider,loft,lathe,tint,std,merge,tex,paint,beast,herd,pods,free,treesAt,LAKE,VOLCANO,TOWNS,byId,clock:clock_,bots:BOTS,sea:out,
  found:(id,o)=>album?.found(id,o),summit:on(ring,()=>at(TOP)),busyAt:atJoint,busy:d=>atJoint(at(d,new V3()),45),cafes:typeof CAFES==='undefined'?null:CAFES,
  get me(){return me},get way(){return way},get paused(){return paused},get lobby(){return lobby},get garage(){return garage},get night(){return timeNow==='nacht'?1:0}});
-self.__sim={PLACES,LANDS,route,get album(){return album},get ziele(){return ziele},gulls,COME,alley,strollers,beast,landAt,snowy,forests,away,lotOf:lotAt,detail,fill(){stream(eye,true);toil(1e6)},get jobs(){return jobs.length+!!grove+later.length},borders,nextBorder,challenge,wins,get duel(){return duel},answer:y=>answer(y),crowd,get eggs(){return eggs},EMOTES,readKeys,gather,reroute,form,faster,brakes,setBrake:v=>braking(v),seen,cfg,sound,inGear,setPedal(v){pedal=v},ride,isle,roads,joints,TOURS,samp,D,BOTS,get LEN(){return LEN},TOP,tick,gradeAt,readBike,live,ground,get P(){return P},get me(){return me},get my(){return my},push,herd,pods,C,R,S,drawCourse,shot(){first=true;hudT=1;wT=9;tick(.016);R.render(S,C)},setCam(c){cam=c}};
+self.__sim={get events(){return events},airNow:()=>[forced,airId(),airNow],PLACES,LANDS,route,get album(){return album},get ziele(){return ziele},gulls,COME,alley,strollers,beast,landAt,snowy,forests,away,lotOf:lotAt,detail,fill(){stream(eye,true);toil(1e6)},get jobs(){return jobs.length+!!grove+later.length},borders,nextBorder,challenge,wins,get duel(){return duel},answer:y=>answer(y),crowd,get eggs(){return eggs},EMOTES,readKeys,gather,reroute,form,faster,brakes,setBrake:v=>braking(v),seen,cfg,sound,inGear,setPedal(v){pedal=v},ride,isle,roads,joints,TOURS,samp,D,BOTS,get LEN(){return LEN},TOP,tick,gradeAt,readBike,live,ground,get P(){return P},get me(){return me},get my(){return my},push,herd,pods,C,R,S,drawCourse,shot(){first=true;hudT=1;wT=9;tick(.016);R.render(S,C)},setCam(c){cam=c}};
 /* Karriere mit Rivalen liegt in karriere.js. Fehlt die Datei, läuft alles andere normal */
 career=self.karriere?.({cfg,save,ride,live,say,sound,konto,slope,high,push,rider,add:g=>S.add(g),BOTS,seen,el:(...a)=>el(...a),ui:()=>charts,dec,coin,clock,emote:n=>emote(n),work:()=>work,
  calm:()=>quiet()&&!work&&!lobby&&!self.turnOpen&&ride.t-askedAt>90&&!document.querySelector('dialog[open]'), // passt gerade eine Herausforderung?
@@ -2315,6 +2323,9 @@ career=self.karriere?.({cfg,save,ride,live,say,sound,konto,slope,high,push,rider
  tops:()=>{if(course)return[];const l=way===roam?0:Math.floor(ride.d/LEN)*LEN;return way.marks.map(([n,d])=>[n,d+l])}, // Passhöhen in Metern der Fahrt
  line:d=>{if(d===null)chalk.visible=false;else finishLine(d)},settled:()=>{chalkT=0}})||null;
 self.__sim.career=career;
+/* Zufallsereignisse liegen in ereignisse.js. Fehlt die Datei, fährt man ohne */
+events=self.ereignisse?.({T,S,cfg,ride,live,sound,say,at,dirAt,slope,high,ground,push,std,dot,MAP,bots:BOTS,held,enter,clamp,clock,dec,konto,emote:n=>emote(n),nextBorder,cafes:CAFES,quiet,blow,my:()=>my,answer:y=>answer(y),
+ end:()=>way===roam?pathEnd():1/0,get work(){return work},get course(){return course},get zoom(){return zoom},get cam(){return cam}})||null;
 restart=keepWork=>{const plan=keepWork===true&&work?.plan;stopWork();keepRide();Object.assign(ride,{d:0,v:5,t:0,up:0,lapT:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[],trainings:[],test:false});if(!course&&way===roam)isle.free(...depart);gather();first=true;logT=0;if(plan)startWork(plan);setPause(false)};
 $('bCam').onclick=()=>{cam=(cam+1)%3;first=true};
 
@@ -2437,7 +2448,7 @@ $('bTrain').onclick=()=>{$('gearRide').append($('gear'));showGear();$('dTrain').
 for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close();
 for(const k of['real','ftp']){$(k).value=cfg[k];$(k).onchange=e=>{const i=e.target,v=clamp(+i.value||cfg[k],+i.min,+i.max);i.value=cfg[k]=v;save()}}
 const ton=on=>{cfg.ton=$('ton').checked=on;save();sound.apply()};$('ton').checked=cfg.ton;$('ton').onchange=e=>ton(e.target.checked);$('laut').value=cfg.laut;$('laut').oninput=e=>{cfg.laut=+e.target.value;save();sound.wake()};
-$('sprints').checked=cfg.sprints;$('sprints').onchange=e=>{cfg.sprints=e.target.checked;save()};$('geist').checked=cfg.geist;$('geist').onchange=e=>{cfg.geist=e.target.checked;save()};
+$('events').checked=cfg.events;$('events').onchange=e=>{cfg.events=e.target.checked;save()};$('sprints').checked=cfg.sprints;$('sprints').onchange=e=>{cfg.sprints=e.target.checked;save()};$('geist').checked=cfg.geist;$('geist').onchange=e=>{cfg.geist=e.target.checked;save()};
 const showReal=()=>$('realOut').textContent=$('real').value+' %';$('real').oninput=showReal;showReal();
 watt(cfg.watt);
 /* ================= Speicher im Browser: Fahrten, Strecken, Workouts ================= */
@@ -2917,7 +2928,7 @@ addEventListener('storage',()=>{if(!accounts.list.some(a=>a.id===accounts.id))lo
 const DAYTIME={morgen:'Morgen',tag:'Mittag',abend:'Abend',nacht:'Nacht',uhr:'Wie bei dir'},AIR={heiter:'Heiter',wolken:'Bewölkt',regen:'Regen',nebel:'Nebel',wechsel:'Wechselhaft'};
 if(!Object.hasOwn(DAYTIME,cfg.zeit))cfg.zeit='tag';if(!Object.hasOwn(AIR,cfg.wetter))cfg.wetter='heiter';
 function showSky(){for(const[id,key,o]of[['skyTime','zeit',DAYTIME],['skyAir','wetter',AIR]])$(id).replaceChildren(...Object.entries(o).map(([k,name])=>{
-  const b=el('button',{onclick:()=>{cfg[key]=k;save();self.skyChanged?.();showSky();$(id).children[Object.keys(o).indexOf(k)].focus()}},name,...(k==='uhr'?[el('small',{textContent:'nach deiner Uhr'})]:k==='wechsel'?[el('small',{textContent:'alle paar Minuten anders'})]:[]));b.setAttribute('aria-pressed',cfg[key]===k);return b}))}
+  const b=el('button',{onclick:()=>{cfg[key]=k;save();if(key==='wetter')self.ownSky?.();self.skyChanged?.();showSky();$(id).children[Object.keys(o).indexOf(k)].focus()}},name,...(k==='uhr'?[el('small',{textContent:'nach deiner Uhr'})]:k==='wechsel'?[el('small',{textContent:'alle paar Minuten anders'})]:[]));b.setAttribute('aria-pressed',cfg[key]===k);return b}))}
 $('bSky').onclick=$('bSky2').onclick=()=>{$('dSet').close();showSky();$('dSky').showModal()};
 
 /* ================= Aufgaben und Album ================= */
