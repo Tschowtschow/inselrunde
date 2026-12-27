@@ -17,11 +17,16 @@ const MARKEN=[
  ['lagune',.13,'pfahlhaus',46,34],['lagune',.36,'steinkopf',26,10,1.2],['lagune',.365,'steinkopf',22,8,.9],['lagune',.37,'steinkopf',27,10,1.4],['lagune',.58,'pfahlhaus',46,34],['lagune',.86,'leuchtturm',38,14],['riff',.5,'pfahlhaus',42,34],['riff',.25,'steinkopf',20,8,1],['perlen',.5,'pfahlhaus',46,34],['perlen',.75,'leuchtturm',30,14,.8],
  ['fjorde',.16,'leuchtturm',28,14],['fjorde',.8,'leuchtturm',28,14,.8],['troll',.5,'troll',24,16,1.3],['troll',.3,'troll',30,14,.8],['fjordtal',.4,'troll',24,14,.9],['fjorde',.52,'troll',26,14,1],
  ['polar',.1,'eistor',0,16],['polar',.6,'eistor',0,16],['gletscher',.45,'eistor',0,16],['firn',.5,'eistor',0,16],['kante',.5,'eistor',0,16],['polar',.46,'station',42,34],['polar',.3,'iglu',20,14],['robben',.5,'iglu',20,14],['gletscher',.7,'station',40,34],['polar',.8,'leuchtturm',30,14],
- ['mammut',.32,'baumtor',0,22],['mammut',.72,'baumtor',0,22],['wald',.12,'baumtor',0,22],['wald',.45,'baumtor',0,22],['moos',.5,'baumtor',0,22],['wald',.7,'pilzhaus',24,16],['wald',.64,'pilzhaus',26,16,1.2],
+ ['mammut',.32,'baumtor',0,22],['mammut',.72,'baumtor',0,22],['wald',.15,'baumtor',0,22],['wald',.45,'baumtor',0,22],['moos',.5,'baumtor',0,22],['wald',.7,'pilzhaus',24,16],['wald',.64,'pilzhaus',26,16,1.2],
  ...[.06,.18,.3,.42,.54,.66,.78,.9].map(f=>['drachen',f,'tor',0,10]),...[.25,.7].map(f=>['tee',f,'tor',0,10]),...[.12,.36,.8].map(f=>['kegel',f,'tor',0,10]),...[.15,.85].map(f=>['laternen',f,'tor',0,10]),['drachen',.36,'pagode',34,18,1.1],['kegel',.6,'pagode',36,18],['tee',.52,'pagode',32,18,.8],
- ['canyon',.1,'bogen',0,18],['canyon',.42,'bogen',0,18],['canyon',.76,'bogen',0,18],['schlucht',.3,'bogen',0,18],['schlucht',.7,'bogen',0,18],['stufen',.7,'bogen',0,18],['tafel',.5,'bogen',0,18],
+ ['canyon',.1,'bogen',0,18],['canyon',.42,'bogen',0,18],['canyon',.76,'bogen',0,18],['schlucht',.3,'bogen',0,18],['schlucht',.7,'bogen',0,18],['stufen',.7,'bogen',0,18],['tafel',.6,'bogen',0,18],
  ['canyon',.22,'ballon',170,0,1,90],['canyon',.24,'ballon',300,0,1,170],['canyon',.27,'ballon',-220,0,1,130],['schlucht',.5,'ballon',200,0,1,150],['tafel',.4,'ballon',-180,0,1,110],['tafel',.7,'ballon',260,0,1,190],['canyon',.55,'ballon',240,0,1,120],['kegel',.3,'ballon',260,0,1,150],['kegel',.33,'ballon',-300,0,1,190],
- ['duenen',.3,'pyramiden',330,240],['karawane',.4,'wrack',40,26],['duenen',.1,'zelte',34,24],['karawane',.6,'zelte',34,24],['duenen',.62,'zelte',34,24],['duenen',.8,'tempel',40,26],['oase',.6,'tempel',40,26],['salz',.35,'zelte',34,24]];
+ ['duenen',.3,'pyramiden',330,240],['karawane',.4,'wrack',40,26],['duenen',.1,'zelte',34,24],['karawane',.6,'zelte',34,24],['duenen',.62,'zelte',34,24],['duenen',.8,'tempel',40,26],['oase',.6,'tempel',40,26],['salz',.35,'zelte',34,24],
+ /* an den kleinen Straßen dazwischen */
+ ['atoll1',.5,'pfahlhaus',44,34],['atoll3',.5,'steinkopf',24,10,1.2],['atoll3',.52,'steinkopf',26,8,.9],['atoll5',.4,'pfahlhaus',44,34],['fjord1',.45,'leuchtturm',28,14,.8],['fjord2',.5,'troll',26,16,1.2],['fjord3',.55,'troll',26,14,.9],
+ ['eis1',.5,'station',42,34],['eis2',.4,'eistor',0,16],['eis5',.5,'eistor',0,16],['eis8',.5,'iglu',20,14],['eis15',.5,'iglu',20,14],['riesen1',.5,'baumtor',0,22],['riesen8',.5,'baumtor',0,22],['riesen2',.5,'pilzhaus',26,16,1.1],['riesen6',.5,'pilzhaus',24,16],
+ ['karst1',.5,'pagode',34,18],['karst7',.5,'pagode',34,18,.9],...[.3,.65].map(f=>['karst2',f,'tor',0,10]),['karst5',.5,'tor',0,10],['canyon1',.5,'bogen',0,18],['canyon3',.5,'bogen',0,18],['canyon6',.5,'bogen',0,18],['canyon11',.4,'bogen',0,18],
+ ['wueste1',.5,'zelte',34,24],['wueste2',.5,'tempel',40,26],['wueste5',.5,'wrack',40,26],['wueste9',.5,'zelte',34,24]];
 
 const bau=({T,merge,tint,noise})=>{
  const PI=Math.PI,V=(x,y,z=0)=>new T.Vector3(x,y,z),hell=(c,k)=>'#'+new T.Color(c).multiplyScalar(k).getHexString();

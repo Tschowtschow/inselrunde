@@ -35,3 +35,20 @@ export const STRASSEN=[
  {id:'tafel',name:'Tafelbergstraße',from:['tafelwest','canyon',19800,-16500],via:[[22000,-16000]],to:['tafelost','schlucht',24500,-17500],k:.05,max:.095},
  {id:'karawane',name:'Karawanenweg',from:['karawanesued','duenen',22500,-4100],via:[[24000,-7300]],to:['karawanenord','duenen',24500,-10800],k:.045},
  {id:'salz',name:'Salzstraße',from:['salzwest','karawane',24000,-7300],via:[[27300,-9700]],to:['salzost','duenen',29300,-9900],k:.05}];
+/* Das Netz dazwischen: Der Generator sucht in jedem Land die größte Lücke, legt eine Straße hindurch und macht weiter, bis kein Ort weiter als "bis" Meter von einer Straße weg ist oder die Namen ausgehen. cut: höchster Einschnitt oder Damm in Metern.
+   Die Runden darauf stellt er selbst zusammen: [Name, ungefähre Länge in km, Beschreibung] */
+export const NETZ=[
+ {id:'fjord',bis:900,k:.035,max:.1,cut:115,namen:['Lachsweg','Wikingerstraße','Runenweg','Wasserfallweg','Birkenweg','Fischerweg','Elchpfad','Heringsstraße','Nordmannweg','Steinbockpfad','Otterweg','Schäreninselweg','Bootsbauerweg','Heidelbeerweg'],
+  runden:[['Lachsrunde',12,'Kurze Runde zwischen den Fjordarmen'],['Runenrunde',18,'Durch stille Täler abseits der Küste'],['Wikingerfahrt',28,'An der Westküste des Fjordlands entlang']]},
+ {id:'atoll',bis:900,k:.05,max:.07,namen:['Muschelpfad','Korallenweg','Flamingostraße','Krabbenpfad','Kokosweg','Mantaweg','Seesternweg','Schildkrötenweg'],
+  runden:[['Muschelrunde',10,'Flache Runde über die Sandinseln'],['Flamingorunde',16,'Über Dämme zu den äußeren Inseln']]},
+ {id:'eis',bis:950,k:.05,max:.085,namen:['Polarlichtweg','Eisbärenweg','Schlittenweg','Walfängerstraße','Frostweg','Schneefuchsweg','Kristallstraße','Forscherweg','Eisfischerweg','Nordmeerstraße','Rentierweg','Lawinenweg','Eiszapfenweg','Pulverschneeweg','Winterweg','Husky-Weg'],
+  runden:[['Schlittenrunde',12,'Kleine Runde über die Schneefelder'],['Kristallrunde',18,'Weite Runde über das ewige Eis'],['Polarlichtrunde',28,'Die große Runde über das Eis']]},
+ {id:'riesen',bis:850,k:.045,max:.08,namen:['Farnweg','Wurzelpfad','Elfenweg','Zwergenweg','Eulenweg','Harzweg','Dachspfad','Glühwürmchenweg','Pilzsammlerweg','Borkenweg'],
+  runden:[['Wurzelrunde',10,'Kurz und schattig unter den höchsten Bäumen'],['Elfenrunde',16,'Auf Waldwegen in den Riesenwald und zurück'],['Eulenrunde',18,'Durch den stillen Teil des Waldes']]},
+ {id:'karst',bis:850,k:.045,max:.08,namen:['Kranichweg','Kirschblütenweg','Reisfelderstraße','Lotusweg','Mondtorweg','Jadeweg','Karpfenweg','Nebeltalweg','Koiteichweg','Drachenfliegerweg'],
+  runden:[['Lotusrunde',10,'Kurze Runde zwischen Reisfeldern und Felstürmen'],['Kirschblütenrunde',16,'Zwischen den Felstürmen hindurch'],['Kranichrunde',24,'Große Runde durch das Teeland']]},
+ {id:'canyon',bis:900,k:.055,max:.09,namen:['Kaktusweg','Goldgräberstraße','Kojotenweg','Postkutschenweg','Geisterstadtweg','Rotsandweg','Ballonstraße','Hufeisenweg','Klapperschlangenweg','Adobeweg','Geierweg','Sheriffweg'],
+  runden:[['Kojotenrunde',12,'Kurz durch die roten Wände'],['Goldgräberrunde',18,'Auf und ab durch die Seitentäler'],['Postkutschenrunde',28,'Die alte Route zwischen Canyon und Wüste']]},
+ {id:'wueste',bis:850,k:.05,max:.08,namen:['Skorpionweg','Dattelweg','Sterndünenweg','Pyramidenstraße','Nomadenweg','Kamelpfad','Sandmeerstraße','Mirageweg','Wüstenfuchsweg','Zeltlagerweg'],
+  runden:[['Dattelrunde',10,'Kurze Runde durch die Dünen'],['Nomadenrunde',16,'Quer durch die Dünen'],['Pyramidenrunde',24,'Weit hinaus in das Dünenmeer']]}];
