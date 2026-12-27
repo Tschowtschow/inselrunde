@@ -188,6 +188,6 @@ return{
   if(!still&&clock.value>checkAt){checkAt=clock.value+.5;
    if(crowd)crowd.off=at(crowd.mid,p).distanceTo(crowd.p)>5; // in der freien Fahrt vorher abgebogen: Die Leute stehen jetzt an einer anderen Straße
    else{const mid=nextClimb(d);if(mid)Math.random()<CHANCE[Math.min(dry,2)]&&gather(mid,Math.round(Math.random()<.75?between(90,MAX):between(22,45)),level>2?70:level>1?110:MAX)?dry=0:dry++}}
-  const close=!!crowd&&d>crowd.a-70&&d<crowd.b+50;people.castShadow=flags.castShadow=close&&level<2;
+  const close=!!crowd&&d>crowd.a-90&&d<crowd.b+50;people.castShadow=flags.castShadow=close&&level<2;
   cheer(d,still)},
  gather,get climbs(){return climbs},get crowd(){return crowd},people,flags,loudness,render,voice}};
