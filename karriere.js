@@ -1,4 +1,4 @@
-/* Karriere der Inselrunde: feste Rivalen, die sich merken, wer zuletzt gewonnen hat, die Liga aus liga.js und die Rundfahrt aus rundfahrt.js.
+/* Karriere der Inselrunde: die Kampagne aus kampagne.js, feste Rivalen, die sich merken, wer zuletzt gewonnen hat, die Liga aus liga.js und die Rundfahrt aus rundfahrt.js.
 
    index.html ruft self.karriere(api) einmal nach dem Aufbau der Welt auf und danach bei jedem gefahrenen Schritt tick(dt, watt, was).
    Ein Rivale übernimmt unterwegs den Platz eines Mitfahrers, der gerade nicht zu sehen ist. Es fährt also nie jemand zusätzlich mit.
@@ -31,7 +31,7 @@ const byId=Object.fromEntries(CAST.map(c=>[c.id,c]));
    r[id]: w Schwellenleistung, w0 am Anfang, won und lost aus deiner Sicht, row Siege in Folge, last {t,won,wo,by}. log: Siege mit Zeitpunkt */
 const KEY=accounts.key('inselrunde-karriere');
 const load=()=>{let q={};try{q=obj(JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){console.warn('Karriere:',e.message)}
- const k={...q,ftp:num(q.ftp,cfg.ftp),n:num(q.n),r:{...obj(q.r)},log:Array.isArray(q.log)?q.log:[],liga:obj(q.liga),tour:q.tour||null,tours:Array.isArray(q.tours)?q.tours:[]};
+ const k={...q,ftp:num(q.ftp,cfg.ftp),n:num(q.n),r:{...obj(q.r)},log:Array.isArray(q.log)?q.log:[],liga:obj(q.liga),tour:q.tour||null,tours:Array.isArray(q.tours)?q.tours:[],story:q.story&&obj(q.story).done?{done:obj(q.story.done),fails:obj(q.story.fails)}:{done:{},fails:{}}};
  for(const c of CAST){const o=obj(k.r[c.id]),w=num(o.w,k.ftp*c.f);k.r[c.id]={won:num(o.won),lost:num(o.lost),row:num(o.row),w,w0:num(o.w0,w),last:o.last||null}}
  return k};
 let k=load();
@@ -39,9 +39,6 @@ const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(k))}catch(e){console
 const bound=(c,w)=>clamp(w,c.kg*1.3,c.kg*5.4); // glaubhafte Grenzen je Kilogramm
 /* Neue FTP: Die Rivalen gehen einen Teil des Wegs mit */
 const follow=()=>{if(cfg.ftp===k.ftp)return;const q=1+(cfg.ftp/k.ftp-1)*.6;for(const c of CAST){const o=k.r[c.id];o.w=bound(c,o.w*q)}k.ftp=cfg.ftp;keep()};follow();
-const liga=self.liga?.({konto,rivals:CAST,wins:()=>k.log,state:()=>k.liga,keep,earn:(n,text,key)=>konto.earn(n,text,{key,free:1})});
-const season=()=>{if(liga&&!ride.test&&liga.settle())return true}; // abgelaufene Wochen abrechnen
-season();
 
 /* ================= Wie ein Rivale fährt ================= */
 const hold=t=>1+.9/(t/60+2); // so viel mehr als die Schwelle hält man über t Sekunden durch
@@ -64,8 +61,11 @@ function stage(list,start){
   if(g<-32||g>318){if(b){release(b);b.v=v}continue}
   if(!b){if(!start&&g>-25&&g<250)continue;b=BOTS.filter(b=>!b.own&&(start||!api.seen(b))).sort((p,q)=>p.d-q.d)[0];if(!b)continue;swap(b,c);b.race=true;b.on=b.skip=null;b.x=lane}
   b.d=d;b.v=v;b.x+=clamp((Math.abs(g)<5&&lane>.2&&lane<2.4?-.2:lane)-b.x,-.01,.01)}}
-const tour=self.rundfahrt?.({...api,CAST,state:()=>k,keep,hold,power:id=>k.r[id].w,ftp:()=>k.ftp,stage,show:()=>api.hold(()=>{tab='Rundfahrt';open()}),paint:()=>paint(),
+const tour=self.rundfahrt?.({...api,CAST,state:()=>k,keep,hold,only:()=>{if(story)story.armed=null},power:id=>k.r[id].w,ftp:()=>k.ftp,stage,show:()=>api.hold(()=>{tab='Rundfahrt';open()}),paint:()=>paint(),
  go:q=>{$('dCareer').close();api.rideTour(q)},done:()=>{api.wear(null);for(const b of BOTS)if(b.race)release(b);since=0;next=240}});
+const liga=tour&&self.liga?.({konto,rivals:CAST,state:()=>k.liga,keep,power:id=>k.r[id].w,ftp:()=>k.ftp,dice:tour.dice,NAMES:tour.NAMES,earn:(n,text)=>konto.earn(n,text)});
+const done=()=>{for(const b of BOTS)if(b.race)release(b);api.wear(null);since=0;next=240};
+const story=liga&&self.kampagne?.({...api,CAST,state:()=>k,keep,tour,liga,boss:(...a)=>boss(...a),powerHold:hold,ftp:()=>k.ftp,done,only:()=>{tour.armed=null},go:q=>{$('dCareer').close();api.rideTour(q)},open:(...a)=>show_(...a)});
 /* Abschnitt vor dir, der sich für ein Rennen eignet: bis zu einer Passhöhe oder ein Stück flache Straße */
 function stretch(){
  const from=ride.d+clamp(ride.v*22,130,300),end=api.end();
@@ -91,22 +91,19 @@ const show=()=>{const{b,c,goal,from,len,state,t}=duel,m=ride.d-b.d,o=k.r[c.id];
  else{$('duT').textContent=duel.done?c.name+' ist im Ziel':Math.abs(m)<.5?'Gleichauf mit '+c.name:dec(Math.abs(m),Math.abs(m)<10?1:0)+' m '+(m>0?'vor ':'hinter ')+c.name;$('duS').textContent='noch '+Math.max(0,Math.round(goal-ride.d))+' m'}
  for(const[id,d]of[['duMe',ride.d],['duHe',b.d]])$(id).style.left=clamp(1-(goal-d)/len,0,1)*100+'%'};
 const free=()=>{const b=duel?.b;duel=null;since=0;$('duel').hidden=true;$('duel').setAttribute('aria-label','Ortsschildsprint');if(b){b.on=b.skip=null;b.cool=8;b.lane=2.4;b.w=clamp(b.w*.8,60,360)}}; // danach rollt er mit den anderen weiter
-const drop=t=>{if(!duel)return;free();next=240;api.line(null);if(t)say(t,5000)};
+const drop=t=>{if(!duel)return;const cb=duel.cb;free();next=240;api.line(null);if(t)say(t,5000);cb?.(null)};
+/* Duell der Kampagne: ohne Frage, von from bis goal in Metern der Fahrt. ease macht den Gegner schwächer. cb bekommt {won, lead, counts} oder null */
+const boss=(c,from,goal,ease,cb)=>{if(duel||!challenge(c,{from,goal,wo:'',g:(high(goal)-high(from))/(goal-from)*100}))return false;duel.p*=ease;duel.cb=cb;answer(true);return true};
 function answer(yes){
  if(duel?.state!=='ask')return false;const{c}=duel;
  if(!yes){drop();say(c.name+': Schade. Dann ein andermal.',4000);return true}
  duel.state='ready';$('duB').hidden=true;$('duL').hidden=false;$('duT').textContent='Duell mit '+c.name;sound.ping('schritt');api.line(duel.goal);show();return true}
 function lookout(dt){
  since+=dt;if((look+=dt)<1)return;look=0;
- if(cfg.rivalen===false||tour?.now||since<next||ride.v<3||!api.calm())return;
+ if(cfg.rivalen===false||tour?.now||story?.run||since<next||ride.v<3||!api.calm())return;
  const s=stretch();if(s&&challenge(pickRival(s.g),s))next=PAUSE}
-/* Wer dich in der Tabelle vor sich hatte und jetzt überholt ist, wird unterwegs gemeldet */
-let place=0,placeT=0,told=-1e9;
-function ranking(dt){
- if(!liga||!live.trainer||ride.test||(placeT+=dt)<10)return;placeT=0;const l=liga.table(),i=l.findIndex(q=>q.me);if(!place||i+1>place)place=i+1;
- if(i+1<place&&ride.t-told>240&&api.calm()&&$('msg').hidden){place=i+1;told=ride.t;say(liga.name+': Du ziehst an '+l[i+1].name+' vorbei auf Platz '+place+(liga.zone(place,liga.s.lv)>0&&liga.zone(place+1,liga.s.lv)<1?', ein Aufstiegsplatz!':'.'),6000)}}
 function tick(dt,w,was){
- ranking(dt);tour?.tick(dt);
+ tour?.tick(dt);story?.tick(dt);
  for(const b of BOTS)if(b.own&&!b.race&&b!==duel?.b&&(b.d<ride.d-60||b.d>ride.d+320))release(b);
  if(!duel)return lookout(dt);
  const q=duel,{b,c}=q;if(api.work())return drop();
@@ -127,22 +124,23 @@ function tick(dt,w,was){
   if(q.done&&q.t-q.done>30)return settle(-30,0)}
  show()}
 function settle(lead,t){ // lead: Vorsprung in Sekunden, negativ bei einer Niederlage. t: deine Zeit, 0 ohne Zielankunft
- const{c,b,sum,secs,wo,T,g}=duel,won=lead>=0,by=dec(Math.max(.1,Math.abs(lead)))+' s',where=wo||(g>2.5?'am Berg':'im Flachen');free();api.settled();
+ const{c,b,sum,secs,wo,T,g,cb}=duel,won=lead>=0,by=dec(Math.max(.1,Math.abs(lead)))+' s',where=wo||(g>2.5?'am Berg':'im Flachen');free();api.settled();
  const counts=live.trainer&&!ride.test;let msg=won?'Gewonnen! '+by+' vor '+c.name+'.':c.name+' gewinnt'+(t?' mit '+by+' Vorsprung.':' deutlich.');
  if(counts){
   k=load();const o=k.r[c.id],off=clamp(Math.abs(lead)/Math.max(60,T),0,.15);
-  if(k.n++<3&&secs>40){const q=clamp(1+(sum/secs/(cfg.ftp*hold(secs))-1)*.5,.7,1.35);for(const x of CAST){const y=k.r[x.id],w=bound(x,y.w*q);if(y.last)y.w0*=w/y.w;else y.w0=w;y.w=w}} // die ersten Duelle zeigen, was du wirklich fährst
+  if(!cb&&k.n++<3&&secs>40){const q=clamp(1+(sum/secs/(cfg.ftp*hold(secs))-1)*.5,.7,1.35);for(const x of CAST){const y=k.r[x.id],w=bound(x,y.w*q);if(y.last)y.w0*=w/y.w;else y.w0=w;y.w=w}} // die ersten Duelle zeigen, was du wirklich fährst
   o.w=bound(c,o.w*(won?1+.01+off*.25:1-.008-off*.25)); // nach einer Niederlage trainiert er, nach einem Sieg lässt er es ruhiger angehen
   if(won){o.won++;o.row++;k.log=[...k.log,{t:Date.now(),id:c.id}].slice(-200)}else{o.lost++;o.row=0}
   o.last={t:Date.now(),won,wo:where,by:+Math.abs(lead).toFixed(1)};keep();
   msg+=' Bilanz '+stand(o)+'.';
   if(won){konto.count('rivale');const n=konto.earn(60+Math.min(4,o.row-1)*10,'Duell gegen '+c.name),first=konto.earn(100,'Erster Sieg gegen '+c.name,{key:'rivale:'+c.id});if(n+first)msg+=' +'+coin(n+first)+'.'}}
  else msg+=ride.test?' Testfahrt, zählt nicht.':' Für die Bilanz zählen nur Duelle mit Trainer.';
+ if(cb)return cb({won,lead,counts});
  sound.ping(won?'sieg':'zweiter');if(won)emote('jubeln');else b.r.emote('jubeln');
  say(msg+' '+c.name+': „'+(won?c.pleite:c.sieg)+'“',10000)}
 /* d: ab hier führt der Weg jetzt woanders hin */
 const reroute=d=>{if(duel&&duel.goal>d)drop('Du bist abgebogen, das Duell fällt aus.');for(const b of BOTS)if(b.d>d)release(b)};
-const reset=()=>{tour?.reset();if(duel){free();api.line(null)}for(const b of BOTS)release(b);since=0;look=0;next=FIRST;place=0;told=-1e9};
+const reset=()=>{story?.reset();tour?.reset();if(duel){free();api.line(null)}for(const b of BOTS)release(b);since=0;look=0;next=FIRST;};
 
 /* ================= Fenster „Karriere“ ================= */
 const face=c=>{const e=el('span',{className:'face',textContent:c.name[0]});e.setAttribute('aria-hidden','true');e.style.background='#'+c.look[0].toString(16).padStart(6,'0');return e};
@@ -155,22 +153,24 @@ function rivals(){
  return[el('h3',{textContent:'Rivalen'}),el('p',{textContent:'Sechs simulierte Gegner mit eigenen Stärken. Sie fordern dich unterwegs zu kurzen Duellen heraus und merken sich, wer gewonnen hat. Wen du schlägst, der trainiert und kommt etwas stärker wieder.'}),
   ...(w+l?[tiles([['Siege',w+''],['Niederlagen',l+'']])]:[]),el('label',{},'Rivalen dürfen mich herausfordern',on),...CAST.map(card),
   el('p',{className:'fine',textContent:'Das erste Duell kommt frühestens nach drei Minuten, danach höchstens alle zehn. Mit J oder A am Zwift Ride nimmst du an, mit N oder B lehnst du ab. Während eines Workouts fragt niemand. Es zählen nur Duelle mit Trainer.'})]}
-const people=n=>n+(n===1?' Punkt':' Punkte'),with_=n=>'mit '+n+(n===1?' Punkt':' Punkten');
+const name=i=>liga.CLASS[i][0]+'liga';
 function league(){
- const s=liga.s,p=liga.score(),n=s.news,left=liga.end-Date.now(),last=s.lv===liga.CLASS.length-1,ladder=el('ol',{className:'ladder'},...liga.CLASS.map(([name,,,c],i)=>{const e=el('li',{textContent:name});if(i===s.lv){e.setAttribute('aria-current','true');e.style.background=c}return e}));
- const t=table(['Platz','Fahrer','Punkte'],liga.table().map(q=>[({1:'▲ ','-1':'▼ '}[liga.zone(q.place,s.lv)]||'')+q.place,q.name+(q.id?', '+byId[q.id].typ:''),q.pts+'']));
- t.className='liga';liga.table().forEach((q,i)=>{const z=liga.zone(q.place,s.lv);t.tBodies[0].rows[i].className=(q.me?'me ':'')+(z>0?'up':z<0?'down':'')});
- const name=i=>liga.CLASS[i][0]+'liga';
- return[...(n?[el('div',{className:'loot'},el('h3',{textContent:n.move>0?'Aufgestiegen in die '+name(n.lv+1)+'!':n.move<0?'Abgestiegen in die '+name(n.lv-1):'Letzte Woche: Platz '+n.place}),
-   el('p',{textContent:(n.move?'Letzte Woche warst du '+with_(n.pts)+' auf Platz '+n.place+' der '+name(n.lv)+'.':'M'+with_(n.pts).slice(1)+' bleibst du in der '+name(n.lv)+'.')+(n.coins?' Dafür gab es '+coin(n.coins)+'.':'')}))]:[]),
-  el('h3',{textContent:liga.name}),ladder,
-  el('p',{textContent:'Noch '+(left>864e5*1.5?Math.round(left/864e5)+' Tage':left>54e5?Math.round(left/36e5)+' Stunden':'gut eine Stunde')+' bis zur Wertung am Sonntag um Mitternacht. '+(last?'Höher geht es nicht':'Die ersten drei steigen auf')+(s.lv?', die letzten drei steigen ab.':'.')}),t,
-  el('p',{style:'margin-top:12px',textContent:'Deine '+people(p.all)+': '+p.km+' für Kilometer, '+p.up+' für Höhenmeter, '+p.duels+' für Siege gegen Rivalen.'}),
-  ...(s.hist.length?[el('h3',{textContent:'Vergangene Wochen'}),table(['Woche ab','Liga','Platz','Punkte'],s.hist.map(h=>[new Date(h.week).toLocaleDateString('de-DE',{day:'numeric',month:'numeric'}),liga.CLASS[h.lv][0]+(h.move?h.move>0?' ▲':' ▼':''),h.place+'',h.pts+'']))]:[]),
-  el('p',{className:'fine',style:'margin-top:12px',textContent:'1 Punkt je Kilometer, 1 je 20 Höhenmeter, 10 je Sieg gegen einen Rivalen. Es zählen Fahrten mit Trainer ab einer Minute. Deine Gegner sind simuliert: Wie viel sie fahren, hängt nur von der Liga ab, nicht von dir. Wer mehrere Wochen pausiert, steigt nur einmal ab.'})]}
-const TABS=[...(liga?[['Liga',league]]:[]),...(tour?[['Rundfahrt',()=>tour.view()]]:[]),['Rivalen',rivals]];let tab=TABS[0][0];
+ const out=story?.outcome()||[],ladder=()=>el('ol',{className:'ladder'},...liga.CLASS.map(([n,,c],i)=>{const e=el('li',{textContent:n});if(i===liga.s.lv){e.setAttribute('aria-current','true');e.style.background=c}return e}));
+ if(!story.ligaOpen())return[el('h3',{textContent:'Liga'}),ladder(),el('p',{textContent:'Deinen ersten Startplatz besorgt dir Marga in der Kampagne, mit der Mission „Die erste Startnummer“. Danach kannst du hier jederzeit Ligarennen fahren und bis in die Diamantliga aufsteigen.'}),
+  ...(liga.s.lv?[el('p',{textContent:'Du startest dann in der '+liga.name+'. Dein Aufstieg aus der bisherigen Wochentabelle bleibt erhalten.'})]:liga.s.season.bonus?[el('p',{textContent:'Aus der bisherigen Wochentabelle nimmst du '+liga.s.season.bonus+(liga.s.season.bonus===1?' Punkt':' Punkte')+' Vorsprung mit.'})]:[])];
+ const s=liga.s,q=s.season,n=liga.next(),race={typ:'liga'},last=s.lv===liga.CLASS.length-1,rows=liga.table(),T=api.tours().find(x=>x.id===n.tour);
+ const t=table(['Platz','Fahrer','Punkte'],rows.map(o=>[({1:'▲ ','-1':'▼ '}[liga.zone(o.place,s.lv)]||'')+o.place,o.me?'Du':o.n+(o.id?', '+byId[o.id].typ:''),(o.me?q.me:o.p)+'']));
+ t.className='liga';rows.forEach((o,i)=>{const z=liga.zone(o.place,s.lv);t.tBodies[0].rows[i].className=(o.me?'me ':'')+(z>0?'up':z<0?'down':'')});
+ return[...out,el('h3',{textContent:liga.name}),ladder(),
+  el('div',{className:'brief'},story.face('marga',104),el('div',{},el('small',{textContent:'Rennen '+n.nr+' von '+n.of}),el('b',{textContent:T.name+(n.laps>1?', '+n.laps+' Runden':'')}),el('ul',{className:'chips'},...story.demand(race).map(textContent=>el('li',{textContent}))))),
+  el('div',{className:'bar',style:'margin:0 0 14px'},el('button',{className:'go',textContent:'Ligarennen starten',onclick:()=>story.start(race)})),
+  el('p',{textContent:'Nach vier Rennen '+(last?'ist die Saison zu Ende. Höher geht es nicht':'steigen die ersten drei auf')+(s.lv?', die letzten drei steigen ab.':'.')}),t,
+  ...(s.hist.length?[el('h3',{textContent:'Vergangene Saisons'}),table(['Datum','Liga','Platz','Punkte'],s.hist.map(h=>[new Date(h.t).toLocaleDateString('de-DE',{day:'numeric',month:'numeric'}),liga.CLASS[h.lv][0]+(h.move?h.move>0?' ▲':' ▼':''),h.place+'',h.pts+'']))]:[]),
+  el('p',{className:'fine',style:'margin-top:12px',textContent:'Punkte je Rennen für Platz 1 bis 10: '+liga.POINTS.join(', ')+'. Die neun Gegner sind simuliert. Ihre Stärke richtet sich nach deiner FTP und der Liga, nicht nach deinem Tempo im Rennen. Gewertet wird nur mit Trainer.'})]}
+const TABS=[...(story?[['Kampagne',()=>story.view()]]:[]),...(story?[['Liga',league]]:[]),...(tour?[['Rundfahrt',()=>tour.view()]]:[]),['Rivalen',rivals]];let tab=TABS[0][0];
 const paint=()=>{const tabs=TABS.map(([n])=>{const b=el('button',{textContent:n,onclick:()=>{tab=n;paint()}});b.setAttribute('aria-pressed',n===tab);return b});$('careerBody').replaceChildren(el('div',{className:'bar',style:'margin:0 0 14px'},...tabs),...TABS.find(t=>t[0]===tab)[1]())};
-const open=()=>{k=load();follow();season();paint();if(liga?.s.news){liga.s.news=null;keep()}if(!$('dCareer').open)$('dCareer').showModal();$('dCareer').scrollTop=0};
-const brief=()=>{if(tour?.brief()&&!k.liga.news)return tour.brief();if(liga){season();const n=liga.s.news,q=liga.table().find(q=>q.me);return n?.move>0?'Aufgestiegen in die '+liga.name+'!':n?.move<0?'Abgestiegen in die '+liga.name:liga.name+', Platz '+q.place+' '+with_(q.pts)}
+const show_=(_,t)=>{tab=t;open()};
+const open=()=>{k=load();follow();paint();if(!$('dCareer').open)$('dCareer').showModal();$('dCareer').scrollTop=0};
+const brief=()=>{if(story?.brief())return story.brief();if(tour?.brief())return tour.brief();if(liga)return liga.name+', Rennen '+liga.next().nr+' von 4';
  const w=CAST.reduce((a,c)=>a+k.r[c.id].won,0);return'Rivalen: '+w+(w===1?' Sieg':' Siege')};
-return{liga,tick,answer,reroute,reset,release,open,brief,tour,holds:b=>b===duel?.b||!!b.race,get busy(){return!!duel||!!tour?.now},board:()=>tour?.board(),status:()=>tour?.status(),get b(){return duel?.b},get duel(){return duel},get k(){return k},CAST,byId,stretch,challenge,guess,hold,effort,settle}};
+return{liga,tick,answer,reroute,reset,release,open,brief,tour,holds:b=>b===duel?.b||!!b.race,story,trained:(o,hit)=>!!story?.trained(o,hit),get busy(){return!!duel||!!tour?.now||!!story?.run},board:()=>tour?.board(),status:()=>tour?.status(),get b(){return duel?.b},get duel(){return duel},get k(){return k},CAST,byId,stretch,challenge,guess,hold,effort,settle}};
