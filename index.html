@@ -1346,10 +1346,8 @@ const LAP=[]; // Steigungen der gewählten Strecke für die Schätzung in der Ga
 for(const q of TOURS)q.marks=PASS.flatMap(([n,d,,r=ring])=>{const p=on(r,()=>at(d)),o=[];q.P.forEach((a,i)=>{if(Math.hypot(a.x-p.x,a.z-p.z)<4&&!(i*q.STEP-(o.at(-1)?.[1]??-99)<50))o.push([n,i*q.STEP])});return o}).filter(m=>on(q,()=>at(m[1]-300).y<at(m[1]).y-6)).sort((a,b)=>a[1]-b[1]).filter((m,i,l)=>!i||m[1]-l[i-1][1]>250); // nur bergauf erreichte Höhen, welche Passhöhen auf der Strecke liegen
 isle={chart,tours:TOURS,get now(){return way},use(id){use(TOURS.find(q=>q.id===id)||TOURS[0]);LAP.length=0;startGate.put(0);for(const c of chunks)c.k=undefined;wT=9;first=true;drawCourse()}};
 isle.use(cfg.tour);applySky();
-self.__sim={cfg,inGear,setPedal(v){pedal=v},ride,isle,roads,joints,TOURS,samp,D,BOTS,get LEN(){return LEN},TOP,tick,gradeAt,readBike,live,ground,get P(){return P},get me(){return me},get my(){return my},push,herd,pods,C,R,S,drawCourse,shot(){first=true;hudT=1;wT=9;tick(.016);R.render(S,C)},setCam(c){cam=c}};
 restart=keepWork=>{keepRide();Object.assign(ride,{d:0,v:5,t:0,up:0,lapT:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[],test:false});for(const b of BOTS){b.d=b.st;b.v=6}first=true;logT=0;if(work)keepWork===true?startWork(work.plan):stopWork();setPause(false)};
 self.__sim={cfg,sound,inGear,setPedal(v){pedal=v},ride,isle,roads,joints,TOURS,samp,D,BOTS,get LEN(){return LEN},TOP,tick,gradeAt,readBike,live,ground,get P(){return P},get me(){return me},get my(){return my},push,herd,pods,C,R,S,drawCourse,shot(){first=true;hudT=1;wT=9;tick(.016);R.render(S,C)},setCam(c){cam=c}};
-restart=keepWork=>{keepRide();Object.assign(ride,{d:0,v:5,t:0,up:0,lapT:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[]});for(const b of BOTS){b.d=b.st;b.v=6}first=true;logT=0;if(work)keepWork===true?startWork(work.plan):stopWork();setPause(false)};
 $('bCam').onclick=()=>{cam=(cam+1)%3;first=true};
 
 /* ================= Springen: Klick auf die Karte setzt den Fahrer dorthin =================
@@ -1372,7 +1370,7 @@ $('bigMap').onpointermove=e=>{const{r,p}=roadAt(...onMap(e));spot.style.display=
 $('bigMap').onclick=e=>{const q=onMap(e);goOn=false;$('dJump').close();jump(...q)};
 $('dJump').addEventListener('close',()=>{if(goOn)setPause(false);goOn=false});
 $('map').onclick=$('bJump').onclick=openJump;
-addEventListener('keydown',e=>{if(e.key==='m'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.target.tagName!=='INPUT'&&!document.querySelector('dialog[open]'))openJump()});
+addEventListener('keydown',e=>{if(e.key==='k'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.target.tagName!=='INPUT'&&!document.querySelector('dialog[open]'))openJump()});
 
 /* ================= Garage: Fahrer und Rad anpassen ================= */
 const lapTime=(z,w)=>{ // Runde mit festen Watt, fliegender Start, ohne Windschatten
