@@ -6,7 +6,7 @@
    state(), restore(s)  alles sichern und wiederherstellen, für „Rückgängig“
    Neue Teile der App, die je Fahrt etwas speichern, gehören in KEYS und müssen auf das Ereignis storage hin neu lesen. */
 self.loeschen=({accounts,konto,local,flush,recheck})=>{
-const KEYS=['inselrunde-berge','inselrunde-aufgaben','inselrunde-album','inselrunde-karriere','inselrunde-eier'];
+const KEYS=['inselrunde-berge','inselrunde-aufgaben','inselrunde-album','inselrunde-karriere','inselrunde-eier','inselrunde-insel'];
 const WHOLE={liga:'der Stand in der Liga',tour:'der Stand der Rundfahrt'}; // nur als Ganzes zurückzunehmen, sonst passt die Tabelle nicht mehr
 const SUMS=['n','won','lost']; // Zähler: Späteres bleibt erhalten, nur der Anteil der Fahrt geht weg
 const LISTS=['days','log','tours','zwerge']; // Sammlungen: Einträge der Fahrt gehen einzeln wieder heraus
