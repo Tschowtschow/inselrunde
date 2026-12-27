@@ -200,7 +200,7 @@ body.lobby #hud,body.garage #start{display:none}
 #dRoute .rview .bar{margin:0}
 @media(max-width:699px){#dRoute[open]{grid-template-columns:1fr;grid-template-rows:62% 1fr}.rlist{order:2;border-right:0;border-top:2px solid #f3dfbd;padding:12px}.rview{padding:12px;gap:6px}.rview h2{font-size:22px}.rprof svg{height:48px}}
 @media(max-height:480px){.rview{padding:10px;gap:4px}.rview h2{font-size:20px}.rprof svg{height:34px}#rMap{min-height:60px}#dRoute .bar button{min-height:40px}}
-@media(max-width:699px){#start h1{font-size:46px}#sTop{gap:8px}#sTop .card{padding:4px!important;min-height:52px;min-width:52px;justify-content:center}#sTop .card>span:not(.face){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#sNav{grid-template-columns:repeat(3,1fr);gap:8px}#sNav .card{flex-direction:column;justify-content:center;gap:6px;min-height:86px;padding:8px 4px;text-align:center}#sNav svg{width:32px;height:32px}#sNav b{font-size:18px}#sNav small{display:none}.rpic{height:clamp(120px,calc(100dvh - 650px),176px)}}
+@media(max-width:699px){#start h1{font-size:46px}#sTop{gap:8px}#sTop .card{padding:4px!important;min-height:52px;min-width:52px;justify-content:center}#sTop .card>span:not(.face){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#sNav{grid-template-columns:repeat(4,1fr);gap:6px}#sNav .card{flex-direction:column;justify-content:center;gap:6px;min-height:86px;padding:8px 4px;text-align:center}#sNav svg{width:32px;height:32px}#sNav b{font-size:clamp(14px,4.1vw,18px)}#sNav small{display:none}.rpic{height:clamp(120px,calc(100dvh - 650px),176px)}}
 @media(min-width:700px){#start{grid-template:"title top" max-content "ride nav" max-content "foot foot" 1fr / minmax(0,1fr) minmax(0,1fr);padding:14px 20px 0}#sNav,#sRide{align-self:start}.foot{align-self:end}.foot button{width:min(440px,100%)}}
 @media(min-width:1080px){#start{grid-template:"title top" max-content "ride nav" minmax(0,1fr) "foot nav" max-content / clamp(360px,31vw,440px) clamp(290px,25vw,360px);justify-content:space-between;min-height:100%;padding:20px 28px 0;gap:14px 24px;background:linear-gradient(100deg,#10303a8c,#10303a00 38%)}
  #start h1{white-space:nowrap}#sRide,#sNav{align-self:end}#sNav{margin-bottom:28px}.foot{align-self:end;bottom:0;padding:0 0 28px;gap:12px}.foot button{width:100%}.rpic{height:clamp(110px,calc(100dvh - 590px),300px)}}
@@ -209,15 +209,32 @@ body.lobby #hud,body.garage #start{display:none}
 #garage{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;background:none;overflow:hidden;touch-action:none;cursor:grab}
 #garage::backdrop{background:none}
 .gp{position:absolute;right:0;top:0;bottom:0;width:min(440px,54vw);display:flex;flex-direction:column;background:var(--paper);border-radius:18px 0 0 18px;cursor:auto;touch-action:auto}
+/* Shop und Garage sind zwei Bildschirme im selben Fenster: .shop schaltet um */
+.gp.shop{width:min(620px,58vw);background:#f3e2c4}
 .gp header{padding:14px 16px 10px;border-bottom:2px solid #f3dfbd}
-.gp .bar{margin:0}.gp .bar button[aria-selected=true]{background:var(--ink);color:#fff}
+.gp.shop header{padding-top:40px;background:var(--ink);color:var(--paper);border:0;position:relative}
+.gp.shop header::before{content:"";position:absolute;inset:0 0 auto;height:26px;background:radial-gradient(circle at 50% 0,#0000 0,#0000 0) 0 0,repeating-linear-gradient(90deg,var(--hot) 0 32px,#fff6e6 32px 64px);border-radius:18px 0 0;--m:radial-gradient(circle at 16px 10px,#000 15.5px,#0000 16px) 0 0/32px 26px,linear-gradient(#000,#000) 0 0/100% 10px no-repeat;-webkit-mask:var(--m);mask:var(--m)}
+.gh{display:flex;align-items:center;gap:8px 12px}.gh>*{flex:none}.gh h2{margin:0;min-width:0;font-size:30px;line-height:1.1;flex:1}
+#garage .own #gPurse{display:none}#gPurse{margin:0;font-weight:700;background:#ffd24a;color:var(--ink);border-radius:20px;padding:4px 14px}
+.gh button{background:#f3dfbd;color:var(--ink)}.gh .x{padding:0;min-width:44px}
+.tabs{display:flex;gap:6px;margin-top:12px;overflow-x:auto;scrollbar-width:none;padding:3px;margin-inline:-3px}.tabs button{flex:none;padding:6px 14px;background:#f3dfbd;color:var(--ink)}.tabs button[aria-selected=true]{background:var(--ink);color:#fff}
+.shop .tabs button{background:#ffffff1f;color:var(--paper)}.shop .tabs button[aria-selected=true]{background:var(--paper);color:var(--ink)}
+.wares{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.own .wares{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.wares button{position:relative;display:flex;flex-direction:column;gap:2px;padding:0 0 10px;background:#fffaf0;color:var(--ink);text-align:left;line-height:1.2;border-radius:14px;overflow:hidden;font-size:17px;box-shadow:0 1px 0 #10303a22;content-visibility:auto;contain-intrinsic-size:auto 190px}
+.wares button:hover{background:#fff}.wares button[aria-pressed=true]{box-shadow:0 0 0 4px var(--hot)}.own .wares button[aria-pressed=true]{box-shadow:0 0 0 4px var(--sea)}
+.wares .pic{display:block;width:100%;aspect-ratio:6/5;background:#f7ecd7;margin-bottom:6px}.wares b,.wares small,.wares .cost{margin:0 12px}.wares small{font-weight:500;font-size:14px}
+.own .wares button{font-size:15px;padding-bottom:8px}.own .wares b,.own .wares small{margin-inline:9px}.own .wares small{font-size:13px}
+.wares .cost{margin-top:auto;padding-top:4px;font-weight:700}.wares .off .cost{font-weight:500}
+.tick::after{content:"Angelegt";position:absolute;top:8px;left:8px;background:var(--sea);color:#fff;border-radius:8px;padding:1px 8px;font-size:13px;font-weight:700}
+.own legend{display:flex;width:100%;align-items:center;justify-content:space-between}.own legend button{background:none;text-decoration:underline;padding:0 4px;min-height:32px;font-size:15px}
+.shop #gBuy{background:var(--paper)}
 #gStats{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 12px;margin:10px 0 0}
 #gStats div{display:flex;flex-direction:column}
 #gStats dt{font-size:13px;order:2;line-height:1.2}
 #gStats dd{margin:0;font-weight:700;font-size:19px;line-height:1.2;font-variant-numeric:tabular-nums}
 #gStats small{font-size:13px;margin-left:5px}#gStats .up{color:#17693f}#gStats .down{color:#b52c10}
 #gBody{flex:1;overflow-y:auto;padding:12px 16px 18px;overscroll-behavior:contain}
-#gBody fieldset{border:0;margin:0 0 14px;padding:0}#gBody legend{padding:0;margin-bottom:6px;font-weight:700}
+#gBody .reg span{flex:1}#gBody .reg small{display:block;font-size:14px;font-weight:500}#gBody .reg input{flex:none;width:46%}#gBody fieldset{border:0;margin:0 0 14px;padding:0}#gBody legend{padding:0;margin-bottom:6px;font-weight:700}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .opts button{background:#f3dfbd;text-align:left;padding:6px 12px;line-height:1.2}
 .opts button small{display:block;font-weight:500;font-size:13px}
@@ -234,17 +251,16 @@ body.lobby #hud,body.garage #start{display:none}
 .key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin:0 0 6px}.key span::before{content:"";display:inline-block;width:16px;margin-right:6px;vertical-align:middle;height:12px;background:#1c8c9655}.key span+span::before{height:3px;background:#d8402b}
 .fine{font-size:14px}
 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;text-decoration:underline}
-#gPurse{margin:8px 0 0;font-weight:700}
-.opts .cost{font-weight:700}.opts button.off:not([aria-pressed=true]){background:#f7ecd7}
 #gBuy{display:flex;align-items:center;gap:12px;padding:10px 16px max(12px,env(safe-area-inset-bottom));border-top:2px solid #f3dfbd}#gBuy p{flex:1;margin:0;line-height:1.25}#gBuy small{display:block;font-size:14px}
 .sw{display:flex;align-items:center;gap:clamp(3px,1vw,6px);margin:0 0 8px;flex-wrap:wrap}.sw span{flex:0 0 76px}
 .sw button{width:clamp(28px,8vw,34px);min-height:clamp(28px,8vw,34px);padding:0;border-radius:50%;border:2px solid #10303a55}.sw button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
-.more{width:100%;background:#f3dfbd}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
 #garage input[type=color]{width:56px;height:44px;padding:3px;border:2px solid var(--ink);border-radius:8px;background:#fff}
 body.garage #hud{visibility:hidden}
 @media(orientation:portrait){.gp{left:0;top:auto;width:auto;height:58%;border-radius:18px 18px 0 0}}
-@media(max-height:480px){.gp header{padding:8px 12px 6px}#gStats{margin-top:6px}#gStats dd{font-size:16px}}
+@media(orientation:portrait){.gp.shop{width:auto;height:64%}.gp.shop header::before{border-radius:18px 18px 0 0}.gh h2{font-size:24px}}
+@media(max-width:560px){.gh{gap:8px}.gh button{padding-inline:12px;font-size:16px}#gPurse{font-size:15px;padding-inline:10px}#gPurse span{display:none}.wares{grid-template-columns:repeat(auto-fill,minmax(136px,1fr))}.own .wares{grid-template-columns:repeat(3,1fr)}#gStats dt{font-size:12px}}
+@media(max-height:480px){.gp.shop header{padding-top:32px}.gh h2{font-size:22px}.tabs{margin-top:6px}.gp header{padding:8px 12px 6px}#gStats{margin-top:6px}#gStats dd{font-size:16px}}
 @media(max-width:560px){#rank{display:none}.nums{gap:0 12px;padding:8px 12px}.wo .bar button{font-size:14px}}
 @media(max-height:480px){#rank{display:none}#prof{height:34px}#woBars{height:16px}.wo .bar button{min-height:36px}.wo:not([hidden])+.prof{display:none}.wo{padding:4px 12px 6px}.nums b{font-size:26px}.nums .w b{font-size:40px}.side{width:112px}.low{gap:6px}#hud{padding:8px}}
 </style>
@@ -262,7 +278,7 @@ body.garage #hud{visibility:hidden}
     <button id="bSky" class="line"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="4"/><path d="M9 1.5v1M9 15.5v0M1.5 9h1M3.7 3.7l.7.7M14.3 3.7l-.7.7M9 20h9a3.5 3.5 0 0 0 .3-7 5 5 0 0 0-9.300 1.500A2.800 2.800 0 0 0 9 20z"/></svg><span><b>Tageszeit und Wetter</b><small id="oSky"></small></span></button>
     <button id="bGear" class="line"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7.500l10 9-5 4.500V3l5 4.500-10 9"/></svg><span><b>Trainer und Geräte</b><small id="oGear" role="status"></small></span></button>
   </section>
-  <nav id="sNav" aria-label="Bereiche"><button id="bCareer" class="card" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.500H3.500c0 3.500 1.500 5 4 5M17 5.500h3.500c0 3.500-1.500 5-4 5M12 14v4M8 20.500h8M9.500 18h5"/></svg><span><b>Karriere</b><small id="oCareer"></small></span></button><button id="bProgress" class="card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-7M21.500 20H2.500"/></svg><span><b>Fortschritt</b><small id="oZiel"></small></span></button><button id="bGarageStart" class="card" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.500" cy="16" r="4"/><circle cx="18.500" cy="16" r="4"/><path d="M5.500 16l4-8h6.500l3 8M9.500 8l3.500 8 3.500-7M5.500 16H13M8 5.500h3M16 8l-.6-2.500H18"/></svg><span><b>Garage</b><small id="oGarage"></small></span></button></nav>
+  <nav id="sNav" aria-label="Bereiche"><button id="bCareer" class="card" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.500H3.500c0 3.500 1.500 5 4 5M17 5.500h3.500c0 3.500-1.500 5-4 5M12 14v4M8 20.500h8M9.500 18h5"/></svg><span><b>Karriere</b><small id="oCareer"></small></span></button><button id="bProgress" class="card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-7M21.500 20H2.500"/></svg><span><b>Fortschritt</b><small id="oZiel"></small></span></button><button id="bGarageStart" class="card" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.500" cy="16" r="4"/><circle cx="18.500" cy="16" r="4"/><path d="M5.500 16l4-8h6.500l3 8M9.500 8l3.500 8 3.500-7M5.500 16H13M8 5.500h3M16 8l-.6-2.500H18"/></svg><span><b>Garage</b><small id="oGarage"></small></span></button><button id="bShopStart" class="card" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 8h15l1 12.500h-17zM8.500 10.500V7a3.500 3.500 0 0 1 7 0v3.500"/></svg><span><b>Shop</b><small id="oShop"></small></span></button></nav>
   <div class="foot"><div id="fresh" hidden><b>Eine neue Version ist da.</b><button id="bFresh">Neu laden</button></div><p id="loadmsg" role="status">Die Insel wird gebaut …</p><p id="sMsg" role="status"></p><button id="bPairGo" class="go" hidden>Trainer verbinden</button><button id="sGo" class="go" disabled>Losfahren</button></div>
 </main>
 <div id="hud">
@@ -371,25 +387,26 @@ body.garage #hud{visibility:hidden}
   <h3>Neuer Account</h3><form id="accNew"><label class="wide">Name<input id="accName" type="text" maxlength="24" autocomplete="off"></label><div class="bar" style="margin-top:0"><button class="go">Anlegen und wechseln</button></div></form>
   <p id="accMsg" role="status" style="margin:12px 0 0"></p></dialog>
 <dialog id="garage" aria-label="Fahrer und Rad anpassen"><div class="gp">
-  <header><div class="bar" role="tablist"><button role="tab" id="gFahrer">Fahrer</button><button role="tab" id="gRad">Rad</button><button role="tab" id="gShop">Shop</button><button data-close class="go">Fertig</button></div><p id="gPurse"></p><dl id="gStats"></dl></header>
+  <header><div class="gh"><h2 id="gTitle" tabindex="-1" autofocus></h2><p id="gPurse"></p><button id="gOther"></button><button data-close class="x" aria-label="Schließen">✕</button></div><div class="tabs" id="gTabs" role="tablist"></div><dl id="gStats"></dl></header>
   <div id="gBody" role="tabpanel"></div><div id="gBuy" hidden><p id="gBuyText" role="status"></p><button id="gBuyGo" class="go"></button></div></div></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="accounts.js?v=20261227f"></script>
-<script src="eastereggs.js?v=20261227f"></script>
-<script src="aufgaben.js?v=20261227f"></script>
-<script src="album.js?v=20261227f"></script>
-<script src="raeder.js?v=20261227r"></script>
-<script src="fahrer.js?v=20261227r"></script>
-<script src="publikum.js?v=20261227f"></script>
-<script src="nordstadt.js?v=20261227f"></script>
-<script src="bergwertung.js?v=20261227f"></script>
-<script src="liga.js?v=20261227f"></script>
-<script src="rundfahrt.js?v=20261227f"></script>
-<script src="kampagne.js?v=20261227f"></script>
-<script src="loeschen.js?v=20261227f"></script>
-<script src="karriere.js?v=20261227f"></script>
-<script src="ereignisse.js?v=20261227f"></script>
+<script src="accounts.js?v=20261227j"></script>
+<script src="trikots.js?v=20261227j"></script>
+<script src="eastereggs.js?v=20261227j"></script>
+<script src="aufgaben.js?v=20261227j"></script>
+<script src="album.js?v=20261227j"></script>
+<script src="fahrer.js?v=20261227j"></script>
+<script src="publikum.js?v=20261227j"></script>
+<script src="nordstadt.js?v=20261227j"></script>
+<script src="bergwertung.js?v=20261227j"></script>
+<script src="liga.js?v=20261227j"></script>
+<script src="rundfahrt.js?v=20261227j"></script>
+<script src="kapitel.js?v=20261227j"></script>
+<script src="kampagne.js?v=20261227j"></script>
+<script src="loeschen.js?v=20261227j"></script>
+<script src="karriere.js?v=20261227j"></script>
+<script src="ereignisse.js?v=20261227j"></script>
 <script>
 {
 const $=i=>document.getElementById(i), T=self.THREE;
@@ -404,28 +421,32 @@ let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
 const cfg={kg:75,bike:9,real:50,watt:180,best:0,bests:{},tour:'ring',ftp:200,geist:true,zeit:'tag',wetter:'heiter',ton:true,laut:60,emoCam:true,sprints:true,events:true};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem(accounts.key('inselrunde'))||'{}'))}catch{}
 /* Fahrer und Rad. Jede Auswahl: [Name, kg, Änderung der Luftwiderstandsfläche cdA in m², Rollwiderstand (nur Reifen)].
-   Bezug ist ein Fahrer mit 180 cm und 75 kg auf dem Allrounder: 9 kg, cdA 0,32, Rollwiderstand 0,004. Alle Werte sind Richtwerte. */
+   Alle Werte sind Richtwerte für einen Fahrer mit 180 cm und 75 kg. „basis“ ist die Grundausstattung: Damit fängt jeder an, alles andere kostet etwas */
 const PARTS={
  pose:{hoch:['Oberlenker',0,.035],griff:['Bremsgriffe',0,0],tief:['Unterlenker',0,-.02]},
- helm:{luft:['Belüftet',0,0],aero:['Aerohelm',0,-.006]},
- kit:{weit:['Locker',0,.012],eng:['Eng',0,0],anzug:['Aeroanzug',0,-.008]},
- frame:{allround:['Allrounder',6.6,0],berg:['Bergrad',5.3,.001],aero:['Aerorad',6.4,-.012],stahl:['Stahlklassiker',7.9,.004],
-  falke:['Falke',6.9,-.016],holz:['Bootsbauer',6.9,.001],tiefsee:['Tiefsee',6.1,-.012],gletscher:['Gletscher',4.9,-.001],glut:['Glutkern',5.8,-.011],nordlicht:['Nordlicht',5.5,-.015]}, // ab hier besondere Räder, gebaut in raeder.js
- wheel:{flach:['Alu, flach',1.75,0],mittel:['Carbon, 45 mm',1.4,-.004],hoch:['Carbon, 65 mm',1.6,-.007],scheibe:['Scheibe hinten',1.95,-.01],drei:['Dreizack',1.6,-.009],sonne:['Sonnenrad',1.3,-.005],polar:['Polarstern',1.4,-.01]},
- tyre:{pannen:['Pannenschutz',.75,0,.006],allround:['Allround',.65,0,.004],rennen:['Rennreifen',.55,0,.003]}};
+ helm:{basis:['Einfacher Helm',0,.001],luft:['Belüfteter Helm',0,0],aero:['Aerohelm',0,-.006]},
+ kit:{basis:['Shirt und Radhose',0,.004],weit:['Lockerer Schnitt',0,.003],eng:['Enger Schnitt',0,0],anzug:['Aeroanzug',0,-.008]},
+ frame:{basis:['Altes Rad',7.4,.002],allround:['Allrounder',6.6,0],berg:['Bergrad',5.3,.001],aero:['Aerorad',6.4,-.012],stahl:['Stahlklassiker',7,.002]},
+ wheel:{basis:['Einfache Felgen',1.95,.001],flach:['Alu, flach',1.75,0],mittel:['Carbon, 45 mm',1.4,-.004],hoch:['Carbon, 65 mm',1.6,-.007],scheibe:['Scheibe hinten',1.95,-.01]},
+ tyre:{basis:['Einfache Reifen',.7,0,.0045],pannen:['Pannenschutz',.75,0,.0042],allround:['Allroundreifen',.65,0,.004],rennen:['Rennreifen',.55,0,.003]}};
+const trikots=self.trikots({T,ani:8,mobile:matchMedia('(pointer:coarse)').matches}); // Trikotgrafiken, siehe trikots.js
 /* Auswahl, die nur das Aussehen ändert */
 const LOOKS={
- muster:{ring:'Brustring',uni:'Einfarbig',streifen:'Streifen',halb:'Zweigeteilt',karo:'Karo',wellen:'Inselwellen',verlauf:'Farbverlauf',sprint:'Ortsschild',berg:'Bergtrikot',regenbogen:'Regenbogentrikot',gelb:'Gelbes Trikot',kuppe:'Bergkönig'},
- figur:{mann:'Mann',frau:'Frau'},hair:{kurz:'Kurz',zopf:'Pferdeschwanz',flecht:'Flechtzopf',zwei:'Zwei Zöpfe',dutt:'Dutt',bob:'Bob',offen:'Lang, offen'},beard:{ohne:'Ohne Bart',bart:'Bart'},lens:{dunkel:'Dunkel',orange:'Orange',blau:'Blau verspiegelt',pink:'Pink verspiegelt'},
- lack:{glanz:'Glanzlack',matt:'Mattlack',metallic:'Metallic',gold:'Gold'},deko:{ohne:'Nichts',tasche:'Satteltasche',wimpel:'Wimpel',ente:'Quietscheente'},glow:{ohne:'Normal',an:'Leuchtringe'},
+ muster:Object.fromEntries(Object.entries(trikots.LIST).map(([k,v])=>[k,v[0]])),
+ figur:{mann:'Mann',frau:'Frau'},hair:{kurz:'Kurz',zopf:'Pferdeschwanz',flecht:'Flechtzopf',zwei:'Zwei Zöpfe',dutt:'Dutt',bob:'Bob',offen:'Lang, offen'},beard:{ohne:'Ohne Bart',bart:'Bart'},
+ lens:{ohne:'Keine Brille',dunkel:'Dunkle Brille',orange:'Orange Brille',blau:'Blau verspiegelt',pink:'Pink verspiegelt'},
+ hand:{ohne:'Keine Handschuhe',kurz:'Kurze Handschuhe',lang:'Lange Handschuhe'},socken:{ohne:'Keine Socken',kurz:'Kurze Socken',hoch:'Hohe Socken',ringel:'Ringelsocken'},schuh:{basis:'Turnschuhe',klick:'Rennradschuhe'},
+ band:{basis:'Einfache Gummigriffe',band:'Lenkerband',kork:'Korkband',gel:'Gelband, gelocht',zwei:'Band in zwei Farben'},flasche:{ohne:'Keine Flasche',eine:'Trinkflasche',zwei:'Zwei Flaschen',thermo:'Thermosflasche'},
+ lack:{glanz:'Glanzlack',matt:'Mattlack',metallic:'Metallic',sprenkel:'Sprenkellack',carbon:'Sichtcarbon',gold:'Gold'},deko:{ohne:'Nichts',tasche:'Satteltasche',wimpel:'Wimpel',ente:'Quietscheente'},glow:{ohne:'Normal',an:'Leuchtringe'},
  farbe:{kleidung:'Alle Farben für Kleidung',rad:'Alle Farben fürs Rad'}};
-const COLOURS=['#f6f1e4','#e04a2a','#f0b92c','#2b7a4b','#1c8c96','#245fa8','#8a8f94','#101214']; // für alle frei, jede andere Farbe gibt es im Shop
-const FIT={lens:'dunkel',lack:'glanz',deko:'ohne',glow:'ohne',cm:180,pose:'griff',helm:'luft',kit:'eng',frame:'allround',wheel:'flach',tyre:'allround',muster:'ring',figur:'mann',hair:'kurz',beard:'ohne',
- cJersey:'#e04a2a',cAccent:'#f6f1e4',cHelm:'#f3f1ea',cShoe:'#f4f2ec',cSkin:'#c98f6b',cHair:'#3a2a20',cFrame:'#f0ece2',cTape:'#101214'};
+const COLOURS={'#f6f1e4':'Weiß','#8a8f94':'Grau','#101214':'Schwarz'}; // für alle frei, jede andere Farbe gibt es im Shop
+const TINTS={kleidung:['cJersey','cAccent','cHelm','cShoe'],rad:['cFrame','cTape']}; // welche Farben eine Ware öffnet
+const FIT={lens:'ohne',hand:'ohne',socken:'ohne',schuh:'basis',band:'basis',flasche:'ohne',lack:'glanz',deko:'ohne',glow:'ohne',cm:180,breite:50,fitness:50,pose:'griff',helm:'basis',kit:'basis',frame:'basis',wheel:'basis',tyre:'basis',muster:'uni',figur:'mann',hair:'kurz',beard:'ohne',
+ cJersey:'#f6f1e4',cAccent:'#101214',cHelm:'#8a8f94',cShoe:'#f6f1e4',cSkin:'#c98f6b',cHair:'#3a2a20',cFrame:'#8a8f94',cTape:'#101214'}; // Grundausstattung, muss ohne Kauf auskommen
 const wins=cfg.sprint={won:0,lost:0,row:0,top:0,...cfg.sprint};wins.level={...wins.level};wins.towns={...wins.towns}; // Ortsschildsprints: Siege, Niederlagen, Serie, längste Serie, eigenes Sprintniveau in Watt, Siege je Ort
 const fit=cfg.fit={...FIT,...cfg.fit};
 for(const k in PARTS)if(!Object.hasOwn(PARTS[k],fit[k]))fit[k]=FIT[k];
-for(const k in LOOKS)if(k in FIT&&!Object.hasOwn(LOOKS[k],fit[k]))fit[k]=FIT[k];
+for(const k in LOOKS)if(k!=='farbe'&&!Object.hasOwn(LOOKS[k],fit[k]))fit[k]=FIT[k];
 for(const k in FIT)if(k[0]==='c'&&k!=='cm'&&!/^#[0-9a-f]{6}$/i.test(fit[k]))fit[k]=FIT[k];
 const stats=(f=fit,kg=cfg.kg)=>{let bike=0,cda=.07+.25*(f.cm/180)**.725*(kg/75)**.425; // Körperanteil wächst mit der Körperoberfläche
   for(const k in PARTS){const p=PARTS[k][f[k]];bike+=p[1];cda+=p[2]}return{bike,mass:kg+bike,cda,crr:PARTS.tyre[f.tyre][3]}};
@@ -444,8 +465,7 @@ const clock=t=>{t=Math.floor(t);const h=t/3600|0,m=(t%3600)/60|0,s=String(t%60).
 const coin=n=>Math.round(n).toLocaleString('de-DE')+(Math.round(n)===1?' Münze':' Münzen');
 const dec=(n,k=1)=>n.toFixed(k).replace('.',',').replace(/^-(0,0+|0)$/,'$1');
 
-/* ================= Bestzeiten und Geist =================
-   Je Strecke gibt es zwei Bestzeiten, mit Trainer und mit dem Wattregler. Ein Regler auf 500 Watt soll die echte Bestzeit nicht verderben.
+/* ================= Bestzeiten und Geist ==========   Je Strecke gibt es zwei Bestzeiten, mit Trainer und mit dem Wattregler. Ein Regler auf 500 Watt soll die echte Bestzeit nicht verderben.
    Der Geist ist die Aufzeichnung der Bestrunde: der zurückgelegte Weg alle GEIST_S Sekunden. */
 const GEIST_S=2;
 let ghosts={};try{ghosts=JSON.parse(localStorage.getItem(accounts.key('inselrunde-geist'))||'{}')}catch{}
@@ -455,8 +475,7 @@ const ghostTime=(g,d)=>{const p=g.p,n=p.length-1;if(d>=g.len)return g.t;let a=0,
   const end=a<n?p[a+1]:g.len,dt=a<n?GEIST_S:g.t-n*GEIST_S;return a*GEIST_S+(end>p[a]?(d-p[a])/(end-p[a])*dt:0)};
 const forget=id=>{for(const k of[id,id+'+trainer']){delete ghosts[k];delete cfg.bests[k]}save();keepGhosts()};
 
-/* ================= Punktekonto: Münzen, Level, Gekauftes, Gesamtzahlen =================
-   Das einzige Belohnungssystem der App. Andere Teile zahlen hier ein:
+/* ================= Punktekonto: Münzen, Level, Gekauftes, Gesamtzahlen ==========   Das einzige Belohnungssystem der App. Andere Teile zahlen hier ein:
      konto.earn(50,'Ortsschildsprint gewonnen')         Münzen gutschreiben, liefert den gutgeschriebenen Betrag. Ohne echten Trainer und auf Testfahrten 0.
      konto.earn(200,'Ei gefunden',{key:'ei:7',free:1})  key: nur ein einziges Mal, free: auch ohne Trainer
      konto.count('sprint')                              Zähler für die Statistik erhöhen, liefert den neuen Stand
@@ -464,20 +483,15 @@ const forget=id=>{for(const k of[id,id+'+trainer']){delete ghosts[k];delete cfg.
      konto.owns('frame:aero')                           gehört es dir? Was nicht in WARES steht, ist für alle frei
    Fahrten rechnet settle() selbst ab, je Fahrt nur einmal, auch wenn sie später gelöscht wird. */
 const WARES={
- 'helm:aero':{price:600},'kit:anzug':{price:900,level:2},
- 'frame:stahl':{price:500},'frame:berg':{price:1800,level:2},'frame:aero':{price:2200,level:3},
- 'wheel:mittel':{price:900},'wheel:hoch':{price:1600,level:3},'wheel:scheibe':{price:2800,level:5},'tyre:rennen':{price:400},
- 'muster:streifen':{price:150},'muster:halb':{price:150},'muster:karo':{price:250},'muster:wellen':{price:350},'muster:verlauf':{price:400},
- 'lens:orange':{price:150},'lens:blau':{price:250},'lens:pink':{price:250},'farbe:kleidung':{price:400},'farbe:rad':{price:400},
- 'lack:matt':{price:200},'lack:metallic':{price:500},'lack:gold':{price:4000,level:8},'deko:tasche':{price:100},'deko:wimpel':{price:150},'deko:ente':{price:300},'glow:an':{price:800,level:3},
- 'frame:falke':{price:6000,level:9},'wheel:drei':{price:4000,level:7},
- 'frame:holz':{how:'Fahre acht Wochen in Folge',goal:8,value:z=>z.weeks,unit:'Wochen in Folge'},'frame:tiefsee':{how:'Sammle 50 Entdeckungen im Album',goal:50,value:z=>z.album,unit:'Entdeckungen'},
- 'frame:gletscher':{how:'Hol dir an 30 Bergwertungen eine Medaille',goal:30,value:z=>z.climbs,unit:'Bergwertungen'},'frame:glut':{how:'Hol dir 15-mal Gold am Berg',goal:15,value:z=>z.gold,unit:'mal Gold'},
- 'frame:nordlicht':{how:'Klettere insgesamt 50.000 Höhenmeter',goal:50000,value:z=>z.up,unit:'Höhenmeter'},
- 'wheel:sonne':{how:'Gewinne 25 Ortsschildsprints',goal:25,value:z=>z.sprints,unit:'Sprintsiege'},'wheel:polar':{how:'Fahre insgesamt 5.000 km',goal:5000,value:z=>z.d/1000,unit:'km'},
+ 'helm:luft':{price:150},'helm:aero':{price:600},'kit:weit':{price:100},'kit:eng':{price:200},'kit:anzug':{price:900,level:2},
+ 'frame:stahl':{price:500},'frame:allround':{price:700},'frame:berg':{price:1800,level:2},'frame:aero':{price:2200,level:3},
+ 'wheel:flach':{price:300},'wheel:mittel':{price:900},'wheel:hoch':{price:1600,level:3},'wheel:scheibe':{price:2800,level:5},'tyre:pannen':{price:100},'tyre:allround':{price:150},'tyre:rennen':{price:400},
+ 'band:band':{price:80},'band:kork':{price:150},'band:gel':{price:200},'band:zwei':{price:220},'flasche:eine':{price:60},'flasche:zwei':{price:120},'flasche:thermo':{price:180},
+ 'hand:kurz':{price:80},'hand:lang':{price:120},'socken:kurz':{price:50},'socken:hoch':{price:80},'socken:ringel':{price:140},'schuh:klick':{price:200},
+ 'muster:ring':{price:120}, 'muster:streifen':{price:150},'muster:halb':{price:150},'muster:karo':{price:250},'muster:wellen':{price:350},'muster:verlauf':{price:400},'muster:retro':{price:450},'muster:karte':{price:500},'muster:gipfel':{price:500},'muster:abendrot':{price:600},'muster:katze':{price:600},'muster:tropen':{price:650},'muster:pop':{price:700},'muster:moewe':{price:400},'muster:orkan':{price:800,level:3},'muster:lava':{price:900,level:4},'muster:nordlicht':{price:1000,level:5},
+ 'lens:dunkel':{price:100},'lens:orange':{price:150},'lens:blau':{price:250},'lens:pink':{price:250},'farbe:kleidung':{price:400},'farbe:rad':{price:400},
+ 'lack:matt':{price:200},'lack:metallic':{price:500},'lack:sprenkel':{price:600},'lack:carbon':{price:1200,level:3},'lack:gold':{price:4000,level:8},'deko:tasche':{price:100},'deko:wimpel':{price:150},'deko:ente':{price:300},'glow:an':{price:800,level:3},
  'muster:sprint':{how:'Gewinne fünf Ortsschildsprints'},'muster:berg':{how:'Klettere insgesamt 8.849 Höhenmeter, so hoch wie der Mount Everest'},'muster:regenbogen':{how:'Fahre 15 verschiedene Strecken mit Trainer zu Ende'},'muster:gelb':{how:'Gewinne in der Karriere eine Rundfahrt'},'muster:kuppe':{how:'Gewinne die Bergwertung einer Rundfahrt'}}; // 'Merkmal:Auswahl' -> {price, level} zum Kaufen oder {how:'So bekommst du es'} zum Verdienen
-/* Verdientes mit messbarem Ziel: {how:'Fahre insgesamt 500 km', goal:500, value:z=>z.d/1000, unit:'km'}. value bekommt die Gesamtzahlen aus konto.totals() und das, was einem schon gehört.
-   Ist das Ziel erreicht, schaltet review() die Ware frei. Wird die Fahrt gelöscht, die das Ziel erreicht hat, geht sie wieder zurück. Ohne goal schaltet jemand mit konto.unlock() frei */
 /* Abzeichen: Reihen mit Stufen [Ziel, Münzen, Freigeschaltetes]. value bekommt die Gesamtzahlen aus konto.totals() */
 const AWARDS=[
  {id:'km',name:'Kilometer',unit:'km insgesamt',value:z=>z.d/1000,steps:[[25,50],[100,100],[250,150],[500,250],[1000,400],[2500,800],[5000,1500]]},
@@ -497,7 +511,7 @@ const AWARDS=[
  {id:'ereignis',name:'Zufallsereignisse',unit:'geschafft',value:z=>z.events,steps:[[1,50],[10,150],[30,300],[75,600]]}];
 const konto=(()=>{
  const KEY=accounts.key('inselrunde-konto'),subs=[],obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},num=v=>Number.isFinite(v)&&v>0?v:0;
- const tidy=q=>({coins:num(q.coins),earned:num(q.earned),own:obj(q.own),paid:obj(q.paid),rides:obj(q.rides),badges:obj(q.badges),shop:!!q.shop,counts:obj(q.counts),book:Array.isArray(q.book)?q.book.slice(0,60):[]});
+ const tidy=q=>({coins:num(q.coins),earned:num(q.earned),own:obj(q.own),paid:obj(q.paid),rides:obj(q.rides),badges:obj(q.badges),counts:obj(q.counts),book:Array.isArray(q.book)?q.book.slice(0,60):[]});
  let k=tidy({coins:250});
  const read=()=>{try{const s=localStorage.getItem(KEY);if(s)k=tidy(obj(JSON.parse(s)))}catch(e){console.warn('Konto:',e.message)}};
  const change=f=>{read();const l=level(),r=f();review();if(level()>l)news.push('Level '+level()+' erreicht');try{localStorage.setItem(KEY,JSON.stringify(k))}catch(e){console.warn('Konto:',e.message)}for(const s of subs)s();return r}; // immer frisch lesen, falls die App zweimal offen ist
@@ -508,8 +522,7 @@ const konto=(()=>{
   for(const[,r]of L){z.d+=num(r.d);z.t+=num(r.t);z.up+=num(r.up);z.kj+=num(r.kj);z.far=Math.max(z.far,num(r.d));z.long=Math.max(z.long,num(r.t));z.high=Math.max(z.high,num(r.up))}
   let run=0,last;for(const w of[...new Set(L.map(([id])=>week(id)))].sort((a,b)=>a-b)){run=w-last===1?run+1:1;last=w;z.weeks=Math.max(z.weeks,run)}if(week(Date.now())-last<=1)z.now=run;return z}; // weeks: längste Serie, now: laufende Serie
  const review=()=>{const z=totals();for(const a of AWARDS)for(const[goal,n,gift]of a.steps){const id=a.id+':'+goal;if(Object.hasOwn(k.badges,id)||a.value(z)<goal)continue;
-   k.badges[id]=Date.now();note(n,'Abzeichen '+a.name+', '+goal.toLocaleString('de-DE')+' '+a.unit);if(gift&&!Object.hasOwn(k.own,gift))k.own[gift]=Date.now();news.push('Abzeichen „'+a.name+'“, '+goal.toLocaleString('de-DE')+' '+a.unit+': '+n+' Münzen'+(gift?' und '+giftName(gift):''))}
-  for(const id in WARES){const w=WARES[id];if(w.goal&&!Object.hasOwn(k.own,id)&&w.value(z,k.own)>=w.goal){k.own[id]=Date.now();news.push('Freigeschaltet: '+giftName(id))}}};
+   k.badges[id]=Date.now();note(n,'Abzeichen '+a.name+', '+goal.toLocaleString('de-DE')+' '+a.unit);if(gift&&!Object.hasOwn(k.own,gift))k.own[gift]=Date.now();news.push('Abzeichen „'+a.name+'“, '+goal.toLocaleString('de-DE')+' '+a.unit+': '+n+' Münzen'+(gift?' und das Trikot „'+LOOKS.muster[gift.split(':')[1]]+'“':''))}};
  const pay=s=>Math.floor(s.d/100+s.up/4)+(s.rec?50:0); // 10 je Kilometer, 1 je 4 Höhenmeter, 50 für eine Bestzeit
  read();addEventListener('storage',e=>{if(e.key===KEY){read();for(const s of subs)s()}});
  return{
@@ -517,17 +530,14 @@ const konto=(()=>{
   need,pay,totals,get level(){return level()},levelFor(n){let l=1;while(need(l+1)<=n)l++;return l},
   news(){return news.splice(0)},
   buy(id){return change(()=>{const w=WARES[id];if(!w?.price||Object.hasOwn(k.own,id)||level()<(w.level||1)||k.coins<w.price)return false;k.coins-=w.price;k.own[id]=Date.now();k.book=[{t:Date.now(),n:-w.price,text:'Gekauft: '+wareName(id)},...k.book].slice(0,60);return true})},
-  begin(ids){if(!k.shop)change(()=>{k.shop=true;for(const id of ids)if(Object.hasOwn(WARES,id))k.own[id]??=Date.now()})},
   watch(f){subs.push(f)},
-  check(){return change(()=>news.splice(0))}, // beim Start: was durch ein Update neu dazukam und längst verdient ist. Liefert die Meldungen
-  progress(id){const w=WARES[id];return w?.goal?Math.min(w.goal,w.value(totals(),k.own)):0},
   earn(n,text,{key,free}={}){n=Math.round(clamp(+n||0,0,10000));if(!n||ride.test||!free&&!live.trainer)return 0;return change(()=>{if(key&&Object.hasOwn(k.paid,key))return 0;if(key)k.paid[key]=n;note(n,text);return n})},
   count(name,n=1){return change(()=>k.counts[name]=num(k.counts[name])+n)},
   /* Für loeschen.js. c: was die Fahrt verbucht hat; ohne c (ältere Fahrten) gehen nur die Fahrt selbst und die Abzeichen zurück, die ohne sie nicht mehr verdient sind. Liefert die Münzen, die schon ausgegeben waren */
   stand(){read();const bought=Object.keys(k.own).filter(id=>k.book.some(b=>b.n<0&&Math.abs(b.t-k.own[id])<50));return JSON.parse(JSON.stringify({earned:k.earned,own:k.own,paid:k.paid,badges:k.badges,counts:k.counts,bought}))},
   raw(){read();return JSON.stringify(k)},
   restore(s){change(()=>{k=tidy(JSON.parse(s))});news.length=0},
-  revoke(r,c){const lost=change(()=>{const o=obj(k.rides[r.id]),z0=totals(),own0={...k.own},mine=c?b=>b.n>0&&b.t>=c.from&&b.t<=c.to&&!(b.id?.startsWith('fahrt:')&&b.id!=='fahrt:'+r.id):b=>b.id==='fahrt:'+r.id;
+  revoke(r,c){const lost=change(()=>{const o=obj(k.rides[r.id]),z0=totals(),mine=c?b=>b.n>0&&b.t>=c.from&&b.t<=c.to&&!(b.id?.startsWith('fahrt:')&&b.id!=='fahrt:'+r.id):b=>b.id==='fahrt:'+r.id;
     let n=c?c.earned:num(o.n);delete k.rides[r.id];
     if(c){for(const q of c.paid)delete k.paid[q];for(const q in c.counts){const[a,b]=c.counts[q],v=num(k.counts[q]);k.counts[q]=v===b?a:q==='serie'?v:Math.max(0,v-(b-a))}}
     const z=totals(),keep=new Set,gifts=new Set;for(const a of AWARDS)for(const[goal,pay_,gift]of a.steps){const id=a.id+':'+goal,mine=c?.badges.includes(id),text='Abzeichen '+a.name+', '+goal.toLocaleString('de-DE')+' ';if(!Object.hasOwn(k.badges,id))continue;
@@ -535,7 +545,6 @@ const konto=(()=>{
      if(!mine&&a.value(z0)<goal)continue;
      delete k.badges[id];if(gift)delete k.own[gift];if(!mine)n+=pay_;k.book=k.book.filter(b=>!b.text.startsWith(text))}
     if(c)for(const q of c.own)if(!gifts.has(q))delete k.own[q];
-    for(const id in WARES){const w=WARES[id];if(w.goal&&Object.hasOwn(k.own,id)&&w.value(z0,own0)>=w.goal&&w.value(z,k.own)<w.goal)delete k.own[id]}
     k.book=k.book.filter(b=>!mine(b)||[...keep].some(t=>b.text.startsWith(t)));n=Math.max(0,n);
     const gone=Math.max(0,n-k.coins);k.coins=Math.max(0,k.coins-n);k.earned=Math.max(0,k.earned-n);return gone});news.length=0;return lost},
   owns(id){return !Object.hasOwn(WARES,id)||Object.hasOwn(k.own,id)},
@@ -543,16 +552,14 @@ const konto=(()=>{
   settle(r){const D=digest(r),s={d:Math.round(r.d),t:Math.round(r.t),up:Math.round(r.up),kj:Math.round(D.kj),p:D.peak.map(Math.round),kg:r.kg||cfg.kg,rec:r.laps?.some(l=>l.rec)?1:0,name:r.course||''}; // liefert die neu gutgeschriebenen Münzen
    return change(()=>{const o=obj(k.rides[r.id]),n=pay(s),more=Math.max(0,n-num(o.n));if(num(o.t)<=s.t)k.rides[r.id]={...s,n:Math.max(n,num(o.n))};if(more)note(more,'Fahrt über '+dec(s.d/1000)+' km','fahrt:'+r.id);const b=more&&k.book.find(b=>b.id==='fahrt:'+r.id);if(b)b.text='Fahrt über '+dec(s.d/1000)+' km';return more})}};
 })();
-/* Womit du beim ersten Start mit Shop unterwegs warst, gehört dir. Danach fährt nur mit, was dir gehört */
 const wareName=id=>{const[k,v]=id.split(':'),p=PARTS[k]?.[v];return p?p[0]:LOOKS[k][v]};
-const giftName=id=>(id.startsWith('muster:')?'das Trikot ':'')+'„'+wareName(id)+'“';
-{const free=c=>COLOURS.includes(fit[c])||fit[c]===FIT[c];
- konto.begin([...[...Object.keys(PARTS),...Object.keys(LOOKS)].map(k=>k+':'+fit[k]),...(['cJersey','cAccent','cHelm','cShoe'].every(c=>free(c))?[]:['farbe:kleidung']),...(['cFrame','cTape'].every(c=>free(c))?[]:['farbe:rad'])]);
- for(const k of[...Object.keys(PARTS),...Object.keys(LOOKS)])if(k in FIT&&!konto.owns(k+':'+fit[k]))fit[k]=FIT[k];my=stats();cfg.bike=+my.bike.toFixed(2)}
+/* Nur was dir gehört, fährt mit. Alles andere wird durch die Grundausstattung ersetzt. true, wenn sich etwas geändert hat */
+const strip=()=>{let n=0;const back=k=>{if(fit[k]!==FIT[k]){fit[k]=FIT[k];n++}};for(const k of[...Object.keys(PARTS),...Object.keys(LOOKS)])if(k!=='farbe'&&!konto.owns(k+':'+fit[k]))back(k);
+ for(const k in TINTS)if(!konto.owns('farbe:'+k))for(const c of TINTS[k])if(!Object.hasOwn(COLOURS,fit[c]))back(c);my=stats();cfg.bike=+my.bike.toFixed(2);return n>0};
+strip();
 self.__konto=konto;
 
-/* ================= Ton =================
-   Alles wird live erzeugt, es gibt keine Audiodateien. Browser erlauben Ton erst nach dem ersten Tipp oder Tastendruck */
+/* ================= Ton ==========   Alles wird live erzeugt, es gibt keine Audiodateien. Browser erlauben Ton erst nach dem ersten Tipp oder Tastendruck */
 const sound=(()=>{
  let A=null,out,L={},hiss,phase=0,birdAt=0,beastAt=0;
  const to=(p,v,s=.12)=>p.setTargetAtTime(v,A.currentTime,s);
@@ -589,8 +596,7 @@ const sound=(()=>{
 for(const n of['pointerdown','keydown'])document.addEventListener(n,()=>sound.wake());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)sound.ctx?.suspend();else if(sound.ctx)sound.wake()});
 
-/* ================= Virtuelle Gänge =================
-   Gang 12 ist neutral. Ein anderer Gang ändert die Kraft am Pedal so, als liefe das Rad bei gleicher Trittfrequenz schneller oder langsamer. */
+/* ================= Virtuelle Gänge ==========   Gang 12 ist neutral. Ein anderer Gang ändert die Kraft am Pedal so, als liefe das Rad bei gleicher Trittfrequenz schneller oder langsamer. */
 const RATIO=[.75,.87,.99,1.11,1.23,1.38,1.53,1.68,1.86,2.04,2.22,2.4,2.61,2.82,3.03,3.24,3.49,3.74,3.99,4.24,4.54,4.84,5.14,5.49], NEUTRAL=12;
 cfg.gang=clamp(Math.round(cfg.gang)||NEUTRAL,1,RATIO.length);
 let erg=false, pedal=0; // erg: der Trainer hält gerade eine feste Wattzahl; pedal: geglättete Trittfrequenz
@@ -931,8 +937,7 @@ const tour=q=>{ // setzt eine Strecke aus Abschnitten und Abbiegebögen zusammen
   Object.assign(q,{P,N,LEN,STEP:LEN/N,closed:true})}
  q.up=q.P.reduce((a,p,i)=>a+Math.max(0,q.P[(i+1)%q.N].y-p.y),0);q.max=Math.max(...q.P.map(p=>p.y));return q};
 for(const q of TOURS)tour(q);
-/* ================= Freie Fahrt =================
-   Der Weg ist eine offene Punktreihe, die vor dem Fahrer weiterwächst. nodes sind die Kreuzungen, die noch vor ihm liegen, die nächste zuerst.
+/* ================= Freie Fahrt ==========   Der Weg ist eine offene Punktreihe, die vor dem Fahrer weiterwächst. nodes sind die Kreuzungen, die noch vor ihm liegen, die nächste zuerst.
    Wählt er dort anders, wird der Weg ab der Kreuzung verworfen und neu gelegt. off: Meter im Weg, an denen die Fahrt bei 0 beginnt */
 const roam={id:'frei',name:'Freie Fahrt',closed:false,LEN:1/0,STEP:4.35,P:[],N:0,off:0,marks:[],nodes:[],seen:{},road:null},AHEAD=3600,LOCK=15;
 const roadName=r=>r.name||'Ringstraße',turnN=r=>Math.round(TURN/r.STEP);
@@ -1125,8 +1130,7 @@ const meadow=(x,z,y,c)=>{const a=smooth(fbm(x/120,z/120),.38,.62),b=smooth(noise
  c.setRGB(r,g,h);return east(x,z)?c.lerp(ash,smooth(y+noise(x/45,z/45)*70,95,190)*.9):c};
 const wet=(x,z,y=ground(x,z))=>y<LAKE.y+.6&&shore(x,z)<60;
 
-/* ================= Hafenstadt: Häuserzeilen, Marktplatz, Promenade =================
-   Erst der Plan: welche Straßen zur Stadt gehören, wo Häuser stehen und wo gepflastert ist. Gebaut wird weiter unten */
+/* ================= Hafenstadt: Häuserzeilen, Marktplatz, Promenade ==========   Erst der Plan: welche Straßen zur Stadt gehören, wo Häuser stehen und wo gepflastert ist. Gebaut wird weiter unten */
 const WALK=10.2, PAVE=new T.Color(0xb3aa9a), COBBLE=new T.Color(0x8d8b84), pave=new Float32Array((GX+1)*(G+1)); // WALK: Abstand der Fassaden von der Straßenmitte
 const quarter=[{r:ring,a:joints.stadttor.i*ring.STEP-ring.LEN-60,b:joints.hafen.i*ring.STEP+90,sea:1},{r:byId.tal,a:0,b:joints.markt.i*byId.tal.STEP+70},{r:byId.stadt,a:0,b:byId.stadt.LEN}];
 const off=(r,d,o)=>on(r,()=>{const p=at(d),t=dirAt(d,new V3());return p.set(p.x-t.z*o,p.y,p.z+t.x*o)}); // Punkt neben der Straße
@@ -1483,8 +1487,7 @@ const bulbM=new T.MeshBasicMaterial({color:0xffe2a8,visible:false}),poolM=new T.
 
 const lampM=std(0xffe9b0,{emissive:0xffc860,emissiveIntensity:.7,roughness:.15}),beam=new T.Group(),beamM=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,visible:false,
  vertexShader:'varying float k;void main(){k=length(position.xz)/260.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying float k;void main(){gl_FragColor=vec4(vec3(1.,.86,.55)*pow(max(0.,1.-k),1.6)*.16,1.);}'}); // Lichtfinger des Leuchtturms
-/* ================= Hafenstadt bauen =================
-   Alles Feste liegt je Stadtviertel in wenigen Netzen: Wände, Bilder (Fenster, Läden, Schilder), Dächer, Kleinteile */
+/* ================= Hafenstadt bauen ==========   Alles Feste liegt je Stadtviertel in wenigen Netzen: Wände, Bilder (Fenster, Läden, Schilder), Dächer, Kleinteile */
 const seats=[],walks=[],CAFES=haven?[...haven.cafes]:[]; // Sitzplätze, Gehwege für die Passanten und Terrassen der Cafés an der Straße
 {const AT=2048,at_={},put=(k,x,y,w,h)=>at_[k]=[x/AT,1-(y+h)/AT,(x+w)/AT,1-y/AT],
  AW=['#c8402f','#2f7d78','#e0a02e','#3f6ea8','#6d8f3e'],SH=['#3f6f74','#5c7a4a','#8a4a36','#4d5f80'],
@@ -1661,9 +1664,10 @@ const UP=new V3(0,1,0),_d=new V3();
 const limb=(m,ax,ay,az,bx,by,bz)=>{_d.set(bx-ax,by-ay,bz-az);const l=_d.length();m.position.set(ax,ay,az);m.scale.y=l;m.quaternion.setFromUnitVectors(UP,_d.divideScalar(l))};
 const lathe=(pr,f)=>tint(new T.LatheGeometry(pr.map(p=>new T.Vector2(p[0],p[1])),16),f);
 const loft=(sec,f,seg=22,R_=18)=>{ // Querschnitte entlang der Wirbelsäule: [y, z, halbe Breite, halbe Tiefe]
-  const v=[],ix=[],c=[],k=new T.Color(),n=sec.length,sm=[];const cv=new T.CatmullRomCurve3(sec.map(s=>new V3(0,s[0],s[1]))),cr=new T.CatmullRomCurve3(sec.map(s=>new V3(s[2],s[3],0)));
-  for(let i=0;i<=R_;i++){const t=i/R_,p=cv.getPoint(t),r=cr.getPoint(t),d=cv.getTangent(t);for(let j=0;j<=seg;j++){const a=j/seg*2*PI,x=Math.sin(a)*r.x,o=Math.cos(a)*r.y;v.push(x,p.y+d.z*o,p.z-d.y*o);k.set(f(t,Math.sin(a),Math.cos(a)));c.push(k.r,k.g,k.b);if(i<R_&&j<seg){const q=i*(seg+1)+j;ix.push(q,q+1,q+seg+1,q+1,q+seg+2,q+seg+1)}}}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(ix);g.computeVertexNormals();return g};
+  const v=[],ix=[],c=[],uv=[],k=new T.Color();let way_=0,was=null;const cv=new T.CatmullRomCurve3(sec.map(s=>new V3(0,s[0],s[1]))),cr=new T.CatmullRomCurve3(sec.map(s=>new V3(s[2],s[3],0)));
+  for(let i=0;i<=R_;i++){const t=i/R_,p=cv.getPoint(t),r=cr.getPoint(t),d=cv.getTangent(t);if(was)way_+=p.distanceTo(was);was=p;for(let j=0;j<=seg;j++){const a=j/seg*2*PI,x=Math.sin(a)*r.x,o=Math.cos(a)*r.y;v.push(x,p.y+d.z*o,p.z-d.y*o);k.set(f(t,Math.sin(a),Math.cos(a)));c.push(k.r,k.g,k.b);uv.push(.5-j/seg,way_);if(i<R_&&j<seg){const q=i*(seg+1)+j;ix.push(q,q+1,q+seg+1,q+1,q+seg+2,q+seg+1)}}}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(ix);g.computeVertexNormals();for(let i=1;i<uv.length;i+=2)uv[i]/=way_;g.setAttribute('uv',new T.Float32BufferAttribute(uv,2)); // u: Rückenmitte .5, v: Bund 0, Kragen 1
+  const N=g.attributes.normal;for(let i=0;i<=R_;i++){const a=i*(seg+1),b=a+seg,q=new V3().fromBufferAttribute(N,a).add(_d.fromBufferAttribute(N,b)).normalize();N.setXYZ(a,q.x,q.y,q.z);N.setXYZ(b,q.x,q.y,q.z)}return g}; // Naht unsichtbar machen
 /* Emotes: len = Dauer in s, sit = wie weit der Oberkörper sich aufrichtet, turn = Kopfdrehung nach links.
    arm(s,t) liefert je Seite (s: 1 links, -1 rechts) die Haltung oder null, dann bleibt die Hand am Lenker. Alles in x nach außen, y nach oben, z nach vorn:
    to = Hand ab Schulter in Armlängen, elbow = wohin der Ellbogen zeigt, dir = Fingerrichtung, palm = Handfläche */
@@ -1683,20 +1687,21 @@ const EMOTES={
  herz:{len:3.4,sit:.62,arm:(s,t)=>({to:[-.29,.73+.02*Math.sin(t*5),.06],elbow:[1,.1,.1],dir:[-.75,-.65,0],palm:[0,0,1]})},
  handy:{len:7.3,sit:.12,look:t=>{const q=smooth(t,1.7,2.3)*(1-smooth(t,5.2,5.7));return[.5*q,.14*q]},arm:(s,t)=>{if(s<0)return null;const[to,elbow,dir,palm]=keys(PHONE,t),q=smooth(t,2.2,2.5)*(1-smooth(t,5,5.3));
   to[1]+=.012*q*Math.sin(t*9);return{to,elbow,dir,palm,fist:t<.9||t>6.5,phone:t>1.05&&t<6.35}}}};
-/* Fahrer und Räder liegen in fahrer.js, die besonderen Räder in raeder.js */
-const finest=self.raeder?.({T,std,canvas:paint});
-const{rider,tailM,drop}=self.fahrer({finest,T,V3,PI,clamp,mix,smooth,rnd,std,ANI,EMOTES,phone});
+/* Fahrer und Räder liegen in fahrer.js */
+const{rider,tailM,drop}=self.fahrer({T,V3,PI,clamp,mix,smooth,rnd,std,ANI,EMOTES,phone,trikots,tex,paint,wrapDot});
 let worn={}; // Trikot, das du gerade in der Rundfahrt trägst
 let trial={}; // was im Shop gerade nur anprobiert wird
-const myRider=()=>{const f={...fit,...worn,...trial};return rider(f.cJersey,f.cAccent,f.cFrame,f.cSkin,f.cHair,{pose:f.pose,helmet:f.helm,kit:f.kit,frame:f.frame,wheel:f.wheel,tyre:f.tyre,muster:f.muster,figur:f.figur,hair:f.hair,beard:f.beard,lens:f.lens,lack:f.lack,deko:f.deko,glow:f.glow,
- helm:f.cHelm,shoe:f.cShoe,tape:f.cTape,fine:true,k:clamp(f.cm/180,.86,1.14),wide:clamp(Math.sqrt(cfg.kg/(f.cm/100)**2/23.1),.88,1.25)})};
-let me=myRider();S.add(me.g);finest?.wear(me.own);
-const dress=()=>{const old=me.g;me=myRider();finest?.wear(me.own);me.g.position.copy(old.position);me.g.rotation.copy(old.rotation);S.remove(old);S.add(me.g);if(spirit)S.remove(spirit.g);
+const colourOf=f=>!konto.owns('farbe:kleidung')&&trikots.stock(f.muster)||[f.cJersey,f.cAccent]; // Trikots kommen in ihren Farben ab Werk, bis dir alle Farben gehören
+const wearing=(f,more={})=>rider(...colourOf(f),f.cFrame,f.cSkin,f.cHair,{big:true,pose:f.pose,helmet:f.helm,kit:f.kit,frame:f.frame,wheel:f.wheel,tyre:f.tyre,muster:f.muster,figur:f.figur,hair:f.hair,beard:f.beard,lens:f.lens,lack:f.lack,deko:f.deko,glow:f.glow,
+ hand:f.hand,socken:f.socken,schuh:f.schuh,band:f.band,flasche:f.flasche,helm:f.cHelm,shoe:f.cShoe,tape:f.cTape,k:f.cm/180,wide:clamp(Math.sqrt(cfg.kg/(f.cm/100)**2/23.1),.88,1.25)*(1+(f.breite-50)*.0044),fit:f.fitness/50-1,...more}),myRider=()=>wearing({...fit,...worn,...trial});
+let me=myRider();S.add(me.g);
+const dress=()=>{const old=me.g;me=myRider();me.g.position.copy(old.position);me.g.rotation.copy(old.rotation);S.remove(old);S.add(me.g);if(spirit)S.remove(spirit.g);
  const gone=spirit?.g;spirit=null;for(const o of[old,gone])if(o)drop(o)};
 /* bot: cut ist die Frisur einer Mitfahrerin, ohne cut ist es ein Mitfahrer */
 /* Mitfahrer. Jeder hat eine eigene Leistung (b.w) und fährt sein eigenes Tempo, egal wie schnell du bist. Wer auf ein ähnlich schnelles Hinterrad aufläuft, hängt sich eine Weile dran;
    so entstehen und zerfallen Gruppen, auch hinter dir. Wer außer Sicht ist, kommt als neuer Fahrer zurück: langsamere vor dir, schnellere von hinten. */
-const bot=(name,j,h,skin,hair,cut)=>{const r=rider(j,h,h,skin,hair,cut?{figur:'frau',hair:cut,k:.95,wide:.97}:{});S.add(r.g);return{name,woman:!!cut,r,d:0,x:0,v:6}};
+const CLUBS=['ring','streifen','halb','wellen','karo','verlauf','retro'];let club=0; // die Trikots der Mitfahrer reihum
+const bot=(name,j,h,skin,hair,cut)=>{const r=rider(j,h,h,skin,hair,{muster:CLUBS[club++%CLUBS.length],...cut&&{figur:'frau',hair:cut,k:.95,wide:.97}});S.add(r.g);return{name,woman:!!cut,r,d:0,x:0,v:6}};
 const BOTS=[['Mika',0x245fa8,0xf2c23a,'#e0ac86'],['Lotte',0xf0b92c,0x1d3c48,'#d9a27c','#a8743a','flecht'],['Emre',0x5b3a96,0xf4f2ec,'#b57a52','#17130f'],['Ida',0xf4f2ec,0xd1402e,'#e6b792','#7a3f22','zopf'],['Bo',0x15805f,0xf2c23a,'#7a4a30','#17130f'],
  ['',0xd96a8c,0xf4f2ec,'#e0ac86','#c79a4a','zwei'],['',0x2f8fb5,0x14323f,'#b57a52'],['',0x9aa53a,0xf4f2ec,'#d9a27c','#7a3f22','bob'],['',0x23272b,0xff7a2e,'#e6b792'],['',0xc7502c,0xf2dfb2,'#7a4a30','#17130f','dutt'],['',0x7fc4b8,0x23424a,'#d9a27c','#a8743a','offen'],['',0x8d2f45,0xf2c23a,'#e0ac86']].map(q=>bot(...q));
 const NAMES=['Bo,Emre,Mika,Ben,David,Finn,Hugo,Jan,Karim,Malik,Oskar,Quentin,Samir,Uwe,Willi','Anna,Carla,Elif,Greta,Ida,Ines,Lotte,Lea,Nora,Pia,Rosa,Tilda,Vera,Yara,Zoe'].map(q=>q.split(','));
@@ -1775,8 +1780,7 @@ function oncoming(dt){
   }
 }
 const face=b=>{put(b.r,b.d,b.x,-bend(b.d,b.v));b.r.g.rotation.y+=Math.PI;b.r.g.rotation.x*=-1}; // in die Gegenrichtung drehen
-/* ================= Ortsschildsprint =================
-   Vor einer Ortseinfahrt fordert dich ab und zu ein Fahrer in deiner Nähe heraus. Ablauf: ask (Frage), ready (nebeneinander zum Ortsschild rollen), run (Sprint).
+/* ================= Ortsschildsprint ==========   Vor einer Ortseinfahrt fordert dich ab und zu ein Fahrer in deiner Nähe heraus. Ablauf: ask (Frage), ready (nebeneinander zum Ortsschild rollen), run (Sprint).
    Der Sprint startet genau am Ortsschild. Ziel ist das Schild am Ortsausgang, wenn es passend nah liegt, sonst ein Bogen nach 300 m.
    Der Gegner hat dein Gewicht und deinen Luftwiderstand, es zählen also Watt und Windschatten. Seine Leistung richtet sich nach deinen letzten Sprints. */
 const ASK_S=12, SHIRT=5; // Sekunden zum Antworten; Siege bis zum Ortsschild-Trikot
@@ -1837,7 +1841,7 @@ function settleDuel(lead){ // lead: Vorsprung in Metern im Ziel, negativ bei ein
   say(t,9000)}
 /* Der Geist: dein eigener Fahrer, durchscheinend und ohne Schatten */
 let spirit=null;
-const haunt=()=>{spirit=myRider();spirit.step(0,0,0);spirit.g.traverse(q=>{if(!q.isMesh)return;q.castShadow=false;const m=q.material;if(m.isShaderMaterial){q.visible=false;return}if(m.transparent)return;
+const haunt=()=>{spirit=myRider();spirit.step(0,0,0);spirit.g.traverse(q=>{if(!q.isMesh)return;q.castShadow=false;const m=q.material;if(m.transparent)return;
  Object.assign(m,{transparent:true,opacity:.42,roughness:1,metalness:0});m.color.lerp(new T.Color(0xbfe9ff),.65);m.emissive?.set(0x3f7f9c);m.emissiveIntensity=.55});S.add(spirit.g)};
 const spook=dt=>{const g=!lobby&&!garage&&rival();if(!g){if(spirit)spirit.g.visible=false;return}
  if(!spirit)haunt();const d=ghostAt(g,ride.lapT),v=paused||d>=g.len?0:(ghostAt(g,ride.lapT+1)-ghostAt(g,Math.max(0,ride.lapT-1)))/Math.min(2,ride.lapT+1);
@@ -2074,7 +2078,7 @@ const light=(t,w,mirror=true)=>{ // überträgt Tageszeit t und Wetter w auf Lic
  sun.color.setRGB(...t.ray);sun.intensity=t.power*w.sun;sun.sky.color.setRGB(...mix3(t.sky,w.grey*.7));sun.sky.groundColor.setRGB(...t.soil);sun.sky.intensity=t.fill*w.fill;R.toneMappingExposure=t.expo;
  // Die Bilder der fernen Bäume sind bei Mittagslicht gemalt und werden passend abgetönt
  const D=TIMES.tag,li=(q,s,f)=>q.ray.map((v,i)=>v*q.power*s*.45+q.sky[i]*q.fill*f*.55),base=li(D,1,1),here=li(t,w.sun,w.fill);for(const k in farM)farM[k].color.setRGB(...here.map((v,i)=>v/base[i]));
- const n=nightNow=Math.max(t.night,w.dim<.6?.3:0);for(const m of glowM)m.emissiveIntensity=n*.95;bulbM.visible=poolM.visible=n>.2;poolM.opacity=.42*n;lampM.emissiveIntensity=.7+n*4;beamM.visible=n>.2;tailM.visible=n>.2;finest?.night(n);
+ const n=nightNow=Math.max(t.night,w.dim<.6?.3:0);for(const m of glowM)m.emissiveIntensity=n*.95;bulbM.visible=poolM.visible=n>.2;poolM.opacity=.42*n;lampM.emissiveIntensity=.7+n*4;beamM.visible=n>.2;tailM.visible=n>.2;
  // Ein Licht mehr heißt, dass alle Materialien neu übersetzt werden. Das darf nur mit der Tageszeit passieren, nicht mitten im Wetterwechsel
  if(t.night>.2&&!lamp.parent)S.add(lamp,lamp.target);if(t.night<=.2&&lamp.parent)S.remove(lamp,lamp.target);lamp.intensity=95*n;
  for(const m of tar){m.roughness=mix(.86,.3,w.wet);m.color.setScalar(mix(1,.55,w.wet));m.envMapIntensity=mix(.45,1.1,w.wet)}
@@ -2082,8 +2086,7 @@ const light=(t,w,mirror=true)=>{ // überträgt Tageszeit t und Wetter w auf Lic
  drops=w.rain;rain.visible=drops>.02;rain.material.uniforms.k.value=drops;rain.material.uniforms.c.value.setRGB(...haze).multiplyScalar(1.25).addScalar(.03);flakes.material.uniforms.c.value.setRGB(...t.day).multiplyScalar(mix(1,w.dim,.6)*1.1).addScalar(.03);
  paintSky(mirror)};
 const mix3=(c,k)=>{const l=lum(c);return c.map(v=>mix(v,l,k))};
-const showy=()=>{const f={...fit,...trial};return!!finest&&(finest.lit(f.frame)||finest.lit(f.wheel))}; // leuchtende Räder zeigt die Garage bei Nacht
-const timeId=()=>{if(garage)return showy()?'nacht':'tag';if(cfg.zeit!=='uhr')return TIMES[cfg.zeit]?cfg.zeit:'tag';const h=new Date().getHours();return h<6||h>=21?'nacht':h<10?'morgen':h<17?'tag':'abend'};
+const timeId=()=>{if(garage)return'tag';if(cfg.zeit!=='uhr')return TIMES[cfg.zeit]?cfg.zeit:'tag';const h=new Date().getHours();return h<6||h>=21?'nacht':h<10?'morgen':h<17?'tag':'abend'};
 let turnAt=0,from=null,goalAir='heiter',step_=0; // Wechselhaft: alle paar Minuten neues Wetter mit Übergang
 let forced=null; // Wetter eines Zufallsereignisses, geht vor der eigenen Einstellung
 const blow=id=>{forced=id;from=airNow;turnAt=clock_.value;step_=0};
@@ -2220,7 +2223,6 @@ const hud=(w,cad,grade)=>{
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const eye=new T.Vector3(),look=new T.Vector3(),want=new T.Vector3(),wl=new T.Vector3();let first=true;
 const tick=dt=>{
-  finest?.step(dt,garage?9:paused?0:ride.v);
   const grade=slope(ride.d),now=performance.now(),mass=my.mass;
   let w=live.trainer?(now-live.at<3000?live.w:0):cfg.watt,cad=live.trainer?live.cad:(w?clamp(66+w/9-Math.max(0,grade)*1.6,55,100):0);
   const goal=paused?null:workTick(dt,cad);if(!live.trainer&&goal!==null)w=goal; // ohne Trainer fährt die Vorgabe mit
@@ -2272,7 +2274,7 @@ const size=()=>{const w=innerWidth,h=innerHeight;R.setSize(w,h,false);C.aspect=w
     C.fov=50;gDist=2.3*h/(2*Math.tan(25*Math.PI/180)*Math.min(fw,fh))+.5;C.setViewOffset(w,h,(w-fw)/2,(h-fh)/2,w,h);return C.updateProjectionMatrix()}
   C.fov=w<h?72:58;const wide=innerWidth>=700&&w>h||w>=900;C.setViewOffset(w,h,lobby&&w>=1080?-w*.015:0,h*(lobby?wide?0:.33:w<h?.13:.06),w,h);C.updateProjectionMatrix()};
 addEventListener('resize',size);size();
-let prev=0;const loop=t=>{const raw=(t-prev)/1000||0,dt=Math.min(.1,raw);prev=t;adapt(raw);tick(dt);R.render(S,C);if(!self.__hold)requestAnimationFrame(loop)};
+let prev=0;const loop=t=>{const raw=(t-prev)/1000||0,dt=Math.min(.1,raw);prev=t;if(!garage)adapt(raw);tick(dt);if(garage)develop();R.render(S,C);if(!self.__hold)requestAnimationFrame(loop)};
 const LAP=[]; // Steigungen der gewählten Strecke für die Schätzung in der Garage
 for(const q of TOURS)q.marks=PASS.flatMap(([n,d,,r=ring])=>{const p=on(r,()=>at(d)),o=[];q.P.forEach((a,i)=>{if(Math.hypot(a.x-p.x,a.z-p.z)<4&&!(i*q.STEP-(o.at(-1)?.[1]??-99)<50))o.push([n,i*q.STEP])});return o}).filter(m=>on(q,()=>at(m[1]-300).y<at(m[1]).y-6)).sort((a,b)=>a[1]-b[1]).filter((m,i,l)=>!i||m[1]-l[i-1][1]>250); // nur bergauf erreichte Höhen, welche Passhöhen auf der Strecke liegen
 const HOME=[ring,0,1];let depart=HOME; // Start der freien Fahrt: Straße, Punkt, Richtung
@@ -2297,7 +2299,7 @@ album=self.album?.({T,S,C,R,el,konto,ride,herd,beast,gulls,pods,landAt,ground,tr
 eggs=self.eastereggs?.({T,S,C,renderer:R,cfg,ride,live,sound,say,at,dirAt,slope,ground,push,put,bend,rider,loft,lathe,tint,std,merge,tex,paint,beast,herd,pods,free,treesAt,LAKE,VOLCANO,TOWNS,byId,clock:clock_,bots:BOTS,sea:out,
  found:(id,o)=>album?.found(id,o),summit:on(ring,()=>at(TOP)),busyAt:atJoint,busy:d=>atJoint(at(d,new V3()),45),cafes:typeof CAFES==='undefined'?null:CAFES,
  get me(){return me},get way(){return way},get paused(){return paused},get lobby(){return lobby},get garage(){return garage},get night(){return timeNow==='nacht'?1:0}});
-self.__sim={get berge(){return berge},get events(){return events},airNow:()=>[forced,airId(),airNow],PLACES,LANDS,route,get album(){return album},get ziele(){return ziele},gulls,COME,alley,strollers,haven,paved,built,world,lots,beast,landAt,snowy,forests,away,lotOf:lotAt,detail,fill(){stream(eye,true);toil(1e6)},get jobs(){return jobs.length+!!grove+later.length},borders,nextBorder,challenge,wins,get duel(){return duel},answer:y=>answer(y),crowd,get eggs(){return eggs},EMOTES,readKeys,gather,reroute,form,faster,brakes,setBrake:v=>braking(v),seen,cfg,sound,inGear,setPedal(v){pedal=v},ride,isle,roads,joints,TOURS,samp,D,BOTS,get LEN(){return LEN},TOP,tick,gradeAt,readBike,live,ground,get P(){return P},get me(){return me},get my(){return my},push,herd,pods,C,R,S,drawCourse,shot(){first=true;hudT=1;wT=9;tick(.016);R.render(S,C)},setCam(c){cam=c}};
+self.__sim={get berge(){return berge},get events(){return events},airNow:()=>[forced,airId(),airNow],PLACES,LANDS,route,get album(){return album},get ziele(){return ziele},gulls,COME,alley,strollers,haven,paved,built,world,lots,beast,landAt,snowy,forests,away,lotOf:lotAt,detail,fill(){stream(eye,true);toil(1e6)},get jobs(){return jobs.length+!!grove+later.length},borders,nextBorder,challenge,wins,get duel(){return duel},answer:y=>answer(y),crowd,get eggs(){return eggs},EMOTES,readKeys,gather,reroute,form,faster,brakes,setBrake:v=>braking(v),seen,cfg,sound,inGear,setPedal(v){pedal=v},ride,isle,roads,joints,TOURS,samp,D,BOTS,get LEN(){return LEN},TOP,tick,gradeAt,readBike,live,ground,get P(){return P},get me(){return me},get my(){return my},push,herd,pods,C,R,S,drawCourse,shot(){first=true;hudT=1;wT=9;tick(.016);if(garage)develop();R.render(S,C)},snaps(n){for(let i=0;i<n;i++)develop()},setCam(c){cam=c}};
 /* Karriere mit Rivalen liegt in karriere.js. Fehlt die Datei, läuft alles andere normal */
 career=self.karriere?.({cfg,save,ride,live,say,sound,konto,slope,high,push,rider,add:g=>S.add(g),BOTS,seen,el:(...a)=>el(...a),ui:()=>charts,dec,coin,clock,emote:n=>emote(n),work:()=>work,
  calm:()=>quiet()&&!work&&!lobby&&!self.turnOpen&&ride.t-askedAt>90&&!document.querySelector('dialog[open]'), // passt gerade eine Herausforderung?
@@ -2314,8 +2316,7 @@ events=self.ereignisse?.({T,S,cfg,ride,live,sound,say,at,dirAt,slope,high,ground
 restart=keepWork=>{const plan=keepWork===true&&work?.plan;stopWork();keepRide();Object.assign(ride,{d:0,v:5,t:0,up:0,lapT:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[],climbs:[],trainings:[],test:false});if(!course&&way===roam)isle.free(...depart);gather();first=true;logT=0;if(plan)startWork(plan);setPause(false)};
 $('bCam').onclick=()=>{cam=(cam+1)%3;first=true};
 
-/* ================= Springen: Klick auf die Karte setzt den Fahrer dorthin =================
-   Danach läuft eine Testfahrt (ride.test), bis neu gestartet oder eine Strecke gewählt wird. */
+/* ================= Springen: Klick auf die Karte setzt den Fahrer dorthin ==========   Danach läuft eine Testfahrt (ride.test), bis neu gestartet oder eine Strecke gewählt wird. */
 const nearest=(r,x,z)=>on(r,()=>{const d=near(x,z),p=at(d);return{r,d,p,far:Math.hypot(p.x-x,p.z-z)}});
 const roadAt=(x,z)=>roads.map(r=>nearest(r,x,z)).reduce((a,b)=>b.far<a.far?b:a);
 const jump=(x,z)=>{
@@ -2345,58 +2346,84 @@ const lapTime=(z,w)=>{ // Runde mit festen Watt, fliegender Start, ohne Windscha
   const q=way===roam?ring:way,LEN=q.LEN;if(!LAP.length)on(q,()=>{for(let i=0;i<LEN/5;i++)LAP.push(gradeAt(i*5))});let v=8,d=0,t=0;while(d<LEN&&t<36000){v=push(v,w,z.mass,LAP[Math.min(LAP.length-1,d/5|0)],z.cda,.25,z.crr);d+=v*.25;t+=.25}return t};
 const steady=(z,w,grade)=>{let v=5;for(let i=0;i<1200;i++)v=push(v,w,z.mass,grade,z.cda,.25,z.crr);return v*3.6};
 const G_W=200,rate=z=>({m:z.mass,a:z.cda,r:z.crr*1000,f:steady(z,G_W,0),b:steady(z,G_W,8),l:lapTime(z,G_W)});
-let base,tab='Fahrer',queued=0;
+let base,tab='Fahrer',shop=false,aisle=0,queued=0; // shop: der Shop ist offen, sonst die Garage
 const showStats=()=>{const n=rate(my),row=(label,key,k,unit,more,f=x=>dec(x,k))=>{const q=n[key]-base[key],z=Math.abs(q)<.5*10**-k;
    return`<div><dt>${label}</dt><dd>${f(n[key])}${unit}${z?'':`<small class="${q>0===more?'up':'down'}">${q>0?'+':'−'}${f(Math.abs(q))}</small>`}</dd></div>`};
   $('gStats').innerHTML=row('Fahrer und Rad','m',1,' kg',false)+row('Luft (cdA)','a',3,'',false)+row('Rollen (‰)','r',1,'',false)+row(`Ebene, ${G_W} W`,'f',1,' km/h',true)+row(`8 % Berg, ${G_W} W`,'b',1,' km/h',true)+row(`Runde, ${G_W} W`,'l',0,'',false,clock)};
 const changed=()=>{my=stats({...fit,...trial});cfg.bike=+stats().bike.toFixed(2);save();showStats();if(!queued){queued=1;requestAnimationFrame(()=>{queued=0;dress()})}};
-const effect=(key,id)=>{const p=PARTS[key][id],o=[];if(key==='tyre')o.push('Rollen '+dec(p[3]*1000,0)+' ‰');if(p[1])o.push(dec(p[1],2)+' kg');if(key!=='tyre')o.push(p[2]?'Luft '+(p[2]>0?'+':'−')+dec(Math.abs(p[2]),3):'Luft ±0');return o.join(', ')};
-/* cols: Farben mit ihrer Ware im Shop. Ohne sie gibt es nur die Farben aus COLOURS */
-const FORM={Fahrer:[['look','Figur','figur'],['num','Größe in cm','cm',140,210],['num','Gewicht in kg','kg',35,160],['pick','Haltung','pose'],['pick','Helm','helm'],['pick','Kleidung','kit'],
-  ['look','Trikotmuster','muster'],['cols','Farben der Kleidung',{cJersey:'Trikot',cAccent:'Akzent',cHelm:'Helm',cShoe:'Schuhe'},'farbe:kleidung'],['look','Brille','lens'],['look','Frisur','hair'],['look','Gesicht','beard'],['cols','Haut und Haare',{cSkin:'Haut',cHair:'Haare'}]],
- Rad:[['pick','Rahmen','frame'],['pick','Laufräder','wheel'],['pick','Reifen','tyre'],['look','Lack','lack'],['cols','Farben am Rad',{cFrame:'Rahmen',cTape:'Lenkerband'},'farbe:rad'],['look','Laufradlicht','glow'],['look','Anhängsel','deko']]};
-const AISLES=[['Rahmen','frame'],['Laufräder','wheel'],['Reifen','tyre'],['Helm','helm'],['Kleidung','kit'],['Trikotmuster','muster'],['Farben','farbe'],['Brille','lens'],['Lack','lack'],['Laufradlicht','glow'],['Anhängsel','deko']];
-const mk=(t,o={},...c)=>{const e=Object.assign(document.createElement(t),o);e.append(...c);return e};
+const effect=(key,id)=>{const p=PARTS[key][id],o=[];if(key==='tyre')o.push('Rollen '+dec(p[3]*1000)+' ‰');if(p[1])o.push(dec(p[1],2)+' kg');if(key!=='tyre')o.push(p[2]?'Luft '+(p[2]>0?'+':'−')+dec(Math.abs(p[2]),3):'Luft ±0');return o.join(', ')};
+/* Garage: was dir gehört. [Titel, Merkmal]. num, reg und cols sind eigene Felder; reg: Regler mit Erklärung zum Wert; cols: Farben, die ohne die genannte Ware auf COLOURS beschränkt sind */
+const FORM={Fahrer:[['Figur','figur'],['Körpergröße','reg','cm',140,210,v=>v+' cm. Dein Rad wächst mit.'],['Statur','reg','breite',0,100,v=>['Schmal','Eher schmal','Normal','Eher breit','Breit'][Math.min(4,v/20|0)]+'. Zählt nur fürs Aussehen.'],['Trainiert','reg','fitness',0,100,v=>['Kaum','Etwas','Normal','Sportlich','Muskulös'][Math.min(4,v/20|0)]+'. Zählt nur fürs Aussehen.'],['Gewicht in kg','num','kg',35,160],['Haltung','pose'],['Trikot','muster'],['Farben der Kleidung','cols',{cJersey:'Trikot',cAccent:'Akzent',cHelm:'Helm',cShoe:'Schuhe'},'kleidung'],
+  ['Schnitt','kit'],['Helm','helm'],['Brille','lens'],['Handschuhe','hand'],['Socken','socken'],['Schuhe','schuh'],['Frisur','hair'],['Gesicht','beard'],['Haut und Haare','cols',{cSkin:'Haut',cHair:'Haare'}]],
+ Rad:[['Rahmen','frame'],['Laufräder','wheel'],['Reifen','tyre'],['Lenker','band'],['Flaschen','flasche'],['Lack','lack'],['Farben am Rad','cols',{cFrame:'Rahmen',cTape:'Lenkerband'},'rad'],['Laufradlicht','glow'],['Anhängsel','deko']]};
+/* Shop: Abteilungen mit ihren Regalen */
+const AISLES=[['Trikots',[['Zum Kaufen','muster']]],['Kleidung',[['Schnitt','kit'],['Helme','helm'],['Brillen','lens'],['Handschuhe','hand'],['Socken','socken'],['Schuhe','schuh']]],['Rad',[['Rahmen','frame'],['Laufräder','wheel'],['Reifen','tyre']]],
+ ['Zubehör',[['Lenkerband und Griffe','band'],['Flaschen','flasche'],['Laufradlicht','glow'],['Anhängsel','deko']]],['Farbe',[['Farben','farbe'],['Lack','lack']]]];
+const box=$('garage'),mk=(t,o={},...c)=>{const e=Object.assign(document.createElement(t),o);e.append(...c);return e};
+/* Bilder der Teile. Trikots liegen flach, alles andere wird fotografiert: je Bild der Spielschleife ein Foto in die Ecke der 3D-Ansicht, bevor die Insel darüber gemalt wird.
+   SNAP: Merkmal -> [Kamera, Blickpunkt, nur das Rad?], bei Bedarf je Auswahl */
+const SNAP={frame:[[3.7,.95,.5],[0,.55,.01],1],wheel:[[1.75,.62,1.1],[0,.36,.5],1],'wheel:scheibe':[[1.8,.62,-1.1],[0,.36,-.48],1],glow:[[1.75,.62,1.1],[0,.36,.5],1],tyre:[[.5,.8,1.12],[0,.52,.62],1],band:[[.72,1.4,1.12],[0,.92,.49],1],flasche:[[1.75,.8,.35],[0,.53,.08],1],lack:[[1.5,.95,.85],[0,.6,.14],1],
+ 'deko:ohne':[[3.7,.95,.5],[0,.55,.01],1],'deko:tasche':[[.9,1,-1.05],[0,.86,-.27],1],'deko:wimpel':[[2.4,1.1,-1.3],[0,.85,-.3],1],'deko:ente':[[.42,1.2,.95],[0,1.01,.46],1],
+ helm:[[.66,1.72,1.02],[0,1.51,.33]],lens:[[.33,1.58,1.0],[0,1.51,.36]],beard:[[.36,1.5,1.0],[0,1.47,.36]],hair:[[.82,1.7,-.62],[0,1.46,.2]],kit:[[3,1.2,1.25],[0,.98,.08]],pose:[[3.7,1.1,.6],[0,.87,.05]],figur:[[2.1,1.5,2.4],[0,1.05,.1]],
+ hand:[[.68,1.24,1.1],[.2,.95,.58]],socken:[[1.15,.6,.62],[.1,.42,.12]],schuh:[[.8,.52,.62],[.1,.31,.17]]};
+const PW=300,PH=250,pics=new Map(),waiting=[];let studio=null;
+const snap=id=>{const[k,v]=id.split(':');
+  if(k==='muster')return trikots.flat(v,...colourOf({...fit,muster:v}),PW,PH);
+  if(k==='farbe')return paint(PW,PH,g=>{const L=v==='rad'?['cFrame']:['cJersey'],q=g.createConicGradient(0,PW/2,PH/2);for(let i=0;i<=12;i++)q.addColorStop(i/12,`hsl(${i*30} 78% 56%)`);g.fillStyle='#10303a22';g.beginPath();g.arc(PW/2,PH/2+7,92,0,7);g.fill();g.fillStyle=q;g.beginPath();g.arc(PW/2,PH/2,90,0,2*PI);g.moveTo(PW/2+40,PH/2);g.arc(PW/2,PH/2,40,0,2*PI,true);g.fill()});
+  if(!studio){const s=new T.Scene(),c=new T.PerspectiveCamera(27,PW/PH,.05,30),a=new T.DirectionalLight(0xfff4e2,2.6),b=new T.DirectionalLight(0xbfe0ff,1.1);a.position.set(3,5,3);b.position.set(-3,2,-2);s.background=new T.Color('#f7ecd7');s.add(a,b,new T.HemisphereLight(0xffffff,0xd8c39c,1.5));studio={s,c}}
+  const{s,c}=studio,[eye,to,bike]=SNAP[id]||SNAP[k],f={...(shop?{...FIT,cJersey:'#1c8c96',cAccent:'#ffd24a',cFrame:'#d8472b',cTape:'#1c6f9c',cHelm:'#f6f1e4'}:{...fit,cm:180}),figur:fit.figur,hair:fit.hair,beard:fit.beard,cSkin:fit.cSkin,cHair:fit.cHair,...(k==='pose'||k==='figur'?{}:k==='lack'||k==='glow'?shop?{frame:'allround',wheel:'flach'}:{}:{}),[k]:v};
+  if(k==='figur'&&v==='frau'&&f.hair==='kurz')f.hair='zopf';if(k==='kit')f.schuh='klick';
+  const r=wearing(f,{big:false,ph:-PI/2,k:1,wide:1,fit:0,...(shop&&{muster:'uni'}),...(bike&&{only:'rad'})}),pr=R.getPixelRatio(),el=R.domElement,ex=R.toneMappingExposure;r.step(0,0,0);r.g.updateMatrixWorld(true);s.background.set(k==='glow'?'#17343f':'#f7ecd7');s.add(r.g);s.environment=S.environment;c.position.set(...eye);c.lookAt(...to);
+  R.toneMappingExposure=.95;R.setViewport(0,0,PW/pr,PH/pr);R.setScissor(0,0,PW/pr,PH/pr);R.setScissorTest(true);R.render(s,c);const o=paint(PW,PH,g=>g.drawImage(el,0,el.height-PH,PW,PH,0,0,PW,PH));
+  R.setScissorTest(false);R.setViewport(0,0,innerWidth,innerHeight);R.toneMappingExposure=ex;s.remove(r.g);drop(r.g);return o};
+const develop=()=>{let w;while(w=waiting.shift()){if(!w.e.isConnected)continue;if(!pics.has(w.id))pics.set(w.id,snap(w.id));w.e.getContext('2d').drawImage(pics.get(w.id),0,0);return}};
+const wareCard=id=>{const e=mk('canvas',{className:'pic',width:PW,height:PH});e.setAttribute('aria-hidden','true');if(pics.has(id))e.getContext('2d').drawImage(pics.get(id),0,0);else waiting.push({id,e});
+  const k=id.split(':')[0],b=mk('button',{type:'button'},e,mk('b',{textContent:wareName(id)}),...(PARTS[k]?[mk('small',{textContent:effect(k,id.split(':')[1])})]:[]));b.dataset.id=id;return b};
+const marks=()=>{for(const b of $('gBody').querySelectorAll('[data-id]')){const[k,v]=b.dataset.id.split(':');b.setAttribute('aria-pressed',shop?b.dataset.id===want_:fit[k]===v)}};
 let want_=null; // im Shop ausgewählte Ware
-const trying=id=>{want_=id;const[k,v]=id?id.split(':'):[];trial=id&&k!=='farbe'?{[k]:v}:{};base=rate(stats());changed();showBuy()};
-const standOf=id=>{const w=WARES[id],v=konto.progress(id),n=x=>Number.isInteger(x)?whole_(x):dec(Math.floor(x*10)/10);return n(v)+' von '+whole_(w.goal)+(w.unit?' '+w.unit:'')}; // Stand auf dem Weg zu einer Ware, die man sich verdient
-const showBuy=()=>{const w=want_&&WARES[want_];$('gBuy').hidden=!w;$('gPurse').textContent='Level '+konto.level+' · '+coin(konto.coins);if(!w)return;
+const trying=id=>{want_=id;const[k,v]=id?id.split(':'):[];trial=id&&k!=='farbe'?{[k]:v}:{};base=rate(stats());changed();$('gStats').hidden=shop&&!PARTS[k];showBuy()};
+const purse=()=>$('gPurse').replaceChildren(coin(konto.coins),mk('span',{textContent:' · Level '+konto.level}));
+const showBuy=()=>{const w=want_&&WARES[want_];$('gBuy').hidden=!w;purse();if(!w)return;
   const lack=w.price-konto.coins,low=konto.level<(w.level||1),why=w.how?w.how+'.':low?'Gibt es ab Level '+w.level+'. Du bist auf Level '+konto.level+'.':lack>0?'Dir fehlen noch '+coin(lack)+', das sind etwa '+Math.ceil(lack/12)+' km auf der Insel.':want_.startsWith('farbe')?'Danach wählst du jede Farbe frei.':'Du probierst es gerade an.';
-  $('gBuyText').replaceChildren(mk('b',{textContent:wareName(want_)}),mk('small',{textContent:why}),...(w.goal>1?[meter(konto.progress(want_),w.goal,standOf(want_)),mk('small',{textContent:standOf(want_)})]:[]));$('gBuyGo').hidden=!!why&&(!!w.how||low||lack>0);$('gBuyGo').textContent='Für '+coin(w.price)+' kaufen';$('gBuyGo').sure=false};
-$('gBuyGo').onclick=()=>{const b=$('gBuyGo'),id=want_,[k,v]=id.split(':');if(!b.sure){b.sure=true;b.textContent='Wirklich kaufen?';return}
-  if(!konto.buy(id))return showBuy();if(k!=='farbe')fit[k]=v;sound.ping('rekord');trying(null);showForm(true);$('gBuy').hidden=false;$('gBuyGo').hidden=true;
-  $('gBuyText').replaceChildren(mk('b',{textContent:wareName(id)+' gehört jetzt dir'}),mk('small',{textContent:k==='farbe'?'Du findest die Farbwahl unter „'+(v==='rad'?'Rad':'Fahrer')+'“.':'Es ist schon angelegt. Wechseln kannst du unter „'+(FORM.Rad.some(q=>q[2]===k)?'Rad':'Fahrer')+'“.'}))};
-const showShop=B=>{const mark_=()=>{for(const b of B.querySelectorAll('[data-id]'))b.setAttribute('aria-pressed',b.dataset.id===want_)};let left=0;
-  B.append(mk('p',{textContent:'Münzen bekommst du für Fahrten mit Trainer: 10 je Kilometer, 1 je 4 Höhenmeter und 50 extra für eine neue Bestzeit. Dazu kommen Abzeichen. Tippe etwas an, um es anzuprobieren.'}));
-  for(const[title,key]of AISLES){const ids=Object.keys(WARES).filter(id=>id.startsWith(key+':')&&!konto.owns(id));if(!ids.length)continue;left+=ids.length;const g=mk('div',{className:'opts'});
-    for(const id of ids){const w=WARES[id],v=id.split(':')[1],low=konto.level<(w.level||1),b=mk('button',{type:'button',className:w.how||low||w.price>konto.coins?'off':''},wareName(id),...(PARTS[key]?[mk('small',{textContent:effect(key,v)})]:[]),mk('small',{className:'cost',textContent:w.how?w.goal>1?standOf(id):'Zum Verdienen':coin(w.price)+(low?', ab Level '+w.level:'')}));
-      b.dataset.id=id;b.onclick=()=>{trying(want_===id?null:id);mark_()};g.append(b)}
-    B.append(mk('fieldset',{},mk('legend',{textContent:title}),g))}
-  if(!left)B.append(mk('p',{textContent:'Du hast alles. Mehr gibt es gerade nicht zu kaufen.'}));mark_()};
-const paintable=()=>!['holz','tiefsee','gletscher','glut','nordlicht'].includes(fit.frame);
-const showForm=stay=>{for(const t of['Fahrer','Rad','Shop'])$('g'+t).setAttribute('aria-selected',t===tab);const B=$('gBody'),top=B.scrollTop;B.replaceChildren();if(!stay)trying(null);
-  if(tab==='Shop')showShop(B);else{let locked=0;
-  for(const[type,title,key,a,b]of FORM[tab]){
-    if(key==='lack'&&!paintable())continue; // diese Räder haben ihre eigene Oberfläche
-    if(type==='num'){const src=key==='kg'?cfg:fit,i=mk('input',{type:'number',min:a,max:b,value:src[key],inputMode:'decimal'});i.onchange=()=>{i.value=src[key]=clamp(+i.value||src[key],a,b);changed()};B.append(mk('label',{},title,i));continue}
-    const f=mk('fieldset',{},mk('legend',{textContent:title}));B.append(f);
-    if(type==='cols'){const all=!a||konto.owns(a),g=mk('div',{className:all?'cols':''});if(!all)locked++;f.append(g);
-      for(const c in key){if(c==='cFrame'&&!paintable())continue;if(all){const i=mk('input',{type:'color',value:fit[c]});i.oninput=()=>{fit[c]=i.value;changed()};g.append(mk('label',{},key[c],i));continue}
-        const row=mk('div',{className:'sw',role:'group'},mk('span',{textContent:key[c]})),pale=/^#f/.test(FIT[c])&&FIT[c]!=='#f0b92c';row.setAttribute('aria-label',key[c]);g.append(row);
-        for(const h of[...new Set([...COLOURS.map(h=>h==='#f6f1e4'&&pale?FIT[c]:h)])]){const x=mk('button',{type:'button'});x.style.background=h;x.setAttribute('aria-label',{'#e04a2a':'Rot','#f0b92c':'Gelb','#2b7a4b':'Grün','#1c8c96':'Türkis','#245fa8':'Blau','#8a8f94':'Grau','#101214':'Schwarz'}[h]||'Weiß');x.setAttribute('aria-pressed',fit[c]===h);
-          x.onclick=()=>{fit[c]=h;for(const y of row.querySelectorAll('button'))y.setAttribute('aria-pressed',y===x);changed()};row.append(x)}}
+  $('gBuyText').replaceChildren(mk('b',{textContent:wareName(want_)}),mk('small',{textContent:why}));const b=$('gBuyGo');b.hidden=!!w.how||low||lack>0;b.textContent='Für '+coin(w.price)+' kaufen';let sure=false;
+  b.onclick=()=>{if(!sure){sure=true;b.textContent='Wirklich kaufen?';return}const id=want_,[k,v]=id.split(':'),dyes=colourOf(fit);if(!konto.buy(id))return showBuy();sound.ping('rekord');
+    if(id==='farbe:kleidung'){[fit.cJersey,fit.cAccent]=dyes;for(const q of[...pics.keys()])if(q.startsWith('muster:'))pics.delete(q)} // das Trikot behält erst einmal seine Farben
+    const next=$('gBody').querySelector(`[data-id="${id}"]`);next?.remove();for(const f of $('gBody').querySelectorAll('fieldset'))f.hidden=!f.querySelector('[data-id]');want_=null;marks();purse();if(k==='farbe')changed();
+    $('gBuyText').replaceChildren(mk('b',{textContent:wareName(id)+(k==='farbe'?': ab jetzt frei wählbar':' gehört jetzt dir')}),mk('small',{textContent:'Du findest es in deiner Garage.'}));b.textContent=k==='farbe'?'Farben aussuchen':'Gleich anlegen';b.focus();
+    b.onclick=()=>{if(k==='farbe'){tab=v==='rad'?'Rad':'Fahrer';openSide(false);return $('gBody').querySelector('input[type=color]')?.scrollIntoView({block:'center'})}fit[k]=v;trying(null);$('gBuy').hidden=false;b.hidden=true;$('gBuyText').replaceChildren(mk('b',{textContent:wareName(id)+' ist angelegt'}))}}};
+const shelf=key=>Object.keys(WARES).filter(id=>id.startsWith(key+':')&&!konto.owns(id));
+const showShop=B=>{let left=0;const put=(title,ids)=>{if(!ids.length)return;left+=ids.length;const g=mk('div',{className:'wares'});
+    for(const id of ids){const w=WARES[id],low=konto.level<(w.level||1),b=wareCard(id);b.append(mk('span',{className:'cost',textContent:w.how?'Zum Verdienen':coin(w.price)+(low?', ab Level '+w.level:'')}));if(w.how||low||w.price>konto.coins)b.classList.add('off');b.onclick=()=>{trying(want_===id?null:id);marks()};g.append(b)}
+    B.append(mk('fieldset',{},mk('legend',{textContent:title}),g))};
+  for(const[title,key]of AISLES[aisle][1])put(title,shelf(key).filter(id=>WARES[id].price).sort((a,b)=>WARES[a].price-WARES[b].price));
+  for(const[,key]of AISLES[aisle][1])put('Nur zu verdienen',shelf(key).filter(id=>WARES[id].how));
+  if(!left)B.append(mk('p',{textContent:'Hier hast du schon alles gekauft.'}));
+  B.append(mk('p',{className:'fine',textContent:'Tippe etwas an, um es anzuprobieren. Münzen gibt es für Fahrten mit Trainer: 10 je Kilometer, 1 je 4 Höhenmeter und 50 extra für eine neue Bestzeit, dazu Abzeichen.'}))};
+const showOwn=B=>{
+  for(const[title,key,a,lo,hi,say]of FORM[tab]){
+    if(key==='reg'){const i=mk('input',{type:'range',min:lo,max:hi,step:1}),o=mk('small',{textContent:say(fit[a])});i.value=fit[a];i.oninput=()=>{fit[a]=+i.value;o.textContent=say(fit[a]);changed()};B.append(mk('label',{className:'reg'},mk('span',{},title,o),i));continue}
+    if(key==='num'){const src=a==='kg'?cfg:fit,i=mk('input',{type:'number',min:lo,max:hi,value:src[a],inputMode:'decimal'});i.onchange=()=>{i.value=src[a]=clamp(+i.value||src[a],lo,hi);changed()};B.append(mk('label',{},title,i));continue}
+    const f=mk('fieldset',{},mk('legend',{},mk('span',{textContent:title}))),more=(key,at)=>{const b=mk('button',{type:'button',textContent:'Mehr im Shop',onclick:()=>{aisle=AISLES.findIndex(q=>q[1].some(r=>r[1]===key));openSide(true);[...$('gBody').querySelectorAll('fieldset')].find(q=>q.querySelector(`[data-id^="${key}:"]`))?.scrollIntoView()}});b.setAttribute('aria-label',title+': mehr im Shop');f.firstChild.append(b)};B.append(f);
+    if(key==='cols'){const all=!lo||konto.owns('farbe:'+lo),g=mk('div',{className:all?'cols':''});if(!all)more('farbe');f.append(g);
+      for(const c in a){if(!all&&(c==='cJersey'||c==='cAccent')&&fit.muster!=='uni')continue; // Trikots haben bis dahin ihre Farben ab Werk
+        if(all){const i=mk('input',{type:'color',value:fit[c]});i.oninput=()=>{fit[c]=i.value;changed()};g.append(mk('label',{},a[c],i));continue}
+        const row=mk('div',{className:'sw',role:'group'},mk('span',{textContent:a[c]}));row.setAttribute('aria-label',a[c]);g.append(row);
+        for(const h in COLOURS){const x=mk('button',{type:'button'});x.style.background=h;x.setAttribute('aria-label',COLOURS[h]);x.setAttribute('aria-pressed',fit[c]===h);x.onclick=()=>{fit[c]=h;for(const y of row.querySelectorAll('button'))y.setAttribute('aria-pressed',y===x);changed()};row.append(x)}}
       continue}
-    const list=type==='pick'?PARTS[key]:LOOKS[key],g=mk('div',{className:'opts'});f.append(g);let n=0;
-    for(const id in list){if(!konto.owns(key+':'+id)){locked++;continue}n++;const x=mk('button',{type:'button',textContent:type==='pick'?list[id][0]:list[id]});if(type==='pick')x.append(mk('small',{textContent:effect(key,id)}));x.setAttribute('aria-pressed',fit[key]===id);
-      x.onclick=()=>{fit[key]=id;if(key==='figur'){if(id==='frau'&&fit.hair==='kurz')fit.hair='zopf';changed();showForm(true);return $('gBody').querySelector(`[aria-pressed=true]`)?.focus()}for(const y of g.children)y.setAttribute('aria-pressed',y===x);changed();if(key==='frame')showForm(true)};g.append(x)}
-    if(n<2||key==='beard'&&fit.figur==='frau')f.hidden=true} // nichts zu wählen, solange nichts gekauft ist
-  if(locked)B.append(mk('button',{type:'button',className:'more',textContent:'Mehr davon im Shop',onclick:()=>{tab='Shop';showForm()}}))}
-  B.scrollTop=stay?top:0};
-for(const t of['Fahrer','Rad','Shop'])$('g'+t).onclick=()=>{tab=t;showForm()};
+    if(key==='beard'&&fit.figur==='frau'){f.remove();continue}
+    if(shelf(key).length)more(key);
+    const g=mk('div',{className:'wares'});f.append(g);
+    for(const v in PARTS[key]||LOOKS[key]){const id=key+':'+v;if(!konto.owns(id))continue;const b=wareCard(id);g.append(b);
+      b.onclick=()=>{fit[key]=v;if(key==='figur'){if(v==='frau'&&fit.hair==='kurz')fit.hair='zopf';for(const q of[...pics.keys()])if(/^(hair|beard|figur|pose|kit|helm|lens|hand|socken|schuh):/.test(q))pics.delete(q)}changed();marks();if(key==='figur'||key==='muster'){showForm(true);$('gBody').querySelector(`[data-id="${id}"]`)?.focus()}}}}};
+const showForm=stay=>{const B=$('gBody'),top=B.scrollTop,P=document.querySelector('.gp');P.className='gp '+(shop?'shop':'own');box.setAttribute('aria-label',shop?'Shop':'Meine Garage');$('gTitle').textContent=shop?'Shop':'Meine Garage';$('gOther').textContent=shop?'Garage':'Shop';
+  $('gTabs').replaceChildren(...(shop?AISLES.map(q=>q[0]):Object.keys(FORM)).map((t,i)=>{const b=mk('button',{textContent:t,role:'tab',onclick:()=>{if(shop)aisle=i;else tab=t;showForm();$('gTabs').children[i].focus()}});b.setAttribute('aria-selected',shop?i===aisle:t===tab);return b}));
+  waiting.length=0;B.replaceChildren();trying(null);shop?showShop(B):showOwn(B);marks();B.scrollTop=stay?top:0};
+const openSide=q=>{shop=q;pics.clear();showForm();size()};
+$('gOther').onclick=()=>{openSide(!shop);$('gTitle').focus()};
 self.garageInfo=()=>`${dec(cfg.kg,cfg.kg%1?1:0)} kg, ${PARTS.frame[fit.frame][0]}, Rad ${dec(my.bike)} kg`; // Kurztext für die Startseite
-let resume=false;const box=$('garage');
+let resume=false;
 const nearShadow=on=>{const r=on?5:38,q=sun.shadow;Object.assign(q.camera,{left:-r,right:r,top:r,bottom:-r});q.normalBias=on?.008:.05;q.camera.updateProjectionMatrix()}; // feiner Schatten, damit auch die Räder einen werfen
-self.openGarage=(t='Fahrer')=>{if(garage)return;tab=t;garage=true;resume=!paused;setPause(true);base=rate(my);showForm();document.body.classList.add('garage');box.showModal();nearShadow(true);size();applySky()};
+self.openGarage=(t='Fahrer')=>{if(garage)return;shop=t==='Shop';if(!shop)tab=t;pics.clear();garage=true;resume=!paused;setPause(true);base=rate(my);showForm();document.body.classList.add('garage');box.showModal();nearShadow(true);size();applySky()};
 box.addEventListener('close',()=>{garage=false;if(Object.keys(trial).length){trial={};changed()}applySky();drag=0;nearShadow(false);document.body.classList.remove('garage');size();first=true;if(resume)setPause(false)});
 box.addEventListener('pointerdown',e=>{if(e.target===box){drag=1;box.setPointerCapture(e.pointerId)}});
 box.addEventListener('pointermove',e=>{if(drag)spin-=e.movementX*.01});
@@ -2527,7 +2554,7 @@ async function discard(r){
   catch(e){console.warn('Löschen:',e);if(saved)return say('Die Fahrt konnte nicht gelöscht werden: '+(e?.message||'Speicher gesperrt'),9000)}
   const was=wipe?.state(),booked=wipe?.changes(r.id);if(saved&&booked)saved.booked=booked;
   const{lost=0,open=[],old=false}=wipe?.revert({...r,...saved})||{};
-  {const taken=[...Object.keys(PARTS),...Object.keys(LOOKS)].filter(k=>k in FIT&&!konto.owns(k+':'+fit[k]));if(taken.length){for(const k of taken)fit[k]=FIT[k];my=stats();cfg.bike=+my.bike.toFixed(2);save();dress()}}
+  if(strip()){save();dress()}
   const text=['Fahrt gelöscht.'];
   if(old&&(r.laps?.some(l=>l.rec)||r.climbs?.some(c=>c.rec||c.fresh)))text.push('Bestzeiten und Medaillen daraus bleiben, weil sie vor dem Einbau des Löschens entstanden sind.');
   if(lost)text.push(coin(lost)+' daraus waren schon ausgegeben, die lassen sich nicht zurückholen. Gekauftes behältst du.');
@@ -2819,8 +2846,7 @@ $('bEnd').onclick=()=>{back=true;$('dMenu').close();back=false;if(!ride.done)fin
 $('sumProg').onclick=async()=>{await openProg();if(!sumLive)$('dSum').close()};$('sumRides').onclick=()=>{$('dSum').close();openRides()};
 $('stravaBox').hidden=framed;if(!framed)stravaBack();
 
-/* ================= Auswertung einer Fahrt und Fortschritt über alle Fahrten =================
-   Die Aufzeichnung hat einen Eintrag je gefahrener Sekunde: Zeit, Meter, Höhe, Watt, Trittfrequenz, Puls */
+/* ================= Auswertung einer Fahrt und Fortschritt über alle Fahrten ==========   Die Aufzeichnung hat einen Eintrag je gefahrener Sekunde: Zeit, Meter, Höhe, Watt, Trittfrequenz, Puls */
 const SPAN=[[5,'5 Sekunden'],[60,'1 Minute'],[300,'5 Minuten'],[1200,'20 Minuten']];
 const ZONES=[['Erholung',.55],['Grundlage',.75],['Tempo',.9],['Schwelle',1.05],['VO2max',1.2],['Anaerob',1/0]];
 const topMean=(w,n)=>{if(w.length<n)return 0;let s=0,m=0;for(let i=0;i<w.length;i++){s+=w[i]-(i>=n?w[i-n]:0);if(i>=n-1)m=Math.max(m,s/n)}return m}; // bestes Mittel über n Sekunden
@@ -2859,8 +2885,7 @@ const ring=n=>{const e=el('div',{className:'ring'}),q=2*Math.PI*42;e.innerHTML=`
 function loot(r){ // was diese Fahrt an Münzen gebracht hat, mit Level
   const n=konto.rides[r.id]?.n||0,end=(r.log.at(-1)?.[0]||r.id)+15000,more=konto.book.filter(b=>b.n>0&&!String(b.id||'').startsWith('fahrt:')&&b.t>=r.id-1000&&b.t<=end).reverse(),sum=n+more.reduce((a,b)=>a+b.n,0);if(!sum)return[];
   const l=konto.level,a=konto.need(l),b=konto.need(l+1),fresh=r===ride.last_,was=(()=>{let k=1;while(konto.need(k+1)<=konto.earned-sum)k++;return k})();
-  const got=Object.keys(WARES).filter(id=>WARES[id].goal&&konto.own[id]>=r.id-1000&&konto.own[id]<=end);
-  return[el('div',{className:'loot'},el('h3',{textContent:'Verdient: '+coin(sum)}),el('dl',{},...[...(n?[['Fahrt',n]]:[]),...more.map(b=>[b.text,b.n])].flatMap(([t,v])=>[el('dt',{textContent:t}),el('dd',{textContent:'+'+whole_(v)})])),...(got.length?[el('p',{textContent:'Freigeschaltet: '+got.map(giftName).join(', ')+'.'})]:[]),
+  return[el('div',{className:'loot'},el('h3',{textContent:'Verdient: '+coin(sum)}),el('dl',{},...[...(n?[['Fahrt',n]]:[]),...more.map(b=>[b.text,b.n])].flatMap(([t,v])=>[el('dt',{textContent:t}),el('dd',{textContent:'+'+whole_(v)})])),
     ...(fresh?[meter(konto.earned-a,b-a,'Fortschritt zum nächsten Level'),el('p',{textContent:(l>was?'Aufgestiegen auf Level '+l+'! ':'Level '+l+'. ')+'Noch '+coin(b-konto.earned)+' bis Level '+(l+1)+'.'})]:[]))];
 }
 function planned(o,r){ // Vorgabe und gefahrene Leistung eines Trainings
@@ -2947,7 +2972,7 @@ function openKonto(){
     el('div',{className:'bar'},el('button',{textContent:'Zum Shop',className:'go',disabled:!self.openGarage,onclick:()=>{$('dKonto').close();self.openGarage('Shop')}}),el('button',{textContent:'Gesamtstatistik',onclick:()=>openProg()})),
     el('h3',{textContent:'Abzeichen'}),...AWARDS.map(q=>{const v=q.value(z),done=q.steps.filter(([g])=>Object.hasOwn(konto.badges,q.id+':'+g)).length,next=q.steps.find(([g])=>!Object.hasOwn(konto.badges,q.id+':'+g)),gift=next?.[2];
       return el('div',{className:'award'},el('div',{className:'pips'},el('b',{textContent:q.name}),el('span',{textContent:done+' von '+q.steps.length})),meter(next?v:1,next?next[0]:1,done+' von '+q.steps.length+' Stufen'),
-        el('small',{textContent:next?(Number.isInteger(v)?whole_(v):dec(v))+' von '+whole_(next[0])+' '+q.unit+' · '+coin(next[1])+(gift?' und '+giftName(gift):''):'Alle Stufen geschafft'}))}),
+        el('small',{textContent:next?(Number.isInteger(v)?whole_(v):dec(v))+' von '+whole_(next[0])+' '+q.unit+' · '+coin(next[1])+(gift?' und das Trikot „'+wareName(gift)+'“':''):'Alle Stufen geschafft'}))}),
     ...(konto.book.length?[el('h3',{textContent:'Letzte Buchungen'}),table(['Wofür','Wann','Münzen'],konto.book.slice(0,12).map(o=>[o.text,new Date(o.t).toLocaleDateString('de-DE'),(o.n>0?'+':'−')+whole_(Math.abs(o.n))]))]:[]));
   if(!$('dKonto').open)$('dKonto').showModal();$('dKonto').scrollTop=0;
 }
@@ -2969,8 +2994,7 @@ $('saveIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';$('sa
 /* Fahrten aus der Zeit vor dem Konto nachträglich gutschreiben */
 own('rides').then(rs=>{let n=0;const had=Object.keys(konto.badges).length;for(const r of rs)if(!Object.hasOwn(konto.rides,r.id)&&r.log?.length)n+=konto.settle(r);
   if(rs.length)navigator.storage?.persist?.().catch(()=>{}); // der Browser soll die Fahrten nicht von selbst aufräumen
-  const b=Object.keys(konto.badges).length-had;if(n&&lobby){konto.news();$('sMsg').textContent='Deine bisherigen Fahrten zählen mit: '+coin(n)+(b?' und '+b+' Abzeichen':'')+'.';showStart()}
-  const got=konto.check().filter(t=>t.startsWith('Freigeschaltet'));if(got.length)note({title:got.length>1?got.length+' Dinge freigeschaltet':got[0],text:got.length>1?got.map(t=>t.slice(16)).join(', '):'Das Ziel dafür hattest du schon erreicht.'})});
+  const b=Object.keys(konto.badges).length-had;if(n&&lobby){konto.news();$('sMsg').textContent='Deine bisherigen Fahrten zählen mit: '+coin(n)+(b?' und '+b+' Abzeichen':'')+'.';showStart()}});
 
 /* ================= Accounts (accounts.js) ================= */
 const face=name=>[...name][0].toUpperCase();
@@ -3041,7 +3065,7 @@ function showStart(){
   if(!lobby)return;
   $('bRoute').disabled=!ready;if(ready)showPick();
   $('oWork').textContent=work?work.plan.name+', '+Math.round(total(work.plan.steps)/60)+' min':'Ohne, einfach fahren';$('bNoPlan').hidden=!work;
-  $('oSky').textContent=DAYTIME[cfg.zeit]+', '+AIR[cfg.wetter].toLowerCase();$('bGarageStart').hidden=!self.openGarage;$('oGarage').textContent='Fahrer, Rad, Shop · '+coin(konto.coins);
+  $('oSky').textContent=DAYTIME[cfg.zeit]+', '+AIR[cfg.wetter].toLowerCase();$('bGarageStart').hidden=$('bShopStart').hidden=!self.openGarage;$('oGarage').textContent='Was dir gehört';$('oShop').textContent=coin(konto.coins)+' zum Ausgeben';
   $('bCareer').hidden=!career;$('oCareer').textContent=career?.brief()||'';$('oZiel').textContent=ziele?.brief().text||'Fahrten und Statistik';
   $('oName').textContent=accounts.name;$('oFace').textContent=face(accounts.name);$('oLevel').textContent='Level '+konto.level;
   const G=gear.trainer.state==='off'&&hasMeter()?gear.meter:gear.trainer,more=['meter','hr','keys'].filter(k=>gear[k].state==='on'&&gear[k]!==G).map(k=>gear[k].title);
@@ -3064,7 +3088,7 @@ $('sGo').onclick=()=>{
   if(anew)restart(true);else setPause(false);
   if(!live.trainer)say(work?'Ohne Trainer fährst du die Watt des Trainings automatisch.':'Ohne Trainer stellst du die Watt unten am Regler ein.');
 };
-$('bCareer').onclick=()=>career?.open();$('bHome').onclick=openStart;$('bGarageStart').onclick=()=>self.openGarage();$('bPairGo').onclick=()=>gear.trainer.dev?link('trainer',true):pair('trainer');
+$('bCareer').onclick=()=>career?.open();$('bHome').onclick=openStart;$('bGarageStart').onclick=()=>self.openGarage();$('bShopStart').onclick=()=>self.openGarage('Shop');$('bPairGo').onclick=()=>gear.trainer.dev?link('trainer',true):pair('trainer');
 $('bPlan').onclick=()=>{openWork();$('dWork').scrollTop=0};$('bRoute').onclick=openRoutes;$('bNoPlan').onclick=()=>{stopWork();showStart()};
 for(const d of document.querySelectorAll('dialog'))d.addEventListener('close',showStart);
 showGear();setInterval(()=>{if(lobby||$('dTrain').open)showGear()},500);
