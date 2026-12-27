@@ -16,15 +16,19 @@ const set=(k,v)=>{S().wahl[k]=v;keep();api.paint()};
 const real=(sum,time)=>sum>time*.98;
 
 /* ================= Rennen ================= */
+/* Freunde aus freunde.js, höchstens drei. Sie fahren immer mit ihrer echten Leistung, deshalb wird die gewählte Stärke f herausgerechnet */
+const MOST=3,pals=w=>{const all=api.guests?.()||[];return(Array.isArray(w.mit)?all.filter(g=>w.mit.includes(g.uid)):all).slice(0,MOST)};
+const invite=(w,f,names)=>pals(w).reduce((l,g)=>{let n=g.name;while(names.includes(n)||l.some(o=>o.n===n))n+=' *';return[...l,{n,guest:g.c,w:g.w/f,kg:g.kg,cda:g.cda}]},[]);
 /* Gegner: je nach Größe zwei bis sechs Rivalen, der Rest sind Fahrer mit Namen, von gemütlich bis stark */
-function field(size,seed){
- const rnd=tour.dice(seed),mix=l=>l.map(x=>[rnd(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),stars=mix(CAST).slice(0,clamp(Math.round(size/3),2,CAST.length)),names=mix(tour.NAMES),n=size-1-stars.length,ftp=api.ftp();
- return[...stars.map(c=>({n:c.name,id:c.id,w:Math.round(power(c.id)),kg:c.kg,cda:c.cda})),...Array.from({length:n},(_,i)=>{const kg=Math.round(57+rnd()*26);return{n:names[i],kg,cda:.3,w:Math.round(clamp(ftp*(kg/75)**.7*(.64+.38*(i+rnd())/n),kg*1.2,kg*5.4))}})]}
+function field(size,seed,w){
+ const extra=w?invite(w,LEVELS[w.level][1],['Du']):[],free=n=>!extra.some(o=>o.n===n); // Namen sind im Rennen eindeutig
+ const rnd=tour.dice(seed),mix=l=>l.map(x=>[rnd(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),stars=mix(CAST).filter(c=>free(c.name)).slice(0,clamp(Math.round(size/3),2,CAST.length)),names=mix(tour.NAMES).filter(free),n=size-1-stars.length-extra.length,ftp=api.ftp();
+ return[...extra,...stars.map(c=>({n:c.name,id:c.id,w:Math.round(power(c.id)),kg:c.kg,cda:c.cda})),...Array.from({length:n},(_,i)=>{const kg=Math.round(57+rnd()*26);return{n:names[i],kg,cda:.3,w:Math.round(clamp(ftp*(kg/75)**.7*(.64+.38*(i+rnd())/n),kg*1.2,kg*5.4))}})]}
 const seedOf=w=>'frei'+[w.on,w.laps,w.size,w.level,S().log.length&&S().log[0].at].join(); // bis zum nächsten Ergebnis bleibt das Feld dasselbe, dann stimmt auch die Vorhersage
 let memo={};
 function forecast(w){
- const q=tourOf(w.on),my=api.my(),key=[seedOf(w),api.ftp(),my.mass.toFixed(1),my.cda.toFixed(3),skill.key(),...CAST.map(c=>Math.round(power(c.id)))].join();if(memo.key===key)return memo;
- const len=q.LEN*w.laps,seed=seedOf(w),list=field(w.size,seed),t=tour.stageTimes(q,list,LEVELS[w.level][1],seed,len).map(s=>s.end).sort((a,b)=>a-b),mid=Math.ceil(w.size/2);
+ const q=tourOf(w.on),my=api.my(),key=[seedOf(w),api.ftp(),my.mass.toFixed(1),my.cda.toFixed(3),skill.key(),...pals(w).map(g=>g.uid+g.name+g.w+g.kg),...CAST.map(c=>Math.round(power(c.id)))].join();if(memo.key===key)return memo;
+ const len=q.LEN*w.laps,seed=seedOf(w),list=field(w.size,seed,w),t=tour.stageTimes(q,list,LEVELS[w.level][1],seed,len).map(s=>s.end).sort((a,b)=>a-b),mid=Math.ceil(w.size/2);
  return memo={key,len,list,seed,mid,min:t[0]/60,win:tour.wattsFor(q,len,t[0]),half:tour.wattsFor(q,len,t[mid-1])}}
 let armed=null,racing=null; // armed: gewählt, wartet auf den Start; racing: das laufende Rennen
 const go=art=>{const w={...S().wahl};api.only();armed={art,w};out=null;const q=tourOf(w.on);api.go(q);say((art==='flucht'?'Ausreißversuch':'Rennen')+': '+q.name+'.'+(live.trainer?'':' Verbinde den Trainer, sonst zählt es nicht.'),9000);if(api.lobby()&&live.trainer)document.getElementById('sGo').click()};
@@ -73,6 +77,8 @@ const status=()=>hunt?'Ausreißversuch · '+(h=>h?'Rekord '+dec(h/1000)+' km':'e
 /* ================= Fenster ================= */
 const pick=(label,opts,now,f)=>{const b=el('div',{className:'bar',role:'group',style:'margin:0 0 4px'},...opts.map(([v,t])=>{const e=el('button',{textContent:t,onclick:()=>f(v)});e.setAttribute('aria-pressed',v===now);return e}));b.setAttribute('aria-label',label);return el('div',{},el('h4',{textContent:label}),b)};
 const route=w=>{const s=el('select',{onchange:e=>set('on',e.target.value)},...api.tours().map(q=>el('option',{value:q.id,textContent:q.name+' · '+dec(q.LEN/1000)+' km · '+Math.round(q.up)+' Hm',selected:q.id===w.on})));return el('label',{className:'wide'},'Strecke',s)};
+const friends=w=>{const all=api.guests?.()||[];if(!all.length)return[];const on=pals(w).map(g=>g.uid),b=el('div',{className:'bar',role:'group',style:'margin:0 0 4px'},...all.map(g=>{const e=el('button',{textContent:g.name+' · '+g.w+' W',disabled:!on.includes(g.uid)&&on.length>=MOST,onclick:()=>set('mit',on.includes(g.uid)?on.filter(u=>u!==g.uid):[...on,g.uid])});e.setAttribute('aria-pressed',on.includes(g.uid));return e}));b.setAttribute('aria-label','Freunde im Rennen');
+ return[el('h4',{textContent:'Freunde im Rennen'}),b,el('p',{className:'fine',textContent:'Simuliert mit ihrer echten Schwellenleistung, egal welche Stärke du wählst.'+(all.length>MOST?' Höchstens '+MOST+' zugleich.':'')})]};
 const dayOf=t=>new Date(t).toLocaleDateString('de-DE',{day:'numeric',month:'numeric'});
 function result(){
  if(!out)return[];const o=out,box=[];
@@ -90,6 +96,7 @@ function view(){
   el('p',{className:'fine',style:'margin-top:12px',textContent:'Das Feld hat dein Gewicht und deinen Luftwiderstand, es zählen also nur die Watt. Gewertet wird nur mit Trainer.'})]}
  const f=forecast(w);return[...result(),kind,el('div',{style:'height:10px'}),route(w),
   pick('Runden',LAPS.map(n=>[n,n+'']),w.laps,v=>set('laps',v)),pick('Fahrer am Start',SIZES.map(n=>[n,n+'']),w.size,v=>set('size',v)),pick('Stärke der Gegner',LEVELS.map(([n],i)=>[i,n]),w.level,v=>set('level',v)),
+  ...friends(w),
   el('p',{style:'margin-top:14px',textContent:dec(f.len/1000)+' km · '+Math.round(q.up*w.laps)+' Hm · etwa '+Math.round(f.min)+' Minuten. Allein im Wind brauchst du für den Sieg etwa '+f.win+' Watt, für Platz '+f.mid+' etwa '+f.half+'. Im Windschatten geht es leichter.'}),
   el('div',{className:'bar'},el('button',{className:'go',textContent:'Rennen starten',onclick:()=>go('rennen')})),
   ...(s.log.length?[el('h3',{textContent:'Deine Rennen'}),table(['Datum','Strecke','Gegner','Platz'],s.log.slice(0,8).map(o=>[dayOf(o.at),(tourOf(o.on)?.name||'')+(o.laps>1?', '+o.laps+' Runden':''),LEVELS[o.level]?.[0]||'',o.place+' von '+o.size]))]:[]),
