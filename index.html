@@ -43,7 +43,7 @@ button.go{background:var(--hot);color:#2a0a02}
 .bar>button{flex:1 1 auto}
 #shift{flex:0 1 auto;padding:0 6px}#shift b{min-width:76px;text-align:center;font-variant-numeric:tabular-nums}
 #emo{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}#emo button{padding:0 6px}#emo small{margin-left:7px;font-size:13px;font-weight:500}#emo [data-on]{background:var(--ink);color:#fff}
-@media(max-width:700px){#emo{grid-template-columns:repeat(3,1fr)}}@media(hover:none){#emo small{display:none}}
+@media(max-width:700px){#emo{grid-template-columns:repeat(3,1fr)}}@media(hover:none){#emo small{display:none}}@media(max-height:760px){.low:has(#emo:not([hidden])) .prof{display:none}}
 .wo{background:var(--paper);border-radius:14px;padding:8px 12px}
 .wo .stats{font-size:16px;align-items:baseline}.wo .stats b{font-size:22px}
 #woBars{display:block;width:100%;height:38px;margin:4px 0}
@@ -1212,7 +1212,8 @@ emote=name=>{if(lobby||garage||!EMOTES[name])return;me.emote(name);if(paused)ret
 /* Während des eigenen Emotes schwenkt die Kamera um den Fahrer herum nach vorn */
 const faceMe=(dt,p)=>{const on=me.busy&&cfg.emoCam&&!self.turnOpen&&!still,cutTo=cam===2&&me.busy;faceCam=cutTo?+!!on:clamp(faceCam+(on?dt:-dt)/.8,0,cam===2?0:1);
  if(cutTo&&!on){at(ride.d-6.2,want);want.x-=Rt.z*2;want.z+=Rt.x*2;want.y+=2.35;wl.copy(p);wl.y+=1.2;return} // Ich-Sicht ohne Schwenk: kurz von hinten
- if(!faceCam)return;const q=smooth(faceCam,0,1),head=Math.atan2(Rt.x,Rt.z),dx=want.x-p.x,dz=want.z-p.z;let rel=(Math.atan2(dx,dz)-head+PI*4.75)%(2*PI)-PI*.75;if(cam===2)rel=.5; // -135° bis 225°, damit der Weg nie durch den Fahrer führt
+ if(!faceCam)return;for(const b of BOTS)if(b.r.g.visible&&b.r.g.position.distanceTo(eye)<2.9)b.r.g.visible=false; // wer direkt vor der Kamera fährt, würde den Fahrer verdecken
+ const q=smooth(faceCam,0,1),head=Math.atan2(Rt.x,Rt.z),dx=want.x-p.x,dz=want.z-p.z;let rel=(Math.atan2(dx,dz)-head+PI*4.75)%(2*PI)-PI*.75;if(cam===2)rel=.5; // -135° bis 225°, damit der Weg nie durch den Fahrer führt
  const a=head+mix(rel,rel<0?-.5:.5,q),l=mix(Math.hypot(dx,dz),3.1,q),lag=cam===2||paused?0:ride.v/7*q;want.set(p.x+Math.sin(a)*l+Rt.x*lag,mix(want.y,p.y+1.55,q),p.z+Math.cos(a)*l+Rt.z*lag); // lag: die Kamera läuft dem Ziel sonst hinterher
  want.y=Math.max(want.y,ground(want.x,want.z)+.8);wl.lerp(_a2.copy(p).addScaledVector(Rt,lag).setY(p.y+1.02),q)};
 const put=(r,d,x,lean)=>{at(d,r.g.position);dirAt(d,Rt);r.g.rotation.y=Math.atan2(Rt.x,Rt.z);r.g.rotation.x=-Math.asin(Rt.y);r.g.position.x-=Rt.z*x;r.g.position.z+=Rt.x*x;r.g.position.y+=.05*(1-Math.abs(x)/4);r.g.rotation.z=lean};
