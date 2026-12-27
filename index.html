@@ -45,7 +45,10 @@ button.go{background:var(--hot);color:#2a0a02}
 .pow button{width:44px;padding:0;font-size:22px;background:#f3dfbd}
 .bar>button{flex:1 1 auto}
 #shift{flex:0 1 auto;padding:0 6px}#shift b{min-width:76px;text-align:center;font-variant-numeric:tabular-nums}
+.turn{justify-self:center;width:min(620px,100%);background:var(--paper);border-radius:14px;padding:8px 12px 12px;text-align:center}.turn>b{font-size:20px;font-variant-numeric:tabular-nums}
+#turnGo{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;margin-top:6px}#turnGo button{min-height:84px;padding:6px 8px;background:#f3dfbd;line-height:1.2;font-size:18px}#turnGo i{display:block;font-style:normal;font-size:32px;line-height:1}#turnGo small{display:block;font-weight:500;font-size:14px}#turnGo button[aria-pressed=true]{background:var(--hot)}
 #emo{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}#emo button{padding:0 6px}#emo small{margin-left:7px;font-size:13px;font-weight:500}#emo [data-on]{background:var(--ink);color:#fff}
+@media(max-height:760px){.low:has(#turn:not([hidden])) .prof{display:none}}@media(max-width:560px){#turnGo button{min-height:72px;font-size:16px}}
 @media(max-width:700px){#emo{grid-template-columns:repeat(3,1fr)}}@media(hover:none){#emo small{display:none}}@media(max-height:760px){.low:has(#emo:not([hidden])) .prof{display:none}}
 .wo{background:var(--paper);border-radius:14px;padding:8px 12px}
 .wo .stats{font-size:16px;align-items:baseline}.wo .stats b{font-size:22px}
@@ -113,7 +116,7 @@ body.lobby #hud,body.garage #start{display:none}
 #dRoute{padding:0;width:min(1180px,calc(100vw - 24px));height:calc(100dvh - 24px);max-height:none;max-width:none;overflow:hidden}
 #dRoute[open]{display:grid;grid-template-columns:minmax(300px,380px) 1fr}
 .rlist{overflow-y:auto;overscroll-behavior:contain;padding:16px;border-right:2px solid #f3dfbd}
-.rlist h4{margin:16px 0 6px}.rlist h4:first-child{margin-top:0}
+.rlist #bFree{position:sticky;top:0;z-index:1;box-shadow:0 -16px 0 6px var(--paper),0 0 0 6px var(--paper)}.rlist h4{margin:16px 0 6px}.rlist h4:first-child{margin-top:0}
 .route{display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:center;width:100%;text-align:left;margin:0 0 6px;padding:8px;background:none;line-height:1.25}
 .route:hover{background:#f3dfbd}.route[aria-pressed=true]{background:var(--ink);color:#fff}
 .route small{display:block;font-weight:500;font-size:14px}
@@ -189,6 +192,7 @@ body.garage #hud{visibility:hidden}
   </div>
   <div class="low">
     <div id="msg" role="status" hidden></div>
+    <div class="turn" id="turn" hidden><b id="turnIn"></b><div id="turnGo"></div></div>
     <div class="wo" id="wo" hidden>
       <div class="stats"><b id="woNow"></b><span id="woNext"></span><span id="woPos"></span></div>
       <svg id="woBars" viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="Verlauf des Workouts"></svg>
@@ -217,6 +221,7 @@ body.garage #hud{visibility:hidden}
   <label>Ton<input id="ton" type="checkbox"></label>
   <label>Lautstärke<input id="laut" type="range" min="5" max="100" step="5"></label>
   <p>Mit der Taste M schaltest du den Ton während der Fahrt aus und ein.</p>
+  <p>In der freien Fahrt wählst du vor jeder Kreuzung mit den Pfeiltasten links und rechts, den Knöpfen im Bild oder dem Steuerkreuz am Zwift Ride. Ohne Wahl geht es geradeaus weiter.</p>
   <label>Kamera bei Emotes nach vorn schwenken<input id="emoCam" type="checkbox"></label>
   <p>Emotes startest du mit den Tasten 1 bis 6 oder dem Knopf „Emotes“. Am Zwift Ride winkst du mit dem Steuerkreuz nach oben, nach unten gibt es den Daumen hoch. Mit Y blätterst du durch alle.</p>
   <p>Gänge schaltest du mit den Pfeiltasten hoch und runter, den Knöpfen unten oder den Lenkertasten deines Zwift Ride. Bei Gang 12 bremst der Trainer wie ohne virtuelle Gänge.</p>
@@ -235,7 +240,7 @@ body.garage #hud{visibility:hidden}
   <p id="jumpMsg" class="read"></p>
   <div class="bar"><button data-close>Abbrechen</button></div></dialog>
 <dialog id="dRoute" aria-label="Strecke wählen">
-  <div class="rlist"><div id="tourList"></div>
+  <div class="rlist"><button class="pick" id="bFree">Freie Fahrt<small>Ohne feste Strecke: An jeder Kreuzung entscheidest du, wo du abbiegst</small></button><div id="tourList"></div>
     <label class="wide">Eigene Strecke laden (.gpx)<input id="gpx" type="file" accept=".gpx,.xml"></label>
     <p id="gpxMsg" role="status" hidden></p></div>
   <div class="rview"><div class="rhead"><button data-close aria-label="Schließen">✕</button><h2 id="rName" tabindex="-1" autofocus></h2><p id="rInfo"></p></div>
@@ -427,7 +432,7 @@ function target(w){ // Set Target Power 0x05: feste Wattvorgabe
 }
 /* Zwift Ride: Meldung 0x23, darin ein Feld aus 32 Bit, 0 heißt gedrückt. Die linke Seite meldet auch die Tasten der rechten */
 const ZW=n=>'0000000'+n+'-19ca-4651-86e5-fa29dcdd09d1', ZWS=[0xFC82,ZW(1)];
-const KEY={easier:0x700,harder:0x7000,pause:0x10,cam:0x20,wave:0x2,thumb:0x8,emo:0x40}; // Schalttasten links, rechts, A, B, Steuerkreuz hoch und runter, Y
+const KEY={easier:0x700,harder:0x7000,pause:0x10,cam:0x20,wave:0x2,thumb:0x8,emo:0x40,left:1,right:4}; // Schalttasten links, rechts, A, B, Steuerkreuz hoch und runter, Y, Steuerkreuz links und rechts
 let held=0;
 function readKeys(v){
   const g=gear.keys,b=i=>v.getUint8(i);if(!v.byteLength)return;
@@ -435,9 +440,9 @@ function readKeys(v){
   if(b(0)!==0x23||v.byteLength<3||b(1)!==8)return;
   let m=0,k=0,i=2;for(;i<v.byteLength&&k<5;i++,k++){m+=(b(i)&127)*2**(7*k);if(!(b(i)&128))break}
   const down=~m>>>0,hit=n=>(down&n)&&!(held&n);
-  const e=hit(KEY.easier),h=hit(KEY.harder),p=hit(KEY.pause),c=hit(KEY.cam),wv=hit(KEY.wave),th=hit(KEY.thumb),y=hit(KEY.emo);held=down;g.at=performance.now();
+  const e=hit(KEY.easier),h=hit(KEY.harder),p=hit(KEY.pause),c=hit(KEY.cam),wv=hit(KEY.wave),th=hit(KEY.thumb),y=hit(KEY.emo),l=hit(KEY.left),r=hit(KEY.right);held=down;g.at=performance.now();
   if(lobby||document.querySelector('dialog[open]'))return;
-  if(e)shift(-1);if(h)shift(1);if(p)$('bPause').click();if(c)$('bCam').click();if(wv)doEmote('winken');if(th)doEmote('daumen');if(y)stepEmote();
+  if(e)shift(-1);if(h)shift(1);if(p)$('bPause').click();if(c)$('bCam').click();if(wv)doEmote('winken');if(th)doEmote('daumen');if(y)stepEmote();if(l)self.steer?.(-1);if(r)self.steer?.(1);
 }
 const listen=async(svc,id,f)=>{const c=await svc.getCharacteristic(id);c.addEventListener('characteristicvaluechanged',e=>f(e.target.value));await c.startNotifications();return c};
 /* Dienste je Gerät öffnen. Liefert den Text für die Anzeige; ok() ist falsch, sobald der Versuch abgebrochen wurde */
@@ -472,7 +477,7 @@ const OPEN={
     await listen(svc,ZW(2),readKeys);await listen(svc,ZW(4),readKeys);
     const hi=new TextEncoder().encode('RideOn'),c=await svc.getCharacteristic(ZW(3));
     await(c.properties?.writeWithoutResponse===false?c.writeValueWithResponse(hi):c.writeValueWithoutResponse(hi));
-    return 'Verbunden. Links schaltet leichter, rechts schwerer. A macht Pause, B wechselt die Kamera. Steuerkreuz hoch winkt, runter zeigt den Daumen, Y blättert durch die Emotes. Reagiert nur eine Seite, such das andere „Zwift Ride“ aus der Liste.';
+    return 'Verbunden. Links schaltet leichter, rechts schwerer. A macht Pause, B wechselt die Kamera. Steuerkreuz links und rechts biegt in der freien Fahrt ab, hoch winkt, runter zeigt den Daumen, Y blättert durch die Emotes. Reagiert nur eine Seite, such das andere „Zwift Ride“ aus der Liste.';
   }};
 // Manche Trainer melden ihre Dienste bei der Suche nicht, deshalb zählt auch der Name
 const SEEK={trainer:{filters:[{services:[FTMS]},{services:[CPS]},...['KICKR','Kickr','Wahoo','WAHOO','Zwift','ZWIFT'].map(namePrefix=>({namePrefix}))],exclusionFilters:['Zwift Ride','Zwift SF2','Zwift Click','Zwift Play'].map(namePrefix=>({namePrefix})),optionalServices:[FTMS,CPS]},meter:{filters:[{services:[CPS]}]},hr:{filters:[{services:['heart_rate']}]},keys:{filters:[{namePrefix:'Zwift Ride'},{namePrefix:'Zwift SF2'}],optionalServices:ZWS}};
@@ -605,7 +610,7 @@ const trace=(pts,closed)=>{const c=new T.CatmullRomCurve3(pts,closed,'centripeta
  P.forEach((p,i)=>{let a=0,w=0;for(let k=-W;k<=W;k++){const q=1+Math.cos(k/W*PI);a+=q*val(i+k);w+=q}p.y=a/w}); // Steigungen glätten
  return{P,N:m,LEN,STEP:LEN/n,closed}};
 const near=(x,z)=>{let b=0,m=1/0;P.forEach((p,i)=>{const d=(p.x-x)**2+(p.z-z)**2;if(d<m){m=d;b=i}});return b*STEP}; // Streckenmeter am nächsten zu einem Punkt
-const at=(d,out=new V3())=>{const f=closed?((d/STEP)%N+N)%N:clamp(d/STEP,0,N-1.001),i=f|0;return out.lerpVectors(P[i],P[(i+1)%N],f-i)};
+const at=(d,out=new V3())=>{const f=closed?((d/STEP)%N+N)%N:clamp((d+(way.off||0))/STEP,0,N-1.001),i=f|0;return out.lerpVectors(P[i],P[(i+1)%N],f-i)};
 const ring={id:'ring',rank:0,...trace(PTS.map(p=>new V3(p[0],p[2],p[1])),true)},roads=[ring,...RINGS.map(q=>({...q,rank:0,...trace(q.pts.map(p=>new V3(p[0],p[2],p[1])),true)}))],byId=Object.fromEntries(roads.map(r=>[r.id,r])),joints={};use(ring);
 /* Kreuzungen: Rund um die Einmündung liegt die Querstraße genau in der Fläche der Hauptstraße */
 const TURN=22,ease=s=>smooth(s,32,80); // Länge der Abbiegebögen; ab wann die Querstraße ihre eigene Höhe hat
@@ -633,10 +638,51 @@ const tour=q=>{ // setzt eine Strecke aus Abschnitten und Abbiegebögen zusammen
   Object.assign(q,{P,N,LEN,STEP:LEN/N,closed:true})}
  q.up=q.P.reduce((a,p,i)=>a+Math.max(0,q.P[(i+1)%q.N].y-p.y),0);q.max=Math.max(...q.P.map(p=>p.y));return q};
 for(const q of TOURS)tour(q);
+/* ================= Freie Fahrt =================
+   Der Weg ist eine offene Punktreihe, die vor dem Fahrer weiterwächst. nodes sind die Kreuzungen, die noch vor ihm liegen, die nächste zuerst.
+   Wählt er dort anders, wird der Weg ab der Kreuzung verworfen und neu gelegt. off: Meter im Weg, an denen die Fahrt bei 0 beginnt */
+const roam={id:'frei',name:'Freie Fahrt',closed:false,LEN:1/0,STEP:4.35,P:[],N:0,off:0,marks:[],nodes:[],seen:{},road:null},AHEAD=3600,LOCK=15;
+const roadName=r=>r.name||'Ringstraße',turnN=r=>Math.round(TURN/r.STEP);
+const pathEnd=()=>(roam.P.length-1)*roam.STEP+roam.rest-roam.off;
+const emit=p=>{let a=roam.last,l=a?a.distanceTo(p):0;if(!a){roam.P.push(p.clone());roam.rest=0}
+ while(roam.rest+l>=roam.STEP){const k=(roam.STEP-roam.rest)/l;a=new V3().lerpVectors(a,p,k);roam.P.push(a);l=a.distanceTo(p);roam.rest=0}roam.rest+=l;roam.last=p};
+const nextJoint=(r,i,dir,skip=0)=>{let hit=null;for(const J of Object.values(joints)){const q=J.host===r?J.i:J.road===r?J.end?r.N-1:0:-1;if(q<0)continue;let n=(q-i)*dir;if(r.closed)n=(n%r.N+r.N)%r.N||r.N;if(n>Math.max(0,skip)+turnN(r)+1&&!(hit?.n<=n))hit={J,n}}return hit};
+const goals=()=>roam.goals??=[...TOWNS.map(t=>({r:t.on,i:Math.round(t.d/t.on.STEP),name:t.name})),...PASS.map(([name,d,,r=ring])=>({r,i:Math.round(d/r.STEP),name,pass:true}))];
+const option=(J,r,i,dir,skip,arc,ang)=>{ // eine Richtung an der Kreuzung, mit dem, was den Fahrer dort erwartet
+ const e=nextJoint(r,i,dir,skip),n=e?e.n:r.N,o={r,i,dir,skip,arc,ang,key:r.id+[J.id,e?.J.id].sort(),len:n*r.STEP,up:0,to:''},P=r.P;let m=1/0;
+ for(let c=1;c<=n;c++)o.up+=Math.max(0,P[(i+c*dir+r.N*2)%r.N].y-P[(i+(c-1)*dir+r.N*2)%r.N].y);
+ for(const g of goals())if(g.r===r){let c=(g.i-i)*dir;if(r.closed)c=(c%r.N+r.N)%r.N;if(c>8&&c<m&&g.name!==r.name){m=c;o.to='Richtung '+g.name}}
+ if(!o.to&&e){const f=e.J.host===r?e.J.road:e.J.host;o.to=(/(weg|steig|pfad)$/.test(roadName(f))?'zum ':'zur ')+roadName(f).replace(/^Die /,'')}
+ return o};
+const options=(J,r,dir)=>{const h=J.host,a=h.P[(J.i-1+h.N)%h.N],b=h.P[(J.i+1)%h.N],hx=b.x-a.x,hz=b.z-a.z,ox=J.out.x-J.p.x,oz=J.out.z-J.p.z,t=turnN(h),b0=J.end?J.road.N-1:0,o=
+  r===h?[option(J,h,J.i,dir,-t,[],0),option(J,J.road,b0,J.end?-1:1,turnN(J.road),bow(J,-dir).slice(1,-1),Math.sign((-hz*ox+hx*oz)*dir))]
+  :[1,-1].map(g=>option(J,h,J.i,g,t,[...bow(J,g)].reverse().slice(1,-1),Math.sign((oz*hx-ox*hz)*g)));
+ return o.sort((a,b)=>a.ang-b.ang)};
+const plan=()=>{ // bis zur nächsten Kreuzung weiterlegen, dort ohne Wahl geradeaus, an einer Einmündung zur weniger befahrenen Seite
+ const{r,i,dir,skip}=roam.at,hit=nextJoint(r,i,dir,skip),n=hit?hit.n-turnN(r)-1:skip+90,back=Math.round(300/r.STEP),val=k=>r.P[r.closed?((k%r.N)+r.N)%r.N:clamp(k,0,r.N-1)];
+ for(let c=skip;c<=n;c++){const k=(i+c*dir+r.N*2)%r.N;emit(r.P[k]);const g=goals().find(g=>g.pass&&g.r===r&&g.i===k);if(g&&val(k-back*dir).y<r.P[k].y-6)roam.marks.push([g.name,pathEnd()])}
+ if(!hit){roam.at={r,i:(i+n*dir+r.N*2)%r.N,dir,skip:1};return}
+ const opts=options(hit.J,r,dir),used=o=>(roam.seen[o.key]|0)+roam.nodes.filter(q=>q.opts[q.sel].key===o.key).length;
+ let sel=opts.findIndex(o=>!o.ang);if(sel<0)sel=used(opts[0])<used(opts[1])?0:1;
+ roam.nodes.push({J:hit.J,opts,sel,d:pathEnd(),n:roam.P.length,last:roam.last,rest:roam.rest,marks:roam.marks.length});go()};
+const go=()=>{const q=roam.nodes.at(-1),o=q.opts[q.sel];o.arc.forEach(emit);roam.at=o};
+const grow=()=>{let k=0;while(pathEnd()<ride.d+AHEAD&&k++<60)plan();roam.N=roam.P.length;if(way===roam)use(roam)};
+const freeAt=(r,i,dir)=>{ // stellt den Fahrer auf Punkt i der Straße r, die Kilometer der Fahrt laufen weiter
+ const t=turnN(r)+3;if(!r.closed)i=clamp(i,t,r.N-1-t);let k=Math.round(260/r.STEP);if(!r.closed)k=Math.min(k,dir>0?i:r.N-1-i);
+ Object.assign(roam,{P:[],last:null,rest:0,off:0,marks:[],nodes:[],road:r,at:{r,i,dir,skip:1}});
+ for(let c=k;c>=0;c--)emit(r.P[(i-c*dir+r.N*2)%r.N]);roam.off=pathEnd()-ride.d;grow()};
+const nearRoad=(p,t)=>{let m=1/0,o=null;for(const r of roads)r.P.forEach((q,i)=>{const d=(q.x-p.x)**2+(q.z-p.z)**2;if(d<m){m=d;o=[r,i]}});const[r,i]=o,a=r.P[r.closed?(i+r.N-1)%r.N:Math.max(0,i-1)],b=r.P[r.closed?(i+1)%r.N:Math.min(r.N-1,i+1)];return[r,i,(b.x-a.x)*t.x+(b.z-a.z)*t.z<0?-1:1]}; // Straße, Punkt und Richtung zu einem Ort
+const gate_=()=>{const q=roam.nodes[0];return q&&ride.d<q.d-LOCK?q:null}; // Kreuzung, an der noch gewählt werden kann
+const choose=k=>{const q=gate_();if(!q||k===q.sel||!q.opts[k])return;q.sel=k;
+ roam.P.length=q.n;roam.last=q.last;roam.rest=q.rest;roam.marks.length=q.marks;roam.nodes.length=1;go();grow();
+ for(const c of chunks)if((c.k+1)*CH>q.d)c.k=undefined; // Gras neu pflanzen
+ reroute(q.d); // Mitfahrer, die schon weiter sind, führen sonst plötzlich auf der anderen Straße
+ drawPath();showTurn()};
+const freeTick=()=>{const q=roam.nodes[0];if(q&&ride.d>q.d+2*TURN){const o=q.opts[q.sel];roam.seen[o.key]=(roam.seen[o.key]|0)+1;roam.road=o.r;roam.nodes.shift()}if(pathEnd()<ride.d+AHEAD-200)grow()};
 for(const t of TOWNS){t.on=byId[t.road||'ring'];t.d=on(t.on,()=>near(t.x,t.z))}
 const atJoint=(p,r)=>Object.values(joints).some(J=>Math.hypot(J.p.x-p.x,J.p.z-p.z)<r);
 const _a=new V3(),_b=new V3();
-const gradeAt=d=>{at(d-12,_a);at(d+12,_b);return (_b.y-_a.y)/Math.hypot(_b.x-_a.x,_b.z-_a.z)*100};
+const gradeAt=d=>{at(d-12,_a);at(d+12,_b);return (_b.y-_a.y)/(Math.hypot(_b.x-_a.x,_b.z-_a.z)||1)*100};
 const slope=d=>course?course.grade(d):gradeAt(d), high=d=>course?course.y(d):at(d,_a).y, lap=()=>course?course.len:LEN; // Runde oder GPX-Strecke
 const dirAt=(d,o)=>{at(d-4,_a);at(d+4,_b);return o.subVectors(_b,_a).normalize()};
 
@@ -953,7 +999,7 @@ const CH=40,chunks=[];
    I.count=I.full=q;I.instanceMatrix.needsUpdate=I.instanceColor.needsUpdate=true};
  for(let i=0;i<7;i++){const q=[mkI(g,m,820),mkI(fg,fmat,90)];q.fill=k=>{q.k=k;plant(q[0],k,820);plant(q[1],k,90,true)};chunks.push(q)}}
 let lush=1;
-const showGrass=(d,all)=>{const K=Math.floor(LEN/CH),c=Math.floor(((d%LEN)+LEN)%LEN/CH),off=q=>{let e=((q.k-c)%K+K)%K;return e>K/2?e-K:e};
+const showGrass=(d,all)=>{const K=closed?Math.floor(LEN/CH):1e9,c=Math.floor(closed?((d%LEN)+LEN)%LEN/CH:Math.max(0,d)/CH),off=q=>{let e=((q.k-c)%K+K)%K;return e>K/2?e-K:e};
  for(let e=-1;e<6;e++){const k=(c+e+K)%K;if(chunks.some(q=>q.k===k))continue;chunks.find(q=>q.k===undefined||off(q)<-1||off(q)>5).fill(k);if(!all)break}
  for(const q of chunks){const e=q.k===undefined?99:off(q),v=e>=-1&&e<=4;q[0].visible=q[1].visible=v&&lush>0;q[0].count=q[0].full*lush*(e>2?.55:1)|0}};
 
@@ -1171,7 +1217,7 @@ function enter(b,d){ // als neuer Fahrer auf die Straße kommen
   b.d=d;b.x=b.fast?chance(-2.2,-1.7):chance(2.7,3.1);b.kg=chance(58,82);
   b.w=Math.max(b.fast?150:40,Math.max(80,pack.w)*(b.fast?chance(1.6,2.3):chance(.35,.6))*(b.kg+9)/my.mass);b.v=ride.v*(b.fast?1.2:.8);
 }
-const ahead=()=>Math.max(ride.d+250,...ROAD.filter(b=>!b.fast).map(b=>b.d))+chance(50,130);
+const ahead=()=>Math.min(way===roam?pathEnd()-60:1/0,Math.max(ride.d+250,...ROAD.filter(b=>!b.fast).map(b=>b.d))+chance(50,130));
 function gather(){ // Aufstellung am Start
   Object.assign(pack,{d:ride.d+7,v:Math.max(5,ride.v),w:live.trainer?150:cfg.watt,turn:0});
   GROUP.sort((a,b)=>a.seat-b.seat).forEach((b,i)=>{b.seat=b.spot=i;b.off=SPOT(i);b.x=i%2?.25:-.3;b.d=pack.d+b.off;b.v=pack.v});
@@ -1373,17 +1419,28 @@ const NS='http://www.w3.org/2000/svg',dot=(r,c)=>{const e=document.createElement
 for(const b of BOTS)b.dot=dot(b.fast===undefined?40:28,'#ffd24a');const myDot=dot(66,'#ff5a3c'),ghostDot=dot(50,'#bfe9ff');
 const land=`<image href="${relief}" x="-1080" y="-1080" width="${2160*GX/G}" height="2160"/>${roads.map(r=>`<poly${r.closed?'gon':'line'} points="${xy(r)}" fill="none" stroke="#10303a" stroke-opacity=".45" stroke-width="20" stroke-linejoin="round"/>`).join('')}`;
 const chart={x0:-EXT,z0:-EXT,x1:2*EXT*GX/G-EXT,z1:EXT,relief,sharpen,roads,towns:TOWNS}; // alles für die Karte der Streckenauswahl, in Metern
-const mine=()=>`<polygon points="${xy(way)}" fill="none" stroke="#10303a" stroke-opacity=".35" stroke-width="66" stroke-linejoin="round"/><polygon points="${xy(way)}" fill="none" stroke="#fff6e6" stroke-width="40" stroke-linejoin="round"/>`;
+const line=()=>roam.P.slice(Math.max(0,Math.round((ride.d+roam.off)/roam.STEP)-60)).filter((_,i)=>i%4===0).map(p=>(p.x*MAP).toFixed()+','+(p.z*MAP).toFixed()).join(' ');
+const mine=()=>way===roam?['stroke="#10303a" stroke-opacity=".35" stroke-width="44"','stroke="#fff6e6" stroke-width="26"'].map(a=>`<polyline class="mine" points="${line()}" fill="none" ${a} stroke-linejoin="round"/>`).join(''):`<polygon points="${xy(way)}" fill="none" stroke="#10303a" stroke-opacity=".35" stroke-width="66" stroke-linejoin="round"/><polygon points="${xy(way)}" fill="none" stroke="#fff6e6" stroke-width="40" stroke-linejoin="round"/>`;
 const frame=()=>{ // Ausschnitt der Karte: die Hauptinsel oder so viel, wie die Strecke braucht
-  if(course)return'-1080 -1080 2160 2160';let a=1/0,b=-1/0,c=1/0,d=-1/0;for(const p of way.P){a=Math.min(a,p.x);b=Math.max(b,p.x);c=Math.min(c,p.z);d=Math.max(d,p.z)}
+  if(course)return'-1080 -1080 2160 2160';if(way===roam){const p=at(ride.d,_a),w=3400*MAP;return[p.x*MAP-w/2,p.z*MAP-w/2,w,w].map(v=>v.toFixed(1)).join(' ')}let a=1/0,b=-1/0,c=1/0,d=-1/0;for(const p of way.P){a=Math.min(a,p.x);b=Math.max(b,p.x);c=Math.min(c,p.z);d=Math.max(d,p.z)}
   if(b<EXT)return'-1080 -1080 2160 2160';const w=(Math.max(b-a,d-c)+700)*MAP;return[(a+b)/2*MAP-w/2,(c+d)/2*MAP-w/2,w,w].map(v=>v.toFixed()).join(' ')};
 drawCourse=()=>{
   $('map').setAttribute('viewBox',frame());
   $('map').innerHTML=(course?`<rect x="-1080" y="-1080" width="2160" height="2160" fill="#86b04e"/><polyline points="${course.line}" fill="none" stroke="#fff6e6" stroke-width="44" stroke-linejoin="round"/>`:land+mine())+'<g id="dots"></g>';
-  $('dots').append(...BOTS.map(b=>b.dot),ghostDot,myDot);
-  let shape='';const lo=course?course.min:0,span=course?Math.max(60,course.max-course.min):Math.max(60,way.max*1.03);
-  for(let i=0;i<=250;i++){const y=high(i/250*lap()-(i===250?.01:0));shape+=`L${i*4},${(94-(y-lo)/span*84).toFixed(1)}`}
+  $('dots').append(...BOTS.map(b=>b.dot),ghostDot,myDot);drawProf()};
+let from0=0,span0=1; // Ausschnitt im Höhenprofil: die ganze Runde, in der freien Fahrt die nächsten Kilometer
+const drawPath=()=>{for(const e of document.querySelectorAll('#map .mine'))e.setAttribute('points',line());drawProf()};
+const drawProf=()=>{const open=!course&&way===roam;from0=open?Math.max(0,Math.floor(ride.d/100)*100-400):0;span0=open?3600:lap();
+  let shape='';const lo=course?course.min:0,span=course?Math.max(60,course.max-course.min):Math.max(60,(open?Math.max(...roam.P.slice(-1000).map(p=>p.y)):way.max)*1.03);
+  for(let i=0;i<=250;i++){const y=high(from0+i/250*span0-(i===250?.01:0));shape+=`L${i*4},${(94-(y-lo)/span*84).toFixed(1)}`}
   $('prof').innerHTML=`<defs><clipPath id="done"><rect id="doneR" width="0" height="100"/></clipPath></defs><path d="M0,100${shape}L1000,100Z" fill="#1c8c96"/><path clip-path="url(#done)" d="M0,100${shape}L1000,100Z" fill="#ff5a3c"/>`};
+/* Abbiegen: Knöpfe erscheinen vor der Kreuzung. Der hervorgehobene gilt, wenn nichts gewählt wird */
+let turnOf=null,peek=0;
+const showTurn=()=>{const q=!course&&way===roam&&!lobby?gate_():null,m=q?q.d+TURN-ride.d:0,on=q&&(m<Math.max(350,ride.v*35)||performance.now()<peek);$('turn').hidden=!on;self.turnOpen=!!on;if(!on)return; // solange turnOpen gilt, soll die Kamera nach vorn zeigen
+  if(turnOf!==q){turnOf=q;$('turnGo').replaceChildren(...q.opts.map((o,i)=>{const b=document.createElement('button'),s=document.createElement('small'),a=document.createElement('i');a.textContent=['←','↑','→'][o.ang+1];a.setAttribute('aria-hidden','true');
+    s.textContent=(o.to?o.to+' · ':'')+dec(o.len/1000)+' km, '+Math.round(o.up)+' m hoch';b.append(a,Object.assign(document.createElement('span'),{textContent:roadName(o.r)}),s);b.setAttribute('aria-label',['Links','Geradeaus','Rechts'][o.ang+1]+': '+roadName(o.r)+', '+s.textContent);b.onclick=()=>{choose(i);b.blur()};return b}))}
+  $('turnIn').textContent='Kreuzung in '+(m<1000?Math.round(m/10)*10+' m':dec(m/1000)+' km');[...$('turnGo').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===q.sel))};
+self.steer=n=>{const q=!course&&way===roam&&!paused?gate_():null;if(!q)return;peek=performance.now()+4000;const k=clamp(q.sel+n,0,q.opts.length-1);if(k!==q.sel){choose(k);sound.ping('gang')}showTurn()}; // -1 weiter links, 1 weiter rechts
 let shownW=0,hudT=0,logT=0;
 const hud=(w,cad,grade)=>{
   const now=performance.now();$('nW').textContent=Math.round(w);$('nV').textContent=dec(ride.v*3.6);$('nG').textContent=dec(grade);$('nC').textContent=cad?Math.round(cad):'–';$('nH').textContent=now-live.hrAt<5000&&live.hr?live.hr:'–';
@@ -1391,7 +1448,8 @@ const hud=(w,cad,grade)=>{
   $('sL').textContent=ride.test?'Testfahrt · '+way.name:(course?course.name:'Runde '+(Math.floor(ride.d/LEN)+1))+(best()?' · Bestzeit '+clock(best()):'');
   const g=rival(),from=ride.d-ride.d%lap(),gd=g&&from+ghostAt(g,ride.lapT),gap=g&&ride.lapT-ghostTime(g,ride.d-from);
   ghostDot.style.display=g?'':'none';$('sG').hidden=!g;if(g)$('sG').textContent=Math.abs(gap)<.5?'Gleichauf mit dem Geist':dec(Math.abs(gap),Math.abs(gap)<10?1:0)+' s '+(gap<0?'vor':'hinter')+' dem Geist';
-  $('doneR').setAttribute('width',(ride.d%lap())/lap()*1000);showWork();showShift();
+  if(!course&&way===roam){if(ride.d-from0>500)drawPath();$('map').setAttribute('viewBox',frame());$('sL').textContent=(ride.test?'Testfahrt':'Freie Fahrt')+' · '+roadName(roam.road)}showTurn();
+  $('doneR').setAttribute('width',(ride.d%lap()-from0)/span0*1000);showWork();showShift();
   for(const[e,d]of[...BOTS.map(b=>[b.dot,b.d]),...(g?[[ghostDot,gd]]:[]),[myDot,ride.d]]){const p=course?course.map(d):at(d,_a);const k=course?1:MAP;e.setAttribute('cx',p.x*k);e.setAttribute('cy',p.z*k)}
   $('rank').innerHTML=[...BOTS.map(b=>[b.name,b.d]),...(g?[['Geist',gd]]:[]),['Du',ride.d,1]].sort((a,b)=>Math.abs(a[1]-ride.d)-Math.abs(b[1]-ride.d)).slice(0,8).sort((a,b)=>b[1]-a[1]).map(([n,d,m])=>`<li${m?' class="me"':''}><span>${n}</span><span>${m?'':(d>ride.d?'+':'−')+Math.abs(Math.round(d-ride.d))+' m'}</span></li>`).join('');
 };
@@ -1407,7 +1465,7 @@ const tick=dt=>{
     ride.t+=dt;ride.lapT+=dt;if(live.trainer)ride.lapReal+=dt;
     const draft=BOTS.some(o=>o.d-ride.d>1.5&&o.d-ride.d<7)?.72:1;
     ride.v=push(ride.v,w,mass,grade,my.cda*draft,dt,my.crr);
-    const was=ride.d,y0=high(was);ride.d+=ride.v*dt;const dy=high(ride.d)-y0;if(dy>0)ride.up+=dy;
+    const was=ride.d,y0=high(was);ride.d+=ride.v*dt;if(!course&&way===roam)freeTick();const dy=high(ride.d)-y0;if(dy>0)ride.up+=dy;
     if(Math.floor(was/lap())===Math.floor(ride.d/lap()))while(ride.trace.length*GEIST_S<=ride.lapT)ride.trace.push(ride.d%lap());
     if(course){if(ride.d>=course.len)finish('Strecke geschafft: '+course.name+' in '+lapDone())}
     else if(Math.floor(was/LEN)<Math.floor(ride.d/LEN))say('Runde in '+lapDone(),7000)
@@ -1445,10 +1503,15 @@ addEventListener('resize',size);size();
 let prev=0;const loop=t=>{const raw=(t-prev)/1000||0,dt=Math.min(.1,raw);prev=t;adapt(raw);tick(dt);R.render(S,C);if(!self.__hold)requestAnimationFrame(loop)};
 const LAP=[]; // Steigungen der gewählten Strecke für die Schätzung in der Garage
 for(const q of TOURS)q.marks=PASS.flatMap(([n,d,,r=ring])=>{const p=on(r,()=>at(d)),o=[];q.P.forEach((a,i)=>{if(Math.hypot(a.x-p.x,a.z-p.z)<4&&!(i*q.STEP-(o.at(-1)?.[1]??-99)<50))o.push([n,i*q.STEP])});return o}).filter(m=>on(q,()=>at(m[1]-300).y<at(m[1]).y-6)).sort((a,b)=>a[1]-b[1]).filter((m,i,l)=>!i||m[1]-l[i-1][1]>250); // nur bergauf erreichte Höhen, welche Passhöhen auf der Strecke liegen
-isle={chart,tours:TOURS,get now(){return way},use(id){use(TOURS.find(q=>q.id===id)||TOURS[0]);LAP.length=0;startGate.put(0);for(const c of chunks)c.k=undefined;wT=9;first=true;drawCourse()}};
+const HOME=[ring,0,1];let depart=HOME; // Start der freien Fahrt: Straße, Punkt, Richtung
+isle={chart,tours:TOURS,open:roam,nearRoad,get now(){return way},
+ here(){return course||ride.d<1?HOME:nearRoad(at(ride.d),dirAt(ride.d,new V3()))}, // wo der Fahrer gerade ist
+ free(r,i,dir){depart=[r,i,dir];use(roam);freeAt(r,i,dir);this.fresh();gather()},
+ use(id){if(id==='frei')return this.free(...depart);use(TOURS.find(q=>q.id===id)||TOURS[0]);this.fresh()},
+ fresh(){LAP.length=0;startGate.visible=way!==roam;startGate.put(0);for(const c of chunks)c.k=undefined;wT=9;first=true;drawCourse()}};
 isle.use(cfg.tour);applySky();gather();
 self.__sim={EMOTES,readKeys,gather,reroute,pack,GROUP,ROAD,seen,cfg,sound,inGear,setPedal(v){pedal=v},ride,isle,roads,joints,TOURS,samp,D,BOTS,get LEN(){return LEN},TOP,tick,gradeAt,readBike,live,ground,get P(){return P},get me(){return me},get my(){return my},push,herd,pods,C,R,S,drawCourse,shot(){first=true;hudT=1;wT=9;tick(.016);R.render(S,C)},setCam(c){cam=c}};
-restart=keepWork=>{keepRide();Object.assign(ride,{d:0,v:5,t:0,up:0,lapT:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[],test:false});gather();first=true;logT=0;if(work)keepWork===true?startWork(work.plan):stopWork();setPause(false)};
+restart=keepWork=>{keepRide();Object.assign(ride,{d:0,v:5,t:0,up:0,lapT:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[],test:false});if(!course&&way===roam)isle.free(...depart);gather();first=true;logT=0;if(work)keepWork===true?startWork(work.plan):stopWork();setPause(false)};
 $('bCam').onclick=()=>{cam=(cam+1)%3;first=true};
 
 /* ================= Springen: Klick auf die Karte setzt den Fahrer dorthin =================
@@ -1456,7 +1519,8 @@ $('bCam').onclick=()=>{cam=(cam+1)%3;first=true};
 const nearest=(r,x,z)=>on(r,()=>{const d=near(x,z),p=at(d);return{r,d,p,far:Math.hypot(p.x-x,p.z-z)}});
 const roadAt=(x,z)=>roads.map(r=>nearest(r,x,z)).reduce((a,b)=>b.far<a.far?b:a);
 const jump=(x,z)=>{
-  const{r,p}=roadAt(x,z),all=TOURS.map(q=>nearest(q,p.x,p.z)),lim=Math.min(...all.map(h=>h.far))+12; // in Kurven an Kreuzungen liegen Strecken etwas neben der Straße
+  const{r,d,p}=roadAt(x,z);if(!course&&way===roam){restart();isle.free(r,Math.round(d/r.STEP),1);ride.test=true;return say('Gesprungen: '+roadName(r)+'. Diese Testfahrt zählt nicht. „Neu starten“ unter „Mehr“ beginnt hier eine echte Fahrt.',8000)}
+  const all=TOURS.map(q=>nearest(q,p.x,p.z)),lim=Math.min(...all.map(h=>h.far))+12; // in Kurven an Kreuzungen liegen Strecken etwas neben der Straße
   const ok=all.filter(h=>h.far<=lim),hit=!course&&ok.find(h=>h.r===way)||ok.reduce((a,b)=>b.r.LEN<a.r.LEN?b:a);
   restart();course=null;isle.use(hit.r.id);Object.assign(ride,{d:hit.d,test:true});gather();
   say('Gesprungen: '+(r.name||'Ringstraße')+', Strecke '+hit.r.name+'. Diese Testfahrt zählt nicht. „Neu starten“ unter „Mehr“ beendet sie.',8000)};
@@ -1475,7 +1539,7 @@ addEventListener('keydown',e=>{if(e.key==='k'&&!e.ctrlKey&&!e.metaKey&&!e.altKey
 
 /* ================= Garage: Fahrer und Rad anpassen ================= */
 const lapTime=(z,w)=>{ // Runde mit festen Watt, fliegender Start, ohne Windschatten
-  if(!LAP.length)for(let i=0;i<LEN/5;i++)LAP.push(gradeAt(i*5));let v=8,d=0,t=0;while(d<LEN&&t<36000){v=push(v,w,z.mass,LAP[Math.min(LAP.length-1,d/5|0)],z.cda,.25,z.crr);d+=v*.25;t+=.25}return t};
+  const q=way===roam?ring:way,LEN=q.LEN;if(!LAP.length)on(q,()=>{for(let i=0;i<LEN/5;i++)LAP.push(gradeAt(i*5))});let v=8,d=0,t=0;while(d<LEN&&t<36000){v=push(v,w,z.mass,LAP[Math.min(LAP.length-1,d/5|0)],z.cda,.25,z.crr);d+=v*.25;t+=.25}return t};
 const steady=(z,w,grade)=>{let v=5;for(let i=0;i<1200;i++)v=push(v,w,z.mass,grade,z.cda,.25,z.crr);return v*3.6};
 const G_W=200,rate=z=>({m:z.mass,a:z.cda,r:z.crr*1000,f:steady(z,G_W,0),b:steady(z,G_W,8),l:lapTime(z,G_W)});
 let base,tab='Fahrer',queued=0;
@@ -1521,8 +1585,9 @@ function setPause(p){
 $('bPause').onclick=()=>{$('msg').hidden=true;setPause(!paused);if(paused)keepRide()};
 $('reset').onclick=()=>{$('dSet').close();restart()};
 const watt=w=>{cfg.watt=clamp(w,0,500);$('slider').value=cfg.watt;save()};
-$('slider').oninput=e=>watt(+e.target.value);$('minus').onclick=()=>watt(cfg.watt-10);$('plus').onclick=()=>watt(cfg.watt+10);
-addEventListener('keydown',e=>{if(lobby||e.target.tagName==='INPUT'||document.querySelector('dialog[open]'))return;const n=e.key==='ArrowUp'?1:e.key==='ArrowDown'?-1:0;if(n){e.preventDefault();control?shift(n):live.trainer||watt(cfg.watt+n*10)}if(e.key===' '&&e.target.tagName!=='BUTTON')$('bPause').click();if(e.key==='c')$('bCam').click();if(!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){if(e.key==='e')$('bEmo').click();const m=EMO[e.key-1];if(m)doEmote(m[0])}if(e.key==='m'){ton(!cfg.ton);say(cfg.ton?'Ton an':'Ton aus',1500)}});
+$('slider').oninput=e=>watt(+e.target.value);$('slider').onpointerup=e=>e.target.blur(); // damit die Pfeiltasten wieder schalten und abbiegen
+$('minus').onclick=()=>watt(cfg.watt-10);$('plus').onclick=()=>watt(cfg.watt+10);
+addEventListener('keydown',e=>{if(lobby||e.target.tagName==='INPUT'||document.querySelector('dialog[open]'))return;const n=e.key==='ArrowUp'?1:e.key==='ArrowDown'?-1:0;if(n){e.preventDefault();control?shift(n):live.trainer||watt(cfg.watt+n*10)}const s=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;if(s){e.preventDefault();self.steer?.(s)}if(e.key===' '&&e.target.tagName!=='BUTTON')$('bPause').click();if(e.key==='c')$('bCam').click();if(!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){if(e.key==='e')$('bEmo').click();const m=EMO[e.key-1];if(m)doEmote(m[0])}if(e.key==='m'){ton(!cfg.ton);say(cfg.ton?'Ton an':'Ton aus',1500)}});
 /* Emotes: Knopfreihe, Tasten 1 bis 6, am Lenker blättert Y und löst nach kurzem Warten aus */
 const EMO=[['winken','Winken'],['jubeln','Jubeln'],['daumen','Daumen hoch'],['posen','Freihändig'],['muskeln','Muskeln'],['herz','Herz']];let emoAt=-1,emoT;
 const showEmo=on=>{$('emo').hidden=!on;$('bEmo').setAttribute('aria-expanded',on);emoAt=-1;clearTimeout(emoT);for(const b of $('emo').children)b.removeAttribute('data-on')};
@@ -1650,6 +1715,7 @@ const makeCourse=r=>{
     map:d=>({x:X(get(r.x,d)),z:Z(get(r.z,d))}),line:r.x.map((x,i)=>i%every&&i<n-1?'':X(x).toFixed()+','+Z(r.z[i]).toFixed()).filter(Boolean).join(' ')};
 };
 const rideTour=q=>{keepRide();course=null;cfg.tour=q.id;save();isle.use(q.id);$('dRoute').close();restart(lobby);tell('Los geht’s: '+q.name)};
+const rideFree=(...from)=>{const p=from.length?from:isle.here();keepRide();course=null;cfg.tour='frei';save();isle.free(...p);$('dRoute').close();restart(lobby);tell('Freie Fahrt: Wähle vor jeder Kreuzung mit den Pfeiltasten links und rechts, wohin es geht.',8000)};
 const ridePath=c=>{keepRide();course=c;isle.use('ring');$('dRoute').close();restart(lobby);tell('Los geht’s: '+c.name)};
 
 /* ================= Auswahl von Training und Strecke ================= */
@@ -1681,7 +1747,7 @@ const mini=(s,r)=>{ // kleine Übersicht: die ganze Karte mit dieser Strecke
   s.innerHTML=[['#10303a',5],['#fff6e6',2.5]].map(([q,w])=>`<polyline points="${line(r,160)}" fill="none" stroke="${q}" stroke-width="${w}" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`).join('');return s};
 const svg=()=>document.createElementNS('http://www.w3.org/2000/svg','svg');
 async function listRoutes(){
-  if(!isle)return;
+  if(!isle)return;$('bFree').setAttribute('aria-pressed',nowId()==='frei');
   const tours=isle.tours.map(asTour).sort((a,b)=>a.len-b.len),mine=(await own('routes')).map(asGpx),top=Math.max(...tours.map(r=>span(r).hi)),out=[];routes=[...tours,...mine];let group='';
   for(const r of routes){
     const g=r.gpx?'Eigene GPX-Strecken':SIZES.find(q=>r.len<q[1])[0];if(g!==group)out.push(el('h4',{textContent:group=g}));
@@ -1735,7 +1801,7 @@ async function openRoutes(){
   if(!isle)return;fileNote('','gpxMsg');$('dSet').close();shown=null;if(!$('dRoute').open)$('dRoute').showModal();await listRoutes();shown?.row.scrollIntoView({block:'center'});
   const c=isle.chart;if(!c.fine){c.fine=await c.sharpen();$('rRelief')?.setAttribute('href',c.fine)}
 }
-$('bRoute2').onclick=openRoutes;
+$('bRoute2').onclick=openRoutes;$('bFree').onclick=()=>rideFree();
 function openWork(){fileNote('');if(!$('dWork').open)$('dWork').showModal();return listPlans()}
 const load=(id,store,read,list,msg)=>$(id).onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;fileNote('',msg);
   try{if(f.size>40e6)throw Error('Die Datei ist zu groß.');const o=read(await f.text(),f.name);await put(store,o);if(store==='routes')shown=o;await list();fileNote('„'+o.name+'“ ist geladen und steht jetzt in der Liste.',msg)}catch(x){fileNote('Laden fehlgeschlagen. '+x.message,msg)}};
@@ -1899,9 +1965,10 @@ $('bSky').onclick=$('bSky2').onclick=()=>{$('dSet').close();showSky();$('dSky').
 const underway=()=>ride.t>1&&!ride.done; // eine angefangene Fahrt wartet
 function showStart(){
   if(!lobby)return;
-  $('oRoute').textContent=course?course.name+', '+dec(course.len/1000)+' km':isle?isle.now.name+', '+dec(isle.now.LEN/1000)+' km':'Inselrunde';
+  $('oRoute').textContent=course?course.name+', '+dec(course.len/1000)+' km':isle?isle.now.name+(isle.now.LEN<1/0?', '+dec(isle.now.LEN/1000)+' km':', du wählst den Weg'):'Inselrunde';
   $('bRoute').disabled=!ready;
-  if(ready&&$('oMini').dataset.id!==nowId()){const c=isle.chart,r=document.documentElement.style;r.setProperty('--relief',`url(${c.relief})`);r.setProperty('--chart',(c.x1-c.x0)/(c.z1-c.z0));
+  if(nowId()==='frei'){$('oMini').toggleAttribute('hidden',true);$('oMini').dataset.id='frei'}
+  else if(ready&&$('oMini').dataset.id!==nowId()){const c=isle.chart,r=document.documentElement.style;r.setProperty('--relief',`url(${c.relief})`);r.setProperty('--chart',(c.x1-c.x0)/(c.z1-c.z0));
     $('oMini').dataset.id=nowId();$('oMini').toggleAttribute('hidden',!!course);if(!course)mini($('oMini'),asTour(isle.now))}
   $('oWork').textContent=work?work.plan.name+', '+Math.round(total(work.plan.steps)/60)+' min':'Ohne, einfach fahren';$('bNoPlan').hidden=!work;
   $('oStrava').textContent=strava.refresh?'Mit Strava verbunden'+(strava.name?' als '+strava.name:''):'Strava ist nicht verbunden';
