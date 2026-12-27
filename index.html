@@ -1037,8 +1037,47 @@ const myRider=()=>rider(fit.cJersey,fit.cAccent,fit.cFrame,fit.cSkin,fit.cHair,{
 let me=myRider();S.add(me.g);
 const dress=()=>{const old=me.g;me=myRider();me.g.position.copy(old.position);me.g.rotation.copy(old.rotation);S.remove(old);S.add(me.g);if(spirit)S.remove(spirit.g);
  const gone=spirit?.g;spirit=null;for(const o of[old,gone])o?.traverse(q=>{if(q.isMesh){q.geometry.dispose();q.material.dispose()}})};
-const BOTS=[['Mika',1.9,70,0x245fa8,0xf2c23a,-14,-1.5,'#e0ac86'],['Lotte',2.2,62,0xf0b92c,0x1d3c48,24,2.7,'#d9a27c'],['Emre',2.45,74,0x5b3a96,0xf4f2ec,11,-.6,'#b57a52'],['Ida',2.75,60,0xf4f2ec,0xd1402e,46,1.4,'#e6b792'],['Bo',3.1,78,0x15805f,0xf2c23a,70,-1.2,'#7a4a30']]
- .map(([name,wkg,kg,j,h,d,x,sk])=>{const r=rider(j,h,h,sk,{Lotte:'#a8743a',Ida:'#7a3f22',Emre:'#17130f',Bo:'#17130f'}[name]);S.add(r.g);return{name,wkg,kg,r,d,x,v:6,st:d}});
+/* Mitfahrer. Die Gruppe (GROUP) fährt mit deiner gemittelten Leistung und bleibt in deiner Nähe. Die anderen (ROAD) sind langsamer oder schneller unterwegs;
+   wer außer Sicht ist, taucht als neuer Fahrer vor oder hinter dir wieder auf. So bleibt die Straße auf jeder Länge belebt, ohne mehr Rechenlast. */
+const bot=(name,j,h,skin,hair)=>{const r=rider(j,h,h,skin,hair);S.add(r.g);return{name,r,d:0,x:0,v:6,off:0}};
+const GROUP=[['Mika',0x245fa8,0xf2c23a,'#e0ac86'],['Lotte',0xf0b92c,0x1d3c48,'#d9a27c','#a8743a'],['Emre',0x5b3a96,0xf4f2ec,'#b57a52','#17130f'],['Ida',0xf4f2ec,0xd1402e,'#e6b792','#7a3f22'],['Bo',0x15805f,0xf2c23a,'#7a4a30','#17130f']].map(q=>bot(...q));
+const ROAD=[[0xd96a8c,0xf4f2ec,'#e0ac86','#c79a4a'],[0x2f8fb5,0x14323f,'#b57a52'],[0x9aa53a,0xf4f2ec,'#d9a27c','#7a3f22'],[0x23272b,0xff7a2e,'#e6b792'],[0xc7502c,0xf2dfb2,'#7a4a30','#17130f'],[0x7fc4b8,0x23424a,'#d9a27c','#a8743a'],[0x8d2f45,0xf2c23a,'#e0ac86']].map((q,i)=>({...bot('',...q),fast:i>4}));
+const BOTS=[...GROUP,...ROAD],NAMES='Anna,Ben,Carla,David,Elif,Finn,Greta,Hugo,Ines,Jan,Karim,Lea,Malik,Nora,Oskar,Pia,Quentin,Rosa,Samir,Tilda,Uwe,Vera,Willi,Yara,Zoe'.split(',');
+const pack={d:0,v:6,w:150,turn:0}, chance=(a,b)=>a+Math.random()*(b-a);
+const SPOT=i=>9-i*4.5; // Plätze in der Gruppe, von vorn nach hinten
+function enter(b,d){ // als neuer Fahrer auf die Straße kommen
+  const free=NAMES.filter(n=>!ROAD.some(o=>o.name===n));b.name=free[Math.random()*free.length|0];
+  b.d=d;b.x=b.fast?chance(-2.2,-1.7):chance(2.7,3.1);b.kg=chance(58,82);
+  b.w=Math.max(b.fast?150:40,Math.max(80,pack.w)*(b.fast?chance(1.6,2.3):chance(.35,.6))*(b.kg+9)/my.mass);b.v=ride.v*(b.fast?1.2:.8);
+}
+const ahead=()=>Math.max(ride.d+250,...ROAD.filter(b=>!b.fast).map(b=>b.d))+chance(50,130);
+function gather(){ // Aufstellung am Start
+  Object.assign(pack,{d:ride.d+7,v:Math.max(5,ride.v),w:live.trainer?150:cfg.watt,turn:0});
+  GROUP.sort((a,b)=>a.seat-b.seat).forEach((b,i)=>{b.seat=b.spot=i;b.off=SPOT(i);b.x=i%2?.25:-.3;b.d=pack.d+b.off;b.v=pack.v});
+  let a=ride.d+60,z=ride.d-40;for(const b of ROAD)b.fast?enter(b,z-=chance(60,140)):enter(b,a+=chance(50,110));
+}
+function mates(dt,w){
+  pack.w+=(w-pack.w)*Math.min(1,dt/(w>pack.w?45:8)); // nach oben träge, damit du mit einem Antritt wegkommst
+  const e=ride.d+7-pack.d,pull=Math.abs(e)<6?0:e-6*Math.sign(e); // im Umkreis von 6 m fährt die Gruppe frei
+  pack.v=push(pack.v,pack.w*(1+clamp(pull/40,-.75,.8)),my.mass,slope(pack.d),my.cda*.86,dt,my.crr);
+  if(pull>8)pack.v=Math.max(pack.v,Math.min(ride.v+pull*.03,ride.v+1.5));else if(pull<-25)pack.v=Math.min(pack.v,ride.v+1);
+  pack.d=Math.max(pack.d+pack.v*dt,ride.d-45); // hinter der Kamera darf sie unbemerkt aufschließen
+  if(ride.v>3&&(pack.turn+=dt)>50){pack.turn=0;for(const b of GROUP)b.spot=(b.spot+4)%5} // Führungswechsel: vorn raus, hinten anstellen
+  for(const b of GROUP){
+    const to=SPOT(b.spot)-b.off,back=to<-6,was=b.d;b.off+=clamp(to,-.9*dt,.45*dt);b.x+=clamp((back?-1.5:b.spot%2?.25:-.3)-b.x,-.5*dt,.5*dt);
+    b.d=pack.d+b.off;b.v=Math.max(0,(b.d-was)/dt);
+  }
+  for(const b of ROAD){
+    const gr=slope(b.d);b.v=push(b.v,b.w*(gr>2?1.12:gr<-3?.35:1),b.kg+9,gr,.32,dt);b.d+=b.v*dt;const g=b.d-ride.d;
+    if(b.fast?g>350||g<-400:g<-60||g>1300)enter(b,b.fast?ride.d-chance(50,220):ahead());
+  }
+}
+function reroute(d){ // Ab d führt der Weg jetzt woanders hin: alle, die schon weiter sind, hinter dir einreihen
+  if(pack.d+SPOT(0)>d)pack.d=Math.min(pack.d,ride.d-18);for(const b of GROUP)b.d=pack.d+b.off;
+  for(const b of ROAD)if(b.d>d){b.d=ride.d-chance(30,55);if(!b.fast)b.w=pack.w*1.5}
+}
+const seen=b=>{const g=b.d-ride.d;return !garage&&g>-30&&g<320&&(!lobby||Math.abs(g)>9)&&!(course&&(b.d<0||b.d>course.len))};
+GROUP.forEach((b,i)=>b.seat=i);
 /* Der Geist: dein eigener Fahrer, durchscheinend und ohne Schatten */
 let spirit=null;
 const haunt=()=>{spirit=myRider();spirit.step(0,0,0);spirit.g.traverse(q=>{if(!q.isMesh)return;q.castShadow=false;const m=q.material;if(m.transparent)return;
@@ -1183,7 +1222,7 @@ const lapDone=()=>{ // Runde oder GPX-Strecke zu Ende: mit der Bestzeit vergleic
   ride.laps.push({t:+t.toFixed(1),rec});ride.lapT=0;ride.lapReal=0;ride.trace=[0];
   return clock(t)+(!old?'. Deine erste Bestzeit!':rec?'. Neue Bestzeit, '+dec(old-t)+' s schneller!':', '+dec(t-old)+' s hinter der Bestzeit.')};
 const NS='http://www.w3.org/2000/svg',dot=(r,c)=>{const e=document.createElementNS(NS,'circle');e.setAttribute('r',r);e.setAttribute('fill',c);e.setAttribute('stroke','#10303a');e.setAttribute('stroke-width',14);return e};
-for(const b of BOTS)b.dot=dot(40,'#ffd24a');const myDot=dot(66,'#ff5a3c'),ghostDot=dot(50,'#bfe9ff');
+for(const b of BOTS)b.dot=dot(b.fast===undefined?40:28,'#ffd24a');const myDot=dot(66,'#ff5a3c'),ghostDot=dot(50,'#bfe9ff');
 const land=`<image href="${relief}" x="-1080" y="-1080" width="${2160*GX/G}" height="2160"/>${roads.map(r=>`<poly${r.closed?'gon':'line'} points="${xy(r)}" fill="none" stroke="#10303a" stroke-opacity=".45" stroke-width="20" stroke-linejoin="round"/>`).join('')}`;
 const mine=()=>`<polygon points="${xy(way)}" fill="none" stroke="#10303a" stroke-opacity=".35" stroke-width="66" stroke-linejoin="round"/><polygon points="${xy(way)}" fill="none" stroke="#fff6e6" stroke-width="40" stroke-linejoin="round"/>`;
 const frame=()=>{ // Ausschnitt der Karte: die Hauptinsel oder so viel, wie die Strecke braucht
@@ -1205,7 +1244,7 @@ const hud=(w,cad,grade)=>{
   ghostDot.style.display=g?'':'none';$('sG').hidden=!g;if(g)$('sG').textContent=Math.abs(gap)<.5?'Gleichauf mit dem Geist':dec(Math.abs(gap),Math.abs(gap)<10?1:0)+' s '+(gap<0?'vor':'hinter')+' dem Geist';
   $('doneR').setAttribute('width',(ride.d%lap())/lap()*1000);showWork();showShift();
   for(const[e,d]of[...BOTS.map(b=>[b.dot,b.d]),...(g?[[ghostDot,gd]]:[]),[myDot,ride.d]]){const p=course?course.map(d):at(d,_a);const k=course?1:MAP;e.setAttribute('cx',p.x*k);e.setAttribute('cy',p.z*k)}
-  $('rank').innerHTML=[...BOTS.map(b=>[b.name,b.d]),...(g?[['Geist',gd]]:[]),['Du',ride.d,1]].sort((a,b)=>b[1]-a[1]).map(([n,d,m],i)=>`<li${m?' class="me"':''}><span>${i+1}. ${n}</span><span>${m?'':(d>ride.d?'+':'−')+Math.abs(Math.round(d-ride.d))+' m'}</span></li>`).join('');
+  $('rank').innerHTML=[...BOTS.map(b=>[b.name,b.d]),...(g?[['Geist',gd]]:[]),['Du',ride.d,1]].sort((a,b)=>Math.abs(a[1]-ride.d)-Math.abs(b[1]-ride.d)).slice(0,8).sort((a,b)=>b[1]-a[1]).map(([n,d,m])=>`<li${m?' class="me"':''}><span>${n}</span><span>${m?'':(d>ride.d?'+':'−')+Math.abs(Math.round(d-ride.d))+' m'}</span></li>`).join('');
 };
 /* ================= Schleife ================= */
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -1217,14 +1256,14 @@ const tick=dt=>{
   if(!live.trainer&&w)w+=Math.sin(now/900)*4+Math.sin(now/370)*3;
   if(!paused){
     ride.t+=dt;ride.lapT+=dt;if(live.trainer)ride.lapReal+=dt;
-    const all=[{d:ride.d},...BOTS],draft=d=>all.some(o=>o.d-d>1.5&&o.d-d<7)?.23:.32;
-    ride.v=push(ride.v,w,mass,grade,my.cda*draft(ride.d)/.32,dt,my.crr);
+    const draft=BOTS.some(o=>o.d-ride.d>1.5&&o.d-ride.d<7)?.72:1;
+    ride.v=push(ride.v,w,mass,grade,my.cda*draft,dt,my.crr);
     const was=ride.d,y0=high(was);ride.d+=ride.v*dt;const dy=high(ride.d)-y0;if(dy>0)ride.up+=dy;
     if(Math.floor(was/lap())===Math.floor(ride.d/lap()))while(ride.trace.length*GEIST_S<=ride.lapT)ride.trace.push(ride.d%lap());
     if(course){if(ride.d>=course.len)finish('Strecke geschafft: '+course.name+' in '+lapDone())}
     else if(Math.floor(was/LEN)<Math.floor(ride.d/LEN))say('Runde in '+lapDone(),7000)
     if(!course)for(const[n,d]of way.marks)if(was%LEN<d&&ride.d%LEN>=d)say(n+' geschafft. Jetzt rollen lassen!');
-    for(const b of BOTS){const gr=slope(b.d),k=1+clamp((ride.d+b.st*1.5-b.d)/500,-.45,.6);b.w=b.wkg*b.kg*k*(gr>2?1.12:gr<-3?.35:1);b.v=push(b.v,b.w,b.kg+9,gr,draft(b.d),dt);b.d+=b.v*dt;b.r.step(dt,b.v,gr<-3?0:82)}
+    if(dt>0)mates(dt,w);for(const b of BOTS)if(seen(b))b.r.step(dt,b.v,b.v<1||slope(b.d)<-3?0:82);
     me.step(dt,ride.v,cad);
     if(live.trainer)ride.real+=dt;
     if((logT+=dt)>=1&&!ride.done){logT%=1;const y=high(ride.d),q=course?null:at(ride.d,_a); // Zeit, Meter, Höhe, Watt, Trittfrequenz, Puls, Ort auf der Insel
@@ -1233,7 +1272,7 @@ const tick=dt=>{
   erg=goal!==null&&!noErg&&!!control;pedal+=(cad-pedal)*Math.min(1,dt);
   if(goal!==null&&!noErg&&!paused)target(goal);else simulate(paused?0:grade);
   const rock=paused?0:Math.min(1,ride.v/5);
-  put(me,ride.d,1.5,bend(ride.d,ride.v)*rock);for(const b of BOTS)put(b.r,b.d,b.x,bend(b.d,b.v)*rock);
+  put(me,ride.d,1.5,bend(ride.d,ride.v)*rock);for(const b of BOTS)if(b.r.g.visible=seen(b))put(b.r,b.d,b.x,bend(b.d,b.v)*rock);
   const p=me.g.position;dirAt(ride.d,Rt);
   if(lobby){const a=still?.7:now/14000+.7;want.set(p.x+Math.sin(a)*5.2,p.y+1.7,p.z+Math.cos(a)*5.2);want.y=Math.max(want.y,ground(want.x,want.z)+.8);wl.copy(p);wl.y+=.8} // Startbildschirm: langsam um den Fahrer
   else if(cam===0){at(ride.d-6.2,want);want.x-=Rt.z*2;want.z+=Rt.x*2;want.y+=2.35;at(ride.d+9,wl);wl.x-=Rt.z*.7;wl.z+=Rt.x*.7;wl.y+=1.1}
@@ -1242,7 +1281,7 @@ const tick=dt=>{
   const e=first||cam===2?1:1-Math.exp(-dt*7);eye.lerp(want,e);look.lerp(wl,e);first=false;me.g.visible=lobby||cam!==2;
   if(garage){me.g.visible=true;me.step(dt,0,28);if(!drag)spin+=dt*.18;const a=Math.atan2(Rt.x,Rt.z)+spin;
     eye.set(p.x+Math.sin(a)*gDist,p.y+1.35,p.z+Math.cos(a)*gDist);eye.y=Math.max(eye.y,ground(eye.x,eye.z)+.5);look.copy(p);look.y+=.93}
-  for(const b of BOTS)b.r.g.visible=!garage;spook(dt);
+  spook(dt);
   C.position.copy(eye);C.lookAt(look);sky.position.copy(eye);world(dt,eye,ride.d);sun.target.position.copy(p);sun.position.copy(p).addScaledVector(SUN,120);
   boats.forEach((b,i)=>{b.position.y=Math.sin(now/900+i)*.3;b.rotation.z=Math.sin(now/1100+i*2)*.06});
   shownW+=(w-shownW)*Math.min(1,dt*4);if((hudT+=dt)>.2){hudT=0;hud(paused?0:shownW,paused?0:cad,grade)}
@@ -1257,9 +1296,9 @@ let prev=0;const loop=t=>{const raw=(t-prev)/1000||0,dt=Math.min(.1,raw);prev=t;
 const LAP=[]; // Steigungen der gewählten Strecke für die Schätzung in der Garage
 for(const q of TOURS)q.marks=PASS.flatMap(([n,d,,r=ring])=>{const p=on(r,()=>at(d)),o=[];q.P.forEach((a,i)=>{if(Math.hypot(a.x-p.x,a.z-p.z)<4&&!(i*q.STEP-(o.at(-1)?.[1]??-99)<50))o.push([n,i*q.STEP])});return o}).filter(m=>on(q,()=>at(m[1]-300).y<at(m[1]).y-6)).sort((a,b)=>a[1]-b[1]).filter((m,i,l)=>!i||m[1]-l[i-1][1]>250); // nur bergauf erreichte Höhen, welche Passhöhen auf der Strecke liegen
 isle={tours:TOURS,get now(){return way},use(id){use(TOURS.find(q=>q.id===id)||TOURS[0]);LAP.length=0;startGate.put(0);for(const c of chunks)c.k=undefined;wT=9;first=true;drawCourse()}};
-isle.use(cfg.tour);applySky();
-self.__sim={cfg,inGear,setPedal(v){pedal=v},ride,isle,roads,joints,TOURS,samp,D,BOTS,get LEN(){return LEN},TOP,tick,gradeAt,readBike,live,ground,get P(){return P},get me(){return me},get my(){return my},push,herd,pods,C,R,S,drawCourse,shot(){first=true;hudT=1;wT=9;tick(.016);R.render(S,C)},setCam(c){cam=c}};
-restart=keepWork=>{keepRide();Object.assign(ride,{d:0,v:5,t:0,up:0,lapT:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[]});for(const b of BOTS){b.d=b.st;b.v=6}first=true;logT=0;if(work)keepWork===true?startWork(work.plan):stopWork();setPause(false)};
+isle.use(cfg.tour);applySky();gather();
+self.__sim={gather,reroute,pack,GROUP,ROAD,seen,cfg,inGear,setPedal(v){pedal=v},ride,isle,roads,joints,TOURS,samp,D,BOTS,get LEN(){return LEN},TOP,tick,gradeAt,readBike,live,ground,get P(){return P},get me(){return me},get my(){return my},push,herd,pods,C,R,S,drawCourse,shot(){first=true;hudT=1;wT=9;tick(.016);R.render(S,C)},setCam(c){cam=c}};
+restart=keepWork=>{keepRide();Object.assign(ride,{d:0,v:5,t:0,up:0,lapT:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[]});gather();first=true;logT=0;if(work)keepWork===true?startWork(work.plan):stopWork();setPause(false)};
 $('bCam').onclick=()=>{cam=(cam+1)%3;first=true};
 
 /* ================= Garage: Fahrer und Rad anpassen ================= */
@@ -1642,10 +1681,10 @@ $('bPlan').onclick=()=>{openWork();$('dWork').scrollTop=0};$('bRoute').onclick=a
 for(const d of document.querySelectorAll('dialog'))d.addEventListener('close',showStart);
 showGear();setInterval(()=>{if(lobby||$('dTrain').open)showGear()},500);
 
-self.claude?.hot?.snapshot(()=>({d:ride.d,v:ride.v,t:ride.t,up:ride.up,lapT:ride.lapT,trace:ride.trace,lapReal:ride.lapReal,laps:ride.laps,b:self.__sim?.BOTS.map(b=>b.d)}));
+self.claude?.hot?.snapshot(()=>({d:ride.d,v:ride.v,t:ride.t,up:ride.up,lapT:ride.lapT,trace:ride.trace,lapReal:ride.lapReal,laps:ride.laps}));
 const start=s=>{if(s?.d)for(const k of['d','v','t','up','lapT','trace','lapReal','laps'])ride[k]=s[k]??ride[k];
   if(!T)return $('loadmsg').textContent='Die 3D-Bibliothek konnte nicht geladen werden. Bitte Verbindung prüfen und neu laden.';
-  setTimeout(()=>{try{build();if(s?.b)self.__sim.BOTS.forEach((b,i)=>b.d=s.b[i]);ready=true;$('loadmsg').textContent='';showStart()}catch(e){console.error(e);$('loadmsg').textContent='3D lässt sich hier nicht starten: '+e.message}},30)};
+  setTimeout(()=>{try{build();if(s)self.__sim.gather();ready=true;$('loadmsg').textContent='';showStart()}catch(e){console.error(e);$('loadmsg').textContent='3D lässt sich hier nicht starten: '+e.message}},30)};
 self.claude?.hot?.ready?self.claude.hot.ready(start):start(self.claude?.hot?.data);
 }
 </script>
