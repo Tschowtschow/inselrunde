@@ -4,7 +4,7 @@ Die Inselrunde ist eine öffentliche Seite ohne eigenen Server. Strava verlangt 
 Kennwort, das Client Secret. Deshalb steht es in einem kleinen Vermittler bei Cloudflare und nie in diesem Repo.
 
 Voraussetzung ist ein bezahltes Strava-Abo, denn Strava gibt den API-Zugang seit Juni 2026 nur noch damit frei.
-Ohne Abo geht es auch: Fahrt in der App als TCX speichern und auf https://www.strava.com/upload/select hochladen.
+Ohne Abo geht es auch: Der Knopf „Zu Strava“ an der Fahrt speichert die Datei und öffnet https://www.strava.com/upload/select.
 
 1. **Strava-App anlegen** auf https://www.strava.com/settings/api. Bei „Authorization Callback Domain“
    `tschowtschow.github.io` eintragen, ohne https und ohne Pfad. Client-ID und Client Secret offen lassen.
