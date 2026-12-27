@@ -108,7 +108,7 @@ const startDevil=()=>{const q=devil();q.g.visible=true;const o={d:ride.d+95,x:5.
 
 /* Schafstau. Wer nicht klingelt, kommt trotzdem ungebremst durch: Die Schafe springen im letzten Moment zur Seite */
 const flock=later(()=>Array.from({length:13},(_,i)=>{const m=beast.schaf.make();m.g.scale.setScalar(i%5===2?.68:rand(.92,1.12));m.g.visible=false;S.add(m.g);return m}));
-const horn=document.createElement('button');horn.className='go';horn.textContent='Klingeln (K)';horn.hidden=true;horn.style.justifySelf='center';document.querySelector('.low')?.prepend(horn);
+const horn=document.createElement('button');horn.className='go';horn.textContent='Klingeln (B)';horn.hidden=true;horn.style.justifySelf='center';document.querySelector('.low')?.prepend(horn);
 const ring=()=>{bell();act?.bell?.()};horn.onclick=ring;
 const startFlock=()=>{const F=flock(),d0=ride.d+230,Q=F.map((m,i)=>({m,d:d0+rand(-5,5),x:-3.6+7.2*(i+.5)/F.length+rand(-.3,.3),v:0,a:rand(-PI,PI),ph:rand(0,6),out:0}));let said=0,rung=0;Q.forEach(q=>q.m.g.visible=true);
  return{g:Q[5].m.g,end(){for(const q of Q)q.m.g.visible=false;horn.hidden=true},
@@ -212,7 +212,8 @@ let holiday=null,met=false;const beach=()=>{if(holiday===null&&memo.kuh){holiday
  if(!holiday)return;const l=holiday.g.position.distanceTo(api.me.g.position);holiday.g.visible=l<600;if(l<40&&!met){met=true;say('Die Kuh! Mit Sonnenbrille. Ihr geht es gut.',5000);for(const f of[562,845])tone('triangle',f,f*.995,0,.6,.1,pan(holiday.g.position))}holiday.hd.rotation.x=Math.sin(clock.value*2.4)*.09;holiday.hd.rotation.y=Math.sin(clock.value*.5)*.3};
 
 /* ================= Geheimcodes: während der Fahrt tippen ================= */
-let costume='',worn=null,typed='';const WORDS={einrad:'Ein Rad reicht.',delfin:'Jetzt wird geschwommen.',zwerg:'Mütze sitzt.'};
+let costume='',worn=null,typed='';// Die Wörter dürfen keine Taste enthalten, die index.html schon belegt (c, e, k, m, Ziffern)
+const WORDS={solo:['einrad','Ein Rad reicht.'],aqua:['delfin','Jetzt wird geschwommen.'],hut:['zwerg','Mütze sitzt.']};
 const cap=(c,r=.112)=>{const q=mesh(new T.SphereGeometry(1,24,14,0,2*PI,0,PI*.52).scale(r,r*1.05,r*1.25),std(c,{roughness:.35}));return q};
 const outfits={
  einrad(){const f=person({top:cfg.fit.cJersey,legs:'#15181c',skin:cfg.fit.cSkin,shoe:cfg.fit.cShoe}),w=group(f.g,0,.34),ch=std(0xc9ced1,{metalness:.9,roughness:.25}),dk=std(0x14171a);mesh(new T.TorusGeometry(.322,.02,10,44).rotateY(PI/2),dk,w);mesh(new T.TorusGeometry(.3,.012,8,44).rotateY(PI/2),ch,w);for(let i=0;i<14;i++)mesh(new T.CylinderGeometry(.002,.002,.3,4).translate(0,.15,0).rotateX(i/14*2*PI),ch,w);
@@ -224,8 +225,8 @@ const outfits={
  zwerg(){const g=new T.Group();g.over=true;const k=(cfg.fit.cm||180)/180,h=mesh(new T.ConeGeometry(.135,.46,20).translate(0,.2,0),std(0xc92a1e,{roughness:.8}),g);h.position.set(0,1.62*k+.03,.3*k);h.rotation.x=-.25;mesh(new T.SphereGeometry(.05,12,10),china(),h,0,.44);return{g,step(){}}}};
 const undress=()=>{if(!worn)return;for(const c of worn.host.children)c.visible=true;worn.host.remove(worn.o.g);worn=null};
 const wear=dt=>{const g=api.me.g;if(worn&&(worn.host!==g||worn.id!==costume||api.garage))undress();if(!costume||api.garage)return;if(!worn){const o=outfits[costume]();if(!o.g.over)for(const c of g.children)c.visible=false;g.add(o.g);worn={host:g,id:costume,o}}worn.o.step(dt,api.paused?0:ride.v)};
-addEventListener('keydown',e=>{if(api.lobby||/INPUT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]')||e.key.length!==1)return;const k=e.key.toLowerCase();if(k==='k'&&!e.repeat)ring();typed=(typed+k).slice(-12);
- for(const w in WORDS)if(typed.endsWith(w)){typed='';costume=costume===w?'':w;say(costume?WORDS[w]+' Noch einmal tippen, und alles ist wie vorher.':'Alles wieder normal.',4000);sound.tone&&giggle()}});
+addEventListener('keydown',e=>{if(api.lobby||/INPUT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]')||e.key.length!==1)return;const k=e.key.toLowerCase();if(k==='b'&&!e.repeat)ring();typed=(typed+k).slice(-12);
+ for(const w in WORDS)if(typed.endsWith(w)){typed='';const[id,text]=WORDS[w];costume=costume===id?'':id;say(costume?text+' Noch einmal tippen, und alles ist wie vorher.':'Alles wieder normal.',4000);sound.tone&&giggle()}});
 
 /* ================= Geheim ================= */
 /* Zwerge: Straße, Anteil der Länge, Seite. Gefundene merkt sich der Browser */
@@ -233,7 +234,7 @@ const GNOMES=[['ring',.107,1],['ring',.655,-1],['tal',.46,1],['hirsch',.52,-1],[
 const gnomeG=later(()=>{const b=merge([lathe([[.17,0],[.19,.05],[.185,.2],[.15,.34],[.08,.42],[.01,.43]].reverse(),(x,y)=>y>.17&&y<.215?'#3a2617':'#2f6fa8'),tint(new T.SphereGeometry(.1,16,12).translate(0,.47,0),'#e8b48c'),tint(new T.SphereGeometry(1,14,10).scale(.095,.14,.06).translate(0,.39,.075),'#f7f4ec'),tint(new T.SphereGeometry(.026,10,8).translate(0,.475,.1),'#e09070'),tint(new T.ConeGeometry(.115,.34,18).rotateX(-.12).translate(0,.68,-.015),'#cf2b1f'),...[-1,1].map(s=>tint(new T.SphereGeometry(1,10,8).scale(.055,.04,.09).translate(s*.08,.03,.06),'#4a2f1c')),tint(new T.TorusGeometry(.075,.012,6,20).translate(.19,.16,.1),'#22262a')]);return b});
 let gnomes=null;const garden=()=>{gnomes??=GNOMES.flatMap(([id,f,s],n)=>{const r=byId[id];if(!r)return[];for(let k=0;k<60;k++){const i=(Math.round(r.N*f)+k*2)%r.N,p=r.P[i],q=r.right[i];for(const o of[6.6,7.6,9]){const x=p.x+q.x*o*s,z=p.z+q.z*o*s,y=ground(x,z);if(Math.abs(y-p.y)>1.4||y<2.5||!free(x,z,8)||treesAt(x,z))continue;const m=mesh(gnomeG(),skinM(),S,x,y-.02,z);m.scale.setScalar(1.25);m.rotation.y=Math.atan2(p.x-x,p.z-z);return[{m,n}]}}return[]});
  memo.zwerge??=[];const p=api.me.g.position;for(const g of gnomes){const l=g.m.position.distanceTo(p);g.m.visible=l<260;if(l<9.5&&!api.lobby&&!memo.zwerge.includes(g.n)){memo.zwerge.push(g.n);keep();giggle();const n=memo.zwerge.length;
-   if(n>=gnomes.length){say('Alle '+gnomes.length+' Gartenzwerge gefunden! Das Geheimwort heißt „zwerg“.',12000);party=7}else say('Gartenzwerg entdeckt: '+n+' von '+gnomes.length,4500)}}};
+   if(n>=gnomes.length){say('Alle '+gnomes.length+' Gartenzwerge gefunden! Das Geheimwort heißt „hut“.',12000);party=7}else say('Gartenzwerg entdeckt: '+n+' von '+gnomes.length,4500)}}};
 let party=0;const cheer=dt=>{if(party<=0)return;const was=Math.floor(party*1.6);party-=dt;if(Math.floor(party*1.6)!==was){at(ride.d+45,_q);firework(_q.x+rand(-18,18),_q.y+rand(14,24),_q.z+rand(-18,18))}};
 /* Die Ente vor Nordhafen */
 let duck=null,duckAt=0;const bath=dt=>{const p=api.me.g.position,t=TOWNS[1];if(!duck){if(Math.hypot(p.x-t.x,p.z-t.z)>900)return;const r=t.on;duck=false;
