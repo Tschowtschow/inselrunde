@@ -362,6 +362,7 @@ body.garage #hud{visibility:hidden}
   <h3>Unterwegs</h3>
   <label class="set"><span><b>Ortsschildsprints</b><small>Mitfahrer fordern dich ab und zu zum Sprint heraus</small></span><input id="sprints" type="checkbox"></label>
   <label class="set"><span><b>Zufallsereignisse</b><small>Lieferaufträge, Ausreißer und Wetterumschwünge</small></span><input id="events" type="checkbox"></label>
+  <label class="set"><span><b>Trainer Jochen</b><small>Treibt dich in Workouts über Funk an, nicht immer höflich</small></span><input id="jochen" type="checkbox"></label>
   <h3>Ton und Bild</h3>
   <label class="set"><span><b>Ton</b><small>Auch mit der Taste M</small></span><input id="ton" type="checkbox"></label>
   <label class="set"><span><b>Lautstärke</b></span><input id="laut" type="range" min="5" max="100" step="5"></label>
@@ -425,37 +426,38 @@ body.garage #hud{visibility:hidden}
   <header><div class="gh"><h2 id="gTitle" tabindex="-1" autofocus></h2><p id="gPurse"></p><button id="gOther"></button><button data-close class="x" aria-label="Schließen">✕</button></div><div class="tabs" id="gTabs" role="tablist"></div><dl id="gStats"></dl></header>
   <div id="gBody" role="tabpanel"></div><div id="gBuy" hidden><p id="gBuyText" role="status"></p><button id="gBuyGo" class="go"></button></div></div></dialog>
 
-<script src="tiere.js?v=20261229d"></script>
-<script src="tiere-formen.js?v=20261229d" async></script>
+<script src="tiere.js?v=20261230a"></script>
+<script src="tiere-formen.js?v=20261230a" async></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="welt.js?v=20261229d"></script>
-<script src="welt-deko.js?v=20261229d"></script>
-<script src="welt-strassen.js?v=20261229d"></script>
-<script src="frankfurt.js?v=20261229d"></script>
-<script src="accounts.js?v=20261229d"></script>
-<script src="trikots.js?v=20261229d"></script>
-<script src="eastereggs.js?v=20261229d"></script>
-<script src="aufgaben.js?v=20261229d"></script>
-<script src="emotes.js?v=20261229d"></script>
-<script src="raeder.js?v=20261229d"></script>
-<script src="fahrer.js?v=20261229d"></script>
-<script src="album.js?v=20261229d"></script>
-<script src="publikum.js?v=20261229d"></script>
-<script src="nordstadt.js?v=20261229d"></script>
-<script src="bergwertung.js?v=20261229d"></script>
-<script src="liga.js?v=20261229d"></script>
-<script src="rundfahrt.js?v=20261229d"></script>
-<script src="kapitel.js?v=20261229d"></script>
-<script src="faehigkeiten.js?v=20261229d"></script>
-<script src="kampagne.js?v=20261229d"></script>
-<script src="rennen.js?v=20261229d"></script>
-<script src="insel.js?v=20261229d"></script>
-<script src="geist.js?v=20261229d"></script>
-<script src="loeschen.js?v=20261229d"></script>
-<script src="karriere.js?v=20261229d"></script>
-<script src="ereignisse.js?v=20261229d"></script>
-<script src="freunde.js?v=20261229d"></script>
-<script src="workouts.js?v=20261229d"></script>
+<script src="welt.js?v=20261230a"></script>
+<script src="welt-deko.js?v=20261230a"></script>
+<script src="welt-strassen.js?v=20261230a"></script>
+<script src="frankfurt.js?v=20261230a"></script>
+<script src="accounts.js?v=20261230a"></script>
+<script src="trikots.js?v=20261230a"></script>
+<script src="eastereggs.js?v=20261230a"></script>
+<script src="aufgaben.js?v=20261230a"></script>
+<script src="jochen.js?v=20261230a"></script>
+<script src="emotes.js?v=20261230a"></script>
+<script src="raeder.js?v=20261230a"></script>
+<script src="fahrer.js?v=20261230a"></script>
+<script src="album.js?v=20261230a"></script>
+<script src="publikum.js?v=20261230a"></script>
+<script src="nordstadt.js?v=20261230a"></script>
+<script src="bergwertung.js?v=20261230a"></script>
+<script src="liga.js?v=20261230a"></script>
+<script src="rundfahrt.js?v=20261230a"></script>
+<script src="kapitel.js?v=20261230a"></script>
+<script src="faehigkeiten.js?v=20261230a"></script>
+<script src="kampagne.js?v=20261230a"></script>
+<script src="rennen.js?v=20261230a"></script>
+<script src="insel.js?v=20261230a"></script>
+<script src="geist.js?v=20261230a"></script>
+<script src="loeschen.js?v=20261230a"></script>
+<script src="karriere.js?v=20261230a"></script>
+<script src="ereignisse.js?v=20261230a"></script>
+<script src="freunde.js?v=20261230a"></script>
+<script src="workouts.js?v=20261230a"></script>
 <script>
 {
 const $=i=>document.getElementById(i), T=self.THREE;
@@ -467,7 +469,7 @@ const smooth=(v,a,b)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
 let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
 
 /* ================= Einstellungen und Fahrzustand ================= */
-const cfg={kg:75,bike:9,real:50,watt:180,best:0,bests:{},tour:'ring',ftp:200,geist:true,zeit:'tag',wetter:'heiter',ton:true,laut:60,emoCam:true,sprints:true,events:true,grafik:'mittel'};
+const cfg={kg:75,bike:9,real:50,watt:180,best:0,bests:{},tour:'ring',ftp:200,geist:true,zeit:'tag',wetter:'heiter',ton:true,laut:60,emoCam:true,sprints:true,events:true,jochen:true,grafik:'mittel'};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem(accounts.key('inselrunde'))||'{}'))}catch{}
 /* Fahrer und Rad. Jede Auswahl: [Name, kg, Änderung der Luftwiderstandsfläche cdA in m², Rollwiderstand (nur Reifen)].
    Alle Werte sind Richtwerte für einen Fahrer mit 180 cm und 75 kg. „basis“ ist die Grundausstattung: Damit fängt jeder an, alles andere kostet etwas */
@@ -1298,7 +1300,7 @@ const near0=TOWNS.filter(t=>t.z+t.r>-EXT),village=(x,z)=>(z>-EXT?near0:TOWNS).so
 const kinds={leaf:[],fir:[],cypress:[],palm:[],bunt:[],birch:[],pine:[],bush:[],dead:[]},stones=[],houses=[],shade=new Float32Array((GX+1)*(G+1));
 haven=self.nordstadt?.({T,S,byId,on,at,dirAt,off,mouth,ground,rnd:dice(4711),pond:POND,tree:(k,o)=>kinds[k].push(o),kit:()=>({std,tex,paint,grain,merge,tint,strip,place,watch,bow,glowM,bulbM,poolM,water:harbour,night:()=>nightNow})})||null;
 /* Frankfurt in der weiten Welt, siehe frankfurt.js: genauso, erst nur der Plan */
-if(byId.mainring)mainstadt=self.frankfurt?.({T,S,byId,ground,rnd:dice(6969),tree:(k,o)=>kinds[k].push(o),kit:()=>({std,tex,paint,merge,tint,strip,watch,glowM,night:()=>nightNow})})||null;
+if(byId.mainring)mainstadt=self.frankfurt?.({T,S,byId,ground,rnd:dice(6969),tree:(k,o)=>kinds[k].push(o),kit:()=>({std,tex,paint,merge,tint,strip,watch,place,bulbM,poolM,glowM,night:()=>nightNow,join:(x,z,o)=>strollers.join(x,z,[],o)})})||null;
 for(const w of TOWNS)on(w.on,()=>{for(let i=0,tries=0;i<w.n&&tries<6000;tries++){const d=w.d-w.a+rnd()*(w.a+w.b),sd=rnd()<.6?-1:1,q=at(d),t=dirAt(d,new V3()),o=w.city?-36-rnd()*80:sd*(13.5+rnd()*(sd<0?75:14)),x=q.x-t.z*o,z=q.z+t.x*o,y=ground(x,z);
   if(y<2.2||wet(x,z,y)||Math.abs(ground(x+5,z)-y)+Math.abs(ground(x,z+5)-y)>2.6||away(x,z)<12.5||houses.some(h=>Math.hypot(h.x-x,h.z-z)<14.5)||built(x,z,8))continue;
   houses.push({x,y:y-.5,z,r:Math.atan2(t.x,t.z)+(rnd()<.5?0:PI)+(rnd()<.3?PI/2:0),k:.9+rnd()*.3,t:rnd()*3|0,c:['#fff4e2','#f4d9ae','#eab38f','#f7eede','#e2c9a6','#d9e0dc'][rnd()*6|0]});i++}});
@@ -2150,7 +2152,7 @@ const strollers=(()=>{const CAP=100,L=(pr,n=8)=>tint(new T.LatheGeometry(pr.map(
     else if(f.orbit){f.d+=f.dir*f.v*dt/f.orbit;f.x=q0.x+Math.cos(f.d)*f.orbit;f.z=q0.z+Math.sin(f.d)*f.orbit;f.y=square.y+.1;f.a=Math.atan2(-Math.sin(f.d)*f.dir,Math.cos(f.d)*f.dir)}
     if(f.v)f.ph+=dt*PI*f.v/(.68*f.k*Math.min(1.15,f.v/1.2));
     const dx=f.x-e.x,dz=f.z-e.z,l=Math.hypot(dx,dz);if(f.ph0>show||l>near_||l>12&&dx*fw.x+dz*fw.z<-6||c>=CAP)continue;c++;draw(f,now,me_)}}
-  for(const k in part){const I=part[k];I.count=n[k];I.visible=n[k]>0;if(n[k]){I.instanceMatrix.needsUpdate=I.instanceColor.needsUpdate=true}}},{folk,groups,part})})();
+  for(const k in part){const I=part[k];I.count=n[k];I.visible=n[k]>0;if(n[k]){I.instanceMatrix.needsUpdate=I.instanceColor.needsUpdate=true}}},{folk,groups,part,join})})();
 
 const turn=(a,b,k)=>{let q=(b-a+PI)%(2*PI);if(q<0)q+=2*PI;return a+clamp(q-PI,-k,k)};
 /* Möwen */
@@ -2667,7 +2669,7 @@ const showEmo=on=>{if(on)listEmo();$('emo').hidden=!on;$('bEmo').setAttribute('a
 const doEmote=name=>{showEmo(false);if(konto.owns('emote:'+name))emote(name)};
 const stepEmote=()=>{const i=emoAt<0?(EMO[2]?2:0):(emoAt+1)%EMO.length;showEmo(true);emoAt=i;const b=$('emo').children[i];b.dataset.on='';b.scrollIntoView({block:'nearest'});emoT=setTimeout(()=>doEmote(EMO[i][0]),1100)};
 konto.watch(()=>{EMO=myEmo();if(!$('emo').hidden)listEmo()});
-$('bEmo').onclick=()=>showEmo($('emo').hidden);$('emoCam').checked=cfg.emoCam;$('emoCam').onchange=e=>{cfg.emoCam=e.target.checked;save()};
+$('bEmo').onclick=()=>showEmo($('emo').hidden);$('emoCam').checked=cfg.emoCam;$('emoCam').onchange=e=>{cfg.emoCam=e.target.checked;save()};$('jochen').checked=cfg.jochen;$('jochen').onchange=e=>{cfg.jochen=e.target.checked;save()};
 document.addEventListener('pointerdown',awake,{once:true});
 /* ================= Menüs ohne Maus: Pfeiltasten oder Steuerkreuz springen zum nächsten Knopf in dieser Richtung ================= */
 const HITS='button:not(:disabled),a[href],input:not(:disabled),summary,[tabindex="0"]';
