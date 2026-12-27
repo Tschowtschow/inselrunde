@@ -64,7 +64,10 @@ const steep=(a,b,min)=>{for(let s=a;s<=b;s+=25)if(slope(ride.d+s)<min)return fal
 /* Die Ziege am Gipfelpass */
 const goat=later(()=>{const m=beast.ziege.make('m'),g=group();g.add(m.g);
  const t=tex(paint(256,128,(q,w,h)=>{q.fillStyle='#ffd21f';q.fillRect(0,0,w,h);q.fillStyle='#d8261c';for(let i=0;i<8;i++)for(let j=0;j<4;j++){q.beginPath();q.arc(i*32+16*(j%2)+8,j*32+16,8.5,0,7);q.fill()}}));
- m.bereit(({rumpf:[y,w,h]})=>{mesh(new T.CylinderGeometry(1,1,.42,24,1,true).rotateX(PI/2).scale(w*1.12,h*1.1,1),std(0xffffff,{map:t,side:T.DoubleSide,roughness:.8}),m.g,0,y,.01)});m.g.scale.setScalar(1.35);g.visible=false;S.add(g);return{...m,box:g}});
+ m.bereit(({rumpf:[y,w,h]})=>{const body=m.g.children[0],p=body.geometry.attributes.position,c=new T.CylinderGeometry(1,1,.36,24,4,true).rotateX(PI/2),q=c.attributes.position,M=[]; // Trikot: folgt in jeder Richtung dem Rumpf, ohne Hals und Beine
+  for(let i=0;i<p.count;i++)if(Math.abs(p.getY(i)-y)<h*1.3&&Math.abs(p.getZ(i))<.3)M.push([p.getX(i),p.getY(i)-y,p.getZ(i)]);
+  for(let i=0;i<q.count;i++){const z=q.getZ(i),a=Math.atan2(q.getY(i),q.getX(i)),k=Math.max(1,...M.map(v=>Math.abs(v[2]-z)<.07&&Math.cos(Math.atan2(v[1]/h,v[0]/w)-a)>.94?Math.hypot(v[0]/w,v[1]/h):0))*1.04;q.setXY(i,q.getX(i)*w*k,q.getY(i)*h*k)}c.computeVertexNormals();
+  mesh(c,std(0xffffff,{map:t,side:T.DoubleSide,roughness:.8}),body,0,y,0)});m.g.scale.setScalar(1.35);g.visible=false;S.add(g);return{...m,box:g}});
 const startGoat=s=>{const q=goat();q.box.visible=true;const top=ride.d+s,o={d:Math.max(ride.d+45,top-190),x:3,v:0,ph:0,state:0,lead:0};
  return{id:'ziege',size:1.5,g:q.box,end(){q.box.visible=false},step(dt){const gap=o.d-ride.d;
   if(!o.state&&gap<-6)o.state=1;                                             // du bist vorbei: sie nimmt die Verfolgung auf

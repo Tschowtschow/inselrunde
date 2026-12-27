@@ -23,16 +23,20 @@ read();addEventListener('storage',e=>{if(e.key===KEY)read()});
 const has=id=>Object.hasOwn(st.found,id),picture=id=>{try{return JSON.parse(localStorage.getItem(accounts.key(PIC+id)))}catch{return null}};
 
 /* ================= Foto ================= */
-const cam=new T.PerspectiveCamera(42,1.5,.1,30000),view=new T.Vector4(),W=288,H=192;
-const pack=async pic=>{const c=Object.assign(document.createElement('canvas'),{width:W,height:H});c.getContext('2d').drawImage(pic,0,0,W,H);pic.close();
- const as=type=>new Promise(ok=>c.toBlob(ok,type,.7));let b=await as('image/webp');if(b?.type!=='image/webp')b=await as('image/jpeg');if(!b)return null; // Safari kann kein WebP schreiben
- return new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=()=>no(f.error);f.readAsDataURL(b)})};
+const cam=new T.PerspectiveCamera(42,1.5,.1,30000),view=new T.Vector4(),W=288,H=192,BIG=960;
+const press=async(pic,w,q)=>{const c=Object.assign(document.createElement('canvas'),{width:w,height:Math.round(w/1.5)});c.getContext('2d').drawImage(pic,0,0,c.width,c.height);
+ const as=type=>new Promise(ok=>c.toBlob(ok,type,q));const b=await as('image/webp');return b?.type==='image/webp'?b:as('image/jpeg')}; // Safari kann kein WebP schreiben
+const pack=async pic=>{const b=await press(pic,W,.7),big=await press(pic,Math.min(BIG,pic.width),.82);pic.close();if(!b)return null;
+ return new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok({url:f.result,big});f.onerror=()=>no(f.error);f.readAsDataURL(b)})};
+/* Das kleine Foto fürs Album liegt im localStorage, das große zum Ansehen in einer eigenen IndexedDB, weil der localStorage dafür zu klein ist */
+let db;const store=(mode,f)=>(db??=new Promise((ok,no)=>{const q=indexedDB.open(accounts.key('inselrunde-fotos'),1);q.onupgradeneeded=()=>q.result.createObjectStore('fotos');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}))
+ .then(d=>new Promise((ok,no)=>{const q=f(d.transaction('fotos',mode).objectStore('fotos'));q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})).catch(e=>{console.warn('Großes Foto:',e?.message);return null});
 /* Ohne Ziel ist das Foto ein Ausschnitt aus dem nächsten Bild der Fahrt. Mit Ziel {x,y,z,size} steht die Kamera nah davor, auf der Seite des Fahrers.
-   Auslesen und Packen laufen nebenher, damit die Fahrt nicht stockt. Ergebnis ist ein Promise mit der Bildadresse oder null */
+   Auslesen und Packen laufen nebenher, damit die Fahrt nicht stockt. Ergebnis ist ein Promise mit {url: kleines Bild als Adresse, big: großes Bild als Blob} oder null */
 const grab=(...cut)=>createImageBitmap(R.domElement,...cut).then(pack).catch(e=>{console.warn('Foto:',e.message);return null});
 const views=[];S.onAfterRender=(r,s,c)=>{if(c!==C||!views.length)return;const{width:w,height:h}=R.domElement,ch=Math.min(h*.84,w/1.5)|0,cw=ch*1.5|0,mid=h*(.5-(C.view?.enabled?C.view.offsetY/C.view.fullHeight:0))+(w<h?ch*.15:0); // mid: Blickrichtung, das Bild ist wegen der Anzeigen verschoben. Im Hochformat etwas tiefer, sonst fehlt das Rad
- const url=grab((w-cw)/2|0,Math.max(0,Math.min(h-ch,mid-ch/2))|0,cw,ch);for(const done of views.splice(0))done(url)};
-const shoot=o=>{if(!o)return new Promise(done=>views.push(done));const pr=R.getPixelRatio(),cv=R.domElement,w=Math.min(W*1.5,cv.width,cv.height*1.5)|0,h=w/1.5|0,shadow=R.shadowMap.autoUpdate;R.getViewport(view);
+ const pic=grab((w-cw)/2|0,Math.max(0,Math.min(h-ch,mid-ch/2))|0,cw,ch);for(const done of views.splice(0))done(pic)};
+const shoot=o=>{if(!o)return new Promise(done=>views.push(done));const pr=R.getPixelRatio(),cv=R.domElement,w=Math.min(BIG,cv.width,cv.height*1.5)|0,h=w/1.5|0,shadow=R.shadowMap.autoUpdate;R.getViewport(view);
  try{
   const p=api.me.g.position,l=Math.hypot(p.x-o.x,p.z-o.z),a=o.front?api.heading():Math.atan2(p.x-o.x,p.z-o.z),d=o.far||Math.max(1.3,o.size*2);cam.fov=42;
    for(const k of[.5,-.5,0,1,-1]){cam.position.set(o.x+Math.sin(a+k)*d,0,o.z+Math.cos(a+k)*d);if(d>30||!treesAt(cam.position.x,cam.position.z))break}
@@ -45,7 +49,7 @@ const shoot=o=>{if(!o)return new Promise(done=>views.push(done));const pr=R.getP
 const add=(id,name,o,old)=>{read();if(has(id))return;const shot=old?null:shoot(o),item=byId[id];
  st.found[id]=item?{t:Date.now()}:{t:Date.now(),name};try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){return console.warn('Album:',e.message)}
  const n=konto.earn(PAY[id.split(':')[0]],'Album: '+(item?.name||name),{key:'album:'+id,free:1});if(n)konto.count('album');
- if(!old)shot.then(url=>{if(url&&has(id))try{localStorage.setItem(accounts.key(PIC+id),JSON.stringify(url))}catch(e){console.warn('Foto:',e.message)}
+ if(!old)shot.then(pic=>{const url=pic?.url;if(pic?.big&&has(id))store('readwrite',s=>s.put(pic.big,id));if(url&&has(id))try{localStorage.setItem(accounts.key(PIC+id),JSON.stringify(url))}catch(e){console.warn('Foto:',e.message)}
   note({img:url,title:'Neu im Album: '+(item?.name||name),text:n?'+'+coin(n):''})})};
 /* Meldung aus eastereggs.js. o: {name, x,y,z,size,far,front,up, old}; far: Abstand, front: von vorn, up: Höhe der Kamera; name nur bei geheimen Funden, old: früher gefunden, ohne Foto und Meldung */
 const found=(id,o={})=>{id='ei:'+id;if(has(id)||!o.old&&(ride.test||api.lobby))return;if(o.old)add(id,o.name,null,true);else wait.push({id,name:o.name,o})};
@@ -63,8 +67,21 @@ const tick=dt=>{if(api.lobby||api.garage||ride.test)return void(wait.length=0);
 
 /* ================= Anzeige ================= */
 const box=el('dialog',{id:'dAlbum',className:'broad hub'}),body=el('div');box.append(el('h2',{tabIndex:-1,autofocus:true,textContent:'Fortschritt'}),body);document.body.append(box);
-const card=(id,name,hint)=>{const f=st.found[id],u=f&&picture(id);return el('li',{className:f?'':'miss'},u?el('img',{src:u,alt:'',width:W,height:H}):el('span',{className:'blank',ariaHidden:'true',textContent:f?'✓':'?'}),el('b',{textContent:name}),
+const photo=(id,name,u)=>{const b=el('button',{className:'photo',ariaLabel:'Foto vergrößern: '+name,onclick:()=>open_(id)},el('img',{src:u,alt:'',width:W,height:H}));b.dataset.id=id;return b};
+const card=(id,name,hint)=>{const f=st.found[id],u=f&&picture(id);return el('li',{className:f?'':'miss'},u?photo(id,name,u):el('span',{className:'blank',ariaHidden:'true',textContent:f?'✓':'?'}),el('b',{textContent:name}),
  el('small',{textContent:f?'Entdeckt am '+new Date(f.t).toLocaleDateString('de-DE'):hint}))};
+/* Großes Foto über dem Album, mit Blättern durch alle Fotos in der Reihenfolge des Albums */
+const view_=el('dialog',{id:'dPhoto',ariaLabel:'Foto aus dem Sammelalbum'}),pic=el('img',{alt:''}),cap=el('b'),when=el('small'),step=(d,t,label)=>el('button',{textContent:t,ariaLabel:label,onclick:()=>turn(d)}),
+ prev=step(-1,'←','Vorheriges Foto'),next=step(1,'→','Nächstes Foto');view_.append(pic,el('p',{role:'status'},cap,when),el('div',{className:'bar'},prev,next,el('button',{className:'go',textContent:'Schließen',autofocus:true,onclick:()=>view_.close()})));document.body.append(view_);
+let row=[],cur='',link='';
+const open_=async id=>{const f=st.found[id];if(!f)return;cur=id;const name=byId[id]?.name||f.name,small=picture(id);row=[...body.querySelectorAll('.photo')].map(b=>b.dataset.id);
+ pic.src=small||'';pic.alt='Foto: '+name;cap.textContent=name;when.textContent='Entdeckt am '+new Date(f.t).toLocaleDateString('de-DE');prev.disabled=next.disabled=row.length<2;if(!view_.open)view_.showModal();
+ const big=await store('readonly',s=>s.get(id));if(!big||cur!==id||!view_.open)return;URL.revokeObjectURL(link);pic.src=link=URL.createObjectURL(big)}; // Fotos von früher gibt es nur klein
+const turn=d=>row.length>1&&open_(row[(row.indexOf(cur)+d+row.length)%row.length]);
+view_.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();turn(d)}});
+view_.addEventListener('click',e=>{if(e.target===view_)view_.close()}); // Klick neben das Foto
+view_.addEventListener('close',()=>{pic.removeAttribute('src');URL.revokeObjectURL(link);link='';body.querySelector(`.photo[data-id="${CSS.escape(cur)}"]`)?.focus()});
+{let x=null;pic.addEventListener('pointerdown',e=>{x=e.clientX});pic.addEventListener('pointerup',e=>{const d=x===null?0:e.clientX-x;x=null;if(Math.abs(d)>40)turn(d<0?1:-1)});pic.draggable=false} // wischen
 const show=()=>{read();const part=(title,L,more)=>[el('h3',{textContent:title}),el('ul',{className:'album'},...L),...(more?[el('p',{className:'fine',textContent:more})]:[])],
   of=k=>ITEMS.filter(i=>i.id.startsWith(k+':')),count=L=>L.filter(i=>has(i.id)).length+' von '+L.length,
   cards=L=>L.map(i=>{const q=i.p&&!has(i.id)&&api.route?.(i.name);return card(i.id,i.name,q?'Zum Beispiel auf „'+q.name+'“':i.hint||'In der freien Fahrt zu finden')}),

@@ -30,6 +30,7 @@ button.go{background:var(--hot);color:#2a0a02}
 #map{pointer-events:auto;width:100%;aspect-ratio:1;background:var(--sea);border-radius:14px;display:block;cursor:pointer}
 #dJump{width:min(1200px,calc(100vw - 32px),calc((100dvh - 310px)*1.5))}
 #bigMap{display:block;width:100%;aspect-ratio:3/2;background:var(--sea);border-radius:14px;cursor:crosshair}
+#mapBar button[aria-pressed=true]{background:var(--ink);color:#fff}
 #bigMap text{font-weight:700;fill:#10303a;stroke:#fff6e6;paint-order:stroke;text-anchor:middle;pointer-events:none}
 #rank{margin:0;padding:8px 12px;list-style:none;background:var(--paper);border-radius:14px;font-size:17px}
 #rank li{display:flex;justify-content:space-between;gap:8px;white-space:nowrap}
@@ -162,6 +163,8 @@ dialog .bar{margin-top:14px}dialog .bar button{background:#f3dfbd}dialog .bar .g
 .task>i{display:grid;place-content:center;width:34px;height:34px;border-radius:50%;border:3px solid #f0dcb4;font-style:normal;font-weight:700}.task.done>i{background:#17693f;border-color:#17693f;color:#fff}
 .week{display:grid;grid-template-columns:repeat(7,1fr);max-width:380px;margin:0 0 12px;text-align:center}.week i{display:grid;place-content:center;width:34px;height:34px;margin:0 auto 4px;border-radius:50%;background:#f3dfbd;font-style:normal;font-weight:700}.week .ok i{background:#17693f;color:#fff}.week .now{font-weight:700}.week .now i{outline:3px solid var(--ink);outline-offset:2px}
 .album{list-style:none;margin:0 0 18px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:16px 14px}.album b,.album small{display:block;line-height:1.25}.album small{font-size:14px;margin-top:2px}
+.photo{display:block;width:100%;min-height:0;padding:0;background:none;border-radius:10px;cursor:zoom-in}.photo:hover{background:none}.photo:hover img{filter:brightness(1.07)}
+#dPhoto{width:min(1000px,calc(100vw - 24px),calc((100dvh - 190px)*1.5 + 32px));padding:16px;overflow:visible}#dPhoto img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:10px;background:#f3dfbd;touch-action:pan-y pinch-zoom;user-select:none}#dPhoto p{margin:10px 0 0}#dPhoto b{font-size:20px}#dPhoto small{display:block;font-size:15px}#dPhoto .bar{margin-top:10px}
 .album img,.blank{display:grid;place-content:center;width:100%;height:auto;aspect-ratio:3/2;border-radius:10px;margin-bottom:6px;background:#f3dfbd;font-size:34px;font-weight:700}.miss .blank{color:#8b7a57}
 #note{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:min(420px,calc(100vw - 24px));padding:10px 16px 10px 10px;border-radius:14px;background:var(--paper);box-shadow:0 6px 0 #10303a33;pointer-events:none;line-height:1.25}
 #note[hidden]{display:none}#note img{width:108px;border-radius:8px;flex:none}#note img[hidden]{display:none}#note img[hidden]+span{padding-left:6px}#note b,#note small{display:block}#note small{font-size:15px}
@@ -422,36 +425,36 @@ body.garage #hud{visibility:hidden}
   <header><div class="gh"><h2 id="gTitle" tabindex="-1" autofocus></h2><p id="gPurse"></p><button id="gOther"></button><button data-close class="x" aria-label="Schließen">✕</button></div><div class="tabs" id="gTabs" role="tablist"></div><dl id="gStats"></dl></header>
   <div id="gBody" role="tabpanel"></div><div id="gBuy" hidden><p id="gBuyText" role="status"></p><button id="gBuyGo" class="go"></button></div></div></dialog>
 
-<script src="tiere.js?v=20261228w"></script>
-<script src="tiere-formen.js?v=20261228w" async></script>
+<script src="tiere.js?v=20261228z"></script>
+<script src="tiere-formen.js?v=20261228z" async></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="welt.js?v=20261228w"></script>
-<script src="welt-deko.js?v=20261228w"></script>
-<script src="welt-strassen.js?v=20261228w"></script>
-<script src="accounts.js?v=20261228w"></script>
-<script src="trikots.js?v=20261228w"></script>
-<script src="eastereggs.js?v=20261228w"></script>
-<script src="aufgaben.js?v=20261228w"></script>
-<script src="emotes.js?v=20261228w"></script>
-<script src="raeder.js?v=20261228w"></script>
-<script src="fahrer.js?v=20261228w"></script>
-<script src="album.js?v=20261228w"></script>
-<script src="publikum.js?v=20261228w"></script>
-<script src="nordstadt.js?v=20261228w"></script>
-<script src="bergwertung.js?v=20261228w"></script>
-<script src="liga.js?v=20261228w"></script>
-<script src="rundfahrt.js?v=20261228w"></script>
-<script src="kapitel.js?v=20261228w"></script>
-<script src="faehigkeiten.js?v=20261228w"></script>
-<script src="kampagne.js?v=20261228w"></script>
-<script src="rennen.js?v=20261228w"></script>
-<script src="insel.js?v=20261228w"></script>
-<script src="geist.js?v=20261228w"></script>
-<script src="loeschen.js?v=20261228w"></script>
-<script src="karriere.js?v=20261228w"></script>
-<script src="ereignisse.js?v=20261228w"></script>
-<script src="freunde.js?v=20261228w"></script>
-<script src="workouts.js?v=20261228w"></script>
+<script src="welt.js?v=20261228z"></script>
+<script src="welt-deko.js?v=20261228z"></script>
+<script src="welt-strassen.js?v=20261228z"></script>
+<script src="accounts.js?v=20261228z"></script>
+<script src="trikots.js?v=20261228z"></script>
+<script src="eastereggs.js?v=20261228z"></script>
+<script src="aufgaben.js?v=20261228z"></script>
+<script src="emotes.js?v=20261228z"></script>
+<script src="raeder.js?v=20261228z"></script>
+<script src="fahrer.js?v=20261228z"></script>
+<script src="album.js?v=20261228z"></script>
+<script src="publikum.js?v=20261228z"></script>
+<script src="nordstadt.js?v=20261228z"></script>
+<script src="bergwertung.js?v=20261228z"></script>
+<script src="liga.js?v=20261228z"></script>
+<script src="rundfahrt.js?v=20261228z"></script>
+<script src="kapitel.js?v=20261228z"></script>
+<script src="faehigkeiten.js?v=20261228z"></script>
+<script src="kampagne.js?v=20261228z"></script>
+<script src="rennen.js?v=20261228z"></script>
+<script src="insel.js?v=20261228z"></script>
+<script src="geist.js?v=20261228z"></script>
+<script src="loeschen.js?v=20261228z"></script>
+<script src="karriere.js?v=20261228z"></script>
+<script src="ereignisse.js?v=20261228z"></script>
+<script src="freunde.js?v=20261228z"></script>
+<script src="workouts.js?v=20261228z"></script>
 <script>
 {
 const $=i=>document.getElementById(i), T=self.THREE;
@@ -472,7 +475,8 @@ const PARTS={
  helm:{basis:['Einfacher Helm',0,.001],luft:['Belüfteter Helm',0,0],aero:['Aerohelm',0,-.006]},
  kit:{basis:['Shirt und Radhose',0,.004],weit:['Lockerer Schnitt',0,.003],eng:['Enger Schnitt',0,0],anzug:['Aeroanzug',0,-.008]},
  frame:{basis:['Altes Rad',7.4,.002],allround:['Allrounder',6.6,0],berg:['Bergrad',5.3,.001],aero:['Aerorad',6.4,-.012],stahl:['Stahlklassiker',7,.002],
-  falke:['Falke',6.9,-.016],holz:['Bootsbauer',6.9,.001],tiefsee:['Tiefsee',6.1,-.012],gletscher:['Gletscher',4.9,-.001],glut:['Glutkern',5.8,-.011],nordlicht:['Nordlicht',5.5,-.015]}, // ab Falke besondere Räder, gebaut in raeder.js
+  falke:['Falke',6.9,-.016],holz:['Bootsbauer',6.9,.001],tiefsee:['Tiefsee',6.1,-.012],gletscher:['Gletscher',4.9,-.001],glut:['Glutkern',5.8,-.011],nordlicht:['Nordlicht',5.5,-.015],
+  bambus:['Bambus',6.3,0],zucker:['Zuckerstange',6.4,-.006],neon:['Neonnacht',6.3,-.013],koralle:['Korallenriff',6.2,-.005],prisma:['Prisma',5.6,-.01],gewitter:['Gewitter',5.7,-.012],geist:['Geisterrad',4.8,-.004],drache:['Drache',5.9,-.01],dampf:['Dampfross',7.4,-.006],sterne:['Milchstraße',6,-.011]}, // ab Falke besondere Räder, gebaut in raeder.js
  wheel:{basis:['Einfache Felgen',1.95,.001],flach:['Alu, flach',1.75,0],mittel:['Carbon, 45 mm',1.4,-.004],hoch:['Carbon, 65 mm',1.6,-.007],scheibe:['Scheibe hinten',1.95,-.01],drei:['Dreizack',1.6,-.009],sonne:['Sonnenrad',1.3,-.005],polar:['Polarstern',1.4,-.01]},
  tyre:{basis:['Einfache Reifen',.7,0,.0045],pannen:['Pannenschutz',.75,0,.0042],allround:['Allroundreifen',.65,0,.004],rennen:['Rennreifen',.55,0,.003]}};
 const trikots=self.trikots({T,ani:8,mobile:matchMedia('(pointer:coarse)').matches}); // Trikotgrafiken, siehe trikots.js
@@ -543,6 +547,11 @@ const WARES={
  'frame:holz':{how:'Fahre acht Wochen in Folge',goal:8,value:z=>z.weeks,unit:'Wochen in Folge'},'frame:tiefsee':{how:'Sammle 50 Entdeckungen im Album',goal:50,value:z=>z.album,unit:'Entdeckungen'},
  'frame:gletscher':{how:'Hol dir an 30 Bergwertungen eine Medaille',goal:30,value:z=>z.climbs,unit:'Bergwertungen'},'frame:glut':{how:'Hol dir 15-mal Gold am Berg',goal:15,value:z=>z.gold,unit:'Goldmedaillen'},
  'frame:nordlicht':{how:'Klettere insgesamt 50.000 Höhenmeter',goal:50000,value:z=>z.up,unit:'Höhenmeter'},
+ 'frame:bambus':{price:1500,level:3},'frame:zucker':{price:2500,level:4},'frame:neon':{price:8000,level:11},
+ 'frame:koralle':{how:'Fahre 12 verschiedene Strecken mit Trainer zu Ende',goal:12,value:z=>z.tours,unit:'Strecken'},'frame:prisma':{how:'Schaffe 100 Aufgaben',goal:100,value:z=>z.tasks,unit:'Aufgaben'},
+ 'frame:gewitter':{how:'Schaffe 30 Zufallsereignisse',goal:30,value:z=>z.events,unit:'Ereignisse'},'frame:geist':{how:'Schaffe 30 Tage in Folge eine Tagesaufgabe',goal:30,value:z=>z.streak,unit:'Tage in Folge'},
+ 'frame:drache':{how:'Gewinne 40 Duelle gegen Rivalen',goal:40,value:z=>z.rivals,unit:'Duelle'},'frame:dampf':{how:'Leiste insgesamt 25.000 Kilojoule Arbeit',goal:25000,value:z=>z.kj,unit:'kJ'},
+ 'frame:sterne':{how:'Fahre 100 km am Stück',goal:100,value:z=>z.far/1000,unit:'km am Stück'},
  'wheel:sonne':{how:'Gewinne 25 Ortsschildsprints',goal:25,value:z=>z.sprints,unit:'Sprintsiege'},'wheel:polar':{how:'Fahre insgesamt 5.000 km',goal:5000,value:z=>z.d/1000,unit:'km'},
  'muster:sprint':{how:'Gewinne fünf Ortsschildsprints'},'muster:berg':{how:'Klettere insgesamt 8.849 Höhenmeter, so hoch wie der Mount Everest'},'muster:regenbogen':{how:'Fahre 15 verschiedene Strecken mit Trainer zu Ende'},'muster:gelb':{how:'Gewinne in der Karriere eine Rundfahrt'},'muster:kuppe':{how:'Gewinne die Bergwertung einer Rundfahrt'},'muster:eroberer':{how:'Erobere drei Regionen, indem du dort jede Straße fährst'}}; // 'Merkmal:Auswahl' -> {price, level} zum Kaufen oder {how:'So bekommst du es'} zum Verdienen
 for(const[id,,ware]of self.emoteList)if(ware)WARES['emote:'+id]=ware; // Emotes aus emotes.js
@@ -1187,13 +1196,14 @@ const inland=(x,z,m)=>{if(m<-.04)return-16;
 const wide=self.WELT?.gelaende({fbm,noise,hash}),wild=(x,z)=>wide?wide(x,z,(x,z)=>{const m=mask(x,z);return[m,inland(x,z,m)]}):inland(x,z,mask(x,z));
 const LOT=450,NC=LOT/9,fields=new Map(); // Kantenlänge eines Felds, Zellen je Kante
 const segs=pieces.filter(t=>t.Q[0].z<=-EXT).flatMap(({r,Q,closed,off})=>Q.flatMap((a,i)=>{const b=Q[i+1]||closed&&Q[0];if(!b)return[];const s=(off+i)*4*r.STEP,ux=b.x-a.x,uz=b.z-a.z,J=r.closed?null:s<80?r.a:r.LEN-s<100?r.b:null;return[{r,i:(off+i)*4,x:a.x,y:a.y,z:a.z,ux,uz,uy:b.y-a.y,l:ux*ux+uz*uz,s,J}]}));
+const plots=new Map();for(const a of segs){const k=Math.floor(a.x/900)+','+Math.floor(a.z/900);plots.has(k)?plots.get(k).push(a):plots.set(k,[a])} // nach Kacheln von 900 m sortiert, damit ein Feld nicht alle Straßen durchsucht
 let nY=0,nD=0;const lean=(list,x,z)=>{ // gewichtete Straßenhöhe und Abstand zur nächsten Straße
  let m=1e6,sw=0,sy=0;for(let q=0;q<list.length;q++){const a=list[q],t=clamp(((x-a.x)*a.ux+(z-a.z)*a.uz)/a.l,0,1),ex=x-a.x-a.ux*t,ez=z-a.z-a.uz*t,e=ex*ex+ez*ez;let y=a.y+a.uy*t;if(e<m)m=e;
   if(a.J&&e<3844){const s=a.J.end?a.r.LEN-a.s-t*4*a.r.STEP:a.s+t*4*a.r.STEP;if(s<80)y=mix(surf(a.J,x,z),y,ease(s))}
   const w=1/(e*e*e+1);sw+=w;sy+=w*y}
  nD=Math.sqrt(m);nY=sw?sy/sw:0};
 const lot=(i,j)=>{const k=i+','+j;let e=fields.get(k);if(e)return e; // Stützpunkte alle 45 m, dazwischen reicht es zu mitteln. Nah an der Straße wird genau gerechnet
- const x0=i*LOT,z0=j*LOT,by=m=>segs.filter(a=>a.x>x0-m&&a.x<x0+LOT+m&&a.z>z0-m&&a.z<z0+LOT+m),wide=by(720);e={i,j,x0,z0,near:by(90),Y:new Float32Array(144),D:new Float32Array(144).fill(999)};
+ const x0=i*LOT,z0=j*LOT,around=[];for(let b=Math.floor((z0-720)/900);b<=(z0+LOT+720)/900;b++)for(let a=Math.floor((x0-720)/900);a<=(x0+LOT+720)/900;a++)around.push(...plots.get(a+','+b)||[]);const by=m=>around.filter(a=>a.x>x0-m&&a.x<x0+LOT+m&&a.z>z0-m&&a.z<z0+LOT+m),wide=by(720);e={i,j,x0,z0,near:by(90),Y:new Float32Array(144),D:new Float32Array(144).fill(999)};
  if(wide.length)for(let b=0;b<12;b++)for(let a=0;a<12;a++){lean(wide,x0+a*45,z0+b*45);e.Y[b*12+a]=nY;e.D[b*12+a]=nD}
  e.dry=!wide.length;fields.set(k,e);return e};
 let rD=0;const rise=(e,x,z,list=e.near)=>{const w=wild(x,z);rD=999;if(e.dry)return w; // Höhe an einem Punkt, rD ist der Abstand zur Straße
@@ -1405,10 +1415,10 @@ await breathe();
 /* ================= Straße ================= */
 const right=ring.right;
 const strip=(rows,m,per,{keep=()=>true,shadow=false,max=1/0,sink=.03,hue=null}={},r=ring)=>{ // rows: [seitlicher Abstand, Höhe, Textur u], in Abschnitten von 200 Punkten
-  const{P,N,LEN,right,closed}=r,w=rows.length,whole=r.whole||r,from=r.from||0,rep=Math.round(whole.LEN/per)||1,last=closed?N:N-1;
+  const{P,N,LEN,right,closed}=r,w=rows.length,whole=r.whole||r,first=r.first||0,rep=Math.round(whole.LEN/per)||1,last=closed?N:N-1;
   const high=(p,x,z,y,i)=>{if(r.J)return surf(r.J,x,z)+y-sink;if(!closed)for(const[J,s]of[[r.a,i*r.STEP],[r.b,(N-1-i)*r.STEP]])if(J&&s<80)return mix(surf(J,x,z)+Math.min(0,y)-sink,p.y+y,ease(s));return p.y+y};
   for(let s=0;s<last;s+=200){const v=[],uv=[],ix=[],col=[],e=Math.min(last,s+200);
-   for(let i=s;i<=e;i++){const p=P[i%N],n=right[i%N];for(const[o,y,u]of rows){const x=p.x+n.x*o,z=p.z+n.z*o;v.push(x,high(p,x,z,y,i),z);uv.push(u,(i+from)/whole.N*rep);if(hue)col.push(...hue[i%N])}
+   for(let i=s;i<=e;i++){const p=P[i%N],n=right[i%N];for(const[o,y,u]of rows){const x=p.x+n.x*o,z=p.z+n.z*o;v.push(x,high(p,x,z,y,i),z);uv.push(u,(i+first)/whole.N*rep);if(hue)col.push(...hue[i%N])}
     if(i<e&&keep(i))for(let k=0;k<w-1;k++){const a=(i-s)*w+k,b=a+1,c=a+w,d=c+1;ix.push(a,b,c,b,d,c)}}
    if(!ix.length)continue;
    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));if(hue)g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(ix);g.computeVertexNormals();g.computeBoundingSphere();
@@ -1467,7 +1477,7 @@ posts(home);
 const later=[],soon=(r,f)=>later.push({r,f}),reach=(r,e)=>r.P.reduce((m,p,i)=>i%40?m:Math.min(m,Math.hypot(p.x-e.x,p.z-e.z)),1/0); // reach: Abstand eines Orts zur Straße
 /* Lange Straßen der weiten Welt entstehen in Stücken von etwa 2,6 km (cuts) und verschwinden wieder, wenn sie weit hinter dem Fahrer liegen */
 const CUT=600;for(const r of north)if(r.far){const n=Math.max(1,Math.round((r.N-1)/CUT)),end=r.closed?r.N:r.N-1;r.cuts=Array.from({length:n},(_,k)=>{const i=Math.round(end*k/n),j=Math.round(end*(k+1)/n),P=[],right=[];for(let q=i;q<=j;q++){P.push(r.P[q%r.N]);right.push(r.right[q%r.N])}
- return{...r,whole:r,from:i,P,right,N:P.length,LEN:(P.length-1)*r.STEP,closed:false,cuts:null,a:!r.closed&&!k?r.a:null,b:!r.closed&&k===n-1?r.b:null}})}
+ return{...r,whole:r,first:i,P,right,N:P.length,LEN:(P.length-1)*r.STEP,closed:false,cuts:null,a:!r.closed&&!k?r.a:null,b:!r.closed&&k===n-1?r.b:null}})}
 for(const r of north)for(const q of r.cuts||[r])soon(q,()=>{tarmac(q);fence(q);posts([q]);banks(q)});
 /* Schneewälle und Schneestangen an geräumten Passstraßen. bank: Höhe des Walls im Abstand o von der Straßenmitte */
 const WALL=[[5,0],[5.45,.5],[6.1,.78],[7.2,.6],[9.4,.0]],bank=(x,z,y,o)=>{const k=smooth(snowy(x,z,y),.25,.9);if(!k||o<5||o>9.4)return 0;let i=0;while(o>WALL[i+1][0])i++;const a=WALL[i],b=WALL[i+1];return k*(.65+.7*noise(x/9,z/9))*mix(a[1],b[1],(o-a[0])/(b[0]-a[0]))};
@@ -1495,10 +1505,10 @@ const props={};
  props.bale=[[merge([tint(new T.CylinderGeometry(.75,.75,1.25,18).rotateZ(PI/2).translate(0,.72,0),(x,y,z)=>Math.hypot(y-.72,z)<.4?'#c79a4a':'#e0b862')]),new T.MeshLambertMaterial({vertexColors:true})]];
  const col=[];for(let i=0;i<19;i++){const a=i*2.4,r=.62*Math.sqrt(i),h=5.2-r*1.35+(i*7%5)*.28;col.push(new T.CylinderGeometry(.56,.56,h+1.5,6).rotateY(.5).translate(Math.cos(a)*r,h/2-.75,Math.sin(a)*r))}
  const cg=merge(col.map(g=>g.toNonIndexed()));cg.computeVertexNormals();props.basalt=[[cg,new T.MeshLambertMaterial({color:0x4a4442})]]}
-const deko=self.WELT?.deko?.({T,merge,tint,noise}),signs=[];if(deko)Object.assign(props,deko.teile);
+let deko_;const deko=()=>deko_??=self.WELT.deko({T,merge,tint,noise}),signs=[]; // die Formen entstehen erst, wenn jemand in die weite Welt fährt
 /* Wahrzeichen der weiten Welt: signs merkt sich ihre Plätze, damit dort keine Bäume wachsen. Gebaut werden sie mit ihrem Straßenstück */
-if(deko)WELT.MARKEN.forEach(([id,f,kind,off,r,k=1,up=0],n)=>{const R=byId[id],i=Math.round(f*(R.N-1)),p=R.P[i],w=R.right[i],s=n%2?1:-1,x=p.x+w.x*off*s,z=p.z+w.z*off*s,name=kind==='ballon'?'ballon'+n%4:kind,q=R.cuts.find(c=>i>=c.from&&i<c.from+c.N);if(r)signs.push({x,z,r:r*k});
- soon(q,()=>{const y=!off?p.y:kind==='pfahlhaus'?Math.max(.2,ground(x,z)):kind==='pyramiden'?Math.min(...[-80,0,80].map(o=>ground(x+o,z+o))):ground(x,z)+up;place(props[name],[{x,y,z,k,r:Math.atan2(-w.z,w.x)+(off?(s>0?-PI/2:PI/2):0)}],true,deko.sicht[name])})});
+if(self.WELT?.deko)WELT.MARKEN.forEach(([id,f,kind,off,r,k=1,up=0],n)=>{const R=byId[id],i=Math.round(f*(R.N-1)),p=R.P[i],w=R.right[i],s=n%2?1:-1,x=p.x+w.x*off*s,z=p.z+w.z*off*s,name=kind==='ballon'?'ballon'+n%4:kind,q=R.cuts.find(c=>i>=c.first&&i<c.first+c.N);if(r)signs.push({x,z,r:r*k});
+ soon(q,()=>{const y=!off?p.y:kind==='pfahlhaus'?Math.max(.2,ground(x,z)):kind==='pyramiden'?Math.min(...[-80,0,80].map(o=>ground(x+o,z+o))):ground(x,z)+up;place(deko().teile[name],[{x,y,z,k,r:Math.atan2(-w.z,w.x)+(off?(s>0?-PI/2:PI/2):0)}],true,deko().sicht[name])})});
 /* Wasserfälle im Fjordland: wo neben der Straße eine hohe Wand steht, läuft ein weißes Band den Hang hinunter */
 const fallT=tex(paint(128,256,(g,w,h)=>{g.fillStyle='#7fb0cc';g.fillRect(0,0,w,h);for(let i=0;i<420;i++){const x=rnd()*w,y=rnd()*h,l=20+rnd()*70;g.fillStyle=`rgba(255,255,255,${.15+rnd()*.5})`;for(const o of[0,-h])g.fillRect(x,y+o,1+rnd()*4,l)}})),fallM=new T.MeshLambertMaterial({map:fallT,emissive:0x5a7480,emissiveIntensity:.22,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8});
 const falls=r=>{let best=null;for(let i=30;i<r.N-30;i+=30){const p=r.P[i],w=r.right[i];if(landAt(p.x,p.z).id!=='fjordland')continue;for(const s of[-1,1]){let lo=0,hi=0;const y=[];for(let o=30;o<=430;o+=20)y.push(ground(p.x+w.x*s*o,p.z+w.z*s*o));y.forEach((h,k)=>{if(h-p.y>8&&!lo)lo=k;if(h>y[hi])hi=k});const e=y[hi]-p.y;if(lo<1||e<55||hi<=lo||y.slice(lo,hi).some((h,k)=>h>y[lo+k+1]+6))continue;if(!best||e>best.e)best={e,p,w,s,a:30+(lo-1)*20,b:30+hi*20}}}
@@ -1975,7 +1985,7 @@ function settleDuel(lead){ // lead: Vorsprung in Metern im Ziel, negativ bei ein
   say(t,9000)}
 /* Der Geist: dein eigener Fahrer, durchscheinend und ohne Schatten */
 let spirit=null;
-const haunt=()=>{spirit=myRider();spirit.step(0,0,0);spirit.g.traverse(q=>{if(!q.isMesh)return;q.castShadow=false;const m=q.material;if(m.isShaderMaterial){q.visible=false;return}if(m.transparent)return;
+const haunt=()=>{spirit=myRider();spirit.step(0,0,0);spirit.g.traverse(q=>{if(!q.isMesh)return;q.castShadow=false;const m=q.material;if(m.isShaderMaterial){if(m.blending===T.AdditiveBlending){q.visible=false;return}m.dispose();return void(q.material=std(0xbfe9ff,{transparent:true,opacity:.42,roughness:1,emissive:0x3f7f9c,emissiveIntensity:.55}))}if(m.transparent)return;
  Object.assign(m,{transparent:true,opacity:.42,roughness:1,metalness:0});m.color.lerp(new T.Color(0xbfe9ff),.65);m.emissive?.set(0x3f7f9c);m.emissiveIntensity=.55});S.add(spirit.g)};
 const spook=dt=>{const g=!lobby&&!garage&&rival();if(!g){if(spirit)spirit.g.visible=false;return}
  if(!spirit)haunt();const d=ghostAt(g,ride.lapT),v=paused||d>=g.len?0:(ghostAt(g,ride.lapT+1)-ghostAt(g,Math.max(0,ride.lapT-1)))/Math.min(2,ride.lapT+1);
@@ -2045,7 +2055,7 @@ const SIZE={schaf:8,kuh:6,reh:4,ziege:7},turnBy={},herdAt=d=>{const p=at(d),l=la
 for(const[km]of[[.72],[1.5],[1.95],[2.5],[3],[3.45],[3.95],[4.4],[4.85],[5.3],[5.75],[6.15],[6.6],[7.05],[7.5],
  [8.95],[9.4],[9.85],[10.25],[10.7],[11.15],[11.55],[12.15],[12.55],[12.95],[13.75],[14.15],[14.6],[15.95]])herdAt(km*1000);
 const graze=(r,gap)=>on(r,()=>{if(!r.bridge)for(let d=260;d<LEN-150;d+=gap)herdAt(d)});
-for(const r of home.slice(1))graze(r,430);for(const r of north)if(r.far){for(const q of r.cuts)soon(q,()=>on(r,()=>{for(let d=q.from*r.STEP+300;d<(q.from+q.N)*r.STEP-150;d+=850)herdAt(d)}))}else soon(r,()=>graze(r,850));
+for(const r of home.slice(1))graze(r,430);for(const r of north)if(r.far){for(const q of r.cuts)soon(q,()=>on(r,()=>{for(let d=q.first*r.STEP+300;d<(q.first+q.N)*r.STEP-150;d+=850)herdAt(d)}))}else soon(r,()=>graze(r,850));
 for(const d of[120,LEN-190,TOWNS[1].d-120,TOWNS[2].d,TOWNS[3].d+40])settle('hund',d,1,9,50);
 /* ================= Passanten: jedes Körperteil ist ein Instanz-Netz für alle, gezeichnet werden nur die in der Nähe ================= */
 const strollers=(()=>{const CAP=100,L=(pr,n=8)=>tint(new T.LatheGeometry(pr.map(p=>new T.Vector2(p[0],p[1])),n),'#fff'),ball=(x,y,z,a,b,c,t='#fff',n=10)=>tint(new T.SphereGeometry(1,n,Math.ceil(n*.7)).scale(a,b,c).translate(x,y,z),t);
@@ -2230,7 +2240,7 @@ const plantGrove=function*(gi,gj){const r=dice(gi*7919+gj*104729),x0=gi*GROVE,z0
   const w=away(x,z);if(w<12.5||Math.abs(ground(x+6,z)-y)>4.6||v&&!free(x,z,9))continue;if(herd.some(h=>Math.abs(h.hx-x)<4&&Math.abs(h.hz-z)<4))continue;
   const s={x,y:y-.25,z,r:a*6,k:.75+k*.65,c:new T.Color().setHSL(.2+r()*.07,.25,.82+r()*.16)};const kind=pick(l,r(),r(),s);if(l.riesig&&(kind==='fir'||kind==='leaf'))s.k*=clamp((w-5)/2.7,1,1+(l.riesig-1)*(.35+.65*r()));list[kind].push(s)}
  for(const f of forests)if(list[f.kind]?.length){yield;const p=f.grow(list[f.kind]);p.north=true;p.trees=list[f.kind];p.trees.forEach(root);f.patches.push(p);g.patches.push([f,p])}
- bag=g.views;if(rocks.length)place(boulder,rocks,true,1100,900);for(const n in extra)if(extra[n].length)deko?.sicht[n]?place(props[n],extra[n],true,deko.sicht[n],300):place(props[n],extra[n],true,n==='tower'?3200:700,900);bag=null};
+ bag=g.views;if(rocks.length)place(boulder,rocks,true,1100,900);for(const n in extra)if(extra[n].length)!props[n]?place(deko().teile[n],extra[n],true,deko().sicht[n],300):place(props[n],extra[n],true,n==='tower'?3200:700,900);bag=null};
 const uproot=g=>{for(const[f,p]of g.patches){f.patches.splice(f.patches.indexOf(p),1);S.remove(p.far);p.far.dispose();for(const t of p.trees)woods.delete(woodKey(t))}for(const v of g.views){views.splice(views.indexOf(v),1);S.remove(v.o);v.o.dispose()}};
 let jobs=[],grove=null; // grove: das Waldstück, das gerade entsteht, in kleinen Schritten
 const gapTo=(v,a,len)=>Math.max(0,a-v,v-a-len);
@@ -2473,12 +2483,12 @@ isle.jump=jump;
 let goOn=false,area=0;const onMap=e=>{const q=new DOMPoint(e.clientX,e.clientY).matrixTransform($('bigMap').getScreenCTM().inverse());return[q.x/MAP,q.y/MAP]};
 const setDot=(e,p)=>{e.setAttribute('cx',p.x*MAP);e.setAttribute('cy',p.z*MAP)};
 const drawJump=()=>{const b=AREAS[area][1],m=$('bigMap'),was=zoom;zoom=(b.x1-b.x0)/(HOMEMAP.x1-HOMEMAP.x0);
-  m.setAttribute('viewBox',[b.x0,b.z0,b.x1-b.x0,b.z1-b.z0].map(v=>(v*MAP).toFixed()).join(' '));m.style.fontSize=52*zoom+'px';m.style.strokeWidth=12*zoom+'px';$('mapBar').replaceChildren(...AREAS.map(([n],i)=>{const e=el('button',{type:'button',textContent:n,onclick:()=>{area=i;drawJump()}});e.setAttribute('aria-pressed',i===area);return e}));
-  m.innerHTML=land()+(course?'':mine())+TOWNS.filter(t=>t.x>b.x0&&t.x<b.x1&&t.z>b.z0&&t.z<b.z1&&(b!==WORLD||t.n>=20)).map(t=>`<text x="${(t.x*MAP).toFixed()}" y="${(t.z*MAP-50*zoom).toFixed()}">${t.name}</text>`).join('');scaleDots();zoom=was;
+  m.setAttribute('viewBox',[b.x0,b.z0,b.x1-b.x0,b.z1-b.z0].map(v=>(v*MAP).toFixed()).join(' '));m.style.fontSize=52*zoom*clamp(700/(m.clientWidth||700),1,1.9)+'px';m.style.strokeWidth=12*zoom+'px';$('mapBar').replaceChildren(...AREAS.map(([n],i)=>{const e=el('button',{type:'button',textContent:n,onclick:()=>{area=i;drawJump()}});e.setAttribute('aria-pressed',i===area);return e}));
+  m.innerHTML=land()+(course?'':mine())+(b===WORLD&&self.WELT?.NAMEN||TOWNS.filter(t=>t.x>b.x0&&t.x<b.x1&&t.z>b.z0&&t.z<b.z1)).map(t=>`<text x="${(t.x*MAP).toFixed()}" y="${(t.z*MAP-50*zoom).toFixed()}">${t.name}</text>`).join('');scaleDots();zoom=was;
   spot.style.display='none';if(!course){setDot(hereDot,at(ride.d));m.append(hereDot)}m.append(spot)};
 const whereAt=p=>Math.max(0,p.z>-3300?0:AREAS.findIndex(([,b],i)=>i&&p.x>b.x0&&p.x<b.x1&&p.z>b.z0&&p.z<b.z1)); // Kartenausschnitt, in dem ein Punkt liegt
-const openJump=()=>{if(lobby||$('dJump').open)return;$('dSet').close();goOn=!paused;setPause(true);area=course?0:whereAt(at(ride.d));drawJump();
-  $('jumpMsg').textContent=course?'':'Gelb: hier bist du gerade.';$('dJump').showModal()};
+const openJump=()=>{if(lobby||$('dJump').open)return;$('dSet').close();goOn=!paused;setPause(true);area=course?0:whereAt(at(ride.d));
+  $('jumpMsg').textContent=course?'':'Gelb: hier bist du gerade.';$('dJump').showModal();drawJump()};
 $('bigMap').onpointermove=e=>{const{r,p}=roadAt(...onMap(e));spot.style.display='';setDot(spot,p);$('jumpMsg').textContent=(r.name||'Ringstraße')+', '+Math.round(p.y)+' m Höhe'};
 $('bigMap').onclick=e=>{const q=onMap(e);goOn=false;$('dJump').close();jump(...q)};
 $('dJump').addEventListener('close',()=>{scaleDots();if(goOn)setPause(false);goOn=false});
@@ -2544,7 +2554,7 @@ const showShop=B=>{let left=0;const put=(title,ids)=>{if(!ids.length)return;left
   for(const[,key]of AISLES[aisle][1])put('Nur zu verdienen',shelf(key).filter(id=>WARES[id].how));
   if(!left)B.append(mk('p',{textContent:'Hier hast du schon alles gekauft.'}));
   B.append(mk('p',{className:'fine',textContent:'Tippe etwas an, um es anzuprobieren. Münzen gibt es für Fahrten mit Trainer: 10 je Kilometer, 1 je 4 Höhenmeter und 50 extra für eine neue Bestzeit, dazu Abzeichen.'}))};
-const paintable=()=>!['holz','tiefsee','gletscher','glut','nordlicht'].includes(fit.frame); // die anderen haben ihre eigene Oberfläche, ohne Lack und Farbe
+const paintable=()=>!finest||finest.plain(fit.frame); // die anderen haben ihre eigene Oberfläche, ohne Lack und Farbe
 const showOwn=B=>{
   for(const[title,key,a,lo,hi,say]of FORM[tab]){
     if(key==='lack'&&!paintable())continue;
