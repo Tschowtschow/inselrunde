@@ -1490,7 +1490,7 @@ for(const[km,kind,n]of[[.72,'schaf',8],[1.5,'kuh',7],[1.95,'schaf',9],[2.5,'kuh'
 for(const r of roads.slice(1))on(r,()=>{for(let d=260,k=r.id.length;d<LEN-150;d+=430,k++)settle(...[['schaf',d,8,9],['kuh',d,6,10],['reh',d,4,10],['ziege',d,6,8]][k%4],70)});
 for(const d of[120,LEN-190,TOWNS[1].d-120,TOWNS[2].d,TOWNS[3].d+40])settle('hund',d,1,9,50);
 /* ================= Passanten: jedes Körperteil ist ein Instanz-Netz für alle, gezeichnet werden nur die in der Nähe ================= */
-const crowd=(()=>{const CAP=100,L=(pr,n=8)=>tint(new T.LatheGeometry(pr.map(p=>new T.Vector2(p[0],p[1])),n),'#fff'),ball=(x,y,z,a,b,c,t='#fff',n=10)=>tint(new T.SphereGeometry(1,n,Math.ceil(n*.7)).scale(a,b,c).translate(x,y,z),t);
+const strollers=(()=>{const CAP=100,L=(pr,n=8)=>tint(new T.LatheGeometry(pr.map(p=>new T.Vector2(p[0],p[1])),n),'#fff'),ball=(x,y,z,a,b,c,t='#fff',n=10)=>tint(new T.SphereGeometry(1,n,Math.ceil(n*.7)).scale(a,b,c).translate(x,y,z),t);
  const skull=new T.SphereGeometry(1,16,12);{const p=skull.attributes.position;for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const lo=smooth(-y,.05,1),f=smooth(z,-.2,.9);x*=.076*(1-.32*lo);z=z*.094*(1-.2*lo)+.018*lo*f;y*=.114;z+=.02*Math.exp(-((x/.015)**2)-(((y+.014)/.024)**2))*f;p.setXYZ(i,x,y,z)}skull.computeVertexNormals()}
  // Ursprung jedes Teils ist sein Gelenk; Maße für 1,75 m
  const geo={torso:loft([[-.06,0,.15,.1],[.04,0,.148,.1],[.18,.005,.128,.09],[.34,.012,.162,.108],[.445,0,.182,.09],[.505,-.006,.13,.07],[.555,-.01,.05,.045]],()=>'#fff',12,10),
@@ -1625,7 +1625,7 @@ const hear=(dt,w,cad)=>{if((hearT+=dt)>.5){hearT=0;const p=me.g.position;let n=0
 
 /* Pro Bild: Wind, Bäume, Gras. Ist das Gerät zu langsam, wird die Grafik stufenweise einfacher */
 let wT=9,fT=0,fN=0,level=0;
-const world=(dt,e,d)=>{clock_.value+=dt;fauna(dt,e);crowd(dt,e);weather(dt,e);sea.position.set(e.x,0,e.z);for(const r of rotors)r.r.rotation.z-=dt*r.s;drift();if((wT+=dt)>.5){const jump=wT>5;wT=0;sortTrees(e);showGrass(d,jump);tiles.update(e)}};
+const world=(dt,e,d)=>{clock_.value+=dt;fauna(dt,e);strollers(dt,e);weather(dt,e);sea.position.set(e.x,0,e.z);for(const r of rotors)r.r.rotation.z-=dt*r.s;drift();if((wT+=dt)>.5){const jump=wT>5;wT=0;sortTrees(e);showGrass(d,jump);tiles.update(e)}};
 const adapt=dt=>{if(document.hidden||dt>.5)return;fT+=dt;if(++fN<90)return;const fps=fN/fT;fT=fN=0;if(fps>31||level>4)return;level++;
   if(level===1)dpr=Math.min(dpr,1.25);if(level===2){lush=.5;nearR=65}if(level===3)dpr=Math.min(dpr,1);if(level===4){lush=.25;sun.shadow.mapSize.set(1024,1024);sun.shadow.map?.dispose();sun.shadow.map=null;nearR=45}if(level===5)dpr=.75;R.setPixelRatio(dpr);size();wT=9};
 
@@ -1757,7 +1757,7 @@ isle.use(cfg.tour);applySky();gather();
 eggs=self.eastereggs?.({T,S,C,renderer:R,cfg,ride,live,sound,say,at,dirAt,slope,ground,push,put,bend,rider,loft,lathe,tint,std,merge,tex,paint,beast,herd,pods,free,treesAt,LAKE,VOLCANO,TOWNS,byId,clock:clock_,bots:BOTS,sea:out,
  summit:on(ring,()=>at(TOP)),busyAt:atJoint,busy:d=>atJoint(at(d,new V3()),45),cafes:typeof CAFES==='undefined'?null:CAFES,
  get me(){return me},get way(){return way},get paused(){return paused},get lobby(){return lobby},get garage(){return garage},get night(){return timeNow==='nacht'?1:0}});
-self.__sim={crowd,get eggs(){return eggs},EMOTES,readKeys,gather,reroute,pack,GROUP,ROAD,seen,cfg,sound,inGear,setPedal(v){pedal=v},ride,isle,roads,joints,TOURS,samp,D,BOTS,get LEN(){return LEN},TOP,tick,gradeAt,readBike,live,ground,get P(){return P},get me(){return me},get my(){return my},push,herd,pods,C,R,S,drawCourse,shot(){first=true;hudT=1;wT=9;tick(.016);R.render(S,C)},setCam(c){cam=c}};
+self.__sim={strollers,get eggs(){return eggs},EMOTES,readKeys,gather,reroute,pack,GROUP,ROAD,seen,cfg,sound,inGear,setPedal(v){pedal=v},ride,isle,roads,joints,TOURS,samp,D,BOTS,get LEN(){return LEN},TOP,tick,gradeAt,readBike,live,ground,get P(){return P},get me(){return me},get my(){return my},push,herd,pods,C,R,S,drawCourse,shot(){first=true;hudT=1;wT=9;tick(.016);R.render(S,C)},setCam(c){cam=c}};
 restart=keepWork=>{keepRide();Object.assign(ride,{d:0,v:5,t:0,up:0,lapT:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[],test:false});if(!course&&way===roam)isle.free(...depart);gather();first=true;logT=0;if(work)keepWork===true?startWork(work.plan):stopWork();setPause(false)};
 $('bCam').onclick=()=>{cam=(cam+1)%3;first=true};
 
