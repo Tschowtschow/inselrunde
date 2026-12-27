@@ -192,6 +192,7 @@ dialog .bar{margin-top:14px}dialog .bar button{background:#f3dfbd}dialog .bar .g
 .btns{display:flex;gap:8px}.dev .btns{flex-direction:column}
 .dev button{background:#f3dfbd}.dev button.go{background:var(--hot)}
 body.lobby #hud,body.garage #start{display:none}
+body.jubel .low>:not(#msg){display:none!important}body.jubel *{cursor:pointer}
 #dRoute{padding:0;width:min(1180px,calc(100vw - 24px));height:calc(100dvh - 24px);max-height:none;max-width:none;overflow:hidden}
 #dRoute[open]{display:grid;grid-template-columns:minmax(300px,380px) 1fr}
 .rlist{overflow-y:auto;overscroll-behavior:contain;padding:16px;border-right:2px solid #f3dfbd}
@@ -317,8 +318,8 @@ body.garage #hud{visibility:hidden}
   <nav id="sNav" aria-label="Bereiche"><button id="bCareer" class="card" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.500H3.500c0 3.500 1.500 5 4 5M17 5.500h3.500c0 3.500-1.500 5-4 5M12 14v4M8 20.500h8M9.500 18h5"/></svg><span><b>Karriere</b><small id="oCareer"></small></span></button><button id="bProgress" class="card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-7M21.500 20H2.500"/></svg><span><b>Fortschritt</b><small id="oZiel"></small></span></button><button id="bGarageStart" class="card" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.500" cy="16" r="4"/><circle cx="18.500" cy="16" r="4"/><path d="M5.500 16l4-8h6.500l3 8M9.500 8l3.500 8 3.500-7M5.500 16H13M8 5.500h3M16 8l-.6-2.500H18"/></svg><span><b>Garage</b><small id="oGarage"></small></span></button><button id="bShopStart" class="card" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 8h15l1 12.500h-17zM8.500 10.500V7a3.500 3.500 0 0 1 7 0v3.500"/></svg><span><b>Shop</b><small id="oShop"></small></span></button><button id="bFreunde" class="card" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.500" cy="8" r="3.500"/><path d="M2 20c0-4 2.800-6.500 6.500-6.500S15 16 15 20M15.500 4.800a3.500 3.500 0 0 1 0 6.400M18 14c2.500.8 4 3 4 6"/></svg><span><b>Mit Freunden</b><small>Einladen und zusammen fahren</small></span></button></nav>
   <div class="foot"><div id="fresh" hidden><b>Eine neue Version ist da.</b><button id="bFresh">Neu laden</button></div><p id="loadmsg" role="status">Die Insel lädt im Hintergrund.</p><p id="sMsg" role="status"></p><button id="bPairGo" class="go" hidden>Trainer verbinden</button><button id="sGo" class="go">Losfahren</button></div>
 </main>
-<script src="accounts.js?v=20261229d"></script>
-<script src="startbild.js?v=20261229e"></script>
+<script src="accounts.js?v=20261229h"></script>
+<script src="startbild.js?v=20261229h"></script>
 <div id="hud">
   <div class="top">
     <div class="nums">
@@ -437,36 +438,36 @@ body.garage #hud{visibility:hidden}
   <header><div class="gh"><h2 id="gTitle" tabindex="-1" autofocus></h2><p id="gPurse"></p><button id="gOther"></button><button data-close class="x" aria-label="Schließen">✕</button></div><div class="tabs" id="gTabs" role="tablist"></div><dl id="gStats"></dl></header>
   <div id="gBody" role="tabpanel"></div><div id="gBuy" hidden><p id="gBuyText" role="status"></p><button id="gBuyGo" class="go"></button></div></div></dialog>
 
-<script src="tiere.js?v=20261229d"></script>
-<script src="tiere-formen.js?v=20261229d" async></script>
+<script src="tiere.js?v=20261229h"></script>
+<script src="tiere-formen.js?v=20261229h" async></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="welt.js?v=20261229d"></script>
-<script src="welt-deko.js?v=20261229d"></script>
-<script src="welt-strassen.js?v=20261229d"></script>
-<script src="trikots.js?v=20261229d"></script>
-<script src="eastereggs.js?v=20261229d"></script>
-<script src="aufgaben.js?v=20261229d"></script>
-<script src="jochen.js?v=20261229d"></script>
-<script src="emotes.js?v=20261229d"></script>
-<script src="raeder.js?v=20261229d"></script>
-<script src="fahrer.js?v=20261229d"></script>
-<script src="album.js?v=20261229d"></script>
-<script src="publikum.js?v=20261229d"></script>
-<script src="nordstadt.js?v=20261229d"></script>
-<script src="bergwertung.js?v=20261229d"></script>
-<script src="liga.js?v=20261229d"></script>
-<script src="rundfahrt.js?v=20261229d"></script>
-<script src="kapitel.js?v=20261229d"></script>
-<script src="faehigkeiten.js?v=20261229d"></script>
-<script src="kampagne.js?v=20261229d"></script>
-<script src="rennen.js?v=20261229d"></script>
-<script src="insel.js?v=20261229d"></script>
-<script src="geist.js?v=20261229d"></script>
-<script src="loeschen.js?v=20261229d"></script>
-<script src="karriere.js?v=20261229d"></script>
-<script src="ereignisse.js?v=20261229d"></script>
-<script src="freunde.js?v=20261229e"></script>
-<script src="workouts.js?v=20261229d"></script>
+<script src="welt.js?v=20261229h"></script>
+<script src="welt-deko.js?v=20261229h"></script>
+<script src="welt-strassen.js?v=20261229h"></script>
+<script src="trikots.js?v=20261229h"></script>
+<script src="eastereggs.js?v=20261229h"></script>
+<script src="aufgaben.js?v=20261229h"></script>
+<script src="jochen.js?v=20261229h"></script>
+<script src="emotes.js?v=20261229h"></script>
+<script src="raeder.js?v=20261229h"></script>
+<script src="fahrer.js?v=20261229h"></script>
+<script src="album.js?v=20261229h"></script>
+<script src="publikum.js?v=20261229h"></script>
+<script src="nordstadt.js?v=20261229h"></script>
+<script src="bergwertung.js?v=20261229h"></script>
+<script src="liga.js?v=20261229h"></script>
+<script src="rundfahrt.js?v=20261229h"></script>
+<script src="kapitel.js?v=20261229h"></script>
+<script src="faehigkeiten.js?v=20261229h"></script>
+<script src="kampagne.js?v=20261229h"></script>
+<script src="rennen.js?v=20261229h"></script>
+<script src="insel.js?v=20261229h"></script>
+<script src="geist.js?v=20261229h"></script>
+<script src="loeschen.js?v=20261229h"></script>
+<script src="karriere.js?v=20261229h"></script>
+<script src="ereignisse.js?v=20261229h"></script>
+<script src="freunde.js?v=20261229h"></script>
+<script src="workouts.js?v=20261229h"></script>
 <script>
 {
 const $=i=>document.getElementById(i), T=self.THREE;
@@ -516,7 +517,7 @@ let my=stats();cfg.bike=+my.bike.toFixed(2);
 const save=()=>{try{localStorage.setItem(accounts.key('inselrunde'),JSON.stringify(cfg))}catch{}};
 const ride={d:0,v:5,t:0,up:0,lapT:0,last:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[],climbs:[],trainings:[],test:false,echt:null,skill:false}; /* echt: Tempo, Meter und Höhenmeter ohne die Fähigkeiten des Charakters, nur wenn sie in dieser Fahrt gegolten haben. skill: gelten sie gerade? lapSkill: in dieser Runde? */ // climbs: gefahrene Bergwertungen; test: nach einem Sprung, zählt und speichert nichts; real, lapReal: Sekunden mit echtem Trainer, gesamt und in dieser Runde; trace: Meter in der Runde, siehe Geist
 let ziele=null, album=null, insel=null, gast=null; // Aufgaben (aufgaben.js) und Sammelalbum (album.js)
-let course=null, isle=null, berge=null, work=null, restart=()=>{}, emote=()=>{}, answer=()=>false, career=null, drawCourse=()=>{};
+let course=null, isle=null, berge=null, work=null, restart=()=>{}, emote=()=>{}, jubel=null, jubilate=async()=>{}, answer=()=>false, career=null, drawCourse=()=>{};
 const live={trainer:false,w:0,cad:0,hr:0,at:0,hrAt:0};
 let paused=true, lobby=true, ready=false, dropped=false, cam=0, msgTimer; // lobby: die Startseite ist offen
 const say=(t,ms=5000)=>{if(lobby)return void($('sMsg').textContent=t);$('msg').textContent=t;$('msg').hidden=false;clearTimeout(msgTimer);if(ms)msgTimer=setTimeout(()=>$('msg').hidden=true,ms)};
@@ -1114,7 +1115,35 @@ const C=new T.PerspectiveCamera(60,1,.3,6000);
 const SUN=new V3(-.6,.62,.5).normalize();
 const lights=s=>{const h=new T.HemisphereLight(0xbfdcff,0x6d6a3c,1.5),d=new T.DirectionalLight(0xffe6bd,3.6);d.position.copy(SUN).multiplyScalar(120);s.add(h,d,d.target);d.sky=h;return d};
 const sun=lights(S);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
-Object.assign(sun.shadow.camera,{left:-38,right:38,top:38,bottom:-38,near:1,far:300});sun.shadow.normalBias=.05;sun.shadow.bias=-.0004;
+Object.assign(sun.shadow.camera,{near:1,far:300});sun.shadow.bias=-.0004;
+/* Entfernungen in Metern, in denen etwas erscheint. schatten je Sparstufe: halbe Kantenlänge der Karte, Vorsprung vor der Kamera, Reichweite.
+   gras: weite und nahe Halme, passend zu den Wiesenstücken in showGrass. tiere: ab hier zu sehen, ab hier in voller Größe */
+const SICHT={schatten:[[42,32,74],[34,24,56],[26,16,40]],gras:[172,98],tiere:[230,195],boden:[650,1500]};
+/* Nichts soll beim Fahren plötzlich erscheinen. Dafür zwei Eingriffe in die Bausteine von three.js:
+   Schatten laufen in der Ferne und am Rand der Schattenkarte weich aus. shadow.radius wird von PCFSoft nicht gebraucht und trägt hier die Reichweite in Metern.
+   Instanzen mit dem Attribut weit wachsen kurz vor dieser Entfernung aus dem Boden. Werte bis 2 heißen: kein Attribut gesetzt */
+{const Q=T.ShaderChunk,swap=(k,a,b)=>{if(!Q[k].includes(a))console.warn('three.js hat sich geändert: '+k);Q[k]=Q[k].replace(a,b)};
+ swap('shadowmap_pars_fragment','bool frustumTest = inFrustum && shadowCoord.z <= 1.0;',`vec2 rand_=min(shadowCoord.xy,1.-shadowCoord.xy);
+  float fern=smoothstep(0.,.07,min(rand_.x,rand_.y))*(1.-smoothstep(shadowRadius*.55,shadowRadius,1./gl_FragCoord.w));
+  bool frustumTest = inFrustum && shadowCoord.z <= 1.0 && fern > 0.0;`);
+ swap('shadowmap_pars_fragment','return shadow;','return mix(1.,shadow,fern);');
+ Q.project_plain=Q.project_vertex;T.ShaderLib.depth.vertexShader=T.ShaderLib.depth.vertexShader.replace('#include <project_vertex>','#include <project_plain>'); // in der Schattenkarte zählt der Abstand zur Sonne nicht
+ Q.clipping_planes_pars_vertex+='\n#ifdef USE_INSTANCING\nattribute float weit;\n#endif\n';
+ Q.project_vertex=`#ifdef USE_INSTANCING
+ if(weit>2.)transformed*=1.-smoothstep(weit*.85-12.,weit-12.,distance(instanceMatrix[3].xz,cameraPosition.xz));
+ #endif
+ `+Q.project_vertex}
+const reaching=(g,far)=>{const q=new T.BufferGeometry();q.index=g.index;Object.assign(q.attributes,g.attributes);q.setAttribute('weit',far.length?new T.InstancedBufferAttribute(far,1):new T.InstancedBufferAttribute(new Float32Array([far]),1,false,1e6));return q}; // dieselbe Form, mit einer Sichtweite für alle oder je Instanz
+/* Weicher Wechsel mit einem feinen Punktmuster: u ist Mitte (x, z) und Radius, ab 20 m davor löst sich die Instanz auf, 10 m davor ist sie weg */
+const GRAIN='fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))',NAHT='smoothstep(nearT.z-20.,nearT.z-10.,distance(ort.xz,nearT.xy))';
+const melt=(m,u)=>{const was=m.onBeforeCompile,key=m.customProgramCacheKey();m.onBeforeCompile=(s,r)=>{was.call(m,s,r);s.uniforms.nearT=u;
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform vec3 nearT;varying float vK;').replace('#include <project_vertex>',`#include <project_vertex>
+  vK=0.;
+  #ifdef USE_INSTANCING
+  {vec3 ort=instanceMatrix[3].xyz;vK=${NAHT};}
+  #endif`);
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vK;').replace('#include <map_fragment>',`if(vK>${GRAIN})discard;\n#include <map_fragment>`)};
+ m.customProgramCacheKey=()=>'naht '+key;return m};
 const GL={noise:`float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<6;i++){s+=a*vn(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}`};
@@ -1346,8 +1375,9 @@ let turf;const edge=(n,k)=>[k,n*(n+1)+k,k*(n+1),k*(n+1)+n],lods=(n,steps)=>steps
   return new T.Uint16BufferAttribute(ix,1)});
 const LOD=lods(50,[1,2,5]),LOW=lods(10,[1])[0];
 {const B=50;
- const m=new T.MeshLambertMaterial({vertexColors:true});
- m.onBeforeCompile=s=>{Object.assign(s.uniforms,{tG:{value:grassT},tR:{value:rockT}});
+ const soil=blend=>{const m=new T.MeshLambertMaterial({vertexColors:true});
+ m.onBeforeCompile=s=>{if(blend){s.uniforms.ueber=blend;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float ueber;').replace('#include <map_fragment>',`if(ueber>0.?ueber<=${GRAIN}:-ueber>${GRAIN})discard;`)}
+  Object.assign(s.uniforms,{tG:{value:grassT},tR:{value:rockT}});
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW,vN;attribute vec4 rk;varying vec4 vR;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;vN=normal;vR=rk;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vW,vN;varying vec4 vR;uniform sampler2D tG,tR;'+GL.noise+GL.snow).replace('#include <color_fragment>',`
    vec2 q=vW.xz;float g1=texture2D(tG,q/3.7).r,g2=texture2D(tG,q/23.).r,g3=texture2D(tG,q.yx/131.).r;
@@ -1360,6 +1390,7 @@ const LOD=lods(50,[1,2,5]),LOW=lods(10,[1])[0];
    float sw=smoothstep(3.3,2.3,vW.y+(g2-.5)*2.4);
    diffuseColor.rgb*=mix(mix(gr,rk,rw),sd,sw);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.85,.92)*(.93+.1*g2),sn);
    if(vR.a>.02){float cr=1.-abs(vn(q/7.)*2.-1.),big=smoothstep(.56,.74,vn(q/46.+9.));float gl=smoothstep(.9,.99,cr*(.94+.1*g1))*big*vR.a*(1.-smoothstep(250.,900.,dist));diffuseColor.rgb*=1.-.5*big*vR.a;totalEmissiveRadiance+=vec3(2.6,.42,.05)*gl;}`)};
+ m.customProgramCacheKey=()=>blend?'boden ueber':'boden';return m},m=soil();
  const c=new T.Color();
  turf=(n,cell,x0,z0,h,dim,skirt)=>{let top=-99;const W=n+1,V=W*W+4*W,pos=new Float32Array(V*3),nor=new Float32Array(V*3),col=new Float32Array(V*3),rkA=new Uint8Array(V*4);
   const put=(k,i,j,drop)=>{const x=x0+i*cell,z=z0+j*cell,y=h(i,j),nx=h(i-1,j)-h(i+1,j),nz=h(i,j-1)-h(i,j+1),l=Math.hypot(nx,2*cell,nz);if(y>top)top=y;
@@ -1373,7 +1404,14 @@ const LOD=lods(50,[1,2,5]),LOW=lods(10,[1])[0];
  for(let J=0;J<G;J+=B)for(let I=0;I<GX;I+=B){
   const t=turf(B,CELL,-EXT+I*CELL,-EXT+J*CELL,(a,b)=>H[clamp(J+b,0,G)*(GX+1)+clamp(I+a,0,GX)],(i,j)=>{let s=0;for(let u=-1;u<2;u++)for(let v=-1;v<2;v++)s+=shade[clamp(J+j+v,0,G)*(GX+1)+clamp(I+i+u,0,GX)]*(u||v?.5:1);return s/2.2},30);
   if(t)tiles.push({t,x:-EXT+(I+B/2)*CELL,z:-EXT+(J+B/2)*CELL})}
- tiles.level=(t,d)=>{const i=LOD[d<650?0:d<1500?1:2];if(t.geometry.index!==i)t.geometry.setIndex(i)};
+ /* Wechselt eine Kachel die Stufe, sind eine Sekunde lang beide Fassungen da und lösen sich in einem Punktmuster ab. Nur diese Kacheln brauchen das Material mit Muster */
+ const slots=Array.from({length:8},()=>{const a={value:0},b={value:0};return{a,b,in:soil(a),out:soil(b),on:null}});
+ {const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(9),3));const w=new T.Mesh(g,slots[0].in);w.frustumCulled=false;w.receiveShadow=true;S.add(w)} // unsichtbar klein: So wird das Material beim Start übersetzt und nicht mitten in der Fahrt
+ tiles.cross=(old,t,end)=>{const q=!tiles.still&&slots.find(q=>!q.on);if(!q)return end();q.on={old,t,end,k:0};q.a.value=1e-4;q.b.value=-1e-4;old.material=q.out;t.material=q.in;t.busy=old.visible=true};
+ tiles.blend=dt=>{for(const q of slots)if(q.on){const o=q.on;o.k+=dt;q.a.value=o.k;q.b.value=-o.k;if(o.k>=1){o.old.material=o.t.material=m;o.t.busy=false;q.on=null;o.end()}}};
+ tiles.level=(t,d)=>{const g=t.geometry,i=LOD[d<SICHT.boden[0]?0:d<SICHT.boden[1]?1:2],was=g.index;if(t.busy||t.set&&was===i)return;g.setIndex(i);if(!t.set||tiles.still||!t.visible)return void(t.set=true);
+  if(!t.ghost){const q=new T.BufferGeometry();Object.assign(q.attributes,g.attributes);q.boundingSphere=g.boundingSphere;t.ghost=new T.Mesh(q,m);t.ghost.receiveShadow=true;S.add(t.ghost)}
+  t.ghost.geometry.setIndex(was);tiles.cross(t.ghost,t,()=>{t.ghost.visible=false})};
  tiles.update=e=>{const q=B*CELL/2;for(const{t,x,z}of tiles){const d=Math.hypot(Math.max(0,Math.abs(x-e.x)-q),Math.max(0,Math.abs(z-e.z)-q));t.visible=d<4700;tiles.level(t,d)}
   for(const v of views)v.o.visible=Math.hypot(v.x-e.x,v.z-e.z)-v.r<v.max}}
 
@@ -1478,7 +1516,7 @@ function rail(r,i,s){return r.rails[s<0?0:1][i%r.N]}
 /* ================= Instanzen ================= */
 const O=new T.Object3D();
 const cells=(spots,size)=>{const m=new Map();for(const s of spots){const k=Math.floor(s.x/size)+','+Math.floor(s.z/size);m.has(k)?m.get(k).push(s):m.set(k,[s])}return[...m.values()]};
-const place=(parts,spots,shadow=true,max=2600,size=500)=>{for(const c of cells(spots,size))for(const[g,m]of parts){const I=new T.InstancedMesh(g,m,c.length);
+const place=(parts,spots,shadow=true,max=2600,size=500)=>{parts=parts.map(([g,m])=>[reaching(g,max),m]);for(const c of cells(spots,size))for(const[g,m]of parts){const I=new T.InstancedMesh(g,m,c.length);
   c.forEach((s,i)=>{O.position.set(s.x,s.y,s.z);O.rotation.set(0,s.r||0,0);O.scale.setScalar(s.k||1);O.updateMatrix();I.setMatrixAt(i,O.matrix);if(s.c)I.setColorAt(i,new T.Color(s.c))});I.castShadow=shadow;I.receiveShadow=true;S.add(I);
   I.computeBoundingSphere();const b=I.boundingSphere;watch(I,b.center.x,b.center.z,b.radius,max)}};
 const postG=[[new T.BoxGeometry(.09,1.2,.12).translate(0,.2,0),steel]],reflectG=[[tint(new T.CylinderGeometry(.06,.07,1.1,8).translate(0,.4,0),(x,y)=>y>.8?'#c8321e':'#f3f1ea'),std(0xffffff,{vertexColors:true})]];
@@ -1576,14 +1614,14 @@ const treeGeo={
  cypress(){const cards=[];for(let i=0;i<64;i++){const k=i/64,y=.9+k*6.9,r=.62*Math.pow(Math.sin(Math.min(1,k*1.05+.12)*PI*.93),.7),a=i*2.4;cards.push(card(new V3(Math.cos(a)*r,y,Math.sin(a)*r),new V3(0,y-.3,0),rnd()*.5-.25,rnd()*6.28,rnd()*6,1.05,1.35,.85+k*.4+rnd()*.2))}return[merge([branch(new V3(0,-.3,0),new V3(0,3,0),.15,.1)]),merge(cards),3,9]}};
 const farM={},forests=[],nearT={value:new V3(1e6,0,0)}; // Mitte und Radius, in dem statt der Bilder echte Bäume stehen
 for(const k in kinds){const[wood,leaves,w,h]=treeGeo[k](),spots=kinds[k],n=spots.length;
- const pale=k==='bunt'||k==='birch'||k==='pine'||k==='bush',wm=frost(new T.MeshLambertMaterial({map:k==='birch'?birchT:barkT,color:k==='pine'?0xffb890:k==='dead'?0x6a625e:0xffffff}),'wood'),lm=windy(new T.MeshLambertMaterial({map:k==='fir'?firT:k==='palm'?palmT:pale?paleT:leafT,alphaTest:.42,side:T.DoubleSide,vertexColors:true,color:k==='cypress'?0x9fb58c:k==='fir'||pale?0xffffff:0xfafff0}),k==='cypress'?.03:k==='palm'?.035:k==='bush'?.015:.05);if(k!=='palm')frost(lm,'leaf');if(k==='dead')lm.map=barkT;
+ const pale=k==='bunt'||k==='birch'||k==='pine'||k==='bush',wm=frost(new T.MeshLambertMaterial({map:k==='birch'?birchT:barkT,color:k==='pine'?0xffb890:k==='dead'?0x6a625e:0xffffff}),'wood'),lm=windy(new T.MeshLambertMaterial({map:k==='fir'?firT:k==='palm'?palmT:pale?paleT:leafT,alphaTest:.42,side:T.DoubleSide,vertexColors:true,color:k==='cypress'?0x9fb58c:k==='fir'||pale?0xffffff:0xfafff0}),k==='cypress'?.03:k==='palm'?.035:k==='bush'?.015:.05);if(k!=='palm')frost(lm,'leaf');if(k==='dead')lm.map=barkT;melt(wm,nearT);melt(lm,nearT);
  const rt=new T.WebGLRenderTarget(1024,512,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,samples:4});
  {const s=new T.Scene();lights(s);s.add(new T.Mesh(wood,wm),new T.Mesh(leaves,lm));const cam=new T.OrthographicCamera(-w/2,w/2,h,0,.1,80);R.setClearColor(0,0);R.autoClear=false;rt.scissorTest=true;
   for(let i=0;i<4;i++){rt.viewport.set(i*256,0,256,512);rt.scissor.set(i*256,0,256,512);cam.position.set(Math.sin(i*PI/2)*40,0,Math.cos(i*PI/2)*40);cam.lookAt(0,0,0);R.setRenderTarget(rt);R.clear();R.render(s,cam)}R.setRenderTarget(null);R.autoClear=true}
  const fm=farM[k]=new T.MeshBasicMaterial();fm.onBeforeCompile=s=>{s.uniforms.at={value:rt.texture};s.uniforms.nearT=nearT;
-  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vU;varying float vS;uniform vec3 nearT;'+GL.snow).replace('#include <project_vertex>',`vec4 wp=instanceMatrix*vec4(0.,0.,0.,1.);vS=snowOf(wp.xyz,0.);float sc=length(instanceMatrix[1].xyz);vec2 f=normalize(cameraPosition.xz-wp.xz);
-   wp.xyz+=vec3(f.y,0.,-f.x)*position.x*sc+vec3(0.,position.y*sc,0.);vec4 mvPosition=viewMatrix*wp;gl_Position=projectionMatrix*mvPosition;vU=vec2((clamp(uv.x,.01,.99)+floor(mod(atan(f.x,f.y)/1.5707963+.5,4.)))/4.,uv.y);if(distance(wp.xz,nearT.xy)<nearT.z)gl_Position=vec4(2.,2.,2.,1.);`);
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vU;varying float vS;uniform sampler2D at;').replace('#include <map_fragment>','vec4 tx=texture2D(at,vU);if(tx.a<.36)discard;tx.rgb/=tx.a;diffuseColor.rgb*=tx.rgb;').replace('#include <color_fragment>',`#include <color_fragment>
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vU;varying float vS,vK;uniform vec3 nearT;'+GL.snow).replace('#include <project_vertex>',`vec4 wp=instanceMatrix*vec4(0.,0.,0.,1.);vS=snowOf(wp.xyz,0.);float sc=length(instanceMatrix[1].xyz);vec2 f=normalize(cameraPosition.xz-wp.xz);
+   wp.xyz+=vec3(f.y,0.,-f.x)*position.x*sc+vec3(0.,position.y*sc,0.);vec4 mvPosition=viewMatrix*wp;gl_Position=projectionMatrix*mvPosition;vU=vec2((clamp(uv.x,.01,.99)+floor(mod(atan(f.x,f.y)/1.5707963+.5,4.)))/4.,uv.y);{vec3 ort=instanceMatrix[3].xyz;vK=${NAHT};}if(vK<=0.)gl_Position=vec4(2.,2.,2.,1.);`);
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vU;varying float vS,vK;uniform sampler2D at;').replace('#include <map_fragment>','if(vK<='+GRAIN+')discard;vec4 tx=texture2D(at,vU);if(tx.a<.36)discard;tx.rgb/=tx.a;diffuseColor.rgb*=tx.rgb;').replace('#include <color_fragment>',`#include <color_fragment>
    if(vS>0.)diffuseColor.rgb=mix(diffuseColor.rgb,diffuse*vec3(.86,.92,1.),vS*smoothstep(.02,.15,dot(tx.rgb,vec3(.33)))*.85);`)};
  const mk=(g,m,c)=>{const I=new T.InstancedMesh(g,m,c);I.setColorAt(0,new T.Color(1,1,1));S.add(I);return I};
  const CAP=420,nW=mk(wood,wm,CAP),nL=mk(leaves,lm,CAP),card_=new T.PlaneGeometry(w,h).translate(0,h/2,0);nW.frustumCulled=nL.frustumCulled=false;nW.castShadow=nL.castShadow=nL.receiveShadow=true;nW.instanceColor.array.fill(1);
@@ -1592,7 +1630,7 @@ for(const k in kinds){const[wood,leaves,w,h]=treeGeo[k](),spots=kinds[k],n=spots
   far.computeBoundingSphere();const b=far.boundingSphere;return{far,mx,cl,n,x:b.center.x,z:b.center.z,r:b.radius}};
  forests.push({kind:k,nW,nL,patches:cells(spots,1200).map(grow),CAP,grow,max:k==='bush'?1100:4400})}
 let nearR=95;
-const sortTrees=e=>{nearT.value.set(e.x,e.z,nearR);
+const sortTrees=e=>{
  for(const f of forests){let a=0;const A=f.nW.instanceMatrix.array,A2=f.nL.instanceMatrix.array,ca2=f.nL.instanceColor.array;
   for(const p of f.patches){const dist=Math.hypot(p.x-e.x,p.z-e.z)-p.r;p.far.visible=dist<f.max;p.far.count=Math.ceil(p.n*(p.north&&dist>2600?.3:dist>1300?.5:1)); // sehr fern reicht jeder zweite Baum
    if(dist<nearR)for(let i=0;i<p.n&&a<f.CAP;i++){const o=i*16,dx=p.mx[o+12]-e.x,dz=p.mx[o+14]-e.z;if(dx*dx+dz*dz>=nearR*nearR)continue;
@@ -1609,13 +1647,14 @@ const CH=40,chunks=[];let dense=GRAFIK[cfg.grafik].grass;
  const fl=[];for(let i=0;i<5;i++){const x=rnd()*.6-.3,z=rnd()*.6-.3,h=.35+rnd()*.25;fl.push(tint(new T.SphereGeometry(.05,7,5).scale(1,.55,1).translate(x,h*.72,z),(a,b)=>b>h*.72+.012?'#ffffff':'#c9c9c9'))}
  const fg=merge(fl),fmat=windy(new T.MeshLambertMaterial({vertexColors:true}),'.09*max(position.y,0.)'),c=new T.Color();
  // Sieben Wiesenstücke wandern mit und werden vor dem Fahrer neu bepflanzt
- const mkI=(geo,mt,n)=>{const I=new T.InstancedMesh(geo,mt,n);I.setColorAt(0,c);I.frustumCulled=false;I.receiveShadow=true;I.visible=false;S.add(I);return I};
+ const mkI=(geo,mt,n)=>{const I=new T.InstancedMesh(reaching(geo,new Float32Array(n).fill(SICHT.gras[0])),mt,n);I.setColorAt(0,c);I.frustumCulled=false;I.receiveShadow=true;I.visible=false;S.add(I);return I};
  const plant=function*(I,k,n,flower){let q=0;for(let i=0;i<n;i++){if(i%60===59)yield;const d=(k+rnd())*CH,sd=rnd()<.5?-1:1,p=at(d),t=dirAt(d,new V3()),o=sd*(4.75+Math.pow(rnd(),1.7)*14),x=p.x-t.z*o,z=p.z+t.x*o,y=ground(x,z);
     if(y<3.2+noise(x/9,z/9)*1.6||wet(x,z,y)||!free(x,z,7.5)||atJoint(p,60)&&atJoint({x,z},34)||snowy(x,z,y)>.25+rnd()*.3)continue;const l=landAt(x,z,rnd());if(!flower&&l.halm<1&&rnd()>l.halm)continue;if(flower&&noise(x/22,z/22)<l.bloom)continue;O.position.set(x,y,z);O.rotation.set(0,rnd()*6.28,0);O.scale.setScalar((.7+rnd()*.7)*(flower?1:l.high));O.updateMatrix();I.setMatrixAt(q,O.matrix);
     if(flower)c.set(l.flowers[(noise(x/30+4,z/30)*l.flowers.length+rnd()*.9)%l.flowers.length|0]);else meadow(x,z,y,c).multiplyScalar(1.12+rnd()*.25);I.setColorAt(q++,c)}
    I.count=I.full=q;I.instanceMatrix.needsUpdate=I.instanceColor.needsUpdate=true};
- for(let i=0;i<7;i++){const q=[mkI(g,m,GRAFIK.schoen.grass),mkI(fg,fmat,90)];q.fill=function*(k){yield*plant(q[0],k,dense);yield*plant(q[1],k,90,true)};chunks.push(q)}}
-let lush=1,sow=null; // sow: das Wiesenstück, das gerade über mehrere Bilder verteilt bepflanzt wird
+ for(let i=0;i<7;i++){const q=[mkI(g,m,GRAFIK.schoen.grass),mkI(fg,fmat,90)];q.fill=function*(k){yield*plant(q[0],k,dense);thin(q);yield*plant(q[1],k,90,true)};chunks.push(q)}}
+let lush=1;const thin=([I])=>{const a=I.geometry.attributes.weit;a.array.fill(SICHT.gras[0]);a.array.fill(SICHT.gras[1],Math.floor((I.full||0)*lush*.55));a.needsUpdate=true}; // ein gutes Drittel der Halme wächst erst in der Nähe, siehe showGrass
+let sow=null; // sow: das Wiesenstück, das gerade über mehrere Bilder verteilt bepflanzt wird
 const tend=ms=>{const t=performance.now();while(sow){if(sow.q.k!==sow.k){sow=null;return} // die Strecke hat sich inzwischen geändert
   if(sow.work.next().done){sow.q.ready=true;sow=null}else if(performance.now()-t>=ms)return}};
 const showGrass=(d,all)=>{const K=closed?Math.floor(LEN/CH):1e9,c=Math.floor(closed?((d%LEN)+LEN)%LEN/CH:Math.max(0,d)/CH),off=q=>{let e=((q.k-c)%K+K)%K;return e>K/2?e-K:e};
@@ -2040,16 +2079,24 @@ for(const r of[me,...BOTS.map(b=>b.r),...COME.map(b=>b.r)])r.step(0,0,0); // Bei
 const Rt=new V3();
 /* Emote auslösen. Mitfahrer in der Nähe antworten */
 let faceCam=0,answerT=0;
-emote=name=>{if(lobby||garage||!EMOTES[name])return;me.emote(name);for(const q of EMOTES[name].klang||[])sound.tone(...q);if(paused)return;
+emote=name=>{if(lobby||garage||jubel||!EMOTES[name])return;me.emote(name);for(const q of EMOTES[name].klang||[])sound.tone(...q);if(paused)return;
  const near=BOTS.filter(b=>Math.abs(b.d-ride.d)<45&&!b.r.busy&&seen(b)).sort((a,b)=>Math.abs(a.d-ride.d)-Math.abs(b.d-ride.d)).slice(0,3);clearTimeout(answerT);
  near.forEach((b,i)=>{const[e,text]=REPLY[name][Math.random()*REPLY[name].length|0],wait=.9+i*.5+Math.random()*.4;b.r.emote(e,wait);
   if(!i)answerT=setTimeout(()=>{if($('msg').hidden&&!paused)say(b.name+' '+text,2600)},wait*1000)})};
+/* Zieljubel: Nach „Fahrt beendet“ rollt der Fahrer aus und schwingt die Faust, erst danach kommt die Startseite. Jeder Tipp und jede Taste beendet ihn, sobald die Fahrt gespeichert ist */
+jubilate=saved=>new Promise(done=>{
+  const since=performance.now(),L=['pointerdown','click','keydown'],on=e=>{e.preventDefault();e.stopPropagation();if(e.type!=='pointerdown'&&!e.repeat&&performance.now()-since>400)jubel?.end()},away=()=>{if(document.hidden)jubel?.end()};
+  const late=setTimeout(()=>jubel?.end(),15000); // falls keine Bilder mehr gerechnet werden
+  jubel={v:clamp(ride.v,2.5,6),async end(){if(this.over)return;this.over=true;clearTimeout(late);await saved;jubel=null;for(const n of L)removeEventListener(n,on,true);document.removeEventListener('visibilitychange',away);document.body.classList.remove('jubel');me.hush();done()}};
+  for(const n of L)addEventListener(n,on,true);document.addEventListener('visibilitychange',away);document.body.classList.add('jubel');me.hush();me.emote('ziel')});
+const rollOut=dt=>{if(!me.busy)return jubel.end();jubel.v*=Math.exp(-dt*.12);if(closed||(ride.d+(way.off||0))/STEP<N-4)ride.d+=jubel.v*dt; // die Aufzeichnung ist schon gespeichert
+  for(const b of BOTS)if(seen(b)){b.d+=b.v*dt;b.r.step(dt,b.v,b.v<1?0:82)}};
 /* Während des eigenen Emotes schwenkt die Kamera um den Fahrer herum nach vorn */
 const faceMe=(dt,p)=>{const on=me.busy&&cfg.emoCam&&!self.turnOpen&&!still,cutTo=cam===2&&me.busy;faceCam=cutTo?+!!on:clamp(faceCam+(on?dt:-dt)/.8,0,cam===2?0:1);
  if(cutTo&&!on){at(ride.d-6.2,want);want.x-=Rt.z*2;want.z+=Rt.x*2;want.y+=2.35;wl.copy(p);wl.y+=1.2;return} // Ich-Sicht ohne Schwenk: kurz von hinten
  if(!faceCam)return;for(const b of BOTS)if(b.r.g.visible&&b.r.g.position.distanceTo(eye)<2.9)b.r.g.visible=false; // wer direkt vor der Kamera fährt, würde den Fahrer verdecken
- const q=smooth(faceCam,0,1),head=Math.atan2(Rt.x,Rt.z),dx=want.x-p.x,dz=want.z-p.z;let rel=(Math.atan2(dx,dz)-head+PI*4.75)%(2*PI)-PI*.75;if(cam===2)rel=.5; // -135° bis 225°, damit der Weg nie durch den Fahrer führt
- const a=head+mix(rel,rel<0?-.5:.5,q),l=mix(Math.hypot(dx,dz),3.1,q),lag=cam===2||paused?0:ride.v/7*q;want.set(p.x+Math.sin(a)*l+Rt.x*lag,mix(want.y,p.y+1.55,q),p.z+Math.cos(a)*l+Rt.z*lag); // lag: die Kamera läuft dem Ziel sonst hinterher
+ const q=smooth(faceCam,0,1),head=Math.atan2(Rt.x,Rt.z),dx=want.x-p.x,dz=want.z-p.z;let rel=(Math.atan2(dx,dz)-head+PI*4.75)%(2*PI)-PI*.75;if(cam===2)rel=.5;if(jubel&&rel>0)rel-=2*PI; // Zieljubel von rechts, dort schwingt die Faust; -135° bis 225°, damit der Weg nie durch den Fahrer führt
+ const a=head+mix(rel,jubel?-.7:rel<0?-.5:.5,q),l=mix(Math.hypot(dx,dz),3.1,q),lag=jubel?jubel.v/7*q:cam===2||paused?0:ride.v/7*q;want.set(p.x+Math.sin(a)*l+Rt.x*lag,mix(want.y,p.y+1.55,q),p.z+Math.cos(a)*l+Rt.z*lag); // lag: die Kamera läuft dem Ziel sonst hinterher
  want.y=Math.max(want.y,ground(want.x,want.z)+.8);wl.lerp(_a2.copy(p).addScaledVector(Rt,lag).setY(p.y+1.02),q)};
 const put=(r,d,x,lean)=>{at(d,r.g.position);dirAt(d,Rt);r.g.rotation.y=Math.atan2(Rt.x,Rt.z);r.g.rotation.x=-Math.asin(Rt.y);r.g.position.x-=Rt.z*x;r.g.position.z+=Rt.x*x;r.g.position.y+=.05*(1-Math.abs(x)/4);r.g.rotation.z=lean};
 const bend=(d,v)=>{dirAt(d-8,_a2);dirAt(d+8,_b2);const c=(_a2.z*_b2.x-_a2.x*_b2.z)/16;return clamp(-v*v*c/9.81*.8,-.35,.35)},_a2=new V3(),_b2=new V3();
@@ -2119,7 +2166,7 @@ const strollers=(()=>{const CAP=100,L=(pr,n=8)=>tint(new T.LatheGeometry(pr.map(
   thigh:L([[0,.07],[.07,.05],[.084,-.03],[.075,-.2],[.054,-.42],[0,-.44]],9),shin:L([[0,.04],[.052,.01],[.055,-.1],[.044,-.25],[.036,-.42],[0,-.43]],9),shoe:merge([ball(0,-.02,.045,.045,.045,.125,'#fff',8),tint(new T.BoxGeometry(.075,.022,.22).translate(0,-.055,.045),'#cfcabf')])};
  // Oberfläche des Schädels zeigt nach vorn, Haare lassen das Gesicht frei
  for(const k of['short','bob','bun']){const p=geo[k].attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i),z=p.getZ(i);if(z>.02&&y<.245)p.setZ(i,Math.min(z,.012));else if(z>.02&&y<.275)p.setZ(i,Math.min(z,mix(.012,.09,(y-.245)/.03)))}geo[k].computeVertexNormals()}
- const m=std(0xffffff,{vertexColors:true,roughness:.8,side:T.DoubleSide,envMapIntensity:.35}),part={};for(const k in geo){const I=part[k]=new T.InstancedMesh(geo[k],m,/upper|fore|hand|thigh|shin|shoe/.test(k)?CAP*2:CAP);I.setColorAt(0,new T.Color());I.count=0;I.frustumCulled=false;I.castShadow=true;I.receiveShadow=true;S.add(I)}
+ const m=std(0xffffff,{vertexColors:true,roughness:.8,side:T.DoubleSide,envMapIntensity:.35}),seenT={value:new V3()},part={};melt(m,seenT);for(const k in geo){const I=part[k]=new T.InstancedMesh(geo[k],m,/upper|fore|hand|thigh|shin|shoe/.test(k)?CAP*2:CAP);I.setColorAt(0,new T.Color());I.count=0;I.frustumCulled=false;I.castShadow=true;I.receiveShadow=true;S.add(I)}
  const pick=(...a)=>new T.Color(a[rnd()*a.length|0]),SKIN=['#f0c8a8','#e3b08c','#d29a74','#b57a52','#8a5a3c','#5f3d2a'],HAIR=['#2a1c14','#4a3020','#7a5230','#b98a4a','#d8c8a8','#8f8a84','#a34a24','#1a1412'];
  const look=(o={})=>{const kid=rnd()<.1&&!o.sit,dress=rnd()<.24,shorts=rnd()<.42,q={k:kid?.62+rnd()*.14:.93+rnd()*.13,wide:.9+rnd()*.24,skin:pick(...SKIN),hair:pick(...HAIR),style:['short','short','bob','bun','hat','bob'][rnd()*6|0],hatC:pick('#efe0b8','#f6f0e2','#3f5a72'),top:pick('#f6f1e6','#d8503e','#2f6f9a','#e8b23c','#5c8f6a','#e59aa4','#3b4660','#8fb8cc','#7a5a8a','#c9d4b8'),leg:pick('#2f3d55','#54606c','#c9b48c','#23262b','#7a8fa8','#efe6d4'),dress,shorts,long:rnd()<.25,shoe:pick('#f4f2ec','#3a2a20','#20242a','#b8563e'),ph:rnd()*6.28,ph0:rnd(),wave:rnd()<.3};
   if(o.cold)Object.assign(q,{shorts:false,dress:false,long:true,style:any(['beanie','beanie','beanie','short','bob','bun']),hatC:pick('#a8382b','#e8dcc4','#2f5f7a','#d8a03c','#4f6f5c','#5a4a6a'),top:pick('#8f2f26','#2f4a5f','#c98a3c','#4f6a52','#6a4a3a','#d8ccb4','#39424c','#7a3f5a'),leg:pick('#2f3642','#3f3a36','#4a5560','#5a4636'),shoe:pick('#4a3222','#2a2422','#6b4a30'),scarf:rnd()<.6&&pick('#e8dcc4','#b8402f','#d8a03c','#3f6f8f','#f4f0e6')});
@@ -2149,7 +2196,7 @@ const strollers=(()=>{const CAP=100,L=(pr,n=8)=>tint(new T.LatheGeometry(pr.map(
   for(const[s,t,h,u,e]of[[-1,tl,sl,al,fl],[1,tr,sr,f.ar,f.fr]]){const x=s*.082*w,ky=hip-TH*Math.cos(t),kz=-TH*Math.sin(t);set('thigh',F,x,hip,0,t,f.dress&&f.sit?f.top:legC,F.a,w);set('shin',F,x,ky,kz,h,shinC);set('shoe',F,x,ky-SN*Math.cos(h)-.005,kz-SN*Math.sin(h),f.sit?0:go?(h-t>.5?h*.8:Math.min(.25,Math.max(-.3,h*.6))):0,f.shoe);
    const X=s*.176*w,ey=sy-.27*Math.cos(u),ez=sz-.27*Math.sin(u);set('upper',F,X,sy,sz,u,f.top);set('fore',F,X,ey,ez,e,f.long?f.top:f.skin);set('hand',F,X,ey-.225*Math.cos(e),ez-.225*Math.sin(e),e,f.skin)}};
  const turnTo=(a,b,k)=>{const q=Math.atan2(Math.sin(b-a),Math.cos(b-a));return a+clamp(q,-k,k)};
- return Object.assign((dt,e)=>{const near_=level>3?60:level>1?95:140,now=clock_.value,show=1-.5*nightNow-.45*Math.min(1,drops);let c=0;for(const k in part)n[k]=0;
+ return Object.assign((dt,e)=>{const near_=level>3?60:level>1?95:140,now=clock_.value,show=1-.5*nightNow-.45*Math.min(1,drops);let c=0;seenT.value.set(e.x,e.z,near_+10);for(const k in part)n[k]=0;
   for(const g of groups)if(Math.hypot(e.x-g.x,e.z-g.z)<1100){C.getWorldDirection(fw);const me_=me.g.position;
    for(const f of g.folk){let a;
     if(f.w){const w=f.w;f.d+=f.dir*f.v*dt;if(f.d>w.b&&f.dir>0||f.d<w.a&&f.dir<0)f.dir*=-1;f.turn+=clamp(f.dir-f.turn,-dt*2,dt*2);const i=clamp(Math.round((f.d<0?f.d+w.r.LEN:f.d)/w.r.STEP),0,w.r.N-1),P0=w.r.P[i];if(Math.abs(P0.x-e.x)>near_+8||Math.abs(P0.z-e.z)>near_+8)continue;
@@ -2170,7 +2217,8 @@ const pods=[];{const f=(w,l,x,y,z,rx,rz)=>tint(new T.SphereGeometry(1,10,6).scal
  for(const d of[60,420,1500,3300,TOWNS[1].d-220,TOWNS[1].d+160,LEN-250]){const p=at(d),t=dirAt(d,new V3());for(const s of[1,-1]){let o=20;while(o<220&&ground(p.x-t.z*o*s,p.z+t.x*o*s)>-3.5)o+=4;if(o>=220)continue;o+=8;for(let i=0;i<3;i++){const q=new T.Mesh(g,m);q.scale.setScalar(1.25);q.visible=false;S.add(q);pods.push({q,x:p.x-t.z*(o+i*3.5)*s,z:p.z+t.x*(o+i*3.5)*s,a:Math.atan2(t.x,t.z),p:d*.07+i*.55})}break}}}
 const flee=new V3();
 const fauna=(dt,e)=>{const now=clock_.value,m=me.g.position;
- for(const h of herd){const dx=h.x-m.x,dz=h.z-m.z,far=dx*dx+dz*dz;const on=(h.x-e.x)**2+(h.z-e.z)**2<230**2;if(on!==!!h.g.parent)on?S.add(h.g):S.remove(h.g);if(!on){if(far>90000){h.x=h.hx;h.z=h.hz;h.run=0;h.v=0}continue}
+ for(const h of herd){const dx=h.x-m.x,dz=h.z-m.z,far=dx*dx+dz*dz;const gap=Math.hypot(h.x-e.x,h.z-e.z),on=gap<SICHT.tiere[0];if(on!==!!h.g.parent)on?S.add(h.g):S.remove(h.g);if(!on){if(far>90000){h.x=h.hx;h.z=h.hz;h.run=0;h.v=0}continue}
+  h.g.scale.setScalar(h.sz*mix(1,.02,smooth(gap,SICHT.tiere[1],SICHT.tiere[0]))); // wächst in der Ferne heran
   const dist=Math.sqrt(far);let goal=0,graze=0;h.w-=dt;
   const b=beast[h.kind],shy=h.kind==='reh'?7.5:b.shy;if(shy){if(dist<26&&!h.run)h.run=5+rnd()*2;if(h.run>0){h.run-=dt;goal=shy;const q=6;flee.set(away(h.x+q,h.z)-away(h.x-q,h.z),0,away(h.x,h.z+q)-away(h.x,h.z-q));h.a=turn(h.a,Math.atan2(flee.x,flee.z)+h.ph*.12-.35,dt*5);if(h.run<=0)h.run=-1}}
   if(h.kind==='hund'&&dist<32&&Math.hypot(h.x-h.hx,h.z-h.hz)<75){dirAt(ride.d,flee);const s=(h.hx-m.x)*-flee.z+(h.hz-m.z)*flee.x>0?1:-1;h.sd??=s;at(ride.d+3.5,_a);const tx=_a.x-flee.z*h.sd*6.4-h.x,tz=_a.z+flee.x*h.sd*6.4-h.z,l=Math.hypot(tx,tz);h.a=turn(h.a,Math.atan2(tx,tz),dt*6);goal=Math.min(9.5,l*1.2)}
@@ -2276,10 +2324,10 @@ const hear=(dt,w,cad)=>{if((hearT+=dt)>.5){hearT=0;const p=me.g.position;let n=0
 /* ================= Nordland rund um den Fahrer laden und wieder wegräumen ================= */
 const FINE=1300,WIDE=4500,GROVE=900,groves=new Map();
 const wooded=(x,z,y)=>y<4.2?0:(smooth(fbm(x/150,z/150+50),.36,.58)*.82+.03)*(1-smooth(y+noise(x/60,z/60)*90,570,730)); // Baumdichte, wird noch mit der Landschaft malgenommen
-const bare=t=>{if(t){S.remove(t);t.geometry.dispose()}return null};
+const bare=t=>{if(t){S.remove(t);t.geometry.dispose();if(t.ghost){S.remove(t.ghost);t.ghost.geometry.dispose()}}return null};
 const rough=e=>{const h=new Float32Array(169);for(let b=0;b<13;b++)for(let a=0;a<13;a++)h[b*13+a]=rise(e,e.x0+(a-1)*45,e.z0+(b-1)*45);e.far=turf(10,45,e.x0,e.z0,(i,j)=>h[(clamp(j,-1,11)+1)*13+clamp(i,-1,11)+1],(i,j,x,z,y)=>wooded(x,z,y),60);e.sea=!e.far;e.on=true};
 const depth=(e,on)=>{const d=nd.image.data,a=((e.i%10)+10)%10*50,b=((e.j%10)+10)%10*50;for(let j=0;j<50;j++)for(let i=0;i<50;i++)d[(b+j)*500+a+i]=on?clamp((e.h[(j+1)*MC+i+1]+16)*12,0,255):0;nd.needsUpdate=true};
-const refine=e=>{detail(e);const h=e.h;e.close=turf(NC,9,e.x0,e.z0,(i,j)=>h[(j+1)*MC+i+1],(i,j,x,z,y)=>wooded(x,z,y),30);if(e.close)e.far.visible=false;depth(e,true)};
+const refine=e=>{detail(e);const h=e.h;e.close=turf(NC,9,e.x0,e.z0,(i,j)=>h[(j+1)*MC+i+1],(i,j,x,z,y)=>wooded(x,z,y),30);depth(e,true)};
 const plantGrove=function*(gi,gj){const r=dice(gi*7919+gj*104729),x0=gi*GROVE,z0=gj*GROVE,list=Object.fromEntries(Object.keys(kinds).map(k=>[k,[]])),rocks=[],extra={tower:[],bale:[]},g={gi,gj,x:x0+GROVE/2,z:z0+GROVE/2,patches:[],views:[]},marks=signs.filter(m=>Math.hypot(m.x-g.x,m.z-g.z)<m.r+GROVE);groves.set(gi+','+gj,g);
  for(let i=0;i<4000;i++){if(i%400===399)yield;const x=x0+r()*GROVE,z=z0+r()*GROVE,q=r(),k=r(),a=r();if(z>-EXT)continue;const y=ground(x,z);if(y<3.4||marks.length&&marks.some(m=>Math.hypot(m.x-x,m.z-z)<m.r))continue;const v=village(x,z),l=landAt(x,z,r());if(q>(v?.09:wooded(x,z,y)*l.dens)){if(k<.012&&away(x,z)>12&&(!v||free(x,z,6)))rocks.push({x,y:y-.25,z,r:a*6,k:.5+a*2.4,c:stoneTint(x,z)});else if(!v)decor(l,x,z,y,k,a,extra);continue}
   const w=away(x,z);if(w<12.5||Math.abs(ground(x+6,z)-y)>4.6||v&&!free(x,z,9))continue;if(herd.some(h=>Math.abs(h.hx-x)<4&&Math.abs(h.hz-z)<4))continue;
@@ -2299,7 +2347,7 @@ const stream=(e,jump)=>{jobs=[];if(e.z-WIDE-LOT>-EXT)return; // von der Südküs
  for(const l of fields.values()){if(!l.on)continue;const d=Math.hypot(gapTo(e.x,l.x0,LOT),gapTo(e.z,l.z0,LOT));if(d>WIDE+LOT){l.far=bare(l.far);l.on=false}
   if(l.h&&d>FINE+LOT){depth(l,false);l.close=bare(l.close);l.h=null;if(l.far)l.far.visible=true}else if(l.close)tiles.level(l.close,d)}
  for(let j=Math.floor((e.z-WIDE)/LOT);j<=Math.min(-7,Math.floor((e.z+WIDE)/LOT));j++)for(let i=Math.floor((e.x-WIDE)/LOT);i<=(e.x+WIDE)/LOT;i++){const d=Math.hypot(gapTo(e.x,i*LOT,LOT),gapTo(e.z,j*LOT,LOT));if(d>WIDE)continue;const l=lot(i,j);
-  if(!l.on)jobs.push([d*.3,()=>rough(l),1]);if(d<FINE&&!l.h)jobs.push([d,()=>{if(!l.sea){refine(l);if(l.close)tiles.level(l.close,d)}},d<700])}
+  if(!l.on)jobs.push([d*.3,()=>rough(l),1]);if(d<FINE&&!l.h)jobs.push([d,()=>{if(!l.sea){refine(l);if(l.close){tiles.level(l.close,d);tiles.cross(l.far,l.close,()=>{if(l.far)l.far.visible=!l.close})}}},d<700])}
  for(const[k,g]of groves)if(Math.hypot(gapTo(e.x,g.gi*GROVE,GROVE),gapTo(e.z,g.gj*GROVE,GROVE))>4400){uproot(g);groves.delete(k)}
  for(let j=Math.floor((e.z-3900)/GROVE);j<=Math.min(-3,Math.floor((e.z+3900)/GROVE));j++)for(let i=Math.floor((e.x-3900)/GROVE);i<=(e.x+3900)/GROVE;i++){const k=i+','+j,d=Math.hypot(gapTo(e.x,i*GROVE,GROVE),gapTo(e.z,j*GROVE,GROVE));if(d<3900&&!groves.has(k))jobs.push([d+400,()=>{grove=plantGrove(i,j)},d<500])}
  if(haven&&!haven.begun){const d=Math.hypot(haven.x-e.x,haven.z-e.z)-300;if(d<2300)jobs.push([d+200,()=>{grove=haven.build()},d<500])}
@@ -2308,12 +2356,18 @@ const step=list=>{if(!grove)list.shift()[1]();else if(grove.next().done)grove=nu
 const toil=ms=>{const t=performance.now();while((grove||jobs.length)&&performance.now()-t<ms)step(jobs)}; // je Bild nur ein paar Millisekunden Arbeit
 
 /* Pro Bild: Wind, Bäume, Gras. Ist das Gerät zu langsam, wird die Grafik stufenweise einfacher */
+/* Die Schattenkarte liegt vor der Kamera statt um den Fahrer, so reicht sie bei gleicher Größe doppelt so weit voraus. In der Garage ist sie klein und fein, damit auch die Räder einen Schatten werfen */
+let shadeR=0,shadeOn=0;const _sx=new V3(),_sy=new V3();
+const shadowBox=on=>{const q=sun.shadow;[shadeR,shadeOn,q.radius]=on?[5,0,1e4]:SICHT.schatten[level>3?2:level>1?1:0];Object.assign(q.camera,{left:-shadeR,right:shadeR,top:shadeR,bottom:-shadeR});q.normalBias=on?.008:.05;q.camera.updateProjectionMatrix()};
+const shine=p=>{const c=sun.target.position;if(garage)c.copy(p);else{C.getWorldDirection(c).setY(0).normalize().multiplyScalar(shadeOn).add(eye);c.y=p.y;
+  _sx.crossVectors(UP,SUN).normalize();_sy.crossVectors(SUN,_sx);const t=2*shadeR/sun.shadow.mapSize.x;for(const a of[_sx,_sy]){const k=c.dot(a);c.addScaledVector(a,Math.round(k/t)*t-k)}} // in ganzen Bildpunkten der Karte weiterrücken, sonst flimmern die Ränder
+ sun.position.copy(c).addScaledVector(SUN,120)};
 let wT=9,fT=0,fN=0,level=GRAFIK[cfg.grafik].level,dpr=1,cap=60; // cap: Bilder pro Sekunde, die gerade höchstens gezeichnet werden
-const world=(dt,e,d)=>{clock_.value+=dt;fallT.offset.y=-clock_.value*.55%1;fauna(dt,e);alley.step(dt);strollers(dt,e);haven?.tick(clock_.value,e);weather(dt,e);sea.position.set(e.x,0,e.z);for(const r of rotors)r.r.rotation.z-=dt*r.s;drift();if((wT+=dt)>.5){const jump=wT>5;wT=0;stream(e,jump);sortTrees(e);showGrass(d,jump);tiles.update(e);if(later.length&&!jump)raise(e,lobby?1/0:NIGH);fold(e)}tend(1);toil(lobby?9:4)};
+const world=(dt,e,d)=>{clock_.value+=dt;fallT.offset.y=-clock_.value*.55%1;fauna(dt,e);alley.step(dt);strollers(dt,e);haven?.tick(clock_.value,e);weather(dt,e);sea.position.set(e.x,0,e.z);for(const r of rotors)r.r.rotation.z-=dt*r.s;drift();if((wT+=dt)>.5){const jump=wT>5;wT=0;tiles.still=jump;stream(e,jump);sortTrees(e);showGrass(d,jump);tiles.update(e);if(later.length&&!jump)raise(e,lobby?1/0:NIGH);fold(e)}nearT.value.set(e.x,e.z,nearR);tiles.blend(dt);tend(1);toil(lobby?9:4)};
 const adapt=dt=>{if(document.hidden||dt>.5)return;const want=GRAFIK[cfg.grafik].fps===30||(paused||lobby)&&!drag?30:60;if(want!==cap){cap=want;fT=fN=0;return}
   fT+=dt;if(++fN<90)return;const fps=fN/fT;fT=fN=0;if(fps>(cap===30?24:31)||level>4)return;level++;detailTo()};
 const detailTo=()=>{const q=GRAFIK[cfg.grafik],m=level>3||cfg.grafik==='spar'?1024:2048,h=sun.shadow;
-  dpr=Math.min(devicePixelRatio||1,q.dpr,level>4?.75:level>2?.85:level>0?1:9);lush=level>3?.25:level>1?.5:1;nearR=level>3?45:level>1?65:95;
+  dpr=Math.min(devicePixelRatio||1,q.dpr,level>4?.75:level>2?.85:level>0?1:9);lush=level>3?.25:level>1?.5:1;chunks.forEach(thin);shadowBox(garage);nearR=level>3?45:level>1?65:95;
   if(h.mapSize.x!==m){h.mapSize.set(m,m);h.map?.dispose();h.map=null}if(dense!==q.grass){dense=q.grass;for(const c of chunks)c.k=undefined}
   R.setPixelRatio(dpr);size();wT=9};
 self.grafikChanged=()=>{level=GRAFIK[cfg.grafik].level;fT=fN=0;detailTo()};
@@ -2432,6 +2486,7 @@ const tick=dt=>{
       if(!ride.log.length){hideUndo();wipe?.start(rideId=Date.now())}
       ride.log.push([ride.log.length?Date.now():rideId,+d.toFixed(1),+y.toFixed(1),Math.round(w),Math.round(cad),now-live.hrAt<5000?live.hr:0,...(q?[Math.round(q.x*10)/10,Math.round(q.z*10)/10]:[])]);if(ride.log.length%30===0){keepRide();cheer()}}
   }
+  if(jubel)rollOut(dt);
   erg=goal!==null&&!noErg&&!!control;pedal+=(cad-pedal)*Math.min(1,dt);
   if(goal!==null&&!noErg&&!paused)target(goal);else simulate(paused?0:grade);
   const rock=paused?0:Math.min(1,ride.v/5);
@@ -2442,12 +2497,12 @@ const tick=dt=>{
   else if(cam===0){at(ride.d-6.2,want);want.x-=Rt.z*2;want.z+=Rt.x*2;want.y+=2.35;at(ride.d+9,wl);wl.x-=Rt.z*.7;wl.z+=Rt.x*.7;wl.y+=1.1}
   else if(cam===1){want.set(p.x-Rt.z*5+Rt.x*2.5,p.y+1.5,p.z+Rt.x*5+Rt.z*2.5);want.y=Math.max(want.y,ground(want.x,want.z)+1);wl.copy(p);wl.y+=.9}
   else{want.copy(p).addScaledVector(Rt,.45);want.y+=1.7;at(ride.d+16,wl);wl.y+=1}
-  if(!lobby&&!garage)faceMe(dt,p);if(paused&&!garage&&me.busy)me.step(dt,0,0);
+  if(!lobby&&!garage)faceMe(dt,p);if(paused&&!garage&&me.busy)me.step(dt,jubel?.v||0,jubel?50:0);
   const e=first||cam===2?1:1-Math.exp(-dt*7);eye.lerp(want,e);look.lerp(wl,e);first=false;me.g.visible=lobby||cam!==2||!!me.busy;
   if(garage){me.g.visible=true;if(!queued&&!me.busy&&want_?.startsWith('emote:'))me.emote(want_.slice(6),.35);me.step(dt,0,28);if(!drag)spin+=dt*.18;const a=Math.atan2(Rt.x,Rt.z)+spin;
     eye.set(p.x+Math.sin(a)*gDist,p.y+1.35,p.z+Math.cos(a)*gDist);eye.y=Math.max(eye.y,ground(eye.x,eye.z)+.5);look.copy(p);look.y+=.93}
   spook(dt);
-  C.position.copy(eye);C.lookAt(look);sky.position.copy(eye);world(dt,eye,ride.d);hear(dt,w,cad);crowd?.frame(ride.d,p,paused||lobby||garage,level,course?.id||way.id);sun.target.position.copy(p);sun.position.copy(p).addScaledVector(SUN,120);
+  C.position.copy(eye);C.lookAt(look);sky.position.copy(eye);world(dt,eye,ride.d);hear(dt,w,cad);crowd?.frame(ride.d,p,paused||lobby||garage,level,course?.id||way.id);shine(p);
   if(eggs)try{eggs.tick(dt,w)}catch(e){console.error('Eastereggs:',e);eggs=null}
   if(insel)try{insel.tick()}catch(e){console.error('Insel:',e);insel=null}
   if(album)try{album.tick(dt)}catch(e){console.error('Album:',e);album=null}
@@ -2626,9 +2681,8 @@ const openSide=q=>{shop=q;pics.clear();showForm();size()};
 $('gOther').onclick=()=>{openSide(!shop);$('gTitle').focus()};
 self.garageInfo=()=>`${dec(cfg.kg,cfg.kg%1?1:0)} kg, ${PARTS.frame[fit.frame][0]}, Rad ${dec(my.bike)} kg`; // Kurztext für die Startseite
 let resume=false;
-const nearShadow=on=>{const r=on?5:38,q=sun.shadow;Object.assign(q.camera,{left:-r,right:r,top:r,bottom:-r});q.normalBias=on?.008:.05;q.camera.updateProjectionMatrix()}; // feiner Schatten, damit auch die Räder einen werfen
-self.openGarage=(t='Fahrer',shelf_)=>{if(garage)return;shop=t==='Shop';if(shelf_)aisle=AISLES.findIndex(q=>q[1].some(r=>r[1]===shelf_));if(!shop)tab=t;pics.clear();garage=true;resume=!paused;setPause(true);base=rate(my);showForm();document.body.classList.add('garage');box.showModal();$('gTabs').querySelector('[aria-selected=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});nearShadow(true);size();applySky()};
-box.addEventListener('close',()=>{garage=false;if(want_?.startsWith('emote:')){want_=null;me.hush()}if(Object.keys(trial).length){trial={};changed()}applySky();drag=0;nearShadow(false);document.body.classList.remove('garage');size();first=true;if(resume)setPause(false)});
+self.openGarage=(t='Fahrer',shelf_)=>{if(garage)return;shop=t==='Shop';if(shelf_)aisle=AISLES.findIndex(q=>q[1].some(r=>r[1]===shelf_));if(!shop)tab=t;pics.clear();garage=true;resume=!paused;setPause(true);base=rate(my);showForm();document.body.classList.add('garage');box.showModal();$('gTabs').querySelector('[aria-selected=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});shadowBox(true);size();applySky()};
+box.addEventListener('close',()=>{garage=false;if(want_?.startsWith('emote:')){want_=null;me.hush()}if(Object.keys(trial).length){trial={};changed()}applySky();drag=0;shadowBox(false);document.body.classList.remove('garage');size();first=true;if(resume)setPause(false)});
 box.addEventListener('pointerdown',e=>{if(e.target===box){drag=1;box.setPointerCapture(e.pointerId)}});
 box.addEventListener('pointermove',e=>{if(drag)spin-=e.movementX*.01});
 for(const n of['pointerup','pointercancel'])box.addEventListener(n,()=>drag=0);
@@ -2642,6 +2696,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&lock)awak
 function setPause(p){
   if(lobby)p=true; // gefahren wird erst nach „Losfahren“
   if(!p&&sumLive){if($('dSum').open)return $('dSum').close();sumLive=false} // auch über die Lenkertasten; das Schließen fährt weiter
+  if(!p&&jubel)return jubel.end(); // auch über die Lenkertasten
   if(!p&&ride.done)return restart();
   if(!p&&ride.real&&!live.trainer)return say('Der Trainer ist getrennt. Verbinde ihn neu oder starte im Pausenmenü neu.',9000);
   if(p)letGo();paused=p;$('bPause').textContent=p?'Weiter':'Pause';if(!p)$('dMenu').close();showActs()}
@@ -2740,7 +2795,10 @@ async function trained(o,text){
 $('dSum').addEventListener('close',()=>{if(!sumLive)return;sumLive=false;setPause(false)});
 $('sumEnd').onclick=()=>{sumLive=false;$('dSum').close();finish('Training und Fahrt beendet.')};
 async function finish(text){
-  stopWork();const seen=ride.log.length-sumAt<5,short=ride.real<60,rec=ride.log.length>9&&record();const saved=keepRide();ride.done=true;setPause(true);await saved;openStart();
+  stopWork();const seen=ride.log.length-sumAt<5,short=ride.real<60,rec=ride.log.length>9&&record();const saved=keepRide();ride.done=true;setPause(true);
+  if(!lobby&&!$('garage').open&&!document.hidden&&!ride.test&&ride.t>10&&ride.d>30){showEmo(false);say((text||'Fahrt beendet.')+' Tippe irgendwo, um weiterzugehen.',0);await jubilate(saved)} // gespeichert wird nebenher
+  await saved;
+  openStart();
   say((text||'Fahrt beendet.')+(ride.test?' Testfahrten nach einem Sprung werden nicht gespeichert.':short?' Gespeichert werden nur Fahrten mit Trainer ab einer Minute.':' Du findest sie unter „Fahrten“.'),9000);
   sumAt=-9;konto.news();if(rec&&!seen)openSum(rec,!short);else if(!rec&&!short)openRides();
 }
