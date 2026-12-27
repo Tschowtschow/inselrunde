@@ -30,7 +30,8 @@ self.emoteList=[
  ['flasche','Trinkflasche',{how:'Leiste insgesamt 5.000 Kilojoule Arbeit',goal:5000,value:z=>z.kj,unit:'kJ'}],
  ['schlafen','Nickerchen',{how:'Fahre 2 Stunden am Stück',goal:2,value:z=>z.long/3600,unit:'Stunden'}],
  ['fernglas','Fernglas',{how:'Sammle 25 Entdeckungen im Album',goal:25,value:z=>z.album,unit:'Entdeckungen'}],
- ['trompete','Trompete',{how:'Gewinne 10 Ortsschildsprints',goal:10,value:z=>z.sprints,unit:'Sprintsiege'}]];
+ ['trompete','Trompete',{how:'Gewinne 10 Ortsschildsprints',goal:10,value:z=>z.sprints,unit:'Sprintsiege'}],
+ ['pfeife','Trillerpfeife',{how:'Schlage Trainer Jochen am Ende der Kampagne'}]];
 
 self.emotes=({T,PI,clamp,mix,smooth,std,tex,paint})=>{
 /* ================= Gegenstände =================
@@ -61,6 +62,11 @@ const horn=()=>{const G=new T.Group(),gold=std(0xe9b233,{roughness:.22,metalness
  G.add(mesh(new T.LatheGeometry([[.013,0],[.006,.018],[.007,.03],[.008,.3],[.014,.38],[.03,.43],[.062,.46]].map(q=>new T.Vector2(...q)),20).rotateX(PI/2),tube));
  const loop=new T.CatmullRomCurve3([[.0,.1],[-.03,.085],[-.062,.1],[-.062,.27],[-.03,.29],[0,.27]].map(([y,z])=>new T.Vector3(0,y,z)));G.add(mesh(new T.TubeGeometry(loop,28,.0065,8),gold));
  for(const z of[.15,.175,.2])G.add(mesh(new T.CylinderGeometry(.0095,.0095,.085,12).translate(0,-.025,z),gold));return G};
+/* Trillerpfeife, etwas größer als in echt, damit man sie sieht: Mundstück vorn bei z 0, der runde Teil zeigt von einem weg. hung: am Band um den Hals, in Maßen des Rumpfs */
+const whistle=()=>{const G=new T.Group(),brass=std(0xeab42c,{roughness:.25,metalness:.75,envMapIntensity:1.5}),dark=std(0x1b1e22);
+ G.add(mesh(new T.BoxGeometry(.018,.011,.036).translate(0,.004,.016),brass),mesh(new T.CylinderGeometry(.0145,.0145,.02,20).rotateZ(PI/2).translate(0,-.005,.041),brass),mesh(new T.BoxGeometry(.012,.003,.007).translate(0,.0095,.026),dark),mesh(new T.TorusGeometry(.005,.0014,6,14).rotateY(PI/2).translate(0,-.005,.0595),brass));return G};
+const cord=pts=>mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)),false,'centripetal'),36,.0032,6),std(0x1d2126,{roughness:.8}));
+const hung=()=>{const G=new T.Group(),w=whistle();w.position.set(0,1.263,.335);w.rotation.x=-PI/2;G.add(w,cord([[0,1.325,.335],[-.03,1.37,.332],[-.062,1.425,.292],[-.058,1.468,.225],[0,1.488,.195],[.058,1.468,.225],[.062,1.425,.292],[.03,1.37,.332],[0,1.325,.335]]));return G};
 const film=(o=.42)=>new T.MeshStandardMaterial({color:0xcfeef7,transparent:true,opacity:o,roughness:.05,metalness:.3,depthWrite:false});
 /* Setzt ein Teil an eine Stelle am Kopf, in m ab Kopfmitte, und dreht es mit */
 const onHead=(o,hd,x,y,z)=>{o.quaternion.copy(hd.quaternion);o.position.set(x,y,z).applyQuaternion(hd.quaternion).add(hd.position)};
@@ -94,6 +100,8 @@ const FX={
     o.rotation.set(.05*Math.sin(t*1.9),.3*Math.sin(t*.8),.06*Math.sin(t*2.6));o.scale.setScalar(Math.max(.001,smooth(t,.35,.8)*(1-smooth(t,4.5,4.9))))}},
  schlafen:{make:()=>new T.Mesh(new T.SphereGeometry(1,18,14),film(.62)),step(o,t,w,h,hd){const r=.022+.042*(.5-.5*Math.cos(t*2.6));onHead(o,hd,.012,-.045-r*.3,.112+r);o.scale.setScalar(Math.max(.001,r*smooth(t,.9,1.3)*(1-smooth(t,4.3,4.4))))}}, // Blase an der Nase, atmet
  fernglas:{make:glass,step(o,t,w,h,hd){onHead(o,hd,0,.008,.118);o.scale.setScalar(Math.max(.001,smooth(w,.6,.95)))}},
+ pfeife:{of:'pfeife',make(){const G=new T.Group(),w=whistle();w.position.z=.092;w.rotation.x=.12;w.scale.setScalar(1.1);G.add(w,...[-1,1].map(s=>cord([[0,-.012,.157],[s*.03,-.075,.13],[s*.058,-.125,.06],[s*.06,-.128,-.02],[0,-.115,-.075]])));return G}, // Pfeife im Mund, das Band läuft um den Hals
+  step(o,t,w,h,hd){onHead(o,hd,0,-.0615,0);o.scale.setScalar(Math.max(.001,smooth(w,.6,.95)))}},
  trompete:{make:horn,step(o,t,w,h,hd){onHead(o,hd,0,-.062,.1);o.scale.setScalar(Math.max(.001,smooth(w,.6,.95)))}}};
 
 /* ================= Haltungen =================
@@ -141,6 +149,7 @@ const EMOTES={
  flasche:{len:4.4,shot:1.6,sit:.15,look:t=>[-.2*smooth(t,.6,1.1)*(1-smooth(t,3.1,3.6)),0],arm:(s,t)=>s<0?{to:[-.02,-.2,.62],at:[.074,-.09,.2+.003*Math.sin(t*9)],near:smooth(t,.45,.95)*(1-smooth(t,3.2,3.7)),elbow:[.4,-1,0],dir:[-1,0,0],palm:[0,-.83,-.55],fist:1,prop:t>.25&&t<4.1&&'flasche'}:null},
  schlafen:{len:5,shot:2.3,sit:.55,fx:FX.schlafen,look:t=>{const q=smooth(t,.4,1)*(1-smooth(t,4.3,4.5));return[.14*q+.03*q*Math.sin(t*2.6),0,.42*q]},arm:(s,t)=>({to:[s>0?-.5:.05,.1,.5],at:[s>0?-.112:.146,-.115,.155],elbow:[.4,-1,.2],dir:[0,1,-.7],palm:[-1,0,0]})},
  fernglas:{len:5,shot:1.5,sit:.55,fx:FX.fernglas,look:t=>[-.03,.5*Math.sin((t-.7)*1.9)*smooth(t,.6,1)*(1-smooth(t,4,4.4))],arm:(s,t)=>({to:[-.15,.2,.65],at:[.112,-.058,.165],elbow:[.8,-1,0],dir:[-.25,.95,.1],palm:[-1,-.25,0],fist:1})},
+ pfeife:{len:2.6,shot:1.3,sit:.12,fx:FX.pfeife,klang:self.jochen?.pfiff.map(([a,b,c,at,...r])=>[a,b,c,at+.75,...r]),look:t=>[-.06-.05*smooth(t,.7,.8)*(1-smooth(t,1.6,1.8))+.012*Math.sin(t*40)*smooth(t,.7,.8)*(1-smooth(t,1.6,1.7)),0],arm:(s,t)=>s<0?{to:[-.05,-.2,.62],at:[.075,-.13,.165],elbow:[.5,-1,0],dir:[-.8,.6,.05],palm:[-.1,-.1,-1],fist:1}:null},
  trompete:{len:4.6,shot:1.5,sit:.55,fx:FX.trompete,klang:FANFARE,look:t=>[-.16*smooth(t,.7,1.1)*(1-smooth(t,3.6,4))+.02*Math.sin(t*12),0],arm:(s,t)=>({to:[-.2,.1,.65],at:[.078,s>0?-.1:-.08,s>0?.2:.15],elbow:[.8,-1,0],dir:[-.6,0,.8],palm:[-.8,0,-.6],fist:1})}};
 /* Wie Mitfahrer in der Nähe antworten: [Emote, Text] */
 const REPLY={winken:[['winken','winkt zurück']],jubeln:[['jubeln','jubelt mit'],['daumen','zeigt dir den Daumen hoch']],daumen:[['daumen','zeigt auch den Daumen hoch'],['winken','winkt dir zu']],
@@ -150,5 +159,6 @@ const REPLY={winken:[['winken','winkt zurück']],jubeln:[['jubeln','jubelt mit']
  gitarre:[['gitarre','steigt mit ein'],['jubeln','feiert dein Solo']],roboter:[['roboter','tanzt mit'],['facepalm','fasst sich an den Kopf']],konfetti:[['jubeln','feiert mit'],['applaus','klatscht']],pokal:[['applaus','applaudiert dem Champion'],['salut','salutiert vor dem Champion']],
  schultern:[['schultern','weiß es auch nicht'],['daumen','findet es nicht schlimm']],eis:[['eis','hat auch eins'],['daumen','hätte auch gern eins']],blasen:[['applaus','ist begeistert'],['blasen','pustet mit']],trommel:[['trommel','trommelt mit'],['jubeln','feiert den Takt']],
  jonglieren:[['applaus','staunt und klatscht'],['jonglieren','kann das auch']],ballons:[['winken','winkt den Ballons nach'],['ballons','hat auch welche dabei']],flasche:[['flasche','trinkt auch einen Schluck'],['daumen','sagt Prost']],
- schlafen:[['gaehnen','wird auch müde'],['facepalm','kann es nicht fassen']],fernglas:[['winken','winkt in dein Fernglas'],['fernglas','schaut zurück']],trompete:[['applaus','klatscht für dein Solo'],['trompete','spielt mit']]};
-return{EMOTES,REPLY,props:{handy:phone,banane:banana,eis:cone,flasche:bottle,ring:wand,stock:stick}}};
+ schlafen:[['gaehnen','wird auch müde'],['facepalm','kann es nicht fassen']],fernglas:[['winken','winkt in dein Fernglas'],['fernglas','schaut zurück']],trompete:[['applaus','klatscht für dein Solo'],['trompete','spielt mit']],
+ pfeife:[['salut','steht sofort stramm'],['facepalm','hört Jochen jetzt überall']]};
+return{EMOTES,REPLY,props:{handy:phone,banane:banana,eis:cone,flasche:bottle,ring:wand,stock:stick,pfeife:hung}}};
