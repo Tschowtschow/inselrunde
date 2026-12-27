@@ -376,9 +376,9 @@ body.garage #hud{visibility:hidden}
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="accounts.js?v=20261227f"></script>
-<script src="eastereggs.js?v=20261227f"></script>
+<script src="eastereggs.js?v=20261227g"></script>
 <script src="aufgaben.js?v=20261227f"></script>
-<script src="album.js?v=20261227f"></script>
+<script src="album.js?v=20261227g"></script>
 <script src="publikum.js?v=20261227f"></script>
 <script src="nordstadt.js?v=20261227f"></script>
 <script src="bergwertung.js?v=20261227f"></script>
@@ -2401,7 +2401,8 @@ album=self.album?.({T,S,C,R,el,konto,ride,herd,beast,gulls,pods,landAt,ground,tr
 /* Eastereggs liegen in eastereggs.js. Fehlt die Datei, läuft alles andere normal */
 eggs=self.eastereggs?.({T,S,C,renderer:R,cfg,ride,live,sound,say,at,dirAt,slope,ground,push,put,bend,rider,loft,lathe,tint,std,merge,tex,paint,beast,herd,pods,free,treesAt,LAKE,VOLCANO,TOWNS,byId,clock:clock_,bots:BOTS,sea:out,
  found:(id,o)=>album?.found(id,o),summit:on(ring,()=>at(TOP)),busyAt:atJoint,busy:d=>atJoint(at(d,new V3()),45),cafes:typeof CAFES==='undefined'?null:CAFES,
- get me(){return me},get way(){return way},get paused(){return paused},get lobby(){return lobby},get garage(){return garage},get night(){return timeNow==='nacht'?1:0}});
+ get me(){return me},get way(){return way},get paused(){return paused},get lobby(){return lobby},get garage(){return garage},get night(){return timeNow==='nacht'?1:0},
+ nextBorder,places:PLACES,get duel(){return duel}});
 self.__sim={get berge(){return berge},get events(){return events},airNow:()=>[forced,airId(),airNow],PLACES,LANDS,route,get album(){return album},get ziele(){return ziele},gulls,COME,alley,strollers,haven,paved,built,world,lots,beast,landAt,snowy,forests,away,lotOf:lotAt,detail,fill(){stream(eye,true);toil(1e6)},get jobs(){return jobs.length+!!grove+later.length},borders,nextBorder,challenge,wins,get duel(){return duel},answer:y=>answer(y),crowd,get eggs(){return eggs},EMOTES,readKeys,gather,reroute,form,faster,brakes,setBrake:v=>braking(v),seen,cfg,sound,inGear,setPedal(v){pedal=v},ride,isle,roads,joints,TOURS,samp,D,BOTS,get LEN(){return LEN},TOP,tick,gradeAt,readBike,live,ground,get P(){return P},get me(){return me},get my(){return my},push,herd,pods,C,R,S,drawCourse,shot(){first=true;hudT=1;wT=9;tick(.016);R.render(S,C)},setCam(c){cam=c}};
 /* Karriere mit Rivalen liegt in karriere.js. Fehlt die Datei, läuft alles andere normal */
 career=self.karriere?.({cfg,save,ride,live,say,sound,konto,slope,high,push,rider,add:g=>S.add(g),BOTS,seen,el:(...a)=>el(...a),ui:()=>charts,dec,coin,clock,emote:n=>emote(n),work:()=>work,

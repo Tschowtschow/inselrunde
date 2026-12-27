@@ -57,7 +57,7 @@ const person=({top,legs,skin='#e0ac86',shoe='#1b1b1e'})=>{
 /* ================= Auf der Straße: höchstens eine Begegnung gleichzeitig ================= */
 /* Fund ans Sammelalbum melden (album.js). g: Figur fürs Foto, o: {size, far, front}, bei Geheimem dazu name. So bleiben geheime Namen in dieser Datei */
 const found=(id,g,o={})=>api.found?.(id,g?{x:g.position.x,y:g.position.y,z:g.position.z,...o}:o);
-let act=null,rest=25,seen={}; // rest: Sekunden bis zur nächsten möglichen Begegnung; seen: was in dieser Fahrt schon da war
+let act=null,rest=25,seen={},slow=0; // slow: Sekunden im Schneckentempo am Berg; rest: Sekunden bis zur nächsten möglichen Begegnung; seen: was in dieser Fahrt schon da war
 const drop=()=>{if(act){act.end?.();act=null}rest=Math.max(rest,20)};
 const steep=(a,b,min)=>{for(let s=a;s<=b;s+=25)if(slope(ride.d+s)<min)return false;return true};
 
@@ -124,6 +124,43 @@ const startFlock=()=>{const F=flock(),d0=ride.d+230,Q=F.map((m,i)=>({m,d:d0+rand
     q.m.legs.forEach((l,i)=>l.rotation.x=Math.sin(q.ph*2.2+(i<2?0:2.4))*Math.min(.7,q.v*.2));q.m.hd.rotation.x=q.v>.6?.1:.15+Math.sin(clock.value*.6+q.a*3)*.25;stand(q.m.g,q.d,q.x,q.r);q.m.g.position.y+=Math.abs(Math.sin(q.ph*1.1))*Math.min(.3,q.v*.07)}
    return g>-50}}};
 
+/* Das Huhn überquert die Straße. Mit Küken */
+const ball=(x,y,z,a,b,c,t)=>tint(new T.SphereGeometry(1,14,10).scale(a,b,c).translate(x,y,z),t);
+const hens=later(()=>{const leg=merge([tint(new T.CylinderGeometry(.012,.012,.16,6).translate(0,-.08,0),'#e39a2c'),ball(0,-.16,.03,.035,.01,.055,'#e39a2c')]);
+ const hen=merge([loft([[.44,-.3,.01,.01],[.4,-.24,.05,.07],[.27,-.12,.13,.13],[.25,.04,.15,.15],[.33,.16,.1,.11],[.47,.21,.055,.055],[.56,.22,.05,.05],[.61,.22,.01,.01]],t=>t<.16?'#5b3018':t>.72?'#d98a45':'#a9602c'),ball(.13,.28,0,.035,.085,.14,'#8a4a20'),ball(-.13,.28,0,.035,.085,.14,'#8a4a20'),
+  ...[.16,.21,.26].map((z,i)=>ball(0,.63-Math.abs(i-1)*.015,z,.012,.04,.03,'#d42a20')),ball(0,.49,.285,.012,.035,.018,'#d42a20'),tint(new T.ConeGeometry(.02,.07,8).rotateX(PI/2).translate(0,.555,.3),'#e9b13a'),ball(.045,.575,.245,.01,.01,.01,'#111'),ball(-.045,.575,.245,.01,.01,.01,'#111')]);
+ const chick=merge([ball(0,.13,0,.07,.065,.085,'#ffd93b'),ball(0,.22,.06,.05,.05,.05,'#ffe15c'),tint(new T.ConeGeometry(.013,.035,7).rotateX(PI/2).translate(0,.215,.12),'#e98a1f'),ball(.032,.235,.095,.008,.008,.008,'#111'),ball(-.032,.235,.095,.008,.008,.008,'#111')]);
+ return Array.from({length:5},(_,i)=>{const g=group(S),k=i?.55:1;mesh(i?chick:hen,skinM(),g);const legs=[-1,1].map(s=>{const l=mesh(leg,skinM(),g,s*.05*k,i?.09:.17,0);l.scale.setScalar(k);return l});g.scale.setScalar(1.35);g.visible=false;return{g,legs}})});
+const cluck=(p=0)=>{for(const[t,f]of[[0,520],[.14,560],[.28,900]])tone('square',f,f*(t>.2?1.35:.8),t,t>.2?.28:.08,.035,p)};
+const startHen=()=>{const H=hens(),side=Math.random()<.5?-1:1,d0=ride.d+150,Q=H.map((h,i)=>({h,d:d0+(i?rand(-.35,.35):0),x:side*(7.5+i*.62),v:0,ph:i,up:0}));let on=0,said=0,wait=0;for(const h of H)h.g.visible=true;
+ return{id:'huhn',size:1.1,g:H[0].g,end(){for(const h of H)h.g.visible=false},step(dt){const gap=d0-ride.d;if(!on&&gap<Math.max(28,ride.v*7)){on=1;cluck(side*.4)}
+  if(on&&!wait&&Q[0].x*side<.2)wait=2.6;if(wait>0&&(wait-=dt)<=0)wait=-1; // mitten auf der Straße muss sie kurz nachdenken
+  if(on&&!said&&gap<4){said=1;say('Warum überquert das Huhn die Straße? Es weiß es selbst nicht mehr.',6000)}
+  Q.forEach((q,i)=>{let hurry=0;for(const r of[{d:ride.d,x:1.5,v:ride.v},...api.bots]){const t=(q.d-r.d)/Math.max(r.v,2);if(t>-.3&&t<1.3&&Math.abs(q.x-r.x)<1.7){if(!hurry&&q.up<=0){q.up=.7;q.dir=q.x>r.x?1:-1;if(!i)cluck()}hurry=1}} // vor einem Rad flattert sie immer rechtzeitig weg
+   const goal=!on?0:wait>0?0:1.5,flap=q.up>0;if(flap)q.up-=dt;q.v+=((flap?4.5:goal)-q.v)*Math.min(1,dt*(flap?9:4));if(q.v<.02)q.v=0;const dir=flap?q.dir:-side;if(on&&(flap||q.x*side>-9-i*.5))q.x+=dir*q.v*dt;else q.v=0;q.ph+=q.v*dt*(i?14:8);
+   q.h.legs.forEach((l,j)=>l.rotation.x=Math.sin(q.ph+j*PI)*Math.min(.7,q.v*.6));stand(q.h.g,q.d,q.x,q.v>.1||!on?(dir>0?-PI/2:PI/2):i?PI:PI+Math.sin(clock.value*2)*.7);q.h.g.position.y+=.02+(flap?Math.sin(clamp(q.up/.7,0,1)*PI)*.7:0);q.h.g.rotation.z=flap?Math.sin(clock.value*30)*.2:0});return gap>-60}}};
+
+/* Schnecke: Wer am Berg sehr langsam wird, bekommt Konkurrenz */
+const snail=later(()=>{const g=group(S),t=tex(paint(64,64,(q,w)=>{q.fillStyle='#fff';q.fillRect(0,0,w,w);q.fillStyle='#111';q.font='700 54px sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText('1',32,36)}));
+ const foot=mesh(merge([loft([[.015,-.42,.01,.01],[.04,-.3,.05,.035],[.06,0,.085,.06],[.08,.2,.075,.07],[.2,.33,.055,.06],[.29,.38,.045,.05],[.31,.43,.01,.01]],()=>'#c9a877'),...[-1,1].flatMap(s=>[tint(new T.CylinderGeometry(.009,.011,.15,6).rotateZ(-s*.3).translate(s*.045,.37,.4),'#c9a877'),ball(s*.068,.445,.4,.024,.024,.024,'#fff'),ball(s*.07,.447,.42,.012,.012,.012,'#111')])]),skinM(),g);
+ mesh(merge([ball(0,.24,-.06,.12,.2,.2,'#8d4f2a'),...[-1,1].flatMap(s=>[[.15,.022],[.095,.02],[.045,.018]].map(([r,k],i)=>tint(new T.TorusGeometry(r,k,8,28).rotateY(PI/2).translate(s*(.075+i*.024),.24,-.06),i%2?'#8d4f2a':'#e0b06a')))]),skinM(),g);
+ for(const s of[-1,1])mesh(new T.CircleGeometry(.075,24).rotateY(s*PI/2),std(0xffffff,{map:t}),g,s*.155,.24,-.06);mesh(new T.TorusGeometry(.052,.013,8,24).rotateX(1.1),std(0xd3221c),g,0,.27,.375);g.scale.setScalar(1.7);g.visible=false;return{g,foot}});
+const startSnail=()=>{const q=snail(),o={d:ride.d-9,v:0,t:0};q.g.visible=true;
+ return{id:'schnecke',size:1.2,g:q.g,end(){q.g.visible=false},step(dt){const gap=o.d-ride.d;o.t+=dt;o.v+=((gap<9?Math.max(1.2,ride.v+.75):1.6)-o.v)*Math.min(1,dt*2);if(ride.v>4)o.v=Math.min(o.v,2.4);o.d+=o.v*dt;
+  if(!o.led&&gap>1.5){o.led=1;say('Du wirst gerade von einer Schnecke überholt.',5000);for(let i=0;i<3;i++)tone('sine',300+i*90,620+i*90,i*.16,.14,.08,-.4)}else if(o.led&&!o.lost&&gap<-4){o.lost=1;say('Schnecke abgehängt. Es geht wieder aufwärts!',4500)}
+  stand(q.g,o.d,-.3);const w=Math.sin(o.t*7);q.g.scale.set(1.7,1.7*(1-w*.04),1.7*(1+w*.07));q.g.rotation.x=-Math.atan(slope(o.d)/100);return gap>-35&&gap<45&&o.t<150}}};
+
+/* Nachts: ein Bettlaken auf dem Rad */
+const spookM=later(()=>std(0xe9f0ff,{emissive:0x9db8ff,emissiveIntensity:.38,transparent:true,side:T.DoubleSide,roughness:.9}));
+const ghost=later(()=>{const r=rider('#dfe6f5','#dfe6f5','#23262c','#dfe6f5','#dfe6f5',{pose:'hoch',kit:'weit',shoe:'#23262c'}),b=r.g.children[0],m=spookM(),dk=new T.MeshBasicMaterial({color:0x07070a});
+ const sh=loft([[1.79,.31,.01,.01],[1.75,.31,.09,.11],[1.6,.3,.145,.18],[1.42,.2,.25,.27],[1.2,.09,.33,.4],[.95,.0,.38,.5],[.68,-.04,.46,.6]],()=>'#fff',42,24),p=sh.attributes.position;for(let i=0;i<p.count;i++){const k=(i/43|0)/24,a=(i%43)/42*2*PI;const f=1+.09*k*k*Math.sin(a*8);p.setX(i,p.getX(i)*f);p.setY(i,p.getY(i)+.07*k**4*Math.sin(a*8+1))}sh.computeVertexNormals();mesh(sh,m,b);
+ for(const s of[-1,1])mesh(ball(0,0,0,.028,.045,.015,'#000'),dk,b,s*.055,1.62,.475);const mouth=mesh(ball(0,0,0,.03,.03,.015,'#000'),dk,b,0,1.51,.49);r.g.visible=false;S.add(r.g);return{...r,step:r.step,m,mouth}});
+const startGhost=()=>{const q=ghost(),o={d:ride.d-32,v:ride.v+3,t:0,by:0};q.g.visible=true;q.m.opacity=.92;q.g.scale.setScalar(1);
+ return{id:'laken',size:1.9,g:q.g,end(){q.g.visible=false},step(dt){const gap=o.d-ride.d;o.t+=dt;if(gap>-1)o.by+=dt;o.v+=((gap<1.6?ride.v+clamp((1.6-gap)*.35,.2,3):ride.v)-o.v)*Math.min(1,dt*2);o.d+=o.v*dt;
+  if(!o.boo&&o.by>1.6){o.boo=1;say('Buh!',2500);for(const f of[330,247,415])tone('sine',f,f*.55,0,1.5,.09,-.4)}
+  if(o.boo)q.mouth.scale.y=1+Math.abs(Math.sin(o.t*6))*.9;const go=smooth(o.by,6,7.4);q.m.opacity=.92*(1-go);if(go>0&&dt)for(let i=0;i<3;i++)spark(q.g.position.x+rand(-.3,.3),q.g.position.y+rand(.3,1.7),q.g.position.z+rand(-.3,.3),0,rand(.4,1.5),0,.9,.09,[.5,.65,1],{g:-.5});
+  put(q,o.d,-.9,bend(o.d,o.v));q.g.position.y+=go*1.2;q.g.scale.setScalar(1-go*.75);q.step(dt,o.v,70);if(go>=1){say('Weg. Das war nicht der Geist deiner Bestzeit.',5000);return false}return o.t<60&&gap>-60}}};
+
 const plan=w=>{ // einmal je Sekunde: Passt gerade etwas?
  const top=ahead(summit,330);
  if(!seen.goat&&top>150&&top<330&&at(ride.d+top,_p).y>at(ride.d,_q).y+6){seen.goat=1;return startGoat(top)}
@@ -131,6 +168,9 @@ const plan=w=>{ // einmal je Sekunde: Passt gerade etwas?
  if(!(seen.granny>ride.d)&&steep(-10,130,6.5)){seen.granny=ride.d+6000;return startGranny(w)}
  if(!(seen.devil>ride.d)&&steep(0,170,4)&&Math.random()<.12){seen.devil=ride.d+9000;return startDevil()}
  if(!(seen.flock>ride.d)&&steep(0,330,-4.5)){seen.flock=ride.d+1000;if(ride.d>1500&&Math.random()<.09&&!api.busy(ride.d+230)){seen.flock=ride.d+22000;return startFlock()}} // im Schnitt etwa alle 30 km
+ if(slow>9&&!(seen.snail>ride.d)){seen.snail=ride.d+8000;return startSnail()}
+ if(api.night>.9&&ride.t>90&&!(seen.ghost>ride.d)&&Math.random()<.02){seen.ghost=ride.d+20000;return startGhost()}
+ if(!(seen.hen>ride.d)&&steep(0,220,-4)){seen.hen=ride.d+700;if(ride.d>900&&Math.random()<.16&&slope(ride.d+150)<4&&!api.busy(ride.d+150)){seen.hen=ride.d+15000;return startHen()}}
  return null};
 
 /* ================= Der Vulkan ================= */
@@ -217,7 +257,8 @@ let holiday=null,met=false;const beach=()=>{if(holiday===null&&memo.kuh){holiday
 
 /* ================= Geheimcodes: während der Fahrt tippen ================= */
 let costume='',worn=null,typed='';// Die Wörter dürfen keine Taste enthalten, die index.html schon belegt (c, e, k, m, Ziffern)
-const WORDS={solo:['einrad','Ein Rad reicht.'],aqua:['delfin','Jetzt wird geschwommen.'],hut:['zwerg','Mütze sitzt.']};
+const WORDS={solo:['einrad','Ein Rad reicht.'],aqua:['delfin','Jetzt wird geschwommen.'],hut:['zwerg','Mütze sitzt.'],party:['party','Die Disco rollt.'],auto:['auto','Brumm, brumm!']};
+const SECRET={zwerg:'Zipfelmütze',party:'Rollende Disco'};
 const cap=(c,r=.112)=>{const q=mesh(new T.SphereGeometry(1,24,14,0,2*PI,0,PI*.52).scale(r,r*1.05,r*1.25),std(c,{roughness:.35}));return q};
 const outfits={
  einrad(){const f=person({top:cfg.fit.cJersey,legs:'#15181c',skin:cfg.fit.cSkin,shoe:cfg.fit.cShoe}),w=group(f.g,0,.34),ch=std(0xc9ced1,{metalness:.9,roughness:.25}),dk=std(0x14171a);mesh(new T.TorusGeometry(.322,.02,10,44).rotateY(PI/2),dk,w);mesh(new T.TorusGeometry(.3,.012,8,44).rotateY(PI/2),ch,w);for(let i=0;i<14;i++)mesh(new T.CylinderGeometry(.002,.002,.3,4).translate(0,.15,0).rotateX(i/14*2*PI),ch,w);
@@ -226,11 +267,27 @@ const outfits={
    f.L.forEach((l,i)=>{const a=ph+i*PI,y=.34+Math.cos(a)*.13+.07-1.06,z=Math.sin(a)*.13-.02,L=Math.min(.855,Math.hypot(y,z)),bn=Math.acos(L/2/.43);cr[i].rotation.x=a;l.a.rotation.x=-Math.atan2(z,-y)-bn;l.k.rotation.x=2*bn});f.A.forEach((q,i)=>{const s=i?1:-1;q.a.rotation.z=s*(1.45+b*s*3+Math.sin(t*4+i)*.12);q.k.rotation.z=s*.25})}}},
  delfin(){const g=new T.Group(),b=group(g,0,.75);mesh(pods[0].q.geometry,pods[0].q.material,b);const c=cap(cfg.fit.cHelm,.17);c.position.set(0,.11,.62);c.rotation.x=.25;b.add(c);const wt=tex(paint(128,32,(q,w,h)=>{q.fillStyle=cfg.fit.cJersey;q.fillRect(0,0,w,h);q.fillStyle=cfg.fit.cAccent;q.fillRect(0,0,w,7)}));mesh(new T.CylinderGeometry(.262,.258,.42,24,1,true).rotateX(PI/2),std(0xffffff,{map:wt,side:T.DoubleSide}),b,0,.0,.1);let ph=0;
   return{g,step(dt,v){ph+=dt*(1.6+v*.28)*(v>.3?1:.3);const u=Math.sin(ph),k=Math.min(1,v/5);b.position.y=.75+Math.max(-.25,u)*.75*k;b.rotation.x=-Math.cos(ph)*.5*k;b.rotation.z=Math.sin(ph*.5)*.12;if(u<-.95&&k>.3&&!g.wet){g.wet=1;g.getWorldPosition(_p);for(let i=0;i<14;i++)spark(_p.x,_p.y+.1,_p.z,rand(-1.6,1.6),rand(1.5,3.4),rand(-1.6,1.6),.6,.09,[.45,.75,.9])}if(u>0)g.wet=0}}},
+ auto(){const f=person({top:cfg.fit.cJersey,legs:'#15181c',skin:cfg.fit.cSkin,shoe:cfg.fit.cShoe}),car=group(f.g),red=std(0xd8261c,{roughness:.25,envMapIntensity:.9}),dk=std(0x15171a),wh=std(0xf6f3ea,{roughness:.4});f.head.add(cap(cfg.fit.cHelm));
+  const h=new T.Shape();h.moveTo(-.42,.14);h.lineTo(-.45,.36);h.quadraticCurveTo(-.44,.43,-.36,.41);h.quadraticCurveTo(-.15,.3,.02,.33);h.quadraticCurveTo(.1,.47,.2,.46);h.quadraticCurveTo(.46,.42,.47,.26);h.lineTo(.45,.14);h.closePath();
+  mesh(new T.ExtrudeGeometry(h,{depth:.24,bevelSize:.045,bevelThickness:.05,bevelSegments:4,curveSegments:10}).translate(0,0,-.12).rotateY(-PI/2),red,car);const wheels=[[-.29,-.17],[-.29,.17],[.29,-.17],[.29,.17]].map(([z,x])=>{const w=group(car,x*1.15,.12,z);mesh(new T.CylinderGeometry(.12,.12,.075,24).rotateZ(PI/2),dk,w);mesh(new T.CylinderGeometry(.06,.06,.08,6).rotateZ(PI/2),wh,w);return w});
+  for(const s of[-1,1])mesh(new T.SphereGeometry(1,14,10).scale(.045,.05,.03),wh,car,s*.1,.33,.49);const wheel=group(car,0,.56,.13);wheel.rotation.x=-.7;mesh(new T.TorusGeometry(.11,.016,8,28).rotateX(PI/2),dk,wheel);mesh(new T.CylinderGeometry(.014,.014,.2,8),dk,wheel,0,-.1);car.scale.setScalar(1.15);let ph=0,honk=2;
+  return{g:f.g,step(dt,v){ph+=dt*Math.min(9,v*1.5);for(const w of wheels)w.rotation.x+=v*dt/.138;const k=Math.min(1,v/3);f.hip.position.y=.5+Math.abs(Math.sin(ph))*.015*k;f.hip.position.z=-.18;f.hip.rotation.x=.16;wheel.rotation.y=Math.sin(clock.value*2)*.12;
+   f.L.forEach((l,i)=>{const a=Math.sin(ph+i*PI)*k;l.a.rotation.set(-1.3+a*.28,0,(i?1:-1)*.38);l.k.rotation.x=1.05+a*.5});f.A.forEach((q,i)=>{q.a.rotation.set(-1.0,0,(i?-1:1)*.22);q.k.rotation.x=-.25});if(v>2&&(honk-=dt)<0){honk=rand(9,16);for(const t of[0,.2])for(const n of[392,494])tone('square',n,n,t,.14,.03)}}}},
+ party(){const g=new T.Group();g.over=true;const k=(cfg.fit.cm||180)/180,B=group(g,0,2.35*k,.1),ballM=std(0xaab2c4,{metalness:.95,roughness:.22,envMapIntensity:1.3,flatShading:true});const b=mesh(new T.SphereGeometry(.24,20,14).toNonIndexed(),ballM,B);mesh(new T.CylinderGeometry(.004,.004,.5,5),china(),B,0,.48);
+  const L=Array.from({length:8},(_,i)=>{const q=mesh(new T.CircleGeometry(.42,20).rotateX(-PI/2),new T.MeshBasicMaterial({color:new T.Color().setHSL(i/8,1,.55),transparent:true,opacity:.6,depthWrite:false,blending:T.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-40}),g);q.castShadow=false;return q});
+  let t=0,beat=0;const bass=[55,55,82.4,65.4,73.4,73.4,98,82.4];api.me.emote?.('jubeln');
+  return{g,step(dt){if(api.paused)return;t+=dt;b.rotation.y=t*1.4;const pulse=still?0:Math.max(0,1-(t*2%1)*2);B.position.y=2.35*k+pulse*.04;L.forEach((q,i)=>{const a=t*(i%2?.9:-.7)+i*.8,r=1.1+(i%3)*.55;q.position.set(Math.cos(a)*r,.05,Math.sin(a)*r+.2);q.material.opacity=.4+pulse*.35});
+   if(t*4>=beat){const n=beat++%32;if(n%2===0){tone('sine',130,42,0,.18,.2);tone('sawtooth',bass[n>>2],bass[n>>2],.0,.16,.045)}else{tone('square',7200,6800,0,.03,.012);tone('sawtooth',bass[n>>2]*2,bass[n>>2]*2,0,.1,.03)}if(n%8===6)for(const f of[440,554,659])tone('triangle',f,f,0,.16,.035);
+    if(n%4===0){g.getWorldPosition(_p);for(let i=0;i<6;i++)spark(_p.x+rand(-.3,.3),_p.y+2.3*k,_p.z+rand(-.3,.3),rand(-1.5,1.5),rand(.5,2),rand(-1.5,1.5),1.4,.07,[[1.2,.3,.5],[.3,1,1.2],[1.2,1,.2]][i%3],{g:3})}}}}},
  zwerg(){const g=new T.Group();g.over=true;const k=(cfg.fit.cm||180)/180,h=mesh(new T.ConeGeometry(.135,.46,20).translate(0,.2,0),std(0xc92a1e,{roughness:.8}),g);h.position.set(0,1.62*k+.03,.3*k);h.rotation.x=-.25;mesh(new T.SphereGeometry(.05,12,10),china(),h,0,.44);return{g,step(){}}}};
 const undress=()=>{if(!worn)return;for(const c of worn.host.children)c.visible=true;worn.host.remove(worn.o.g);worn=null};
-const wear=dt=>{const g=api.me.g;if(worn&&(worn.host!==g||worn.id!==costume||api.garage))undress();if(!costume||api.garage)return;if(!worn){const o=outfits[costume]();if(!o.g.over)for(const c of g.children)c.visible=false;g.add(o.g);worn={host:g,id:costume,o,t:0}}if(!api.paused&&worn.t<1&&(worn.t+=dt)>=1)found(costume,g,{size:2,far:4,front:1,...(costume==='zwerg'?{name:'Zipfelmütze'}:{})});worn.o.step(dt,api.paused?0:ride.v)};
+const wear=dt=>{const g=api.me.g;if(worn&&(worn.host!==g||worn.id!==costume||api.garage))undress();if(!costume||api.garage)return;if(!worn){const o=outfits[costume]();if(!o.g.over)for(const c of g.children)c.visible=false;g.add(o.g);worn={host:g,id:costume,o,t:0}}if(!api.paused&&worn.t<1&&(worn.t+=dt)>=1)found(costume,g,{size:2,far:4,front:1,...(SECRET[costume]?{name:SECRET[costume]}:{})});worn.o.step(dt,api.paused?0:ride.v)};
+const dressUp=(id,how)=>{costume=id;const t=Object.values(WORDS).find(q=>q[0]===id)?.[1];say(id?t+how:'Alles wieder normal.',4000);giggle()};
+/* Auch ohne Tastatur: fünfmal schnell auf das Tempo tippen zieht das nächste Kostüm an. Die Zipfelmütze gibt es erst, wenn alle Zwerge gefunden sind */
+{const tile=document.getElementById('nV')?.parentNode;let taps=[];if(tile){tile.style.pointerEvents='auto';tile.style.touchAction='manipulation';tile.style.userSelect='none';tile.addEventListener('click',()=>{if(api.lobby)return;const now=performance.now();taps=[...taps.filter(t=>now-t<2500),now];if(taps.length<5)return;taps=[];
+ const l=['','auto','party','einrad','delfin',...(gnomes?.length&&memo.zwerge?.length>=gnomes.length?['zwerg']:[])];dressUp(l[(l.indexOf(costume)+1)%l.length],' Noch fünfmal tippen für mehr.')})}}
 addEventListener('keydown',e=>{if(api.lobby||/INPUT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]')||e.key.length!==1)return;const k=e.key.toLowerCase();if(k==='b'&&!e.repeat)ring();typed=(typed+k).slice(-12);
- for(const w in WORDS)if(typed.endsWith(w)){typed='';const[id,text]=WORDS[w];costume=costume===id?'':id;say(costume?text+' Noch einmal tippen, und alles ist wie vorher.':'Alles wieder normal.',4000);sound.tone&&giggle()}});
+ for(const w in WORDS)if(typed.endsWith(w)){typed='';const id=WORDS[w][0];dressUp(costume===id?'':id,' Noch einmal tippen, und alles ist wie vorher.')}});
 
 /* ================= Geheim ================= */
 /* Zwerge: Straße, Anteil der Länge, Seite. Gefundene merkt sich der Browser */
@@ -252,17 +309,51 @@ let duck=null,duckAt=0;const bath=dt=>{const p=api.me.g.position,t=TOWNS[1];if(!
 let hot=0,hotWait=0;const flames=dt=>{hotWait-=dt;if(ride.v*3.6>=64&&hotWait<0){hot=5;hotWait=1500;found('reifen',null,{name:'Heiße Reifen'});say('Heiße Reifen!',3000);tone('sawtooth',90,420,0,.8,.12)}if(hot>0&&!api.paused){hot-=dt;const p=api.me.g.position;for(let i=0;i<5;i++){dirAt(ride.d,_t);spark(p.x-_t.x*rand(.5,1.1)+rand(-.04,.04),p.y+.06,p.z-_t.z*rand(.5,1.1)+rand(-.04,.04),rand(-.2,.2),rand(.4,1.6),rand(-.2,.2),rand(.5,1.5),rand(.12,.28),[1.4,.6,.12],{g:-1})}}};
 const MILES=[[42195,'Marathon geschafft. Auf dem Rad zählt das leider nur halb.'],[66600,'66,6 Kilometer. Der Teufel lässt grüßen.']];
 
+/* Blitzer hinter dem Ortsschild. Das Foto landet im Album. Er steht nicht immer da, damit der Witz nicht nervt */
+const trap=later(()=>{const g=group(S),gr=std(0x6d7678,{metalness:.4,roughness:.5}),t=tex(paint(128,128,(q)=>{q.fillStyle='#d3221c';q.beginPath();q.arc(64,64,64,0,7);q.fill();q.fillStyle='#fff';q.beginPath();q.arc(64,64,48,0,7);q.fill();q.fillStyle='#111';q.font='700 58px "Arial Narrow",sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText('30',64,68)}));
+ mesh(new T.CylinderGeometry(.05,.05,2.3,10),gr,g,0,1.15);mesh(new T.BoxGeometry(.36,.5,.34),gr,g,0,1.2);const eye=mesh(new T.CircleGeometry(.09,24).rotateY(PI),std(0x0b1520,{roughness:.05,metalness:.6}),g,0,1.29,-.175);eye.castShadow=false;const lamp=mesh(new T.PlaneGeometry(.24,.12).rotateY(PI),new T.MeshBasicMaterial({color:0x8a3030}),g,0,1.09,-.175);lamp.castShadow=false;mesh(new T.CircleGeometry(.34,32).rotateY(PI),std(0xffffff,{map:t}),g,0,2.25,-.06);g.visible=false;return{g,lamp}});
+const white=document.createElement('div');white.style.cssText='position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .35s';white.ariaHidden='true';
+let cam30=null,flash=0;const radar=dt=>{if(flash>0&&(flash-=dt)<=0)trap().lamp.material.color.set(0x8a3030);if(!cam30)return;const l=cam30.d-ride.d;if(l<-60||l>400||way!==api.way){trap().g.visible=false;cam30=null;return}
+ if(cam30.hit||l>3||api.paused)return;cam30.hit=1;const v=ride.v*3.6;if(v<=33||l<-5)return;flash=.3;trap().lamp.material.color.set(0xffffff);tone('square',2400,900,0,.06,.06,.4);if(!still){document.body.append(white);white.style.opacity=.75;setTimeout(()=>white.style.opacity=0,60);setTimeout(()=>white.remove(),600)}
+ memo.blitz=1;keep();found('blitzer',api.me.g,{size:1.9,far:4.2,front:1});setTimeout(()=>api.lobby||say('Geblitzt! '+Math.round(v)+' km/h in der 30er-Zone. Das Foto gibt es gratis.',6000),api.duel?6000:0)};
+const watchTown=()=>{if(cam30||!api.nextBorder||ride.d<seen.trap)return;const n=api.nextBorder(ride.d+70,ride.d+190);if(!n)return;seen.trap=n.d+300;if(memo.blitz&&Math.random()>.3)return;cam30={d:n.d+24};stand(trap().g,cam30.d,5.3);trap().g.visible=true};
+
+/* Der Yeti am Königspass will in den Süden */
+let yeti=null;const hitch=dt=>{const p=api.me.g.position,o=api.places?.find(q=>q.name==='Königspass');if(!o)return;if(!yeti){if(yeti===false||Math.hypot(p.x-o.x,p.z-o.z)>700)return;yeti=false;const r=byId.pass;let c=0;r.P.forEach((q,i)=>{if(Math.hypot(q.x-o.x,q.z-o.z)<Math.hypot(r.P[c].x-o.x,r.P[c].z-o.z))c=i});
+  for(let k=20;k<160&&!yeti;k+=2)for(const i of[c-k,c+k])for(const s of[1,-1]){const q=r.P[i],n=r.right[i];if(!q||!n||yeti)continue;const x=q.x+n.x*s*6.6,z=q.z+n.z*s*6.6,y=ground(x,z);if(Math.abs(y-q.y)>1||!free(x,z,7)||treesAt(x,z)||![-14,14].every(b=>r.P[i+b]&&sight(r.P[i+b],x,y+1.5,z)))continue;
+   const g=group(S,x,y-.05,z),shag=(geo,c='#e8eef5')=>{const a=geo.attributes.position;for(let j=0;j<a.count;j++){const X=a.getX(j),Y=a.getY(j),Z=a.getZ(j),f=1+.045*Math.sin(X*41+Y*13)*Math.sin(Y*29+Z*37);a.setXYZ(j,X*f,Y,Z*f)}geo.computeVertexNormals();return tint(geo,(X,Y,Z)=>Math.sin(X*33+Z*21+Y*9)>.55?'#cfdae6':c)},blue='#8fb0cc';
+   mesh(merge([shag(loft([[.75,0,.05,.05],[.85,0,.4,.34],[1.25,.04,.5,.42],[1.75,0,.5,.36],[2.05,0,.36,.28],[2.15,0,.1,.1]],()=>'#fff',40,34)),...[-1,1].flatMap(e=>[shag(new T.CylinderGeometry(.21,.19,.85,20,10).translate(e*.23,.45,0)),shag(new T.SphereGeometry(1,20,12).scale(.2,.11,.32).translate(e*.24,.08,.1))])]),skinM(),g);
+   const hd=group(g,0,2.2,.1);mesh(merge([shag(new T.SphereGeometry(1,28,22).scale(.31,.36,.29)),ball(0,-.02,.17,.21,.21,.14,blue),ball(0,-.03,.32,.045,.035,.03,'#4d6b86'),...[-1,1].flatMap(e=>[ball(e*.085,.07,.285,.05,.055,.03,'#fff'),ball(e*.08,.065,.312,.022,.026,.012,'#111'),tint(new T.ConeGeometry(.018,.05,8).rotateX(PI).translate(e*.06,-.125,.3),'#fff')]),ball(0,-.115,.285,.09,.018,.02,'#2b3a4a')]),skinM(),hd);
+   const arm=(e,f)=>{const a=group(g,e*.46,1.85,.02);mesh(merge([shag(new T.CylinderGeometry(.14,.12,.95,18,12).translate(0,-.45,0)),ball(0,-.96,.02,.13,.13,.1,blue),...f]),skinM(),a);return a},wave=arm(-1,[tint(new T.CapsuleGeometry(.04,.13,4,8).translate(.02,-1.0,.14).rotateY(0),blue),tint(new T.CapsuleGeometry(.04,.16,4,8).rotateX(PI/2).translate(0,-.93,.16),blue)]),hold=arm(1,[]);
+   const st=tex(paint(256,160,(q,w,h)=>{q.fillStyle='#b98d5a';q.fillRect(0,0,w,h);q.fillStyle='#a87c4a';for(let j=0;j<20;j++)q.fillRect(0,j*8,w,2);q.fillStyle='#1c1a18';q.textAlign='center';q.font='700 50px "Comic Sans MS","Arial Narrow",sans-serif';q.fillText('PALM-',w/2,66,w-20);q.fillText('HAFEN',w/2,122,w-20)}));
+   const sg=group(g,.2,1.4,1.02);sg.rotation.x=-.08;mesh(new T.BoxGeometry(.95,.6,.02),std(0xb98d5a),sg);mesh(new T.PlaneGeometry(.93,.58),std(0xffffff,{map:st,roughness:.95}),sg,0,0,.012).castShadow=false;hold.rotation.set(-1.0,0,-.35);wave.rotation.set(-.4,0,-1.25);g.rotation.y=Math.atan2(-n.x*s,-n.z*s);yeti={g,hd,wave,a:g.rotation.y}}}
+ if(!yeti)return;const l=yeti.g.position.distanceTo(p);yeti.g.visible=l<500;if(l>200)return;const t=clock.value;yeti.wave.rotation.z=-1.35+Math.sin(t*4)*.22;const a=Math.atan2(p.x-yeti.g.position.x,p.z-yeti.g.position.z)-yeti.a;yeti.hd.rotation.y=clamp(Math.atan2(Math.sin(a),Math.cos(a)),-1.1,1.1);
+ if(l<9.5&&!api.paused&&!api.lobby&&!seen.yeti){seen.yeti=1;found('yeti',yeti.g,{size:2.7,name:'Yeti per Anhalter'});say('Der Yeti möchte mit nach Palmhafen. Auf dem Gepäckträger ist leider kein Platz.',7000);tone('sawtooth',140,85,0,.9,.1,pan(yeti.g.position))}};
+
+/* Wer lange Pause macht, wird zum Denkmal */
+const perch=later(()=>{const g=new T.Group();mesh(merge([loft([[.09,-.36,.01,.01],[.11,-.22,.06,.045],[.14,0,.095,.09],[.21,.14,.065,.065],[.3,.17,.05,.05],[.33,.18,.01,.01]],t=>t<.2?'#22262a':'#f7f7f5'),ball(.085,.15,-.05,.03,.07,.19,'#b9c3cb'),ball(-.085,.15,-.05,.03,.07,.19,'#b9c3cb'),tint(new T.ConeGeometry(.016,.08,8).rotateX(PI/2).translate(0,.285,.25),'#e8a52e'),...[-1,1].flatMap(s=>[ball(s*.043,.3,.195,.009,.009,.009,'#111'),tint(new T.CylinderGeometry(.007,.007,.08,5).translate(s*.03,.04,0),'#e8a52e')])]),skinM(),g);
+ const W=[-1,1].map(s=>{const w=group(g,s*.07,.2,0);mesh(tint(new T.SphereGeometry(1,14,8).scale(.34,.015,.1).translate(s*.32,0,-.03),(x)=>Math.abs(x)>.5?'#22262a':'#b9c3cb'),skinM(),w);return w});return{g,W}});
+let idle=0,bird=null;const statue=(dt)=>{const ok=api.paused&&!api.lobby&&!api.garage&&!ride.done&&ride.t>5;idle=ok?idle+dt:0;if(idle>30&&!bird)bird={t:-2,off:0};if(!bird)return;const q=perch(),h=api.me.g;if(q.g.parent!==h)h.add(q.g);if(api.lobby||api.garage){h.remove(q.g);bird=null;return}
+ bird.t+=dt;const k=(cfg.fit.cm||180)/180;if(!api.paused&&!bird.off){bird.off=.001;bird.t=Math.max(0,bird.t);say('Eine Möwe hat dich für ein Denkmal gehalten.',6000);found('denkmal',h,{size:2.6,far:3.8,up:1.9,front:1,name:'Möwe auf dem Helm'})}
+ if(bird.off&&!api.paused)bird.off+=dt;const land=smooth(bird.t,-2,0),go=smooth(bird.off,5,8),up=(1-land)*2.5+go*4,fly=up>.02;if(bird.off>5&&!bird.cry){bird.cry=1;for(const t of[0,.3,.6])tone('sawtooth',1500,900,t,.22,.035)}
+ q.g.position.set(go*2.5,(1.548+.13)*k+up,.32*k-(1-land)*2-go);q.g.rotation.y=fly?0:Math.sin(clock.value*.7)*.6;for(const[i,w]of q.W.entries()){w.visible=fly;w.rotation.z=(i?1:-1)*Math.sin(clock.value*16)*.6}if(go>=1){h.remove(q.g);bird=null}};
+
+/* 404 Watt und Silvester */
+let even=0,hold404=0;const digits=(dt,w)=>{if(!dt)return;even+=(w-even)*Math.min(1,dt/1.5);hold404=Math.abs(even-404)<5?hold404+dt:0;if(hold404>2.5&&!seen.lost){seen.lost=1;say('Fehler 404: Beine nicht gefunden.',6000);found('404',null,{name:'404 Watt'})}
+ if(!seen.newyear&&ride.t>20){seen.newyear=1;const t=new Date(),m=t.getMonth(),d=t.getDate(),eve=m===11&&d===31&&t.getHours()>=17;if(eve||m===0&&d===1){party=14;say(eve?'Guten Rutsch! Aber bitte nicht in der Kurve.':'Frohes neues Jahr! Der gute Vorsatz fährt schon mal.',8000);found('silvester',null,{name:'Silvesterfeuerwerk'})}}};
+
 if(memo.kuh)found('ufo',null,{old:1});if(memo.zwerge?.length)found('garten',null,{old:1,name:'Gartenzwerg'}); // vor dem Album gefunden
 
 /* ================= Ablauf ================= */
 let lastD=ride.d,lastT=ride.t,way=api.way,sec=0;
 const tick=(dt,w)=>{const run=api.paused?0:dt;
- if(ride.t<lastT){seen={};served=false;work=0;rest=25;drop()} // neue Fahrt
- else if(Math.abs(ride.d-lastD)>50||way!==api.way){const by=ride.d-lastD;drop();rest=12;for(const k in seen)if(k!=='goat')seen[k]=Math.min(seen[k],seen[k]+by)} // gesprungen oder andere Strecke
+ if(ride.t<lastT){seen={};slow=0;served=false;work=0;rest=25;drop()} // neue Fahrt
+ else if(Math.abs(ride.d-lastD)>50||way!==api.way){const by=ride.d-lastD;drop();rest=12;for(const k in seen)if(!['goat','yeti','lost','newyear'].includes(k))seen[k]=Math.min(seen[k],seen[k]+by)} // gesprungen oder andere Strecke
  if(run)for(const[m,t]of MILES)if(lastD<m&&ride.d>=m&&ride.d-lastD<50){say(t,8000);found('km'+m,null,{name:m===42195?'Marathon':'66,6 Kilometer'})}
  lastD=ride.d;lastT=ride.t;way=api.way;if(run)work+=w*run/1000;
  if(act){const run_=act.step(run);if(!act.hit&&run&&act.g.position.distanceTo(api.me.g.position)<18){act.hit=1;found(act.id,act.g,{size:act.size})}if(!run_){act.end();act=null;rest=rand(25,60)}}else if(run)rest-=run;
- if((sec+=dt)>1){sec=0;if(!act&&rest<0&&run&&!api.lobby)act=plan(w);garden();beach();if(act)act.step(0)}
- volcano(dt,w);coffee(dt,w);loch(dt);abduct(run);bath(dt);flames(dt);cheer(dt);wear(dt);if(sparked)sparks().step(dt)};
-return{tick,test:{sight,table,start:{goat:startGoat,granny:startGranny,devil:startDevil,flock:startFlock},set(k,...a){drop();act={goat:startGoat,granny:startGranny,devil:startDevil,flock:startFlock}[k](...a)},get act(){return act},ring,wear(c){costume=c},erupt(){erupt=26;calm=60},nessie(){nessWait=0},get ness(){return ness},abduct(){taken=false},get ufo(){return ufo},memo,get gnomes(){return gnomes},get duck(){return duck},get holiday(){return holiday},resetHoliday(){holiday=null},cafes,party(){party=5},hot(){hot=5},get served(){return served}}};
+ slow=run&&ride.v>.3&&ride.v<2.3&&slope(ride.d)>4?slow+run:run?0:slow;
+ if((sec+=dt)>1){sec=0;if(run&&!api.lobby)watchTown();if(!act&&rest<0&&run&&!api.lobby)act=plan(w);garden();beach();if(act)act.step(0)}
+ volcano(dt,w);coffee(dt,w);loch(dt);abduct(run);bath(dt);flames(dt);cheer(dt);wear(dt);radar(dt);hitch(dt);statue(dt);digits(run,w);if(sparked)sparks().step(dt)};
+return{tick,test:{sight,table,start:{goat:startGoat,granny:startGranny,devil:startDevil,flock:startFlock,hen:startHen,snail:startSnail,ghost:startGhost},set(k,...a){drop();act={goat:startGoat,granny:startGranny,devil:startDevil,flock:startFlock,hen:startHen,snail:startSnail,ghost:startGhost}[k](...a)},get act(){return act},ring,wear(c){costume=c},erupt(){erupt=26;calm=60},nessie(){nessWait=0},get ness(){return ness},abduct(){taken=false},get ufo(){return ufo},memo,get gnomes(){return gnomes},get duck(){return duck},get holiday(){return holiday},resetHoliday(){holiday=null},cafes,party(){party=5},hot(){hot=5},get served(){return served},get yeti(){return yeti},get trap(){return cam30},get bird(){return bird},get costume(){return costume}}};
 };
