@@ -379,6 +379,7 @@ body.garage #hud{visibility:hidden}
 <script src="eastereggs.js?v=20261227f"></script>
 <script src="aufgaben.js?v=20261227f"></script>
 <script src="album.js?v=20261227f"></script>
+<script src="raeder.js?v=20261227f"></script>
 <script src="fahrer.js?v=20261227f"></script>
 <script src="publikum.js?v=20261227f"></script>
 <script src="nordstadt.js?v=20261227f"></script>
@@ -408,8 +409,9 @@ const PARTS={
  pose:{hoch:['Oberlenker',0,.035],griff:['Bremsgriffe',0,0],tief:['Unterlenker',0,-.02]},
  helm:{luft:['Belüftet',0,0],aero:['Aerohelm',0,-.006]},
  kit:{weit:['Locker',0,.012],eng:['Eng',0,0],anzug:['Aeroanzug',0,-.008]},
- frame:{allround:['Allrounder',6.6,0],berg:['Bergrad',5.3,.001],aero:['Aerorad',6.4,-.012],stahl:['Stahlklassiker',7.9,.004]},
- wheel:{flach:['Alu, flach',1.75,0],mittel:['Carbon, 45 mm',1.4,-.004],hoch:['Carbon, 65 mm',1.6,-.007],scheibe:['Scheibe hinten',1.95,-.01]},
+ frame:{allround:['Allrounder',6.6,0],berg:['Bergrad',5.3,.001],aero:['Aerorad',6.4,-.012],stahl:['Stahlklassiker',7.9,.004],
+  falke:['Falke',6.9,-.016],holz:['Bootsbauer',6.9,.001],tiefsee:['Tiefsee',6.1,-.012],gletscher:['Gletscher',4.9,-.001],glut:['Glutkern',5.8,-.011],nordlicht:['Nordlicht',5.5,-.015]}, // ab hier besondere Räder, gebaut in raeder.js
+ wheel:{flach:['Alu, flach',1.75,0],mittel:['Carbon, 45 mm',1.4,-.004],hoch:['Carbon, 65 mm',1.6,-.007],scheibe:['Scheibe hinten',1.95,-.01],drei:['Dreizack',1.6,-.009],sonne:['Sonnenrad',1.3,-.005],polar:['Polarstern',1.4,-.01]},
  tyre:{pannen:['Pannenschutz',.75,0,.006],allround:['Allround',.65,0,.004],rennen:['Rennreifen',.55,0,.003]}};
 /* Auswahl, die nur das Aussehen ändert */
 const LOOKS={
@@ -468,6 +470,11 @@ const WARES={
  'muster:streifen':{price:150},'muster:halb':{price:150},'muster:karo':{price:250},'muster:wellen':{price:350},'muster:verlauf':{price:400},
  'lens:orange':{price:150},'lens:blau':{price:250},'lens:pink':{price:250},'farbe:kleidung':{price:400},'farbe:rad':{price:400},
  'lack:matt':{price:200},'lack:metallic':{price:500},'lack:gold':{price:4000,level:8},'deko:tasche':{price:100},'deko:wimpel':{price:150},'deko:ente':{price:300},'glow:an':{price:800,level:3},
+ 'frame:falke':{price:6000,level:9},'wheel:drei':{price:4000,level:7},
+ 'frame:holz':{how:'Fahre acht Wochen in Folge',goal:8,value:z=>z.weeks,unit:'Wochen in Folge'},'frame:tiefsee':{how:'Sammle 50 Entdeckungen im Album',goal:50,value:z=>z.album,unit:'Entdeckungen'},
+ 'frame:gletscher':{how:'Hol dir an 30 Bergwertungen eine Medaille',goal:30,value:z=>z.climbs,unit:'Bergwertungen'},'frame:glut':{how:'Hol dir 15-mal Gold am Berg',goal:15,value:z=>z.gold,unit:'mal Gold'},
+ 'frame:nordlicht':{how:'Klettere insgesamt 50.000 Höhenmeter',goal:50000,value:z=>z.up,unit:'Höhenmeter'},
+ 'wheel:sonne':{how:'Gewinne 25 Ortsschildsprints',goal:25,value:z=>z.sprints,unit:'Sprintsiege'},'wheel:polar':{how:'Fahre insgesamt 5.000 km',goal:5000,value:z=>z.d/1000,unit:'km'},
  'muster:sprint':{how:'Gewinne fünf Ortsschildsprints'},'muster:berg':{how:'Klettere insgesamt 8.849 Höhenmeter, so hoch wie der Mount Everest'},'muster:regenbogen':{how:'Fahre 15 verschiedene Strecken mit Trainer zu Ende'},'muster:gelb':{how:'Gewinne in der Karriere eine Rundfahrt'},'muster:kuppe':{how:'Gewinne die Bergwertung einer Rundfahrt'}}; // 'Merkmal:Auswahl' -> {price, level} zum Kaufen oder {how:'So bekommst du es'} zum Verdienen
 /* Abzeichen: Reihen mit Stufen [Ziel, Münzen, Freigeschaltetes]. value bekommt die Gesamtzahlen aus konto.totals() */
 const AWARDS=[
@@ -1669,14 +1676,15 @@ const EMOTES={
  herz:{len:3.4,sit:.62,arm:(s,t)=>({to:[-.29,.73+.02*Math.sin(t*5),.06],elbow:[1,.1,.1],dir:[-.75,-.65,0],palm:[0,0,1]})},
  handy:{len:7.3,sit:.12,look:t=>{const q=smooth(t,1.7,2.3)*(1-smooth(t,5.2,5.7));return[.5*q,.14*q]},arm:(s,t)=>{if(s<0)return null;const[to,elbow,dir,palm]=keys(PHONE,t),q=smooth(t,2.2,2.5)*(1-smooth(t,5,5.3));
   to[1]+=.012*q*Math.sin(t*9);return{to,elbow,dir,palm,fist:t<.9||t>6.5,phone:t>1.05&&t<6.35}}}};
-/* Fahrer und Räder liegen in fahrer.js */
-const{rider,tailM,drop}=self.fahrer({T,V3,PI,clamp,mix,smooth,rnd,std,ANI,EMOTES,phone});
+/* Fahrer und Räder liegen in fahrer.js, die besonderen Räder in raeder.js */
+const finest=self.raeder?.({T,std,canvas:paint});
+const{rider,tailM,drop}=self.fahrer({finest,T,V3,PI,clamp,mix,smooth,rnd,std,ANI,EMOTES,phone});
 let worn={}; // Trikot, das du gerade in der Rundfahrt trägst
 let trial={}; // was im Shop gerade nur anprobiert wird
 const myRider=()=>{const f={...fit,...worn,...trial};return rider(f.cJersey,f.cAccent,f.cFrame,f.cSkin,f.cHair,{pose:f.pose,helmet:f.helm,kit:f.kit,frame:f.frame,wheel:f.wheel,tyre:f.tyre,muster:f.muster,figur:f.figur,hair:f.hair,beard:f.beard,lens:f.lens,lack:f.lack,deko:f.deko,glow:f.glow,
  helm:f.cHelm,shoe:f.cShoe,tape:f.cTape,fine:true,k:clamp(f.cm/180,.86,1.14),wide:clamp(Math.sqrt(cfg.kg/(f.cm/100)**2/23.1),.88,1.25)})};
-let me=myRider();S.add(me.g);
-const dress=()=>{const old=me.g;me=myRider();me.g.position.copy(old.position);me.g.rotation.copy(old.rotation);S.remove(old);S.add(me.g);if(spirit)S.remove(spirit.g);
+let me=myRider();S.add(me.g);finest?.wear(me.own);
+const dress=()=>{const old=me.g;me=myRider();finest?.wear(me.own);me.g.position.copy(old.position);me.g.rotation.copy(old.rotation);S.remove(old);S.add(me.g);if(spirit)S.remove(spirit.g);
  const gone=spirit?.g;spirit=null;for(const o of[old,gone])if(o)drop(o)};
 /* bot: cut ist die Frisur einer Mitfahrerin, ohne cut ist es ein Mitfahrer */
 /* Mitfahrer. Jeder hat eine eigene Leistung (b.w) und fährt sein eigenes Tempo, egal wie schnell du bist. Wer auf ein ähnlich schnelles Hinterrad aufläuft, hängt sich eine Weile dran;
@@ -1817,7 +1825,7 @@ function settleDuel(lead){ // lead: Vorsprung in Metern im Ziel, negativ bei ein
   say(t,9000)}
 /* Der Geist: dein eigener Fahrer, durchscheinend und ohne Schatten */
 let spirit=null;
-const haunt=()=>{spirit=myRider();spirit.step(0,0,0);spirit.g.traverse(q=>{if(!q.isMesh)return;q.castShadow=false;const m=q.material;if(m.transparent)return;
+const haunt=()=>{spirit=myRider();spirit.step(0,0,0);spirit.g.traverse(q=>{if(!q.isMesh)return;q.castShadow=false;const m=q.material;if(m.isShaderMaterial){q.visible=false;return}if(m.transparent)return;
  Object.assign(m,{transparent:true,opacity:.42,roughness:1,metalness:0});m.color.lerp(new T.Color(0xbfe9ff),.65);m.emissive?.set(0x3f7f9c);m.emissiveIntensity=.55});S.add(spirit.g)};
 const spook=dt=>{const g=!lobby&&!garage&&rival();if(!g){if(spirit)spirit.g.visible=false;return}
  if(!spirit)haunt();const d=ghostAt(g,ride.lapT),v=paused||d>=g.len?0:(ghostAt(g,ride.lapT+1)-ghostAt(g,Math.max(0,ride.lapT-1)))/Math.min(2,ride.lapT+1);
@@ -2054,7 +2062,7 @@ const light=(t,w,mirror=true)=>{ // überträgt Tageszeit t und Wetter w auf Lic
  sun.color.setRGB(...t.ray);sun.intensity=t.power*w.sun;sun.sky.color.setRGB(...mix3(t.sky,w.grey*.7));sun.sky.groundColor.setRGB(...t.soil);sun.sky.intensity=t.fill*w.fill;R.toneMappingExposure=t.expo;
  // Die Bilder der fernen Bäume sind bei Mittagslicht gemalt und werden passend abgetönt
  const D=TIMES.tag,li=(q,s,f)=>q.ray.map((v,i)=>v*q.power*s*.45+q.sky[i]*q.fill*f*.55),base=li(D,1,1),here=li(t,w.sun,w.fill);for(const k in farM)farM[k].color.setRGB(...here.map((v,i)=>v/base[i]));
- const n=nightNow=Math.max(t.night,w.dim<.6?.3:0);for(const m of glowM)m.emissiveIntensity=n*.95;bulbM.visible=poolM.visible=n>.2;poolM.opacity=.42*n;lampM.emissiveIntensity=.7+n*4;beamM.visible=n>.2;tailM.visible=n>.2;
+ const n=nightNow=Math.max(t.night,w.dim<.6?.3:0);for(const m of glowM)m.emissiveIntensity=n*.95;bulbM.visible=poolM.visible=n>.2;poolM.opacity=.42*n;lampM.emissiveIntensity=.7+n*4;beamM.visible=n>.2;tailM.visible=n>.2;finest?.night(n);
  // Ein Licht mehr heißt, dass alle Materialien neu übersetzt werden. Das darf nur mit der Tageszeit passieren, nicht mitten im Wetterwechsel
  if(t.night>.2&&!lamp.parent)S.add(lamp,lamp.target);if(t.night<=.2&&lamp.parent)S.remove(lamp,lamp.target);lamp.intensity=95*n;
  for(const m of tar){m.roughness=mix(.86,.3,w.wet);m.color.setScalar(mix(1,.55,w.wet));m.envMapIntensity=mix(.45,1.1,w.wet)}
@@ -2062,7 +2070,8 @@ const light=(t,w,mirror=true)=>{ // überträgt Tageszeit t und Wetter w auf Lic
  drops=w.rain;rain.visible=drops>.02;rain.material.uniforms.k.value=drops;rain.material.uniforms.c.value.setRGB(...haze).multiplyScalar(1.25).addScalar(.03);flakes.material.uniforms.c.value.setRGB(...t.day).multiplyScalar(mix(1,w.dim,.6)*1.1).addScalar(.03);
  paintSky(mirror)};
 const mix3=(c,k)=>{const l=lum(c);return c.map(v=>mix(v,l,k))};
-const timeId=()=>{if(garage)return'tag';if(cfg.zeit!=='uhr')return TIMES[cfg.zeit]?cfg.zeit:'tag';const h=new Date().getHours();return h<6||h>=21?'nacht':h<10?'morgen':h<17?'tag':'abend'};
+const showy=()=>{const f={...fit,...trial};return!!finest&&(finest.lit(f.frame)||finest.lit(f.wheel))}; // leuchtende Räder zeigt die Garage bei Nacht
+const timeId=()=>{if(garage)return showy()?'nacht':'tag';if(cfg.zeit!=='uhr')return TIMES[cfg.zeit]?cfg.zeit:'tag';const h=new Date().getHours();return h<6||h>=21?'nacht':h<10?'morgen':h<17?'tag':'abend'};
 let turnAt=0,from=null,goalAir='heiter',step_=0; // Wechselhaft: alle paar Minuten neues Wetter mit Übergang
 let forced=null; // Wetter eines Zufallsereignisses, geht vor der eigenen Einstellung
 const blow=id=>{forced=id;from=airNow;turnAt=clock_.value;step_=0};
@@ -2199,6 +2208,7 @@ const hud=(w,cad,grade)=>{
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const eye=new T.Vector3(),look=new T.Vector3(),want=new T.Vector3(),wl=new T.Vector3();let first=true;
 const tick=dt=>{
+  finest?.step(dt,garage?9:paused?0:ride.v);
   const grade=slope(ride.d),now=performance.now(),mass=my.mass;
   let w=live.trainer?(now-live.at<3000?live.w:0):cfg.watt,cad=live.trainer?live.cad:(w?clamp(66+w/9-Math.max(0,grade)*1.6,55,100):0);
   const goal=paused?null:workTick(dt,cad);if(!live.trainer&&goal!==null)w=goal; // ohne Trainer fährt die Vorgabe mit
@@ -2350,20 +2360,22 @@ const showShop=B=>{const mark_=()=>{for(const b of B.querySelectorAll('[data-id]
       b.dataset.id=id;b.onclick=()=>{trying(want_===id?null:id);mark_()};g.append(b)}
     B.append(mk('fieldset',{},mk('legend',{textContent:title}),g))}
   if(!left)B.append(mk('p',{textContent:'Du hast alles. Mehr gibt es gerade nicht zu kaufen.'}));mark_()};
+const paintable=()=>!['holz','tiefsee','gletscher','glut','nordlicht'].includes(fit.frame);
 const showForm=stay=>{for(const t of['Fahrer','Rad','Shop'])$('g'+t).setAttribute('aria-selected',t===tab);const B=$('gBody'),top=B.scrollTop;B.replaceChildren();if(!stay)trying(null);
   if(tab==='Shop')showShop(B);else{let locked=0;
   for(const[type,title,key,a,b]of FORM[tab]){
+    if(key==='lack'&&!paintable())continue; // diese Räder haben ihre eigene Oberfläche
     if(type==='num'){const src=key==='kg'?cfg:fit,i=mk('input',{type:'number',min:a,max:b,value:src[key],inputMode:'decimal'});i.onchange=()=>{i.value=src[key]=clamp(+i.value||src[key],a,b);changed()};B.append(mk('label',{},title,i));continue}
     const f=mk('fieldset',{},mk('legend',{textContent:title}));B.append(f);
     if(type==='cols'){const all=!a||konto.owns(a),g=mk('div',{className:all?'cols':''});if(!all)locked++;f.append(g);
-      for(const c in key){if(all){const i=mk('input',{type:'color',value:fit[c]});i.oninput=()=>{fit[c]=i.value;changed()};g.append(mk('label',{},key[c],i));continue}
+      for(const c in key){if(c==='cFrame'&&!paintable())continue;if(all){const i=mk('input',{type:'color',value:fit[c]});i.oninput=()=>{fit[c]=i.value;changed()};g.append(mk('label',{},key[c],i));continue}
         const row=mk('div',{className:'sw',role:'group'},mk('span',{textContent:key[c]})),pale=/^#f/.test(FIT[c])&&FIT[c]!=='#f0b92c';row.setAttribute('aria-label',key[c]);g.append(row);
         for(const h of[...new Set([...COLOURS.map(h=>h==='#f6f1e4'&&pale?FIT[c]:h)])]){const x=mk('button',{type:'button'});x.style.background=h;x.setAttribute('aria-label',{'#e04a2a':'Rot','#f0b92c':'Gelb','#2b7a4b':'Grün','#1c8c96':'Türkis','#245fa8':'Blau','#8a8f94':'Grau','#101214':'Schwarz'}[h]||'Weiß');x.setAttribute('aria-pressed',fit[c]===h);
           x.onclick=()=>{fit[c]=h;for(const y of row.querySelectorAll('button'))y.setAttribute('aria-pressed',y===x);changed()};row.append(x)}}
       continue}
     const list=type==='pick'?PARTS[key]:LOOKS[key],g=mk('div',{className:'opts'});f.append(g);let n=0;
     for(const id in list){if(!konto.owns(key+':'+id)){locked++;continue}n++;const x=mk('button',{type:'button',textContent:type==='pick'?list[id][0]:list[id]});if(type==='pick')x.append(mk('small',{textContent:effect(key,id)}));x.setAttribute('aria-pressed',fit[key]===id);
-      x.onclick=()=>{fit[key]=id;if(key==='figur'){if(id==='frau'&&fit.hair==='kurz')fit.hair='zopf';changed();showForm(true);return $('gBody').querySelector(`[aria-pressed=true]`)?.focus()}for(const y of g.children)y.setAttribute('aria-pressed',y===x);changed()};g.append(x)}
+      x.onclick=()=>{fit[key]=id;if(key==='figur'){if(id==='frau'&&fit.hair==='kurz')fit.hair='zopf';changed();showForm(true);return $('gBody').querySelector(`[aria-pressed=true]`)?.focus()}for(const y of g.children)y.setAttribute('aria-pressed',y===x);changed();if(key==='frame')showForm(true)};g.append(x)}
     if(n<2||key==='beard'&&fit.figur==='frau')f.hidden=true} // nichts zu wählen, solange nichts gekauft ist
   if(locked)B.append(mk('button',{type:'button',className:'more',textContent:'Mehr davon im Shop',onclick:()=>{tab='Shop';showForm()}}))}
   B.scrollTop=stay?top:0};
