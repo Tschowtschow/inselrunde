@@ -155,6 +155,7 @@ body.lobby #hud,body.garage #start{display:none}
 #gBody fieldset{border:0;margin:0 0 14px;padding:0}#gBody legend{padding:0;margin-bottom:6px;font-weight:700}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .opts button{background:#f3dfbd;text-align:left;padding:6px 12px;line-height:1.2}
+.opts.gfx{grid-template-columns:repeat(auto-fit,minmax(118px,1fr));margin:0 0 14px}
 .opts button small{display:block;font-weight:500;font-size:13px}
 .opts button[aria-pressed=true]{background:var(--ink);color:#fff}
 .meter{height:12px;background:#f3dfbd;border-radius:6px;overflow:hidden;margin:6px 0}.meter i{display:block;height:100%;background:var(--sea)}
@@ -233,6 +234,7 @@ body.garage #hud{visibility:hidden}
   <div class="bar"><button data-close>Schließen</button></div></dialog>
 <dialog id="dSet"><h2>Einstellungen</h2>
   <div class="bar" style="margin:0 0 14px"><button id="bGarage">Fahrer und Rad anpassen</button><button id="bRoute2">Strecke wechseln</button><button id="bSky2">Tageszeit und Wetter</button><button id="bJump">Zu einem Ort springen</button></div>
+  <p id="gfxT" style="margin:0 0 6px;font-weight:700">Grafik</p><div class="opts gfx" id="gfx" role="group" aria-labelledby="gfxT"></div>
   <label>Steigung am Trainer<span id="realOut"></span><input id="real" type="range" min="0" max="100" step="10" value="50"></label>
   <p>100 % heißt: Der Trainer bremst so stark wie der echte Berg. Das Tempo im Spiel ändert sich dadurch nicht.</p>
   <label>Geist deiner Bestzeit mitfahren lassen<input id="geist" type="checkbox"></label>
@@ -305,7 +307,7 @@ const smooth=(v,a,b)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
 let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
 
 /* ================= Einstellungen und Fahrzustand ================= */
-const cfg={kg:75,bike:9,real:50,watt:180,best:0,bests:{},tour:'ring',ftp:200,geist:true,zeit:'tag',wetter:'heiter',ton:true,laut:60,emoCam:true,sprints:true};
+const cfg={kg:75,bike:9,real:50,watt:180,best:0,bests:{},tour:'ring',ftp:200,geist:true,zeit:'tag',wetter:'heiter',ton:true,laut:60,emoCam:true,sprints:true,grafik:'mittel'};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('inselrunde')||'{}'))}catch{}
 /* Fahrer und Rad. Jede Auswahl: [Name, kg, Änderung der Luftwiderstandsfläche cdA in m², Rollwiderstand (nur Reifen)].
    Bezug ist ein Fahrer mit 180 cm und 75 kg auf dem Allrounder: 9 kg, cdA 0,32, Rollwiderstand 0,004. Alle Werte sind Richtwerte. */
@@ -811,7 +813,9 @@ const dirAt=(d,o)=>{at(d-4,_a);at(d+4,_b);return o.subVectors(_b,_a).normalize()
 
 /* ================= Licht, Himmel, Renderer ================= */
 const R=new T.WebGLRenderer({canvas:$('view'),antialias:true,powerPreference:'high-performance'});
-let dpr=Math.min(devicePixelRatio||1,1.75);R.setPixelRatio(dpr);
+/* Grafikstufen: Bilder pro Sekunde beim Fahren, höchste Auflösung, Sparstufe zu Beginn, Grashalme je Wiesenstück */
+const GRAFIK={spar:{fps:30,dpr:1,level:2,grass:820},mittel:{fps:60,dpr:1.25,level:0,grass:820},schoen:{fps:60,dpr:1.25,level:0,grass:1500}};
+if(!Object.hasOwn(GRAFIK,cfg.grafik))cfg.grafik='mittel';
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.92;
 const ANI=Math.min(8,R.capabilities.getMaxAnisotropy());
 const S=new T.Scene(),HAZE=new T.Color(0xb9d3e2);S.fog=new T.Fog(HAZE,140,4300);
@@ -1016,10 +1020,14 @@ const LOD=lods(50,[1,2,5]),LOW=lods(10,[1])[0];
  const m=new T.MeshLambertMaterial({vertexColors:true});
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,{tG:{value:grassT},tR:{value:rockT}});
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW,vN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;vN=normal;');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vW,vN;uniform sampler2D tG,tR;').replace('#include <color_fragment>',`
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vW,vN;uniform sampler2D tG,tR;\n'+GL.noise).replace('#include <color_fragment>',`
    vec2 q=vW.xz;float g1=texture2D(tG,q/3.7).r,g2=texture2D(tG,q/23.).r,g3=texture2D(tG,q.yx/131.).r;
    float dist=length(vW-cameraPosition),nearK=1.-smoothstep(30.,160.,dist);
    vec3 gr=vColor*mix(1.,.45+1.1*g1,.35+.5*nearK)*(.55+.9*g2)*(.6+.8*g3);
+   float g4=texture2D(tG,q/67.+.4).r,lawn=smoothstep(1.25,1.6,vColor.g/max(vColor.b,.001));
+   gr*=mix(vec3(1.),mix(vec3(1.32,1.08,.68),vec3(.74,.96,.9),smoothstep(.3,.7,g4)),lawn);
+   float fk=lawn*smoothstep(12.,20.,dist)*(1.-smoothstep(45.,110.,dist))*smoothstep(.5,.62,g3);
+   if(fk>0.){vec2 b=q/.7,i=mod(floor(b),512.);float h=h2(i);vec2 o=.25+.5*vec2(h2(i+7.),h2(i+13.));gr=mix(gr,h>.95?vec3(.9,.62,.08):h>.9?vec3(.85):vec3(.62,.2,.3),fk*step(.86,h)*smoothstep(.2,.08,length(fract(b)-o)));}
    vec3 an=abs(normalize(vN));float st=step(an.x,an.z),up=smoothstep(.75,.6,an.y);vec2 rq=mix(vW.xz,mix(vW.zy,vW.xy,st),step(.5,up));vec3 rk=mix(vec3(.5),texture2D(tR,rq/13.).rgb,nearK)*.45+texture2D(tR,rq.yx/47.+.3).rgb*.55+texture2D(tR,rq/171.).rgb*.7;rk=rk*rk*2.6*vec3(1.04,1.,.93)+.03;float lava=smoothstep(2600.,2700.,vW.x)*step(-2700.,vW.z),alt=vW.z<-2700.?vW.y*.3:vW.y;rk*=mix(vec3(1.),vec3(.40,.34,.32),lava);
    float rw=smoothstep(.80,.70,an.y+(g2-.5)*.35-(g3-.5)*.2)+smoothstep(225.,310.,alt+(g2-.5)*90.)*.8;rw=clamp(rw,0.,1.);
    float sn=smoothstep(330.,365.,alt+(g2-.5)*70.+(g3-.5)*60.)*smoothstep(.62,.8,an.y);
@@ -1093,7 +1101,15 @@ const roadT=tex(paint(512,1024,(g,w,h)=>{g.fillStyle='#6b6b6c';g.fillRect(0,0,w,
   g.fillStyle='rgba(238,236,226,.92)';g.fillRect(20,0,10,h);g.fillRect(w-30,0,10,h);g.fillRect(w/2-5,60,10,250);g.fillRect(w/2-5,572,10,250);
   g.fillStyle='rgba(105,105,106,.5)';for(let i=0;i<2600;i++){const x=[25,w-25,w/2][rnd()*3|0]+(rnd()-.5)*14;g.fillRect(x,rnd()*h,1+rnd()*2.5,1+rnd()*3)}grain(g,w,h,52)}));
 const gravT=tex(paint(256,256,(g,w,h)=>{g.fillStyle='#93836a';g.fillRect(0,0,w,h);for(let i=0;i<2600;i++){const v=95+rnd()*110|0;g.fillStyle=`rgba(${v},${v*.92|0},${v*.78|0},.7)`;wrapDot(g,w,h,rnd()*w,rnd()*h,.8+rnd()*2.6)}grain(g,w,h,30)}));
-let tarmac;const tarO={map:roadT,roughness:.86,bumpMap:roadT,bumpScale:.6},under=k=>({polygonOffset:true,polygonOffsetFactor:0,polygonOffsetUnits:k-6}),grav=std(0xffffff,{map:gravT,roughness:1});
+/* Flicken, Risse und Helligkeit je Straßenabschnitt, damit sich die Straßentextur nicht sichtbar wiederholt. m: Meter quer und längs */
+const worn=s=>{s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+GL.noise).replace('#include <map_fragment>',`#include <map_fragment>
+ {vec2 m=vec2(vMapUv.x*8.,mod(vMapUv.y*16.,4096.)),px=fwidth(vMapUv)*vec2(8.,16.);float far=1.-smoothstep(.08,.5,px.y),w=.03+px.y;
+ float k=.84+.3*vn(vec2(m.x*.12+3.,m.y*.045));
+ float c=floor(m.y/16.),h=h2(vec2(c,7.)),e=h2(vec2(c,19.)),o=h2(vec2(c,31.));vec2 q=vec2(m.x-(h<.5?.75:4.45),m.y-c*16.);
+ if(e<.3){vec2 a=vec2(o*1.1,2.+o*4.),b=a+vec2(1.1+o*.6,2.5+h*6.);vec2 d=min(q-a,b-q);float i=min(d.x,d.y);k*=mix(1.,mix(1.,.66+.26*o,smoothstep(-w,w,i))*(1.-.35*smoothstep(.05+w,.0,abs(i))),far);}
+ else if(e<.62){float x=1.4+o+.35*sin(q.y*.7+h*9.)+.4*(vn(vec2(q.y*2.2,c))-.5),t=smoothstep(1.,3.,q.y)*smoothstep(14.5,12.,q.y);k*=1.-.45*far*t*smoothstep(.035+px.x,.0,abs(q.x-x));}
+ diffuseColor.rgb*=k;}`)};
+let tarmac;const tarO={map:roadT,roughness:.86,bumpMap:roadT,bumpScale:.6,onBeforeCompile:worn},under=k=>({polygonOffset:true,polygonOffsetFactor:0,polygonOffsetUnits:k-6}),grav=std(0xffffff,{map:gravT,roughness:1});
 {const face=[[-4,0,0],[0,.05,.5],[4,0,1]],edges=[[[-5.6,-.5,0],[-4.5,-.08,.6],[-4,0,1]],[[4,0,0],[4.5,-.08,.4],[5.6,-.5,1]]],side=roads.map((_,k)=>std(0xffffff,{...tarO,...under(2*k)})),low=std(0xffffff,{map:gravT,roughness:1,...under(6)}), // an Kreuzungen liegt oben, wer den kleineren Rang hat
   plainT=tex(paint(256,256,(g,w,h)=>{g.fillStyle='#69696a';g.fillRect(0,0,w,h);for(let i=0;i<60;i++){const v=rnd()<.5?70:140;g.fillStyle=`rgba(${v},${v},${v},.05)`;wrapDot(g,w,h,rnd()*w,rnd()*h,20+rnd()*50)}grain(g,w,h,52)})),plain=roads.map((_,k)=>std(0xffffff,{map:plainT,roughness:.86,...under(2*k+1)}));
  tarmac=r=>{const far=r.north?2600:r.closed?4700:r.bridge?3500:2200;strip(face,side[r.rank],16,{max:far,sink:.03*r.rank},r);for(const e of edges)strip(e,r.closed?grav:low,2,{max:1500,sink:.09},r);
@@ -1166,6 +1182,15 @@ const treeGeo={
   const g=merge(cards),p=g.attributes.position,c=g.attributes.color;for(let i=0;i<p.count;i++){const r=Math.hypot(p.getX(i),p.getZ(i)),f=.55+.6*Math.min(1,r/1.7);c.setXYZ(i,c.getX(i)*f,c.getY(i)*f,c.getZ(i)*f)}
   return[merge([branch(new V3(0,-.3,0),new V3(0,9.4,0),.24,.03)]),g,6.2,10.8]},
  cypress(){const cards=[];for(let i=0;i<64;i++){const k=i/64,y=.9+k*6.9,r=.62*Math.pow(Math.sin(Math.min(1,k*1.05+.12)*PI*.93),.7),a=i*2.4;cards.push(card(new V3(Math.cos(a)*r,y,Math.sin(a)*r),new V3(0,y-.3,0),rnd()*.5-.25,rnd()*6.28,rnd()*6,1.05,1.35,.85+k*.4+rnd()*.2))}return[merge([branch(new V3(0,-.3,0),new V3(0,3,0),.15,.1)]),merge(cards),3,9]}};
+/* Weiche Schatten unter Bäumen außerhalb der echten Schatten: je Baum eine dunkle Ellipse, die von der Sonne weg am Hang liegt. instanceColor enthält hier Neigung und Wölbung des Bodens, damit der Schatten aufliegt. Wölbung 9 heißt: Kuppe oder Steilhang, kein Schatten, weil er in der Luft hinge */
+const shadeG=new T.PlaneGeometry(2,2,4,2),shadeK={value:.4},shadeOf=(w,h)=>new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8,
+ uniforms:{s:{value:SUN},me:{value:sun.target.position},k:shadeK,fog_:U.fog,size:{value:new T.Vector2(w*.42,h*.5)}},
+ vertexShader:`uniform vec3 s,me;uniform vec2 fog_,size;uniform float k;varying vec2 u;varying float a;
+ void main(){u=position.xy;vec3 o=instanceMatrix[3].xyz;float z=length(instanceMatrix[1].xyz),d=distance(o.xz,me.xz);a=k*smoothstep(32.,46.,d)*(1.-smoothstep(440.,620.,d))*(1.-smoothstep(fog_.x,fog_.y,d));
+  if(a<.004||instanceColor.z>8.){gl_Position=vec4(2.,2.,2.,1.);return;}
+  vec2 n=-normalize(s.xz);float l=size.y*z*min(1.3,length(s.xz)/max(s.y,.05));vec2 q=n*(l+u.x*(l+size.x*z*.6))+vec2(-n.y,n.x)*u.y*size.x*z;
+  gl_Position=projectionMatrix*viewMatrix*vec4(o+vec3(q.x,.45+dot(instanceColor.xy,q)+instanceColor.z*dot(q,q),q.y),1.);}`,
+ fragmentShader:'varying vec2 u;varying float a;void main(){gl_FragColor=vec4(0.,.01,.02,a*smoothstep(1.,.3,length(u)));}'});
 const farM={},forests=[],nearT={value:new V3(1e6,0,0)}; // Mitte und Radius, in dem statt der Bilder echte Bäume stehen
 for(const k in kinds){const[wood,leaves,w,h]=treeGeo[k](),spots=kinds[k],n=spots.length;
  const wm=new T.MeshLambertMaterial({map:barkT}),lm=windy(new T.MeshLambertMaterial({map:k==='fir'?firT:k==='palm'?palmT:leafT,alphaTest:.42,side:T.DoubleSide,vertexColors:true,color:k==='cypress'?0x9fb58c:k==='fir'?0xffffff:0xfafff0}),k==='cypress'?.03:k==='palm'?.035:.05);
@@ -1177,21 +1202,23 @@ for(const k in kinds){const[wood,leaves,w,h]=treeGeo[k](),spots=kinds[k],n=spots
    wp.xyz+=vec3(f.y,0.,-f.x)*position.x*sc+vec3(0.,position.y*sc,0.);vec4 mvPosition=viewMatrix*wp;gl_Position=projectionMatrix*mvPosition;vU=vec2((clamp(uv.x,.01,.99)+floor(mod(atan(f.x,f.y)/1.5707963+.5,4.)))/4.,uv.y);if(distance(wp.xz,nearT.xy)<nearT.z)gl_Position=vec4(2.,2.,2.,1.);`);
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vU;uniform sampler2D at;').replace('#include <map_fragment>','vec4 tx=texture2D(at,vU);if(tx.a<.36)discard;diffuseColor.rgb*=tx.rgb/tx.a;')};
  const mk=(g,m,c)=>{const I=new T.InstancedMesh(g,m,c);I.setColorAt(0,new T.Color(1,1,1));S.add(I);return I};
- const CAP=420,nW=mk(wood,wm,CAP),nL=mk(leaves,lm,CAP),card_=new T.PlaneGeometry(w,h).translate(0,h/2,0);nW.frustumCulled=nL.frustumCulled=false;nW.castShadow=nL.castShadow=nL.receiveShadow=true;
+ const shM=shadeOf(w,h),CAP=420,nW=mk(wood,wm,CAP),nL=mk(leaves,lm,CAP),card_=new T.PlaneGeometry(w,h).translate(0,h/2,0);nW.frustumCulled=nL.frustumCulled=false;nW.castShadow=nL.castShadow=nL.receiveShadow=true;
  const grow=c=>{const n=c.length,far=mk(card_,fm,n),mx=far.instanceMatrix.array,cl=far.instanceColor.array;
   c.forEach((s,i)=>{O.position.set(s.x,s.y,s.z);O.rotation.set(0,s.r,0);O.scale.setScalar(s.k);O.updateMatrix();mx.set(O.matrix.elements,i*16);s.c.toArray(cl,i*3)});
-  far.computeBoundingSphere();const b=far.boundingSphere;return{far,mx,cl,n,x:b.center.x,z:b.center.z,r:b.radius}};
+  far.computeBoundingSphere();const b=far.boundingSphere;
+  const sh=mk(shadeG,shM,n);sh.instanceMatrix=far.instanceMatrix;c.forEach((s,i)=>{const y=s.y+.25,a=ground(s.x-14,s.z)-y,b=ground(s.x+14,s.z)-y,e=ground(s.x,s.z-14)-y,f=ground(s.x,s.z+14)-y;sh.instanceColor.setXYZ(i,(b-a)/28,(f-e)/28,Math.min(a+b,e+f)<-1.6||Math.abs(a+b-e-f)>3.2||Math.hypot(b-a,f-e)>17?9:(a+b+e+f)/784)});
+  sh.boundingSphere=b.clone();sh.boundingSphere.radius+=20;return{far,sh,mx,cl,n,x:b.center.x,z:b.center.z,r:b.radius}};
  forests.push({kind:k,nW,nL,patches:cells(spots,600).map(grow),CAP,grow})}
-let nearR=95;
+let nearR=95;const SHADE=640; // bis hierhin haben ferne Bäume weiche Schatten
 const sortTrees=e=>{nearT.value.set(e.x,e.z,nearR);
  for(const f of forests){let a=0;const A=f.nW.instanceMatrix.array,A2=f.nL.instanceMatrix.array,ca=f.nW.instanceColor.array,ca2=f.nL.instanceColor.array;
-  for(const p of f.patches){const dist=Math.hypot(p.x-e.x,p.z-e.z)-p.r;p.far.visible=dist<4400;p.far.count=Math.ceil(p.n*(p.north&&dist>2600?.3:dist>1300?.5:1)); // sehr fern reicht jeder zweite Baum
+  for(const p of f.patches){const dist=Math.hypot(p.x-e.x,p.z-e.z)-p.r;p.far.visible=dist<4400;p.sh.visible=dist<SHADE&&shadeK.value>.02;p.far.count=Math.ceil(p.n*(p.north&&dist>2600?.3:dist>1300?.5:1)); // sehr fern reicht jeder zweite Baum
    if(dist<nearR)for(let i=0;i<p.n&&a<f.CAP;i++){const o=i*16,dx=p.mx[o+12]-e.x,dz=p.mx[o+14]-e.z;if(dx*dx+dz*dz>=nearR*nearR)continue;
     for(let k=0;k<16;k++)A[a*16+k]=A2[a*16+k]=p.mx[o+k];for(let k=0;k<3;k++)ca[a*3+k]=ca2[a*3+k]=p.cl[i*3+k];a++}}
   f.nW.count=f.nL.count=a;for(const I of[f.nW,f.nL])I.instanceMatrix.needsUpdate=I.instanceColor.needsUpdate=true}};
 
 /* ================= Gras und Blumen am Straßenrand ================= */
-const CH=40,chunks=[];
+const CH=40,chunks=[];let dense=GRAFIK[cfg.grafik].grass;
 {const blades=[],idx=[],col=[],nor=[];for(let b=0;b<8;b++){const a=rnd()*6.28,r=rnd()*.38,x=Math.cos(a)*r,z=Math.sin(a)*r,h=.26+rnd()*.34,f=rnd()*6.28,w=.022+rnd()*.014,l=.1+rnd()*.2,cx=Math.cos(f),cz=Math.sin(f),n=blades.length/3;
   blades.push(x-cx*w,-.05,z-cz*w,x+cx*w,-.05,z+cz*w,x-cx*w*.8-cz*l*.35,h*.6,z-cz*w*.8+cx*l*.35,x+cx*w*.8-cz*l*.35,h*.6,z+cz*w*.8+cx*l*.35,x-cz*l,h,z+cx*l);idx.push(n,n+1,n+2,n+1,n+3,n+2,n+2,n+3,n+4);
   for(const c of[.5,.5,.95,.95,1.35]){col.push(c,c,c*.9);nor.push(0,1,0)}}
@@ -1205,7 +1232,7 @@ const CH=40,chunks=[];
     if(y<3.2+noise(x/9,z/9)*1.6||wet(x,z,y)||!free(x,z,7.5)||atJoint(p,60)&&atJoint({x,z},34)||flower&&noise(x/22,z/22)<.55)continue;O.position.set(x,y,z);O.rotation.set(0,rnd()*6.28,0);O.scale.setScalar((.7+rnd()*.7)*(y>95?.75:1));O.updateMatrix();I.setMatrixAt(q,O.matrix);
     if(flower)c.set(['#ffffff','#ffd23e','#e2574c','#a58be0'][(noise(x/30+4,z/30)*3.99+rnd()*.7)|0]||'#ffffff');else meadow(x,z,y,c).multiplyScalar(1.12+rnd()*.25);I.setColorAt(q++,c)}
    I.count=I.full=q;I.instanceMatrix.needsUpdate=I.instanceColor.needsUpdate=true};
- for(let i=0;i<7;i++){const q=[mkI(g,m,820),mkI(fg,fmat,90)];q.fill=k=>{q.k=k;plant(q[0],k,820);plant(q[1],k,90,true)};chunks.push(q)}}
+ for(let i=0;i<7;i++){const q=[mkI(g,m,GRAFIK.schoen.grass),mkI(fg,fmat,90)];q.fill=k=>{q.k=k;plant(q[0],k,dense);plant(q[1],k,90,true)};chunks.push(q)}}
 let lush=1;
 const showGrass=(d,all)=>{const K=closed?Math.floor(LEN/CH):1e9,c=Math.floor(closed?((d%LEN)+LEN)%LEN/CH:Math.max(0,d)/CH),off=q=>{let e=((q.k-c)%K+K)%K;return e>K/2?e-K:e};
  for(let e=-1;e<6;e++){const k=(c+e+K)%K;if(chunks.some(q=>q.k===k))continue;chunks.find(q=>q.k===undefined||off(q)<-1||off(q)>5).fill(k);if(!all)break}
@@ -1815,7 +1842,7 @@ const light=(t,w,mirror=true)=>{ // überträgt Tageszeit t und Wetter w auf Lic
  SUN.set(...t.sun).normalize();HAZE.setRGB(...haze);S.fog.color.copy(HAZE);S.fog.near=w.fog[0];S.fog.far=w.fog[1];U.fog.value.set(...w.fog);
  set(U.mid,grey(t.mid));set(U.zen,grey(t.zen));set(U.lit,grey(t.lit).map(v=>v*mix(1,.62,w.grey)));set(U.dark,grey(t.dark));set(U.far,grey(t.far));set(U.glow,t.glow.map(v=>v*w.sun));set(U.ray,t.ray.map(v=>v*w.sun*Math.min(1,t.power/3)));set(U.day,t.day.map(v=>v*mix(1,w.dim,.7)));
  U.cover.value=w.cover;U.murk.value=w.murk;U.disc.value=t.disc*Math.max(0,w.sun*1.2-.2);U.stars.value=t.stars*Math.max(0,1-w.grey*1.6);
- sun.color.setRGB(...t.ray);sun.intensity=t.power*w.sun;sun.sky.color.setRGB(...mix3(t.sky,w.grey*.7));sun.sky.groundColor.setRGB(...t.soil);sun.sky.intensity=t.fill*w.fill;R.toneMappingExposure=t.expo;
+ sun.color.setRGB(...t.ray);sun.intensity=t.power*w.sun;sun.sky.color.setRGB(...mix3(t.sky,w.grey*.7));sun.sky.groundColor.setRGB(...t.soil);sun.sky.intensity=t.fill*w.fill;R.toneMappingExposure=t.expo;shadeK.value=.55*w.sun*Math.min(1,t.power/2);
  // Die Bilder der fernen Bäume sind bei Mittagslicht gemalt und werden passend abgetönt
  const D=TIMES.tag,li=(q,s,f)=>q.ray.map((v,i)=>v*q.power*s*.45+q.sky[i]*q.fill*f*.55),base=li(D,1,1),here=li(t,w.sun,w.fill);for(const k in farM)farM[k].color.setRGB(...here.map((v,i)=>v/base[i]));
  const n=nightNow=Math.max(t.night,w.dim<.6?.3:0);for(const m of glowM)m.emissiveIntensity=n*.95;bulbM.visible=poolM.visible=n>.2;poolM.opacity=.42*n;lampM.emissiveIntensity=.7+n*4;beamM.visible=n>.2;tailM.visible=n>.2;
@@ -1857,7 +1884,7 @@ const plantGrove=function*(gi,gj){const r=dice(gi*7919+gj*104729),x0=gi*GROVE,z0
   list[v&&k<.5?'cypress':y*.3+den*70>78||den>.62?'fir':k<.03?'cypress':'leaf'].push({x,y:y-.25,z,r:a*6,k:.75+k*.65,c:new T.Color().setHSL(.2+r()*.07,.25,.82+r()*.16)})}
  for(const f of forests)if(list[f.kind]?.length){yield;const p=f.grow(list[f.kind]);p.north=true;p.trees=list[f.kind];p.trees.forEach(root);f.patches.push(p);g.patches.push([f,p])}
  bag=g.views;if(rocks.length)place(boulder,rocks,true,1100,900);bag=null};
-const uproot=g=>{for(const[f,p]of g.patches){f.patches.splice(f.patches.indexOf(p),1);S.remove(p.far);p.far.dispose();for(const t of p.trees)woods.delete(woodKey(t))}for(const v of g.views){views.splice(views.indexOf(v),1);S.remove(v.o);v.o.dispose()}};
+const uproot=g=>{for(const[f,p]of g.patches){f.patches.splice(f.patches.indexOf(p),1);S.remove(p.far,p.sh);p.far.dispose();p.sh.dispose();for(const t of p.trees)woods.delete(woodKey(t))}for(const v of g.views){views.splice(views.indexOf(v),1);S.remove(v.o);v.o.dispose()}};
 let jobs=[],grove=null; // grove: das Waldstück, das gerade entsteht, in kleinen Schritten
 const gapTo=(v,a,len)=>Math.max(0,a-v,v-a-len);
 const stream=(e,jump)=>{jobs=[];if(e.z-WIDE-LOT>-EXT)return; // von der Südküste aus ist das Nordland nicht zu sehen
@@ -1872,10 +1899,15 @@ const step=list=>{if(!grove)list.shift()[1]();else if(grove.next().done)grove=nu
 const toil=ms=>{const t=performance.now();while((grove||jobs.length)&&performance.now()-t<ms)step(jobs)}; // je Bild nur ein paar Millisekunden Arbeit
 
 /* Pro Bild: Wind, Bäume, Gras. Ist das Gerät zu langsam, wird die Grafik stufenweise einfacher */
-let wT=9,fT=0,fN=0,level=0;
+let wT=9,fT=0,fN=0,level=GRAFIK[cfg.grafik].level,dpr=1,cap=60; // cap: Bilder pro Sekunde, die gerade höchstens gezeichnet werden
 const world=(dt,e,d)=>{clock_.value+=dt;fauna(dt,e);strollers(dt,e);weather(dt,e);sea.position.set(e.x,0,e.z);for(const r of rotors)r.r.rotation.z-=dt*r.s;drift();if((wT+=dt)>.5){const jump=wT>5;wT=0;stream(e,jump);sortTrees(e);showGrass(d,jump);tiles.update(e);if(later.length&&!jump&&(lobby||e.z<600))later.shift()()}toil(lobby?9:4)};
-const adapt=dt=>{if(document.hidden||dt>.5)return;fT+=dt;if(++fN<90)return;const fps=fN/fT;fT=fN=0;if(fps>31||level>4)return;level++;
-  if(level===1)dpr=Math.min(dpr,1.25);if(level===2){lush=.5;nearR=65}if(level===3)dpr=Math.min(dpr,1);if(level===4){lush=.25;sun.shadow.mapSize.set(1024,1024);sun.shadow.map?.dispose();sun.shadow.map=null;nearR=45}if(level===5)dpr=.75;R.setPixelRatio(dpr);size();wT=9};
+const adapt=dt=>{if(document.hidden||dt>.5)return;const want=GRAFIK[cfg.grafik].fps===30||(paused||lobby)&&!drag?30:60;if(want!==cap){cap=want;fT=fN=0;return}
+  fT+=dt;if(++fN<90)return;const fps=fN/fT;fT=fN=0;if(fps>(cap===30?24:31)||level>4)return;level++;detailTo()};
+const detailTo=()=>{const q=GRAFIK[cfg.grafik],m=level>3||cfg.grafik==='spar'?1024:2048,h=sun.shadow;
+  dpr=Math.min(devicePixelRatio||1,q.dpr,level>4?.75:level>2?.85:level>0?1:9);lush=level>3?.25:level>1?.5:1;nearR=level>3?45:level>1?65:95;
+  if(h.mapSize.x!==m){h.mapSize.set(m,m);h.map?.dispose();h.map=null}if(dense!==q.grass){dense=q.grass;for(const c of chunks)c.k=undefined}
+  R.setPixelRatio(dpr);size();wT=9};
+self.grafikChanged=()=>{level=GRAFIK[cfg.grafik].level;fT=fN=0;detailTo()};
 
 /* Publikum an den Anstiegen, siehe publikum.js */
 const railAt=(d,s)=>{at(d,_a);dirAt(d,_d);const x=_a.x-_d.z*s*4.85,z=_a.z+_d.x*s*4.85;return roads.some(r=>r.rails&&r.P.some((p,i)=>Math.abs(p.x-x)<9&&Math.abs(p.z-z)<9&&[-1,1].some(k=>rail(r,i,k)&&Math.hypot(p.x+r.right[i].x*k*4.85-x,p.z+r.right[i].z*k*4.85-z)<4)))};
@@ -1996,8 +2028,9 @@ const size=()=>{const w=innerWidth,h=innerHeight;R.setSize(w,h,false);C.aspect=w
   if(garage){const r=document.querySelector('.gp').getBoundingClientRect(),tall=h>=w,fw=tall?w:r.left,fh=tall?r.top:h; // freie Fläche neben dem Fenster
     C.fov=50;gDist=2.3*h/(2*Math.tan(25*Math.PI/180)*Math.min(fw,fh))+.5;C.setViewOffset(w,h,(w-fw)/2,(h-fh)/2,w,h);return C.updateProjectionMatrix()}
   C.fov=w<h?72:58;const wide=innerWidth>=700&&w>h||w>=900;C.setViewOffset(w,h,lobby&&wide?-Math.min(240,w*.27):0,h*(lobby?wide?0:.33:w<h?.13:.06),w,h);C.updateProjectionMatrix()};
-addEventListener('resize',size);size();
-let prev=0;const loop=t=>{const raw=(t-prev)/1000||0,dt=Math.min(.1,raw);prev=t;adapt(raw);tick(dt);R.render(S,C);if(!self.__hold)requestAnimationFrame(loop)};
+addEventListener('resize',size);detailTo();
+let prev=0,due=0;const loop=t=>{if(t<due-2){if(!self.__hold)requestAnimationFrame(loop);return}due=Math.max(due,t-1000/cap)+1000/cap; // schnelle Bildschirme lassen Bilder aus
+ const raw=(t-prev)/1000||0,dt=Math.min(.1,raw);prev=t;adapt(raw);tick(dt);R.render(S,C);if(!self.__hold)requestAnimationFrame(loop)};
 const LAP=[]; // Steigungen der gewählten Strecke für die Schätzung in der Garage
 for(const q of TOURS)q.marks=PASS.flatMap(([n,d,,r=ring])=>{const p=on(r,()=>at(d)),o=[];q.P.forEach((a,i)=>{if(Math.hypot(a.x-p.x,a.z-p.z)<4&&!(i*q.STEP-(o.at(-1)?.[1]??-99)<50))o.push([n,i*q.STEP])});return o}).filter(m=>on(q,()=>at(m[1]-300).y<at(m[1]).y-6)).sort((a,b)=>a[1]-b[1]).filter((m,i,l)=>!i||m[1]-l[i-1][1]>250); // nur bergauf erreichte Höhen, welche Passhöhen auf der Strecke liegen
 const HOME=[ring,0,1];let depart=HOME; // Start der freien Fahrt: Straße, Punkt, Richtung
@@ -2532,6 +2565,9 @@ const DAYTIME={morgen:'Morgen',tag:'Mittag',abend:'Abend',nacht:'Nacht',uhr:'Wie
 if(!Object.hasOwn(DAYTIME,cfg.zeit))cfg.zeit='tag';if(!Object.hasOwn(AIR,cfg.wetter))cfg.wetter='heiter';
 function showSky(){for(const[id,key,o]of[['skyTime','zeit',DAYTIME],['skyAir','wetter',AIR]])$(id).replaceChildren(...Object.entries(o).map(([k,name])=>{
   const b=el('button',{onclick:()=>{cfg[key]=k;save();self.skyChanged?.();showSky();$(id).children[Object.keys(o).indexOf(k)].focus()}},name,...(k==='uhr'?[el('small',{textContent:'nach deiner Uhr'})]:k==='wechsel'?[el('small',{textContent:'alle paar Minuten anders'})]:[]));b.setAttribute('aria-pressed',cfg[key]===k);return b}))}
+const GFX={spar:['Sparsam','30 Bilder pro Sekunde, für kühle und leise Laptops'],mittel:['Ausgewogen','bis 60 Bilder pro Sekunde'],schoen:['Schön','wie Ausgewogen, mit dichterem Gras']};
+const showGfx=()=>$('gfx').replaceChildren(...Object.entries(GFX).map(([k,[name,text]],i)=>{const b=el('button',{type:'button',onclick:()=>{cfg.grafik=k;save();self.grafikChanged?.();showGfx();$('gfx').children[i].focus()}},name,el('small',{textContent:text}));b.setAttribute('aria-pressed',cfg.grafik===k);return b}));
+if(!Object.hasOwn(GFX,cfg.grafik))cfg.grafik='mittel';showGfx();
 $('bSky').onclick=$('bSky2').onclick=()=>{$('dSet').close();showSky();$('dSky').showModal()};
 
 /* ================= Startbildschirm ================= */
