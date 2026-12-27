@@ -41,6 +41,7 @@ button.go{background:var(--hot);color:#2a0a02}
 .pow input{flex:1;height:44px;accent-color:var(--hot)}
 .pow button{width:44px;padding:0;font-size:22px;background:#f3dfbd}
 .bar>button{flex:1 1 auto}
+#shift{flex:0 1 auto;padding:0 6px}#shift b{min-width:76px;text-align:center;font-variant-numeric:tabular-nums}
 .wo{background:var(--paper);border-radius:14px;padding:8px 12px}
 .wo .stats{font-size:16px;align-items:baseline}.wo .stats b{font-size:22px}
 #woBars{display:block;width:100%;height:38px;margin:4px 0}
@@ -151,6 +152,7 @@ body.garage #hud{visibility:hidden}
     </div>
     <div class="bar">
       <div class="pow" id="pow"><button id="minus" aria-label="10 Watt weniger">−</button><input id="slider" type="range" min="0" max="500" step="5" value="180" aria-label="Leistung in Watt"><button id="plus" aria-label="10 Watt mehr">+</button></div>
+      <div class="pow" id="shift" hidden><button id="gDown" aria-label="Leichterer Gang">−</button><b id="gNow" role="status"></b><button id="gUp" aria-label="Schwererer Gang">+</button></div>
       <button id="bTrain" class="go">Geräte</button><button id="bWork">Training</button><button id="bCam">Kamera</button><button id="bPause">Pause</button><button id="bSet">Mehr</button>
     </div>
   </div>
@@ -161,6 +163,7 @@ body.garage #hud{visibility:hidden}
   <div class="bar" style="margin:0 0 14px"><button id="bGarage">Fahrer und Rad anpassen</button></div>
   <label>Steigung am Trainer<span id="realOut"></span><input id="real" type="range" min="0" max="100" step="10" value="50"></label>
   <p>100 % heißt: Der Trainer bremst so stark wie der echte Berg. Das Tempo im Spiel ändert sich dadurch nicht.</p>
+  <p>Gänge schaltest du mit den Pfeiltasten hoch und runter, den Knöpfen unten oder den Lenkertasten deines Zwift Ride. Bei Gang 12 bremst der Trainer wie ohne virtuelle Gänge.</p>
   <div class="bar"><button id="bHome">Startbildschirm</button><button id="bEnd">Fahrt beenden</button><button id="bRides">Fahrten und Strava</button><button id="reset">Neu starten</button><button data-close class="go">Fertig</button></div></dialog>
 <dialog id="dWork"><h2 tabindex="-1" autofocus>Training</h2>
   <label>Deine Schwellenleistung (FTP) in Watt<input id="ftp" type="number" min="60" max="500" value="200"></label>
@@ -223,12 +226,29 @@ const say=(t,ms=5000)=>{if(lobby)return void($('sMsg').textContent=t);$('msg').t
 const clock=t=>{t=Math.floor(t);const h=t/3600|0,m=(t%3600)/60|0,s=String(t%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+s:m+':'+s};
 const dec=(n,k=1)=>n.toFixed(k).replace('.',',').replace(/^-(0,0+|0)$/,'$1');
 
-/* ================= Bluetooth: Trainer (FTMS), Wattmesser, Puls ================= */
+/* ================= Virtuelle Gänge =================
+   Gang 12 ist neutral. Ein anderer Gang ändert die Kraft am Pedal so, als liefe das Rad bei gleicher Trittfrequenz schneller oder langsamer. */
+const RATIO=[.75,.87,.99,1.11,1.23,1.38,1.53,1.68,1.86,2.04,2.22,2.4,2.61,2.82,3.03,3.24,3.49,3.74,3.99,4.24,4.54,4.84,5.14,5.49], NEUTRAL=12;
+cfg.gang=clamp(Math.round(cfg.gang)||NEUTRAL,1,RATIO.length);
+let erg=false, pedal=0; // erg: der Trainer hält gerade eine feste Wattzahl; pedal: geglättete Trittfrequenz
+const inGear=grade=>{ // Steigung, die der Trainer in diesem Gang nachstellen muss, in Prozent
+  const k=RATIO[cfg.gang-1]/RATIO[NEUTRAL-1],v=pedal/60*RATIO[NEUTRAL-1]*2.1,c=my.crr*100;
+  return k*(grade+c)-c+.6*my.cda*v*v*(k**3-1)/(my.mass*9.81)*100;
+};
+function shift(n){
+  if(erg)return $(n>0?'woMore':'woLess').click(); // bei fester Wattvorgabe ändern die Tasten die Vorgabe
+  const g=clamp(cfg.gang+n,1,RATIO.length);if(g===cfg.gang)return;
+  cfg.gang=g;save();showShift();lastSim=Math.min(lastSim,performance.now()-800); // gleich an den Trainer schicken
+}
+const showShift=()=>{$('shift').hidden=!control||erg;const t='Gang '+cfg.gang;if($('gNow').textContent!==t)$('gNow').textContent=t};
+$('gDown').onclick=()=>shift(-1);$('gUp').onclick=()=>shift(1);
+
+/* ================= Bluetooth: Trainer (FTMS), Wattmesser, Puls, Lenkertasten ================= */
 const FTMS=0x1826,CPS=0x1818;
 let lastW=-1, noErg=false;
 // Zustand je Gerät: off, busy (verbindet), on, lost (abgerissen, wird neu verbunden)
 const slot=title=>({title,state:'off',text:'',dev:null,name:'',run:0,loop:0,w:0,cad:0,at:0});
-const gear={trainer:slot('Trainer'),meter:slot('Wattmesser'),hr:slot('Pulsgurt')}, hasMeter=()=>gear.meter.state==='on';
+const gear={trainer:slot('Trainer'),meter:slot('Wattmesser'),hr:slot('Pulsgurt'),keys:slot('Lenkertasten')}, hasMeter=()=>gear.meter.state==='on';
 let control=null, queue=Promise.resolve(), lastSim=0, waiting=null, crank=null;
 const send=bytes=>{const c=control;if(!c)return;queue=queue.then(()=>c.writeValueWithResponse(new Uint8Array(bytes))).catch(e=>console.warn('Trainer:',e.message))};
 // Befehl senden und auf die Antwort des Trainers warten: 1 = angenommen, 0 = keine Antwort
@@ -275,12 +295,26 @@ function simulate(grade){ // Set Indoor Bike Simulation 0x11
   const now=performance.now();if(!control||now-lastSim<1000)return;lastSim=now;lastW=-1;
   const b=new DataView(new ArrayBuffer(7));
   b.setUint8(0,0x11);b.setInt16(1,0,true);
-  b.setInt16(3,Math.round(clamp(grade*cfg.real/100,-10,20)*100),true);
+  b.setInt16(3,Math.round(clamp(paused?0:inGear(grade*cfg.real/100),-10,20)*100),true);
   b.setUint8(5,Math.round(my.crr*1e4));b.setUint8(6,Math.round(clamp(51*my.cda/.32,0,255)));send(new Uint8Array(b.buffer));
 }
 function target(w){ // Set Target Power 0x05: feste Wattvorgabe
   w=Math.round(clamp(w,25,1500));const now=performance.now();
   if(!control||now-lastSim<1000||w===lastW&&now-lastSim<5000)return;lastSim=now;lastW=w;send([5,w&255,w>>8]);
+}
+/* Zwift Ride: Meldung 0x23, darin ein Feld aus 32 Bit, 0 heißt gedrückt. Die linke Seite meldet auch die Tasten der rechten */
+const ZW=n=>'0000000'+n+'-19ca-4651-86e5-fa29dcdd09d1', ZWS=[0xFC82,ZW(1)];
+const KEY={easier:0x700,harder:0x7000,pause:0x10,cam:0x20}; // Schalttasten links, rechts, A, B
+let held=0;
+function readKeys(v){
+  const g=gear.keys,b=i=>v.getUint8(i);if(!v.byteLength)return;
+  if(b(0)===0xFF&&v.byteLength>1&&b(1)===3){g.text='Verbunden, aber die Tasten sind gesperrt. Verbinde den Zwift Ride einmal mit Zwift und dann wieder hier. Schalten geht auch mit den Pfeiltasten.';return showGear()}
+  if(b(0)!==0x23||v.byteLength<3||b(1)!==8)return;
+  let m=0,k=0,i=2;for(;i<v.byteLength&&k<5;i++,k++){m+=(b(i)&127)*2**(7*k);if(!(b(i)&128))break}
+  const down=~m>>>0,hit=n=>(down&n)&&!(held&n);
+  const e=hit(KEY.easier),h=hit(KEY.harder),p=hit(KEY.pause),c=hit(KEY.cam);held=down;g.at=performance.now();
+  if(lobby||document.querySelector('dialog[open]'))return;
+  if(e)shift(-1);if(h)shift(1);if(p)$('bPause').click();if(c)$('bCam').click();
 }
 const listen=async(svc,id,f)=>{const c=await svc.getCharacteristic(id);c.addEventListener('characteristicvaluechanged',e=>f(e.target.value));await c.startNotifications();return c};
 /* Dienste je Gerät öffnen. Liefert den Text für die Anzeige; ok() ist falsch, sobald der Versuch abgebrochen wurde */
@@ -308,14 +342,22 @@ const OPEN={
   async hr(srv){
     await listen(await srv.getPrimaryService('heart_rate'),0x2A37,v=>{live.hr=v.getUint8(0)&1?v.getUint16(1,true):v.getUint8(1);live.hrAt=gear.hr.at=performance.now()});
     return 'Verbunden.';
+  },
+  async keys(srv){
+    let svc;held=0;for(const id of ZWS)try{svc=await srv.getPrimaryService(id);break}catch{}
+    if(!svc)throw Error('Dieses Gerät hat keine Zwift-Lenkertasten.');
+    await listen(svc,ZW(2),readKeys);await listen(svc,ZW(4),readKeys);
+    const hi=new TextEncoder().encode('RideOn'),c=await svc.getCharacteristic(ZW(3));
+    await(c.properties?.writeWithoutResponse===false?c.writeValueWithResponse(hi):c.writeValueWithoutResponse(hi));
+    return 'Verbunden. Links schaltet leichter, rechts schwerer. A macht Pause, B wechselt die Kamera. Reagiert nur eine Seite, such das andere „Zwift Ride“ aus der Liste.';
   }};
 // Manche Trainer melden ihre Dienste bei der Suche nicht, deshalb zählt auch der Name
-const SEEK={trainer:{filters:[{services:[FTMS]},{services:[CPS]},...['KICKR','Kickr','Wahoo','WAHOO','Zwift','ZWIFT'].map(namePrefix=>({namePrefix}))],exclusionFilters:['Zwift Ride','Zwift Click','Zwift Play'].map(namePrefix=>({namePrefix})),optionalServices:[FTMS,CPS]},meter:{filters:[{services:[CPS]}]},hr:{filters:[{services:['heart_rate']}]}};
-const HINT={trainer:'Nicht in der Liste? Tritt kurz an, schließe Zwift, Zwift Companion und die Wahoo-App oder lass dir alle Geräte zeigen.',meter:'Nicht in der Liste? Dreh kurz die Kurbel, dann wacht er auf.',hr:'Nicht in der Liste? Leg den Gurt an und feuchte ihn etwas an.'};
+const SEEK={trainer:{filters:[{services:[FTMS]},{services:[CPS]},...['KICKR','Kickr','Wahoo','WAHOO','Zwift','ZWIFT'].map(namePrefix=>({namePrefix}))],exclusionFilters:['Zwift Ride','Zwift SF2','Zwift Click','Zwift Play'].map(namePrefix=>({namePrefix})),optionalServices:[FTMS,CPS]},meter:{filters:[{services:[CPS]}]},hr:{filters:[{services:['heart_rate']}]},keys:{filters:[{namePrefix:'Zwift Ride'},{namePrefix:'Zwift SF2'}],optionalServices:ZWS}};
+const HINT={trainer:'Nicht in der Liste? Tritt kurz an, schließe Zwift, Zwift Companion und die Wahoo-App oder lass dir alle Geräte zeigen.',meter:'Nicht in der Liste? Dreh kurz die Kurbel, dann wacht er auf.',hr:'Nicht in der Liste? Leg den Gurt an und feuchte ihn etwas an.',keys:'Nicht in der Liste? Drück eine Taste am Lenker, damit er aufwacht, und schließe Zwift.'};
 const tell=(t,ms)=>{if(!lobby)say(t,ms)}; // auf dem Startbildschirm steht alles beim Gerät selbst
 function release(k){ // Werte eines getrennten Geräts zurücknehmen
   const g=gear[k];g.w=g.cad=g.at=0;
-  if(k==='hr')live.hr=0;else{if(k==='trainer'){control=null;live.bikeCad=false}live.cad=0;crank=null;source()}
+  if(k==='hr')live.hr=0;else if(k==='keys')held=0;else{if(k==='trainer'){control=null;live.bikeCad=false}live.cad=0;crank=null;source()}
 }
 function source(){ // live.trainer heißt: Die Watt kommen von einem echten Gerät
   const was=live.trainer;live.trainer=gear.trainer.state==='on'||hasMeter();$('pow').hidden=live.trainer;
@@ -325,8 +367,8 @@ function unlink(k){const g=gear[k];g.run++;g.state='off';g.text='';try{g.dev?.ga
 async function pair(k,all){
   const g=gear[k];let d;
   try{d=await navigator.bluetooth.requestDevice(all?{acceptAllDevices:true,optionalServices:SEEK[k].optionalServices}:SEEK[k])}
-  catch(e){if(g.state==='off'){g.miss=k==='trainer';g.text=e.name!=='NotFoundError'?'Die Suche hat nicht geklappt: '+e.message:/adapter/i.test(e.message)?'Bluetooth ist an diesem Gerät ausgeschaltet.':HINT[k];showGear()}return}
-  if(k==='trainer'&&/^zwift (ride|click|play)/i.test(d.name||'')){if(g.state==='off'){g.miss=true;g.text='„'+d.name+'“ ist die Lenkersteuerung, nicht der Trainer. Such nach dem Trainer selbst, er steht als eigenes Gerät in der Liste.';showGear()}return}
+  catch(e){if(g.state==='off'){g.miss=k==='trainer'||k==='keys';g.text=e.name!=='NotFoundError'?'Die Suche hat nicht geklappt: '+e.message:/adapter/i.test(e.message)?'Bluetooth ist an diesem Gerät ausgeschaltet.':HINT[k];showGear()}return}
+  if(k==='trainer'&&/^zwift (ride|sf2|click|play)/i.test(d.name||'')){if(g.state==='off'){g.miss=true;g.text='„'+d.name+'“ ist die Lenkersteuerung. Verbinde sie weiter unten bei „Lenkertasten“ und such hier nach dem Trainer selbst.';showGear()}return}
   const other=Object.keys(gear).find(o=>o!==k&&gear[o].dev===d&&gear[o].state!=='off');
   if(other){if(g.state==='off')g.text='Dieses Gerät ist schon als '+gear[other].title+' verbunden.';return showGear()}
   if(g.state!=='off')unlink(k);
@@ -343,7 +385,7 @@ async function link(k,fresh){
     const text=await OPEN[k](srv,ok);if(!ok())return false;
     if(!d.gatt.connected)throw Error('Die Verbindung ist gleich wieder abgebrochen.');
     g.state='on';g.text=text;
-    if(k!=='hr'){
+    if(k==='trainer'||k==='meter'){
       source();if(!ride.real||fresh&&ride.done)restart(true); // Kilometer vom Regler nicht mit echten mischen
       if(dropped){dropped=false;setPause(false)}
     }
@@ -357,7 +399,7 @@ async function lost(k,d){ // Verbindung abgerissen: von selbst wieder aufbauen
   const g=gear[k];if(g.dev!==d||g.state!=='on')return;
   const id=++g.loop,gone=()=>g.dev!==d||g.state!=='lost'||g.loop!==id;
   g.run++;g.state='lost';g.text='Verbindung verloren, wird neu aufgebaut …';release(k);showGear();
-  tell(g.title+' getrennt. Die Verbindung wird neu aufgebaut …'+(k!=='hr'&&live.trainer?' Die Fahrt läuft weiter.':''),0);
+  tell(g.title+' getrennt. Die Verbindung wird neu aufgebaut …'+(k!=='hr'&&k!=='keys'&&live.trainer?' Die Fahrt läuft weiter.':''),0);
   for(const s of[1,2,4,8,15,15,15,15]){
     await new Promise(done=>setTimeout(done,s*1000));if(gone())return;
     if(await link(k,false)||gone())return;
@@ -376,9 +418,9 @@ for(const k in gear){const g=gear[k],e=document.createElement('div');e.className
   e.querySelector('b').textContent=g.title;g.row=e;$('gear').append(e)}
 function showGear(){
   for(const k in gear){const g=gear[k],e=g.row,on=g.state==='on',fresh=performance.now()-g.at<4000,last=g.name||cfg.gear?.[k];
-    const text=(on||g.state!=='off'||g.dev?g.name+(g.text?' · ':''):'')+(g.text||(g.dev?'':last?'Zuletzt: '+last:k==='trainer'?'Nicht verbunden':'Nur falls du einen hast'));
+    const text=(on||g.state!=='off'||g.dev?g.name+(g.text?' · ':''):'')+(g.text||(g.dev?'':last?'Zuletzt: '+last:k==='trainer'?'Nicht verbunden':k==='keys'?'Nur beim Zwift Ride':'Nur falls du einen hast'));
     const sm=e.querySelector('small');if(sm.textContent!==text)sm.textContent=text;
-    e.querySelector('output').textContent=!on?'':!fresh?'–':k==='hr'?live.hr+' bpm':g.w+' W'+(k==='trainer'&&live.cad?' · '+Math.round(live.cad)+' U/min':'');
+    e.querySelector('output').textContent=!on||k==='keys'?'':!fresh?'–':k==='hr'?live.hr+' bpm':g.w+' W'+(k==='trainer'&&live.cad?' · '+Math.round(live.cad)+' U/min':'');
     e.dataset.state=g.state;const key=g.state+!!g.dev+!!g.miss;if(g.key===key)continue;g.key=key;
     const btn=(t,f,go)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;b.setAttribute('aria-label',g.title+': '+t);if(go)b.className='go';return b};
     e.querySelector('.btns').replaceChildren(...!canBle?[]:on?[btn('Trennen',()=>unlink(k))]:g.state!=='off'?[btn('Abbrechen',()=>unlink(k))]
@@ -1032,7 +1074,7 @@ const hud=(w,cad,grade)=>{
   const now=performance.now();$('nW').textContent=Math.round(w);$('nV').textContent=dec(ride.v*3.6);$('nG').textContent=dec(grade);$('nC').textContent=cad?Math.round(cad):'–';$('nH').textContent=now-live.hrAt<5000&&live.hr?live.hr:'–';
   $('sD').textContent=dec(ride.d/1000,2)+(course?' von '+dec(course.len/1000):'')+' km';$('sT').textContent=clock(ride.t);$('sU').textContent=Math.round(ride.up)+' Höhenmeter';
   $('sL').textContent=course?course.name:'Runde '+(Math.floor(ride.d/LEN)+1)+(best()?' · Bestzeit '+clock(best()):'');
-  $('doneR').setAttribute('width',(ride.d%lap())/lap()*1000);showWork();
+  $('doneR').setAttribute('width',(ride.d%lap())/lap()*1000);showWork();showShift();
   for(const[e,d]of[...BOTS.map(b=>[b.dot,b.d]),[myDot,ride.d]]){const p=course?course.map(d):at(d,_a);const k=course?1:MAP;e.setAttribute('cx',p.x*k);e.setAttribute('cy',p.z*k)}
   $('rank').innerHTML=[...BOTS.map(b=>[b.name,b.d]),['Du',ride.d,1]].sort((a,b)=>b[1]-a[1]).map(([n,d,m],i)=>`<li${m?' class="me"':''}><span>${i+1}. ${n}</span><span>${m?'':(d>ride.d?'+':'−')+Math.abs(Math.round(d-ride.d))+' m'}</span></li>`).join('');
 };
@@ -1058,6 +1100,7 @@ const tick=dt=>{
     if((logT+=dt)>=1&&!ride.done){logT%=1;const y=high(ride.d),q=course?null:at(ride.d,_a); // Zeit, Meter, Höhe, Watt, Trittfrequenz, Puls, Ort auf der Insel
       ride.log.push([Date.now(),+ride.d.toFixed(1),+y.toFixed(1),Math.round(w),Math.round(cad),now-live.hrAt<5000?live.hr:0,...(q?[Math.round(q.x*10)/10,Math.round(q.z*10)/10]:[])]);if(ride.log.length%30===0)keepRide()}
   }
+  erg=goal!==null&&!noErg&&!!control;pedal+=(cad-pedal)*Math.min(1,dt);
   if(goal!==null&&!noErg&&!paused)target(goal);else simulate(paused?0:grade);
   const rock=paused?0:Math.min(1,ride.v/5);
   put(me,ride.d,1.5,bend(ride.d,ride.v)*rock);for(const b of BOTS)put(b.r,b.d,b.x,bend(b.d,b.v)*rock);
@@ -1085,7 +1128,7 @@ const LAP=[]; // Steigungen der gewählten Strecke für die Schätzung in der Ga
 for(const q of TOURS)q.marks=PASS.flatMap(([n,d,,r=ring])=>{const p=on(r,()=>at(d)),o=[];q.P.forEach((a,i)=>{if(Math.hypot(a.x-p.x,a.z-p.z)<4&&!(i*q.STEP-(o.at(-1)?.[1]??-99)<50))o.push([n,i*q.STEP])});return o}).filter(m=>on(q,()=>at(m[1]-300).y<at(m[1]).y-6)).sort((a,b)=>a[1]-b[1]).filter((m,i,l)=>!i||m[1]-l[i-1][1]>250); // nur bergauf erreichte Höhen, welche Passhöhen auf der Strecke liegen
 isle={tours:TOURS,get now(){return way},use(id){use(TOURS.find(q=>q.id===id)||TOURS[0]);LAP.length=0;startGate.put(0);for(const c of chunks)c.k=undefined;wT=9;first=true;drawCourse()}};
 isle.use(cfg.tour);
-self.__sim={ride,isle,roads,joints,TOURS,samp,D,BOTS,get LEN(){return LEN},TOP,tick,gradeAt,readBike,live,ground,get P(){return P},get me(){return me},get my(){return my},push,herd,pods,C,R,S,drawCourse,shot(){first=true;hudT=1;wT=9;tick(.016);R.render(S,C)},setCam(c){cam=c}};
+self.__sim={cfg,inGear,setPedal(v){pedal=v},ride,isle,roads,joints,TOURS,samp,D,BOTS,get LEN(){return LEN},TOP,tick,gradeAt,readBike,live,ground,get P(){return P},get me(){return me},get my(){return my},push,herd,pods,C,R,S,drawCourse,shot(){first=true;hudT=1;wT=9;tick(.016);R.render(S,C)},setCam(c){cam=c}};
 restart=keepWork=>{keepRide();Object.assign(ride,{d:0,v:5,t:0,up:0,lapT:0,log:[],real:0,done:false});for(const b of BOTS){b.d=b.st;b.v=6}first=true;logT=0;if(work)keepWork===true?startWork(work.plan):stopWork();setPause(false)};
 $('bCam').onclick=()=>{cam=(cam+1)%3;first=true};
 
@@ -1138,7 +1181,7 @@ $('bPause').onclick=()=>{$('msg').hidden=true;setPause(!paused);if(paused)keepRi
 $('reset').onclick=()=>{$('dSet').close();restart()};
 const watt=w=>{cfg.watt=clamp(w,0,500);$('slider').value=cfg.watt;save()};
 $('slider').oninput=e=>watt(+e.target.value);$('minus').onclick=()=>watt(cfg.watt-10);$('plus').onclick=()=>watt(cfg.watt+10);
-addEventListener('keydown',e=>{if(lobby||/INPUT|BUTTON/.test(e.target.tagName)||document.querySelector('dialog[open]'))return;if(e.key==='ArrowUp')watt(cfg.watt+10);if(e.key==='ArrowDown')watt(cfg.watt-10);if(e.key===' ')$('bPause').click();if(e.key==='c')$('bCam').click()});
+addEventListener('keydown',e=>{if(lobby||e.target.tagName==='INPUT'||document.querySelector('dialog[open]'))return;const n=e.key==='ArrowUp'?1:e.key==='ArrowDown'?-1:0;if(n){e.preventDefault();control?shift(n):live.trainer||watt(cfg.watt+n*10)}if(e.key===' '&&e.target.tagName!=='BUTTON')$('bPause').click();if(e.key==='c')$('bCam').click()});
 document.addEventListener('pointerdown',awake,{once:true});
 $('bTrain').onclick=()=>{$('gearRide').append($('gear'));showGear();$('dTrain').showModal()};$('bSet').onclick=()=>$('dSet').showModal();
 for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close();
