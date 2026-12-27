@@ -375,6 +375,8 @@ body.garage #hud{visibility:hidden}
   <div id="gBody" role="tabpanel"></div><div id="gBuy" hidden><p id="gBuyText" role="status"></p><button id="gBuyGo" class="go"></button></div></div></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="welt.js?v=20261228a"></script>
+<script src="welt-strassen.js?v=20261228a"></script>
 <script src="accounts.js?v=20261227f"></script>
 <script src="eastereggs.js?v=20261227f"></script>
 <script src="aufgaben.js?v=20261227f"></script>
@@ -897,6 +899,8 @@ const LANDS={
   {id:'almen',name:'Almen',herds:['kuh','murmel','ziege','schaf'],at:[[-300,-9700],[-300,-7300],[300,-11600],[200,-13400]],grass:['#879f58','#728a4e','#a9aa6a'],rock:'#b4bcc8',high:.8,dens:1.1,trees:[['fir',.85],['bush',.15,['#c4325c','#5f7a40']]],flowers:['#5a48c8','#7a62e0','#ffffff','#ffd23e'],bloom:.3},
   {id:'lavendel',name:'Lavendelküste',herds:['esel','schnucke','hase'],at:[[9900,-8900],[11800,-8500],[13900,-8800],[12400,-10200]],grass:['#8b7aa6','#7f8b5c','#a48fc4'],rock:'#efe2cc',high:1.1,dens:.7,trees:[['cypress',.45],['leaf',.2,['#a8b48c','#97a67e']],['bush',.35,['#8a6cc0','#a084d0','#7d9455']]],flowers:['#7a4fd0','#9a72e0','#b79af0'],bloom:.05},
   {id:'pinien',name:'Pinienkap',herds:['ziege','reh','pferd'],at:[[15300,-10700],[14200,-12500],[11700,-12700],[9700,-12300]],grass:['#a9a866','#8a9a55','#c7b67c'],rock:'#e6cbaa',high:.9,dens:1.4,trees:[['pine',.75,['#5f8a48','#6f9a50','#527a40']],['bush',.25,['#e0b030','#7f9a4a','#c9d070']]],flowers:['#ffd23e','#ffffff','#e85a8a'],bloom:.45}]};
+/* Die weite Welt rund um das Nordland liegt in welt.js. Fehlt die Datei, endet die Karte am Nordland */
+if(self.WELT?.ringe.length){RINGS.push(...WELT.ringe);ROADS.push(...WELT.strassen);TOWNS.push(...WELT.orte());TOURS.push(...WELT.strecken());LANDS.nord.push(...WELT.LANDS)}
 const build=()=>{
 const V3=T.Vector3,PI=Math.PI;
 /* Eine Straße oder Strecke ist eine Punktreihe in gleichem Abstand. use() bestimmt, auf welcher at, dirAt und near rechnen */
@@ -909,7 +913,7 @@ const trace=(pts,closed)=>{const c=new T.CatmullRomCurve3(pts,closed,'centripeta
  return{P,N:m,LEN,STEP:LEN/n,closed}};
 const near=(x,z)=>{let b=0,m=1/0;P.forEach((p,i)=>{const d=(p.x-x)**2+(p.z-z)**2;if(d<m){m=d;b=i}});return b*STEP}; // Streckenmeter am nächsten zu einem Punkt
 const at=(d,out=new V3())=>{const f=closed?((d/STEP)%N+N)%N:clamp((d+(way.off||0))/STEP,0,N-1.001),i=f|0;return out.lerpVectors(P[i],P[(i+1)%N],f-i)};
-const ring={id:'ring',rank:0,...trace(PTS.map(p=>new V3(p[0],p[2],p[1])),true)},roads=[ring,...RINGS.map(q=>({...q,rank:0,...trace(q.pts.map(p=>new V3(p[0],p[2],p[1])),true)}))],byId=Object.fromEntries(roads.map(r=>[r.id,r])),joints={};use(ring);
+const ring={id:'ring',rank:0,...trace(PTS.map(p=>new V3(p[0],p[2],p[1])),true)},roads=[ring,...RINGS.map(q=>({...q,rank:0,...(q.far?WELT.spur(q.pts,true,V3):trace(q.pts.map(p=>new V3(p[0],p[2],p[1])),true))}))],byId=Object.fromEntries(roads.map(r=>[r.id,r])),joints={};use(ring);
 /* Kreuzungen: Rund um die Einmündung liegt die Querstraße genau in der Fläche der Hauptstraße */
 const TURN=22,ease=s=>smooth(s,32,80); // Länge der Abbiegebögen; ab wann die Querstraße ihre eigene Höhe hat
 const surf=(J,x,z)=>{const h=J.host;let m=1/0,y=0;for(let k=-22;k<22;k++){const i=J.i+k,a=h.P[h.closed?(i+h.N)%h.N:clamp(i,0,h.N-1)],b=h.P[h.closed?(i+1+h.N)%h.N:clamp(i+1,0,h.N-1)],ux=b.x-a.x,uz=b.z-a.z,l=ux*ux+uz*uz;if(!l)continue;
@@ -917,7 +921,7 @@ const surf=(J,x,z)=>{const h=J.host;let m=1/0,y=0;for(let k=-22;k<22;k++){const 
 for(const q of ROADS){
  const join=([id,host,x,z],to)=>on(byId[host],()=>{const i=Math.round(near(x,z)/STEP),p=P[i],u=dirOf(i),s=(to[0]-p.x)*-u.z+(to[1]-p.z)*u.x>0?1:-1;return joints[id]={id,host:byId[host],i,p,out:new V3(p.x-u.z*s*55,p.y,p.z+u.x*s*55)}}),
   dirOf=i=>{const a=P[(i-1+N)%N],b=P[(i+1)%N];return new V3(b.x-a.x,0,b.z-a.z).normalize()},
-  a=join(q.from,q.pts[0]),b=join(q.to,q.pts.at(-1)),r={...q,rank:Math.max(a.host.rank,b.host.rank)+1,...trace([a.p.clone(),a.out,...q.pts.map(p=>new V3(p[0],p[2],p[1])),b.out,b.p.clone()],false),a,b};
+  a=join(q.from,q.pts[0]),b=join(q.to,q.pts.at(-1)),r={...q,rank:Math.max(a.host.rank,b.host.rank)+1,...(q.far?WELT.spur([...[a.p,a.out].map(p=>[p.x,p.z,p.y]),...q.pts,...[b.out,b.p].map(p=>[p.x,p.z,p.y])],false,V3):trace([a.p.clone(),a.out,...q.pts.map(p=>new V3(p[0],p[2],p[1])),b.out,b.p.clone()],false)),a,b};
  r.P.forEach((p,i)=>{for(const[J,s]of[[a,i*r.STEP],[b,(r.N-1-i)*r.STEP]])if(s<80)p.y=mix(surf(J,p.x,p.z),p.y,ease(s))});
  a.road=b.road=r;a.end=0;b.end=1;roads.push(r);byId[r.id]=r}
 const home=roads.filter(r=>!r.north),north=roads.filter(r=>r.north); // home liegt im festen Höhenraster der Hauptinsel
@@ -1079,10 +1083,12 @@ const samp=(A,x,z)=>{const u=clamp((x+EXT)/CELL,0,GX-.001),v=clamp((z+EXT)/CELL,
 
 /* ================= Nordland: Gelände in Feldern von 450 m, berechnet erst beim Näherkommen ================= */
 // Rohes Gelände des Nordlands: Küste, Hügel, Gebirge. Die Straßen in NORTH sind darauf abgestimmt
-const wild=(x,z)=>{const m=Math.max(1-Math.hypot((x-NORD.x)/NORD.a,(z-NORD.z)/NORD.b),x>6000?.5*(1-Math.hypot((x-CAPLAND.x)/CAPLAND.a,(z-CAPLAND.z)/CAPLAND.b)):-9)+(fbm(x/2600+3,z/2600+8)-.5)*.62;if(m<-.04)return-16;
+const mask=(x,z)=>Math.max(1-Math.hypot((x-NORD.x)/NORD.a,(z-NORD.z)/NORD.b),x>6000?.5*(1-Math.hypot((x-CAPLAND.x)/CAPLAND.a,(z-CAPLAND.z)/CAPLAND.b)):-9)+(fbm(x/2600+3,z/2600+8)-.5)*.62; // Küstenmaß: 0 an der Küste, wächst ins Land
+const inland=(x,z,m)=>{if(m<-.04)return-16;
  const hill=fbm(x/950+21,z/950),inner=smooth(m,.2,.62),u=x*.83+z*.56,v=z*.83-x*.56,r=1-Math.abs(fbm(u/2900+9,v/2900+4)*2-1);
  const h=-16+20*smooth(m,-.04,.012)+smooth(m,.012,.14)*(6+120*hill*hill*hill*2.2)+inner*(170*hill+980*r*r*r*smooth(noise(u/3300+2,v/3300+6),.12,.6))+(fbm(x/170,z/170)-.45)*(8+46*inner)*smooth(m,.02,.15);
  return h<0?h:mix(CITY.y,h,smooth(Math.hypot(x-CITY.x,z-CITY.z),CITY.r,CITY.r+350))};
+const wide=self.WELT?.gelaende({fbm,noise,hash}),wild=(x,z)=>wide?wide(x,z,(x,z)=>{const m=mask(x,z);return[m,inland(x,z,m)]}):inland(x,z,mask(x,z));
 const LOT=450,NC=LOT/9,fields=new Map(); // Kantenlänge eines Felds, Zellen je Kante
 const segs=pieces.filter(t=>t.Q[0].z<=-EXT).flatMap(({r,Q,closed,off})=>Q.flatMap((a,i)=>{const b=Q[i+1]||closed&&Q[0];if(!b)return[];const s=(off+i)*4*r.STEP,ux=b.x-a.x,uz=b.z-a.z,J=r.closed?null:s<80?r.a:r.LEN-s<100?r.b:null;return[{r,i:(off+i)*4,x:a.x,y:a.y,z:a.z,ux,uz,uy:b.y-a.y,l:ux*ux+uz*uz,s,J}]}));
 let nY=0,nD=0;const lean=(list,x,z)=>{ // gewichtete Straßenhöhe und Abstand zur nächsten Straße
