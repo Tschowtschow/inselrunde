@@ -180,7 +180,15 @@ body.lobby #hud,body.garage #start{display:none}
 .opts button[aria-pressed=true]{background:var(--ink);color:#fff}
 .meter{height:12px;background:#f3dfbd;border-radius:6px;overflow:hidden;margin:6px 0}.meter i{display:block;height:100%;background:var(--sea)}
 .award{padding:10px 0;border-top:2px solid #f3dfbd}.award small{font-size:14px}.pips{display:flex;justify-content:space-between;gap:10px}.pips span{font-variant-numeric:tabular-nums}
-.won{background:#f3dfbd;border-radius:10px;padding:10px 14px;font-weight:700}
+.hero{background:var(--ink);color:var(--paper);margin:-22px -22px 18px;padding:24px 22px 20px}.hero h2{font-size:34px;margin:0 0 4px}.hero p{margin:0}
+.heroRow{display:flex;gap:18px;align-items:center;margin-top:14px}.heroRow>div:not(.ring){flex:1}
+.ring{flex:none;position:relative;width:92px;height:92px}.ring svg{display:block;width:100%;height:100%;transform:rotate(-90deg)}.ring span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;line-height:1.1}.ring b{font-size:21px;line-height:1}
+#dSum{padding-bottom:0}#dSum>.bar{position:sticky;bottom:0;background:var(--paper);margin:14px -22px 0;padding:12px 22px 16px;border-top:2px solid #f3dfbd}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0;padding:0;list-style:none}.chips li{background:#ffd24a;color:var(--ink);border-radius:8px;padding:3px 10px;font-weight:700}
+.loot{background:#f3dfbd;border-radius:12px;padding:12px 14px;margin:0 0 18px}.loot h3{margin:0 0 6px}.loot dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:2px 12px}.loot dd{margin:0;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.loot .meter{background:#fff6e6;margin:10px 0 4px}.loot p{margin:0;font-size:15px}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin:0 0 6px}.key span::before{content:"";display:inline-block;width:16px;margin-right:6px;vertical-align:middle;height:12px;background:#1c8c9655}.key span+span::before{height:3px;background:#d8402b}
+.fine{font-size:14px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;text-decoration:underline}
 #gPurse{margin:8px 0 0;font-weight:700}
 .opts .cost{font-weight:700}.opts button.off:not([aria-pressed=true]){background:#f7ecd7}
 #gBuy{display:flex;align-items:center;gap:12px;padding:10px 16px max(12px,env(safe-area-inset-bottom));border-top:2px solid #f3dfbd}#gBuy p{flex:1;margin:0;line-height:1.25}#gBuy small{display:block;font-size:14px}
@@ -244,7 +252,7 @@ body.garage #hud{visibility:hidden}
     <div class="bar">
       <div class="pow" id="pow"><button id="minus" aria-label="10 Watt weniger">−</button><input id="slider" type="range" min="0" max="500" step="5" value="180" aria-label="Leistung in Watt"><button id="plus" aria-label="10 Watt mehr">+</button></div>
       <div class="pow" id="shift" hidden><button id="gDown" aria-label="Leichterer Gang">−</button><b id="gNow" role="status"></b><button id="gUp" aria-label="Schwererer Gang">+</button></div>
-      <button id="bTrain" class="go">Geräte</button><button id="bWork">Training</button><button id="bEmo" aria-expanded="false" aria-controls="emo">Emotes</button><button id="bCam">Kamera</button><button id="bBrake" aria-pressed="false">Bremse</button><button id="bPause">Pause</button><button id="bSet">Mehr</button>
+      <button id="bTrain" class="go">Geräte</button><button id="bWork">Training</button><button id="bEmo" aria-expanded="false" aria-controls="emo">Emotes</button><button id="bCam">Kamera</button><button id="bBrake" aria-pressed="false">Bremse</button><button id="bPause">Pause</button><button id="bStop" hidden>Fahrt beenden</button><button id="bSet">Mehr</button>
     </div>
   </div>
 </div>
@@ -269,7 +277,6 @@ body.garage #hud{visibility:hidden}
   <div class="bar"><button id="bHome">Startbildschirm</button><button id="bEnd">Fahrt beenden</button><button id="bRides">Fahrten und Strava</button><button id="reset">Neu starten</button><button data-close class="go">Fertig</button></div></dialog>
 <dialog id="dWork"><h2 tabindex="-1" autofocus>Training</h2>
   <label>Deine Schwellenleistung (FTP) in Watt<input id="ftp" type="number" min="60" max="500" value="200"></label>
-  <div id="ftpNew" hidden><p id="ftpText"></p><button id="ftpTake" class="go">Neuen Wert übernehmen</button></div>
   <h3>Workouts</h3><p>Der Trainer hält die Wattzahl, egal wie schnell du trittst.</p>
   <div id="woList"></div>
   <label class="wide">Workout-Datei laden (.zwo)<input id="zwo" type="file" accept=".zwo,.xml"></label>
@@ -301,8 +308,8 @@ body.garage #hud{visibility:hidden}
     <p><a id="stravaHelp" href="https://github.com/Tschowtschow/inselrunde/blob/main/strava-relay/README.md" target="_blank" rel="noopener">So richtest du Strava ein</a></p></div>
   <div id="rideList"></div>
   <div class="bar"><button data-close class="go">Schließen</button></div></dialog>
-<dialog id="dSum" class="broad"><h2 tabindex="-1" autofocus>Auswertung</h2><div id="sumBody"></div>
-  <div class="bar"><button id="sumRides">Fahrten und Strava</button><button id="sumProg">Statistik</button><button data-close class="go">Schließen</button></div></dialog>
+<dialog id="dSum" class="broad"><div class="hero"><h2 id="sumH" tabindex="-1" autofocus></h2><div id="sumTop"></div></div><div id="sumBody"></div>
+  <div class="bar"><button id="sumRides">Fahrten und Strava</button><button id="sumProg">Statistik</button><button id="sumEnd">Fahrt beenden</button><button id="sumGo" data-close class="go">Schließen</button></div></dialog>
 <dialog id="dProg" class="broad"><h2 tabindex="-1" autofocus>Statistik</h2><div id="progBody"></div>
   <div class="bar"><button data-close class="go">Schließen</button></div></dialog>
 <dialog id="dKonto" class="broad"><h2 tabindex="-1" autofocus>Erfolge</h2><div id="kontoBody"></div>
@@ -354,7 +361,7 @@ const stats=(f=fit,kg=cfg.kg)=>{let bike=0,cda=.07+.25*(f.cm/180)**.725*(kg/75)*
   for(const k in PARTS){const p=PARTS[k][f[k]];bike+=p[1];cda+=p[2]}return{bike,mass:kg+bike,cda,crr:PARTS.tyre[f.tyre][3]}};
 let my=stats();cfg.bike=+my.bike.toFixed(2);
 const save=()=>{try{localStorage.setItem('inselrunde',JSON.stringify(cfg))}catch{}};
-const ride={d:0,v:5,t:0,up:0,lapT:0,last:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[],test:false}; // test: nach einem Sprung, zählt und speichert nichts; real, lapReal: Sekunden mit echtem Trainer, gesamt und in dieser Runde; trace: Meter in der Runde, siehe Geist
+const ride={d:0,v:5,t:0,up:0,lapT:0,last:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[],trainings:[],test:false}; // test: nach einem Sprung, zählt und speichert nichts; real, lapReal: Sekunden mit echtem Trainer, gesamt und in dieser Runde; trace: Meter in der Runde, siehe Geist
 let course=null, isle=null, work=null, restart=()=>{}, emote=()=>{}, answer=()=>false, drawCourse=()=>{};
 const live={trainer:false,w:0,cad:0,hr:0,at:0,hrAt:0};
 let paused=true, lobby=true, ready=false, dropped=false, cam=0, msgTimer; // lobby: der Startbildschirm ist offen
@@ -2034,6 +2041,7 @@ const tick=dt=>{
   let w=live.trainer?(now-live.at<3000?live.w:0):cfg.watt,cad=live.trainer?live.cad:(w?clamp(66+w/9-Math.max(0,grade)*1.6,55,100):0);
   const goal=paused?null:workTick(dt,cad);if(!live.trainer&&goal!==null)w=goal; // ohne Trainer fährt die Vorgabe mit
   if(!live.trainer&&w)w+=Math.sin(now/900)*4+Math.sin(now/370)*3;
+  if(work&&!paused)tally(dt,w);
   if(!paused){
     ride.t+=dt;ride.lapT+=dt;if(live.trainer)ride.lapReal+=dt;
     const draft=BOTS.some(o=>o.d-ride.d>1.5&&o.d-ride.d<7)?.72:1;
@@ -2092,7 +2100,7 @@ eggs=self.eastereggs?.({T,S,C,renderer:R,cfg,ride,live,sound,say,at,dirAt,slope,
  summit:on(ring,()=>at(TOP)),busyAt:atJoint,busy:d=>atJoint(at(d,new V3()),45),cafes:typeof CAFES==='undefined'?null:CAFES,
  get me(){return me},get way(){return way},get paused(){return paused},get lobby(){return lobby},get garage(){return garage},get night(){return timeNow==='nacht'?1:0}});
 self.__sim={COME,strollers,away,lotOf:lotAt,detail,fill(){stream(eye,true);toil(1e6)},get jobs(){return jobs.length+!!grove+later.length},borders,nextBorder,challenge,wins,get duel(){return duel},answer:y=>answer(y),crowd,get eggs(){return eggs},EMOTES,readKeys,gather,reroute,form,faster,brakes,setBrake:v=>braking(v),seen,cfg,sound,inGear,setPedal(v){pedal=v},ride,isle,roads,joints,TOURS,samp,D,BOTS,get LEN(){return LEN},TOP,tick,gradeAt,readBike,live,ground,get P(){return P},get me(){return me},get my(){return my},push,herd,pods,C,R,S,drawCourse,shot(){first=true;hudT=1;wT=9;tick(.016);R.render(S,C)},setCam(c){cam=c}};
-restart=keepWork=>{keepRide();Object.assign(ride,{d:0,v:5,t:0,up:0,lapT:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[],test:false});if(!course&&way===roam)isle.free(...depart);gather();first=true;logT=0;if(work)keepWork===true?startWork(work.plan):stopWork();setPause(false)};
+restart=keepWork=>{const plan=keepWork===true&&work?.plan;stopWork();keepRide();Object.assign(ride,{d:0,v:5,t:0,up:0,lapT:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[],trainings:[],test:false});if(!course&&way===roam)isle.free(...depart);gather();first=true;logT=0;if(plan)startWork(plan);setPause(false)};
 $('bCam').onclick=()=>{cam=(cam+1)%3;first=true};
 
 /* ================= Springen: Klick auf die Karte setzt den Fahrer dorthin =================
@@ -2188,9 +2196,10 @@ let lock;const awake=async()=>{try{lock=await navigator.wakeLock.request('screen
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&lock)awake()});
 function setPause(p){
   if(lobby)p=true; // gefahren wird erst nach „Losfahren“
+  if(!p&&sumLive){if($('dSum').open)return $('dSum').close();sumLive=false} // auch über die Lenkertasten; das Schließen fährt weiter
   if(!p&&ride.done)return restart();
   if(!p&&ride.real&&!live.trainer)return say('Der Trainer ist getrennt. Verbinde ihn neu oder tippe unter „Mehr“ auf „Neu starten“.',9000);
-  if(p)letGo();paused=p;$('bPause').textContent=p?'Weiter':'Pause'}
+  if(p)letGo();paused=p;$('bPause').textContent=p?'Weiter':'Pause';$('bStop').hidden=!p}
 $('bBrake').onpointerdown=e=>{e.preventDefault();e.target.setPointerCapture?.(e.pointerId);braking(1)};for(const k of['onpointerup','onpointercancel','onlostpointercapture','onblur'])$('bBrake')[k]=()=>braking(0);
 $('bBrake').oncontextmenu=e=>e.preventDefault();
 $('bBrake').onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();braking(1)}};$('bBrake').onkeyup=()=>braking(0);
@@ -2225,17 +2234,25 @@ const el=(tag,o={},...kids)=>{const e=Object.assign(document.createElement(tag),
 const day=t=>new Date(t).toLocaleString('de-DE',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});
 
 /* Nur Fahrten mit echtem Trainer werden automatisch behalten, und erst ab einer Minute */
-const record=()=>({id:ride.log[0][0],d:ride.d,t:ride.t,up:ride.up,log:ride.log,laps:ride.laps,ftp:cfg.ftp,kg:cfg.kg,course:course?.name||(isle.now.id==='ring'?'':isle.now.name),plan:ride.plan||''});
+const record=()=>({id:ride.log[0][0],d:ride.d,t:ride.t,up:ride.up,log:ride.log,laps:ride.laps,trainings:ride.trainings,ftp:cfg.ftp,kg:cfg.kg,course:course?.name||(isle.now.id==='ring'?'':isle.now.name),plan:ride.plan||''});
 async function keepRide(){
   if(ride.done||ride.real<60||!ride.log.length)return;const r=record();
   konto.settle(r);
   try{await box('rides','readwrite',b=>{const q=b.get(r.id);q.onsuccess=()=>b.put({...q.result,...r});return q})}
   catch(e){console.warn('Speichern:',e);say('Die Fahrt konnte nicht gespeichert werden: '+(e?.message||'Speicher gesperrt'),9000)}
 }
+/* Nach einem Training hält die Fahrt an und zeigt die Zusammenfassung. Danach geht es weiter oder die Fahrt ist zu Ende */
+let sumLive=false,sumAt=-9; // sumLive: die Zusammenfassung unterbricht eine laufende Fahrt; sumAt: Länge der Aufzeichnung, als sie zuletzt zu sehen war
+async function trained(o,text){
+  if(!o||lobby||ride.log.length<10)return say(text,9000);
+  setPause(true);sumLive=true;sumAt=ride.log.length;sound.ping('rekord');const rec=record(),kept=ride.real>=60;await keepRide();konto.news();openSum(rec,kept,true);
+}
+$('dSum').addEventListener('close',()=>{if(!sumLive)return;sumLive=false;setPause(false)});
+$('sumEnd').onclick=()=>{sumLive=false;$('dSum').close();finish('Training und Fahrt beendet.')};
 async function finish(text){
-  const short=ride.real<60,rec=ride.log.length>9&&record();const saved=keepRide();ride.done=true;stopWork();setPause(true);await saved;openStart();
+  stopWork();const seen=ride.log.length-sumAt<5,short=ride.real<60,rec=ride.log.length>9&&record();const saved=keepRide();ride.done=true;setPause(true);await saved;openStart();
   say((text||'Fahrt beendet.')+(ride.test?' Testfahrten nach einem Sprung werden nicht gespeichert.':short?' Gespeichert werden nur Fahrten mit Trainer ab einer Minute.':' Du findest sie unter „Fahrten“.'),9000);
-  if(rec)openSum(rec,!short,konto.news());else if(!short)openRides();
+  sumAt=-9;konto.news();if(rec&&!seen)openSum(rec,!short);else if(!rec&&!short)openRides();
 }
 addEventListener('pagehide',keepRide);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)keepRide()});
@@ -2261,18 +2278,23 @@ const PLANS=[
 const total=st=>st.reduce((a,x)=>a+x[0],0);
 const bars=st=>{const sum=total(st);let x=0;const h=v=>v===null?30:Math.min(1.5,v)/1.5*96;
   return st.map(([s,a,b])=>{const w=s/sum*1000,top=Math.max(a,b),q=`<path d="M${x},100V${100-h(a)}L${x+w},${100-h(b)}V100Z" fill="${a===null?'#9fb3a8':top>1.05?'#ff5a3c':top>.85?'#e0922e':'#1c8c96'}"/>`;x+=w;return q}).join('')};
-const startWork=plan=>{work={plan,i:0,t:0,bias:1,slow:0,ease:false,from:ride.log.length};ride.plan=plan.name;$('wo').hidden=false;
+/* Jeder Abschnitt schreibt mit: n geplante und t gefahrene Sekunden, a und b Vorgabe am Anfang und Ende, g und w Wattsekunden von Vorgabe und Leistung,
+   on gewertete Sekunden, hit davon im Ziel. Die ersten Sekunden zählen nicht, weil Trainer und Beine erst umstellen müssen */
+const newPart=()=>{const s=work.plan.steps[work.i];work.parts.push(work.part={n:s[0],t:0,a:0,b:0,g:0,w:0,on:0,hit:0,free:s[1]===null})};
+const inGoal=(w,g)=>Math.abs(w-g)<=Math.max(10,g*.06);
+const tally=(dt,w)=>{const p=work.part,g=goalNow();work.even+=(w-work.even)*Math.min(1,dt/3);p.t+=dt;p.w+=w*dt;if(g===null)return;
+  if(!p.a)p.a=g;p.b=g;p.g+=g*dt;if(p.t>Math.min(8,p.n*.25)){p.on+=dt;if(inGoal(work.even,g))p.hit+=dt}};
+const startWork=plan=>{stopWork();work={plan,i:0,t:0,bias:1,slow:0,ease:false,from:ride.log.length,parts:[],even:0};newPart();ride.plan=plan.name;$('wo').hidden=false;
   $('woBars').innerHTML=bars(plan.steps)+'<rect id="woAt" y="0" width="5" height="100" fill="#10303a"/>';showWork()};
-function stopWork(){
-  if(!work)return;const{plan,from}=work;work=null;$('wo').hidden=true;
-  if(plan.id!=='ramp'||!live.trainer)return;
-  const w=ride.log.slice(from).map(x=>x[3]);if(w.length<420)return; // zu früh aufgehört für ein Ergebnis
-  let s=0,top=0;w.forEach((v,i)=>{s+=v-(w[i-60]||0);if(i>58)top=Math.max(top,s/60)});
-  const ftp=Math.round(top*.75);$('ftpText').textContent=`Rampentest: beste Minute ${Math.round(top)} Watt, das ergibt eine FTP von etwa ${ftp} Watt.`;
-  $('ftpTake').onclick=()=>{cfg.ftp=clamp(ftp,60,500);$('ftp').value=cfg.ftp;save();$('ftpNew').hidden=true;listPlans()};$('ftpNew').hidden=false;openWork();
+function stopWork(done=false){ // legt das Training bei der Fahrt ab und liefert es, wenn es mindestens eine Minute lief
+  if(!work)return null;const{plan,from,parts}=work;work=null;$('wo').hidden=true;
+  const t=parts.reduce((a,p)=>a+p.t,0);if(t<60||ride.test)return null;const cut=v=>Math.round(v*10)/10;
+  const o={id:plan.id,name:plan.name,done,full:total(plan.steps),t:cut(t),from,to:ride.log.length,parts:parts.filter(p=>p.t>=1).map(p=>Object.fromEntries(Object.entries(p).map(([k,v])=>[k,k==='free'?v:cut(v)])))};
+  if(plan.id==='ramp'&&live.trainer){const w=ride.log.slice(from).map(x=>x[3]);if(w.length>=420){o.top=Math.round(topMean(w,60));o.ftp=clamp(Math.round(o.top*.75),60,500)}} // vorher ist es für ein Ergebnis zu früh
+  ride.trainings.push(o);return o;
 }
 const goalNow=()=>{const s=work.plan.steps[work.i];return s[1]===null?null:mix(s[1],s[2],work.t/s[0])*cfg.ftp*work.bias};
-const nextStep=()=>{sound.ping('schritt');work.t=0;if(++work.i>=work.plan.steps.length){stopWork();say('Workout geschafft. Ab hier fährst du wieder frei.',9000)}};
+const nextStep=()=>{sound.ping('schritt');work.t=0;if(++work.i>=work.plan.steps.length)trained(stopWork(true),'Workout geschafft. Ab hier fährst du wieder frei.');else newPart()};
 function workTick(dt,cad){ // liefert die Zielwatt oder null, wenn frei gefahren wird
   if(!work)return null;work.t+=dt;if(work.t>=work.plan.steps[work.i][0])nextStep();if(!work)return null;
   const g=goalNow();if(g===null)return null;
@@ -2288,7 +2310,7 @@ function showWork(){
   $('woAt').setAttribute('x',(total(st.slice(0,work.i))+work.t)/total(st)*1000-2);
 }
 $('woLess').onclick=()=>{work.bias=Math.max(.5,work.bias-.05);showWork()};$('woMore').onclick=()=>{work.bias=Math.min(1.5,work.bias+.05);showWork()};
-$('woSkip').onclick=()=>{nextStep();showWork()};$('woStop').onclick=()=>stopWork();
+$('woSkip').onclick=()=>{nextStep();showWork()};$('woStop').onclick=()=>trained(stopWork(),'Workout beendet. Ab hier fährst du wieder frei.');
 
 const xml=t=>{const d=new DOMParser().parseFromString(t,'application/xml');if(d.querySelector('parsererror'))throw Error('Die Datei ist kein gültiges XML.');return d};
 const tags=(d,n)=>[...d.getElementsByTagNameNS('*',n)];
@@ -2496,7 +2518,7 @@ async function listRides(){
     return el('div',{className:'item'},el('b',{textContent:title(r)}),el('small',{textContent:`${day(r.id)} · ${dec(r.d/1000)} km · ${clock(r.t)} · ${Math.round(avg)} W · ${Math.round(r.up)} Höhenmeter`}),bar,note)}));
 }
 function openRides(note){$('dSet').close();showStrava(typeof note==='string'?note:'');listRides();if(!$('dRides').open)$('dRides').showModal()}
-$('bRides').onclick=async()=>{await keepRide();openRides()};$('bEnd').onclick=()=>{$('dSet').close();if(!ride.done)finish()};
+$('bRides').onclick=async()=>{await keepRide();openRides()};$('bStop').onclick=$('bEnd').onclick=()=>{$('dSet').close();if(!ride.done)finish()};
 $('bProg').onclick=()=>openProg();$('sumProg').onclick=()=>openProg();$('sumRides').onclick=()=>{$('dSum').close();openRides()};
 $('stravaBox').hidden=framed;if(!framed)stravaBack();
 
@@ -2533,16 +2555,50 @@ function graphs(r,D){ // Leistung, Puls und Höhe untereinander über derselben 
   wrap.onkeydown=e=>{const k={ArrowLeft:-1,ArrowRight:1}[e.key];if(k){e.preventDefault();show(at<0?0:at+k*(e.shiftKey?10:1))}};
   idle();return[wrap,read];
 }
-async function openSum(r,kept,news=[]){
-  const won=kept&&konto.rides[r.id]?.n;
-  const D=digest(r),B=$('sumBody'),old=kept?(await own('rides')).filter(o=>o.id!==r.id&&o.id<r.id):[],before=SPAN.map((_,i)=>0);
+const share=o=>{const on=o.parts.reduce((a,p)=>a+p.on,0);return on>20?Math.round(o.parts.reduce((a,p)=>a+p.hit,0)/on*100):null}; // Anteil der Zeit im Ziel
+const ring=n=>{const e=el('div',{className:'ring'}),q=2*Math.PI*42;e.innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="#fff6e633" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="#ffd24a" stroke-width="10" stroke-linecap="round" stroke-dasharray="${q*n/100} ${q}"/></svg><span><b>${n} %</b>im Ziel</span>`;return e};
+function loot(r){ // was diese Fahrt an Münzen gebracht hat, mit Level
+  const n=konto.rides[r.id]?.n||0,end=(r.log.at(-1)?.[0]||r.id)+15000,more=konto.book.filter(b=>b.n>0&&!String(b.id||'').startsWith('fahrt:')&&b.t>=r.id-1000&&b.t<=end).reverse(),sum=n+more.reduce((a,b)=>a+b.n,0);if(!sum)return[];
+  const l=konto.level,a=konto.need(l),b=konto.need(l+1),fresh=r===ride.last_,was=(()=>{let k=1;while(konto.need(k+1)<=konto.earned-sum)k++;return k})();
+  return[el('div',{className:'loot'},el('h3',{textContent:'Verdient: '+coin(sum)}),el('dl',{},...[...(n?[['Fahrt',n]]:[]),...more.map(b=>[b.text,b.n])].flatMap(([t,v])=>[el('dt',{textContent:t}),el('dd',{textContent:'+'+whole_(v)})])),
+    ...(fresh?[meter(konto.earned-a,b-a,'Fortschritt zum nächsten Level'),el('p',{textContent:(l>was?'Aufgestiegen auf Level '+l+'! ':'Level '+l+'. ')+'Noch '+coin(b-konto.earned)+' bis Level '+(l+1)+'.'})]:[]))];
+}
+function planned(o,r){ // Vorgabe und gefahrene Leistung eines Trainings
+  const w=r.log.slice(o.from,o.to).map(p=>p[3]),T=Math.max(1,o.t),B=Math.min(500,w.length),line=Array.from({length:B},(_,i)=>{const a=w.slice(Math.floor(i*w.length/B),Math.max(Math.floor(i*w.length/B)+1,Math.floor((i+1)*w.length/B)));return a.reduce((x,y)=>x+y,0)/a.length});
+  const top=Math.max(60,...line,...o.parts.map(p=>Math.max(p.a,p.b)))*1.06,y=v=>(1-v/top)*100,X=t=>t/T*1000,st=step(top),plot=el('div',{className:'plot'}),mean=p=>p.w/p.t,aim=p=>p.g/p.t,ftp=r.ftp||cfg.ftp,name=p=>p.free?'Frei fahren':ZONES.find(z=>aim(p)<z[1]*ftp)[0];
+  let x=0,area='',grid='';for(const p of o.parts){if(!p.free)area+=`<path d="M${X(x)},100V${y(p.a)}L${X(x+p.t)},${y(p.b)}V100Z" fill="#1c8c96" fill-opacity=".33"/>`;x+=p.t}
+  for(let v=0;v<=top;v+=st){grid+=`<line x1="0" x2="1000" y1="${y(v)}" y2="${y(v)}" stroke="#e4d5b8" vector-effect="non-scaling-stroke"/>`;const e=el('span',{className:'y',textContent:Math.round(v)});e.style.top=y(v)+'%';plot.append(e)}
+  plot.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 1000 100" preserveAspectRatio="none" style="height:150px" aria-hidden="true">${grid}${area}<path d="${line.map((v,i)=>(i?'L':'M')+((i+.5)/B*1000).toFixed(1)+','+y(v).toFixed(2)).join('')}" fill="none" stroke="#d8402b" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`);
+  const c=el('div',{className:'cross',hidden:true}),read=el('p',{className:'read',role:'status'}),wrap=el('div',{className:'graph',tabIndex:0,role:'group'},plot),idle=()=>{c.hidden=true;read.textContent='Zeige auf einen Abschnitt, um Vorgabe und Leistung zu vergleichen.'};plot.append(c);
+  wrap.setAttribute('aria-label','Vorgabe und Leistung je Abschnitt. Mit den Pfeiltasten links und rechts durchblättern.');
+  let at=-1;const show=i=>{at=clamp(i,0,o.parts.length-1);let x=0;for(let k=0;k<at;k++)x+=o.parts[k].t;const p=o.parts[at];c.hidden=false;c.style.left=(x+p.t/2)/T*100+'%';
+    read.textContent=(at+1)+'. '+name(p)+', '+clock(Math.round(p.t))+': '+(p.free?Math.round(mean(p))+' W':'Vorgabe '+Math.round(aim(p))+' W, gefahren '+Math.round(mean(p))+' W')};
+  wrap.onpointermove=wrap.onpointerdown=e=>{const b=plot.getBoundingClientRect();let t=clamp((e.clientX-b.left)/b.width,0,1)*T,i=0;while(i<o.parts.length-1&&t>o.parts[i].t)t-=o.parts[i++].t;show(i)};wrap.onpointerleave=e=>{if(e.pointerType==='mouse')idle()};
+  wrap.onkeydown=e=>{const k={ArrowLeft:-1,ArrowRight:1}[e.key];if(k){e.preventDefault();show(at<0?0:at+k)}};idle();
+  const rows=o.parts.map((p,i)=>[(i+1)+'. '+name(p),clock(Math.round(p.t))+(p.t<p.n-2?' von '+clock(p.n):''),p.free?'–':Math.round(aim(p))+' W',Math.round(mean(p))+' W',p.on>3?Math.round(p.hit/p.on*100)+'\u00a0%':'–']),
+   list=table(['Abschnitt','Dauer','Vorgabe','Gefahren','Im Ziel'],rows),skipped=o.parts.filter(p=>p.t<p.n-2).length;
+  return[el('h3',{textContent:'Training: '+o.name}),el('p',{className:'key'},el('span',{textContent:'Vorgabe in Watt'}),el('span',{textContent:'gefahren'})),wrap,read,
+    ...(o.ftp?[(()=>{const p=el('p',{textContent:`Rampentest: Deine beste Minute lag bei ${o.top} Watt. Das ergibt eine FTP von etwa ${o.ftp} Watt.`}),b=el('button',{className:'go',textContent:o.ftp===cfg.ftp?'Ist deine aktuelle FTP':'Als neue FTP übernehmen',disabled:o.ftp===cfg.ftp});
+      b.onclick=()=>{cfg.ftp=o.ftp;$('ftp').value=cfg.ftp;save();b.disabled=true;b.textContent='Übernommen: '+o.ftp+' Watt';listPlans()};return el('div',{className:'loot'},p,b)})()]:[]),
+    ...(rows.length>8?[el('details',{},el('summary',{textContent:'Alle '+rows.length+' Abschnitte zeigen'}),list)]:[list]),
+    el('p',{className:'fine',textContent:'Im Ziel heißt: höchstens 6 Prozent oder 10 Watt neben der Vorgabe. Die ersten Sekunden jedes Abschnitts zählen nicht mit.'+(o.done&&skipped?' Übersprungenes fehlt im Verlauf.':'')})];
+}
+async function openSum(r,kept,mid=false){ // mid: mitten in der Fahrt, direkt nach einem Training
+  const fresh=ride.log===r.log;ride.last_=fresh?r:null;
+  const D=digest(r),B=$('sumBody'),old=kept?(await own('rides')).filter(o=>o.id!==r.id&&o.id<r.id):[],before=SPAN.map((_,i)=>0),tr=r.trainings||[],t=tr.at(-1);
   for(const o of old)digest(o).peak.forEach((p,i)=>before[i]=Math.max(before[i],p));
-  const all=D.zone.reduce((a,b)=>a+b,0)||1,peaks=SPAN.flatMap(([,name],i)=>D.peak[i]?[[name,Math.round(D.peak[i])+' W',dec(D.peak[i]/(r.kg||cfg.kg)),...(kept?[before[i]?Math.round(before[i])+' W':'–',]:[])]]:[]);
-  if(kept)peaks.forEach((p,i)=>{if(old.length&&Math.round(D.peak[i])>Math.round(before[i]))p[1]=[p[1],badge()]});
-  B.replaceChildren(el('p',{textContent:title(r)+' · '+day(r.id)+(kept?'':'. Ohne Trainer gefahren, deshalb wird diese Fahrt nicht gespeichert.')}),
+  const all=D.zone.reduce((a,b)=>a+b,0)||1,peaks=SPAN.flatMap(([,name],i)=>D.peak[i]?[[name,Math.round(D.peak[i])+' W',dec(D.peak[i]/(r.kg||cfg.kg)),...(kept?[before[i]?Math.round(before[i])+' W':'–',]:[])]]:[]),wow=[];
+  if(kept)peaks.forEach((p,i)=>{if(old.length&&Math.round(D.peak[i])>Math.round(before[i])){wow.push('Bestleistung '+SPAN[i][1]+': '+Math.round(D.peak[i])+' W');p[1]=[p[1],badge()]}});
+  const fast=(r.laps||[]).filter(l=>l.rec).at(-1);if(fast)wow.unshift('Neue Bestzeit: '+clock(fast.t));
+  const hit=t?share(t):null,left=t&&t.done&&t.parts.some(p=>p.t<p.n-2);
+  $('sumH').textContent=!t?'Deine Fahrt':t.done||t.ftp?'Training geschafft!':'Training beendet';
+  $('sumTop').replaceChildren(el('p',{textContent:title(r)+' · '+day(r.id)}),el('div',{className:'heroRow'},...(hit===null?[]:[ring(hit)]),el('div',{},
+    el('p',{textContent:!t?dec(r.d/1000)+' km in '+clock(r.t)+', im Schnitt '+Math.round(D.avg)+' Watt.':t.ftp?'Der Test ist durch. Deine FTP liegt bei etwa '+t.ftp+' Watt.':(!t.done||left?clock(t.t)+' von '+clock(t.full)+' gefahren. ':'')+(hit===null?'':hit>=90?'Du hast die Vorgaben fast durchgehend getroffen.':hit>=70?'Du warst die meiste Zeit im Ziel.':t.done&&!left?'Durchgezogen bis zum Schluss.':'')}),
+    ...(kept?[]:[el('p',{textContent:'Ohne Trainer oder unter einer Minute gefahren, deshalb wird diese Fahrt nicht gespeichert.'})]))),...(wow.length?[el('ul',{className:'chips'},...wow.map(textContent=>el('li',{textContent})))]:[]));
+  $('sumRides').hidden=mid;$('sumEnd').hidden=!mid;$('sumGo').textContent=mid?'Weiterfahren':'Schließen';
+  B.replaceChildren(...(kept?loot(r):[]),
     tiles([['Strecke',dec(r.d/1000),'km'],['Zeit',clock(r.t)],['Schnitt',dec(r.d/Math.max(1,r.t)*3.6),'km/h'],['Höhenmeter',Math.round(r.up)+'','m'],['Leistung im Schnitt',Math.round(D.avg)+'','W'],D.np&&['Gewichtete Leistung',Math.round(D.np)+'','W'],['Höchste Leistung',Math.round(D.max)+'','W'],['Arbeit',Math.round(D.kj)+'','kJ'],D.load>=1&&['Belastung',Math.round(D.load)+''],D.cad&&['Trittfrequenz',Math.round(D.cad)+'','U/min'],D.hr&&['Puls im Schnitt',Math.round(D.hr)+''],D.hr&&['Höchster Puls',D.hrMax+'']]),
-    ...(won?[el('p',{className:'won',textContent:'Diese Fahrt hat dir '+coin(won)+' gebracht.'+(news.length?' '+news.join('. ')+'.':'')})]:[]),
-    el('h3',{textContent:'Verlauf'}),...graphs(r,D),
+    ...tr.flatMap(o=>planned(o,r)),el('h3',{textContent:'Verlauf der Fahrt'}),...graphs(r,D),
     ...(peaks.length?[el('h3',{textContent:'Beste Abschnitte'}),table(['Dauer','Diese Fahrt','W/kg',...(kept?['Bisher am besten']:[])],peaks)]:[]),
     ...(r.laps?.length?[el('h3',{textContent:'Runden'}),table(['Runde','Zeit'],r.laps.map((l,i)=>[i+1+'',[clock(l.t),...(l.rec?[el('span',{className:'neu',textContent:'Bestzeit'})]:[])]]))]:[]),
     el('h3',{textContent:'Zeit in den Leistungsbereichen'}),...ZONES.map(([name,hi],i)=>{const lo=i?Math.round(ZONES[i-1][1]*D.ftp):0,bar=el('i');bar.style.width=D.zone[i]/Math.max(...D.zone)*100+'%';if(!D.zone[i])bar.style.visibility='hidden';
