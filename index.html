@@ -287,7 +287,7 @@ const listen=async(svc,id,f)=>{const c=await svc.getCharacteristic(id);c.addEven
 const OPEN={
   async trainer(srv,ok){
     let smart=true,svc;live.bikeCad=false;control=null;if(!hasMeter())crank=null;
-    try{svc=await srv.getPrimaryService(FTMS)}catch{smart=false;svc=await srv.getPrimaryService(CPS).catch(e=>{throw e.name==='NotFoundError'?Error('Dieses Gerät sendet keine Trainerdaten.'):e})}
+    try{svc=await srv.getPrimaryService(FTMS)}catch{smart=false;svc=await srv.getPrimaryService(CPS).catch(e=>{throw e.name==='NotFoundError'?Error('Dieses Gerät sendet keine Trainerdaten. Wähle den Trainer selbst, nicht Schalter wie Zwift Click.'):e})}
     if(smart){
       await listen(svc,0x2AD2,readBike);
       try{
@@ -310,8 +310,8 @@ const OPEN={
     return 'Verbunden.';
   }};
 // Manche Trainer melden ihre Dienste bei der Suche nicht, deshalb zählt auch der Name
-const SEEK={trainer:{filters:[{services:[FTMS]},{services:[CPS]},...['KICKR','Kickr','Wahoo','WAHOO'].map(namePrefix=>({namePrefix}))],optionalServices:[FTMS,CPS]},meter:{filters:[{services:[CPS]}]},hr:{filters:[{services:['heart_rate']}]}};
-const HINT={trainer:'Nicht in der Liste? Tritt kurz an, schließe Zwift und die Wahoo-App oder lass dir alle Geräte zeigen.',meter:'Nicht in der Liste? Dreh kurz die Kurbel, dann wacht er auf.',hr:'Nicht in der Liste? Leg den Gurt an und feuchte ihn etwas an.'};
+const SEEK={trainer:{filters:[{services:[FTMS]},{services:[CPS]},...['KICKR','Kickr','Wahoo','WAHOO','Zwift','ZWIFT'].map(namePrefix=>({namePrefix}))],optionalServices:[FTMS,CPS]},meter:{filters:[{services:[CPS]}]},hr:{filters:[{services:['heart_rate']}]}};
+const HINT={trainer:'Nicht in der Liste? Tritt kurz an, schließe Zwift, Zwift Companion und die Wahoo-App oder lass dir alle Geräte zeigen.',meter:'Nicht in der Liste? Dreh kurz die Kurbel, dann wacht er auf.',hr:'Nicht in der Liste? Leg den Gurt an und feuchte ihn etwas an.'};
 const tell=(t,ms)=>{if(!lobby)say(t,ms)}; // auf dem Startbildschirm steht alles beim Gerät selbst
 function release(k){ // Werte eines getrennten Geräts zurücknehmen
   const g=gear[k];g.w=g.cad=g.at=0;
@@ -364,8 +364,9 @@ async function lost(k,d){ // Verbindung abgerissen: von selbst wieder aufbauen
   g.state='off';g.text='Verbindung verloren.';showGear();tell(g.title+' getrennt. Unter „Geräte“ kannst du neu verbinden.',0);
 }
 const canBle=!!navigator.bluetooth&&!framed;
-$('tInfo').textContent=canBle?'Tritt kurz an, damit der Trainer aufwacht. Schließe vorher Zwift und die Wahoo-App.'
+$('tInfo').textContent=canBle?'Tritt kurz an, damit der Trainer aufwacht. Schließe vorher Zwift, Zwift Companion und die Wahoo-App.'
  :framed?'In dieser Vorschau ist Bluetooth gesperrt, hier fährst du mit dem Regler. Mit der HTML-Datei auf einer eigenen https-Adresse funktioniert die Verbindung in Chrome.'
+ :/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1?'Auf iPhone und iPad lässt sich der Trainer nicht verbinden, denn Safari und Chrome können dort kein Bluetooth. Öffne die Seite in Chrome oder Edge an einem Computer oder Android-Handy. Hier kannst du mit dem Regler fahren.'
  :'Dieser Browser kann hier kein Bluetooth. Nimm Chrome oder Edge auf Android, Windows oder Mac und öffne die Seite über https.';
 if(canBle)navigator.bluetooth.getAvailability?.().then(on=>{const t=$('tInfo').textContent,set=on=>$('tInfo').textContent=on?t:'Bluetooth ist ausgeschaltet. Schalte es ein, dann kannst du deine Geräte verbinden.';
   set(on);navigator.bluetooth.addEventListener?.('availabilitychanged',e=>set(e.value))}).catch(()=>{});
