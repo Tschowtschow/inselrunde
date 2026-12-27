@@ -2,8 +2,8 @@
 
    Eine Etappe ist eine Runde auf einer Strecke aus TOURS. Alle Gegner sind simuliert: Beim Start einer Etappe wird für jeden aus Leistung, Gewicht
    und Höhenprofil die ganze Fahrt ausgerechnet (split). Unterwegs wird nur noch abgelesen, wer wo ist. Niemand passt sich deinem Tempo an.
-   Die sechs Rivalen fahren mit und sind auf der Straße zu sehen, wenn sie in deiner Nähe sind. Die übrigen Gegner stehen nur in der Wertung.
-   Ligarennen und Rennen der Kampagne laufen über launch() mit derselben Technik.
+   Wer in deiner Nähe ist, ist auf der Straße zu sehen, siehe stage() in karriere.js. Die sechs Rivalen fahren mit.
+   Ligarennen, Rennen der Kampagne und freie Rennen laufen über launch() mit derselben Technik.
    karriere.js ruft auf: tick(dt) bei jedem Schritt, reset() bei jedem Neustart, view() für das Fenster. */
 self.rundfahrt=api=>{
 const{ride,live,konto,push,CAST,el,dec,coin,clock,say,sound,state,keep,power,hold}=api;
@@ -13,6 +13,7 @@ const RACES=[
  {id:'insel',name:'Inselrundfahrt',info:'Fünf Tage über alle Pässe der Insel, zum Schluss die Königsetappe',on:['alm','quer','bruecke','ring','koenig']},
  {id:'gross',name:'Große Rundfahrt',info:'Sieben Etappen auf drei Inseln, für lange Tage',on:['ring','bruecke','koenig','feuer','zwei','suedsattel','marathon']}];
 const LEVELS=[['Locker',.7,.7],['Sportlich',.83,1],['Hart',.95,1.4]]; // Name, Leistung der Gegner als Anteil ihrer Schwelle, Faktor für Münzen
+const LANES=[2.6,-.7,.45,2.1,-1.2,.1]; // Meter rechts der Mitte, du fährst bei 1,5
 const FIELD=15,GAP=100,BONUS=[10,6,4],SHARE=[1,.6,.4,.2]; // Fahrer mit dir; Meter zwischen zwei Zwischenzeiten; Bonussekunden im Ziel; Anteil der Bergpunkte für Platz 1 bis 4
 const NAMES='Bastian,Clara,Dario,Esther,Falk,Gesa,Henning,Isa,Jasper,Kim,Leif,Maren,Noel,Paula,Ruben,Svea,Till,Ulla,Vito,Wanda'.split(',');
 const dice=s=>{let a=2166136261;for(const c of s)a=Math.imul(a^c.charCodeAt(0),16777619);return()=>{a=a+0x6d2b79f5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
@@ -73,7 +74,8 @@ function tick(dt){
  for(const c of now.tops)if(!c.done&&ride.d>=c.to){c.done=true;const at=t-(ride.d-c.to)/Math.max(1,ride.v),l=[[at,-1],...now.opp.map((o,i)=>[timeAt(o.s,c.to,now.len),i])].sort((a,b)=>a[0]-b[0]);
   l.slice(0,4).forEach(([,i],k)=>{const p=Math.round(c.points*SHARE[k]);if(i<0)now.got+=p;else now.b[i]+=p});const k=l.findIndex(x=>x[1]<0),p=k<4?Math.round(c.points*SHARE[k]):0;
   say('Bergwertung '+c.name+': Platz '+(k+1)+(p?', '+p+(p===1?' Bergpunkt':' Bergpunkte'):'')+'.',6000);sound.ping(k?'runde':'sieg')}
- api.stage(now.opp.filter(o=>o.id).map(o=>({c:CAST[o.c],d:where(o.s,t,now.len),v:o.s.end<t?6:(where(o.s,t+1,now.len)-where(o.s,t,now.len)),lane:[2.5,-.6,.5,2.2,-.9,.1][o.c]})),t<3);
+ api.stage(now.opp.map((o,i)=>{const d=where(o.s,t,now.len),row=(i>>1)-now.opp.length/4; // am Start stehen alle auf einem Fleck, zu sehen ist eine Aufstellung in zwei Reihen, die sich auf den ersten 300 Metern auflöst
+  return{c:CAST[o.c],n:o.n,d:d-row*2.8*clamp(1-d/300,0,1),v:o.s.end<t?6:where(o.s,t+1,now.len)-d,lane:LANES[i%LANES.length]}}),t<3,true);
  if(ride.d>=now.len)arrive(t-(ride.d-now.len)/Math.max(1,ride.v))}
 function arrive(time){
  if(now.end){const n=now;now=null;api.done();return n.end({place:1+n.opp.filter(o=>o.s.end<time).length,time,real:n.real,got:n.got,order:n.opp.map((o,i)=>({n:o.n,time:o.s.end,b:n.b[i]}))})}

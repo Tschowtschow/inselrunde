@@ -77,7 +77,7 @@ dialog .set input[type=checkbox]{appearance:none;position:relative;width:58px;he
 .keys{width:100%;border-collapse:collapse;margin-bottom:10px}.keys th,.keys td{text-align:left;padding:7px 8px 7px 0;border-top:2px solid #f3dfbd;vertical-align:top}.keys th{font-weight:500}.keys td{font-weight:700}.keys thead th{font-size:14px;border:0}
 dialog h3{margin:18px 0 8px;font-size:19px}
 dialog input[type=url],dialog input[type=text]{width:100%;height:44px;border:2px solid var(--ink);border-radius:8px;background:#fff;padding:0 10px}
-dialog label.wide{display:block}
+dialog label.wide{display:block}dialog select{display:block;width:100%;min-height:48px;margin-top:6px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-weight:700;padding:0 10px}
 dialog .pick{display:block;width:100%;text-align:left;margin:0 0 8px;padding:8px 14px;background:#f3dfbd}
 .pick small,.item small{display:block;font-weight:500;font-size:14px}
 dialog .pick[aria-pressed=true]{outline:3px solid var(--sea);outline-offset:-3px}
@@ -385,6 +385,7 @@ body.garage #hud{visibility:hidden}
 <script src="liga.js?v=20261227f"></script>
 <script src="rundfahrt.js?v=20261227f"></script>
 <script src="kampagne.js?v=20261227f"></script>
+<script src="rennen.js?v=20261227f"></script>
 <script src="loeschen.js?v=20261227f"></script>
 <script src="karriere.js?v=20261227f"></script>
 <script src="ereignisse.js?v=20261227f"></script>
@@ -1847,7 +1848,7 @@ function mates(dt,w){
   }
   if(BOTS.some(b=>b.d-ride.d>2&&b.d-ride.d<170))alone=0;
   else if((alone+=dt)>8&&ride.v>1){alone=0; // länger niemand in Sicht: den Nächstbesten als langsameren Fahrer nach vorn holen
-    const b=BOTS.filter(b=>!held(b)).sort((p,q)=>Math.abs(q.d-ride.d)-Math.abs(p.d-ride.d))[0];enter(b);strength(b,form.w*chance(.45,.7));b.d=Math.min(farthest(),ride.d+chance(180,230));b.v=pace(b.w,b.kg+9,.32,slope(b.d));b.x=b.lane}
+    const b=BOTS.filter(b=>!held(b)).sort((p,q)=>Math.abs(q.d-ride.d)-Math.abs(p.d-ride.d))[0];if(!b)return;enter(b);strength(b,form.w*chance(.45,.7));b.d=Math.min(farthest(),ride.d+chance(180,230));b.v=pace(b.w,b.kg+9,.32,slope(b.d));b.x=b.lane}
 }
 function reroute(d){ // Ab d führt der Weg jetzt woanders hin: wer schon weiter ist, kommt als neuer Fahrer zurück
   events?.reroute(d);
