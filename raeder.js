@@ -14,7 +14,7 @@
    Maße in Metern: x zur Seite, y nach oben, z nach vorn. Tretlager bei y .28, z 0, Hinterachse z -.5, Vorderachse z .52, Radradius .34 */
 self.raeder=({T,std,canvas})=>{
 const V3=T.Vector3,PI=Math.PI,X=new V3(1,0,0);
-const time={value:0},shine={value:.4},speed={value:.35};
+const time={value:0},shine={value:.22},speed={value:.35};
 
 /* Rohr mit ovalem Querschnitt entlang einer Kurve. pts: [x,y,z], size: je Punkt [halbe Breite, halbe Tiefe] */
 const sweep=(pts,size,seg=28,R=14)=>{
@@ -41,7 +41,7 @@ const pool=cols=>{const m=new T.ShaderMaterial({uniforms:{t:time,s:shine,a:{valu
 /* Nordlichtschleier hinter dem Rad, wird mit dem Tempo länger und kräftiger */
 const veil=cols=>{const m=new T.ShaderMaterial({uniforms:{t:time,s:shine,v:speed,a:{value:new T.Color(cols[0])},b:{value:new T.Color(cols[2])}},transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,
   vertexShader:'uniform float t,v;varying vec2 U;void main(){U=uv;vec3 p=position;float l=uv.x;p.z*=.45+v*.75;p.x+=l*(.11*sin(l*5.-t*4.)+.05*sin(l*11.-t*7.));p.y+=l*.06*sin(l*4.-t*2.6);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',
-  fragmentShader:'uniform float t,s,v;uniform vec3 a,b;varying vec2 U;void main(){float r=.62+.38*sin(U.x*46.+sin(U.x*9.-t*2.)*4.);float k=smoothstep(0.,.3,U.x)*pow(1.-U.x,1.3)*smoothstep(0.,.16,U.y)*pow(1.-U.y,1.5)*r;gl_FragColor=vec4(mix(a,b,U.y)*k*(.25+.75*v)*(.35+.65*s),1.);\n#include <colorspace_fragment>\n}'});
+  fragmentShader:'uniform float t,s,v;uniform vec3 a,b;varying vec2 U;void main(){float r=.76+.24*sin(U.x*34.+sin(U.x*9.-t*2.)*4.);float k=smoothstep(0.,.3,U.x)*pow(1.-U.x,1.3)*smoothstep(0.,.16,U.y)*pow(1.-U.y,1.5)*r;gl_FragColor=vec4(mix(a,b,U.y)*k*(.25+.75*v)*(.35+.65*s),1.);\n#include <colorspace_fragment>\n}'});
  const g=new T.PlaneGeometry(1,.5,36,4);g.translate(.5,.25,0);const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setXYZ(i,0,p.getY(i)+.38,-.62-p.getX(i)*1.7);const q=new T.Mesh(g,m);q.renderOrder=4;q.frustumCulled=false;return q};
 
 /* Bilder für die Oberflächen, erst beim ersten Gebrauch gemalt und danach behalten */
@@ -127,4 +127,4 @@ return{meshes,
  lit:id=>['glut','tiefsee','nordlicht','polar'].includes(id),
  wear(f){pulsing=f?.pulse||null}, // nur das eigene Rad pulsiert
  step(dt,v){time.value=(time.value+dt)%600;const q=Math.min(1,Math.max(.35,v/11));speed.value+=(q-speed.value)*Math.min(1,dt*1.5);if(pulsing)pulsing.emissiveIntensity=1.75+.55*Math.sin(time.value*1.7)+.2*Math.sin(time.value*4.3)},
- night(n){shine.value=.4+.6*n}}};
+ night(n){shine.value=.22+.78*n}}};
