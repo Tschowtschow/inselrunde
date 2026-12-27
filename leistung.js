@@ -1,0 +1,178 @@
+/* Leistung: erkennt das Gerät, wählt Detailtiefe, Sichtweite, Auflösung und Bildrate und regelt beim Fahren nach.
+   Alles gilt für dieses Gerät und liegt deshalb unter eigenen Schlüsseln, nicht im Account oder in der Sicherung.
+   Was jemand selbst einstellt, bleibt so. Nur was auf „Automatisch“ steht, wird geregelt.
+   index.html fragt leistung.jetzt nach den gültigen Werten und bekommt über leistung.neu Bescheid, wenn sie sich ändern. */
+self.leistung=(()=>{
+const KEY='rennrad-geraet',MARKE='rennrad-lauf',clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),coarse=matchMedia('(pointer:coarse)').matches;
+const lies=(s,k)=>{try{return JSON.parse(s.getItem(k))}catch{return null}},leg=(s,k,v)=>{try{s.setItem(k,JSON.stringify(v))}catch{}};
+
+/* ================= Stufen ================= */
+const DETAIL=['Minimal','Niedrig','Mittel','Hoch','Sehr hoch'],WEITE=[['Sehr nah',900],['Nah',1500],['Mittel',2300],['Weit',3200],['Sehr weit',4300]],
+ SCHARF=[['Sehr niedrig',.5],['Niedrig',.7],['Mittel',.85],['Hoch',1],['Sehr hoch',1.25],['Voll',2]],TAKT=[['30',30],['60',60]];
+/* Die Leiter der Automatik von der sparsamsten zur schönsten Stufe: [Detailtiefe, Sichtweite, Auflösung]. Stufe 8 entspricht dem früheren „Ausgewogen“ */
+const LEITER=[[0,0,0],[0,0,1],[0,1,1],[1,1,1],[1,2,2],[2,2,2],[2,3,3],[3,3,3],[3,4,4],[4,4,4]],TOP=LEITER.length-1;
+
+/* ================= Gerät ================= */
+/* Punkte auf der Leiter je Grafikkarte. Der erste Treffer zählt, Unbekanntes bekommt einen mittleren Wert und wird beim Fahren eingependelt */
+const KARTEN=[[/swiftshader|llvmpipe|softpipe|basic render|software/i,1],
+ [/(rtx|gtx (9|1\d)|quadro (rtx|p)|radeon (rx|pro)|arc\W|geforce (9|1\d)\d\d)/i,9],[/apple m\d/i,9],[/iris\W*(\(\w+\)\W*)?(xe|plus)|radeon.*(vega|[67]\d0m|graphics)/i,7],[/(gt|gts|mx|gtx)\W*\d+/i,7],
+ [/uhd|iris|hd graphics [56]\d\d/i,6],[/hd graphics|intel/i,3],
+ [/adreno\D*([78]\d\d)/i,7],[/adreno\D*6[3-9]\d/i,6],[/adreno\D*6\d\d/i,4],[/adreno\D*5[3-9]\d/i,3],[/adreno/i,1],[/immortalis|mali-g(7[7-9]|[67]1\d)/i,7],[/mali-g(7\d|68)/i,5],[/mali-g/i,3],[/mali|powervr|videocore|vivante|tegra/i,1],[/xclipse/i,6]];
+const geraet={karte:'',kerne:navigator.hardwareConcurrency||0,speicher:navigator.deviceMemory||0,handy:coarse&&Math.min(screen.width,screen.height)<600,tablet:coarse&&Math.min(screen.width,screen.height)>=600,software:false};
+const schaetze=()=>{const k=geraet.karte;let q=KARTEN.find(([r])=>r.test(k))?.[1]??(/apple/i.test(k)?coarse?6:8:coarse?4:6);geraet.software=q===1&&KARTEN[0][0].test(k);
+ if(geraet.speicher&&geraet.speicher<=2)q-=2;else if(geraet.speicher&&geraet.speicher<4)q-=1; // Browser melden höchstens 8 GB
+ if(geraet.kerne&&geraet.kerne<=2)q-=2;else if(geraet.kerne&&geraet.kerne<=4&&coarse)q-=1;
+ if(innerWidth*innerHeight>3.2e6)q-=1;return clamp(q,0,8)}; // die höchste Stufe erreicht nur, wer sie auch flüssig schafft
+const karteVon=g=>{const e=g.getExtension('WEBGL_debug_renderer_info');return String((e&&g.getParameter(e.UNMASKED_RENDERER_WEBGL))||g.getParameter(g.RENDERER)||'').replace(/^ANGLE \((.*)\)$/,'$1').replace(/ \(0x[\da-f]+\)|Direct3D.*|vs_.*|, OpenGL.*/gi,'').replace(/, *$/,'').slice(0,90)};
+
+/* ================= Gespeichertes ================= */
+const wahl={detail:'auto',weite:'auto',schaerfe:'auto',takt:'auto',anzeige:false}; // Auswahl in den Einstellungen
+let st=lies(localStorage,KEY),q=null,ruhig30=false,ruhigSeit=0; // ruhig30: Die Automatik hat sich für 30 Bilder entschieden. Nach drei Tagen versucht sie es wieder mit 60, vielleicht war das Gerät nur heiß
+const gut=(k,v)=>v==='auto'||Number.isInteger(v)&&v>=0&&v<{detail:DETAIL,weite:WEITE,schaerfe:SCHARF,takt:TAKT}[k].length;
+if(st&&typeof st==='object'){for(const k in wahl)if(k==='anzeige')wahl[k]=st.wahl?.[k]===true;else if(gut(k,st.wahl?.[k]))wahl[k]=st.wahl[k];
+ if(Number.isInteger(st.q))q=clamp(st.q,0,TOP);if(Date.now()-st.ruhig30<2592e5){ruhig30=true;ruhigSeit=st.ruhig30}geraet.karte=typeof st.karte==='string'?st.karte:''}
+const merke=()=>leg(localStorage,KEY,{v:1,q,ruhig30:ruhig30?ruhigSeit||=Date.now():0,karte:geraet.karte,wahl});
+/* Früher gab es eine einzige Auswahl im Account. Wer dort bewusst etwas gewählt hatte, behält es */
+const erbe=alt=>{if(st)return;st={};if(alt==='spar'){wahl.takt=0;wahl.detail=2}else if(alt==='schoen')wahl.detail=4};
+
+/* Blieb beim letzten Mal eine Marke stehen, ist der Tab mitten im Spiel abgestürzt, meist weil der Speicher nicht reichte. Dann geht es zwei Stufen tiefer weiter */
+let sturz=false,laeuft=false;const rest=lies(sessionStorage,MARKE);
+const mark=()=>{if(!document.hidden)leg(sessionStorage,MARKE,{q})},ab=()=>{try{sessionStorage.removeItem(MARKE)}catch{}};
+addEventListener('pagehide',ab);document.addEventListener('visibilitychange',()=>document.hidden?ab():laeuft&&mark());
+
+/* ================= Gültige Werte ================= */
+const jetzt={detail:3,weite:4300,schaerfe:1,fps:60};let hoeren=()=>{};
+const rechne=()=>{const s=LEITER[q??6],w=k=>wahl[k]==='auto'?s[['detail','weite','schaerfe'].indexOf(k)]:wahl[k],fein=coarse?1.4:1; // Handys haben sehr feine Bildschirme, dort wirkt dieselbe Auflösung sonst unscharf
+ return{detail:w('detail'),weite:WEITE[w('weite')][1],schaerfe:Math.min(devicePixelRatio||1,SCHARF[w('schaerfe')][1]*fein),fps:wahl.takt==='auto'?ruhig30?30:60:TAKT[wahl.takt][1]}};
+const setze=()=>{const n=rechne(),anders=Object.keys(n).some(k=>n[k]!==jetzt[k]);Object.assign(jetzt,n);if(anders){pause(2.5);hoeren(jetzt)}return anders};
+const stufe=n=>{q=clamp(n,0,TOP);merke();return setze()};
+
+/* ================= Regler ================= */
+/* Gemessen wird in Fenstern von etwa anderthalb Sekunden: der mittlere Bildabstand und der, den nur jedes zehnte Bild überschreitet.
+   Nach unten geht es schnell, nach oben langsam und nur auf Probe. Hilft Sparen gar nicht, bremst der Bildschirm oder der Energiesparmodus, dann kommt die alte Stufe zurück */
+const med=l=>{const a=[...l].sort((x,y)=>x-y);return a[a.length>>1]||0},anteil=(l,p)=>{const a=[...l].sort((x,y)=>x-y);return a[Math.min(a.length-1,a.length*p|0)]||0};
+let ab_=[],js_=[],still=3,gutZeit=0,lahm=0,probe=0,deckel=TOP,grenze=0,vor=null,gpu=0;
+const pause=s=>{still=Math.max(still,s);ab_=[];js_=[]};
+const fest=()=>wahl.detail!=='auto'&&wahl.weite!=='auto'&&wahl.schaerfe!=='auto';
+const tiefer=(n,m)=>{let i=q;for(let k=0;k<n;k++){let z=i-1;while(z>=0&&gleich(z,i))z--;if(z<0)break;i=z} // Stufen überspringen, die bei den eigenen Einstellungen nichts ändern
+  if(i===q){if(wahl.takt==='auto'&&!ruhig30&&m>20){ruhig30=true;deckel=TOP;merke();setze()}return} // ganz unten: lieber gleichmäßige 30 als wacklige 40 Bilder
+  vor??={q,m,n:0};vor.n++;stufe(i)};
+const gleich=(a,b)=>['detail','weite','schaerfe'].every((k,i)=>wahl[k]!=='auto'||LEITER[a][i]===LEITER[b][i]);
+const bild=(dt,js,fps,faehrt)=>{ // dt: Abstand zum letzten Bild in s, js: Rechenzeit in ms, fps: gerade angestrebte Bildrate
+ zaehl(dt,js);if(document.hidden||dt>.5||messung)return pause(1);if(still>0){still-=dt;return}
+ ab_.push(dt*1000);js_.push(js);if(ab_.length<30||ab_.length<fps*1.5&&dt*ab_.length<1.5)return;
+ const m=med(ab_),p=anteil(ab_,.9),j=med(js_),ziel=Math.max(1000/fps,grenze),dauer=ab_.reduce((a,b)=>a+b,0)/1000;ab_=[];js_=[];
+ if(q===null||fest()&&(wahl.takt!=='auto'||ruhig30))return;
+ if(m>ziel*1.25||p>ziel*1.9){gutZeit=0;if(++lahm<2&&m<ziel*2)return;lahm=0;
+  if(probe>0){deckel=q-1;probe=0} // die höhere Stufe war zu viel
+  if(vor&&vor.n>=3&&m>vor.m*.92&&j<m*.4&&p<m*1.35){grenze=m*1.02;const z=vor.q;vor=null;ruhig30=false;ruhigSeit=0;stufe(z);return} // drei Stufen tiefer und kein Bild schneller: Der Bildschirm gibt den Takt vor
+  tiefer(m>ziel*2.2?2:1,m);return}
+ lahm=0;if(vor&&m<vor.m*.92)vor=null;if(probe>0)probe-=dauer;if(!faehrt||m>ziel*1.12||p>ziel*1.5){gutZeit=0;return}
+ gutZeit+=dauer;const luft=j<ziel*.45&&(gpu?gpu<ziel*.5:true);
+ if(!luft||gutZeit<(gpu?15:30)||grenze>20)return;gutZeit=0; // gibt der Bildschirm höchstens 50 Bilder her, will das Gerät meist Strom sparen
+ if(ruhig30&&wahl.takt==='auto'&&gpu&&gpu+j<9){ruhig30=false;ruhigSeit=0;merke();setze();return}
+ const oben=Math.min(deckel,TOP-(gpu?0:1));let i=q+1;while(i<oben&&gleich(i,q))i++;if(i<=oben&&!gleich(i,q)){probe=12;stufe(i)}};
+
+/* Zeit auf der Grafikkarte, wo der Browser sie verrät. Gemessen wird jedes achte Bild */
+let G=null,ext=null,offen=null,nr=0;
+const messen=f=>{if(!ext||offen||nr++%8)return void f();const z=G.createQuery();G.beginQuery(ext.TIME_ELAPSED_EXT,z);try{f()}finally{G.endQuery(ext.TIME_ELAPSED_EXT)}offen=z};
+const ablesen=()=>{if(!offen)return;if(G.isContextLost()){offen=null;return}if(!G.getQueryParameter(offen,G.QUERY_RESULT_AVAILABLE))return;
+ if(!G.getParameter(ext.GPU_DISJOINT_EXT)){const v=G.getQueryParameter(offen,G.QUERY_RESULT)/1e6;if(v>0&&v<1000)gpu=gpu?gpu+(v-gpu)*.2:v}G.deleteQuery(offen);offen=null};
+
+/* ================= Einfachere Formen für die Ferne ================= */
+/* verschweissen legt gleiche Punkte zusammen, das Bild bleibt genau gleich. vergroebern schiebt alle Punkte einer Zelle an einen Ort und lässt Dreiecke ohne Fläche weg.
+   Es entsteht nur eine neue Reihenfolge der Punkte, Lage und Farbe teilen sich beide Formen */
+const VERT=new WeakMap(),ORTE=new WeakMap();let T=null;
+const tabelle=(n,schluessel,B)=>{ // liefert je Punkt den ersten Punkt mit demselben Schlüssel. schluessel(i,K) schreibt B ganze Zahlen nach K
+ let g=16;while(g<n*2)g<<=1;const t=new Int32Array(g).fill(-1),K=new Int32Array(B),A=new Int32Array(n*B),o=new Int32Array(n);
+ for(let i=0;i<n;i++){schluessel(i,K);let h=17;for(let k=0;k<B;k++)h=Math.imul(h^K[k],0x9E3779B1)^h>>>15;h=(h^h>>>13)&g-1;A.set(K,i*B);
+  for(;;h=h+1&g-1){const e=t[h];if(e<0){t[h]=i;o[i]=i;break}let ok=true;for(let k=0;k<B;k++)if(A[e*B+k]!==K[k]){ok=false;break}if(ok){o[i]=e;break}}}return o};
+const verschweissen=g=>{let w=VERT.get(g.attributes.position);if(w)return w;const n=g.attributes.position.count,L=Object.entries(g.attributes).filter(([,a])=>!a.isInstancedBufferAttribute);
+ let B=0;for(const[,a]of L)B+=a.itemSize;const o=tabelle(n,(i,K)=>{let k=0;for(const[name,a]of L){const f=name==='position'?1e4:name==='uv'?4096:200;for(let c=0;c<a.itemSize;c++)K[k++]=Math.round(a.array[i*a.itemSize+c]*f)}},B),neu=new Int32Array(n);
+ let m=0;for(let i=0;i<n;i++)if(o[i]===i)neu[i]=m++;for(let i=0;i<n;i++)if(o[i]!==i)neu[i]=neu[o[i]];
+ const at={};for(const[name,a]of L){const s=a.itemSize,A=new a.array.constructor(m*s);for(let i=0;i<n;i++)if(o[i]===i)for(let c=0;c<s;c++)A[neu[i]*s+c]=a.array[i*s+c];at[name]=new T.BufferAttribute(A,s,a.normalized)}
+ const alt=g.index?.array,z=alt?alt.length:n,ix=m>65535?new Uint32Array(z):new Uint16Array(z);for(let i=0;i<z;i++)ix[i]=neu[alt?alt[i]:i];
+ w={at,ix,n:m};VERT.set(g.attributes.position,w);return w};
+const vergroebern=(at,ix,cell)=>{const P=at.position.array,N=at.normal?.array,ns=at.normal?.itemSize,U=at.uv?.array,C=at.color?.array,cs=at.color?.itemSize,n=P.length/3;
+ let orte=ORTE.get(at.position);if(!orte){const o=tabelle(n,(i,K)=>{for(let k=0;k<3;k++)K[k]=Math.round(P[i*3+k]*1e4)},3),l=new Int32Array(n).fill(-1);for(let i=n;i--;)if(o[i]!==i){l[i]=l[o[i]];l[o[i]]=i}ORTE.set(at.position,orte={o,l})} // o: erster Punkt am selben Ort, l: der nächste dort
+ const z=tabelle(n,(i,K)=>{for(let k=0;k<3;k++)K[k]=Math.floor(P[i*3+k]/cell+.5)},3); // alle Punkte einer Zelle rücken an den Ort ihres ersten Punkts
+ const ecke=i=>{const r=orte.o[z[i]];if(orte.o[i]===r)return i;let b=r,m=-1e9;for(let j=r;j>=0;j=orte.l[j]){let v=0;if(N)for(let c=0;c<3;c++)v+=N[i*ns+c]*N[j*ns+c]/(N instanceof Float32Array?1:127*127);if(U)v-=Math.min(1,Math.abs(U[i*2]-U[j*2])+Math.abs(U[i*2+1]-U[j*2+1]));if(C)for(let c=0;c<3;c++)v-=Math.abs(C[i*cs+c]-C[j*cs+c])/(C instanceof Float32Array?1:255);if(v>m){m=v;b=j}}return b}; // von den Punkten dort passt der mit der ähnlichsten Richtung und Farbe, so bleiben Kanten hart
+ const q=new Float32Array(N?n:0);if(N)for(let i=0;i<n;i++)q[i]=Math.abs((P[i*3]-P[z[i]*3])*N[i*ns]+(P[i*3+1]-P[z[i]*3+1])*N[i*ns+1]+(P[i*3+2]-P[z[i]*3+2])*N[i*ns+2])/(N instanceof Float32Array?1:127); // wie weit die Oberfläche selbst verrutscht, Verschieben in der Fläche fällt nicht auf
+ const r=[],O=orte.o;for(let i=0;i<ix.length;i+=3){const a=O[z[ix[i]]],b=O[z[ix[i+1]]],c=O[z[ix[i+2]]];if(a!==b&&b!==c&&a!==c)r.push(ecke(ix[i]),ecke(ix[i+1]),ecke(ix[i+2]))}return{ix:n>65535?new Uint32Array(r):new Uint16Array(r),fehl:N?Math.max(cell*.3,q.sort()[n*.95|0]):cell}};
+const form=(at,ix,vorbild)=>{const g=new T.BufferGeometry();for(const k in at)g.setAttribute(k,at[k]);for(const k in vorbild.attributes)if(vorbild.attributes[k].isInstancedBufferAttribute)g.setAttribute(k,vorbild.attributes[k]);g.setIndex(ix);g.boundingSphere=vorbild.boundingSphere;return g};
+/* Stufen einer Form: [{g, zelle, n Dreiecke}], die erste ist die volle. Bei Instanzen (place) teilen sich viele Formen dieselben Punkte, deshalb werden sie nur einmal gerechnet und nie von der Karte gelöscht.
+   frei() löst nur, was einer einzelnen Form gehört. Bei Fahrern gehören die Punkte allein ihnen, wer dort eine Stufe freigibt, gibt alle frei */
+const stufen=(g,zellen,eigen=false)=>{const f=g.userData;if(f.stufen)return f.stufen;if(!g.boundingSphere)g.computeBoundingSphere();
+ if(eigen){const l=[{g,zelle:0,n:g.index.count/3}],at=g.attributes;for(const z of zellen){const{ix,fehl}=vergroebern(at,g.index.array,z);if(ix.length>=9&&ix.length/3<l.at(-1).n*.72)l.push({g:form(at,new T.BufferAttribute(ix,1),g),zelle:fehl,n:ix.length/3})}
+  let weg=false;for(const s of l)s.g.addEventListener('dispose',()=>{if(weg)return;weg=true;for(const o of l)o.g.dispose()});return f.stufen=l}
+ const w=verschweissen(g);if(!w.l){w.l=[{ix:new T.BufferAttribute(w.ix,1),zelle:0}];for(const z of zellen){const{ix,fehl}=vergroebern(w.at,w.ix,z);if(ix.length>=9&&ix.length<w.l.at(-1).ix.count*.72)w.l.push({ix:new T.BufferAttribute(ix,1),zelle:fehl})}}
+ return f.stufen=w.l.map(({ix,zelle})=>({g:form(w.at,ix,g),zelle,n:ix.count/3}))};
+const frei=g=>{for(const s of[{g},...g.userData.stufen||[]]){const o=s.g;for(const k in o.attributes)if(!o.attributes[k].isInstancedBufferAttribute)delete o.attributes[k];o.index=null;o.dispose()}g.userData.stufen=null};
+/* Instanzen einer Kachel: nahe bekommen die volle Form, ferne eine einfachere. v ist der Eintrag aus views, e die Kamera, eng: wie viele Meter je Meter Abstand als ein Bildpunkt gelten */
+let frist=0;
+const ordne=(v,e,eng)=>{const I=v.o,L=v.fern;if(!L)return;if(!L.s){if(performance.now()>frist)return;const r=(L.g.boundingSphere||(L.g.computeBoundingSphere(),L.g.boundingSphere)).radius;L.s=stufen(L.g,[.03,.06,.11,.2,.36].map(k=>r*k));if(I.geometry!==L.s[0].g)I.geometry=L.s[0].g}
+ const S=L.s,d=Math.hypot(v.x-e.x,v.z-e.z)-v.r,ab=i=>S[i].zelle*L.k/eng;if(S.length<2)return;let i=S.length-1;while(i>0&&d<ab(i))i--;
+ const D=ab(1);if(i||L.n<8||L.n*(S[0].n-S[1].n)<5000||d+2*v.r<D*1.1){if(L.teil){I.instanceMatrix.array.set(L.m);if(L.c)I.instanceColor.array.set(L.c);I.count=L.n;I.instanceMatrix.needsUpdate=true;if(L.c)I.instanceColor.needsUpdate=true;L.teil.visible=false;L.sig=-1}I.geometry=S[i].g;return}
+ if(!L.teil){L.m=I.instanceMatrix.array.slice();L.c=I.instanceColor?.array.slice();const F=L.teil=new T.InstancedMesh(S[1].g,I.material,L.n);if(L.c)F.setColorAt(0,new T.Color());F.castShadow=false;F.receiveShadow=I.receiveShadow;F.boundingSphere=I.boundingSphere;F.matrixAutoUpdate=false;I.add(F);I.addEventListener('dispose',()=>F.dispose());L.sig=-1}
+ let sig=0,a=0,b=0;const M=L.m,nah=k=>(M[k*16+12]-e.x)**2+(M[k*16+14]-e.z)**2<D*D;for(let k=0;k<L.n;k++)if(nah(k))sig=Math.imul(sig,31)+k+1|0;
+ L.teil.visible=true;I.geometry=S[0].g;if(sig===L.sig)return;L.sig=sig;const F=L.teil,A=I.instanceMatrix.array,B=F.instanceMatrix.array;
+ for(let k=0;k<L.n;k++){const n=nah(k),z=n?a++:b++;(n?A:B).set(M.subarray(k*16,k*16+16),z*16);if(L.c)(n?I:F).instanceColor.array.set(L.c.subarray(k*3,k*3+3),z*3)}
+ I.count=a;F.count=b;for(const o of[I,F]){o.instanceMatrix.needsUpdate=true;if(o.instanceColor)o.instanceColor.needsUpdate=true}};
+/* Fahrer und Räder: gleiche Punkte, weniger Dreiecke, je nach Abstand d */
+const leute=(g,d,eng)=>{g.traverse(o=>{if(!o.isMesh||!o.geometry.index)return;const voll=o.userData.voll||o.geometry;if(voll.index.count<900)return;if(!voll.userData.stufen){if(d<8||performance.now()>frist)return;o.userData.voll=voll}
+ const S=stufen(voll,[.028,.055],true);let i=S.length-1;while(i>0&&d<S[i].zelle/eng)i--;if(o.geometry!==S[i].g)o.geometry=S[i].g})};
+
+/* ================= Schutz ================= */
+const fehler=[];const notiere=(wo,e)=>{const t=(wo+': '+(e?.message||e)).slice(0,160);const f=fehler.find(q=>q.t===t);if(f)f.n++;else if(fehler.length<12)fehler.push({t,n:1,wo:String(e?.stack||'').split('\n')[1]?.trim().slice(0,120)})};
+addEventListener('error',e=>e.message&&notiere('Skript',e.error||e.message));addEventListener('unhandledrejection',e=>notiere('Versprechen',e.reason));
+/* Geht die Grafik verloren, etwa weil das Handy die App schlafen gelegt hat, malt neu() alles nach, was nur auf der Grafikkarte lag. o: {verloren(), zurueck(), neu:[…]} */
+let verlust=0;const schutz=(R,o)=>{const c=R.domElement;let t=0;
+ c.addEventListener('webglcontextlost',e=>{e.preventDefault();offen=null;verlust++;notiere('Grafik','Verbindung zur Grafikkarte verloren');o.verloren();clearTimeout(t);t=setTimeout(()=>o.fort(),12000)});
+ c.addEventListener('webglcontextrestored',()=>{clearTimeout(t);try{ext=G?.getExtension('EXT_disjoint_timer_query_webgl2')||null;if(verlust>1&&q>1)stufe(q-2);for(const f of o.neu)f();pause(4);o.zurueck()}catch(e){notiere('Grafik',e);o.fort()}})};
+
+/* ================= Start ================= */
+/* Vor dem Renderer: Welche Karte ist es? Kantenglättung lässt sich nur beim Anlegen wählen. Beim allerersten Start verrät es ein kleiner Probe-Canvas */
+const vorab=alt=>{erbe(alt);if(q===null||!geraet.karte)try{const g=document.createElement('canvas').getContext('webgl2')||document.createElement('canvas').getContext('webgl');if(g){geraet.karte=karteVon(g);g.getExtension('WEBGL_lose_context')?.loseContext()}}catch(e){notiere('Erkennung',e)}
+ const s=schaetze();if(q===null)q=s;if(rest){sturz=true;q=clamp(Math.min(q,Number.isInteger(rest.q)?rest.q:q)-2,0,TOP)}laeuft=true;mark();merke();setze();return{glatt:jetzt.detail>0}};
+const an=(three,R)=>{T=three;G=R.getContext();const k=karteVon(G);if(k&&k!==geraet.karte){geraet.karte=k;q=schaetze();setze()}merke();ext=G.getExtension?.('EXT_disjoint_timer_query_webgl2')||null;if(ext&&typeof G.beginQuery!=='function')ext=null;pause(4)};
+
+/* ================= Anzeige und Test ================= */
+let feld=null,fenster=[],jsF=[],zT=0,messung=null,letzte={fps:0,schlecht:0,js:0};
+const zaehl=(dt,js)=>{fenster.push(dt*1000);jsF.push(js);zT+=dt;if(zT<1)return;const n=fenster.length;letzte={fps:n/zT,schlecht:anteil(fenster,.99),js:med(jsF)};fenster=[];jsF=[];zT=0;if(wahl.anzeige)male()};
+let info=()=>({});const zahl=(v,n=0)=>v.toFixed(n).replace('.',','),km=m=>zahl(m/1000,1)+' km';
+const male=()=>{if(!feld){feld=document.createElement('div');feld.id='perf';feld.setAttribute('aria-hidden','true');document.body.append(feld)}feld.hidden=!wahl.anzeige;const i=info();
+ feld.textContent=`${zahl(letzte.fps)} Bilder/s, längstes ${zahl(letzte.schlecht)} ms\nRechnen ${zahl(letzte.js,1)} ms${gpu?', Zeichnen '+zahl(gpu,1)+' ms':''}\n${DETAIL[jetzt.detail]}, ${km(jetzt.weite)}, ${i.breite}×${i.hoehe}\n${zahl((i.dreiecke||0)/1000)} Tsd. Dreiecke, ${i.aufrufe} Aufrufe`};
+const zeile=()=>`Detailtiefe ${DETAIL[jetzt.detail]}, Sichtweite ${km(jetzt.weite)}, Auflösung ${zahl(jetzt.schaerfe*100)} %, bis ${jetzt.fps} Bilder/s`;
+const kurz=()=>[geraet.karte||'Grafikkarte unbekannt',geraet.kerne&&geraet.kerne+' Kerne',geraet.speicher&&(geraet.speicher>=8?'8 GB oder mehr':geraet.speicher+' GB')+' Speicher'].filter(Boolean).join(', ');
+/* Ein Messabschnitt: sammelt die Bildabstände, bis er abgeholt wird */
+const beginn=()=>{messung={d:[],j:[],gpu:[]}},sammle=(dt,js)=>{if(!messung)return;messung.d.push(dt*1000);messung.j.push(js);if(gpu)messung.gpu.push(gpu)},
+ ende=()=>{const m=messung;messung=null;pause(2);if(!m?.d.length)return null;const s=m.d.reduce((a,b)=>a+b,0);return{fps:m.d.length/s*1000,p95:anteil(m.d,.95),max:Math.max(...m.d),js:med(m.j),gpu:med(m.gpu),n:m.d.length}};
+
+/* Satz für die Startseite, wenn etwas auffällt. Sonst leer */
+const hinweis=()=>geraet.software?'Dein Browser zeichnet ohne Grafikkarte. Schalte in seinen Einstellungen die Hardwarebeschleunigung ein, dann läuft es viel flüssiger.':sturz?'Die App wurde beim letzten Mal unerwartet beendet. Die Grafik startet deshalb sparsamer, soweit sie auf „Automatisch“ steht.':'';
+/* Bericht des Leistungstests zum Weiterschicken. Enthält nur Technisches, nichts über die Person oder ihre Fahrten */
+const bericht=l=>{const i=info(),ua=navigator.userAgent.replace(/^Mozilla\/5\.0 /,'').slice(0,130),fps=l.reduce((a,m)=>a+m.fps,0)/l.length;
+ return{fps,text:['Leistungstest Rennrad-Sim','Gerät: '+kurz(),'Browser: '+ua,`Bildschirm: ${screen.width}×${screen.height}, Pixeldichte ${zahl(devicePixelRatio||1,2)}, gezeichnet ${i.breite}×${i.hoehe}`,'Einstellungen: '+zeile()+(Object.keys(NAMEN).every(k=>wahl[k]==='auto')?' (automatisch, Stufe '+q+' von '+TOP+')':' (teils selbst gewählt)'),
+  ...l.map(m=>`${m.name}: ${zahl(m.fps)} Bilder/s, 95 % unter ${zahl(m.p95)} ms, längstes ${zahl(m.max)} ms, Rechnen ${zahl(m.js,1)} ms${m.gpu?', Zeichnen '+zahl(m.gpu,1)+' ms':''}, ${zahl(m.dreiecke/1000)} Tsd. Dreiecke, ${m.aufrufe} Aufrufe`),
+  ...(startzeit?['Startzeit: '+zahl(startzeit/1000,1)+' s']:[]),...(verlust?['Grafik verloren: '+verlust+'×']:[]),...(sturz?['Letzter Start: unerwartet beendet']:[]),...(fehler.length?['Fehler: '+fehler.map(f=>f.n+'× '+f.t).join('; ')]:[])].join('\n')}};
+let startzeit=0;
+
+/* ================= Einstellungen ================= */
+const NAMEN={detail:['Detailtiefe','Schatten, Gras, Formen und Boden',DETAIL],weite:['Sichtweite','Wie weit du die Landschaft siehst',WEITE.map(w=>w[0])],schaerfe:['Auflösung','Wirkt am stärksten, wenn es ruckelt',SCHARF.map(w=>w[0])],takt:['Bilder pro Sekunde','30 hält das Gerät kühl und leise',TAKT.map(w=>w[0])]};
+const einstellungen=({box,el,test,dialog})=>{const p=el('p',{}),jetzt_=el('p',{className:'fine'}),teile={},det=el('details',{},el('summary',{textContent:'Selbst einstellen'}));
+ for(const[k,[titel,text,namen]]of Object.entries(NAMEN)){const id='gfx-'+k,g=el('div',{className:'opts gfx',role:'group'});g.setAttribute('aria-labelledby',id);det.append(el('p',{id},el('b',{textContent:titel}),el('small',{textContent:text})),g);
+  teile[k]=['auto',...namen.keys()].map(v=>{const b=el('button',{type:'button',textContent:v==='auto'?'Automatisch':namen[v],onclick(){api.waehle(k,v);zeige()}});g.append(b);return[v,b]})}
+ const an_=el('input',{type:'checkbox',id:'gfxPerf',checked:wahl.anzeige,onchange(){api.waehle('anzeige',an_.checked)}}),go=el('button',{type:'button',textContent:'Leistung testen'}),out=el('div',{id:'gfxOut',hidden:true}),copy=el('button',{type:'button',textContent:'Ergebnis kopieren',hidden:true}),msg=el('p',{});msg.setAttribute('role','status');
+ const zeige=()=>{const selbst=Object.keys(NAMEN).filter(k=>wahl[k]!=='auto').map(k=>NAMEN[k][0]);p.textContent=selbst.length?'Selbst eingestellt: '+selbst.join(', ')+'. Der Rest passt sich an dein Gerät an.':'Die Grafik passt sich an dein Gerät an und regelt beim Fahren nach.';jetzt_.textContent=`Erkannt: ${kurz()}. Gerade: ${zeile()}.`;
+  for(const k in teile)for(const[v,b]of teile[k])b.setAttribute('aria-pressed',wahl[k]===v)};
+ go.onclick=async()=>{let stop=false;const t=el('p',{}),x=el('button',{type:'button',textContent:'Abbrechen',onclick(){stop=true}}),leiste=el('div',{id:'probe'},t,x);dialog.append(leiste);x.focus();let l=null;
+  try{l=await test({zeigen:(i,n,name)=>{t.textContent=`Leistungstest ${i} von ${n}: ${name}`},abbruch:()=>stop})}catch(e){notiere('Test',e)}finally{leiste.remove()}
+  zeige();if(l?.length){const b=bericht(l);out.textContent=b.text;out.hidden=copy.hidden=false;const gut_=jetzt.fps===30?27:50;msg.textContent=(b.fps>=gut_?'Läuft flüssig':b.fps>=gut_*.6?'Läuft brauchbar, aber nicht ganz flüssig':'Läuft zu langsam')+`, im Schnitt ${zahl(b.fps)} Bilder pro Sekunde.`+(b.fps<gut_&&Object.keys(NAMEN).some(k=>wahl[k]!=='auto')?' Stell alles auf „Automatisch“, dann wird die Grafik angepasst.':'')}else msg.textContent='Der Test wurde abgebrochen.';go.scrollIntoView({block:'nearest'})};
+ copy.onclick=async()=>{try{await navigator.clipboard.writeText(out.textContent);copy.textContent='Kopiert'}catch{getSelection().selectAllChildren(out);copy.textContent='Markiert, bitte selbst kopieren'}setTimeout(()=>copy.textContent='Ergebnis kopieren',2500)};
+ const w=el('label',{className:'set'},el('span',{},el('b',{textContent:'Leistung anzeigen'}),el('small',{textContent:'Bilder pro Sekunde und Rechenzeit oben links'})),an_);
+ box.replaceChildren(p,jetzt_,det,w,el('div',{className:'bar'},go,copy),msg,out);zeige();new MutationObserver(()=>dialog.open&&zeige()).observe(dialog,{attributes:true,attributeFilter:['open']})};
+
+const api={jetzt,wahl,geraet,fehler,get stufe(){return q},get sturz(){return sturz},get gpu(){return gpu},get letzte(){return letzte},DETAIL,WEITE,SCHARF,TAKT,vorab,an,schutz,notiere,bild,messen,ablesen,pause,stufen,ordne,leute,frei,frist:ms=>{frist=performance.now()+ms},beginn,sammle,ende,zeile,kurz,hinweis,einstellungen,set startzeit(v){startzeit=v},
+ set neu(f){hoeren=f},set info(f){info=f},
+ waehle(k,v){if(k==='anzeige'){wahl.anzeige=!!v;merke();v?male():feld&&(feld.hidden=true);return}if(!gut(k,v))return;wahl[k]=v;if(k==='takt'&&v==='auto')ruhig30=false;ruhigSeit=0;grenze=0;vor=null;deckel=TOP;merke();setze()}};return api
+})();
