@@ -9,7 +9,7 @@ Ohne Abo geht es auch: Fahrt in der App als TCX speichern und auf https://www.st
 1. **Strava-App anlegen** auf https://www.strava.com/settings/api. Bei „Authorization Callback Domain“
    `tschowtschow.github.io` eintragen, ohne https und ohne Pfad. Client-ID und Client Secret offen lassen.
 2. **Vermittler anlegen** auf https://dash.cloudflare.com unter Workers & Pages > Create application. Das
-   Repo `inselrunde` importieren und als Root Directory `strava-relay` angeben, dann Deploy.
+   Repo `inselrunde` importieren, als Branch `main` und als Root Directory `strava-relay` angeben, dann Deploy.
 3. **Zugang eintragen**: im neuen Worker unter Settings > Variables and Secrets zwei Einträge vom Typ Secret
    anlegen, `STRAVA_CLIENT_ID` und `STRAVA_CLIENT_SECRET`, und speichern.
 4. **In der App verbinden**: Fahrten > Adresse des Vermittlers (`https://inselrunde-strava.….workers.dev`)
