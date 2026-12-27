@@ -66,6 +66,24 @@ dialog input[type=number]{width:96px;height:44px;border:2px solid var(--ink);bor
 dialog input[type=checkbox]{flex:none;width:24px;height:24px;margin:10px 4px;accent-color:var(--hot)}
 dialog input[type=range]{width:50%;height:44px;accent-color:var(--hot)}
 dialog .bar{margin-top:14px}dialog .bar button{background:#f3dfbd}dialog .bar .go{background:var(--hot)}
+.broad{width:min(720px,calc(100vw - 32px))}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px 16px;margin:0 0 6px}
+.tiles div{display:flex;flex-direction:column}.tiles dt{order:2;font-size:14px;line-height:1.2}.tiles dd{margin:0;font-size:26px;font-weight:700;line-height:1.15}.tiles dd small{font-size:16px}
+.graph{position:relative;padding-left:40px;touch-action:pan-y}.graph h4{margin:12px 0 4px -40px}
+.graph svg{display:block;width:100%;overflow:visible}.graph .y,.graph .x{position:absolute;font-size:13px;line-height:1;font-variant-numeric:tabular-nums}
+.graph .y{right:calc(100% - 34px);transform:translateY(-50%)}.graph .x{transform:translateX(-50%);white-space:nowrap}
+.plot{position:relative}.plot .y{right:calc(100% + 6px)}
+.cross{position:absolute;top:0;bottom:0;width:1px;background:var(--ink);pointer-events:none}
+.read{min-height:22px;margin:6px 0 0;font-weight:700;font-variant-numeric:tabular-nums}
+.zone{display:grid;grid-template-columns:minmax(120px,30%) 1fr 92px;gap:10px;align-items:center;margin:0 0 6px;font-size:15px}
+.zone small{display:block;font-size:13px;line-height:1.1}.zone i{display:block;height:16px;min-width:2px;background:var(--sea);border-radius:0 4px 4px 0}.zone span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.broad table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.broad th,.broad td{text-align:right;padding:7px 0 7px 10px;border-top:2px solid #f3dfbd}.broad th:first-child,.broad td:first-child{text-align:left;padding-left:0}.broad th{font-size:14px;font-weight:500;border:0}
+.neu{display:inline-block;background:var(--ink);color:#fff;border-radius:6px;padding:0 7px;font-size:13px;margin-left:6px}
+.cols12{display:grid;grid-template-columns:repeat(12,1fr);height:150px;align-items:end;border-bottom:1px solid var(--ink)}
+.cols12 button{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-height:0;padding:0;background:none;border-radius:0;font-size:13px}
+.cols12 i{display:block;width:min(24px,70%);background:var(--sea);border-radius:4px 4px 0 0}.cols12 button:hover i,.cols12 button:focus-visible i{background:var(--ink)}
+.under{display:grid;grid-template-columns:repeat(12,1fr);font-size:13px;text-align:center}
+.broad .bar button[aria-pressed=true]{background:var(--ink);color:#fff}
 #load{position:fixed;inset:0;background:#8fd0d6}
 #start{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column}
 #start h1{margin:0 0 14px;font-size:40px;line-height:1}
@@ -181,11 +199,16 @@ body.garage #hud{visibility:hidden}
   <p id="fileMsg" role="status" hidden></p>
   <div class="bar"><button data-close class="go">Schließen</button></div></dialog>
 <dialog id="dRides"><h2 tabindex="-1" autofocus>Fahrten</h2>
+  <div class="bar" style="margin:0 0 14px"><button id="bProg">Fortschritt ansehen</button></div>
   <div id="stravaBox"><p id="stravaMsg" role="status"></p>
     <label class="wide" id="relayRow">Adresse des Strava-Vermittlers<input id="relay" type="url" placeholder="https://…workers.dev" autocomplete="off"></label>
     <div class="bar"><button id="stravaOn" class="go">Mit Strava verbinden</button><button id="stravaOff">Strava trennen</button></div>
     <p><a id="stravaHelp" href="https://github.com/Tschowtschow/inselrunde/blob/main/strava-relay/README.md" target="_blank" rel="noopener">So richtest du Strava ein</a></p></div>
   <div id="rideList"></div>
+  <div class="bar"><button data-close class="go">Schließen</button></div></dialog>
+<dialog id="dSum" class="broad"><h2 tabindex="-1" autofocus>Auswertung</h2><div id="sumBody"></div>
+  <div class="bar"><button id="sumRides">Fahrten und Strava</button><button id="sumProg">Fortschritt</button><button data-close class="go">Schließen</button></div></dialog>
+<dialog id="dProg" class="broad"><h2 tabindex="-1" autofocus>Fortschritt</h2><div id="progBody"></div>
   <div class="bar"><button data-close class="go">Schließen</button></div></dialog>
 <dialog id="garage" aria-label="Fahrer und Rad anpassen"><div class="gp">
   <header><div class="bar" role="tablist"><button role="tab" id="gFahrer">Fahrer</button><button role="tab" id="gRad">Rad</button><button data-close class="go">Fertig</button></div><dl id="gStats"></dl></header>
@@ -220,7 +243,7 @@ const stats=(f=fit,kg=cfg.kg)=>{let bike=0,cda=.07+.25*(f.cm/180)**.725*(kg/75)*
   for(const k in PARTS){const p=PARTS[k][f[k]];bike+=p[1];cda+=p[2]}return{bike,mass:kg+bike,cda,crr:PARTS.tyre[f.tyre][3]}};
 let my=stats();cfg.bike=+my.bike.toFixed(2);
 const save=()=>{try{localStorage.setItem('inselrunde',JSON.stringify(cfg))}catch{}};
-const ride={d:0,v:5,t:0,up:0,lapT:0,last:0,log:[],real:0,done:false,trace:[0],lapReal:0}; // real, lapReal: Sekunden mit echtem Trainer, gesamt und in dieser Runde; trace: Meter in der Runde, siehe Geist
+const ride={d:0,v:5,t:0,up:0,lapT:0,last:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[]}; // real, lapReal: Sekunden mit echtem Trainer, gesamt und in dieser Runde; trace: Meter in der Runde, siehe Geist
 let course=null, isle=null, work=null, restart=()=>{}, drawCourse=()=>{};
 const live={trainer:false,w:0,cad:0,hr:0,at:0,hrAt:0};
 let paused=true, lobby=true, ready=false, dropped=false, cam=0, msgTimer; // lobby: der Startbildschirm ist offen
@@ -1082,7 +1105,7 @@ const rival=()=>{if(!cfg.geist)return null;const g=ghosts[mark()];return g&&Math
 const lapDone=()=>{ // Runde oder GPX-Strecke zu Ende: mit der Bestzeit vergleichen, liefert den Satz für die Meldung
   const t=ride.lapT,k=mark(ride.lapReal>t*.98),old=best(k),rec=!old||t<old,len=lap(),full=ride.trace.length>=Math.floor(t/GEIST_S);
   if(rec){cfg.bests[k]=[Math.round(len),t];save();if(full)ghosts[k]={len,t,p:ride.trace.map(d=>Math.round(d*10)/10)};else delete ghosts[k];keepGhosts()}
-  ride.lapT=0;ride.lapReal=0;ride.trace=[0];
+  ride.laps.push({t:+t.toFixed(1),rec});ride.lapT=0;ride.lapReal=0;ride.trace=[0];
   return clock(t)+(!old?'. Deine erste Bestzeit!':rec?'. Neue Bestzeit, '+dec(old-t)+' s schneller!':', '+dec(t-old)+' s hinter der Bestzeit.')};
 const NS='http://www.w3.org/2000/svg',dot=(r,c)=>{const e=document.createElementNS(NS,'circle');e.setAttribute('r',r);e.setAttribute('fill',c);e.setAttribute('stroke','#10303a');e.setAttribute('stroke-width',14);return e};
 for(const b of BOTS)b.dot=dot(40,'#ffd24a');const myDot=dot(66,'#ff5a3c'),ghostDot=dot(50,'#bfe9ff');
@@ -1161,7 +1184,7 @@ for(const q of TOURS)q.marks=PASS.flatMap(([n,d,,r=ring])=>{const p=on(r,()=>at(
 isle={tours:TOURS,get now(){return way},use(id){use(TOURS.find(q=>q.id===id)||TOURS[0]);LAP.length=0;startGate.put(0);for(const c of chunks)c.k=undefined;wT=9;first=true;drawCourse()}};
 isle.use(cfg.tour);
 self.__sim={cfg,inGear,setPedal(v){pedal=v},ride,isle,roads,joints,TOURS,samp,D,BOTS,get LEN(){return LEN},TOP,tick,gradeAt,readBike,live,ground,get P(){return P},get me(){return me},get my(){return my},push,herd,pods,C,R,S,drawCourse,shot(){first=true;hudT=1;wT=9;tick(.016);R.render(S,C)},setCam(c){cam=c}};
-restart=keepWork=>{keepRide();Object.assign(ride,{d:0,v:5,t:0,up:0,lapT:0,log:[],real:0,done:false,trace:[0],lapReal:0});for(const b of BOTS){b.d=b.st;b.v=6}first=true;logT=0;if(work)keepWork===true?startWork(work.plan):stopWork();setPause(false)};
+restart=keepWork=>{keepRide();Object.assign(ride,{d:0,v:5,t:0,up:0,lapT:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[]});for(const b of BOTS){b.d=b.st;b.v=6}first=true;logT=0;if(work)keepWork===true?startWork(work.plan):stopWork();setPause(false)};
 $('bCam').onclick=()=>{cam=(cam+1)%3;first=true};
 
 /* ================= Garage: Fahrer und Rad anpassen ================= */
@@ -1230,16 +1253,16 @@ const el=(tag,o={},...kids)=>{const e=Object.assign(document.createElement(tag),
 const day=t=>new Date(t).toLocaleString('de-DE',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});
 
 /* Nur Fahrten mit echtem Trainer werden automatisch behalten, und erst ab einer Minute */
+const record=()=>({id:ride.log[0][0],d:ride.d,t:ride.t,up:ride.up,log:ride.log,laps:ride.laps,ftp:cfg.ftp,kg:cfg.kg,course:course?.name||(isle.now.id==='ring'?'':isle.now.name),plan:ride.plan||''});
 async function keepRide(){
-  const L=ride.log;if(ride.done||ride.real<60||!L.length)return;
-  const r={id:L[0][0],d:ride.d,t:ride.t,up:ride.up,log:L,course:course?.name||(isle.now.id==='ring'?'':isle.now.name),plan:ride.plan||''};
+  if(ride.done||ride.real<60||!ride.log.length)return;const r=record();
   try{await box('rides','readwrite',b=>{const q=b.get(r.id);q.onsuccess=()=>b.put({...q.result,...r});return q})}
   catch(e){console.warn('Speichern:',e);say('Die Fahrt konnte nicht gespeichert werden: '+(e?.message||'Speicher gesperrt'),9000)}
 }
 async function finish(text){
-  const short=ride.real<60;const saved=keepRide();ride.done=true;stopWork();setPause(true);await saved;openStart();
+  const short=ride.real<60,rec=ride.log.length>9&&record();const saved=keepRide();ride.done=true;stopWork();setPause(true);await saved;openStart();
   say((text||'Fahrt beendet.')+(short?' Gespeichert werden nur Fahrten mit Trainer ab einer Minute.':' Du findest sie unter „Fahrten“.'),9000);
-  if(!short)openRides();
+  if(rec)openSum(rec,!short);else if(!short)openRides();
 }
 addEventListener('pagehide',keepRide);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)keepRide()});
@@ -1431,13 +1454,82 @@ async function listRides(){
     const live_=()=>!ride.done&&ride.log[0]?.[0]===r.id;
     if(r.strava)bar.append(el('a',{href:'https://www.strava.com/activities/'+r.strava,target:'_blank',rel:'noopener',textContent:'Auf Strava ansehen'}));
     else if(strava.refresh)bar.append(el('button',{className:'go',textContent:'An Strava senden',onclick:()=>live_()?tell('Diese Fahrt läuft noch. Beende sie zuerst unter „Mehr“.'):sendRide(r,tell)}));
-    bar.append(el('button',{textContent:'Als TCX speichern',onclick:()=>saveTcx(r)}));
+    bar.append(el('button',{textContent:'Auswertung',onclick:()=>openSum(r,true)}),el('button',{textContent:'Als TCX speichern',onclick:()=>saveTcx(r)}));
     const del=el('button',{textContent:'Löschen'});del.onclick=async()=>{if(live_())return tell('Diese Fahrt läuft noch. Beende sie zuerst unter „Mehr“.');if(!del.sure){del.sure=true;del.textContent='Wirklich löschen?';return}await drop('rides',r.id);listRides()};bar.append(del);
     return el('div',{className:'item'},el('b',{textContent:title(r)}),el('small',{textContent:`${day(r.id)} · ${dec(r.d/1000)} km · ${clock(r.t)} · ${Math.round(avg)} W · ${Math.round(r.up)} Höhenmeter`}),bar,note)}));
 }
 function openRides(note){$('dSet').close();showStrava(typeof note==='string'?note:'');listRides();if(!$('dRides').open)$('dRides').showModal()}
 $('bRides').onclick=async()=>{await keepRide();openRides()};$('bEnd').onclick=()=>{$('dSet').close();if(!ride.done)finish()};
+$('bProg').onclick=()=>openProg();$('sumProg').onclick=()=>openProg();$('sumRides').onclick=()=>{$('dSum').close();openRides()};
 $('stravaBox').hidden=framed;if(!framed)stravaBack();
+
+/* ================= Auswertung einer Fahrt und Fortschritt über alle Fahrten =================
+   Die Aufzeichnung hat einen Eintrag je gefahrener Sekunde: Zeit, Meter, Höhe, Watt, Trittfrequenz, Puls */
+const SPAN=[[5,'5 Sekunden'],[60,'1 Minute'],[300,'5 Minuten'],[1200,'20 Minuten']];
+const ZONES=[['Erholung',.55],['Grundlage',.75],['Tempo',.9],['Schwelle',1.05],['VO2max',1.2],['Anaerob',1/0]];
+const topMean=(w,n)=>{if(w.length<n)return 0;let s=0,m=0;for(let i=0;i<w.length;i++){s+=w[i]-(i>=n?w[i-n]:0);if(i>=n-1)m=Math.max(m,s/n)}return m}; // bestes Mittel über n Sekunden
+const digest=r=>{const L=r.log,w=L.map(p=>p[3]),mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,hr=L.map(p=>p[5]).filter(Boolean),cad=L.map(p=>p[4]).filter(Boolean),ftp=r.ftp||cfg.ftp;
+  let s=0,q=0,n=0;for(let i=0;i<w.length;i++){s+=w[i]-(i>=30?w[i-30]:0);if(i>=29){q+=(s/30)**4;n++}}const np=n?(q/n)**.25:0; // gleitendes Mittel über 30 s, harte Abschnitte zählen stärker
+  return{w,avg:mean(w),max:w.reduce((a,b)=>Math.max(a,b),0),np,kj:w.reduce((a,b)=>a+b,0)/1000,load:np?r.t/36*(np/ftp)**2:0,hr:mean(hr),hrMax:hr.reduce((a,b)=>Math.max(a,b),0),cad:mean(cad),ftp,
+    peak:SPAN.map(([n])=>topMean(w,n)),zone:w.reduce((z,v)=>{z[ZONES.findIndex(q=>v<q[1]*ftp)]++;return z},ZONES.map(()=>0))}};
+const tiles=l=>el('dl',{className:'tiles'},...l.filter(Boolean).map(([name,v,unit])=>el('div',{},el('dt',{textContent:name}),el('dd',{},v,...(unit?[el('small',{textContent:' '+unit})]:[])))));
+const table=(head,rows)=>el('table',{},el('thead',{},el('tr',{},...head.map(h=>el('th',{scope:'col',textContent:h})))),el('tbody',{},...rows.map(r=>el('tr',{},...r.map(c=>el('td',{},...[c].flat()))))));
+const badge=()=>el('span',{className:'neu',textContent:'Neu'});
+const step=max=>{const p=10**Math.floor(Math.log10(max||1));return[.2,.5,1,2,5].map(k=>k*p).find(s=>max/s<=4.5)}; // runde Teilung mit höchstens fünf Linien
+function graphs(r,D){ // Leistung, Puls und Höhe untereinander über derselben Zeitachse
+  const L=r.log,n=L.length,B=Math.min(300,n),size=n/B,bin=k=>Array.from({length:B},(_,i)=>{const a=L.slice(Math.floor(i*size),Math.max(Math.floor(i*size)+1,Math.floor((i+1)*size))).map(p=>p[k]).filter(v=>k!==5||v);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null});
+  const wrap=el('div',{className:'graph',tabIndex:0,role:'group'}),read=el('p',{className:'read',role:'status'}),lines=[],W=bin(3),HR=bin(5),Y=bin(2),X=i=>(i+.5)/B*1000;
+  wrap.setAttribute('aria-label','Verlauf der Fahrt. Mit den Pfeiltasten links und rechts einzelne Stellen ablesen.');
+  const draw=(name,v,h,lo,hi,color,fill,mean)=>{const y=q=>(1-(q-lo)/(hi-lo))*100,st=step(hi-lo);let d='',pen='M',ticks='';v.forEach((q,i)=>{if(q===null)return pen='M';d+=pen+X(i).toFixed(1)+','+y(q).toFixed(2);pen='L'});
+    const plot=el('div',{className:'plot'});for(let q=Math.ceil(lo/st)*st;q<=hi;q+=st){ticks+=`<line x1="0" x2="1000" y1="${y(q)}" y2="${y(q)}" stroke="#e4d5b8" vector-effect="non-scaling-stroke"/>`;const t=el('span',{className:'y',textContent:Math.round(q)});t.style.top=y(q)+'%';plot.append(t)}
+    plot.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 1000 100" preserveAspectRatio="none" style="height:${h}px" aria-hidden="true">${ticks}${fill?`<path d="${d}L${X(B-1)},100L${X(0)},100Z" fill="${color}" fill-opacity=".16"/>`:''}${mean?`<line x1="0" x2="1000" y1="${y(mean)}" y2="${y(mean)}" stroke="#10303a" stroke-width="1.5" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"/>`:''}<path d="${d}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`);
+    const c=el('div',{className:'cross',hidden:true});plot.append(c);lines.push(c);wrap.append(el('h4',{textContent:name}),plot);return plot};
+  draw('Leistung in Watt, gestrichelt der Schnitt von '+Math.round(D.avg)+' Watt',W,130,0,Math.max(50,...W)*1.05,'#d8402b',false,D.avg);
+  if(D.hr){const v=HR.filter(q=>q!==null);draw('Puls',HR,80,Math.min(...v)-5,Math.max(...v)+5,'#7a4a9e')}
+  const lo=Math.min(...Y),last=draw('Höhe in Metern',Y,70,lo-5,Math.max(lo+40,...Y)+5,'#1c8c96',true);
+  const total=n,ts=[60,120,300,600,900,1200,1800,3600,7200].find(s=>total/s<=6)||14400;last.style.marginBottom='22px';
+  for(let t=0;t<=total*.97;t+=ts){const e=el('span',{className:'x',textContent:clock(t)});e.style.left=t/total*100+'%';e.style.top='calc(100% + 6px)';last.append(e)}
+  let at=-1;const idle=()=>{at=-1;for(const c of lines)c.hidden=true;read.textContent='Fahre mit der Maus oder dem Finger über den Verlauf, um Werte abzulesen.'};
+  const show=i=>{at=clamp(i,0,B-1);const p=L[Math.floor((at+.5)*size)]||L[n-1];for(const c of lines){c.hidden=false;c.style.left=X(at)/10+'%'}
+    read.textContent=[clock((at+.5)*size),dec(p[1]/1000,1)+' km',Math.round(W[at])+' W',HR[at]?Math.round(HR[at])+' Puls':'',Math.round(Y[at])+' m Höhe'].filter(Boolean).join(' · ')};
+  wrap.onpointermove=wrap.onpointerdown=e=>{const b=last.getBoundingClientRect();show(Math.floor((e.clientX-b.left)/b.width*B))};wrap.onpointerleave=e=>{if(e.pointerType==='mouse')idle()};
+  wrap.onkeydown=e=>{const k={ArrowLeft:-1,ArrowRight:1}[e.key];if(k){e.preventDefault();show(at<0?0:at+k*(e.shiftKey?10:1))}};
+  idle();return[wrap,read];
+}
+async function openSum(r,kept){
+  const D=digest(r),B=$('sumBody'),old=kept?(await own('rides')).filter(o=>o.id!==r.id&&o.id<r.id):[],before=SPAN.map((_,i)=>0);
+  for(const o of old)digest(o).peak.forEach((p,i)=>before[i]=Math.max(before[i],p));
+  const all=D.zone.reduce((a,b)=>a+b,0)||1,peaks=SPAN.flatMap(([,name],i)=>D.peak[i]?[[name,Math.round(D.peak[i])+' W',dec(D.peak[i]/(r.kg||cfg.kg)),...(kept?[before[i]?Math.round(before[i])+' W':'–',]:[])]]:[]);
+  if(kept)peaks.forEach((p,i)=>{if(old.length&&Math.round(D.peak[i])>Math.round(before[i]))p[1]=[p[1],badge()]});
+  B.replaceChildren(el('p',{textContent:title(r)+' · '+day(r.id)+(kept?'':'. Ohne Trainer gefahren, deshalb wird diese Fahrt nicht gespeichert.')}),
+    tiles([['Strecke',dec(r.d/1000),'km'],['Zeit',clock(r.t)],['Schnitt',dec(r.d/Math.max(1,r.t)*3.6),'km/h'],['Höhenmeter',Math.round(r.up)+'','m'],['Leistung im Schnitt',Math.round(D.avg)+'','W'],D.np&&['Gewichtete Leistung',Math.round(D.np)+'','W'],['Höchste Leistung',Math.round(D.max)+'','W'],['Arbeit',Math.round(D.kj)+'','kJ'],D.load>=1&&['Belastung',Math.round(D.load)+''],D.cad&&['Trittfrequenz',Math.round(D.cad)+'','U/min'],D.hr&&['Puls im Schnitt',Math.round(D.hr)+''],D.hr&&['Höchster Puls',D.hrMax+'']]),
+    el('h3',{textContent:'Verlauf'}),...graphs(r,D),
+    ...(peaks.length?[el('h3',{textContent:'Beste Abschnitte'}),table(['Dauer','Diese Fahrt','W/kg',...(kept?['Bisher am besten']:[])],peaks)]:[]),
+    ...(r.laps?.length?[el('h3',{textContent:'Runden'}),table(['Runde','Zeit'],r.laps.map((l,i)=>[i+1+'',[clock(l.t),...(l.rec?[el('span',{className:'neu',textContent:'Bestzeit'})]:[])]]))]:[]),
+    el('h3',{textContent:'Zeit in den Leistungsbereichen'}),...ZONES.map(([name,hi],i)=>{const lo=i?Math.round(ZONES[i-1][1]*D.ftp):0,bar=el('i');bar.style.width=D.zone[i]/Math.max(...D.zone)*100+'%';if(!D.zone[i])bar.style.visibility='hidden';
+      return el('div',{className:'zone'},el('span',{},name,el('small',{textContent:hi===1/0?' ab '+lo+' W':i?' '+lo+'–'+(Math.ceil(hi*D.ftp)-1)+' W':' bis '+(Math.ceil(hi*D.ftp)-1)+' W'})),el('span',{},bar),el('span',{textContent:clock(D.zone[i])+' · '+Math.round(D.zone[i]/all*100)+' %'}))}),
+    el('p',{textContent:`Bereiche und Belastung rechnen mit einer Schwellenleistung von ${D.ftp} Watt. Belastung 100 entspricht einer Stunde an der Schwelle. Bei der gewichteten Leistung zählen harte Abschnitte stärker.`}));
+  if(!$('dSum').open)$('dSum').showModal();$('dSum').scrollTop=0;
+}
+const MEASURE={km:['Kilometer',r=>r.d/1000,v=>dec(v)+' km'],zeit:['Zeit',r=>r.t/3600,v=>clock(v*3600)],hm:['Höhenmeter',r=>r.up,v=>Math.round(v)+' m']};let measure='km';
+const monday=t=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d};
+async function openProg(){
+  const rs=(await own('rides')).sort((a,b)=>a.id-b.id),B=$('progBody'),sum=f=>rs.reduce((a,r)=>a+f(r),0);
+  const laps=[...(isle?.tours||[])].flatMap(q=>['+trainer',''].map(k=>[q,k,cfg.bests[q.id+k]])).filter(([q,,b])=>b&&b[0]===Math.round(q.LEN)).map(([q,k,b])=>[q.name,k?'Trainer':'Regler',clock(b[1]),dec(q.LEN/b[1]*3.6)+' km/h']);
+  const times=laps.length?[el('h3',{textContent:'Bestzeiten je Strecke'}),table(['Strecke','Gefahren mit','Zeit','Schnitt'],laps)]:[];
+  if(!$('dProg').open)$('dProg').showModal();$('dProg').scrollTop=0;
+  if(!rs.length)return B.replaceChildren(el('p',{textContent:'Hier wächst dein Fortschritt, sobald du die erste Fahrt mit Trainer von mindestens einer Minute gespeichert hast.'}),...times);
+  const weeks=Array.from({length:12},(_,i)=>{const a=monday(Date.now());a.setDate(a.getDate()-7*(11-i));const b=new Date(a);b.setDate(b.getDate()+7);return{a,rides:rs.filter(r=>r.id>=a&&r.id<b)}});
+  const chart=el('div'),paintWeeks=()=>{const[name,f,txt]=MEASURE[measure],v=weeks.map(w=>w.rides.reduce((a,r)=>a+f(r),0)),top=Math.max(...v)||1,read=el('p',{className:'read',role:'status'}),
+      tell=i=>read.textContent='Woche ab '+weeks[i].a.toLocaleDateString('de-DE',{day:'numeric',month:'numeric'})+': '+txt(v[i])+' in '+weeks[i].rides.length+(weeks[i].rides.length===1?' Fahrt':' Fahrten');
+    chart.replaceChildren(el('div',{className:'bar',style:'margin:0 0 10px'},...Object.entries(MEASURE).map(([k,m])=>{const b=el('button',{textContent:m[0],onclick:()=>{measure=k;paintWeeks()}});b.setAttribute('aria-pressed',k===measure);return b})),
+      el('div',{className:'cols12'},...v.map((q,i)=>{const bar=el('i');bar.style.height=q/top*82+'%';const b=el('button',{onpointerenter:()=>tell(i),onfocus:()=>tell(i),onclick:()=>tell(i)},q&&(q===top||i===11)?(measure==='zeit'?clock(q*3600).replace(/:\d\d$/,' h'):Math.round(q)+''):'',bar);b.setAttribute('aria-label','Woche ab '+weeks[i].a.toLocaleDateString('de-DE')+': '+txt(q));return b})),
+      el('div',{className:'under'},...weeks.map((w,i)=>el('span',{textContent:i%2?w.a.toLocaleDateString('de-DE',{day:'numeric',month:'numeric'}):''}))),read);tell(11)};paintWeeks();
+  const top=SPAN.map(()=>[0]);for(const r of rs)digest(r).peak.forEach((p,i)=>{if(p>top[i][0])top[i]=[p,r]});
+  B.replaceChildren(tiles([['Fahrten',rs.length+''],['Strecke',dec(sum(r=>r.d)/1000),'km'],['Zeit',clock(sum(r=>r.t))],['Höhenmeter',Math.round(sum(r=>r.up))+'','m']]),
+    el('h3',{textContent:'Die letzten zwölf Wochen'}),chart,
+    el('h3',{textContent:'Bestleistungen'}),table(['Dauer','Leistung','W/kg','Fahrt'],SPAN.flatMap(([,name],i)=>top[i][0]?[[name,Math.round(top[i][0])+' W',dec(top[i][0]/(top[i][1].kg||cfg.kg)),new Date(top[i][1].id).toLocaleDateString('de-DE')]]:[])),...times);
+}
 
 /* ================= Startbildschirm ================= */
 const underway=()=>ride.t>1&&!ride.done; // eine angefangene Fahrt wartet
@@ -1468,8 +1560,8 @@ $('bPlan').onclick=()=>{openWork();$('dWork').scrollTop=0};$('bRoute').onclick=a
 for(const d of document.querySelectorAll('dialog'))d.addEventListener('close',showStart);
 showGear();setInterval(()=>{if(lobby||$('dTrain').open)showGear()},500);
 
-self.claude?.hot?.snapshot(()=>({d:ride.d,v:ride.v,t:ride.t,up:ride.up,lapT:ride.lapT,trace:ride.trace,lapReal:ride.lapReal,b:self.__sim?.BOTS.map(b=>b.d)}));
-const start=s=>{if(s?.d)for(const k of['d','v','t','up','lapT','trace','lapReal'])ride[k]=s[k]??ride[k];
+self.claude?.hot?.snapshot(()=>({d:ride.d,v:ride.v,t:ride.t,up:ride.up,lapT:ride.lapT,trace:ride.trace,lapReal:ride.lapReal,laps:ride.laps,b:self.__sim?.BOTS.map(b=>b.d)}));
+const start=s=>{if(s?.d)for(const k of['d','v','t','up','lapT','trace','lapReal','laps'])ride[k]=s[k]??ride[k];
   if(!T)return $('loadmsg').textContent='Die 3D-Bibliothek konnte nicht geladen werden. Bitte Verbindung prüfen und neu laden.';
   setTimeout(()=>{try{build();if(s?.b)self.__sim.BOTS.forEach((b,i)=>b.d=s.b[i]);ready=true;$('loadmsg').textContent='';showStart()}catch(e){console.error(e);$('loadmsg').textContent='3D lässt sich hier nicht starten: '+e.message}},30)};
 self.claude?.hot?.ready?self.claude.hot.ready(start):start(self.claude?.hot?.data);
