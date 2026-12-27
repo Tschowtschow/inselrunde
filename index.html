@@ -652,7 +652,7 @@ const option=(J,r,i,dir,skip,arc,ang)=>{ // eine Richtung an der Kreuzung, mit d
  const e=nextJoint(r,i,dir,skip),n=e?e.n:r.N,o={r,i,dir,skip,arc,ang,key:r.id+[J.id,e?.J.id].sort(),len:n*r.STEP,up:0,to:''},P=r.P;let m=1/0;
  for(let c=1;c<=n;c++)o.up+=Math.max(0,P[(i+c*dir+r.N*2)%r.N].y-P[(i+(c-1)*dir+r.N*2)%r.N].y);
  for(const g of goals())if(g.r===r){let c=(g.i-i)*dir;if(r.closed)c=(c%r.N+r.N)%r.N;if(c>8&&c<m&&g.name!==r.name){m=c;o.to='Richtung '+g.name}}
- if(!o.to&&e){const f=e.J.host===r?e.J.road:e.J.host;o.to='zur '+roadName(f).replace(/^Die /,'')}
+ if(!o.to&&e){const f=e.J.host===r?e.J.road:e.J.host;o.to=(/(weg|steig|pfad)$/.test(roadName(f))?'zum ':'zur ')+roadName(f).replace(/^Die /,'')}
  return o};
 const options=(J,r,dir)=>{const h=J.host,a=h.P[(J.i-1+h.N)%h.N],b=h.P[(J.i+1)%h.N],hx=b.x-a.x,hz=b.z-a.z,ox=J.out.x-J.p.x,oz=J.out.z-J.p.z,t=turnN(h),b0=J.end?J.road.N-1:0,o=
   r===h?[option(J,h,J.i,dir,-t,[],0),option(J,J.road,b0,J.end?-1:1,turnN(J.road),bow(J,-dir).slice(1,-1),Math.sign((-hz*ox+hx*oz)*dir))]
