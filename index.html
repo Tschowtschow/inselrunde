@@ -391,21 +391,22 @@ body.garage #hud{visibility:hidden}
   <div id="gBody" role="tabpanel"></div><div id="gBuy" hidden><p id="gBuyText" role="status"></p><button id="gBuyGo" class="go"></button></div></div></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="accounts.js?v=20261227i"></script>
-<script src="trikots.js?v=20261227i"></script>
-<script src="eastereggs.js?v=20261227i"></script>
-<script src="aufgaben.js?v=20261227i"></script>
-<script src="album.js?v=20261227i"></script>
-<script src="fahrer.js?v=20261227i"></script>
-<script src="publikum.js?v=20261227i"></script>
-<script src="nordstadt.js?v=20261227i"></script>
-<script src="bergwertung.js?v=20261227i"></script>
-<script src="liga.js?v=20261227i"></script>
-<script src="rundfahrt.js?v=20261227i"></script>
-<script src="kampagne.js?v=20261227i"></script>
-<script src="loeschen.js?v=20261227i"></script>
-<script src="karriere.js?v=20261227i"></script>
-<script src="ereignisse.js?v=20261227i"></script>
+<script src="accounts.js?v=20261227j"></script>
+<script src="trikots.js?v=20261227j"></script>
+<script src="eastereggs.js?v=20261227j"></script>
+<script src="aufgaben.js?v=20261227j"></script>
+<script src="album.js?v=20261227j"></script>
+<script src="fahrer.js?v=20261227j"></script>
+<script src="publikum.js?v=20261227j"></script>
+<script src="nordstadt.js?v=20261227j"></script>
+<script src="bergwertung.js?v=20261227j"></script>
+<script src="liga.js?v=20261227j"></script>
+<script src="rundfahrt.js?v=20261227j"></script>
+<script src="kapitel.js?v=20261227j"></script>
+<script src="kampagne.js?v=20261227j"></script>
+<script src="loeschen.js?v=20261227j"></script>
+<script src="karriere.js?v=20261227j"></script>
+<script src="ereignisse.js?v=20261227j"></script>
 <script>
 {
 const $=i=>document.getElementById(i), T=self.THREE;
@@ -464,8 +465,7 @@ const clock=t=>{t=Math.floor(t);const h=t/3600|0,m=(t%3600)/60|0,s=String(t%60).
 const coin=n=>Math.round(n).toLocaleString('de-DE')+(Math.round(n)===1?' Münze':' Münzen');
 const dec=(n,k=1)=>n.toFixed(k).replace('.',',').replace(/^-(0,0+|0)$/,'$1');
 
-/* ================= Bestzeiten und Geist =================
-   Je Strecke gibt es zwei Bestzeiten, mit Trainer und mit dem Wattregler. Ein Regler auf 500 Watt soll die echte Bestzeit nicht verderben.
+/* ================= Bestzeiten und Geist ==========   Je Strecke gibt es zwei Bestzeiten, mit Trainer und mit dem Wattregler. Ein Regler auf 500 Watt soll die echte Bestzeit nicht verderben.
    Der Geist ist die Aufzeichnung der Bestrunde: der zurückgelegte Weg alle GEIST_S Sekunden. */
 const GEIST_S=2;
 let ghosts={};try{ghosts=JSON.parse(localStorage.getItem(accounts.key('inselrunde-geist'))||'{}')}catch{}
@@ -475,8 +475,7 @@ const ghostTime=(g,d)=>{const p=g.p,n=p.length-1;if(d>=g.len)return g.t;let a=0,
   const end=a<n?p[a+1]:g.len,dt=a<n?GEIST_S:g.t-n*GEIST_S;return a*GEIST_S+(end>p[a]?(d-p[a])/(end-p[a])*dt:0)};
 const forget=id=>{for(const k of[id,id+'+trainer']){delete ghosts[k];delete cfg.bests[k]}save();keepGhosts()};
 
-/* ================= Punktekonto: Münzen, Level, Gekauftes, Gesamtzahlen =================
-   Das einzige Belohnungssystem der App. Andere Teile zahlen hier ein:
+/* ================= Punktekonto: Münzen, Level, Gekauftes, Gesamtzahlen ==========   Das einzige Belohnungssystem der App. Andere Teile zahlen hier ein:
      konto.earn(50,'Ortsschildsprint gewonnen')         Münzen gutschreiben, liefert den gutgeschriebenen Betrag. Ohne echten Trainer und auf Testfahrten 0.
      konto.earn(200,'Ei gefunden',{key:'ei:7',free:1})  key: nur ein einziges Mal, free: auch ohne Trainer
      konto.count('sprint')                              Zähler für die Statistik erhöhen, liefert den neuen Stand
@@ -560,8 +559,7 @@ const strip=()=>{let n=0;const back=k=>{if(fit[k]!==FIT[k]){fit[k]=FIT[k];n++}};
 strip();
 self.__konto=konto;
 
-/* ================= Ton =================
-   Alles wird live erzeugt, es gibt keine Audiodateien. Browser erlauben Ton erst nach dem ersten Tipp oder Tastendruck */
+/* ================= Ton ==========   Alles wird live erzeugt, es gibt keine Audiodateien. Browser erlauben Ton erst nach dem ersten Tipp oder Tastendruck */
 const sound=(()=>{
  let A=null,out,L={},hiss,phase=0,birdAt=0,beastAt=0;
  const to=(p,v,s=.12)=>p.setTargetAtTime(v,A.currentTime,s);
@@ -598,8 +596,7 @@ const sound=(()=>{
 for(const n of['pointerdown','keydown'])document.addEventListener(n,()=>sound.wake());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)sound.ctx?.suspend();else if(sound.ctx)sound.wake()});
 
-/* ================= Virtuelle Gänge =================
-   Gang 12 ist neutral. Ein anderer Gang ändert die Kraft am Pedal so, als liefe das Rad bei gleicher Trittfrequenz schneller oder langsamer. */
+/* ================= Virtuelle Gänge ==========   Gang 12 ist neutral. Ein anderer Gang ändert die Kraft am Pedal so, als liefe das Rad bei gleicher Trittfrequenz schneller oder langsamer. */
 const RATIO=[.75,.87,.99,1.11,1.23,1.38,1.53,1.68,1.86,2.04,2.22,2.4,2.61,2.82,3.03,3.24,3.49,3.74,3.99,4.24,4.54,4.84,5.14,5.49], NEUTRAL=12;
 cfg.gang=clamp(Math.round(cfg.gang)||NEUTRAL,1,RATIO.length);
 let erg=false, pedal=0; // erg: der Trainer hält gerade eine feste Wattzahl; pedal: geglättete Trittfrequenz
@@ -940,8 +937,7 @@ const tour=q=>{ // setzt eine Strecke aus Abschnitten und Abbiegebögen zusammen
   Object.assign(q,{P,N,LEN,STEP:LEN/N,closed:true})}
  q.up=q.P.reduce((a,p,i)=>a+Math.max(0,q.P[(i+1)%q.N].y-p.y),0);q.max=Math.max(...q.P.map(p=>p.y));return q};
 for(const q of TOURS)tour(q);
-/* ================= Freie Fahrt =================
-   Der Weg ist eine offene Punktreihe, die vor dem Fahrer weiterwächst. nodes sind die Kreuzungen, die noch vor ihm liegen, die nächste zuerst.
+/* ================= Freie Fahrt ==========   Der Weg ist eine offene Punktreihe, die vor dem Fahrer weiterwächst. nodes sind die Kreuzungen, die noch vor ihm liegen, die nächste zuerst.
    Wählt er dort anders, wird der Weg ab der Kreuzung verworfen und neu gelegt. off: Meter im Weg, an denen die Fahrt bei 0 beginnt */
 const roam={id:'frei',name:'Freie Fahrt',closed:false,LEN:1/0,STEP:4.35,P:[],N:0,off:0,marks:[],nodes:[],seen:{},road:null},AHEAD=3600,LOCK=15;
 const roadName=r=>r.name||'Ringstraße',turnN=r=>Math.round(TURN/r.STEP);
@@ -1134,8 +1130,7 @@ const meadow=(x,z,y,c)=>{const a=smooth(fbm(x/120,z/120),.38,.62),b=smooth(noise
  c.setRGB(r,g,h);return east(x,z)?c.lerp(ash,smooth(y+noise(x/45,z/45)*70,95,190)*.9):c};
 const wet=(x,z,y=ground(x,z))=>y<LAKE.y+.6&&shore(x,z)<60;
 
-/* ================= Hafenstadt: Häuserzeilen, Marktplatz, Promenade =================
-   Erst der Plan: welche Straßen zur Stadt gehören, wo Häuser stehen und wo gepflastert ist. Gebaut wird weiter unten */
+/* ================= Hafenstadt: Häuserzeilen, Marktplatz, Promenade ==========   Erst der Plan: welche Straßen zur Stadt gehören, wo Häuser stehen und wo gepflastert ist. Gebaut wird weiter unten */
 const WALK=10.2, PAVE=new T.Color(0xb3aa9a), COBBLE=new T.Color(0x8d8b84), pave=new Float32Array((GX+1)*(G+1)); // WALK: Abstand der Fassaden von der Straßenmitte
 const quarter=[{r:ring,a:joints.stadttor.i*ring.STEP-ring.LEN-60,b:joints.hafen.i*ring.STEP+90,sea:1},{r:byId.tal,a:0,b:joints.markt.i*byId.tal.STEP+70},{r:byId.stadt,a:0,b:byId.stadt.LEN}];
 const off=(r,d,o)=>on(r,()=>{const p=at(d),t=dirAt(d,new V3());return p.set(p.x-t.z*o,p.y,p.z+t.x*o)}); // Punkt neben der Straße
@@ -1492,8 +1487,7 @@ const bulbM=new T.MeshBasicMaterial({color:0xffe2a8,visible:false}),poolM=new T.
 
 const lampM=std(0xffe9b0,{emissive:0xffc860,emissiveIntensity:.7,roughness:.15}),beam=new T.Group(),beamM=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,visible:false,
  vertexShader:'varying float k;void main(){k=length(position.xz)/260.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying float k;void main(){gl_FragColor=vec4(vec3(1.,.86,.55)*pow(max(0.,1.-k),1.6)*.16,1.);}'}); // Lichtfinger des Leuchtturms
-/* ================= Hafenstadt bauen =================
-   Alles Feste liegt je Stadtviertel in wenigen Netzen: Wände, Bilder (Fenster, Läden, Schilder), Dächer, Kleinteile */
+/* ================= Hafenstadt bauen ==========   Alles Feste liegt je Stadtviertel in wenigen Netzen: Wände, Bilder (Fenster, Läden, Schilder), Dächer, Kleinteile */
 const seats=[],walks=[],CAFES=haven?[...haven.cafes]:[]; // Sitzplätze, Gehwege für die Passanten und Terrassen der Cafés an der Straße
 {const AT=2048,at_={},put=(k,x,y,w,h)=>at_[k]=[x/AT,1-(y+h)/AT,(x+w)/AT,1-y/AT],
  AW=['#c8402f','#2f7d78','#e0a02e','#3f6ea8','#6d8f3e'],SH=['#3f6f74','#5c7a4a','#8a4a36','#4d5f80'],
@@ -1786,8 +1780,7 @@ function oncoming(dt){
   }
 }
 const face=b=>{put(b.r,b.d,b.x,-bend(b.d,b.v));b.r.g.rotation.y+=Math.PI;b.r.g.rotation.x*=-1}; // in die Gegenrichtung drehen
-/* ================= Ortsschildsprint =================
-   Vor einer Ortseinfahrt fordert dich ab und zu ein Fahrer in deiner Nähe heraus. Ablauf: ask (Frage), ready (nebeneinander zum Ortsschild rollen), run (Sprint).
+/* ================= Ortsschildsprint ==========   Vor einer Ortseinfahrt fordert dich ab und zu ein Fahrer in deiner Nähe heraus. Ablauf: ask (Frage), ready (nebeneinander zum Ortsschild rollen), run (Sprint).
    Der Sprint startet genau am Ortsschild. Ziel ist das Schild am Ortsausgang, wenn es passend nah liegt, sonst ein Bogen nach 300 m.
    Der Gegner hat dein Gewicht und deinen Luftwiderstand, es zählen also Watt und Windschatten. Seine Leistung richtet sich nach deinen letzten Sprints. */
 const ASK_S=12, SHIRT=5; // Sekunden zum Antworten; Siege bis zum Ortsschild-Trikot
@@ -2323,8 +2316,7 @@ events=self.ereignisse?.({T,S,cfg,ride,live,sound,say,at,dirAt,slope,high,ground
 restart=keepWork=>{const plan=keepWork===true&&work?.plan;stopWork();keepRide();Object.assign(ride,{d:0,v:5,t:0,up:0,lapT:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[],climbs:[],trainings:[],test:false});if(!course&&way===roam)isle.free(...depart);gather();first=true;logT=0;if(plan)startWork(plan);setPause(false)};
 $('bCam').onclick=()=>{cam=(cam+1)%3;first=true};
 
-/* ================= Springen: Klick auf die Karte setzt den Fahrer dorthin =================
-   Danach läuft eine Testfahrt (ride.test), bis neu gestartet oder eine Strecke gewählt wird. */
+/* ================= Springen: Klick auf die Karte setzt den Fahrer dorthin ==========   Danach läuft eine Testfahrt (ride.test), bis neu gestartet oder eine Strecke gewählt wird. */
 const nearest=(r,x,z)=>on(r,()=>{const d=near(x,z),p=at(d);return{r,d,p,far:Math.hypot(p.x-x,p.z-z)}});
 const roadAt=(x,z)=>roads.map(r=>nearest(r,x,z)).reduce((a,b)=>b.far<a.far?b:a);
 const jump=(x,z)=>{
@@ -2854,8 +2846,7 @@ $('bEnd').onclick=()=>{back=true;$('dMenu').close();back=false;if(!ride.done)fin
 $('sumProg').onclick=async()=>{await openProg();if(!sumLive)$('dSum').close()};$('sumRides').onclick=()=>{$('dSum').close();openRides()};
 $('stravaBox').hidden=framed;if(!framed)stravaBack();
 
-/* ================= Auswertung einer Fahrt und Fortschritt über alle Fahrten =================
-   Die Aufzeichnung hat einen Eintrag je gefahrener Sekunde: Zeit, Meter, Höhe, Watt, Trittfrequenz, Puls */
+/* ================= Auswertung einer Fahrt und Fortschritt über alle Fahrten ==========   Die Aufzeichnung hat einen Eintrag je gefahrener Sekunde: Zeit, Meter, Höhe, Watt, Trittfrequenz, Puls */
 const SPAN=[[5,'5 Sekunden'],[60,'1 Minute'],[300,'5 Minuten'],[1200,'20 Minuten']];
 const ZONES=[['Erholung',.55],['Grundlage',.75],['Tempo',.9],['Schwelle',1.05],['VO2max',1.2],['Anaerob',1/0]];
 const topMean=(w,n)=>{if(w.length<n)return 0;let s=0,m=0;for(let i=0;i<w.length;i++){s+=w[i]-(i>=n?w[i-n]:0);if(i>=n-1)m=Math.max(m,s/n)}return m}; // bestes Mittel über n Sekunden
