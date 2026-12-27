@@ -1286,7 +1286,7 @@ const plantGrove=(gi,gj)=>{const r=dice(gi*7919+gj*104729),x0=gi*GROVE,z0=gj*GRO
  bag=g.views;if(rocks.length)place(boulder,rocks,true,1100,900);bag=null;return g};
 const uproot=g=>{for(const[f,p]of g.patches){f.patches.splice(f.patches.indexOf(p),1);S.remove(p.far);p.far.dispose()}for(const v of g.views){views.splice(views.indexOf(v),1);S.remove(v.o);v.o.dispose()}};
 let jobs=[];const gapTo=(v,a,len)=>Math.max(0,a-v,v-a-len);
-const roam=(e,jump)=>{jobs=[];if(e.z-WIDE-LOT>-EXT)return; // von der Südküste aus ist das Nordland nicht zu sehen
+const stream=(e,jump)=>{jobs=[];if(e.z-WIDE-LOT>-EXT)return; // von der Südküste aus ist das Nordland nicht zu sehen
  for(const l of lots.values()){if(!l.on)continue;const d=Math.hypot(gapTo(e.x,l.x0,LOT),gapTo(e.z,l.z0,LOT));if(d>WIDE+LOT){l.far=bare(l.far);l.on=false}
   if(l.h&&d>FINE+LOT){depth(l,false);l.close=bare(l.close);l.h=null;if(l.far)l.far.visible=true}else if(l.close)tiles.level(l.close,d)}
  for(let j=Math.floor((e.z-WIDE)/LOT);j<=Math.min(-7,Math.floor((e.z+WIDE)/LOT));j++)for(let i=Math.floor((e.x-WIDE)/LOT);i<=(e.x+WIDE)/LOT;i++){const d=Math.hypot(gapTo(e.x,i*LOT,LOT),gapTo(e.z,j*LOT,LOT));if(d>WIDE)continue;const l=lot(i,j);
@@ -1298,7 +1298,7 @@ const toil=ms=>{const t=performance.now();while(jobs.length&&performance.now()-t
 
 /* Pro Bild: Wind, Bäume, Gras. Ist das Gerät zu langsam, wird die Grafik stufenweise einfacher */
 let wT=9,fT=0,fN=0,level=0;
-const world=(dt,e,d)=>{clock_.value+=dt;fauna(dt,e);weather(dt,e);sea.position.set(e.x,0,e.z);for(const r of rotors)r.r.rotation.z-=dt*r.s;drift();if((wT+=dt)>.5){const jump=wT>5;wT=0;roam(e,jump);sortTrees(e);showGrass(d,jump);tiles.update(e);if(later.length&&!jump&&(lobby||e.z<600))later.shift()()}toil(lobby?9:4)};
+const world=(dt,e,d)=>{clock_.value+=dt;fauna(dt,e);weather(dt,e);sea.position.set(e.x,0,e.z);for(const r of rotors)r.r.rotation.z-=dt*r.s;drift();if((wT+=dt)>.5){const jump=wT>5;wT=0;stream(e,jump);sortTrees(e);showGrass(d,jump);tiles.update(e);if(later.length&&!jump&&(lobby||e.z<600))later.shift()()}toil(lobby?9:4)};
 const adapt=dt=>{if(document.hidden||dt>.5)return;fT+=dt;if(++fN<90)return;const fps=fN/fT;fT=fN=0;if(fps>31||level>4)return;level++;
   if(level===1)dpr=Math.min(dpr,1.25);if(level===2){lush=.5;nearR=65}if(level===3)dpr=Math.min(dpr,1);if(level===4){lush=.25;sun.shadow.mapSize.set(1024,1024);sun.shadow.map?.dispose();sun.shadow.map=null;nearR=45}if(level===5)dpr=.75;R.setPixelRatio(dpr);size();wT=9};
 
@@ -1400,7 +1400,7 @@ const LAP=[]; // Steigungen der gewählten Strecke für die Schätzung in der Ga
 for(const q of TOURS)q.marks=PASS.flatMap(([n,d,,r=ring])=>{const p=on(r,()=>at(d)),o=[];q.P.forEach((a,i)=>{if(Math.hypot(a.x-p.x,a.z-p.z)<4&&!(i*q.STEP-(o.at(-1)?.[1]??-99)<50))o.push([n,i*q.STEP])});return o}).filter(m=>on(q,()=>at(m[1]-300).y<at(m[1]).y-6)).sort((a,b)=>a[1]-b[1]).filter((m,i,l)=>!i||m[1]-l[i-1][1]>250); // nur bergauf erreichte Höhen, welche Passhöhen auf der Strecke liegen
 isle={tours:TOURS,get now(){return way},use(id){use(TOURS.find(q=>q.id===id)||TOURS[0]);LAP.length=0;startGate.put(0);for(const c of chunks)c.k=undefined;wT=9;first=true;drawCourse()}};
 isle.use(cfg.tour);applySky();
-self.__sim={cfg,sound,inGear,setPedal(v){pedal=v},ride,isle,roads,joints,TOURS,samp,D,BOTS,away,lotOf:lotAt,detail,fill(){roam(eye,true);toil(1e6)},get jobs(){return jobs.length+later.length},get LEN(){return LEN},TOP,tick,gradeAt,readBike,live,ground,get P(){return P},get me(){return me},get my(){return my},push,herd,pods,C,R,S,drawCourse,shot(){first=true;hudT=1;wT=9;tick(.016);R.render(S,C)},setCam(c){cam=c}};
+self.__sim={cfg,sound,inGear,setPedal(v){pedal=v},ride,isle,roads,joints,TOURS,samp,D,BOTS,away,lotOf:lotAt,detail,fill(){stream(eye,true);toil(1e6)},get jobs(){return jobs.length+later.length},get LEN(){return LEN},TOP,tick,gradeAt,readBike,live,ground,get P(){return P},get me(){return me},get my(){return my},push,herd,pods,C,R,S,drawCourse,shot(){first=true;hudT=1;wT=9;tick(.016);R.render(S,C)},setCam(c){cam=c}};
 restart=keepWork=>{keepRide();Object.assign(ride,{d:0,v:5,t:0,up:0,lapT:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[]});for(const b of BOTS){b.d=b.st;b.v=6}first=true;logT=0;if(work)keepWork===true?startWork(work.plan):stopWork();setPause(false)};
 $('bCam').onclick=()=>{cam=(cam+1)%3;first=true};
 
