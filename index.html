@@ -104,6 +104,28 @@ dialog .bar{margin-top:14px}dialog .bar button{background:#f3dfbd}dialog .bar .g
 .btns{display:flex;gap:8px}.dev .btns{flex-direction:column}
 .dev button,.opt button{background:#f3dfbd}.dev button.go{background:var(--hot)}
 body.lobby #hud,body.garage #start{display:none}
+#dRoute{padding:0;width:min(1180px,calc(100vw - 24px));height:calc(100dvh - 24px);max-height:none;max-width:none;overflow:hidden}
+#dRoute[open]{display:grid;grid-template-columns:minmax(300px,380px) 1fr}
+.rlist{overflow-y:auto;overscroll-behavior:contain;padding:16px;border-right:2px solid #f3dfbd}
+.rlist h4{margin:16px 0 6px}.rlist h4:first-child{margin-top:0}
+.route{display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:center;width:100%;text-align:left;margin:0 0 6px;padding:8px;background:none;line-height:1.25}
+.route:hover{background:#f3dfbd}.route[aria-pressed=true]{background:var(--ink);color:#fff}
+.route small{display:block;font-weight:500;font-size:14px}
+.route .up{display:block;width:100%;height:22px;margin-top:4px}.route[aria-pressed=true] .up{filter:brightness(1.5)}
+.mini{display:block;height:64px;aspect-ratio:var(--chart,1.5);max-width:110px;border-radius:8px;background:var(--sea) var(--relief,none) center/100% 100% no-repeat}
+.mini.plain{background:#86b04e}
+.rview{display:flex;flex-direction:column;gap:10px;padding:16px;overflow:hidden}
+.rhead button{float:right;width:44px;padding:0;margin-left:8px;background:#f3dfbd}.rview h2{margin:0;font-size:26px}.rview p{margin:0}
+#rMap{flex:1 1 0;min-height:120px;width:100%;display:block;border-radius:14px;background:var(--sea);touch-action:none}
+#rMap text{font-weight:700;fill:var(--ink);stroke:var(--paper);paint-order:stroke;stroke-linejoin:round;text-anchor:middle}
+.rprof{position:relative}.rprof svg{display:block;width:100%;height:84px}
+#dRoute .rprof input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:crosshair}
+.rprof:focus-within{outline:3px solid var(--ink);outline-offset:2px;border-radius:4px}
+#rRead{font-variant-numeric:tabular-nums}
+#dRoute .rview .bar{margin:0}
+#rRoute .pickmap{display:flex;align-items:center;gap:12px}#rRoute .mini{height:48px;flex:none}
+@media(max-width:699px){#dRoute[open]{grid-template-columns:1fr;grid-template-rows:62% 1fr}.rlist{order:2;border-right:0;border-top:2px solid #f3dfbd;padding:12px}.rview{padding:12px;gap:6px}.rview h2{font-size:22px}.rprof svg{height:48px}}
+@media(max-height:480px){.rview{padding:10px;gap:4px}.rview h2{font-size:20px}.rprof svg{height:34px}#rMap{min-height:60px}#dRoute .bar button{min-height:40px}}
 @media(min-width:900px),(orientation:landscape) and (min-width:700px){#start{pointer-events:none}#start .room{display:none}#start .sheet{pointer-events:auto;width:min(480px,54vw)}.sheet{flex:1 0 auto;border-radius:0;display:flex;flex-direction:column}.foot{margin-top:auto}}
 @media(max-height:480px){.sheet{padding-top:12px}#start h1{font-size:30px;margin-bottom:8px}.foot{padding:8px 0}.foot button{min-height:46px}}
 #garage{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;background:none;overflow:hidden;touch-action:none;cursor:grab}
@@ -140,7 +162,7 @@ body.garage #hud{visibility:hidden}
     <h2>Geräte</h2>
     <div id="gearHome"><div id="gear"><p id="tInfo"></p></div></div>
     <h2>Fahrt</h2>
-    <div class="opt"><div><b>Strecke</b><small id="oRoute"></small></div><div class="btns"><button id="bRoute" aria-label="Strecke wählen">Wählen</button></div></div>
+    <div class="opt" id="rRoute"><div class="pickmap"><svg class="mini" id="oMini" hidden aria-hidden="true"></svg><div><b>Strecke</b><small id="oRoute"></small></div></div><div class="btns"><button id="bRoute" aria-label="Strecke wählen">Wählen</button></div></div>
     <div class="opt"><div><b>Workout</b><small id="oWork"></small></div><div class="btns"><button id="bNoPlan" aria-label="Workout abwählen">Ohne</button><button id="bPlan" aria-label="Workout wählen">Wählen</button></div></div>
     <div class="opt" id="rGarage" hidden><div><b>Fahrer und Rad</b><small id="oGarage"></small></div><div class="btns"><button id="bGarageStart" aria-label="Fahrer und Rad anpassen">Anpassen</button></div></div>
     <div class="opt"><div><b>Fahrten und Strava</b><small id="oStrava"></small></div><div class="btns"><button id="bRides2" aria-label="Fahrten und Strava öffnen">Öffnen</button></div></div>
@@ -179,7 +201,7 @@ body.garage #hud{visibility:hidden}
 <dialog id="dTrain"><h2 tabindex="-1" autofocus>Geräte</h2><div id="gearRide"></div>
   <div class="bar"><button data-close>Schließen</button></div></dialog>
 <dialog id="dSet"><h2>Einstellungen</h2>
-  <div class="bar" style="margin:0 0 14px"><button id="bGarage">Fahrer und Rad anpassen</button></div>
+  <div class="bar" style="margin:0 0 14px"><button id="bGarage">Fahrer und Rad anpassen</button><button id="bRoute2">Strecke wechseln</button></div>
   <label>Steigung am Trainer<span id="realOut"></span><input id="real" type="range" min="0" max="100" step="10" value="50"></label>
   <p>100 % heißt: Der Trainer bremst so stark wie der echte Berg. Das Tempo im Spiel ändert sich dadurch nicht.</p>
   <label>Geist deiner Bestzeit mitfahren lassen<input id="geist" type="checkbox"></label>
@@ -192,12 +214,17 @@ body.garage #hud{visibility:hidden}
   <h3>Workouts</h3><p>Der Trainer hält die Wattzahl, egal wie schnell du trittst.</p>
   <div id="woList"></div>
   <label class="wide">Workout-Datei laden (.zwo)<input id="zwo" type="file" accept=".zwo,.xml"></label>
-  <h3 id="gpxHead">Strecken auf der Insel</h3><div id="tourList"></div>
-  <h3>Eigene GPX-Strecken</h3><p>Steigung und Höhenprofil kommen aus der GPX-Datei. Die Landschaft bleibt die Insel.</p>
-  <div id="gpxList"></div>
-  <label class="wide">Strecke laden (.gpx)<input id="gpx" type="file" accept=".gpx,.xml"></label>
   <p id="fileMsg" role="status" hidden></p>
   <div class="bar"><button data-close class="go">Schließen</button></div></dialog>
+<dialog id="dRoute" aria-label="Strecke wählen">
+  <div class="rlist"><div id="tourList"></div>
+    <label class="wide">Eigene Strecke laden (.gpx)<input id="gpx" type="file" accept=".gpx,.xml"></label>
+    <p id="gpxMsg" role="status" hidden></p></div>
+  <div class="rview"><div class="rhead"><button data-close aria-label="Schließen">✕</button><h2 id="rName" tabindex="-1" autofocus></h2><p id="rInfo"></p></div>
+    <svg id="rMap" role="img"></svg>
+    <div class="rprof"><svg id="rProf" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"></svg><input id="rAt" type="range" min="0" max="1000" value="0" aria-label="Punkt auf der Strecke"></div>
+    <p id="rRead"></p>
+    <div class="bar"><button id="rGo" class="go"></button><button id="rAll" aria-pressed="false">Ganze Karte</button><button id="rDel">Löschen</button></div></div></dialog>
 <dialog id="dRides"><h2 tabindex="-1" autofocus>Fahrten</h2>
   <div class="bar" style="margin:0 0 14px"><button id="bProg">Fortschritt ansehen</button></div>
   <div id="stravaBox"><p id="stravaMsg" role="status"></p>
@@ -1095,9 +1122,15 @@ const push=(v,w,m,grade,cda,dt,crr=.004)=>{const s=grade/100,n=1/Math.hypot(1,s)
 
 /* ================= Anzeigen ================= */
 const MAP=1080/EXT,xy=r=>r.P.filter((_,i)=>i%8===0||!r.closed&&i===r.N-1).map(p=>(p.x*MAP).toFixed()+','+(p.z*MAP).toFixed()).join(' '); // Karte: 2160 Einheiten breit, mit Relief aus dem Höhenraster
-const relief=paint(300*GX/G,300,(g,w,h)=>{const d=g.createImageData(w,h),c=new T.Color();for(let j=0;j<h;j++)for(let i=0;i<w;i++){const x=(i+.5)/h*2*EXT-EXT,z=(j+.5)/h*2*EXT-EXT,y=ground(x,z),o=(j*w+i)*4;
-  if(y<.3)continue;if(wet(x,z,y))c.set('#5fb4c4');else{c.set(y<3?'#e6d3a0':'#86b04e').lerp(new T.Color('#c9bfa6'),smooth(y,130,280)).lerp(new T.Color('#ffffff'),smooth(y,320,390));if(east(x))c.lerp(new T.Color('#5d4f48'),y<3?.6:smooth(y,70,200));c.multiplyScalar(clamp(1+(y-ground(x-18,z-18))*.018,.6,1.25))}
-  c.getRGB(c,T.SRGBColorSpace);d.data[o]=c.r*255;d.data[o+1]=c.g*255;d.data[o+2]=c.b*255;d.data[o+3]=255}g.putImageData(d,0,0)}).toDataURL();
+const tone=(x,z,c)=>{const y=ground(x,z);if(y<.3)return false; // Kartenfarbe an einem Punkt, im Meer durchsichtig
+  if(wet(x,z,y))c.set('#5fb4c4');else{c.set(y<3?'#e6d3a0':'#86b04e').lerp(new T.Color('#c9bfa6'),smooth(y,130,280)).lerp(new T.Color('#ffffff'),smooth(y,320,390));if(east(x))c.lerp(new T.Color('#5d4f48'),y<3?.6:smooth(y,70,200));c.multiplyScalar(clamp(1+(y-ground(x-18,z-18))*.018,.6,1.25))}
+  c.getRGB(c,T.SRGBColorSpace);return true};
+const toneRows=(g,w,h,j0,j1)=>{const d=g.createImageData(w,j1-j0),c=new T.Color();for(let j=j0;j<j1;j++)for(let i=0;i<w;i++)if(tone((i+.5)/h*2*EXT-EXT,(j+.5)/h*2*EXT-EXT,c)){const o=((j-j0)*w+i)*4;d.data[o]=c.r*255;d.data[o+1]=c.g*255;d.data[o+2]=c.b*255;d.data[o+3]=255}g.putImageData(d,0,j0)};
+const relief=paint(300*GX/G,300,(g,w,h)=>toneRows(g,w,h,0,h)).toDataURL();
+let sharp;const sharpen=()=>sharp??=(async()=>{ // schärfere Karte für die Streckenauswahl, in kleinen Stücken gerechnet
+  const h=1000,c=document.createElement('canvas');c.width=h*GX/G;c.height=h;const g=c.getContext('2d');
+  for(let j=0;j<h;){const t=performance.now();while(j<h&&performance.now()-t<12){toneRows(g,c.width,h,j,Math.min(h,j+4));j+=4}await new Promise(ok=>setTimeout(ok))}
+  return URL.createObjectURL(await new Promise(ok=>c.toBlob(ok)))})();
 if(cfg.best&&cfg.loop===Math.round(ring.LEN))cfg.bests.ring??=[cfg.loop,cfg.best];cfg.best=0; // früher gab es nur eine Bestzeit
 const mark=(real=live.trainer)=>(course?course.id:way.id)+(real?'+trainer':'');
 const best=(k=mark())=>{const b=cfg.bests[k];return b?.[0]===Math.round(lap())?b[1]:0}; // gilt nur, solange die Strecke gleich lang bleibt
@@ -1110,6 +1143,7 @@ const lapDone=()=>{ // Runde oder GPX-Strecke zu Ende: mit der Bestzeit vergleic
 const NS='http://www.w3.org/2000/svg',dot=(r,c)=>{const e=document.createElementNS(NS,'circle');e.setAttribute('r',r);e.setAttribute('fill',c);e.setAttribute('stroke','#10303a');e.setAttribute('stroke-width',14);return e};
 for(const b of BOTS)b.dot=dot(40,'#ffd24a');const myDot=dot(66,'#ff5a3c'),ghostDot=dot(50,'#bfe9ff');
 const land=`<image href="${relief}" x="-1080" y="-1080" width="${2160*GX/G}" height="2160"/>${roads.map(r=>`<poly${r.closed?'gon':'line'} points="${xy(r)}" fill="none" stroke="#10303a" stroke-opacity=".45" stroke-width="20" stroke-linejoin="round"/>`).join('')}`;
+const chart={x0:-EXT,z0:-EXT,x1:2*EXT*GX/G-EXT,z1:EXT,relief,sharpen,roads,towns:TOWNS}; // alles für die Karte der Streckenauswahl, in Metern
 const mine=()=>`<polygon points="${xy(way)}" fill="none" stroke="#10303a" stroke-opacity=".35" stroke-width="66" stroke-linejoin="round"/><polygon points="${xy(way)}" fill="none" stroke="#fff6e6" stroke-width="40" stroke-linejoin="round"/>`;
 const frame=()=>{ // Ausschnitt der Karte: die Hauptinsel oder so viel, wie die Strecke braucht
   if(course)return'-1080 -1080 2160 2160';let a=1/0,b=-1/0,c=1/0,d=-1/0;for(const p of way.P){a=Math.min(a,p.x);b=Math.max(b,p.x);c=Math.min(c,p.z);d=Math.max(d,p.z)}
@@ -1181,7 +1215,7 @@ addEventListener('resize',size);size();
 let prev=0;const loop=t=>{const raw=(t-prev)/1000||0,dt=Math.min(.1,raw);prev=t;adapt(raw);tick(dt);R.render(S,C);if(!self.__hold)requestAnimationFrame(loop)};
 const LAP=[]; // Steigungen der gewählten Strecke für die Schätzung in der Garage
 for(const q of TOURS)q.marks=PASS.flatMap(([n,d,,r=ring])=>{const p=on(r,()=>at(d)),o=[];q.P.forEach((a,i)=>{if(Math.hypot(a.x-p.x,a.z-p.z)<4&&!(i*q.STEP-(o.at(-1)?.[1]??-99)<50))o.push([n,i*q.STEP])});return o}).filter(m=>on(q,()=>at(m[1]-300).y<at(m[1]).y-6)).sort((a,b)=>a[1]-b[1]).filter((m,i,l)=>!i||m[1]-l[i-1][1]>250); // nur bergauf erreichte Höhen, welche Passhöhen auf der Strecke liegen
-isle={tours:TOURS,get now(){return way},use(id){use(TOURS.find(q=>q.id===id)||TOURS[0]);LAP.length=0;startGate.put(0);for(const c of chunks)c.k=undefined;wT=9;first=true;drawCourse()}};
+isle={chart,tours:TOURS,get now(){return way},use(id){use(TOURS.find(q=>q.id===id)||TOURS[0]);LAP.length=0;startGate.put(0);for(const c of chunks)c.k=undefined;wT=9;first=true;drawCourse()}};
 isle.use(cfg.tour);
 self.__sim={cfg,inGear,setPedal(v){pedal=v},ride,isle,roads,joints,TOURS,samp,D,BOTS,get LEN(){return LEN},TOP,tick,gradeAt,readBike,live,ground,get P(){return P},get me(){return me},get my(){return my},push,herd,pods,C,R,S,drawCourse,shot(){first=true;hudT=1;wT=9;tick(.016);R.render(S,C)},setCam(c){cam=c}};
 restart=keepWork=>{keepRide();Object.assign(ride,{d:0,v:5,t:0,up:0,lapT:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[]});for(const b of BOTS){b.d=b.st;b.v=6}first=true;logT=0;if(work)keepWork===true?startWork(work.plan):stopWork();setPause(false)};
@@ -1355,11 +1389,11 @@ const makeCourse=r=>{
   return{id:r.id,name:r.name,len:r.len,min,max,y:d=>get(r.y,d),grade:d=>{const a=clamp(d-15,0,r.len),b=clamp(d+15,0,r.len);return b>a?clamp((get(r.y,b)-get(r.y,a))/(b-a)*100,-20,20):0},
     map:d=>({x:X(get(r.x,d)),z:Z(get(r.z,d))}),line:r.x.map((x,i)=>i%every&&i<n-1?'':X(x).toFixed()+','+Z(r.z[i]).toFixed()).filter(Boolean).join(' ')};
 };
-const rideTour=q=>{keepRide();course=null;cfg.tour=q.id;save();isle.use(q.id);$('dWork').close();restart(lobby);tell('Los geht’s: '+q.name)};
-const ridePath=c=>{keepRide();course=c;isle.use('ring');$('dWork').close();restart(lobby);tell('Los geht’s: '+c.name)};
+const rideTour=q=>{keepRide();course=null;cfg.tour=q.id;save();isle.use(q.id);$('dRoute').close();restart(lobby);tell('Los geht’s: '+q.name)};
+const ridePath=c=>{keepRide();course=c;isle.use('ring');$('dRoute').close();restart(lobby);tell('Los geht’s: '+c.name)};
 
 /* ================= Auswahl von Training und Strecke ================= */
-const fileNote=t=>{$('fileMsg').textContent=t;$('fileMsg').hidden=!t};
+const fileNote=(t,id='fileMsg')=>{$(id).textContent=t;$(id).hidden=!t};
 const pick=(name,info,go,del)=>{const b=el('button',{className:'pick',onclick:go},name,el('small',{textContent:info}));return del?el('div',{className:'bar'},b,el('button',{textContent:'Löschen',onclick:del})):b};
 const own=async n=>{try{return await all(n)}catch{return[]}};
 async function listPlans(){
@@ -1371,18 +1405,81 @@ async function listPlans(){
     (row.matches('.pick')?row:row.querySelector('.pick')).append(g);out.push(row)}
   $('woList').replaceChildren(...out);
 }
+/* Streckenauswahl: Liste, Karte und Höhenprofil. Alle Strecken in einer Form, pts sind Punkte in gleichem Abstand */
+const asTour=q=>({id:q.id,name:q.name,info:q.info,len:q.LEN,up:q.up,pts:q.P,marks:q.marks||[],loop:true,go:()=>rideTour(q)});
+const asGpx=r=>({id:r.id,name:r.name,info:'Eigene Strecke. Steigung und Höhe kommen aus der Datei, die Landschaft bleibt die Insel.',len:r.len,up:r.up,pts:r.x.map((x,i)=>({x,y:r.y[i],z:r.z[i]})),marks:[],gpx:true,go:()=>ridePath(makeCourse(r))});
+const SIZES=[['Kurz, bis 10 km',1e4],['Mittel, 10 bis 30 km',3e4],['Lang, 30 bis 60 km',6e4],['Sehr lang, über 60 km',1/0]];
+let routes=[],shown=null,whole=false,view=[0,0,1,1];
+const nowId=()=>course?course.id:isle?.now.id;
+const thin=(pts,n)=>{const k=Math.max(1,Math.floor(pts.length/n));return pts.filter((_,i)=>i%k===0||i===pts.length-1)};
+const line=(r,n)=>thin(r.pts,n).concat(r.loop?[r.pts[0]]:[]).map(p=>p.x.toFixed()+','+p.z.toFixed()).join(' ');
+const span=r=>{let x0=1/0,x1=-1/0,z0=1/0,z1=-1/0,lo=1/0,hi=-1/0;for(const p of r.pts){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);z0=Math.min(z0,p.z);z1=Math.max(z1,p.z);lo=Math.min(lo,p.y);hi=Math.max(hi,p.y)}return{x0,x1,z0,z1,lo,hi}};
+const slopeShape=(r,lo,high,n=200)=>{let d='';for(let i=0;i<=n;i++)d+=`L${i*1000/n},${(98-(r.pts[Math.round(i/n*(r.pts.length-1))].y-lo)/high*90).toFixed(1)}`;return`M0,100${d}L1000,100Z`};
+const mini=(s,r)=>{ // kleine Übersicht: die ganze Karte mit dieser Strecke
+  const c=isle.chart,b=r.gpx&&span(r),k=b&&Math.max(b.x1-b.x0,b.z1-b.z0,100)*1.3;
+  s.setAttribute('class','mini'+(r.gpx?' plain':''));s.setAttribute('viewBox',b?`${(b.x0+b.x1-k)/2} ${(b.z0+b.z1-k)/2} ${k} ${k}`:`${c.x0} ${c.z0} ${c.x1-c.x0} ${c.z1-c.z0}`);
+  s.innerHTML=[['#10303a',5],['#fff6e6',2.5]].map(([q,w])=>`<polyline points="${line(r,160)}" fill="none" stroke="${q}" stroke-width="${w}" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`).join('');return s};
+const svg=()=>document.createElementNS('http://www.w3.org/2000/svg','svg');
 async function listRoutes(){
-  const mine=await own('routes');
-  $('tourList').replaceChildren(...[...(isle?.tours||[])].sort((a,b)=>a.LEN-b.LEN).map(q=>{
-    const b=pick(q.name,dec(q.LEN/1000)+' km · '+Math.round(q.up)+' Höhenmeter · '+q.info,()=>rideTour(q));b.setAttribute('aria-pressed',!course&&isle.now===q);
-    let d='';for(let i=0;i<=125;i++)d+=`L${i*8},${(100-q.P[Math.min(q.N-1,Math.round(i/125*q.N))].y/215*96).toFixed(1)}`;
-    b.insertAdjacentHTML('beforeend',`<svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0,100${d}L1000,100Z" fill="#1c8c96"/></svg>`);return b}));
-  $('gpxList').replaceChildren(...mine.map(r=>pick(r.name,dec(r.len/1000)+' km · '+Math.round(r.up)+' Höhenmeter',()=>ridePath(makeCourse(r)),async()=>{await drop('routes',r.id);forget(r.id);listRoutes()})));
+  if(!isle)return;
+  const tours=isle.tours.map(asTour).sort((a,b)=>a.len-b.len),mine=(await own('routes')).map(asGpx),top=Math.max(...tours.map(r=>span(r).hi)),out=[];routes=[...tours,...mine];let group='';
+  for(const r of routes){
+    const g=r.gpx?'Eigene GPX-Strecken':SIZES.find(q=>r.len<q[1])[0];if(g!==group)out.push(el('h4',{textContent:group=g}));
+    const b=r.gpx&&span(r),e=el('button',{className:'route',onclick:()=>showRoute(r),ondblclick:()=>r.go()},mini(svg(),r),el('span',{},r.name,el('small',{textContent:dec(r.len/1000)+' km · '+Math.round(r.up)+' Hm'+(r.id===nowId()?' · gewählt':'')})));
+    e.lastChild.insertAdjacentHTML('beforeend',`<svg class="up" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path d="${b?slopeShape(r,b.lo,Math.max(60,b.hi-b.lo),100):slopeShape(r,0,top,100)}" fill="#1c8c96"/></svg>`);
+    r.row=e;out.push(e)}
+  $('tourList').replaceChildren(...out);
+  if($('dRoute').open)showRoute(routes.find(r=>r.id===shown?.id)||routes.find(r=>r.id===nowId())||routes[0]);
 }
-function openWork(){fileNote('');if(!$('dWork').open)$('dWork').showModal();return Promise.all([listPlans(),listRoutes()])}
-const load=(id,store,read,list)=>$(id).onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;fileNote('');
-  try{if(f.size>40e6)throw Error('Die Datei ist zu groß.');const o=read(await f.text(),f.name);await put(store,o);await list();fileNote('„'+o.name+'“ ist geladen und steht jetzt in der Liste.')}catch(x){fileNote('Laden fehlgeschlagen. '+x.message)}};
-load('zwo','plans',readZwo,listPlans);load('gpx','routes',readGpx,listRoutes);
+function showRoute(r){
+  shown=r;for(const q of routes)q.row.setAttribute('aria-pressed',q===r);
+  $('rName').textContent=r.name;$('rInfo').textContent=dec(r.len/1000)+' km · '+Math.round(r.up)+' Höhenmeter · '+r.info;
+  $('rGo').textContent=underway()?'Neue Fahrt auf dieser Strecke':'Diese Strecke wählen';$('rDel').hidden=!r.gpx;$('rDel').textContent='Löschen';$('rAll').hidden=!!r.gpx;
+  const b=span(r),high=Math.max(60,b.hi-b.lo);
+  $('rProf').innerHTML=`<path d="${slopeShape(r,b.lo,high,400)}" fill="#1c8c96"/><line id="rLine" y1="0" y2="100" stroke="#ff5a3c" stroke-width="3" vector-effect="non-scaling-stroke"/>`;
+  $('rAt').value=0;drawMap();
+}
+function drawMap(){
+  const r=shown,m=$('rMap'),w=m.clientWidth,h=m.clientHeight;if(!r||!w||!h)return;
+  const c=isle.chart,b=whole&&!r.gpx?{x0:c.x0,x1:c.x1,z0:c.z0,z1:c.z1}:span(r),pad=whole&&!r.gpx?0:Math.max(b.x1-b.x0,b.z1-b.z0)*.1+(r.gpx?50:250),least=r.gpx||whole?0:3200;
+  const W=Math.max(b.x1-b.x0+2*pad,(b.z1-b.z0+2*pad)*w/h,least),u=W/w,H=h*u,X=(b.x0+b.x1-W)/2,Z=(b.z0+b.z1-H)/2;view=[X,Z,W,H]; // u: Meter je Bildpunkt
+  m.setAttribute('viewBox',view.map(v=>v.toFixed(1)).join(' '));m.style.background=r.gpx?'#86b04e':'';m.setAttribute('aria-label','Karte der Strecke '+r.name);
+  const stroke=(p,q,width,more='')=>`<polyline points="${p}" fill="none" stroke="${q}" stroke-width="${width*u}" stroke-linejoin="round" stroke-linecap="round" ${more}/>`;
+  const seen=[],label=(x,z,t,size=14)=>{const lw=t.length*size*.56*u,lh=size*1.3*u;x=clamp(x,X+lw/2+6*u,X+W-lw/2-6*u); // Beschriftung nur, wo noch Platz ist
+    if(z-lh<Z||z>Z+H||seen.some(q=>Math.abs(q[0]-x)<(q[2]+lw)/2&&Math.abs(q[1]-z)<(q[3]+lh)/2))return'';seen.push([x,z,lw,lh]);return`<text x="${x}" y="${z}" font-size="${size*u}" stroke-width="${4*u}">${esc(t)}</text>`};
+  const pt=d=>r.pts[Math.min(r.pts.length-1,Math.round(d/r.len*(r.pts.length-(r.loop?0:1))))],s0=r.pts[0],p=line(r,1500);
+  let arrows='';const gap=Math.max(r.len/14,90*u);for(let d=gap*.6;d<r.len-gap*.3;d+=gap){const a=pt(d),e=pt(Math.min(r.len,d+Math.max(15,4*u))),t=Math.atan2(e.z-a.z,e.x-a.x)*180/Math.PI;arrows+=`<path d="M-4,-5L5,0L-4,5Z" fill="#10303a" transform="translate(${a.x} ${a.z}) rotate(${t}) scale(${u})"/>`}
+  const start=label(s0.x,s0.z-13*u,r.loop?'Start und Ziel':'Start'),end=r.loop?'':label(r.pts.at(-1).x,r.pts.at(-1).z-13*u,'Ziel');
+  const inside=q=>q.x>X&&q.x<X+W&&q.z>Z&&q.z<Z+H;
+  const passes=r.marks.filter((q,i,l)=>l.findIndex(o=>o[0]===q[0])===i).map(([n,d])=>{const a=pt(d),t=label(a.x,a.z-12*u,n,13);return`<path d="M-7,5L0,-7L7,5Z" fill="#10303a" stroke="#fff6e6" stroke-width="2" transform="translate(${a.x} ${a.z}) scale(${u})"/>`+t}).join('');
+  const towns=r.gpx?'':c.towns.filter(inside).map(t=>label(t.x,t.z+26*u,t.name)).join('');
+  m.innerHTML=(r.gpx?'':`<image id="rRelief" href="${c.fine||c.relief}" x="${c.x0}" y="${c.z0}" width="${c.x1-c.x0}" height="${c.z1-c.z0}" preserveAspectRatio="none"/>`+c.roads.map(q=>stroke(line({pts:q.P,loop:q.closed},300),'#10303a',2,'stroke-opacity=".45"')).join(''))
+    +stroke(p,'#10303a',10,'stroke-opacity=".6"')+stroke(p,'#ffd24a',6)+arrows+`<circle cx="${s0.x}" cy="${s0.z}" r="${7*u}" fill="#fff6e6" stroke="#10303a" stroke-width="${3*u}"/>`+passes+start+end+towns+`<circle id="rDot" r="${9*u}" fill="#ff5a3c" stroke="#fff6e6" stroke-width="${3*u}"/>`;
+  pointAt(+$('rAt').value/1000);
+}
+function pointAt(f){ // derselbe Punkt auf Karte und Profil
+  const r=shown,n=r.pts.length,i=Math.round(f*(n-1)),p=r.pts[i],k=Math.max(1,Math.round(20/(r.len/n))),q=j=>r.pts[r.loop?(j+n)%n:clamp(j,0,n-1)],a=q(i-k),b=q(i+k),g=(b.y-a.y)/(Math.hypot(b.x-a.x,b.z-a.z)||1)*100;
+  $('rAt').value=f*1000;$('rDot')?.setAttribute('cx',p.x);$('rDot')?.setAttribute('cy',p.z);$('rLine').setAttribute('x1',f*1000);$('rLine').setAttribute('x2',f*1000);
+  const t='Kilometer '+dec(f*r.len/1000)+' · '+Math.round(p.y)+' m hoch · '+dec(g).replace('-','−')+' % Steigung';$('rRead').textContent=t;$('rAt').setAttribute('aria-valuetext',t);
+}
+$('rAt').oninput=e=>pointAt(+e.target.value/1000);
+$('rAt').onpointermove=e=>{const b=e.target.getBoundingClientRect();pointAt(clamp((e.clientX-b.left)/b.width,0,1))};
+$('rMap').onpointermove=$('rMap').onpointerdown=e=>{ // nächster Punkt der Strecke unter dem Zeiger
+  if(!shown)return;const b=$('rMap').getBoundingClientRect(),u=view[2]/b.width,x=view[0]+(e.clientX-b.left)*u,z=view[1]+(e.clientY-b.top)*u;let m=(40*u)**2,j=-1;
+  shown.pts.forEach((p,i)=>{const d=(p.x-x)**2+(p.z-z)**2;if(d<m){m=d;j=i}});if(j>=0)pointAt(j/(shown.pts.length-1))};
+$('rAll').onclick=()=>{whole=!whole;$('rAll').setAttribute('aria-pressed',whole);$('rAll').textContent=whole?'Nur diese Strecke':'Ganze Karte';drawMap()};
+$('rGo').onclick=()=>shown?.go();
+$('rDel').onclick=async()=>{const b=$('rDel');if(b.textContent==='Löschen')return b.textContent='Wirklich löschen?';const id=shown.id;await drop('routes',id);forget(id);shown=null;listRoutes()};
+new ResizeObserver(()=>{if($('dRoute').open)drawMap()}).observe($('rMap'));
+async function openRoutes(){
+  if(!isle)return;fileNote('','gpxMsg');$('dSet').close();shown=null;if(!$('dRoute').open)$('dRoute').showModal();await listRoutes();shown?.row.scrollIntoView({block:'center'});
+  const c=isle.chart;if(!c.fine){c.fine=await c.sharpen();$('rRelief')?.setAttribute('href',c.fine)}
+}
+$('bRoute2').onclick=openRoutes;
+function openWork(){fileNote('');if(!$('dWork').open)$('dWork').showModal();return listPlans()}
+const load=(id,store,read,list,msg)=>$(id).onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;fileNote('',msg);
+  try{if(f.size>40e6)throw Error('Die Datei ist zu groß.');const o=read(await f.text(),f.name);await put(store,o);if(store==='routes')shown=o;await list();fileNote('„'+o.name+'“ ist geladen und steht jetzt in der Liste.',msg)}catch(x){fileNote('Laden fehlgeschlagen. '+x.message,msg)}};
+load('zwo','plans',readZwo,listPlans);load('gpx','routes',readGpx,listRoutes,'gpxMsg');
 $('bWork').onclick=openWork;
 
 /* ================= Fahrt als TCX ================= */
@@ -1536,6 +1633,9 @@ const underway=()=>ride.t>1&&!ride.done; // eine angefangene Fahrt wartet
 function showStart(){
   if(!lobby)return;
   $('oRoute').textContent=course?course.name+', '+dec(course.len/1000)+' km':isle?isle.now.name+', '+dec(isle.now.LEN/1000)+' km':'Inselrunde';
+  $('bRoute').disabled=!ready;
+  if(ready&&$('oMini').dataset.id!==nowId()){const c=isle.chart,r=document.documentElement.style;r.setProperty('--relief',`url(${c.relief})`);r.setProperty('--chart',(c.x1-c.x0)/(c.z1-c.z0));
+    $('oMini').dataset.id=nowId();$('oMini').toggleAttribute('hidden',!!course);if(!course)mini($('oMini'),asTour(isle.now))}
   $('oWork').textContent=work?work.plan.name+', '+Math.round(total(work.plan.steps)/60)+' min':'Ohne, einfach fahren';$('bNoPlan').hidden=!work;
   $('oStrava').textContent=strava.refresh?'Mit Strava verbunden'+(strava.name?' als '+strava.name:''):'Strava ist nicht verbunden';
   $('rGarage').hidden=!self.openGarage;$('oGarage').textContent=self.garageInfo?.()||'';
@@ -1556,7 +1656,7 @@ $('sGo').onclick=()=>{
   if(!live.trainer)say(work?'Ohne Trainer fährst du die Watt des Workouts automatisch.':'Ohne Trainer stellst du die Watt unten am Regler ein.');
 };
 $('bHome').onclick=openStart;$('bRides2').onclick=()=>openRides();$('bGarageStart').onclick=()=>self.openGarage();
-$('bPlan').onclick=()=>{openWork();$('dWork').scrollTop=0};$('bRoute').onclick=async()=>{await openWork();$('gpxHead').scrollIntoView()};$('bNoPlan').onclick=()=>{stopWork();showStart()};
+$('bPlan').onclick=()=>{openWork();$('dWork').scrollTop=0};$('bRoute').onclick=openRoutes;$('bNoPlan').onclick=()=>{stopWork();showStart()};
 for(const d of document.querySelectorAll('dialog'))d.addEventListener('close',showStart);
 showGear();setInterval(()=>{if(lobby||$('dTrain').open)showGear()},500);
 
