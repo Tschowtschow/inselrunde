@@ -100,7 +100,7 @@ body.lobby #hud,body.garage #start{display:none}
     <h2>Fahrt</h2>
     <div class="opt"><div><b>Strecke</b><small id="oRoute"></small></div><div class="btns"><button id="bRoute" aria-label="Strecke wählen">Wählen</button></div></div>
     <div class="opt"><div><b>Workout</b><small id="oWork"></small></div><div class="btns"><button id="bNoPlan" aria-label="Workout abwählen">Ohne</button><button id="bPlan" aria-label="Workout wählen">Wählen</button></div></div>
-    <div class="opt" id="rGarage" hidden><div><b>Fahrer und Rad</b><small id="oGarage"></small></div><div class="btns"><button id="bGarage" aria-label="Fahrer und Rad anpassen">Anpassen</button></div></div>
+    <div class="opt" id="rGarage" hidden><div><b>Fahrer und Rad</b><small id="oGarage"></small></div><div class="btns"><button id="bGarageStart" aria-label="Fahrer und Rad anpassen">Anpassen</button></div></div>
     <div class="opt"><div><b>Fahrten und Strava</b><small id="oStrava"></small></div><div class="btns"><button id="bRides2" aria-label="Fahrten und Strava öffnen">Öffnen</button></div></div>
     <div class="foot"><p id="loadmsg" role="status">Die Insel wird gebaut …</p><p id="sMsg" role="status"></p><button id="sGo" class="go" disabled>Losfahren</button></div>
   </div>
@@ -1075,7 +1075,7 @@ $('sGo').onclick=()=>{
   if(anew)restart(true);else setPause(false);
   if(!live.trainer)say(work?'Ohne Trainer fährst du die Watt des Workouts automatisch.':'Ohne Trainer stellst du die Watt unten am Regler ein.');
 };
-$('bHome').onclick=openStart;$('bRides2').onclick=()=>openRides();$('bGarage').onclick=()=>self.openGarage();
+$('bHome').onclick=openStart;$('bRides2').onclick=()=>openRides();$("bGarageStart").onclick=()=>self.openGarage();
 $('bPlan').onclick=()=>{openWork();$('dWork').scrollTop=0};$('bRoute').onclick=()=>{openWork();$('gpxHead').scrollIntoView()};$('bNoPlan').onclick=()=>{stopWork();showStart()};
 for(const d of document.querySelectorAll('dialog'))d.addEventListener('close',showStart);
 showGear();setInterval(()=>{if(lobby||$('dTrain').open)showGear()},500);
