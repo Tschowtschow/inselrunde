@@ -54,6 +54,8 @@ const person=({top,legs,skin='#e0ac86',shoe='#1b1b1e'})=>{
  return{g,hip,head,L,A,run(ph,k=1){L.forEach((l,i)=>{const a=Math.sin(ph+i*PI);l.a.rotation.x=-a*.85*k-.15*k;l.k.rotation.x=(.45+.75*Math.max(0,Math.cos(ph+i*PI)))*k});hip.position.y=.92+Math.abs(Math.sin(ph))*.07*k;hip.rotation.x=.12*k}}};
 
 /* ================= Auf der Straße: höchstens eine Begegnung gleichzeitig ================= */
+/* Fund ans Sammelalbum melden (album.js). g: Figur fürs Foto, o: {size, far, front}, bei Geheimem dazu name. So bleiben geheime Namen in dieser Datei */
+const found=(id,g,o={})=>api.found?.(id,g?{x:g.position.x,y:g.position.y,z:g.position.z,...o}:o);
 let act=null,rest=25,seen={}; // rest: Sekunden bis zur nächsten möglichen Begegnung; seen: was in dieser Fahrt schon da war
 const drop=()=>{if(act){act.end?.();act=null}rest=Math.max(rest,20)};
 const steep=(a,b,min)=>{for(let s=a;s<=b;s+=25)if(slope(ride.d+s)<min)return false;return true};
@@ -63,7 +65,7 @@ const goat=later(()=>{const b=beast.ziege,m=b.make(),y=b.leg+b.r*.72,g=group();g
  const t=tex(paint(256,128,(q,w,h)=>{q.fillStyle='#ffd21f';q.fillRect(0,0,w,h);q.fillStyle='#d8261c';for(let i=0;i<8;i++)for(let j=0;j<4;j++){q.beginPath();q.arc(i*32+16*(j%2)+8,j*32+16,8.5,0,7);q.fill()}}));
  mesh(new T.CylinderGeometry(b.r*1.13,b.r*1.16,b.len*.62,24,1,true).rotateX(PI/2),std(0xffffff,{map:t,side:T.DoubleSide,roughness:.8}),m.g,0,y-.01,.02).scale.y=1.05;m.g.scale.setScalar(1.35);g.visible=false;S.add(g);return{...m,box:g}});
 const startGoat=s=>{const q=goat();q.box.visible=true;const top=ride.d+s,o={d:Math.max(ride.d+45,top-190),x:3,v:0,ph:0,state:0,lead:0};
- return{g:q.box,end(){q.box.visible=false},step(dt){const gap=o.d-ride.d;
+ return{id:'ziege',size:1.5,g:q.box,end(){q.box.visible=false},step(dt){const gap=o.d-ride.d;
   if(!o.state&&gap<-6)o.state=1;                                             // du bist vorbei: sie nimmt die Verfolgung auf
   const goal=o.state===1?clamp(3.7+Math.max(0,-gap-12)*.12,0,5.2):0;if(o.state===1&&o.d>=top+4)o.state=2;
   o.v+=(goal-o.v)*Math.min(1,dt*2);o.d+=o.v*dt;o.ph+=o.v*dt*3.4;
@@ -84,7 +86,7 @@ const granny=later(()=>{const r=rider('#a58bc4','#efe6da','#1f5a4c','#e8c2a2','#
  for(let i=0;i<4;i++)mesh(new T.CapsuleGeometry(.012,.3,4,6).rotateZ(-.25-i*.06),std(i%2?0x4f8a3a:0xf1f0df),bk,-.09-i*.012,.17,.03);
  r.g.visible=false;S.add(r.g);return r});
 const startGranny=(w)=>{const q=granny();q.g.visible=true;const fit=w>my()*4.4,o={d:ride.d+(fit?45:-38),v:ride.v,x:-2.1,led:fit,t:0,rung:fit};if(fit)say('Da vorne fährt eine Oma mit Einkaufskorb. Holst du sie ein?',5000);
- return{g:q.g,end(){q.g.visible=false},step(dt){o.t+=dt;const g=slope(o.d),gap=o.d-ride.d;let v=push(o.v,o.away?780:400,80,g,.4,dt);if(gap<-20&&!o.led)v=Math.max(v,ride.v+1.6);if(g<2&&!o.away)v=Math.min(v,Math.max(ride.v+1.5,6));o.v=v;o.d+=v*dt;
+ return{id:'oma',size:1.9,g:q.g,end(){q.g.visible=false},step(dt){o.t+=dt;const g=slope(o.d),gap=o.d-ride.d;let v=push(o.v,o.away?780:400,80,g,.4,dt);if(gap<-20&&!o.led)v=Math.max(v,ride.v+1.6);if(g<2&&!o.away)v=Math.min(v,Math.max(ride.v+1.5,6));o.v=v;o.d+=v*dt;
   if(!o.rung&&gap>-9){o.rung=1;bell(.16,-.4)}
   if(!o.led&&gap>3){o.led=1;say('Oma muss noch einkaufen. Schönen Tag noch!',4500)}
   if(o.led&&gap<-3&&!o.beat){o.beat=1;bell(.1,-.2);say('Oma eingeholt! Respekt.',5000)}
@@ -98,7 +100,7 @@ const devil=later(()=>{const f=person({top:'#c3170f',legs:'#a5120c',skin:'#d2432
  const fork=group(f.A[1].hand);mesh(new T.CylinderGeometry(.016,.016,1.7,8),dk,fork,0,.25);mesh(tube([[-.13,1.36,0],[-.12,1.16,0],[0,1.1,0],[.12,1.16,0],[.13,1.36,0]],.014),gold,fork);mesh(new T.CylinderGeometry(.014,.014,.3,6),gold,fork,0,1.24);for(const x of[-.13,0,.13])mesh(new T.ConeGeometry(.028,.08,8),gold,fork,x,1.41);
  f.g.visible=false;S.add(f.g);return{...f,cape,cp,base:cp.attributes.position.clone()}});
 const startDevil=()=>{const q=devil();q.g.visible=true;const o={d:ride.d+95,x:5.4,v:0,ph:0,ran:0,shout:0};
- return{g:q.g,end(){q.g.visible=false},step(dt){const gap=o.d-ride.d;if(!o.on&&gap<9){o.on=1;say('Allez, allez, allez!',3000)}const run=o.on&&o.ran<75;
+ return{id:'teufel',size:2.1,g:q.g,end(){q.g.visible=false},step(dt){const gap=o.d-ride.d;if(!o.on&&gap<9){o.on=1;say('Allez, allez, allez!',3000)}const run=o.on&&o.ran<75;
   const goal=run?Math.min(7.5,Math.max(0,ride.v+(3.2-gap)*.6)):0;o.v+=(goal-o.v)*Math.min(1,dt*4);o.d+=o.v*dt;o.ran+=o.v*dt;o.x+=((run?3.4:5.4)-o.x)*Math.min(1,dt*1.5);o.ph+=dt*(o.v>.5?3+o.v*1.5:7);
   if((o.shout-=dt)<0&&Math.abs(gap)<30){o.shout=rand(.5,.9);for(const[f,k]of[[810,1],[1230,.6]])tone('square',f,f*.99,0,.16,.035*k*(1-Math.abs(gap)/32),.5);if(Math.random()<.4)tone('sawtooth',300,420,.05,.3,.05,.5)}
   const k=Math.min(1,o.v/3);q.run(o.ph,k);if(k<.3)q.hip.position.y=.92+Math.abs(Math.sin(o.ph*.9))*.22*(1-k);
@@ -111,7 +113,7 @@ const flock=later(()=>Array.from({length:13},(_,i)=>{const m=beast.schaf.make();
 const horn=document.createElement('button');horn.className='go';horn.textContent='Klingeln (B)';horn.hidden=true;horn.style.justifySelf='center';document.querySelector('.low')?.prepend(horn);
 const ring=()=>{bell();act?.bell?.()};horn.onclick=ring;
 const startFlock=()=>{const F=flock(),d0=ride.d+230,Q=F.map((m,i)=>({m,d:d0+rand(-5,5),x:-3.6+7.2*(i+.5)/F.length+rand(-.3,.3),v:0,a:rand(-PI,PI),ph:rand(0,6),out:0}));let said=0,rung=0;Q.forEach(q=>q.m.g.visible=true);
- return{g:Q[5].m.g,end(){for(const q of Q)q.m.g.visible=false;horn.hidden=true},
+ return{id:'herde',size:3,g:Q[5].m.g,end(){for(const q of Q)q.m.g.visible=false;horn.hidden=true},
   bell(){const g=d0-ride.d;if(rung||g>110||g<-5)return;rung=1;Q.forEach((q,i)=>{q.out=1;q.wait=i*.06});for(let i=0;i<4;i++)setTimeout(()=>baa(rand(-.6,.6),.09,rand(380,500)),250+i*180);say('Die Herde macht Platz.',3000)},
   step(dt){const g=d0-ride.d;if(!said&&g<100){said=1;say('Schafstau! Klingel dich frei.',4000);baa()}horn.hidden=rung||g>110||g<6;
    for(const q of Q){let goal=0;for(const r of[{d:ride.d,x:1.5,v:ride.v,me:1},...api.bots]){const t=(q.d-r.d)/Math.max(r.v,2);if(t>-.3&&t<1.5&&Math.abs(q.x-r.x)<2.1){if(r.me&&!q.out&&!q.hop)baa(clamp(q.x/4,-1,1),.09,rand(400,520));q.hop=.6;q.dir=q.x>r.x?1:-1}}
@@ -136,7 +138,7 @@ const fume=later(()=>{const t=tex(paint(128,128,(q,w)=>{for(let i=0;i<24;i++){co
  const l=Array.from({length:22},(_,i)=>{const q=new T.Sprite(new T.SpriteMaterial({map:t,color:0x2b2320,transparent:true,depthWrite:false,rotation:rand(0,6)}));q.p=i/22;S.add(q);return q}),g=new T.Sprite(new T.SpriteMaterial({map:t,color:0xff5a14,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false}));g.position.set(VOLCANO.x,VOLCANO.top+15,VOLCANO.z);g.scale.setScalar(330);S.add(g);return{l,g}});
 const volcano=(dt,w)=>{const p=api.me.g.position;calm-=dt;hard=!api.paused&&w>600&&Math.hypot(p.x-VOLCANO.x,p.z-VOLCANO.z)<1500?hard+dt:0;
  if(hard>1&&erupt<=0&&calm<0){erupt=26;calm=60;say('Über 600 Watt! Der Vulkan bricht aus!',6000);rumble(.5)}
- if(erupt<=0)return;erupt-=dt;const k=smooth(erupt,0,5)*smooth(26-erupt,0,1.2),y=VOLCANO.top-34;
+ if(erupt<=0)return;if(erupt>21&&erupt-dt<=21){const l=Math.hypot(p.x-VOLCANO.x,p.z-VOLCANO.z);api.found?.('vulkan',{x:VOLCANO.x,y:VOLCANO.top-150,z:VOLCANO.z,size:420,far:Math.max(750,l)})}erupt-=dt;const k=smooth(erupt,0,5)*smooth(26-erupt,0,1.2),y=VOLCANO.top-34;
  if((pour+=dt*80*k)>=1)for(;pour>=1;pour--){const a=rand(0,2*PI),v=rand(2,17),c=[1.6,rand(.45,.85),.12];spark(VOLCANO.x+rand(-14,14),y,VOLCANO.z+rand(-14,14),Math.cos(a)*v,rand(42,78),Math.sin(a)*v,rand(8,11),rand(7,13),c,{g:13,floor:true});
   if(Math.random()<.35){const b=(Math.floor(rand(0,6))+rand(-.09,.09))*PI/3;spark(VOLCANO.x+Math.cos(b)*108,VOLCANO.top,VOLCANO.z+Math.sin(b)*108,Math.cos(b)*13,0,Math.sin(b)*13,rand(9,14),12,[1.5,.42,.06],{g:0,slide:1})}}
  const f=fume();f.g.material.opacity=k*(.75+Math.random()*.25);for(const q of f.l){const u=(clock.value*.075+q.p)%1;q.position.set(VOLCANO.x+u*u*150+Math.sin(q.p*40)*22,VOLCANO.top-20+Math.sqrt(u)*330,VOLCANO.z-u*u*90+Math.cos(q.p*33)*22);q.scale.setScalar(80+u*230);q.material.opacity=k*Math.min(1,u*8)*(1-u)*.85}
@@ -162,7 +164,7 @@ let sign=null;const coffee=(dt,w)=>{const p=api.me.g.position;
  if(sat>1.2&&!served&&ride.t>5){served=true;const t=table(),kcal=work/4.184/.24,n=kcal/380; // Wirkungsgrad rund 24 %, ein Stück Kuchen rund 380 kcal
   stand(t.g,ride.d+1.5,3.1,.6);stand(t.board.g,ride.d+2.7,4.1,PI+.2);t.board.g.position.y=Math.max(t.board.g.position.y,p.y-.1);t.g.visible=t.board.g.visible=true;
   t.board.write([[here.name||'Café',64,'#ffd98a'],['',12],['Schon verbrannt:',50],[Math.round(kcal)+' kcal',62],['Das sind',50],[n.toFixed(1).replace('.',',')+' Stück',92,'#ff9d8a'],['Kuchen',80,'#ff9d8a'],[n<1?'Eins geht trotzdem.':'Greif zu!',46,'#9fd8b0']]);
-  for(const f of[1900,2500])tone('sine',f,f,.05,.4,.05,.3);say('Espresso und Kuchen, bitte sehr. Verbrannt hast du bisher '+n.toFixed(1).replace('.',',')+' Stück Kuchen.',7000)}
+  for(const f of[1900,2500])tone('sine',f,f,.05,.4,.05,.3);found('cafe',t.g,{size:1.3,up:1.7,far:2.4});say('Espresso und Kuchen, bitte sehr. Verbrannt hast du bisher '+n.toFixed(1).replace('.',',')+' Stück Kuchen.',7000)}
  if(served){const t=table();for(const q of t.steam){const u=(clock.value*.35+q.p)%1;q.position.set(Math.sin(u*5+q.p*9)*.02,.08+u*.26,0);q.scale.setScalar(.05+u*.1);q.material.opacity=Math.sin(u*PI)*.45}
   if(p.distanceTo(t.g.position)>45||api.lobby){served=false;t.g.visible=t.board.g.visible=false}}};
 
@@ -179,7 +181,7 @@ let ness=0,nessWait=8;const loch=dt=>{const p=api.me.g.position,l=Math.hypot(LAK
   dirAt(ride.d,_t);const a0=Math.atan2(_t.x,_t.z);let x,z,ok=false;for(const da of[.1,-.1,.2,-.2,.3,-.3,.4,-.4,.5,-.5]){const u=Math.sin(a0+da),v=Math.cos(a0+da);
    for(let s=48,wet=0;s<240&&!ok;s+=8){x=p.x+u*s;z=p.z+v*s;wet=Math.hypot(x-LAKE.x,z-LAKE.z)<LAKE.r+30&&ground(x,z)<LAKE.y-2.5?wet+1:0;if(wet<3)continue;ok=sight(p,x,LAKE.y+5,z);if(!ok)break}if(ok)break}if(!ok)return;
   const q=nessie();q.g.position.set(x,LAKE.y-17,z);q.g.rotation.y=Math.atan2(_t.x,_t.z)-.9;q.g.visible=true;ness=13;nessWait=rand(150,260);tone('sine',95,150,.6,1.8,.22);tone('sine',142,210,.8,1.6,.1)}
- ness-=dt;const q=nessie(),t=13-ness,k=smooth(t,0,2.6)*smooth(ness,0,2.6);q.g.position.y=LAKE.y-17*(1-k)+Math.sin(t*1.7)*.18;q.g.position.x+=Math.sin(q.g.rotation.y)*dt*1.4;q.g.position.z+=Math.cos(q.g.rotation.y)*dt*1.4;q.h.rotation.y=Math.sin(t*.8)*.7;
+ if(ness>9&&ness-dt<=9)found('nessie',nessie().g,{size:15});ness-=dt;const q=nessie(),t=13-ness,k=smooth(t,0,2.6)*smooth(ness,0,2.6);q.g.position.y=LAKE.y-17*(1-k)+Math.sin(t*1.7)*.18;q.g.position.x+=Math.sin(q.g.rotation.y)*dt*1.4;q.g.position.z+=Math.cos(q.g.rotation.y)*dt*1.4;q.h.rotation.y=Math.sin(t*.8)*.7;
  for(const r of q.rg){const u=(t*.3+r.p)%1;r.scale.setScalar(1.5+u*7);r.position.y=(LAKE.y+.12-q.g.position.y)/2.2;r.material.opacity=(1-u)*.35*k}
  if(ness<=0)q.g.visible=false};
 
@@ -198,6 +200,7 @@ let ufo=null,taken=false;const abduct=dt=>{
  q.bulbs.forEach((b,i)=>b.material.color.setHSL((i%7)/7,1,(Math.floor(t*7)+i)%3?.28:.75));const k=smooth(t,3.2,4)*smooth(12.3,t,t+.01)*smooth(12.3-t,0,.6);
  q.beam.material.uniforms.k.value=k;q.beam.scale.y=(H-.6)/1.5;q.spot.position.set(h.x,y+.4,h.z);q.spot.material.opacity=k*.4;
  const up=smooth(t,4.4,11.6);h.g.position.set(h.x,y+up*(H-2),h.z);h.g.rotation.set(Math.sin(t*1.7)*.5*up,h.a+up*9,Math.cos(t*1.3)*.4*up);h.g.scale.setScalar(h.sz*mix(1,.35,smooth(up,.75,1)));h.legs.forEach((l,i)=>l.rotation.x=up>0&&up<1?Math.sin(t*9+i*2)*.5:0);if(up>=1)h.g.visible=false;
+ if(t>7.5&&!ufo.pic){ufo.pic=1;api.found?.('ufo',{x:h.x,y,z:h.z,size:30,far:42})}
  if(t>4.6&&!ufo.moo){ufo.moo=1;for(const f of[562,845])tone('triangle',f,f*1.5,0,1.1,.12,pan(h.g.position))}
  if((ufo.hum-=dt)<0&&t<14){ufo.hum=.28;tone('sine',210+Math.sin(t*3)*60,250+Math.sin(t*3+1)*60,0,.4,.05,pan(q.g.position))}
  if(t>13&&!ufo.said){ufo.said=1;memo.kuh=1;keep();say('War das gerade eine Kuh?',5000);tone('sine',300,2200,0,.9,.09)}
@@ -209,7 +212,7 @@ let holiday=null,met=false;const beach=()=>{if(holiday===null&&memo.kuh){holiday
    const tw=mesh(new T.BoxGeometry(1.5,.03,2.6),std(0xffffff,{map:tex(paint(64,128,(q,w,h)=>{for(let i=0;i<8;i++){q.fillStyle=i%2?'#fff4e0':'#1f9aa8';q.fillRect(0,i*16,w,16)}}))}),g,1.7,.07,0);tw.castShadow=false;mesh(new T.CylinderGeometry(.03,.03,2.6,8),china(),g,2.6,1.3,-.9);mesh(new T.ConeGeometry(1.5,.55,16,1,true),std(0xf2643d,{side:T.DoubleSide}),g,2.6,2.6,-.9);
    mesh(new T.CylinderGeometry(.09,.06,.22,14),std(0xff9a3a,{transparent:true,opacity:.85,roughness:.1}),g,1.2,.2,1);mesh(new T.CylinderGeometry(.008,.008,.3,6),std(0xe03a4a),g,1.23,.36,1);
    g.rotation.y=Math.atan2(-n.x*s,-n.z*s)+.5;holiday={g,hd:m.hd};break}}
- if(!holiday)return;const l=holiday.g.position.distanceTo(api.me.g.position);holiday.g.visible=l<600;if(l<40&&!met){met=true;say('Die Kuh! Mit Sonnenbrille. Ihr geht es gut.',5000);for(const f of[562,845])tone('triangle',f,f*.995,0,.6,.1,pan(holiday.g.position))}holiday.hd.rotation.x=Math.sin(clock.value*2.4)*.09;holiday.hd.rotation.y=Math.sin(clock.value*.5)*.3};
+ if(!holiday)return;const l=holiday.g.position.distanceTo(api.me.g.position);holiday.g.visible=l<600;if(l<40&&!met){met=true;found('urlaub',holiday.g,{size:3,name:'Kuh im Urlaub'});say('Die Kuh! Mit Sonnenbrille. Ihr geht es gut.',5000);for(const f of[562,845])tone('triangle',f,f*.995,0,.6,.1,pan(holiday.g.position))}holiday.hd.rotation.x=Math.sin(clock.value*2.4)*.09;holiday.hd.rotation.y=Math.sin(clock.value*.5)*.3};
 
 /* ================= Geheimcodes: während der Fahrt tippen ================= */
 let costume='',worn=null,typed='';// Die Wörter dürfen keine Taste enthalten, die index.html schon belegt (c, e, k, m, Ziffern)
@@ -224,7 +227,7 @@ const outfits={
   return{g,step(dt,v){ph+=dt*(1.6+v*.28)*(v>.3?1:.3);const u=Math.sin(ph),k=Math.min(1,v/5);b.position.y=.75+Math.max(-.25,u)*.75*k;b.rotation.x=-Math.cos(ph)*.5*k;b.rotation.z=Math.sin(ph*.5)*.12;if(u<-.95&&k>.3&&!g.wet){g.wet=1;g.getWorldPosition(_p);for(let i=0;i<14;i++)spark(_p.x,_p.y+.1,_p.z,rand(-1.6,1.6),rand(1.5,3.4),rand(-1.6,1.6),.6,.09,[.45,.75,.9])}if(u>0)g.wet=0}}},
  zwerg(){const g=new T.Group();g.over=true;const k=(cfg.fit.cm||180)/180,h=mesh(new T.ConeGeometry(.135,.46,20).translate(0,.2,0),std(0xc92a1e,{roughness:.8}),g);h.position.set(0,1.62*k+.03,.3*k);h.rotation.x=-.25;mesh(new T.SphereGeometry(.05,12,10),china(),h,0,.44);return{g,step(){}}}};
 const undress=()=>{if(!worn)return;for(const c of worn.host.children)c.visible=true;worn.host.remove(worn.o.g);worn=null};
-const wear=dt=>{const g=api.me.g;if(worn&&(worn.host!==g||worn.id!==costume||api.garage))undress();if(!costume||api.garage)return;if(!worn){const o=outfits[costume]();if(!o.g.over)for(const c of g.children)c.visible=false;g.add(o.g);worn={host:g,id:costume,o}}worn.o.step(dt,api.paused?0:ride.v)};
+const wear=dt=>{const g=api.me.g;if(worn&&(worn.host!==g||worn.id!==costume||api.garage))undress();if(!costume||api.garage)return;if(!worn){const o=outfits[costume]();if(!o.g.over)for(const c of g.children)c.visible=false;g.add(o.g);worn={host:g,id:costume,o,t:0}}if(!api.paused&&worn.t<1&&(worn.t+=dt)>=1)found(costume,g,{size:2,far:4,front:1,...(costume==='zwerg'?{name:'Zipfelmütze'}:{})});worn.o.step(dt,api.paused?0:ride.v)};
 addEventListener('keydown',e=>{if(api.lobby||/INPUT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]')||e.key.length!==1)return;const k=e.key.toLowerCase();if(k==='b'&&!e.repeat)ring();typed=(typed+k).slice(-12);
  for(const w in WORDS)if(typed.endsWith(w)){typed='';const[id,text]=WORDS[w];costume=costume===id?'':id;say(costume?text+' Noch einmal tippen, und alles ist wie vorher.':'Alles wieder normal.',4000);sound.tone&&giggle()}});
 
@@ -233,7 +236,7 @@ addEventListener('keydown',e=>{if(api.lobby||/INPUT|TEXTAREA/.test(e.target.tagN
 const GNOMES=[['ring',.107,1],['ring',.655,-1],['tal',.46,1],['hirsch',.52,-1],['alm',.38,1],['see',.63,-1],['krater',.57,1]];
 const gnomeG=later(()=>{const b=merge([lathe([[.17,0],[.19,.05],[.185,.2],[.15,.34],[.08,.42],[.01,.43]].reverse(),(x,y)=>y>.17&&y<.215?'#3a2617':'#2f6fa8'),tint(new T.SphereGeometry(.1,16,12).translate(0,.47,0),'#e8b48c'),tint(new T.SphereGeometry(1,14,10).scale(.095,.14,.06).translate(0,.39,.075),'#f7f4ec'),tint(new T.SphereGeometry(.026,10,8).translate(0,.475,.1),'#e09070'),tint(new T.ConeGeometry(.115,.34,18).rotateX(-.12).translate(0,.68,-.015),'#cf2b1f'),...[-1,1].map(s=>tint(new T.SphereGeometry(1,10,8).scale(.055,.04,.09).translate(s*.08,.03,.06),'#4a2f1c')),tint(new T.TorusGeometry(.075,.012,6,20).translate(.19,.16,.1),'#22262a')]);return b});
 let gnomes=null;const garden=()=>{gnomes??=GNOMES.flatMap(([id,f,s],n)=>{const r=byId[id];if(!r)return[];for(let k=0;k<60;k++){const i=(Math.round(r.N*f)+k*2)%r.N,p=r.P[i],q=r.right[i];for(const o of[6.6,7.6,9]){const x=p.x+q.x*o*s,z=p.z+q.z*o*s,y=ground(x,z);if(Math.abs(y-p.y)>1.4||y<2.5||!free(x,z,8)||treesAt(x,z))continue;const m=mesh(gnomeG(),skinM(),S,x,y-.02,z);m.scale.setScalar(1.25);m.rotation.y=Math.atan2(p.x-x,p.z-z);return[{m,n}]}}return[]});
- memo.zwerge??=[];const p=api.me.g.position;for(const g of gnomes){const l=g.m.position.distanceTo(p);g.m.visible=l<260;if(l<9.5&&!api.lobby&&!memo.zwerge.includes(g.n)){memo.zwerge.push(g.n);keep();giggle();const n=memo.zwerge.length;
+ memo.zwerge??=[];const p=api.me.g.position;for(const g of gnomes){const l=g.m.position.distanceTo(p);g.m.visible=l<260;if(l<9.5&&!api.lobby&&!memo.zwerge.includes(g.n)){memo.zwerge.push(g.n);keep();giggle();found('garten',g.m,{size:1.2,name:'Gartenzwerg'});const n=memo.zwerge.length;
    if(n>=gnomes.length){say('Alle '+gnomes.length+' Gartenzwerge gefunden! Das Geheimwort heißt „hut“.',12000);party=7}else say('Gartenzwerg entdeckt: '+n+' von '+gnomes.length,4500)}}};
 let party=0;const cheer=dt=>{if(party<=0)return;const was=Math.floor(party*1.6);party-=dt;if(Math.floor(party*1.6)!==was){at(ride.d+45,_q);firework(_q.x+rand(-18,18),_q.y+rand(14,24),_q.z+rand(-18,18))}};
 /* Die Ente vor Nordhafen */
@@ -243,19 +246,21 @@ let duck=null,duckAt=0;const bath=dt=>{const p=api.me.g.position,t=TOWNS[1];if(!
   if(best){const{o,q,n}=best,g=group(S,q.x+n.x*o*api.sea,0,q.z+n.z*o*api.sea),y=std(0xffc91c,{roughness:.32,envMapIntensity:.9}),or=std(0xf0701c,{roughness:.4});
    mesh(new T.SphereGeometry(1,32,22).scale(1.15,.85,1.5),y,g,0,.55);mesh(new T.SphereGeometry(.74,28,20),y,g,0,1.75,.62);mesh(new T.ConeGeometry(.42,.9,16).rotateX(-1.05).scale(1.2,1,1),y,g,0,.95,-1.4);mesh(new T.SphereGeometry(1,16,12).scale(.34,.12,.36),or,g,0,1.62,1.34);for(const s of[-1,1]){mesh(new T.SphereGeometry(.1,12,10),std(0x111111,{roughness:.1}),g,s*.3,1.98,1.2);mesh(new T.SphereGeometry(1,16,12).scale(.2,.5,.8),y,g,s*1.05,.72,-.1)}
    const c=cap('#d8402b',.7);c.position.set(0,2.06,.5);c.rotation.x=-.3;g.add(c);g.scale.setScalar(3.4);g.rotation.y=Math.atan2(-n.x*api.sea,-n.z*api.sea)+.5;duck={g,a:g.rotation.y}}}
- if(!duck)return;const g=duck.g,l=g.position.distanceTo(p),now=clock.value;g.visible=l<1500;g.position.y=-.5+Math.sin(now*.9)*.25;g.rotation.set(Math.sin(now*.8)*.05,duck.a+Math.sin(now*.15)*.5,Math.sin(now*.63)*.07);if((duckAt-=dt)<0&&l<110&&!api.paused){duckAt=rand(25,50);quack(pan(g.position))}};
+ if(!duck)return;const g=duck.g,l=g.position.distanceTo(p),now=clock.value;g.visible=l<1500;g.position.y=-.5+Math.sin(now*.9)*.25;g.rotation.set(Math.sin(now*.8)*.05,duck.a+Math.sin(now*.15)*.5,Math.sin(now*.63)*.07);if((duckAt-=dt)<0&&l<110&&!api.paused){found('ente',g,{size:9,name:'Riesenente mit Radhelm'});duckAt=rand(25,50);quack(pan(g.position))}};
 /* Sehr schnell: eine Feuerspur. Und zwei besondere Kilometerstände */
-let hot=0,hotWait=0;const flames=dt=>{hotWait-=dt;if(ride.v*3.6>=64&&hotWait<0){hot=5;hotWait=1500;say('Heiße Reifen!',3000);tone('sawtooth',90,420,0,.8,.12)}if(hot>0&&!api.paused){hot-=dt;const p=api.me.g.position;for(let i=0;i<5;i++){dirAt(ride.d,_t);spark(p.x-_t.x*rand(.5,1.1)+rand(-.04,.04),p.y+.06,p.z-_t.z*rand(.5,1.1)+rand(-.04,.04),rand(-.2,.2),rand(.4,1.6),rand(-.2,.2),rand(.5,1.5),rand(.12,.28),[1.4,.6,.12],{g:-1})}}};
+let hot=0,hotWait=0;const flames=dt=>{hotWait-=dt;if(ride.v*3.6>=64&&hotWait<0){hot=5;hotWait=1500;found('reifen',null,{name:'Heiße Reifen'});say('Heiße Reifen!',3000);tone('sawtooth',90,420,0,.8,.12)}if(hot>0&&!api.paused){hot-=dt;const p=api.me.g.position;for(let i=0;i<5;i++){dirAt(ride.d,_t);spark(p.x-_t.x*rand(.5,1.1)+rand(-.04,.04),p.y+.06,p.z-_t.z*rand(.5,1.1)+rand(-.04,.04),rand(-.2,.2),rand(.4,1.6),rand(-.2,.2),rand(.5,1.5),rand(.12,.28),[1.4,.6,.12],{g:-1})}}};
 const MILES=[[42195,'Marathon geschafft. Auf dem Rad zählt das leider nur halb.'],[66600,'66,6 Kilometer. Der Teufel lässt grüßen.']];
+
+if(memo.kuh)found('ufo',null,{old:1});if(memo.zwerge?.length)found('garten',null,{old:1,name:'Gartenzwerg'}); // vor dem Album gefunden
 
 /* ================= Ablauf ================= */
 let lastD=ride.d,lastT=ride.t,way=api.way,sec=0;
 const tick=(dt,w)=>{const run=api.paused?0:dt;
  if(ride.t<lastT){seen={};served=false;work=0;rest=25;drop()} // neue Fahrt
  else if(Math.abs(ride.d-lastD)>50||way!==api.way){const by=ride.d-lastD;drop();rest=12;for(const k in seen)if(k!=='goat')seen[k]=Math.min(seen[k],seen[k]+by)} // gesprungen oder andere Strecke
- if(run)for(const[m,t]of MILES)if(lastD<m&&ride.d>=m&&ride.d-lastD<50)say(t,8000);
+ if(run)for(const[m,t]of MILES)if(lastD<m&&ride.d>=m&&ride.d-lastD<50){say(t,8000);found('km'+m,null,{name:m===42195?'Marathon':'66,6 Kilometer'})}
  lastD=ride.d;lastT=ride.t;way=api.way;if(run)work+=w*run/1000;
- if(act){if(!act.step(run)){act.end();act=null;rest=rand(25,60)}}else if(run)rest-=run;
+ if(act){const run_=act.step(run);if(!act.hit&&run&&act.g.position.distanceTo(api.me.g.position)<18){act.hit=1;found(act.id,act.g,{size:act.size})}if(!run_){act.end();act=null;rest=rand(25,60)}}else if(run)rest-=run;
  if((sec+=dt)>1){sec=0;if(!act&&rest<0&&run&&!api.lobby)act=plan(w);garden();beach();if(act)act.step(0)}
  volcano(dt,w);coffee(dt,w);loch(dt);abduct(run);bath(dt);flames(dt);cheer(dt);wear(dt);if(sparked)sparks().step(dt)};
 return{tick,test:{sight,table,start:{goat:startGoat,granny:startGranny,devil:startDevil,flock:startFlock},set(k,...a){drop();act={goat:startGoat,granny:startGranny,devil:startDevil,flock:startFlock}[k](...a)},get act(){return act},ring,wear(c){costume=c},erupt(){erupt=26;calm=60},nessie(){nessWait=0},get ness(){return ness},abduct(){taken=false},get ufo(){return ufo},memo,get gnomes(){return gnomes},get duck(){return duck},get holiday(){return holiday},resetHoliday(){holiday=null},cafes,party(){party=5},hot(){hot=5},get served(){return served}}};
