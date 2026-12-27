@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Inselrunde</title>
-<meta name="claude:search" content="Ein virtuelles Radspiel im Browser: Man fährt mit Watt über eine 3D-Insel mit vier Dörfern, Küstenstraße, Leuchtturm, Bergsee und zwei Pässen, zusammen mit Computerfahrern. Leistung kommt per Regler oder von einem Bluetooth-Smarttrainer. Natürlicher Look mit Wiesen, Wald, Meer und Tieren, dazu Höhenprofil, Karte und Rundenzeiten. Indoor-Cycling-Simulator, ähnlich wie Zwift.">
+<meta name="claude:search" content="Ein virtuelles Radspiel im Browser: Man fährt mit Watt über eine 3D-Insel mit sechs Orten, Küstenstraße, Leuchtturm, Bergsee und zwei Pässen, zusammen mit Computerfahrern. Leistung kommt per Regler oder von einem Bluetooth-Smarttrainer. Natürlicher Look mit Wiesen, Wald, Meer und Tieren, dazu Höhenprofil, Karte und Rundenzeiten. Indoor-Cycling-Simulator, ähnlich wie Zwift.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@500;700&display=swap">
 <style>
@@ -390,7 +390,7 @@ function showGear(){
 /* ================= Straßen und Strecken: Punkte x, z, Höhe in Metern. PTS ist die Runde außen herum ================= */
 const PTS=[[-150,2050,4],[250,2080,4],[700,1950,7],[1150,1990,10],[1600,1790,14],[1830,1420,24],[1680,1060,29],[1900,700,26],[2130,260,42],[2010,-180,64],[1620,-400,85],[1290,-160,105],[960,-370,126],[1130,-760,138],[960,-1140,112],[1290,-1500,74],[1090,-1920,36],[620,-2090,12],[120,-1990,5],[-300,-2090,9],[-740,-1900,28],[-1010,-1520,58],[-660,-1230,88],[-1010,-960,118],[-620,-700,150],[-930,-420,180],[-660,-110,210],[-930,190,197],[-1300,0,174],[-1600,240,158],[-1490,640,152],[-1830,960,116],[-1960,1330,80],[-1640,1620,48],[-1230,1520,24],[-900,1800,10],[-500,1960,5]];
 // Orte: Punkt an der Straße, Länge entlang der Straße davor und dahinter, Häuser, Umkreis für lockeren Bewuchs
-const TOWNS=[{name:'Hafendorf',x:-60,z:2055,a:450,b:380,n:60,r:340,lamps:1,church:1},{name:'Nordhafen',x:120,z:-1990,a:330,b:330,n:42,r:300,lamps:1,church:1},{name:'Seeheim',x:-1560,z:420,a:150,b:140,n:14,r:140},{name:'Rebental',x:-1230,z:1520,a:150,b:160,n:15,r:150},{name:'Mühltal',road:'tal',x:400,z:1200,a:150,b:130,n:16,r:140}];
+const TOWNS=[{name:'Hafendorf',x:-60,z:2055,a:450,b:380,n:60,r:340,lamps:1,church:1},{name:'Nordhafen',x:120,z:-1990,a:330,b:330,n:42,r:300,lamps:1,church:1},{name:'Seeheim',x:-1560,z:420,a:150,b:140,n:14,r:140},{name:'Rebental',x:-1230,z:1520,a:150,b:160,n:15,r:150},{name:'Mühltal',road:'tal',x:400,z:1200,a:150,b:130,n:16,r:140},{name:'Almhütten',road:'alm',x:1330,z:490,a:90,b:90,n:7,r:90}];
 const LAKE={x:-1330,z:430,r:200,y:151};
 /* Querstraßen im Inneren. from und to: [Name der Kreuzung, Straße, x, z], dort mündet sie rechtwinklig ein.
    Eine Straße darf nur an Straßen anschließen, die über ihr stehen. Abstand zu anderen Straßen: mindestens 170 m */
@@ -399,7 +399,11 @@ const ROADS=[
  {id:'ost',name:'Oststraße',from:['kap','ring',1680,1060],pts:[[1380,960,33],[1080,1090,44],[780,1010,46]],to:['muehle','tal',505,1010]},
  {id:'west',name:'Weinstraße',from:['reben','ring',-1230,1520],pts:[[-950,1290,30],[-560,1400,34],[-150,1260,27]],to:['wiese','tal',255,1480]},
  {id:'mauer',name:'Die Mauer',from:['fuss','tal',480,640],pts:[[180,720,86],[-90,560,108],[-10,300,132],[-280,190,162],[-420,-20,192]],to:['gipfel','ring',-705,30]},
- {id:'nord',name:'Nordstraße',from:['hoehe','tal',480,-120],pts:[[210,-330,112],[-60,-640,98],[190,-980,74],[20,-1330,46],[230,-1650,22]],to:['nordhafen','ring',330,-2035]}];
+ {id:'nord',name:'Nordstraße',from:['hoehe','tal',480,-120],pts:[[210,-330,112],[-60,-640,98],[190,-980,74],[20,-1330,46],[230,-1650,22]],to:['nordhafen','ring',330,-2035]},
+ {id:'see',name:'Seestraße',from:['kelter','west',-560,1400],pts:[[-640,1130,56],[-370,960,82],[-480,740,102],[-800,860,130],[-960,640,154],[-790,430,175]],to:['seeblick','ring',-930,190]},
+ {id:'alm',name:'Almstraße',from:['hirte','ost',1080,1090],pts:[[1180,800,64],[1480,610,92],[1210,400,120],[1420,140,122]],to:['sattel','ring',1290,-160]},
+ {id:'forst',name:'Forststraße',from:['lichtung','nord',190,-980],pts:[[420,-1130,82],[660,-1010,96]],to:['forsthaus','ring',960,-1140]},
+ {id:'hirsch',name:'Hirschsteig',from:['tanne','nord',-60,-640],pts:[[-260,-830,112],[-430,-640,134]],to:['kanzel','ring',-620,-700]}];
 /* Strecken: Abschnitte [Straße, von Kreuzung, bis Kreuzung, Richtung]. Die Richtung zählt nur auf dem Ring, -1 heißt rückwärts */
 const TOURS=[
  {id:'ring',name:'Inselrunde',info:'Der Klassiker über beide Pässe',legs:[['ring']]},
@@ -409,7 +413,12 @@ const TOURS=[
  {id:'mauer',name:'Über die Mauer',info:'Kurz und steil auf den Gipfelpass',start:[-150,2050],legs:[['tal','hafen','fuss'],['mauer','fuss','gipfel'],['ring','gipfel','hafen',1]]},
  {id:'quer',name:'Inselquerung',info:'Quer über die Insel, zurück über den Gipfelpass',start:[-150,2050],legs:[['tal','hafen','hoehe'],['nord','hoehe','nordhafen'],['ring','nordhafen','hafen',1]]},
  {id:'zurueck',name:'Inselrunde rückwärts',info:'Beide Pässe von der anderen Seite',legs:[['ring',0,0,-1]]},
- {id:'koenig',name:'Königsetappe',info:'Alle Anstiege an einem Tag',start:[800,1945],legs:[['ring','hafen','hafen',1],['tal','hafen','fuss'],['mauer','fuss','gipfel'],['ring','gipfel','nordhafen',-1],['nord','nordhafen','hoehe'],['tal','hoehe','hafen']]}];
+ {id:'koenig',name:'Königsetappe',info:'Alle Anstiege an einem Tag',start:[800,1945],legs:[['ring','hafen','hafen',1],['tal','hafen','fuss'],['mauer','fuss','gipfel'],['ring','gipfel','nordhafen',-1],['nord','nordhafen','hoehe'],['tal','hoehe','hafen']]},
+ {id:'nord',name:'Nordschleife',info:'Kurzer Anstieg durch den Forst',start:[120,-1990],legs:[['ring','forsthaus','nordhafen',1],['nord','nordhafen','lichtung'],['forst','lichtung','forsthaus']]},
+ {id:'hirsch',name:'Hirschrunde',info:'Serpentinen hoch, durch den Wald hinab',start:[120,-1990],legs:[['ring','nordhafen','kanzel',1],['hirsch','kanzel','tanne'],['nord','tanne','nordhafen']]},
+ {id:'see',name:'Bergsee-Runde',info:'Kehren zum See und steil zurück in die Reben',start:[-1100,1600],legs:[['west','reben','kelter'],['see','kelter','seeblick'],['ring','seeblick','reben',1]]},
+ {id:'alm',name:'Almrunde',info:'Über die Alm auf den Waldpass',start:[800,1945],legs:[['ring','hafen','kap',1],['ost','kap','hirte'],['alm','hirte','sattel'],['ring','sattel','wald',1],['tal','wald','hafen']]},
+ {id:'marathon',name:'Inselmarathon',info:'Fast jede Straße der Insel, für ganz lange Tage',start:[800,1945],legs:[['ring','hafen','kap',1],['ost','kap','hirte'],['alm','hirte','sattel'],['ring','sattel','kanzel',1],['hirsch','kanzel','tanne'],['nord','tanne','lichtung'],['forst','lichtung','forsthaus'],['ring','forsthaus','reben',1],['west','reben','kelter'],['see','kelter','seeblick'],['ring','seeblick','gipfel',-1],['mauer','gipfel','fuss'],['tal','fuss','wald'],['ring','wald','nordhafen',1],['nord','nordhafen','hoehe'],['tal','hoehe','wiese'],['west','wiese','reben'],['ring','reben','hafen',1]]}];
 const build=()=>{
 const V3=T.Vector3,PI=Math.PI;
 /* Eine Straße oder Strecke ist eine Punktreihe in gleichem Abstand. use() bestimmt, auf welcher at, dirAt und near rechnen */
@@ -440,9 +449,9 @@ const turns=new Map(),bow=(J,side)=>{const k=J.id+side;if(turns.has(k))return tu
 const tour=q=>{ // setzt eine Strecke aus Abschnitten und Abbiegebögen zusammen
  const legs=q.legs.map(([id,a,b,dir=1])=>{const r=byId[id],pos=j=>!j?0:joints[j].host===r?joints[j].i:joints[j].end?r.N-1:0,i=pos(a),j=pos(b);return{r,a:joints[a],b:joints[b],i,j,dir:r.closed?dir:j>i?1:-1}}),pts=[];
  if(legs.length===1&&legs[0].dir===1)Object.assign(q,ring,{id:q.id});
- else{legs.forEach((l,k)=>{const{r,dir}=l,p=legs[(k+legs.length-1)%legs.length],n=r.closed?((l.j-l.i)*dir+r.N)%r.N||r.N:Math.abs(l.j-l.i),cut=legs.length>1?Math.round(TURN/r.STEP):0;
+ else{legs.forEach((l,k)=>{const{r,dir}=l,p=legs[(k+legs.length-1)%legs.length],e=legs[(k+1)%legs.length],n=r.closed?((l.j-l.i)*dir+r.N)%r.N||r.N:Math.abs(l.j-l.i),turn=Math.round(TURN/r.STEP),cut=p.r===r?0:turn,rest=e.r===r?1:turn+1; // geht es auf derselben Straße weiter, wird nicht abgebogen
    if(cut){const J=l.a;pts.push(...(J.host===r?[...bow(J,dir)].reverse():bow(J,-p.dir)).slice(1,-1))}
-   for(let c=cut;c<=n-cut-(cut?0:1);c++)pts.push(r.P[(l.i+c*dir+r.N*2)%r.N])});
+   for(let c=cut;c<=n-rest;c++)pts.push(r.P[(l.i+c*dir+r.N*2)%r.N])});
   if(q.start){let b=0,m=1/0;pts.forEach((p,i)=>{const d=Math.hypot(p.x-q.start[0],p.z-q.start[1]);if(d<m){m=d;b=i}});pts.push(...pts.splice(0,b))}
   const L=[0];pts.forEach((p,i)=>L.push(L[i]+p.distanceTo(pts[(i+1)%pts.length])));const LEN=L.at(-1),N=Math.round(LEN/4.35),P=[];
   for(let i=0,j=0;i<N;i++){const d=i/N*LEN;while(L[j+1]<=d)j++;P.push(new V3().lerpVectors(pts[j],pts[(j+1)%pts.length],(d-L[j])/(L[j+1]-L[j])))}
@@ -539,6 +548,10 @@ const shore=(x,z)=>Math.hypot(x-LAKE.x,z-LAKE.z)-LAKE.r-(noise(x/80,z/80)-.5)*50
    H[n]=mix(y-.3,h,smooth(d,17,62))}}}
 const samp=(A,x,z)=>{const u=clamp((x+EXT)/CELL,0,G-.001),v=clamp((z+EXT)/CELL,0,G-.001),i=u|0,j=v|0,n=j*(G+1)+i;return mix(mix(A[n],A[n+1],u-i),mix(A[n+G+1],A[n+G+2],u-i),v-j)};
 const ground=(x,z)=>samp(H,x,z);
+for(const r of roads)r.right=r.P.map((_,i)=>{const a=r.P[r.closed?(i+r.N-1)%r.N:Math.max(0,i-1)],b=r.P[r.closed?(i+1)%r.N:Math.min(r.N-1,i+1)];return new V3(-(b.z-a.z),0,b.x-a.x).normalize()});
+// Das Raster ist gröber als die Straße: wo der Boden in engen Kehren durch den Asphalt käme, wird er abgesenkt
+for(let k=0;k<3;k++)for(const r of roads)r.P.forEach((p,i)=>{for(const o of[-4,-2,2,4]){const x=p.x+r.right[i].x*o,z=p.z+r.right[i].z*o,e=ground(x,z)-p.y+.12;if(e<=0)continue;
+  const n=Math.floor((z+EXT)/CELL)*(G+1)+Math.floor((x+EXT)/CELL);for(const q of[n,n+1,n+G+1,n+G+2])H[q]-=e}});
 const gA=new T.Color(0x7d9a3f),gB=new T.Color(0x567a30),gC=new T.Color(0xa7a552),gD=new T.Color(0x8d8a4e);
 const meadow=(x,z,y,c)=>c.copy(gA).lerp(gB,smooth(fbm(x/120,z/120),.38,.62)).lerp(gC,smooth(noise(x/75+9,z/75),.55,.95)*.6).lerp(gD,smooth(y+noise(x/40,z/40)*30,120,215));
 const wet=(x,z,y=ground(x,z))=>y<LAKE.y+.6&&shore(x,z)<60;
@@ -632,7 +645,6 @@ const sea=new T.Mesh();
  const l=new T.Mesh(new T.CircleGeometry(LAKE.r+30,48).rotateX(-PI/2),water(true));l.position.set(LAKE.x,LAKE.y,LAKE.z);S.add(l)}
 
 /* ================= Straße ================= */
-for(const r of roads)r.right=r.P.map((_,i)=>{const a=r.P[r.closed?(i+r.N-1)%r.N:Math.max(0,i-1)],b=r.P[r.closed?(i+1)%r.N:Math.min(r.N-1,i+1)];return new V3(-(b.z-a.z),0,b.x-a.x).normalize()});
 const right=ring.right;
 const strip=(rows,m,per,{keep=()=>true,shadow=false,max=1/0,sink=.03}={},r=ring)=>{ // rows: [seitlicher Abstand, Höhe, Textur u], in Abschnitten von 200 Punkten
   const{P,N,LEN,right,closed}=r,w=rows.length,rep=Math.round(LEN/per)||1,last=closed?N:N-1;
@@ -773,7 +785,8 @@ for(const w of TOWNS)if(w.church){const d=w.d+20,q=at(d),t=dirAt(d,new V3()),o=-
 
 /* Pässe: die höchsten Punkte der beiden Anstiege. Der Leuchtturm steht am Ostkap */
 const crest=(x,z)=>{const m=Math.round(near(x,z)/STEP);let b=m;for(let i=m-120;i<m+120;i++)if(P[(i+N)%N].y>P[(b+N)%N].y)b=i;return b*STEP};
-const PASS=[['Waldpass',crest(1130,-760),near(2130,260)-420],['Gipfelpass',crest(-660,-110),near(-300,-2090)+120],['Die Mauer',byId.mauer.LEN-70,60,byId.mauer]],TOP=PASS[1][1],CAPE=near(2130,260);
+const peak=r=>r.P.reduce((b,p,i)=>p.y>r.P[b].y?i:b,0)*r.STEP;
+const PASS=[['Waldpass',crest(1130,-760),near(2130,260)-420],['Gipfelpass',crest(-660,-110),near(-300,-2090)+120],['Die Mauer',byId.mauer.LEN-70,60,byId.mauer],['Seeblick',byId.see.LEN-70,70,byId.see],['Hochalm',peak(byId.alm),70,byId.alm],['Hirschsteig',byId.hirsch.LEN-70,60,byId.hirsch]],TOP=PASS[1][1],CAPE=near(2130,260);
 {const u=dirAt(CAPE,new V3()),q=at(CAPE),x=q.x-u.z*out*42,z=q.z+u.x*out*42,L=new T.Group(),add=(g,m,y)=>{const e=new T.Mesh(g,m);e.position.y=y;e.castShadow=true;L.add(e);return e};
  const pr=[];for(let i=0;i<=30;i++){const k=i/30;pr.push(new T.Vector2(2.1+2.3*Math.pow(1-k,1.8),k*25))}
  const tower=new T.LatheGeometry(pr,40),tx=tex(paint(256,512,(g,w,h)=>{for(let i=0;i<5;i++){g.fillStyle=i%2?'#bf3a2b':'#f3eee3';g.fillRect(0,h-(i+1)*h/5,w,h/5+1)}g.fillStyle='#31424a';for(const y of[120,250,390])g.fillRect(120,y,14,30);for(let i=0;i<60;i++){g.fillStyle='rgba(90,70,50,.05)';g.fillRect(rnd()*w,rnd()*h,3+rnd()*5,40+rnd()*110)}grain(g,w,h,10)}));
@@ -792,7 +805,7 @@ const startGate=gate(0,'START / ZIEL','#d8402b');for(const[n,d,,r=ring]of PASS)o
   const f=new T.Mesh(new T.PlaneGeometry(w,h),std(0xffffff,{map:tex(c),roughness:.6}));f.position.set(0,2.45,-.05);f.rotation.y=PI;const b=new T.Mesh(new T.BoxGeometry(w,h,.05),pm);b.position.y=2.45;b.castShadow=true;A.add(f,b);for(const s of[-.32,.32]){const q=new T.Mesh(post,pm);q.position.set(s*w,1.1,0);A.add(q)}
   const q=dirAt(d,new V3()).multiplyScalar(dir);at(d,A.position);A.position.x-=q.z*6.4;A.position.z+=q.x*6.4;A.position.y-=.35;A.rotation.y=Math.atan2(q.x,q.z);S.add(A);watch(A,A.position.x,A.position.z,0,500)};
  for(const w of TOWNS)on(w.on,()=>sign(w.d-w.a-15,[w.name],'#f7c62f','#16191b',1.9));
- for(const r of roads.slice(1))on(r,()=>{const l=[r.name,(LEN/1000).toFixed(1).replace('.',',')+' km'];if(r.id!=='mauer')sign(48,l,'#1d4f8c','#f7f3ea',2.1);sign(LEN-48,l,'#1d4f8c','#f7f3ea',2.1,-1)});
+ for(const r of roads.slice(1))on(r,()=>{const l=[r.name,(LEN/1000).toFixed(1).replace('.',',')+' km'];if(!PASS.some(p=>p[3]===r))sign(48,l,'#1d4f8c','#f7f3ea',2.1);sign(LEN-48,l,'#1d4f8c','#f7f3ea',2.1,-1)});
  for(const[n,d,a,r=ring]of PASS)on(r,()=>{const l=d-a,k=(at(d).y-at(a).y)/l*100;sign(a,[n,(l/1000).toFixed(1).replace('.',',')+' km · '+k.toFixed(0)+' %'],'#1f5f3a','#f7f3ea',2.3)})}
 /* Windräder am Kamm unterhalb des Gipfelpasses */
 const rotors=[];{const wh=std(0xf1f3f3,{roughness:.5}),tw=new T.CylinderGeometry(.75,1.5,46,16).translate(0,23,0),nac=new T.CapsuleGeometry(1.1,3.4,6,12).rotateX(PI/2),bl=merge([0,1,2].map(i=>new T.SphereGeometry(1,8,14).scale(.75,11.5,.16).translate(0,11.8,0).rotateZ(i*2*PI/3)));
@@ -1032,7 +1045,7 @@ const size=()=>{const w=innerWidth,h=innerHeight;R.setSize(w,h,false);C.aspect=w
 addEventListener('resize',size);size();
 let prev=0;const loop=t=>{const raw=(t-prev)/1000||0,dt=Math.min(.1,raw);prev=t;adapt(raw);tick(dt);R.render(S,C);if(!self.__hold)requestAnimationFrame(loop)};
 const LAP=[]; // Steigungen der gewählten Strecke für die Schätzung in der Garage
-for(const q of TOURS)q.marks=PASS.flatMap(([n,d,,r=ring])=>{const p=on(r,()=>at(d)),o=[];q.P.forEach((a,i)=>{if(Math.hypot(a.x-p.x,a.z-p.z)<4&&!(i*q.STEP-(o.at(-1)?.[1]??-99)<50))o.push([n,i*q.STEP])});return o}); // welche Passhöhen auf der Strecke liegen
+for(const q of TOURS)q.marks=PASS.flatMap(([n,d,,r=ring])=>{const p=on(r,()=>at(d)),o=[];q.P.forEach((a,i)=>{if(Math.hypot(a.x-p.x,a.z-p.z)<4&&!(i*q.STEP-(o.at(-1)?.[1]??-99)<50))o.push([n,i*q.STEP])});return o}).filter(m=>on(q,()=>at(m[1]-300).y<at(m[1]).y-6)).sort((a,b)=>a[1]-b[1]).filter((m,i,l)=>!i||m[1]-l[i-1][1]>250); // nur bergauf erreichte Höhen, welche Passhöhen auf der Strecke liegen
 isle={tours:TOURS,get now(){return way},use(id){use(TOURS.find(q=>q.id===id)||TOURS[0]);LAP.length=0;startGate.put(0);for(const c of chunks)c.k=undefined;wT=9;first=true;drawCourse()}};
 isle.use(cfg.tour);
 self.__sim={ride,isle,roads,joints,TOURS,samp,D,BOTS,get LEN(){return LEN},TOP,tick,gradeAt,readBike,live,ground,get P(){return P},get me(){return me},get my(){return my},push,herd,pods,C,R,S,drawCourse,shot(){first=true;hudT=1;wT=9;tick(.016);R.render(S,C)},setCam(c){cam=c}};
@@ -1224,7 +1237,7 @@ async function listPlans(){
 }
 async function listRoutes(){
   const mine=await own('routes');
-  $('tourList').replaceChildren(...(isle?.tours||[]).map(q=>{
+  $('tourList').replaceChildren(...[...(isle?.tours||[])].sort((a,b)=>a.LEN-b.LEN).map(q=>{
     const b=pick(q.name,dec(q.LEN/1000)+' km · '+Math.round(q.up)+' Höhenmeter · '+q.info,()=>rideTour(q));b.setAttribute('aria-pressed',!course&&isle.now===q);
     let d='';for(let i=0;i<=125;i++)d+=`L${i*8},${(100-q.P[Math.min(q.N-1,Math.round(i/125*q.N))].y/215*96).toFixed(1)}`;
     b.insertAdjacentHTML('beforeend',`<svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0,100${d}L1000,100Z" fill="#1c8c96"/></svg>`);return b}));
