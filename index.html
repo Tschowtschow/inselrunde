@@ -65,7 +65,7 @@ button.go{background:var(--hot);color:#2a0a02}
 .wo .bar{flex-wrap:nowrap}.wo .bar button{flex:1 1 auto;padding:0 6px;background:#f3dfbd}
 dialog h2:focus{outline:0}.byKey :focus{outline:4px solid var(--hot);outline-offset:2px}.byKey .go:focus{outline-color:var(--ink)}.byKey h2:focus{outline:0}
 .dh{position:sticky;top:-22px;z-index:3;display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 12px;margin:-22px -22px 14px;padding:14px 16px 12px 22px;background:var(--paper);border-bottom:2px solid #f3dfbd}
-.dh h2{margin:0}.x{width:48px;min-height:48px;padding:0;background:#f3dfbd;font-size:20px}
+.dh h2{margin:0}button.x{width:48px;min-height:48px;padding:0;background:#f3dfbd;font-size:20px}
 .tabs{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px;padding-right:6px}.tabs button,.dh~div>.bar:first-child button[aria-pressed]{padding:0 4px;background:#f3dfbd;font-size:17px;min-height:48px}.tabs [aria-current],.dh~div>.bar:first-child button[aria-pressed=true]{background:var(--ink);color:#fff}
 .dh+*>h3:first-child,.dh+h3{margin-top:0}
 #dMenu{width:min(620px,calc(100vw - 24px));padding:24px}#dMenu h2{font-size:34px;margin:0}#mInfo{font-size:19px}#mGo{width:100%;min-height:68px;font-size:25px}
@@ -85,6 +85,8 @@ dialog h4{margin:14px 0 6px;font-size:16px}.pick svg{display:block;width:100%;he
 .item{padding:10px 0;border-top:2px solid #f3dfbd}.item b{display:block}
 .item .bar{margin-top:8px}.item a{display:inline-flex;align-items:center;min-height:44px;color:#a8380f;font-weight:700}
 .item .pick{flex:1}
+dialog a.btn{display:inline-flex;align-items:center;justify-content:center;flex:1 1 auto;min-height:44px;border-radius:10px;padding:0 14px;background:var(--hot);color:#2a0a02;font-weight:700;text-decoration:none}
+#dSum a.btn{background:#f3dfbd;color:inherit}#sumNote{flex:1 0 100%;margin:0}
 dialog{border:0;border-radius:18px;background:var(--paper);color:var(--ink);padding:22px;width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto}
 #dSky::backdrop{background:none}
 dialog::backdrop{background:#10303a99}
@@ -372,12 +374,12 @@ body.garage #hud{visibility:hidden}
   <p style="margin-top:14px">Das Wetter ändert nur, wie die Insel aussieht. Tempo und Widerstand bleiben gleich.</p></dialog>
 <dialog id="dRides" class="broad hub"><h2 tabindex="-1" autofocus>Fortschritt</h2>
   <div id="rideList"></div>
-  <details id="stravaBox"><summary>Strava</summary><p id="stravaMsg" role="status"></p>
+  <details id="stravaBox"><summary>Ohne Umweg zu Strava (nur mit Strava-Abo)</summary><p id="stravaMsg" role="status"></p>
     <label class="wide" id="relayRow">Adresse des Strava-Vermittlers<input id="relay" type="url" placeholder="https://…workers.dev" autocomplete="off"></label>
     <div class="bar"><button id="stravaOn" class="go">Mit Strava verbinden</button><button id="stravaOff">Strava trennen</button></div>
     <p><a id="stravaHelp" href="https://github.com/Tschowtschow/inselrunde/blob/main/strava-relay/README.md" target="_blank" rel="noopener">So richtest du Strava ein</a></p></details></dialog>
 <dialog id="dSum" class="broad"><div class="hero"><h2 id="sumH" tabindex="-1" autofocus></h2><div id="sumTop"></div></div><div id="sumBody"></div>
-  <div class="bar"><button id="sumDrop">Fahrt löschen</button><button id="sumRides">Fahrten</button><button id="sumProg">Statistik</button><button id="sumEnd">Fahrt beenden</button><button id="sumGo" data-close class="go">Schließen</button></div></dialog>
+  <div class="bar"><p id="sumNote" role="status" hidden></p><button id="sumDrop">Fahrt löschen</button><button id="sumRides">Fahrten</button><button id="sumProg">Statistik</button><a id="sumStrava" class="go btn" target="_blank" rel="noopener"></a><button id="sumEnd">Fahrt beenden</button><button id="sumGo" data-close class="go">Schließen</button></div></dialog>
 <dialog id="dProg" class="broad hub"><h2 tabindex="-1" autofocus>Fortschritt</h2><div id="progBody"></div></dialog>
 <dialog id="dBerg" class="broad hub"><h2 tabindex="-1" autofocus>Fortschritt</h2><div id="bergBody"></div></dialog>
 <dialog id="dKonto" class="broad hub"><h2 tabindex="-1" autofocus>Fortschritt</h2><div id="kontoBody"></div></dialog>
@@ -2922,7 +2924,8 @@ const SEA=[-47,-127]; // Die Insel liegt auf der Strava-Karte mitten im leeren S
 const toTcx=(r,withPlace)=>{const iso=t=>new Date(t).toISOString(),L=r.log,place=p=>withPlace&&p.length>7?`<Position><LatitudeDegrees>${(SEA[0]-p[7]/111320).toFixed(7)}</LatitudeDegrees><LongitudeDegrees>${(SEA[1]+p[6]/(111320*Math.cos(SEA[0]*Math.PI/180))).toFixed(7)}</LongitudeDegrees></Position>`:'';
   return`<?xml version="1.0" encoding="UTF-8"?><TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"><Activities><Activity Sport="Biking"><Id>${iso(L[0][0])}</Id><Lap StartTime="${iso(L[0][0])}"><TotalTimeSeconds>${Math.round(r.t)}</TotalTimeSeconds><DistanceMeters>${r.d.toFixed(1)}</DistanceMeters><Calories>${Math.round(L.reduce((a,p)=>a+p[3],0)/1000)}</Calories><Intensity>Active</Intensity><TriggerMethod>Manual</TriggerMethod><Track>${L.map(p=>`<Trackpoint><Time>${iso(p[0])}</Time>${place(p)}<AltitudeMeters>${p[2]}</AltitudeMeters><DistanceMeters>${p[1]}</DistanceMeters>${p[5]?`<HeartRateBpm><Value>${p[5]}</Value></HeartRateBpm>`:''}<Cadence>${Math.min(254,p[4])}</Cadence><Extensions><TPX xmlns="http://www.garmin.com/xmlschemas/ActivityExtension/v2"><Watts>${p[3]}</Watts></TPX></Extensions></Trackpoint>`).join('')}</Track></Lap></Activity></Activities></TrainingCenterDatabase>`};
 const title=r=>'Inselrunde'+(r.course?': '+r.course:'')+(r.plan?' – '+r.plan:'');
-const saveTcx=r=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([toTcx(r)],{type:'application/xml'}));a.download='inselrunde-'+new Date(r.id).toISOString().slice(0,16).replace(/\D/g,'')+'.tcx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+const tcxName=r=>'inselrunde-'+new Date(r.id-new Date(r.id).getTimezoneOffset()*6e4).toISOString().slice(0,16).replace('T','-').replace(':','')+'.tcx'; // Ortszeit, damit man die Datei wiedererkennt
+const saveTcx=r=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([toTcx(r)],{type:'application/xml'}));a.download=tcxName(r);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 
 /* ================= Strava, über den eigenen Vermittler (Ordner strava-relay) ================= */
 let strava={relay:''};try{Object.assign(strava,JSON.parse(localStorage.getItem(accounts.key('inselrunde-strava'))||'{}'))}catch{}
@@ -2940,7 +2943,7 @@ const access=async()=>{ // Zugang gilt sechs Stunden, danach mit dem Refresh-Tok
   catch(e){if(e.status===400||e.status===401){stravaOut();throw Error('Die Strava-Anmeldung ist abgelaufen. Bitte neu verbinden.')}throw e}
   return{Authorization:'Bearer '+strava.access}};
 const stravaOut=()=>{strava={relay:strava.relay};keepStrava();showStrava()};
-function showStrava(note){const on=!!strava.refresh;$('stravaMsg').textContent=note||(on?'Mit Strava verbunden'+(strava.name?' als '+strava.name:'')+'.':'Verbinde Strava, dann schickst du Fahrten mit einem Tipp dorthin.');
+function showStrava(note){const on=!!strava.refresh;$('stravaMsg').textContent=note||(on?'Mit Strava verbunden'+(strava.name?' als '+strava.name:'')+'.':'Mit einem bezahlten Strava-Abo kannst du Fahrten direkt senden, ohne Datei. Ohne Abo nimm den Knopf „Zu Strava“ an der Fahrt.');
   $('relayRow').hidden=$('stravaOn').hidden=on;$('stravaHelp').parentNode.hidden=on;$('stravaOff').hidden=!on;$('relay').value=strava.relay}
 $('stravaOn').onclick=async()=>{
   try{const u=new URL($('relay').value.trim());if(u.protocol!=='https:'&&u.hostname!=='localhost')throw 0;strava.relay=u.origin}catch{return showStrava('Bitte zuerst die Adresse des Vermittlers eintragen, sie beginnt mit https://')}
@@ -2971,20 +2974,29 @@ async function sendRide(r,tell){
     for(let i=0;i<20;i++){
       await new Promise(ok=>setTimeout(ok,1500));const j=await relay('/uploads/'+up,{headers:await access()});
       const twin=/duplicate of\D*(\d+)|duplicate of.*?activities\/(\d+)/i.exec(j.error||''),act=j.activity_id||twin?.[1]||twin?.[2];
-      if(act){await patchRide(r.id,{strava:String(act)});return listRides()}
+      if(act){r.strava=String(act);await patchRide(r.id,{strava:r.strava});tell('Die Fahrt ist auf Strava.');return listRides()}
       if(j.error){await patchRide(r.id,{upload:null});r.upload=null;throw Error(j.error.replace(/<[^>]*>/g,''))}
     }
     r.upload=up;tell('Strava verarbeitet die Fahrt noch. Tippe später noch einmal auf Senden.');
   }catch(e){tell('Senden fehlgeschlagen. '+e.message)}finally{busy.delete(r.id)}
 }
+/* Link zu Strava. Ohne Strava-Abo gibt es keinen direkten Versand: Dann speichert der Klick die Datei und öffnet die Upload-Seite.
+   Ein echter Link statt window.open, damit kein Popup-Blocker dazwischenkommt */
+const toStrava=(a,r,tell)=>{
+  const on=!!strava.refresh;a.textContent=r.strava?'Auf Strava ansehen':on?'An Strava senden':'Zu Strava';
+  a.href=r.strava?'https://www.strava.com/activities/'+r.strava:'https://www.strava.com/upload/select';
+  a.onclick=e=>{
+    if(r.strava)return;
+    if(!ride.done&&ride.log[0]?.[0]===r.id){e.preventDefault();return tell('Diese Fahrt läuft noch. Beende sie zuerst im Pausenmenü.')}
+    if(on){e.preventDefault();return sendRide(r,tell)}
+    saveTcx(r);tell('Die Fahrt liegt als „'+tcxName(r)+'“ in deinen Downloads. Wähle sie auf der Strava-Seite aus und speichere sie dort.')};
+  return a};
 async function listRides(){
   let rs;try{rs=await all('rides')}catch{return $('rideList').replaceChildren('Dieser Browser gibt hier keinen Speicher frei, Fahrten werden nicht behalten.')}
   if(!rs.length)return $('rideList').replaceChildren(el('p',{textContent:'Noch keine Fahrt gespeichert. Fahrten mit Trainer ab einer Minute landen automatisch hier.'}));
   $('rideList').replaceChildren(...rs.sort((a,b)=>b.id-a.id).map(r=>{
     const avg=r.log.reduce((a,p)=>a+p[3],0)/r.log.length,note=el('small'),tell=t=>note.textContent=t,bar=el('div',{className:'bar'});
-    const live_=()=>!ride.done&&ride.log[0]?.[0]===r.id;
-    if(r.strava)bar.append(el('a',{href:'https://www.strava.com/activities/'+r.strava,target:'_blank',rel:'noopener',textContent:'Auf Strava ansehen'}));
-    else if(strava.refresh)bar.append(el('button',{className:'go',textContent:'An Strava senden',onclick:()=>live_()?tell('Diese Fahrt läuft noch. Beende sie zuerst im Pausenmenü.'):sendRide(r,tell)}));
+    bar.append(toStrava(el('a',{className:'go btn',target:'_blank',rel:'noopener'}),r,tell));
     bar.append(el('button',{textContent:'Auswertung',onclick:()=>openSum(r,true)}),el('button',{textContent:'Als TCX speichern',onclick:()=>saveTcx(r)}));
     const del=el('button',{textContent:'Löschen',onclick:()=>{del.disabled=true;discard(r)}});bar.append(del);
     return el('div',{className:'item'},el('b',{textContent:title(r)}),el('small',{textContent:`${day(r.id)} · ${dec(r.d/1000)} km · ${clock(r.t)} · ${Math.round(avg)} W · ${Math.round(r.up)} Höhenmeter`}),bar,note)}));
@@ -3070,6 +3082,7 @@ async function openSum(r,kept,mid=false){ // mid: mitten in der Fahrt, direkt na
     ...(kept?[]:[el('p',{textContent:'Ohne Trainer oder unter einer Minute gefahren, deshalb wird diese Fahrt nicht gespeichert.'})]))),...(wow.length?[el('ul',{className:'chips'},...wow.map(textContent=>el('li',{textContent})))]:[]));
   const tiny=r.t<TINY,B1=$('sumDrop');B1.textContent=tiny?'Fahrt verwerfen':'Fahrt löschen';B1.className=tiny?'go':'';$('sumGo').className=tiny?'':'go';
   B1.onclick=()=>{sumLive=false;$('dSum').close();discard(r)};
+  const N=$('sumNote');N.hidden=true;$('sumStrava').hidden=!kept||mid;toStrava($('sumStrava'),r,t=>{N.textContent=t;N.hidden=false});
   $('sumRides').hidden=mid;$('sumEnd').hidden=!mid;$('sumGo').textContent=mid?'Weiterfahren':'Schließen';
   B.replaceChildren(...(kept?loot(r):[]),
     ...(r.spiel?[el('p',{textContent:'Im Spiel bist du dank der Fähigkeiten deines Charakters '+dec(r.spiel.d/1000)+' km und '+Math.round(r.spiel.up)+' Höhenmeter gefahren. Unten stehen deine Werte ohne Fähigkeiten, so gehen sie auch in den Export und an Strava.'})]:[]),
