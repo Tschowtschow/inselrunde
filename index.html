@@ -1201,10 +1201,6 @@ const LOD=lods(50,[1,2,5]),LOW=lods(10,[1])[0];
    vec2 q=vW.xz;float g1=texture2D(tG,q/3.7).r,g2=texture2D(tG,q/23.).r,g3=texture2D(tG,q.yx/131.).r;
    float dist=length(vW-cameraPosition),nearK=1.-smoothstep(30.,160.,dist);
    vec3 gr=vColor*mix(1.,.45+1.1*g1,.35+.5*nearK)*(.55+.9*g2)*(.6+.8*g3);
-   float g4=texture2D(tG,q/67.+.4).r,lawn=smoothstep(1.25,1.6,vColor.g/max(vColor.b,.001));
-   gr*=mix(vec3(1.),mix(vec3(1.32,1.08,.68),vec3(.74,.96,.9),smoothstep(.3,.7,g4)),lawn);
-   float fk=lawn*smoothstep(12.,20.,dist)*(1.-smoothstep(45.,110.,dist))*smoothstep(.5,.62,g3);
-   if(fk>0.){vec2 b=q/.7,i=mod(floor(b),512.);float h=h2(i);vec2 o=.25+.5*vec2(h2(i+7.),h2(i+13.));gr=mix(gr,h>.95?vec3(.9,.62,.08):h>.9?vec3(.85):vec3(.62,.2,.3),fk*step(.86,h)*smoothstep(.2,.08,length(fract(b)-o)));}
    vec3 an=abs(normalize(vN));float st=step(an.x,an.z),up=smoothstep(.75,.6,an.y);vec2 rq=mix(vW.xz,mix(vW.zy,vW.xy,st),step(.5,up));vec3 rk=mix(vec3(.5),texture2D(tR,rq/13.).rgb,nearK)*.45+texture2D(tR,rq.yx/47.+.3).rgb*.55+texture2D(tR,rq/171.).rgb*.7;rk=rk*rk*2.6*vec3(1.04,1.,.93)+.03;float lava=smoothstep(2600.,2700.,vW.x)*step(-2700.,vW.z),alt=vW.z<-2700.?vW.y*.3:vW.y;rk*=vR.rgb;
    float rw=smoothstep(.80,.70,an.y+(g2-.5)*.35-(g3-.5)*.2)+smoothstep(225.,310.,alt+(g2-.5)*90.)*.8;rw=clamp(rw,0.,1.);
    float sn=snowOf(vW,(g2-.5)*60.+(g3-.5)*50.)*smoothstep(.52,.72,an.y+(g1-.5)*.12*nearK);
@@ -1406,15 +1402,6 @@ const treeGeo={
   const g=merge(cards),p=g.attributes.position,c=g.attributes.color;for(let i=0;i<p.count;i++){const r=Math.hypot(p.getX(i),p.getZ(i)),f=.55+.6*Math.min(1,r/1.7);c.setXYZ(i,c.getX(i)*f,c.getY(i)*f,c.getZ(i)*f)}
   return[merge([branch(new V3(0,-.3,0),new V3(0,9.4,0),.24,.03)]),g,6.2,10.8]},
  cypress(){const cards=[];for(let i=0;i<64;i++){const k=i/64,y=.9+k*6.9,r=.62*Math.pow(Math.sin(Math.min(1,k*1.05+.12)*PI*.93),.7),a=i*2.4;cards.push(card(new V3(Math.cos(a)*r,y,Math.sin(a)*r),new V3(0,y-.3,0),rnd()*.5-.25,rnd()*6.28,rnd()*6,1.05,1.35,.85+k*.4+rnd()*.2))}return[merge([branch(new V3(0,-.3,0),new V3(0,3,0),.15,.1)]),merge(cards),3,9]}};
-/* Weiche Schatten unter Bäumen außerhalb der echten Schatten: je Baum eine dunkle Ellipse, die von der Sonne weg am Hang liegt. instanceColor enthält hier Neigung und Wölbung des Bodens, damit der Schatten aufliegt. Wölbung 9 heißt: Kuppe oder Steilhang, kein Schatten, weil er in der Luft hinge */
-const shadeG=new T.PlaneGeometry(2,2,4,2),shadeK={value:.4},shadeOf=(w,h)=>new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8,
- uniforms:{s:{value:SUN},me:{value:sun.target.position},k:shadeK,fog_:U.fog,size:{value:new T.Vector2(w*.42,h*.5)}},
- vertexShader:`uniform vec3 s,me;uniform vec2 fog_,size;uniform float k;varying vec2 u;varying float a;
- void main(){u=position.xy;vec3 o=instanceMatrix[3].xyz;float z=length(instanceMatrix[1].xyz),d=distance(o.xz,me.xz);a=k*smoothstep(32.,46.,d)*(1.-smoothstep(440.,620.,d))*(1.-smoothstep(fog_.x,fog_.y,d));
-  if(a<.004||instanceColor.z>8.){gl_Position=vec4(2.,2.,2.,1.);return;}
-  vec2 n=-normalize(s.xz);float l=size.y*z*min(1.3,length(s.xz)/max(s.y,.05));vec2 q=n*(l+u.x*(l+size.x*z*.6))+vec2(-n.y,n.x)*u.y*size.x*z;
-  gl_Position=projectionMatrix*viewMatrix*vec4(o+vec3(q.x,.45+dot(instanceColor.xy,q)+instanceColor.z*dot(q,q),q.y),1.);}`,
- fragmentShader:'varying vec2 u;varying float a;void main(){gl_FragColor=vec4(0.,.01,.02,a*smoothstep(1.,.3,length(u)));}'});
 const farM={},forests=[],nearT={value:new V3(1e6,0,0)}; // Mitte und Radius, in dem statt der Bilder echte Bäume stehen
 for(const k in kinds){const[wood,leaves,w,h]=treeGeo[k](),spots=kinds[k],n=spots.length;
  const pale=k==='bunt'||k==='birch'||k==='pine'||k==='bush',wm=frost(new T.MeshLambertMaterial({map:k==='birch'?birchT:barkT,color:k==='pine'?0xffb890:k==='dead'?0x6a625e:0xffffff}),'wood'),lm=windy(new T.MeshLambertMaterial({map:k==='fir'?firT:k==='palm'?palmT:pale?paleT:leafT,alphaTest:.42,side:T.DoubleSide,vertexColors:true,color:k==='cypress'?0x9fb58c:k==='fir'||pale?0xffffff:0xfafff0}),k==='cypress'?.03:k==='palm'?.035:k==='bush'?.015:.05);if(k!=='palm')frost(lm,'leaf');if(k==='dead')lm.map=barkT;
@@ -1427,17 +1414,15 @@ for(const k in kinds){const[wood,leaves,w,h]=treeGeo[k](),spots=kinds[k],n=spots
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vU;varying float vS;uniform sampler2D at;').replace('#include <map_fragment>','vec4 tx=texture2D(at,vU);if(tx.a<.36)discard;tx.rgb/=tx.a;diffuseColor.rgb*=tx.rgb;').replace('#include <color_fragment>',`#include <color_fragment>
    if(vS>0.)diffuseColor.rgb=mix(diffuseColor.rgb,diffuse*vec3(.86,.92,1.),vS*smoothstep(.02,.15,dot(tx.rgb,vec3(.33)))*.85);`)};
  const mk=(g,m,c)=>{const I=new T.InstancedMesh(g,m,c);I.setColorAt(0,new T.Color(1,1,1));S.add(I);return I};
- const shM=shadeOf(w,h),CAP=420,nW=mk(wood,wm,CAP),nL=mk(leaves,lm,CAP),card_=new T.PlaneGeometry(w,h).translate(0,h/2,0);nW.frustumCulled=nL.frustumCulled=false;nW.castShadow=nL.castShadow=nL.receiveShadow=true;nW.instanceColor.array.fill(1);
+ const CAP=420,nW=mk(wood,wm,CAP),nL=mk(leaves,lm,CAP),card_=new T.PlaneGeometry(w,h).translate(0,h/2,0);nW.frustumCulled=nL.frustumCulled=false;nW.castShadow=nL.castShadow=nL.receiveShadow=true;nW.instanceColor.array.fill(1);
  const grow=c=>{const n=c.length,far=mk(card_,fm,n),mx=far.instanceMatrix.array,cl=far.instanceColor.array;
   c.forEach((s,i)=>{O.position.set(s.x,s.y,s.z);O.rotation.set(0,s.r,0);O.scale.setScalar(s.k);O.updateMatrix();mx.set(O.matrix.elements,i*16);s.c.toArray(cl,i*3)});
-  far.computeBoundingSphere();const b=far.boundingSphere;
-  const sh=mk(shadeG,shM,n);sh.instanceMatrix=far.instanceMatrix;c.forEach((s,i)=>{const y=s.y+.25,a=ground(s.x-14,s.z)-y,b=ground(s.x+14,s.z)-y,e=ground(s.x,s.z-14)-y,f=ground(s.x,s.z+14)-y;sh.instanceColor.setXYZ(i,(b-a)/28,(f-e)/28,Math.min(a+b,e+f)<-1.6||Math.abs(a+b-e-f)>3.2||Math.hypot(b-a,f-e)>17?9:(a+b+e+f)/784)});
-  sh.boundingSphere=b.clone();sh.boundingSphere.radius+=20;return{far,sh,mx,cl,n,x:b.center.x,z:b.center.z,r:b.radius}};
+  far.computeBoundingSphere();const b=far.boundingSphere;return{far,mx,cl,n,x:b.center.x,z:b.center.z,r:b.radius}};
  forests.push({kind:k,nW,nL,patches:cells(spots,1200).map(grow),CAP,grow,max:k==='bush'?1100:4400})}
-let nearR=95;const SHADE=640; // bis hierhin haben ferne Bäume weiche Schatten
+let nearR=95;
 const sortTrees=e=>{nearT.value.set(e.x,e.z,nearR);
  for(const f of forests){let a=0;const A=f.nW.instanceMatrix.array,A2=f.nL.instanceMatrix.array,ca2=f.nL.instanceColor.array;
-  for(const p of f.patches){const dist=Math.hypot(p.x-e.x,p.z-e.z)-p.r;p.far.visible=dist<f.max;p.sh.visible=dist<SHADE&&shadeK.value>.02;p.far.count=Math.ceil(p.n*(p.north&&dist>2600?.3:dist>1300?.5:1)); // sehr fern reicht jeder zweite Baum
+  for(const p of f.patches){const dist=Math.hypot(p.x-e.x,p.z-e.z)-p.r;p.far.visible=dist<f.max;p.far.count=Math.ceil(p.n*(p.north&&dist>2600?.3:dist>1300?.5:1)); // sehr fern reicht jeder zweite Baum
    if(dist<nearR)for(let i=0;i<p.n&&a<f.CAP;i++){const o=i*16,dx=p.mx[o+12]-e.x,dz=p.mx[o+14]-e.z;if(dx*dx+dz*dz>=nearR*nearR)continue;
     for(let k=0;k<16;k++)A[a*16+k]=A2[a*16+k]=p.mx[o+k];for(let k=0;k<3;k++)ca2[a*3+k]=p.cl[i*3+k];a++}}
   f.nW.count=f.nL.count=a;f.nW.instanceMatrix.needsUpdate=f.nL.instanceMatrix.needsUpdate=f.nL.instanceColor.needsUpdate=true}};
@@ -2200,7 +2185,7 @@ const light=(t,w,mirror=true)=>{ // überträgt Tageszeit t und Wetter w auf Lic
  SUN.set(...t.sun).normalize();HAZE.setRGB(...haze);S.fog.color.copy(HAZE);S.fog.near=w.fog[0];S.fog.far=w.fog[1];U.fog.value.set(...w.fog);
  set(U.mid,grey(t.mid));set(U.zen,grey(t.zen));set(U.lit,grey(t.lit).map(v=>v*mix(1,.62,w.grey)));set(U.dark,grey(t.dark));set(U.far,grey(t.far));set(U.glow,t.glow.map(v=>v*w.sun));set(U.ray,t.ray.map(v=>v*w.sun*Math.min(1,t.power/3)));set(U.day,t.day.map(v=>v*mix(1,w.dim,.7)));
  U.cover.value=w.cover;U.murk.value=w.murk;U.disc.value=t.disc*Math.max(0,w.sun*1.2-.2);U.stars.value=t.stars*Math.max(0,1-w.grey*1.6);
- sun.color.setRGB(...t.ray);sun.intensity=t.power*w.sun;sun.sky.color.setRGB(...mix3(t.sky,w.grey*.7));sun.sky.groundColor.setRGB(...t.soil);sun.sky.intensity=t.fill*w.fill;R.toneMappingExposure=t.expo;shadeK.value=.55*w.sun*Math.min(1,t.power/2);
+ sun.color.setRGB(...t.ray);sun.intensity=t.power*w.sun;sun.sky.color.setRGB(...mix3(t.sky,w.grey*.7));sun.sky.groundColor.setRGB(...t.soil);sun.sky.intensity=t.fill*w.fill;R.toneMappingExposure=t.expo;
  // Die Bilder der fernen Bäume sind bei Mittagslicht gemalt und werden passend abgetönt
  const D=TIMES.tag,li=(q,s,f)=>q.ray.map((v,i)=>v*q.power*s*.45+q.sky[i]*q.fill*f*.55),base=li(D,1,1),here=li(t,w.sun,w.fill);for(const k in farM)farM[k].color.setRGB(...here.map((v,i)=>v/base[i]));
  const n=nightNow=Math.max(t.night,w.dim<.6?.3:0);for(const m of glowM)m.emissiveIntensity=n*.95;bulbM.visible=poolM.visible=n>.2;poolM.opacity=.42*n;lampM.emissiveIntensity=.7+n*4;beamM.visible=n>.2;tailM.visible=n>.2;
@@ -2245,7 +2230,7 @@ const plantGrove=function*(gi,gj){const r=dice(gi*7919+gj*104729),x0=gi*GROVE,z0
   const s={x,y:y-.25,z,r:a*6,k:.75+k*.65,c:new T.Color().setHSL(.2+r()*.07,.25,.82+r()*.16)};list[pick(l,r(),r(),s)].push(s)}
  for(const f of forests)if(list[f.kind]?.length){yield;const p=f.grow(list[f.kind]);p.north=true;p.trees=list[f.kind];p.trees.forEach(root);f.patches.push(p);g.patches.push([f,p])}
  bag=g.views;if(rocks.length)place(boulder,rocks,true,1100,900);for(const n in extra)if(extra[n].length)place(props[n],extra[n],true,n==='tower'?3200:700,900);bag=null};
-const uproot=g=>{for(const[f,p]of g.patches){f.patches.splice(f.patches.indexOf(p),1);S.remove(p.far,p.sh);p.far.dispose();p.sh.dispose();for(const t of p.trees)woods.delete(woodKey(t))}for(const v of g.views){views.splice(views.indexOf(v),1);S.remove(v.o);v.o.dispose()}};
+const uproot=g=>{for(const[f,p]of g.patches){f.patches.splice(f.patches.indexOf(p),1);S.remove(p.far);p.far.dispose();for(const t of p.trees)woods.delete(woodKey(t))}for(const v of g.views){views.splice(views.indexOf(v),1);S.remove(v.o);v.o.dispose()}};
 let jobs=[],grove=null; // grove: das Waldstück, das gerade entsteht, in kleinen Schritten
 const gapTo=(v,a,len)=>Math.max(0,a-v,v-a-len);
 const stream=(e,jump)=>{jobs=[];if(e.z-WIDE-LOT>-EXT)return; // von der Südküste aus ist das Nordland nicht zu sehen
