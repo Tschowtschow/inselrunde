@@ -78,7 +78,9 @@ const headShape=(W,beard)=>(P,y,a,s,c)=>{const jaw=smooth(-y,.035,.1);P.x*=W?.95
    d-=.003*gauss(x,0,.02)*gauss(y,-.0768,.005);d+=(W?.0015:.0025)*gauss(x,0,.02)*gauss(y,-.092,.012); // Kinn
    d-=.007*gauss(Math.abs(x),.031,.017)*gauss(y,.004,.013);d+=.004*gauss(Math.abs(x),.045,.017)*gauss(y,-.024,.015); // Augenhöhlen, Wangen
    d+=.004*gauss(x,0,.05)*gauss(y,.028,.012);if(beard)d+=.003*smooth(-y,.05,.08)*(1-gauss(x,0,.02)*gauss(y,-.062,.008));P.z+=d*f};
-const headPaint=(W,skin,hair,beard)=>{const S=rgb(skin),H=rgb(hair),light=(S[0]+S[1]+S[2])/765,lip=lay(S,W?[176,52,62]:[150,66,60],W?.6:.38),red=lay(S,[205,80,62],.32),dark=dim(S,.62),stub=lay(S,H,.17);
+/* Haaransatz der Frisur 'licht': Höhe am Kopf je Winkel ab der Gesichtsmitte. Vorn ein schmaler Schopf, daneben tiefe Geheimratsecken, an den Schläfen dicht */
+const THIN=curve([[0,.083],[.22,.085],[.45,.095],[.68,.0985],[.9,.086],[1.1,.062],[1.3,.03],[1.42,.004],[1.52,.018],[1.85,.018],[2.1,-.03],[2.4,-.058],[PI,-.062]]),thinAt=a=>THIN(a)[0];
+const headPaint=(W,skin,hair,beard,{hair:cut,alter}={})=>{const S=rgb(skin),H=rgb(hair),light=(S[0]+S[1]+S[2])/765,lip=lay(S,W?[176,52,62]:[150,66,60],W?.6:.38),red=lay(S,[205,80,62],.32),dark=dim(S,.62),stub=lay(S,H,.17);
   return(u,v)=>{const y=v*.23-.12,a=faceTurn(u),q=SKULL(y),x=Math.sin(a)*q[0]*(W?.955:1),ax=Math.abs(x),front=Math.cos(a)>0,aa=Math.abs(a);let c=S;
     if(front){c=lay(c,red,.5*gauss(ax,.04,.018)*gauss(y,-.03,.018)+.45*gauss(x,0,.012)*gauss(y,-.03,.01));
       if(!W&&!beard)c=lay(c,stub,smooth(-y,.045,.062)*smooth(ax+Math.max(0,-y-.08),.0,.03)*.9);
@@ -87,7 +89,10 @@ const headPaint=(W,skin,hair,beard)=>{const S=rgb(skin),H=rgb(hair),light=(S[0]+
       c=lay(c,dark,.75*gauss(ax,.0068,.0033)*gauss(y,-.0425,.0022)+.28*gauss(ax,.0175,.004)*gauss(y,-.036,.008)+.22*gauss(x,0,.016)*gauss(y,-.077,.004)); // Nasenlöcher, Falten
       c=lay(c,H,.8*smooth(gauss(ax,.031,.017)*gauss(y,.0235-.1*(ax-.03),.0045),.35,.6))} // Brauen
     const line=1.52+.18*gauss(y,0,.02)+.62*smooth(-y,.022,.045)-(y>.03?(y-.03)*9:0),hairy=smooth(aa+.03*(grain(Math.round(u*180),1)-.5),line,line+.09)*smooth(y,-.068,-.058); // Haaransatz mit Kotelette
-    if(hairy)c=lay(c,dim(H,.86+.26*grain(Math.round(u*230),3)),hairy);
+    if(cut==='licht'&&y>.012){const k=smooth(y,thinAt(aa)-.004,thinAt(aa)+.008);if(k)c=lay(c,dim(H,.8+.26*grain(Math.round(u*230),3)),k*.75)}else if(hairy)c=lay(c,dim(H,.86+.26*grain(Math.round(u*230),3)),hairy);
+    if(alter&&front){const wave=.0016*Math.sin(x*90); // Falten: Stirn, Augenwinkel, Tränensäcke, neben Nase und Mund
+      c=lay(c,dark,.34*smooth(.047-ax,0,.02)*(gauss(y,.041+wave,.0013)+gauss(y,.0515-wave,.0013)+.7*gauss(y,.062+wave,.0012))+.3*gauss(ax,.031,.012)*gauss(y,-.0165-.05*(ax-.031)**2/.02,.0018)
+       +.42*gauss(ax,.0225+Math.max(0,-.03-y)*.42,.0022)*smooth(-y,.028,.036)*smooth(y,-.076,-.064)+.3*gauss(ax,.0095,.0016)*gauss(y,.024,.006)+.3*smooth(ax,.05,.054)*smooth(.066-ax,0,.006)*gauss(Math.abs(y-.003),.005,.0014))}
     if(beard){const m=.0245,open=(x/m)**2+((y+.0615)/.0125)**2,k=Math.max(smooth(-y,.052,.062)*smooth(open,.9,1.35),smooth(ax,.052,.06)*smooth(-y,.018,.034),gauss(y,-.0498,.0032)*smooth(.026-ax,0,.006));if(aa<1.75&&k>0)c=lay(c,dim(H,.8+.36*grain(Math.round(u*300),Math.round(v*110))),k*.97)}
     return c}};
 
@@ -175,6 +180,7 @@ const rider=(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})=>{
   const map=bare?null:picture(o.big?512:256,fabric({J:rgb(J),A:rgb(A),K:rgb(K),S:rgb(skin),o,plain,baggy,top,long,W,skin,hair,beard}));if(map)map.userData.own=true;
   B.updateMatrixWorld(true);dressed(M,paintM({map}));if(!bare)dressed(S,std(0xffffff,{map:trikots.texture(muster,J,A,o.big),roughness:suit?.5:.82,side:T.DoubleSide}));
   {const q=new T.Mesh(tailG,tailM);q.position.set(0,.7,-.27);B.add(q)}
+  const pipe_=!bare&&o.pfeife?props.pfeife():null;if(pipe_){pipe_.position.set(0,-hy,-hz);torso.add(pipe_)} // Trillerpfeife am Band, hängt am Rumpf
   let ph=o.ph??rnd()*6;
   /* Emotes bewegen Rumpf, Kopf und Arme. Offene Hand, Faust und Daumen entstehen beim ersten Emote, sonst greift die Hand den Lenker */
   let mood='',next='',mt=0,free=false,fx=null; // fx: was sich bei einem Emote frei bewegt, etwa Konfetti
@@ -182,12 +188,13 @@ const rider=(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})=>{
   const _hp=new V3(),_qh=new T.Quaternion(),_h=new V3(),_n=new V3(),_o=new V3(),_x=new V3(),_y=new V3(),_z=new V3(),_mm=new T.Matrix4(),_qa=new T.Quaternion(),_q0=new T.Quaternion(),
    facing=(q,y,z)=>{_y.set(...y).normalize();_z.set(...z).addScaledVector(_y,-_y.dot(_z.set(...z))).normalize();return q.setFromRotationMatrix(_mm.makeBasis(_x.crossVectors(_y,_z),_y,_z))};
   const wakeUp=()=>{const mat=paintM();for(const a of arms){const H=new T.Group();for(const[n,G]of Object.entries(freeHand(a.s,{skin,K,A,long,nude}))){const q=a[n]=new T.Mesh(G,mat);q.castShadow=true;H.add(q)}H.scale.setScalar(1.12*(W?.92:1));a.H=H;B.add(H)}};
-  const rest=()=>{free=false;clear();hips.rotation.x=lean*.4;nod(lean);hd.rotation.set(.1+lean*.15,0,0);for(const a of arms){const[S,E,H]=a.rest;lie(a.ua,S.x,S.y,S.z,E.x,E.y,E.z,a.pole);lie(a.la,E.x,E.y,E.z,H.x,H.y,H.z,a.pole);a.grip.scale.setScalar(1);a.grip.position.set(a.hx,hand[1],hand[2]);if(a.H)a.H.visible=false}};
+  const rest=()=>{free=false;clear();if(pipe_)pipe_.visible=true;hips.rotation.x=lean*.4;nod(lean);hd.rotation.set(.1+lean*.15,0,0);for(const a of arms){const[S,E,H]=a.rest;lie(a.ua,S.x,S.y,S.z,E.x,E.y,E.z,a.pole);lie(a.la,E.x,E.y,E.z,H.x,H.y,H.z,a.pole);a.grip.scale.setScalar(1);a.grip.position.set(a.hx,hand[1],hand[2]);if(a.H)a.H.visible=false}};
   const hush=()=>{mood=next='';if(free)rest()};
   const act=dt=>{const E=EMOTES[mood];mt+=dt;if(mt<0)return;
     if(mt>=E.len){mood=next;next='';mt=0;if(!mood)hush();return}
+    if(pipe_)pipe_.visible=E.fx?.of!=='pfeife';
     if(!arms[0].H)wakeUp();free=true;
-    const w=smooth(mt,0,.42)*(1-smooth(mt,E.len-.48,E.len)),up=(E.sit||0)*w,R_=2*UA,L=lean-up,c=Math.cos(L),i=Math.sin(L);
+    const w=smooth(mt,0,.42)*(1-smooth(mt,E.len-.48,E.len)),up=(E.sit?.call?E.sit(mt):E.sit||0)*w,R_=2*UA,L=lean-up,c=Math.cos(L),i=Math.sin(L);
     hips.rotation.x=lean*.4-up*.35;nod(L);const eyes=E.look?.(mt)||[0,E.turn||0];hd.rotation.set(.1+lean*.15-up*.15+eyes[0]*w,eyes[1]*w,(eyes[2]||0)*w);
     for(const a of arms){const s=a.s,sy=hy+a.ry*c-a.rz*i,sz=hz+a.ry*i+a.rz*c,p=E.arm(s,mt),v=p?w:0;
       _h.set(a.hx,a.wy,a.wz);_o.copy(a.pole);facing(_q0,[0,-.3,1],[0,-1,0]);
@@ -215,7 +222,7 @@ const fabric=({J,A,K,S,o,plain,baggy,top,long,W,skin,hair,beard})=>{
       const c=lay(S,warm,.9*gauss(q,1,.1)*smooth(cs,.2,.9));return dim(c,1-.22*smooth(hem+.035-q,0,.035)-.06*gauss(q,.86,.05)*gauss(Math.abs(Math.sin(a)),.55,.2)*(cs>0?1:0)+.02*Math.sin(a*2))}
     const q=(v-.5)/.475;if(q>top){const h=q-top;let c=white;if(kind==='ringel')c=Math.floor(h/.062)%2?J:A;else if(kind==='hoch')c=h<.05?J:A;else if(kind==='mittel'&&(h>.03&&h<.065||h>.085&&h<.1))c=A;return dim(c,1-.05*(Math.floor(u*56)%2)-.14*smooth(q,.9,1))}
     const c=lay(S,warm,.9*gauss(q,0,.09)*smooth(cs,.2,.9));return dim(c,1-.2*smooth(q,top-.025,top)-.07*gauss(q,.09,.03)*smooth(cs,.3,.9)-.05*gauss(Math.sin(a),0,.12)*(cs<0?gauss(q,.3,.2):-.6*gauss(q,.35,.3)))};
-  return[[F_ARM,arm],[F_LEG,leg],[F_HEAD,headPaint(W,skin,hair,beard)]]};
+  return[[F_ARM,arm],[F_LEG,leg],[F_HEAD,headPaint(W,skin,hair,beard,o)]]};
 const ARM_E=.319/.575;
 /* Kopf mit Frisur, Brille und Helm. mK = Kopf, mN = Hals und Rücken in Neutralhaltung */
 const buildHead=(M,{W,beard,hair,skin,accent,jersey,o,mK,mN})=>{
@@ -241,9 +248,14 @@ const buildHead=(M,{W,beard,hair,skin,accent,jersey,o,mK,mN})=>{
   if(H==='bob'||H==='offen'){const c=curve(H==='bob'?[[-.112,.066,.02,.088],[-.095,.082,.03,.106],[-.05,.0845,.03,.112],[0,.081,.022,.108],[.035,.077,.02,.102]]:[[-.12,.062,.0,.105],[-.09,.077,.012,.112],[-.05,.081,.02,.111],[0,.08,.02,.106],[.035,.077,.02,.102]]); // offene Schale um Hinterkopf und Seiten
    const g=hull((y,p)=>p.set(0,y,-.004),c,range(9,H==='bob'?-.112:-.12,.035),30,FRONT,{dir:UP,open:1,turn:q=>1.2+q*(TAU-2.4),bump:(t,a)=>1+.012*Math.sin(a*17)});M.put(strands(g,17),{c:hair,f:HF,b:2},mK)}
   if(H==='offen')lock([[.0,-.075,.06,.02],[-.03,-.135,.082,.026],[-.062,-.2,.092,.024],[-.1,-.275,.09,.021],[-.148,-.35,.08,.015],[-.163,-.372,.07,.005],[-.164,-.374,.01,.002]],0,17);
-  if(H!=='bob'&&H!=='offen'){const g=hull((y,p)=>p.set(0,y,0),curve([[-.066,.045,.02,.074],[-.055,.062,.02,.0885],[-.03,.0705,.02,.0955],[0,.0735,.02,.1],[.035,.0755,.02,.1015]]),range(6,-.066,.035),24,FRONT,{dir:UP,open:1,turn:q=>2.02+q*(TAU-4.04)});M.put(strands(g,21),{c:hair,f:HF,b:2},mK)} // kurzes Haar im Nacken
+  if(H!=='bob'&&H!=='offen'&&H!=='licht'){const g=hull((y,p)=>p.set(0,y,0),curve([[-.066,.045,.02,.074],[-.055,.062,.02,.0885],[-.03,.0705,.02,.0955],[0,.0735,.02,.1],[.035,.0755,.02,.1015]]),range(6,-.066,.035),24,FRONT,{dir:UP,open:1,turn:q=>2.02+q*(TAU-4.04)});M.put(strands(g,21),{c:hair,f:HF,b:2},mK)} // kurzes Haar im Nacken
+  if(H==='licht'){const n=56,m=11,v=[],uv=[],ix=[]; // dünnes Haar über hoher Stirn, nach hinten gekämmt. Die Kante folgt THIN, genau wie die gemalte Kopfhaut darunter
+   for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){const a=(i/n-.5)*TAU,y=mix(thinAt(Math.abs(a)),.1124,1-(1-j/m)**1.5),r=y<0?SKULL(y)[0]/.0725:Math.sqrt(1-(y/.1125)**3),c=Math.cos(a),s=Math.sin(a),u=.0005+(.0065+.0022*Math.sin(s*r*44+Math.sin(c*5)))*smooth(j/m,0,.3);
+     const e=1+u/.085;v.push(s*r*.0768*e,y+u*Math.max(0,1-r)+.0005,c*r*(c>0?.0905:.1)*e);uv.push(i/n,j/m);if(j<m&&i<n){const q=j*(n+1)+i;ix.push(q,q+1,q+n+1,q+1,q+n+2,q+n+1)}}
+   const g=new T.BufferGeometry(),c=[];g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);sleek(g,m+1,n);
+   for(let i=0;i<v.length;i+=3){const q=.88+.14*Math.sin(v[i]*520+Math.sin(v[i+2]*40)*1.5);c.push(q,q,q)}g.setAttribute('color',new T.Float32BufferAttribute(c,3));M.put(g,{c:hair,f:HF,b:2},mK)}
   // Kinnriemen liegen auf der Haut
-  for(const s of[-1,1]){const st=(...q)=>on(pipe(q.map(([a,y,u])=>surf(s*a,y,u)),.0023,14,5),0x15181c,PLUM);st([1.12,.035,.004],[1.24,-.01,.003],[1.32,-.05,.003],[1.05,-.085,.003],[.55,-.104,.004],[0,-.1105,.004]);st([2.05,.03,.012],[1.75,-.02,.012],[1.32,-.05,.004])}
+  if(o.helmet!=='ohne')for(const s of[-1,1]){const st=(...q)=>on(pipe(q.map(([a,y,u])=>surf(s*a,y,u)),.0023,14,5),0x15181c,PLUM);st([1.12,.035,.004],[1.24,-.01,.003],[1.32,-.05,.003],[1.05,-.085,.003],[.55,-.104,.004],[0,-.1105,.004]);st([2.05,.03,.012],[1.75,-.02,.012],[1.32,-.05,.004])}
   // Augen, nur ohne Brille zu sehen
   if(o.lens==='ohne')for(const s of[-1,1]){const x=s*.031,y=.0025,z=.0598,R_=.0128,lid=(t,rot,c,r)=>on(new T.SphereGeometry(r,16,7,0,TAU,0,t).rotateX(rot).rotateY(s*.12),c,SKIN,x,y,z);on(ball(R_,R_,R_,16),0xf3efe8,[.25,0,.7],x,y,z);
    const disc=(r,c,d)=>on(new T.CircleGeometry(r,16).translate(0,0,d).rotateY(s*.03),c,[.2,0,.8],x,y,z);disc(.0058,0x5b3d26,.0131);disc(.0029,0x0c0a09,.0134);on(new T.CircleGeometry(.0011,8),0xffffff,[.2,0,1],x+.0018,y+.002,z+.0137);
@@ -254,7 +266,7 @@ const buildHead=(M,{W,beard,hair,skin,accent,jersey,o,mK,mN})=>{
    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();M.put(g,{c:lens,f:lf,b:2},mK);
    const fr=o.lens&&o.lens!=='dunkel'?'#f3f1ea':'#15181c',rim=[];for(let i=0;i<=n;i+=2)rim.push(pt(i,1));on(pipe(rim,.0028,26,6),fr,GLOSS);
    for(const s of[-1,1])on(pipe([[s*.0768,.027,.03],[s*.0785,.024,.012],[s*.0775,.02,-.012],[s*.074,.012,-.034]],t=>.0032-.001*t,6,6),fr,GLOSS)}
-  helmet(M,{o,accent,jersey,mK})};
+  if(o.helmet!=='ohne')helmet(M,{o,accent,jersey,mK})};
 
 /* Helm: innen dunkle Kappe, außen Rippen und Rand. So sind die Lüftungsschlitze echte Öffnungen */
 const helmet=(M,{o,accent,jersey,mK})=>{

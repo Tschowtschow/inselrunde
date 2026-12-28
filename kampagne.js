@@ -32,8 +32,9 @@ const WHO={
  piet:{name:'Piet',rolle:'Mechaniker',skin:'#e6b792',hair:'#a8522a',top:'#3b5a6b',line:'#f7c62f',cut:'kurz',bart:1,kappe:'#d8402b',back:'#bcd6c6'},
  viktor:{name:'Viktor Stahl',rolle:'Team Orkan',skin:'#e0b08e',hair:'#4a4d52',top:'#23272b',line:'#8fa3b5',cut:'kurz',bart:0,brille:1,back:'#b9c0c8'},
  du:{name:'',rolle:'',back:'#ffd24a'}};
+if(self.jochen)WHO.jochen=self.jochen.who;
 const CUT={nadia:'zopf',henrike:'bob',suki:'dutt',vega:'zopf'};
-for(const c of CAST){const h=n=>'#'+n.toString(16).padStart(6,'0');WHO[c.id]={name:c.name,rolle:c.typ,skin:c.look[2],hair:c.look[3],top:h(c.look[0]),line:h(c.look[1]),cut:CUT[c.id]||'kurz',bart:c.look[4].beard==='bart',back:{rocco:'#e9b0a0',alwin:'#d8c7a4',jonte:'#c9dfa8'}[c.id]||'#c4d3e6'}}
+for(const c of CAST){if(WHO[c.id])continue;const h=n=>'#'+n.toString(16).padStart(6,'0');WHO[c.id]={name:c.name,rolle:c.typ,skin:c.look[2],hair:c.look[3],top:h(c.look[0]),line:h(c.look[1]),cut:CUT[c.id]||'kurz',bart:c.look[4].beard==='bart',back:{rocco:'#e9b0a0',alwin:'#d8c7a4',jonte:'#c9dfa8'}[c.id]||'#c4d3e6'}}
 const me=()=>{const f=api.fit();return{...WHO.du,name:api.name(),skin:f.cSkin,hair:f.cHair,top:f.cJersey,line:f.cAccent,cut:f.figur==='frau'?({kurz:'kurz',bob:'bob',dutt:'dutt'}[f.hair]||'zopf'):'kurz',bart:f.beard==='bart'}};
 const who=id=>id==='du'?me():WHO[id];
 /* Porträt als kleine Zeichnung */
@@ -41,9 +42,12 @@ const face=(id,size)=>{const p=who(id),dark='#2a211d',e=el('span',{className:'po
  const back={zopf:`<path d="M66 34q20 4 15 40q-4 8-9 1q3-22-9-30z" fill="${p.hair}"/>`,dutt:`<circle cx="50" cy="13" r="9" fill="${p.hair}"/>`,bob:`<path d="M27 40q0-26 23-26t23 26v20q-6 6-12 2H39q-6 4-12-2z" fill="${p.hair}"/>`}[p.cut]||'';
  e.innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${p.back}"/><circle cx="78" cy="24" r="34" fill="#fff" opacity=".22"/>${back}<path d="M12 104q2-28 26-31h24q24 3 26 31z" fill="${p.top}"/><path d="M37 73q13 15 26 0l3 3q-16 19-32 0z" fill="${p.line}"/><path d="M42 58h16v17q-8 8-16 0z" fill="${p.skin}"/><path d="M42 64q8 7 16 0v5q-8 7-16 0z" fill="#000" opacity=".14"/><ellipse cx="30.500" cy="46" rx="3.500" ry="5" fill="${p.skin}"/><ellipse cx="69.500" cy="46" rx="3.500" ry="5" fill="${p.skin}"/><path d="M31 40q0-21 19-21t19 21q0 28-19 28t-19-28z" fill="${p.skin}"/>`
  +(p.bart?`<path d="M31 45q3 7 9 7q10-4 20 0q6 0 9-7q0 25-19 25t-19-25z" fill="${p.hair}"/>`:'')
- +`<path d="M29 41q-2-26 21-26t21 26q-5-12-13-13q-12 5-22 1q-5 3-7 12z" fill="${p.hair}"/>`+(p.kappe?`<path d="M29 33q0-19 21-19t21 19q-21-8-42 0z" fill="${p.kappe}"/><path d="M29 33q21-9 45 2q-22-3-45-2z" fill="${p.kappe}" stroke="#0003"/>`:'')
- +`<circle cx="42" cy="44" r="2.300" fill="${dark}"/><circle cx="58" cy="44" r="2.300" fill="${dark}"/><path d="M37.500 39q4-3 8-1M54.500 38q4-2 8 1" fill="none" stroke="${dark}" stroke-width="1.800" stroke-linecap="round"/><path d="M50 46l-2 6h4" fill="none" stroke="#0004" stroke-width="1.500"/><path d="M43 57q7 6 14 0" fill="${p.bart?'#fff6e6':'none'}" stroke="${dark}" stroke-width="1.800" stroke-linecap="round"/>`
- +(p.brille?`<g fill="#fff3" stroke="${dark}" stroke-width="1.700"><circle cx="42" cy="44.500" r="6"/><circle cx="58" cy="44.500" r="6"/><path d="M48 44h4"/></g>`:'')+'</svg>';return e};
+ +(p.cut==='licht'?`<path d="M32 42q-1-26 18-26q19 0 18 26z" fill="${p.skin}"/><path d="M30.500 47q-4-13 1-23q3-4 5-4q-3 7-2.500 13q0 8-3.500 14zM69.500 47q4-13-1-23q-3-4-5-4q3 7 2.500 13q0 8 3.500 14z" fill="${p.hair}"/><path d="M33 27q2-13 17-13q15 0 17 13q-3-5-7-6q-3 .5-4 3q-5-3-11-.5q-2-2.500-5-2.500q-4 1-7 6z" fill="${p.hair}"/><path d="M41 18.500q4-2 9-2M53 17q4 .5 7 2" fill="none" stroke="#fff3" stroke-width="1"/>`
+  :`<path d="M29 41q-2-26 21-26t21 26q-5-12-13-13q-12 5-22 1q-5 3-7 12z" fill="${p.hair}"/>`)+(p.kappe?`<path d="M29 33q0-19 21-19t21 19q-21-8-42 0z" fill="${p.kappe}"/><path d="M29 33q21-9 45 2q-22-3-45-2z" fill="${p.kappe}" stroke="#0003"/>`:'')
+ +`<circle cx="42" cy="44" r="2.300" fill="${dark}"/><circle cx="58" cy="44" r="2.300" fill="${dark}"/><path d="M37.500 39q4-3 8-1M54.500 38q4-2 8 1" fill="none" stroke="${dark}" stroke-width="1.800" stroke-linecap="round"/><path d="M50 46l-2 6h4" fill="none" stroke="#0004" stroke-width="1.500"/><path d="M43 ${p.alter?'58.500q7-1.500 14-.5':'57q7 6 14 0'}" fill="${p.bart?'#fff6e6':'none'}" stroke="${dark}" stroke-width="1.800" stroke-linecap="round"/>`
+ +(p.brille?`<g fill="#fff3" stroke="${dark}" stroke-width="1.700"><circle cx="42" cy="44.500" r="6"/><circle cx="58" cy="44.500" r="6"/><path d="M48 44h4"/></g>`:'')
+ +(p.alter?`<g fill="none" stroke="#0002" stroke-width="1.100" stroke-linecap="round"><path d="M43 32q7-1.500 14 0M41 54q-1.500 2-1.300 4M59 54q1.500 2 1.300 4"/></g><path d="M37 38.500q4-3.500 8.500-.5M54.500 38q4.500-3 8.500.5" fill="none" stroke="${p.brauen||p.hair}" stroke-width="2.600" stroke-linecap="round"/>`:'')
+ +(p.pfeife?'<path d="M38 74q3 13 12 15q9-2 12-15" fill="none" stroke="#23272b" stroke-width="1.800"/><g stroke="#6d5712" stroke-width=".8"><path d="M45 88h12v4.500h-4.500a5 5 0 1 1-7.500-4.500z" fill="#f0bf35"/><circle cx="48.500" cy="92.500" r="1.800" fill="#5a4a16"/></g>':'')+'</svg>';return e};
 
 /* ================= Kapitel ================= */
 const{CHAPTERS,RACE,PLAUSCH,HINTEN}=self.kapitel();
@@ -109,7 +113,9 @@ const step=()=>{if(!scene)return;if(++scene.i>=scene.lines.length)return end();d
 $('stNext').onclick=step;$('stSkip').onclick=end;$('dStory').addEventListener('close',()=>{if(scene)end()});
 /* Funk während der Fahrt */
 let funkT=0;
-const funk=(id,t)=>{$('fuFace').replaceChildren(face(id,54));$('fuName').textContent=who(id).name;$('fuText').textContent=text(t);$('funk').hidden=false;funkT=Math.max(6,t.length/11);sound.ping('schritt')};
+const funk=(id,t)=>{$('fuFace').replaceChildren(face(id,54));$('fuName').textContent=who(id).name;$('fuText').textContent=text(t);$('funk').hidden=false;funkT=Math.max(6,t.length/11);
+ if(id==='jochen'){for(const q of self.jochen.pfiff)sound.tone(...q);api.BOTS.find(b=>b.rival===id)?.r.emote('pfeife')}else sound.ping('schritt')}; // fährt Jochen gerade mit, pfeift er auch zu sehen
+const coach=self.jochen?.coach({cfg:api.cfg,ride,work:api.work,funk});
 const quietRadio=()=>{funkT=0;$('funk').hidden=true;$('mission').hidden=true};
 
 /* ================= Ablauf ================= */
@@ -158,7 +164,7 @@ const mineAt=d=>{const f=Math.max(0,d)/100,i=Math.min(run.mine.length-1,Math.flo
 let paintT=0;
 function tick(dt){
  if(funkT>0&&(funkT-=dt)<=0)$('funk').hidden=true;
- if(!run){if(!armed)return;const id=api.way();if(id!==tourOf(armed).id){armed=null;return}if(ride.test||ride.d>40)return;begin()}
+ if(!run){coach?.(dt);if(!armed)return;const id=api.way();if(id!==tourOf(armed).id){armed=null;return}if(ride.test||ride.d>40)return;begin()}
  if(ride.test||api.way()!==run.q.id){drop();armed=null;return}
  const{m,len}=run;if(live.trainer)run.real+=dt;
  const part=m.typ==='training'?ride.t/run.total:ride.d/len;if(run.radio.length&&part>=run.radio[0][0]){const[,id,t]=run.radio.shift();funk(id,t);run.still=0}
@@ -205,7 +211,7 @@ function finish(r){
   keep();o.points=skill.total()-had; // erst merken, dann auszahlen
   for(const[n,t]of book)o.coins+=konto.earn(n,t);if(r.ok&&m.id)konto.count('mission');
   if(m.gabe&&r.ok&&fresh){if(konto.unlock(m.gabe.id))o.gabe=m.gabe.text;else o.coins+=konto.earn(100,'Belohnung: '+m.name)}
-  if(last){const c=CHAPTERS.find(c=>c.missions.includes(m));o.chapter=c;if(konto.unlock(c.preis.id))o.gift=c.preis.text;else o.coins+=konto.earn(300,'Kapitel: '+c.name)}}
+  if(last){const c=CHAPTERS.find(c=>c.missions.includes(m));o.chapter=c;if(konto.unlock(c.preis.id)){o.gift=c.preis.text;o.wo=c.preis.wo}else o.coins+=konto.earn(300,'Kapitel: '+c.name)}}
  sound.ping(r.ok?'sieg':'zweiter');
  const lines=!counts?[['marga','Schöne Probefahrt. Gewertet wird aber nur, was du ganz mit dem Trainer fährst.']]:r.ok?m.gut:m.schlecht;
  api.hold(()=>{api.open('',m.id?'Kampagne':'Liga');if(lines)show(lines,()=>{})})}
@@ -218,7 +224,7 @@ const lead=m=>m.gegen||(HINTEN[m.wen]?0:m.wen)||m.vor?.[0][0]||'marga';
 const chips=(...l)=>el('ul',{className:'chips'},...l.map(textContent=>el('li',{textContent})));
 const outcome=()=>{if(!result)return[];const o=result;result=null;const b=[];
  if(o.season)b.push((o.season.move>0?'Aufgestiegen in die '+liga.name+'!':o.season.move<0?'Abgestiegen in die '+liga.name+'.':'Die Saison ist zu Ende: Platz '+o.season.place+'.')+(o.season.coins?' Dafür gibt es '+coin(o.season.coins)+'.':''));
- if(o.chapter)b.push('Kapitel „'+o.chapter.name+'“ geschafft!'+(o.gift?' Du bekommst '+o.gift+'. Du findest das Teil in der Garage.':''));
+ if(o.chapter)b.push('Kapitel „'+o.chapter.name+'“ geschafft!'+(o.gift?' Du bekommst '+o.gift+'. '+(o.wo||'Du findest das Teil in der Garage.'):''));
  if(o.gabe)b.push('Neu in deiner Garage: '+o.gabe+'.');
  if(o.counts&&!o.ok&&o.m.id)b.push(o.m.typ==='etappe'?'Beim nächsten Versuch reicht es, wenn du auf der Etappe vor '+who(o.m.gegen).name+' ins Ziel kommst.':o.m.typ==='locker'?'Bleib beim nächsten Versuch von Anfang an deutlich unter der Grenze.':'Beim nächsten Versuch ist das Ziel etwas leichter.');if(o.points)b.push('+'+o.points+' Fähigkeitspunkte.');if(o.coins)b.push('+'+coin(o.coins)+'.');
  return[el('div',{className:'loot'},el('h3',{},(o.m.name||'Ligarennen')+(o.counts?o.ok?' geschafft ':' noch nicht geschafft':', Probefahrt'),...(o.counts&&o.ok&&o.m.id?[star(o.stars)]:[])),el('p',{textContent:[...o.facts,...b].join(' ')}))]};

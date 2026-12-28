@@ -9,6 +9,7 @@
      groesse(w,h,fw,fh)       Fenster und davon freie Fläche links oben, in CSS-Bildpunkten
      zeichne()                ein Bild
      halte(o)        merkt sich die Shader von o. Sonst wirft three.js sie mit dem letzten Fahrer weg und übersetzt sie beim nächsten Teil neu, das ist der teuerste Schritt beim Anprobieren
+     vor(fahrer)     vorbereiten, damit das erste Öffnen nicht stockt
      andereRaeder()  nach einem Kauf: Räder an der Wand neu aussuchen
      neu()           nach dem Verlust der Grafikkarte: alles neu malen */
 self.radladen=({T,R,std,bikes})=>{
@@ -116,4 +117,6 @@ return{buehne,halte,get env(){return env.texture},
   const w=Math.min(W,frei[0]+24),h=Math.min(H,frei[1]+24);R.setScissor(0,H-h,w,h);R.setScissorTest(true); // hinter dem Fenster mit den Waren sieht man nichts, dort wird auch nichts gezeichnet
   try{if(alt)backen();R.render(buehne,K)}finally{R.setScissorTest(false);R.toneMappingExposure=e}},
  andereRaeder(){for(const k in wand){wand[k].traverse(q=>{if(q.isMesh)q.geometry.dispose()});raum.remove(wand[k]);delete wand[k]}alt=true},
+ /* Auf der Startseite schon im Hintergrund: Raum aufbauen, dann die Shader übersetzen lassen, wo der Browser es kann nebenher */
+ vor(fahrer){if(raeume.laden)return;an(true);setTimeout(()=>{R.compileAsync(raum,K).then(()=>halte(raum)).catch(()=>{});R.compileAsync(fahrer,K,buehne).catch(()=>{})},600)},
  neu(){spiegeln();sonne.shadow.map?.dispose();sonne.shadow.map=null;hinten.material.uniforms.b.value?.dispose();hinten.material.uniforms.b.value=null;alt=true}}};
