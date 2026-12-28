@@ -242,6 +242,16 @@ body.jubel .low>:not(#msg){display:none!important}body.jubel *{cursor:pointer}
 #woFlow{list-style:none;margin:0 0 14px;padding:0;font-variant-numeric:tabular-nums}#woFlow li{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:2px solid #f3dfbd}#woFlow li>b{flex:none;min-width:42px;font-size:19px}#woFlow li>span{display:grid;gap:2px}#woFlow li>span>span{border-left:6px solid var(--c);padding-left:9px;line-height:1.25}
 @media(max-width:699px){#dWork{padding:14px 12px 0}#dWork .dh{margin:-14px -12px 10px}.wk{display:block;position:relative}#woLeft,#woRight{height:100%}#woRight{border:0;padding-left:3px}#dWork:not(.one) #woRight,#dWork.one #woLeft{display:none}#dWork.one #woBack{display:block}
  .chipset>b{display:none}.chipset{margin-right:-3px}.chipset>div{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:3px;margin:-3px}.goals{grid-template-columns:1fr 1fr}.goals button{padding:10px 10px 10px 12px;justify-content:flex-start}.goals b{padding-right:24px;font-size:18px}.goals span{right:10px}#woFacts{grid-template-columns:1fr 1fr}#woPic svg{height:96px}}
+/* Trainingsplan, siehe plan.js */
+.pcard{display:flex;align-items:center;gap:14px;width:100%;min-height:84px;margin:0 0 6px;padding:8px 14px;text-align:left;line-height:1.25;background:#ffd24a}.pcard:hover{background:#f7c62f}.pcard b{display:block;font-size:19px}.pcard small{font-size:15px;font-weight:500}.pcard .portrait{border-width:3px}
+.pjo{margin-bottom:16px}.pjo .sagt{font-size:20px;font-weight:700;line-height:1.25}.pjo p:last-child{margin-bottom:0}
+.pday>b{display:block;font-size:24px;line-height:1.2}.pday .ppic{display:block;width:100%;height:64px;margin:10px 0 6px}.pday .bar{margin-top:12px}.pday .bar button:not(.go){background:var(--paper)}.pday .pweeks{margin:10px 0 0}
+.punit{display:grid;grid-template-columns:auto 1fr clamp(56px,16vw,150px);gap:12px;align-items:center;width:100%;min-height:62px;padding:8px 10px;border-top:2px solid #f3dfbd;border-radius:0;background:none;text-align:left;line-height:1.25}button.punit:hover{background:#f3dfbd}.punit b,.punit small{display:block}.punit small{font-size:14px;font-weight:500}.punit .pst{color:#8a4b00;font-weight:700}.punit.done .pst{color:#17693f}.punit.weg>.ppic,.punit.weg>span>:not(.pst){opacity:.55}
+.punit>i{display:grid;place-content:center;width:36px;height:36px;border-radius:50%;background:#f3dfbd;font-style:normal;font-weight:700;font-size:15px}.punit.done>i{background:#17693f;color:#fff}.punit .ppic{width:100%;height:26px}#dPlan .week .frei i{background:none;border:2px solid #f3dfbd}#dPlan .week{max-width:440px}
+.pweeks{display:grid;gap:6px;text-align:center;font-size:14px;margin:0 0 8px}.pweeks span{display:flex;align-items:flex-end;height:84px}.pweeks i{position:relative;display:block;width:100%;background:#8cc5ca;border-radius:4px 4px 0 0;overflow:hidden}.pweeks .ruhe i{background:#a9d3ae}.pweeks .ende i{background:#ffb59f}.pweeks em{position:absolute;inset:auto 0 0;background:var(--ink)}.pweeks .now{font-weight:700}
+.pnews{border:3px solid #ffd24a;border-radius:12px;padding:10px 14px;margin:0 0 14px}.pnews ul{margin:4px 0 0;padding-left:20px}.pweeks .aus i{background:#d8cdb4}
+#dPlan details{border-top:2px solid #f3dfbd}#dPlan summary{text-decoration:none;display:block;padding:10px 4px;min-height:44px;font-weight:700;cursor:pointer}#dPlan summary::before{content:'▸ '}#dPlan [open]>summary::before{content:'▾ '}#dPlan summary small{display:block;font-weight:500;font-size:14px}
+.pchips{display:flex;flex-wrap:wrap;gap:6px}.pchips button{flex:1 1 auto;padding:0 12px;background:#f3dfbd}.pform [aria-pressed=true],.pform .goals [aria-pressed=true]:hover{background:var(--ink);color:#fff}.pchips button:disabled{opacity:.4}.pform .goals button{padding-right:14px}.pform .set{margin-top:16px}.pform .fine{margin:8px 0 0}.pform .loot{margin:18px 0 0}
 @media(max-height:480px){#woPic svg{height:64px}.goals button{min-height:60px}}
 @media(max-width:699px){#start h1{font-size:46px}#sTop{gap:8px}#sTop .card{padding:4px!important;min-height:52px;min-width:52px;justify-content:center}#sTop .card>span:not(.face){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#sNav{grid-template-columns:repeat(4,1fr);gap:6px}#sNav .card{flex-direction:column;justify-content:center;gap:6px;min-height:86px;padding:8px 4px;text-align:center}#sNav svg{width:32px;height:32px}#sNav b{font-size:clamp(14px,4.1vw,18px)}#sNav small{display:none}.rpic{height:clamp(120px,calc(100dvh - 650px),176px)}}
 @media(min-width:700px){#start{grid-template:"title top" max-content "ride nav" max-content "foot foot" 1fr / minmax(0,1fr) minmax(0,1fr);padding:14px 20px 0}#sNav,#sRide{align-self:start}.foot{align-self:end}.foot button{width:min(440px,100%)}}
@@ -332,8 +342,8 @@ body.garage #hud{visibility:hidden}
   <nav id="sNav" aria-label="Bereiche"><button id="bCareer" class="card" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.500H3.500c0 3.500 1.500 5 4 5M17 5.500h3.500c0 3.500-1.500 5-4 5M12 14v4M8 20.500h8M9.500 18h5"/></svg><span><b>Karriere</b><small id="oCareer"></small></span></button><button id="bProgress" class="card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-7M21.500 20H2.500"/></svg><span><b>Fortschritt</b><small id="oZiel"></small></span></button><button id="bGarageStart" class="card" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.500" cy="16" r="4"/><circle cx="18.500" cy="16" r="4"/><path d="M5.500 16l4-8h6.500l3 8M9.500 8l3.500 8 3.500-7M5.500 16H13M8 5.500h3M16 8l-.6-2.500H18"/></svg><span><b>Garage</b><small id="oGarage"></small></span></button><button id="bShopStart" class="card" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 8h15l1 12.500h-17zM8.500 10.500V7a3.500 3.500 0 0 1 7 0v3.500"/></svg><span><b>Shop</b><small id="oShop"></small></span></button><button id="bFreunde" class="card" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.500" cy="8" r="3.500"/><path d="M2 20c0-4 2.800-6.500 6.500-6.500S15 16 15 20M15.500 4.800a3.500 3.500 0 0 1 0 6.400M18 14c2.500.8 4 3 4 6"/></svg><span><b>Mit Freunden</b><small>Einladen und zusammen fahren</small></span></button></nav>
   <div class="foot"><div id="fresh" hidden><b>Eine neue Version ist da.</b><button id="bFresh">Neu laden</button></div><p id="loadmsg" role="status">Die Insel lädt im Hintergrund.</p><p id="sMsg" role="status"></p><button id="bPairGo" class="go" hidden>Trainer verbinden</button><button id="sGo" class="go">Losfahren</button></div>
 </main>
-<script src="accounts.js?v=20261231b"></script>
-<script src="startbild.js?v=20261231b"></script>
+<script src="accounts.js?v=20261231c"></script>
+<script src="startbild.js?v=20261231c"></script>
 <div id="hud">
   <div class="top">
     <div class="left"><div class="nums">
@@ -467,47 +477,48 @@ body.garage #hud{visibility:hidden}
   <header><div class="gh"><h2 id="gTitle" tabindex="-1" autofocus></h2><p id="gPurse"></p><button id="gOther"></button><button data-close class="x" aria-label="Schließen">✕</button></div><div class="tabs" id="gTabs" role="tablist"></div><dl id="gStats"></dl></header>
   <div id="gBody" role="tabpanel"></div><div id="gBuy" hidden><p id="gBuyText" role="status"></p><button id="gBuyGo" class="go"></button></div></div></dialog>
 
-<script src="tiere.js?v=20261231b"></script>
-<script src="tiere-formen.js?v=20261231b" async></script>
+<script src="tiere.js?v=20261231c"></script>
+<script src="tiere-formen.js?v=20261231c" async></script>
 <script src="three.min.js?v=0.160.0"></script>
-<script src="leistung.js?v=20261231b"></script>
-<script src="welt.js?v=20261231b"></script>
-<script src="welt-deko.js?v=20261231b"></script>
-<script src="welt-strassen.js?v=20261231b"></script>
-<script src="frankfurt.js?v=20261231b"></script>
-<script src="strecken.js?v=20261231b"></script>
-<script src="trikots.js?v=20261231b"></script>
-<script src="eastereggs.js?v=20261231b"></script>
-<script src="aufgaben.js?v=20261231b"></script>
-<script src="jochen.js?v=20261231b"></script>
-<script src="emotes.js?v=20261231b"></script>
-<script src="raeder.js?v=20261231b"></script>
-<script src="fahrer.js?v=20261231b"></script>
-<script src="radladen.js?v=20261231b"></script>
-<script src="album.js?v=20261231b"></script>
-<script src="publikum.js?v=20261231b"></script>
-<script src="nordstadt.js?v=20261231b"></script>
-<script src="bergwertung.js?v=20261231b"></script>
-<script src="wertung.js?v=20261231b"></script>
-<script src="liga.js?v=20261231b"></script>
-<script src="rundfahrt.js?v=20261231b"></script>
-<script src="kapitel.js?v=20261231b"></script>
-<script src="faehigkeiten.js?v=20261231b"></script>
-<script src="kampagne.js?v=20261231b"></script>
-<script src="rennen.js?v=20261231b"></script>
-<script src="insel.js?v=20261231b"></script>
-<script src="geist.js?v=20261231b"></script>
-<script src="powerups.js?v=20261231b"></script>
-<script src="formkurve.js?v=20261231b"></script>
-<script src="loeschen.js?v=20261231b"></script>
-<script src="karriere.js?v=20261231b"></script>
-<script src="ereignisse.js?v=20261231b"></script>
-<script src="treffen.js?v=20261231b"></script>
-<script src="freunde.js?v=20261231b"></script>
-<script src="workouts.js?v=20261231b"></script>
-<script src="bonus.js?v=20261231b"></script>
-<script src="auswahl.js?v=20261231b"></script>
-<script src="tempogruppe.js?v=20261231b"></script>
+<script src="leistung.js?v=20261231c"></script>
+<script src="welt.js?v=20261231c"></script>
+<script src="welt-deko.js?v=20261231c"></script>
+<script src="welt-strassen.js?v=20261231c"></script>
+<script src="frankfurt.js?v=20261231c"></script>
+<script src="strecken.js?v=20261231c"></script>
+<script src="trikots.js?v=20261231c"></script>
+<script src="eastereggs.js?v=20261231c"></script>
+<script src="aufgaben.js?v=20261231c"></script>
+<script src="jochen.js?v=20261231c"></script>
+<script src="emotes.js?v=20261231c"></script>
+<script src="raeder.js?v=20261231c"></script>
+<script src="fahrer.js?v=20261231c"></script>
+<script src="radladen.js?v=20261231c"></script>
+<script src="album.js?v=20261231c"></script>
+<script src="publikum.js?v=20261231c"></script>
+<script src="nordstadt.js?v=20261231c"></script>
+<script src="bergwertung.js?v=20261231c"></script>
+<script src="wertung.js?v=20261231c"></script>
+<script src="liga.js?v=20261231c"></script>
+<script src="rundfahrt.js?v=20261231c"></script>
+<script src="kapitel.js?v=20261231c"></script>
+<script src="faehigkeiten.js?v=20261231c"></script>
+<script src="kampagne.js?v=20261231c"></script>
+<script src="rennen.js?v=20261231c"></script>
+<script src="insel.js?v=20261231c"></script>
+<script src="geist.js?v=20261231c"></script>
+<script src="powerups.js?v=20261231c"></script>
+<script src="formkurve.js?v=20261231c"></script>
+<script src="loeschen.js?v=20261231c"></script>
+<script src="karriere.js?v=20261231c"></script>
+<script src="ereignisse.js?v=20261231c"></script>
+<script src="treffen.js?v=20261231c"></script>
+<script src="freunde.js?v=20261231c"></script>
+<script src="workouts.js?v=20261231c"></script>
+<script src="plan.js?v=20261231c"></script>
+<script src="bonus.js?v=20261231c"></script>
+<script src="auswahl.js?v=20261231c"></script>
+<script src="tempogruppe.js?v=20261231c"></script>
 <script>
 {
 const $=i=>document.getElementById(i), T=self.THREE;
@@ -556,7 +567,7 @@ const stats=(f=fit,kg=cfg.kg)=>{let bike=0,cda=.07+.25*(f.cm/180)**.725*(kg/75)*
 let my=stats();cfg.bike=+my.bike.toFixed(2);
 const save=()=>{try{localStorage.setItem(accounts.key('inselrunde'),JSON.stringify(cfg))}catch{}};
 const ride={d:0,v:5,t:0,up:0,lapT:0,last:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[],climbs:[],trainings:[],test:false,echt:null,skill:false,kraft:false}; /* echt: Tempo, Meter und Höhenmeter ohne die Fähigkeiten des Charakters, nur wenn sie in dieser Fahrt gegolten haben. skill: gelten sie gerade? lapSkill: in dieser Runde? kraft und lapKraft: dasselbe für Power-ups, siehe powerups.js. echt.skill und echt.kraft: was davon kam in dieser Fahrt vor? */ // climbs: gefahrene Bergwertungen; test: nach einem Sprung, zählt und speichert nichts; real, lapReal: Sekunden mit echtem Trainer, gesamt und in dieser Runde; trace: Meter in der Runde, siehe Geist
-let ziele=null, album=null, insel=null, gast=null, powerups=null, form=null; // Aufgaben (aufgaben.js) und Sammelalbum (album.js)
+let ziele=null, plan=null, album=null, insel=null, gast=null, powerups=null, form=null; // Aufgaben (aufgaben.js) und Sammelalbum (album.js)
 let course=null, isle=null, berge=null, wertung=null, relax=()=>{}, work=null, restart=()=>{}, emote=()=>{}, jubel=null, jubilate=async()=>{}, answer=()=>false, career=null, drawCourse=()=>{};
 const live={trainer:false,w:0,cad:0,hr:0,at:0,hrAt:0};
 let paused=true, lobby=true, ready=false, dropped=false, cam=0, msgTimer; // lobby: die Startseite ist offen
@@ -2958,7 +2969,7 @@ const where=()=>({course:course?.name||(isle.now.id==='ring'?'':isle.now.name),w
 const record=()=>({id:ride.log[0][0],d:(ride.echt||ride).d,t:ride.t,up:(ride.echt||ride).up,...(ride.echt?{spiel:{d:ride.d,up:ride.up,skill:!!ride.echt.skill,kraft:!!ride.echt.kraft,...(ride.echt.zug?{zug:true}:{})}}:{}),log:ride.log,laps:ride.laps,climbs:ride.climbs,sprints:ride.sprints||[],trainings:ride.trainings,ftp:cfg.ftp,kg:cfg.kg,...(ride.on||where()),plan:ride.plan||''});
 async function keepRide(){
   if(ride.done||ride.real<60||!ride.log.length)return;const r=record();
-  konto.settle(r);ziele?.check();const booked=wipe?.changes(r.id);if(booked)r.booked=booked;
+  konto.settle(r);plan?.book(r,share);ziele?.check();const booked=wipe?.changes(r.id);if(booked)r.booked=booked;
   try{await box('rides','readwrite',b=>{const q=b.get(r.id);q.onsuccess=()=>b.put({...q.result,...r});return q})}
   catch(e){console.warn('Speichern:',e);say('Die Fahrt konnte nicht gespeichert werden: '+(e?.message||'Speicher gesperrt'),9000)}
 }
@@ -3095,8 +3106,11 @@ const ridePath=c=>{keepRide();course=c;isle.use('ring');$('dRoute').close();rest
 const fileNote=(t,id='fileMsg')=>{$(id).textContent=t;$(id).hidden=!t};
 const pick=(name,info,go,del)=>{const b=el('button',{className:'pick',onclick:go},name,el('small',{textContent:info}));return del?el('div',{className:'bar'},b,el('button',{textContent:'Löschen',onclick:del})):b};
 const own=async n=>{try{return await all(n)}catch{return[]}};
+const startPlan=p=>{$('dWork').close();if(ride.done)restart();startWork(p);if(paused&&!lobby)setPause(false);if(lobby)showStart();tell('Training „'+p.name+'“ läuft.')};
+/* Trainingsplan über mehrere Wochen, siehe plan.js. Fehlt die Datei, gibt es nur einzelne Trainings */
+plan=self.trainingsplan?.({$,el,cfg,konto,workouts,note,coin,frame,start:startPlan,rides:()=>own('rides'),load:r=>digest(r).load,closed:()=>{showStart();if($('dWork').open)trainings.refresh()}})||null;
 const trainings=workouts.picker({$,el,cfg,save,own:()=>own('plans'),rides:()=>own('rides'),now:()=>work?.plan,remove:p=>drop('plans',p.id),
-  start:p=>{$('dWork').close();if(ride.done)restart();startWork(p);if(paused&&!lobby)setPause(false);if(lobby)showStart();tell('Training „'+p.name+'“ läuft.')}});
+  start:startPlan,plan:()=>plan?.card()});
 const listPlans=o=>trainings.refresh(o?.id);$('ftp').addEventListener('change',trainings.ftp);
 /* Streckenauswahl: Liste, Karte und Höhenprofil. Alle Strecken in einer Form, pts sind Punkte in gleichem Abstand */
 const asTour=q=>({id:q.id,name:q.name,info:q.info,len:q.LEN,up:q.up,max:q.max,get pts(){return q.P},get marks(){return q.marks||[]},trip:isle.trip(q),loop:true,far:q.legs.some(l=>!MAIN_ROADS.has(l[0])),go:()=>rideTour(q)});
@@ -3523,7 +3537,7 @@ function showPick(){ // die gewählte Strecke mit Karte und Höhenprofil
 function showStart(){
   if(!lobby)return;
   if(ready)showPick();else{const id=cfg.tour;$('oRoute').textContent=id==='frei'?'Freie Fahrt':(TOURS.find(q=>q.id===id)||self.STRECKEN?.find(q=>q.id===id)||TOURS[0]).name;if(!startbild.karte(id))$('oLen').textContent=id==='frei'?'Du wählst an jeder Kreuzung den Weg':'\u00a0'}
-  $('oWork').textContent=work?work.plan.name+', '+Math.round(total(work.plan.steps)/60)+' min':'Ohne, einfach fahren';$('bNoPlan').hidden=!work;
+  $('oWork').textContent=work?work.plan.name+', '+Math.round(total(work.plan.steps)/60)+' min':plan?.brief()||'Ohne, einfach fahren';$('bNoPlan').hidden=!work;
   {const g=self.tempofeld?.GRUPPEN.find(g=>g.id===cfg.gruppe);$('oTempo').textContent=self.__sim?.pack?.kurz()||(g?g.name+', '+dec(g.wkg)+' W/kg':'Ohne');$('bTempo').hidden=ready?!self.__sim?.pack:!self.tempogruppe}
   $('oSky').textContent=DAYTIME[cfg.zeit]+', '+AIR[cfg.wetter].toLowerCase();$('bGarageStart').hidden=$('bShopStart').hidden=ready&&!self.openGarage;$('bFreunde').hidden=ready?!self.__sim?.friends:!self.freunde;$('oGarage').textContent='Was dir gehört';$('oShop').textContent=coin(konto.coins)+' zum Ausgeben';
   $('bCareer').hidden=!(ready?career:self.karriere);$('oCareer').textContent=ready?career?.brief()||'':startbild.karriere;$('oZiel').textContent=ziele?.brief().text||'Fahrten und Statistik';
