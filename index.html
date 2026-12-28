@@ -2535,9 +2535,9 @@ const tick=dt=>{
     const draft=BOTS.some(o=>o.d-ride.d>1.5&&o.d-ride.d<7)?.72:1;
     ride.skill=!!career?.skilled;if(ride.skill){ride.lapSkill=true;(ride.echt??={v:ride.v,d:ride.d,up:ride.up}).skill=true}
     const z=powerups?.tick(dt,w,grade);if(z){ride.lapKraft=true;(ride.echt??={v:ride.v,d:ride.d,up:ride.up}).kraft=true}
-    const power=w*(ride.skill?career.boost(w,grade):1)*(z?.power||1);
+    const power=w*(ride.skill?career.boost(w,grade):1)*(z?.power||1)+(z?.pull||0);
     const stop=braking(brakes.btn);if(brakes.z+brakes.lever&&now-gear.keys.at>12000)brakes.z=brakes.lever=0; // falls das Loslassen nicht ankam
-    ride.v=Math.max(0,push(ride.v,stop?0:power,mass-(z?.kg||0),grade,my.cda*(ride.skill&&draft<1?career.draft():draft)*(z?.cda||1)*(draft<1&&z?.draft||1),dt,my.crr)-stop*5*dt);
+    ride.v=Math.max(0,push(ride.v,stop?0:power,mass+(z?.kg||0),grade,my.cda*(ride.skill&&draft<1?career.draft():draft)*(z?.cda||1),dt,my.crr)-stop*5*dt);
     const e=ride.echt;if(e){const y=high(e.d);e.v=Math.max(0,push(e.v,stop?0:w,mass,slope(e.d),my.cda*draft,dt,my.crr)-stop*5*dt);e.d+=e.v*dt;e.up+=Math.max(0,high(e.d)-y)} // dieselbe Strecke mit denselben Watt, aber ohne Fähigkeiten und Power-ups: Das wird aufgezeichnet
     const was=ride.d,y0=high(was);ride.d+=ride.v*dt;if(!course&&way===roam)freeTick();const dy=high(ride.d)-y0;if(dy>0)ride.up+=dy;
     if(dt>0)berge?.tick(dt,was);
@@ -2567,8 +2567,8 @@ const tick=dt=>{
   if(!lobby)faceMe(dt,p);if(paused&&me.busy)me.step(dt,jubel?.v||0,jubel?50:0);
   const e=first||cam===2?1:1-Math.exp(-dt*7);eye.lerp(want,e);look.lerp(wl,e);first=false;me.g.visible=lobby||cam!==2||!!me.busy;
   spook(dt);
-  if(powerups)try{powerups.frame(dt,eye,me.g)}catch(e){console.error('Power-ups:',e);powerups=null}
   C.position.copy(eye);C.lookAt(look);sky.position.copy(eye);world(dt,eye,ride.d);hear(dt,w,cad);crowd?.frame(ride.d,p,paused||lobby,level,course?.id||way.id);shine(p);fleck();
+  if(powerups)try{powerups.frame(dt,eye,me.g)}catch(e){console.error('Power-ups:',e);powerups=null}
   if(eggs)try{eggs.tick(dt,w)}catch(e){console.error('Eastereggs:',e);eggs=null}
   if(insel)try{insel.tick()}catch(e){console.error('Insel:',e);insel=null}
   if(album)try{album.tick(dt)}catch(e){console.error('Album:',e);album=null}
@@ -2653,7 +2653,7 @@ career=self.karriere?.({powerups:()=>powerups,guests:()=>friends?.guests()||[],p
 self.__sim.career=career;
 /* Power-ups an Torbögen liegen in powerups.js. Fehlt die Datei, fährt man ohne */
 const starts=[...TOURS.filter(q=>!q.late).map(q=>[q.P[0].x,q.P[0].z]),...(self.STRECKEN||[]).map(s=>s.start)]; // ohne den Verlauf der Strecken aus strecken.js zu bauen
-powerups=self.powerups?.({T,S,cfg,ride,live,konto,say,sound,at,dirAt,roads,gate,bots:BOTS,busy:()=>!!career&&(career.duel?.state==='run'||!!career.tour?.now||!!career.story?.run||!!career.races?.hunt),paused:()=>paused,lobby:()=>lobby||garage,timed:()=>!!course||way!==roam,
+powerups=self.powerups?.({T,S,std,size:()=>fit.cm/180,sign:t=>std(0xffffff,{roughness:.6,map:tex(paint(256,72,(g,w,h)=>{g.fillStyle='#16303a';g.fillRect(0,0,w,h);g.fillStyle='#fff6e6';g.font='700 60px "Saira Semi Condensed","Arial Narrow",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h/2+4)}))}),cfg,ride,live,konto,say,sound,at,dirAt,roads,gate,bots:BOTS,busy:()=>!!career&&(career.duel?.state==='run'||!!career.tour?.now||!!career.story?.run||!!career.races?.hunt),paused:()=>paused,lobby:()=>lobby||garage,timed:()=>!!course||way!==roam,
  blocked:(x,z,p)=>away(x,z)<4.5||atJoint(p,58)||built(x,z,1.5)||nearHouse(x,z,1.5)||treesAt(x,z)||p.y-ground(x,z)>1.6||PASS.some(([,d,,r=ring])=>on(r,()=>at(d,_b).distanceTo(p))<120)||starts.some(q=>Math.hypot(q[0]-p.x,q[1]-p.z)<120)})||null;
 /* Zufallsereignisse liegen in ereignisse.js. Fehlt die Datei, fährt man ohne */
 events=self.ereignisse?.({T,S,cfg,ride,live,sound,say,at,dirAt,slope,high,ground,push,std,dot,MAP,bots:BOTS,held,enter,clamp,clock,dec,konto,emote:n=>emote(n),nextBorder,cafes:CAFES,quiet,blow,my:()=>my,answer:y=>answer(y),
