@@ -244,7 +244,7 @@ body.jubel .low>:not(#msg){display:none!important}body.jubel *{cursor:pointer}
  #start h1{white-space:nowrap}#sRide,#sNav{align-self:end}#sNav{margin-bottom:28px}.foot{align-self:end;bottom:0;padding:0 0 28px;gap:12px}.foot button{width:100%}.rpic{height:clamp(110px,calc(100dvh - 590px),300px)}}
 @media(min-width:1080px) and (max-height:700px){.rpic{height:104px}#oProf{display:none}.line{min-height:46px;padding:3px 18px}.foot button{min-height:56px}.foot button:not(.go){min-height:44px}#start h1{font-size:64px}}
 @media(max-height:480px){#start h1{font-size:48px}.rpic{height:120px}.foot button{min-height:52px;font-size:21px}}
-#garage{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;background:none;overflow:hidden;touch-action:none;cursor:grab}
+#garage{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border-radius:0;background:none;overflow:hidden;touch-action:none;cursor:grab}
 #garage::backdrop{background:none}
 .gp{position:absolute;right:0;top:0;bottom:0;width:min(440px,54vw);display:flex;flex-direction:column;background:var(--paper);border-radius:18px 0 0 18px;cursor:auto;touch-action:auto}
 /* Shop und Garage sind zwei Bildschirme im selben Fenster: .shop schaltet um */
@@ -270,7 +270,7 @@ body.jubel .low>:not(#msg){display:none!important}body.jubel *{cursor:pointer}
 #gStats div{display:flex;flex-direction:column}
 #gStats dt{font-size:13px;order:2;line-height:1.2}
 #gStats dd{margin:0;font-weight:700;font-size:19px;line-height:1.2;font-variant-numeric:tabular-nums}
-#gStats small{font-size:13px;margin-left:5px}#gStats .up{color:#17693f}#gStats .down{color:#b52c10}
+#gStats small{font-size:13px;margin-left:5px}#gStats .up{color:#17693f}#gStats .down{color:#b52c10}.shop #gStats .up{color:#7fd6a0}.shop #gStats .down{color:#ff9c85}
 #gBody{flex:1;overflow-y:auto;padding:12px 16px 18px;overscroll-behavior:contain}
 #gBody .reg span{flex:1}#gBody .reg small{display:block;font-size:14px;font-weight:500}#gBody .reg input{flex:none;width:46%}#gBody fieldset{border:0;margin:0 0 14px;padding:0}#gBody legend{padding:0;margin-bottom:6px;font-weight:700}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -469,6 +469,7 @@ body.garage #hud{visibility:hidden}
 <script src="emotes.js?v=20261230k"></script>
 <script src="raeder.js?v=20261230k"></script>
 <script src="fahrer.js?v=20261230k"></script>
+<script src="radladen.js?v=20261230k"></script>
 <script src="album.js?v=20261230k"></script>
 <script src="publikum.js?v=20261230k"></script>
 <script src="nordstadt.js?v=20261230k"></script>
@@ -1935,7 +1936,7 @@ const colourOf=f=>!konto.owns('farbe:kleidung')&&trikots.stock(f.muster)||[f.cJe
 const wearing=(f,more={})=>rider(...colourOf(f),f.cFrame,f.cSkin,f.cHair,{big:true,pose:f.pose,helmet:f.helm,kit:f.kit,frame:f.frame,wheel:f.wheel,tyre:f.tyre,muster:f.muster,figur:f.figur,hair:f.hair,beard:f.beard,lens:f.lens,lack:f.lack,deko:f.deko,glow:f.glow,
  hand:f.hand,socken:f.socken,schuh:f.schuh,band:f.band,flasche:f.flasche,helm:f.cHelm,shoe:f.cShoe,tape:f.cTape,k:f.cm/180,wide:clamp(Math.sqrt(cfg.kg/(f.cm/100)**2/23.1),.88,1.25)*(1+(f.breite-50)*.0044),fit:f.fitness/50-1,...more}),myRider=()=>wearing({...fit,...worn,...trial});
 let me=myRider();S.add(me.g);finest?.wear(me.own);
-const dress=()=>{const old=me.g;me=myRider();finest?.wear(me.own);me.g.position.copy(old.position);me.g.rotation.copy(old.rotation);S.remove(old);S.add(me.g);if(spirit)S.remove(spirit.g);
+const dress=()=>{const old=me.g;me=myRider();finest?.wear(me.own);me.g.position.copy(old.position);me.g.rotation.copy(old.rotation);old.removeFromParent();(garage?laden.buehne:S).add(me.g);if(spirit)S.remove(spirit.g);
  const gone=spirit?.g;spirit=null;for(const o of[old,gone])if(o)drop(o)};
 /* Mitfahrer. Jeder hat eine eigene Leistung (b.w) und fährt sein eigenes Tempo, egal wie schnell du bist. Wer auf ein ähnlich schnelles Hinterrad aufläuft, hängt sich eine Weile dran;
    so entstehen und zerfallen Gruppen, auch hinter dir. Wer außer Sicht ist, kommt als neuer Fahrer zurück: langsamere vor dir, schnellere von hinten. */
@@ -2322,7 +2323,7 @@ const flakes=(()=>{const n=2200,p=new Float32Array(n*3);for(let i=0;i<n*3;i++)p[
   vertexShader:'uniform float t,k,px;varying float a;void main(){vec3 B=vec3(30.,16.,30.),q=(fract(position+vec3(t*.03+sin(t*.7+position.y*40.)*.012,-t*(.075+.05*position.x),t*.018+cos(t*.6+position.x*50.)*.012)-cameraPosition/B)-.5)*B;a=smoothstep(15.,8.,length(q.xz))*smoothstep(1.,2.6,length(q))*step(fract(position.z*91.7),k);gl_Position=projectionMatrix*viewMatrix*vec4(q+cameraPosition,1.);gl_PointSize=clamp(px*(.022+.025*fract(position.x*37.))/gl_Position.w,1.5,px*.012);}',
   fragmentShader:'uniform vec3 c;varying float a;void main(){float r=length(gl_PointCoord-.5);float o=a*smoothstep(.5,.12,r)*.9;if(o<.02)discard;gl_FragColor=vec4(c,o);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'});
  const l=new T.Points(g,m);l.frustumCulled=false;l.visible=false;S.add(l);return l})();
-let snowNow=0;const snowfall=e=>{snowNow=garage?0:snowy(e.x,e.z,e.y);const k=snowNow*(airNow?.cover<.2?1:airNow?.grey>.4?.7:.4),u=flakes.material.uniforms;flakes.visible=k>.02;u.k.value=k;u.px.value=R.domElement.height*1.2; // oben schneit es immer ein wenig, bei Regen kräftig
+let snowNow=0;const snowfall=e=>{snowNow=snowy(e.x,e.z,e.y);const k=snowNow*(airNow?.cover<.2?1:airNow?.grey>.4?.7:.4),u=flakes.material.uniforms;flakes.visible=k>.02;u.k.value=k;u.px.value=R.domElement.height*1.2; // oben schneit es immer ein wenig, bei Regen kräftig
  rain.visible=drops>.02&&snowNow<.98;rain.material.uniforms.k.value=drops*(1-snowNow)};
 const tar=new Set();S.traverse(q=>{if(q.isMesh&&q.material.map===roadT)tar.add(q.material)});
 const lamp=new T.SpotLight(0xffefcf,0,70,.42,.55,1.1); // Frontlicht, kommt erst nachts in die Szene
@@ -2349,18 +2350,17 @@ const light=(t,w,mirror=true)=>{ // überträgt Tageszeit t und Wetter w auf Lic
  paintSky(mirror)};
 const mix3=(c,k)=>{const l=lum(c);return c.map(v=>mix(v,l,k))};
 const showy=()=>{const f={...fit,...trial};return!!finest&&(finest.lit(f.frame)||finest.lit(f.wheel))}; // leuchtende Räder zeigt die Garage bei Nacht
-const timeId=()=>{if(garage)return showy()?'nacht':'tag';if(cfg.zeit!=='uhr')return TIMES[cfg.zeit]?cfg.zeit:'tag';const h=new Date().getHours();return h<6||h>=21?'nacht':h<10?'morgen':h<17?'tag':'abend'};
+const timeId=()=>{if(cfg.zeit!=='uhr')return TIMES[cfg.zeit]?cfg.zeit:'tag';const h=new Date().getHours();return h<6||h>=21?'nacht':h<10?'morgen':h<17?'tag':'abend'};
 let turnAt=0,from=null,goalAir='heiter',step_=0; // Wechselhaft: alle paar Minuten neues Wetter mit Übergang
 let forced=null; // Wetter eines Zufallsereignisses, geht vor der eigenen Einstellung
 const blow=id=>{forced=id;from=airNow;turnAt=clock_.value;step_=0};
-const airId=()=>garage?'heiter':forced?forced:cfg.wetter==='wechsel'?goalAir:SKIES[cfg.wetter]?cfg.wetter:'heiter';
+const airId=()=>forced?forced:cfg.wetter==='wechsel'?goalAir:SKIES[cfg.wetter]?cfg.wetter:'heiter';
 const applySky=()=>{from=null;turnAt=clock_.value+240+Math.random()*240;timeNow=timeId();airNow=SKIES[airId()];light(TIMES[timeNow],airNow)};
 const weather=(dt,e)=>{
  snowfall(e);
  if(beamM.visible)beam.rotation.y+=dt*.55;
  if(lamp.parent){lamp.position.copy(me.g.position).addScaledVector(Rt,.7);lamp.position.y+=.95;lamp.target.position.copy(me.g.position).addScaledVector(Rt,17)}
  if(timeId()!==timeNow)return applySky();
- if(garage)return;
  if(cfg.wetter==='wechsel'&&!forced&&!from&&clock_.value>turnAt&&!paused){const o=['heiter','wolken','regen','nebel','heiter','wolken'].filter(k=>k!==goalAir);goalAir=o[Math.random()*o.length|0];from=airNow;turnAt=clock_.value;step_=0}
  if(from){const k=smooth(clock_.value,turnAt,turnAt+(cfg.wetter==='wechsel'?30:15)),to=SKIES[airId()],last=k>=1;if(last||clock_.value>turnAt+step_*1.2){step_++;airNow=last?to:blendOf(from,to,k);light(TIMES[timeNow],airNow,last||step_%5===0);if(last){from=null;turnAt=clock_.value+240+Math.random()*240}}}};
 self.skyChanged=applySky;self.ownSky=()=>{forced=null;events?.calm()};
@@ -2368,7 +2368,7 @@ self.skyChanged=applySky;self.ownSky=()=>{forced=null;events?.calm()};
 let hearT=9,coast=0,close=null;
 const hear=(dt,w,cad)=>{if((hearT+=dt)>.5){hearT=0;const p=me.g.position;let n=0;for(const r of[40,90,160])for(let i=0;i<8;i++)if(ground(p.x+Math.cos(i*PI/4)*r,p.z+Math.sin(i*PI/4)*r)<.2)n+=r<60?2:1;coast=Math.min(1,n/12);
   close=null;let m=80;for(const h of herd)if(h.kind==='kuh'||h.kind==='schaf'||h.kind==='schnucke'){const x=h.x-p.x,z=h.z-p.z,d=Math.hypot(x,z);if(d<m){m=d;close={kind:h.kind==='schnucke'?'schaf':h.kind,m:d,pan:clamp((x*-Rt.z+z*Rt.x)/(d+5),-1,1)}}}}
- sound.frame(dt,{v:ride.v,cad,w,sea:coast,rain:drops*(1-snowNow),wet:airNow?.wet||0,night:TIMES[timeNow]?.night||0,beast:close,still:paused||lobby||garage})};
+ sound.frame(dt,{v:ride.v,cad,w,sea:coast,rain:drops*(1-snowNow),wet:airNow?.wet||0,night:TIMES[timeNow]?.night||0,beast:close,still:paused||lobby})};
 
 /* ================= Nordland rund um den Fahrer laden und wieder wegräumen ================= */
 let FINE=1300,WIDE=4500,BUSCH=3900,NIGH=5600; // so weit entstehen feines Gelände, grobes Gelände, Bäume und Straßen, siehe detailTo
@@ -2408,11 +2408,11 @@ const step=list=>{if(!grove)list.shift()[1]();else if(grove.next().done)grove=nu
 const toil=ms=>{const t=performance.now();while((grove||jobs.length)&&performance.now()-t<ms)step(jobs)}; // je Bild nur ein paar Millisekunden Arbeit
 
 /* Pro Bild: Wind, Bäume, Gras. Ist das Gerät zu langsam, wird die Grafik stufenweise einfacher */
-/* Die Schattenkarte liegt vor der Kamera statt um den Fahrer, so reicht sie bei gleicher Größe doppelt so weit voraus. In der Garage ist sie klein und fein, damit auch die Räder einen Schatten werfen */
+/* Die Schattenkarte liegt vor der Kamera statt um den Fahrer, so reicht sie bei gleicher Größe doppelt so weit voraus. */
 let shadeR=0,shadeOn=0;const _sx=new V3(),_sy=new V3();
-const shadowBox=on=>{const q=sun.shadow;[shadeR,shadeOn,q.radius]=on?[5,0,1e4]:SICHT.schatten[level>3?2:level>1?1:0];Object.assign(q.camera,{left:-shadeR,right:shadeR,top:shadeR,bottom:-shadeR});q.normalBias=on?.008:.05;q.camera.updateProjectionMatrix()};
-const shine=p=>{const c=sun.target.position;if(garage)c.copy(p);else{C.getWorldDirection(c).setY(0).normalize().multiplyScalar(shadeOn).add(eye);c.y=p.y;
-  _sx.crossVectors(UP,SUN).normalize();_sy.crossVectors(SUN,_sx);const t=2*shadeR/sun.shadow.mapSize.x;for(const a of[_sx,_sy]){const k=c.dot(a);c.addScaledVector(a,Math.round(k/t)*t-k)}} // in ganzen Bildpunkten der Karte weiterrücken, sonst flimmern die Ränder
+const shadowBox=()=>{const q=sun.shadow;[shadeR,shadeOn,q.radius]=SICHT.schatten[level>3?2:level>1?1:0];Object.assign(q.camera,{left:-shadeR,right:shadeR,top:shadeR,bottom:-shadeR});q.normalBias=.05;q.camera.updateProjectionMatrix()};
+const shine=p=>{const c=sun.target.position;C.getWorldDirection(c).setY(0).normalize().multiplyScalar(shadeOn).add(eye);c.y=p.y;
+  _sx.crossVectors(UP,SUN).normalize();_sy.crossVectors(SUN,_sx);const t=2*shadeR/sun.shadow.mapSize.x;for(const a of[_sx,_sy]){const k=c.dot(a);c.addScaledVector(a,Math.round(k/t)*t-k)} // in ganzen Bildpunkten der Karte weiterrücken, sonst flimmern die Ränder
  sun.position.copy(c).addScaledVector(SUN,120)};
 let wT=9,level=0,cap=60; // level: 0 ist volle Pracht, 5 am sparsamsten. cap: Bilder pro Sekunde, die gerade höchstens gezeichnet werden
 let wild_=0; // so viele Sekunden lang darf nach einem Sprung mehr nachgebaut werden
@@ -2423,11 +2423,11 @@ flecken.frustumCulled=false;flecken.visible=false;S.add(ruht(flecken));
 const fleck=()=>{if(flecken.visible=!sun.castShadow){let n=0;for(const r of[me,...BOTS.map(b=>b.r),...COME.map(b=>b.r)])if(r?.g.visible&&n<20){r.g.updateMatrix();flecken.setMatrixAt(n++,r.g.matrix)}flecken.count=n;flecken.instanceMatrix.needsUpdate=true}};
 /* Überträgt die Werte aus leistung.js auf die Szene. Läuft beim Start und immer, wenn sich eine Einstellung ändert oder die Automatik nachregelt */
 const detailTo=()=>{const d=Fein.detail,h=sun.shadow,m=[1024,1024,1536,2048,2048][d],full=d>3?1500:820;level=[5,4,2,0,0][d];
-  feinU.value=d>1?1:0;lush=[.2,.3,.6,1,1][d];chunks.forEach(thin);sun.castShadow=d>0;shadowBox(garage);nearR=[45,50,65,95,95][d];
+  feinU.value=d>1?1:0;lush=[.2,.3,.6,1,1][d];chunks.forEach(thin);sun.castShadow=d>0;shadowBox();nearR=[45,50,65,95,95][d];
   if(h.mapSize.x!==m){h.mapSize.set(m,m);h.map?.dispose();h.map=null}if(dense!==full){dense=full;for(const c of chunks)c.k=undefined}
   FINE=Math.min(1300,Fein.weite);WIDE=Math.min(4500,Fein.weite+300);BUSCH=Math.min(3900,Fein.weite+100);NIGH=WIDE+1100;
   fern();sharp();if(wT<.6)wT=.6};
-const sharp=()=>{R.setPixelRatio(garage?Math.max(Fein.schaerfe,Math.min(1,devicePixelRatio||1)):Fein.schaerfe);size()}; // in der Garage braucht das Shopbild eine Mindestgröße
+const sharp=()=>{R.setPixelRatio(garage?Math.max(Fein.schaerfe,Math.min(Fein.detail>1?1.5:1,devicePixelRatio||1)):Fein.schaerfe);size()}; // in der Garage braucht das Shopbild eine Mindestgröße, und dort ist wenig zu zeichnen
 let mirrored=Fein.detail>0;leistung.neu=()=>{detailTo();if(mirrored!==Fein.detail>0||U.dunst.value!==dunstWas){mirrored=Fein.detail>0;dunstWas=U.dunst.value;paintSky(true)}};let dunstWas=0;
 
 /* Publikum an den Anstiegen, siehe publikum.js */
@@ -2516,13 +2516,14 @@ const hud=(w,cad,grade)=>{
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const eye=new T.Vector3(),look=new T.Vector3(),want=new T.Vector3(),wl=new T.Vector3();let first=true;
 const tick=dt=>{
-  finest?.step(dt,garage?9:paused?0:ride.v);
+  if(garage)return parade(dt);
+  finest?.step(dt,paused?0:ride.v);
   const grade=slope(ride.d),now=performance.now(),mass=my.mass;
   let w=live.trainer?(now-live.at<3000?live.w:0):cfg.watt,cad=live.trainer?live.cad:(w?clamp(66+w/9-Math.max(0,grade)*1.6,55,100):0);
   const goal=paused?null:workTick(dt,cad);if(!live.trainer&&goal!==null)w=goal; // ohne Trainer fährt die Vorgabe mit
   if(!live.trainer&&w)w+=Math.sin(now/900)*4+Math.sin(now/370)*3;
   if(work&&!paused)tally(dt,w);
-  if(!garage)tailor(dt);
+  tailor(dt);
   if(!paused){
     ride.t+=dt;ride.lapT+=dt;if(live.trainer)ride.lapReal+=dt;
     const draft=BOTS.some(o=>o.d-ride.d>1.5&&o.d-ride.d<7)?.72:1;
@@ -2549,18 +2550,16 @@ const tick=dt=>{
   if(goal!==null&&!noErg&&!paused)target(goal);else simulate(paused?0:grade);
   const rock=paused?0:Math.min(1,ride.v/5);
   put(me,ride.d,1.5,bend(ride.d,ride.v)*rock);for(const b of BOTS)if(b.r.g.visible=seen(b)){put(b.r,b.d,b.x,bend(b.d,b.v)*rock);b.body.at=now}
-  for(const b of COME)if(b.r)if(b.r.g.visible=b.on&&!lobby&&!garage&&b.d-ride.d<300){face(b);b.body.at=now}
+  for(const b of COME)if(b.r)if(b.r.g.visible=b.on&&!lobby&&b.d-ride.d<300){face(b);b.body.at=now}
   const p=me.g.position;dirAt(ride.d,Rt);
   if(lobby){const a=.6+(still?0:Math.sin(now/11000)*.3);want.set(p.x+Math.sin(a)*5.2,p.y+1.7,p.z+Math.cos(a)*5.2);want.y=Math.max(want.y,ground(want.x,want.z)+.8);wl.copy(p);wl.y+=.8} // Startseite: langsam vor dem Fahrer hin und her, das Starttor bleibt aus dem Bild
   else if(cam===0){at(ride.d-6.2,want);want.x-=Rt.z*2;want.z+=Rt.x*2;want.y+=2.35;at(ride.d+9,wl);wl.x-=Rt.z*.7;wl.z+=Rt.x*.7;wl.y+=1.1}
   else if(cam===1){want.set(p.x-Rt.z*5+Rt.x*2.5,p.y+1.5,p.z+Rt.x*5+Rt.z*2.5);want.y=Math.max(want.y,ground(want.x,want.z)+1);wl.copy(p);wl.y+=.9}
   else{want.copy(p).addScaledVector(Rt,.45);want.y+=1.7;at(ride.d+16,wl);wl.y+=1}
-  if(!lobby&&!garage)faceMe(dt,p);if(paused&&!garage&&me.busy)me.step(dt,jubel?.v||0,jubel?50:0);
+  if(!lobby)faceMe(dt,p);if(paused&&me.busy)me.step(dt,jubel?.v||0,jubel?50:0);
   const e=first||cam===2?1:1-Math.exp(-dt*7);eye.lerp(want,e);look.lerp(wl,e);first=false;me.g.visible=lobby||cam!==2||!!me.busy;
-  if(garage){me.g.visible=true;if(!queued&&!me.busy&&want_?.startsWith('emote:'))me.emote(want_.slice(6),.35);me.step(dt,0,28);if(!drag)spin+=dt*.18;const a=Math.atan2(Rt.x,Rt.z)+spin;
-    eye.set(p.x+Math.sin(a)*gDist,p.y+1.35,p.z+Math.cos(a)*gDist);eye.y=Math.max(eye.y,ground(eye.x,eye.z)+.5);look.copy(p);look.y+=.93}
   spook(dt);
-  C.position.copy(eye);C.lookAt(look);sky.position.copy(eye);world(dt,eye,ride.d);hear(dt,w,cad);crowd?.frame(ride.d,p,paused||lobby||garage,level,course?.id||way.id);shine(p);fleck();
+  C.position.copy(eye);C.lookAt(look);sky.position.copy(eye);world(dt,eye,ride.d);hear(dt,w,cad);crowd?.frame(ride.d,p,paused||lobby,level,course?.id||way.id);shine(p);fleck();
   if(eggs)try{eggs.tick(dt,w)}catch(e){console.error('Eastereggs:',e);eggs=null}
   if(insel)try{insel.tick()}catch(e){console.error('Insel:',e);insel=null}
   if(album)try{album.tick(dt)}catch(e){console.error('Album:',e);album=null}
@@ -2568,20 +2567,26 @@ const tick=dt=>{
   boats.forEach((b,i)=>{b.position.y=Math.sin(now/900+i)*.3;b.rotation.z=Math.sin(now/1100+i*2)*.06});
   shownW+=(w-shownW)*Math.min(1,dt*4);if((hudT+=dt)>.2){hudT=0;hud(paused?0:shownW,paused?0:cad,grade)}
 };
-let friends=null,eggs=null,garage=false,spin=1.1,drag=0,gDist=5;
+/* Shop und Garage: Die Insel steht still und wird nicht gezeichnet. Weiter laufen nur der Fahrer auf der Drehscheibe, der Trainer ohne Widerstand, der Ton und die Verbindung zu Freunden */
+const parade=dt=>{finest?.step(dt,9);erg=false;simulate(0);shownW-=shownW*Math.min(1,dt*4);pedal-=pedal*Math.min(1,dt);
+  sound.frame(dt,{v:0,cad:0,w:0,sea:coast,rain:drops*(1-snowNow),wet:airNow?.wet||0,night:TIMES[timeNow]?.night||0,beast:null,still:true});
+  if(eggs)try{eggs.tick(dt,0)}catch(e){console.error('Eastereggs:',e);eggs=null}
+  if(friends)try{friends.tick(dt)}catch(e){console.error('Freunde:',e);friends=null}
+  if(!queued&&!me.busy&&want_?.startsWith('emote:'))me.emote(want_.slice(6),.35);me.step(dt,0,0);if(!drag&&!still)spin-=dt*.18;
+  const g=me.g;g.visible=true;g.position.set(0,0,0);g.rotation.set(0,spin,0)};
+let friends=null,eggs=null,garage=false,spin=-1.1,drag=0;
 const size=()=>{const w=innerWidth,h=innerHeight;R.setSize(w,h,false);C.aspect=w/h;
-  if(garage){const r=document.querySelector('.gp').getBoundingClientRect(),tall=h>=w,fw=tall?w:r.left,fh=tall?r.top:h; // freie Fläche neben dem Fenster
-    C.fov=50;gDist=2.3*h/(2*Math.tan(25*Math.PI/180)*Math.min(fw,fh))+.5;C.setViewOffset(w,h,(w-fw)/2,(h-fh)/2,w,h);return C.updateProjectionMatrix()}
+  if(garage){const r=document.querySelector('.gp').getBoundingClientRect(),tall=h>=w;return laden.groesse(w,h,tall?w:r.left,tall?r.top:h)} // freie Fläche neben dem Fenster
   C.fov=w<h?72:58;const wide=innerWidth>=700&&w>h||w>=900;C.setViewOffset(w,h,lobby&&w>=1080?-w*.015:0,h*(lobby?wide?0:.33:w<h?.13:.06),w,h);C.updateProjectionMatrix();eng=[3,2.4,1.8,1.2,1][Fein.detail]*2*Math.tan(C.fov*PI/360)/R.domElement.height};
 addEventListener('resize',size);detailTo();
 let prev=0,due=0,sick=0,dark=false;const loop=t=>{if(!self.__hold)requestAnimationFrame(loop); // zuerst das nächste Bild bestellen: Ein Fehler darf die Schleife nicht beenden
  if(dark||t<due-2)return;cap=Fein.fps===30||(paused||lobby)&&!drag&&!probe&&!jubel?30:60;due=Math.max(due,t-1000/cap)+1000/cap; // schnelle Bildschirme lassen Bilder aus
  const raw=(t-prev)/1000||0,dt=Math.min(.1,raw),a=performance.now();prev=t;leistung.ablesen();
- try{if(probe)film(dt);else tick(dt);if(garage)develop();leistung.messen(()=>R.render(S,C));sick=0}catch(e){leistung.notiere('Bild',e);if(!sick++)console.error(e);if(sick===30){setPause(true);keepRide();say('Da stimmt etwas nicht. Deine Fahrt ist gespeichert, bitte lade die Seite neu.',20000)}}
+ try{if(probe)film(dt);else tick(dt);if(garage){develop();laden.zeichne(me.g)}else leistung.messen(()=>R.render(S,C));sick=0}catch(e){leistung.notiere('Bild',e);if(!sick++)console.error(e);if(sick===30){setPause(true);keepRide();say('Da stimmt etwas nicht. Deine Fahrt ist gespeichert, bitte lade die Seite neu.',20000)}}
  const js=performance.now()-a;leistung.sammle(raw,js);if(!garage)leistung.bild(raw,js,cap,!paused&&!lobby)};
 /* Handys nehmen einer App im Hintergrund manchmal die Grafikkarte weg. Die Fahrt hält dann an, und was nur auf der Karte lag, wird neu gemalt */
 leistung.schutz(R,{verloren(){dark=true;setPause(true);keepRide();say('Das Gerät hat die Grafik kurz abgeschaltet. Einen Moment …',12000)},
- neu:[()=>{sun.shadow.map?.dispose();sun.shadow.map=null},portray,()=>paintSky(true)],zurueck(){dark=false;prev=due=0;if(!lobby)say('Die Grafik ist wieder da. Weiter geht es im Pausenmenü.',6000)},
+ neu:[()=>{sun.shadow.map?.dispose();sun.shadow.map=null},portray,()=>paintSky(true),()=>laden?.neu(),()=>pics.clear()],zurueck(){dark=false;prev=due=0;if(!lobby)say('Die Grafik ist wieder da. Weiter geht es im Pausenmenü.',6000)},
  fort(){say('Die Grafik kommt nicht zurück. Deine Fahrt ist gespeichert, bitte lade die Seite neu.',60000)}});
 leistung.info=()=>({breite:R.domElement.width,hoehe:R.domElement.height,dreiecke:R.info.render.triangles,aufrufe:R.info.render.calls});
 /* Leistungstest aus den Einstellungen: Die Kamera fährt an vier festen Orten ein Stück mit, gemessen wird mit den Einstellungen, die gerade gelten. Die Fahrt selbst steht still, nichts davon wird gezählt */
@@ -2682,7 +2687,8 @@ let base,tab='Fahrer',shop=false,aisle=0,queued=0; // shop: der Shop ist offen, 
 const showStats=()=>{const n=rate(my),row=(label,key,k,unit,more,f=x=>dec(x,k))=>{const q=n[key]-base[key],z=Math.abs(q)<.5*10**-k;
    return`<div><dt>${label}</dt><dd>${f(n[key])}${unit}${z?'':`<small class="${q>0===more?'up':'down'}">${q>0?'+':'−'}${f(Math.abs(q))}</small>`}</dd></div>`};
   $('gStats').innerHTML=row('Fahrer und Rad','m',1,' kg',false)+row('Luft (cdA)','a',3,'',false)+row('Rollen (‰)','r',1,'',false)+row(`Ebene, ${G_W} W`,'f',1,' km/h',true)+row(`8 % Berg, ${G_W} W`,'b',1,' km/h',true)+row(`Runde, ${G_W} W`,'l',0,'',false,clock)};
-const changed=()=>{my=stats({...fit,...trial});cfg.bike=+stats().bike.toFixed(2);save();showStats();if(!queued){queued=1;requestAnimationFrame(()=>{queued=0;dress()})}};
+const changed=()=>{my=stats({...fit,...trial});cfg.bike=+stats().bike.toFixed(2);save();showStats();if(!queued){queued=1;requestAnimationFrame(()=>{queued=0;dress();dim()})}};
+const dim=()=>{if(garage)laden.zeige(shop,showy());finest?.night(garage?+showy():nightNow)}; // leuchtende Räder zeigt der Laden bei gedämpftem Licht
 const effect=(key,id)=>{const p=PARTS[key][id],o=[];if(key==='tyre')o.push('Rollen '+dec(p[3]*1000)+' ‰');if(p[1])o.push(dec(p[1],2)+' kg');if(key!=='tyre')o.push(p[2]?'Luft '+(p[2]>0?'+':'−')+dec(Math.abs(p[2]),3):'Luft ±0');return o.join(', ')};
 /* Garage: was dir gehört. [Titel, Merkmal]. num, reg und cols sind eigene Felder; reg: Regler mit Erklärung zum Wert; cols: Farben, die ohne die genannte Ware auf COLOURS beschränkt sind */
 const FORM={Fahrer:[['Figur','figur'],['Körpergröße','reg','cm',140,210,v=>v+' cm. Dein Rad wächst mit.'],['Statur','reg','breite',0,100,v=>['Schmal','Eher schmal','Normal','Eher breit','Breit'][Math.min(4,v/20|0)]+'. Zählt nur fürs Aussehen.'],['Trainiert','reg','fitness',0,100,v=>['Kaum','Etwas','Normal','Sportlich','Muskulös'][Math.min(4,v/20|0)]+'. Zählt nur fürs Aussehen.'],['Gewicht in kg','num','kg',35,160],['Haltung','pose'],['Trikot','muster'],['Farben der Kleidung','cols',{cJersey:'Trikot',cAccent:'Akzent',cHelm:'Helm',cShoe:'Schuhe'},'kleidung'],
@@ -2692,7 +2698,7 @@ const FORM={Fahrer:[['Figur','figur'],['Körpergröße','reg','cm',140,210,v=>v+
 const AISLES=[['Trikots',[['Zum Kaufen','muster']]],['Kleidung',[['Schnitt','kit'],['Helme','helm'],['Brillen','lens'],['Handschuhe','hand'],['Socken','socken'],['Schuhe','schuh']]],['Rad',[['Rahmen','frame'],['Laufräder','wheel'],['Reifen','tyre']]],
  ['Zubehör',[['Lenkerband und Griffe','band'],['Flaschen','flasche'],['Laufradlicht','glow'],['Anhängsel','deko']]],['Farbe',[['Farben','farbe'],['Lack','lack']]],['Emotes',[['Zum Kaufen','emote']]]];
 const box=$('garage'),mk=(t,o={},...c)=>{const e=Object.assign(document.createElement(t),o);e.append(...c);return e};
-/* Bilder der Teile. Trikots liegen flach, alles andere wird fotografiert: je Bild der Spielschleife ein Foto in die Ecke der 3D-Ansicht, bevor die Insel darüber gemalt wird.
+/* Bilder der Teile. Trikots liegen flach, alles andere wird fotografiert: je Bild der Spielschleife ein Foto in die Ecke der 3D-Ansicht, bevor der Laden darüber gemalt wird.
    SNAP: Merkmal -> [Kamera, Blickpunkt, nur das Rad?], bei Bedarf je Auswahl */
 const SNAP={frame:[[3.7,.95,.5],[0,.55,.01],1],wheel:[[1.75,.62,1.1],[0,.36,.5],1],'wheel:scheibe':[[1.8,.62,-1.1],[0,.36,-.48],1],glow:[[1.75,.62,1.1],[0,.36,.5],1],tyre:[[.5,.8,1.12],[0,.52,.62],1],band:[[.72,1.4,1.12],[0,.92,.49],1],flasche:[[1.75,.8,.35],[0,.53,.08],1],lack:[[1.5,.95,.85],[0,.6,.14],1],
  'deko:ohne':[[3.7,.95,.5],[0,.55,.01],1],'deko:tasche':[[.9,1,-1.05],[0,.86,-.27],1],'deko:wimpel':[[2.4,1.1,-1.3],[0,.85,-.3],1],'deko:ente':[[.42,1.2,.95],[0,1.01,.46],1],
@@ -2705,10 +2711,13 @@ const snap=id=>{const[k,v]=id.split(':');
   if(!studio){const s=new T.Scene(),c=new T.PerspectiveCamera(27,PW/PH,.05,30),a=new T.DirectionalLight(0xfff4e2,2.6),b=new T.DirectionalLight(0xbfe0ff,1.1);a.position.set(3,5,3);b.position.set(-3,2,-2);s.background=new T.Color('#f7ecd7');s.add(a,b,new T.HemisphereLight(0xffffff,0xd8c39c,1.5));studio={s,c}}
   const{s,c}=studio,[eye,to,bike]=SNAP[id]||SNAP[k],f={...(shop?{...FIT,cJersey:'#1c8c96',cAccent:'#ffd24a',cFrame:'#d8472b',cTape:'#1c6f9c',cHelm:'#f6f1e4'}:{...fit,cm:180}),figur:fit.figur,hair:fit.hair,beard:fit.beard,cSkin:fit.cSkin,cHair:fit.cHair,...(k==='pose'||k==='figur'?{}:k==='lack'||k==='glow'?shop?{frame:'allround',wheel:'flach'}:{}:{}),[k]:v};
   if(k==='figur'&&v==='frau'&&f.hair==='kurz')f.hair='zopf';if(k==='kit')f.schuh='klick';
-  const r=wearing(f,{big:false,ph:-PI/2,k:1,wide:1,fit:0,...(shop&&{muster:'uni'}),...(bike&&{only:'rad'})}),pr=R.getPixelRatio(),el=R.domElement,ex=R.toneMappingExposure;r.step(0,0,0);if(k==='emote'){r.emote(v);for(let t=EMOTES[v].shot||EMOTES[v].len*.45;t>0;t-=.05)r.step(.05,0,0)}r.g.updateMatrixWorld(true);const lit=!!finest?.lit(v);s.background.set(k==='glow'||lit?'#17343f':'#f7ecd7');if(lit)finest.night(1);s.add(r.g);s.environment=S.environment;c.position.set(...eye);c.lookAt(...to);
-  R.toneMappingExposure=.95;R.setViewport(0,0,PW/pr,PH/pr);R.setScissor(0,0,PW/pr,PH/pr);R.setScissorTest(true);R.render(s,c);const o=paint(PW,PH,g=>g.drawImage(el,0,el.height-PH,PW,PH,0,0,PW,PH));
-  R.setScissorTest(false);R.setViewport(0,0,innerWidth,innerHeight);R.toneMappingExposure=ex;s.remove(r.g);drop(r.g);if(lit)finest.night(nightNow);return o};
-const develop=()=>{let w;while(w=waiting.shift()){if(!w.e.isConnected)continue;if(!pics.has(w.id))pics.set(w.id,snap(w.id));w.e.getContext('2d').drawImage(pics.get(w.id),0,0);return}};
+  const r=wearing(f,{big:false,ph:-PI/2,k:1,wide:1,fit:0,...(shop&&{muster:'uni'}),...(bike&&{only:'rad'})}),pr=R.getPixelRatio(),el=R.domElement,ex=R.toneMappingExposure;r.step(0,0,0);if(k==='emote'){r.emote(v);for(let t=EMOTES[v].shot||EMOTES[v].len*.45;t>0;t-=.05)r.step(.05,0,0)}r.g.updateMatrixWorld(true);const lit=!!finest?.lit(v);s.background.set(k==='glow'||lit?'#17343f':'#f7ecd7');if(lit)finest.night(1);s.add(r.g);s.environment=laden.env;c.position.set(...eye);c.lookAt(...to);
+  R.toneMappingExposure=.95;R.setViewport(0,0,PW/pr,PH/pr);R.setScissor(0,0,PW/pr,PH/pr);R.setScissorTest(true);R.render(s,c);laden.halte(r.g);const o=paint(PW,PH,g=>g.drawImage(el,0,el.height-PH,PW,PH,0,0,PW,PH));
+  R.setScissorTest(false);R.setViewport(0,0,innerWidth,innerHeight);R.toneMappingExposure=ex;s.remove(r.g);drop(r.g);if(lit)dim();return o};
+/* Zuerst kommt dran, was man gerade sieht. Fotos bleiben auch nach dem Schließen, solange sich daran nichts ändert */
+const inView=e=>{const r=e.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight};
+const develop=()=>{let w;while(waiting.length){w=waiting.splice(Math.max(0,waiting.findIndex(q=>inView(q.e))),1)[0];if(!w.e.isConnected)continue;if(!pics.has(w.id))pics.set(w.id,snap(w.id));w.e.getContext('2d').drawImage(pics.get(w.id),0,0);return}};
+let picsOf='';const freshPics=()=>{const q=JSON.stringify([shop,shop?[fit.figur,fit.hair,fit.beard,fit.cSkin,fit.cHair]:fit,colourOf({...fit,muster:'uni'}),konto.owns('farbe:kleidung')]);if(q!==picsOf){picsOf=q;pics.clear()}};
 const wareCard=id=>{const e=mk('canvas',{className:'pic',width:PW,height:PH});e.setAttribute('aria-hidden','true');if(pics.has(id))e.getContext('2d').drawImage(pics.get(id),0,0);else waiting.push({id,e});
   const k=id.split(':')[0],b=mk('button',{type:'button'},e,mk('b',{textContent:wareName(id)}),...(PARTS[k]?[mk('small',{textContent:effect(k,id.split(':')[1])})]:[]));b.dataset.id=id;return b};
 const marks=()=>{for(const b of $('gBody').querySelectorAll('[data-id]')){const[k,v]=b.dataset.id.split(':');b.setAttribute('aria-pressed',shop?b.dataset.id===want_:fit[k]===v)}};
@@ -2719,7 +2728,7 @@ const standOf=id=>{const w=WARES[id],v=konto.progress(id),n=x=>Number.isInteger(
 const showBuy=()=>{const w=want_&&WARES[want_];$('gBuy').hidden=!w;purse();if(!w)return;
   const lack=w.price-konto.coins,low=konto.level<(w.level||1),why=w.how?w.how+'.':low?'Gibt es ab Level '+w.level+'. Du bist auf Level '+konto.level+'.':lack>0?'Dir fehlen noch '+coin(lack)+', das sind etwa '+Math.ceil(lack/12)+' km auf der Insel.':want_.startsWith('farbe')?'Danach wählst du jede Farbe frei.':want_.startsWith('emote')?'Dein Fahrer macht es gerade vor.':'Du probierst es gerade an.';
   $('gBuyText').replaceChildren(mk('b',{textContent:wareName(want_)}),mk('small',{textContent:why}),...(w.goal>1?[meter(konto.progress(want_),w.goal,standOf(want_)),mk('small',{textContent:standOf(want_)})]:[]));const b=$('gBuyGo');b.hidden=!!w.how||low||lack>0;b.textContent='Für '+coin(w.price)+' kaufen';let sure=false;
-  b.onclick=()=>{if(!sure){sure=true;b.textContent='Wirklich kaufen?';return}const id=want_,[k,v]=id.split(':'),dyes=colourOf(fit);if(!konto.buy(id))return showBuy();sound.ping('rekord');
+  b.onclick=()=>{if(!sure){sure=true;b.textContent='Wirklich kaufen?';return}const id=want_,[k,v]=id.split(':'),dyes=colourOf(fit);if(!konto.buy(id))return showBuy();if(k==='frame')laden.andereRaeder();sound.ping('rekord');
     if(id==='farbe:kleidung'){[fit.cJersey,fit.cAccent]=dyes;for(const q of[...pics.keys()])if(q.startsWith('muster:'))pics.delete(q)} // das Trikot behält erst einmal seine Farben
     const next=$('gBody').querySelector(`[data-id="${id}"]`);next?.remove();for(const f of $('gBody').querySelectorAll('fieldset'))f.hidden=!f.querySelector('[data-id]');want_=null;marks();purse();if(k==='farbe')changed();
     $('gBuyText').replaceChildren(mk('b',{textContent:wareName(id)+(k==='farbe'?': ab jetzt frei wählbar':' gehört jetzt dir')}),mk('small',{textContent:k==='emote'?'Während der Fahrt findest du es unter „Emotes“.':'Du findest es in deiner Garage.'}));if(k==='emote')return void(b.hidden=true,me.hush());b.textContent=k==='farbe'?'Farben aussuchen':'Gleich anlegen';b.focus();
@@ -2753,14 +2762,18 @@ const showOwn=B=>{
 const showForm=stay=>{const B=$('gBody'),top=B.scrollTop,P=document.querySelector('.gp');P.className='gp '+(shop?'shop':'own');box.setAttribute('aria-label',shop?'Shop':'Meine Garage');$('gTitle').textContent=shop?'Shop':'Meine Garage';$('gOther').textContent=shop?'Garage':'Shop';
   $('gTabs').replaceChildren(...(shop?AISLES.map(q=>q[0]):Object.keys(FORM)).map((t,i)=>{const b=mk('button',{textContent:t,role:'tab',onclick:()=>{if(shop)aisle=i;else tab=t;showForm();$('gTabs').children[i].focus()}});b.setAttribute('aria-selected',shop?i===aisle:t===tab);return b}));
   waiting.length=0;B.replaceChildren();trying(null);shop?showShop(B):showOwn(B);marks();B.scrollTop=stay?top:0};
-const openSide=q=>{shop=q;pics.clear();showForm();size()};
+const openSide=q=>{shop=q;freshPics();showForm();size();dim()};
 $('gOther').onclick=()=>{openSide(!shop);$('gTitle').focus()};
 self.garageInfo=()=>`${dec(cfg.kg,cfg.kg%1?1:0)} kg, ${PARTS.frame[fit.frame][0]}, Rad ${dec(my.bike)} kg`; // Kurztext für die Startseite
 let resume=false;
-self.openGarage=(t='Fahrer',shelf_)=>{if(garage)return;shop=t==='Shop';if(shelf_)aisle=AISLES.findIndex(q=>q[1].some(r=>r[1]===shelf_));if(!shop)tab=t;pics.clear();garage=true;resume=!paused;setPause(true);base=rate(my);showForm();document.body.classList.add('garage');box.showModal();$('gTabs').querySelector('[aria-selected=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});shadowBox(true);sharp();applySky()};
-box.addEventListener('close',()=>{garage=false;if(want_?.startsWith('emote:')){want_=null;me.hush()}if(Object.keys(trial).length){trial={};changed()}applySky();drag=0;shadowBox(false);document.body.classList.remove('garage');sharp();first=true;if(resume)setPause(false)});
+/* Die Kulisse liegt in radladen.js. An der Wand hängen im Shop Räder, die es dort noch gibt, in der Garage deine eigenen */
+const laden=self.radladen?.({T,R,std,bikes:shop=>{const l=Object.keys(PARTS.frame).filter(k=>shop?!konto.owns('frame:'+k)&&WARES['frame:'+k]?.price:konto.owns('frame:'+k)&&k!==fit.frame).reverse().slice(0,2);
+  return l.map((k,i)=>wearing({...FIT,frame:k,wheel:'mittel',tyre:'rennen',cFrame:['#d8472b','#1c8c96'][i],cTape:'#23272b'},{only:'rad',big:false,ph:0,k:1}).g)}});
+if(laden)setTimeout(()=>{if(lobby&&!garage)laden.vor(me.g)},5000);
+if(laden)self.openGarage=(t='Fahrer',shelf_)=>{if(garage)return;shop=t==='Shop';if(shelf_)aisle=AISLES.findIndex(q=>q[1].some(r=>r[1]===shelf_));if(!shop)tab=t;freshPics();garage=true;laden.buehne.add(me.g);resume=!paused;setPause(true);base=rate(my);showForm();document.body.classList.add('garage');box.showModal();$('gTabs').querySelector('[aria-selected=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});sharp();dim()};
+box.addEventListener('close',()=>{garage=false;if(want_?.startsWith('emote:')){want_=null;me.hush()}if(Object.keys(trial).length){trial={};changed()}S.add(me.g);dim();drag=0;document.body.classList.remove('garage');sharp();first=true;if(resume)setPause(false)});
 box.addEventListener('pointerdown',e=>{if(e.target===box){drag=1;box.setPointerCapture(e.pointerId)}});
-box.addEventListener('pointermove',e=>{if(drag)spin-=e.movementX*.01});
+box.addEventListener('pointermove',e=>{if(drag)spin+=e.movementX*.01});
 for(const n of['pointerup','pointercancel'])box.addEventListener(n,()=>drag=0);
 $('bGarage').onclick=fromMenu(()=>openGarage());
 /* Alle Materialien vorab übersetzen. Die Grafikkarte macht das nebenher, beim ersten Bild würde sie alles auf einmal verlangen */
