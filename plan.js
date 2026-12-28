@@ -148,6 +148,7 @@ const SAGT={
  gut:['Abgehakt. Weitermachen.','Hm. Das war ordentlich.','Einer weniger. Viele bleiben.'],
  woche:['Eine ganze Woche ohne Ausrede. Ich muss mich setzen.','Alles gefahren. Wer bist du, und wo ist der andere?'],
  fertig:['Durchgezogen. Ich bin fast stolz. Fast.'],
+ platt:['Du siehst aus wie mein altes Handtuch. Heute locker oder gar nicht, morgen reden wir weiter.'],
  vorbei:['Der Plan ist vorbei. Ich habe schon den nächsten im Kopf.']};
 const line=k=>{const l=SAGT[k];return l[today()%l.length]};
 const WARUM={start:'',steigt:'Du hast letzte Woche fast alles geschafft, deshalb wird es diese Woche etwas schwerer.',haelt:'Letzte Woche ist einiges ausgefallen, deshalb bleibt die Belastung gleich.',leichter:'Letzte Woche ist das meiste ausgefallen, deshalb ist diese Woche etwas leichter.',
@@ -189,8 +190,9 @@ function plan(){
    el('div',{className:'bar'},el('button',{className:'go',textContent:'Neuen Plan machen',onclick:()=>ask()}))]}
  const before=now<0,cur=before?null:course(st,now,now),u=due(),v=u?null:next(),did=units().some(q=>ok(q)&&(q.day===today()||dayNo(q.done.ride)===today())),moved=units().some(q=>q.was!==undefined&&!ok(q)&&!q.skip);
  const said=before?'start':moved&&!did?'verschoben':u?'heute':did?'erledigt':wd(today())===0||!units().some(ok)&&cur.why!=='start'?cur.why:'frei';
- const why=before?'Los geht es am '+dayName(st.from)+', '+date(st.from)+'.':WARUM[cur.why],L=units(),rest=P.filter(w=>w.i>now),w=P[Math.max(0,now)];
- return[speech(line(said),why&&el('p',{textContent:why})),
+ const tired=u&&strong(u)&&self.__form?.at?.().state==='platt'; // Formkurve aus formkurve.js, falls es sie gibt: Der Plan bleibt, Jochen rät nur
+ const why=tired?'Deine Formkurve zeigt, dass du gerade sehr müde bist. Verschieb die harte Einheit lieber um einen Tag.':before?'Los geht es am '+dayName(st.from)+', '+date(st.from)+'.':WARUM[cur.why],L=units(),rest=P.filter(w=>w.i>now),w=P[Math.max(0,now)];
+ return[speech(line(tired?'platt':said),why&&el('p',{textContent:why})),
   ...(u?[big(u)]:v?[big(v)]:[]),
   ...(before?[]:[el('h3',{textContent:'Woche '+(now+1)+' von '+st.n+', '+NAMES[cur.art]}),strip(),...L.map(q=>row(q,true)),el('p',{className:'fine',textContent:'Tippe auf eine offene Einheit, um sie heute zu fahren. Der Tag spielt keine Rolle, solange es dieselbe Woche ist.'})]),
   el('h3',{textContent:aim.name+' bis '+date(end)}),chart(P,now),el('p',{className:'fine',textContent:'Geplante Belastung je Woche, dunkel ist gefahren. Künftige Wochen ändern sich mit dem, was du schaffst.'}),
