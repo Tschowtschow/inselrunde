@@ -1368,9 +1368,9 @@ const mixed=[],nearby=new Map(),lands=(x,z)=>{if(draussen(x,z))return landsIn(x,
  const a=landsIn(x,z,false).map(([l,w])=>[l,w*(1-f)]);for(const e of landsIn(x,z,true))e[1]*=f;mixed.push(...a);return mixed},
  landsIn=(x,z,nordic)=>{const L=nordic?LANDS.nord:x>2650?LANDS.feuer:LANDS.haupt,W=nordic?820:210,A=nordic?900:260,q=nordic?1500:420,B=nordic?460:120;mixed.length=0;
  // je Kachel von 1 km kommen nur wenige Landschaften infrage
- let list=L;if(nordic){const i=Math.floor(x/1024),j=Math.floor(z/1024),k=i*4096+j;list=nearby.get(k);if(!list){const d=L.map(l=>Math.min(...l.at.map(p=>Math.hypot(p[0]-i*1024-512,p[1]-j*1024-512)))),m=Math.min(...d)+W+B*1.4+2*(724+A*.71);nearby.set(k,list=L.filter((_,n)=>d[n]<m))}}
+ let list=L;if(nordic){const i=Math.floor(x/1024),j=Math.floor(z/1024),k=i*4096+j;list=nearby.get(k);if(!list){const d=L.map(l=>Math.min(...l.at.map(p=>Math.hypot(p[0]-i*1024-512,p[1]-j*1024-512)))),m=Math.min(...d)+W+B*1.4+2*(724+A*.71);nearby.set(k,list=L.filter((_,n)=>d[n]<m));list.nah=list.some(l=>l.beruehmt)}}
  if(list.length<2){mixed.push([list[0],1]);return mixed}
- const X=x+(noise(x/q+3,z/q)-.5)*A,Z=z+(noise(x/q,z/q+40)-.5)*A;const eigen=nordic&&self.BERUEHMT?1800*BERUEHMT.nah(x,z):0;let m=1/0,sum=0; // eigen: Im Umland der berühmten Strecken tritt die übrige Landschaft zurück
+ const X=x+(noise(x/q+3,z/q)-.5)*A,Z=z+(noise(x/q,z/q+40)-.5)*A;const eigen=list.nah?1800*BERUEHMT.nah(x,z):0;let m=1/0,sum=0; // eigen: Im Umland der berühmten Strecken tritt die übrige Landschaft zurück
  for(const l of list){let d=1/0;for(const p of l.at)d=Math.min(d,(p[0]-X)**2+(p[1]-Z)**2);l.d=Math.sqrt(d)+(eigen&&!l.beruehmt?eigen:0);if(l.d<m)m=l.d}
  // im Übergang greifen die Landschaften mit Zungen und Inseln ineinander
  const far=m+W+B*1.4;let c=0;for(const l of list)if(l.d<far)c++;if(c>1){m=1/0;for(const l of list)if(l.d<far){l.d+=(noise(x/170+l.n,z/170)-.5)*B+(noise(x/48,z/48+l.n)-.5)*B*.4;if(l.d<m)m=l.d}}
@@ -1651,7 +1651,7 @@ const posts=list=>{place(postG,list.flatMap(r=>r.P.flatMap((p,i)=>[-1,1].filter(
 place(reflectG,list.flatMap(r=>r.P.flatMap((p,i)=>i%10||atJoint(p,30)||paved(p.x,p.z)>.3?[]:[-5,5].filter(o=>!rail(r,i,o)).map(o=>({x:p.x+r.right[i].x*o,y:p.y-.2,z:p.z+r.right[i].z*o})))),false,600,300)};
 posts(home);
 /* Was im Norden an den Straßen steht, entsteht erst, wenn der Fahrer in die Nähe der Straße r kommt, oder nach und nach auf der Startseite */
-const later=[],soon=(r,f)=>later.push({r,f}),reach=(r,e)=>r.P.reduce((m,p,i)=>i%40?m:Math.min(m,Math.hypot(p.x-e.x,p.z-e.z)),1/0), // reach: Abstand eines Orts zur Straße
+const later=[],soon=(r,f,sofort=1500)=>later.push({r,f,sofort}),reach=(r,e)=>r.P.reduce((m,p,i)=>i%40?m:Math.min(m,Math.hypot(p.x-e.x,p.z-e.z)),1/0), // reach: Abstand eines Orts zur Straße
  within=(r,e,lim)=>{const k=r.box??=r.P.reduce((b,p)=>[Math.min(b[0],p.x),Math.max(b[1],p.x),Math.min(b[2],p.z),Math.max(b[3],p.z)],[1/0,-1/0,1/0,-1/0]);return Math.hypot(Math.max(0,k[0]-e.x,e.x-k[1]),Math.max(0,k[2]-e.z,e.z-k[3]))>lim?1/0:reach(r,e)}; // dasselbe, aber ohne lange Rechnung, wenn sie weiter weg ist als lim
 /* Lange Straßen der weiten Welt entstehen in Stücken von etwa 2,6 km (cuts) und verschwinden wieder, wenn sie weit hinter dem Fahrer liegen */
 const CUT=600;for(const r of north)if(r.far){const n=Math.max(1,Math.round((r.N-1)/CUT)),end=r.closed?r.N:r.N-1;r.cuts=Array.from({length:n},(_,k)=>{const i=Math.round(end*k/n),j=Math.round(end*(k+1)/n),P=[],right=[];for(let q=i;q<=j;q++){P.push(r.P[q%r.N]);right.push(r.right[q%r.N])}
@@ -1685,7 +1685,7 @@ const props={};
  const cg=merge(col.map(g=>g.toNonIndexed()));cg.computeVertexNormals();props.basalt=[[cg,new T.MeshLambertMaterial({color:0x4a4442})]]}
 let deko_;const deko=()=>deko_??=self.WELT.deko({T,merge,tint,noise}),signs=[]; // die Formen entstehen erst, wenn jemand in die weite Welt fährt
 /* Wahrzeichen der weiten Welt: signs merkt sich ihre Plätze, damit dort keine Bäume wachsen. Gebaut werden sie mit ihrem Straßenstück */
-const meer=self.unterwasser?.({T,S,byId,ground,rnd:dice(4242),strip,place,merge,tint,noise,clock:clock_,HAZE,U,deko:self.WELT?.deko&&deko})||null;if(meer)for(const r of[byId.tunnel,byId.riffbogen])for(const q of r?.cuts||[])soon(q,()=>meer.bau(q));
+const meer=self.unterwasser?.({T,S,byId,ground,rnd:dice(4242),strip,place,merge,tint,noise,clock:clock_,HAZE,U,deko:self.WELT?.deko&&deko})||null;if(meer)for(const r of[byId.tunnel,byId.riffbogen])for(const q of r?.cuts||[])soon(q,()=>meer.bau(q),300);
 if(self.WELT?.deko)[...WELT.MARKEN,...self.BERUEHMT?.marken||[]].forEach(([id,f,kind,off,r,k=1,up=0],n)=>{const R=byId[id],i=Math.round(f*(R.N-1)),p=R.P[i],w=R.right[i],s=n%2?1:-1,x=p.x+w.x*off*s,z=p.z+w.z*off*s,name=kind==='ballon'?'ballon'+n%4:kind,q=R.cuts.find(c=>i>=c.first&&i<c.first+c.N);if(r)signs.push({x,z,r:r*k});
  soon(q,()=>{const y=!off?p.y:kind==='pfahlhaus'?Math.max(.2,ground(x,z)):kind==='pyramiden'?Math.min(...[-80,0,80].map(o=>ground(x+o,z+o))):ground(x,z)+up;place(deko().teile[name],[{x,y,z,k,r:Math.atan2(-w.z,w.x)+(off?(s>0?-PI/2:PI/2):0)}],true,deko().sicht[name])})});
 /* Wasserfälle im Fjordland: wo neben der Straße eine hohe Wand steht, läuft ein weißes Band den Hang hinunter */
@@ -2488,7 +2488,7 @@ const raised=[],build=function*(q){const at=later.indexOf(q);if(at<0)return;late
  raise=e=>{if(grove)return;let m=1/0,b=null;for(const q of later)if(!q.r.whole){const d=reach(q.r,e);if(d<m){m=d;b=q}}if(b)grove=build(b)}, // auf der Startseite ist Zeit für alles im Nordland
  fold=e=>{for(let i=raised.length;i--;){const q=raised[i];if(within(q.r,e,NIGH+1600)<NIGH+1600)continue;raised.splice(i,1); // räumt ein Stück der weiten Welt samt Herden weg, es entsteht beim nächsten Besuch neu
   const gone=new Set(q.views),beasts=new Set(q.herd);for(const v of q.views){S.remove(v.o);v.o.isInstancedMesh?v.o.dispose():v.o.geometry.dispose()}for(const h of q.herd)S.remove(h.g);
-  let k=0;for(const v of views)if(!gone.has(v))views[k++]=v;views.length=k;k=0;for(const h of herd)if(!beasts.has(h))herd[k++]=h;herd.length=k;later.push({r:q.r,f:q.f})}};
+  let k=0;for(const v of views)if(!gone.has(v))views[k++]=v;views.length=k;k=0;for(const h of herd)if(!beasts.has(h))herd[k++]=h;herd.length=k;later.push({r:q.r,f:q.f,sofort:q.sofort})}};
 const stream=(e,jump)=>{jobs=[];snowNear(e);
  for(const l of fields.values()){if(!l.on)continue;const d=Math.hypot(gapTo(e.x,l.x0,LOT),gapTo(e.z,l.z0,LOT));if(d>WIDE+LOT){l.far=bare(l.far);l.on=false}
   if(l.h&&d>FINE+LOT){depth(l,false);l.close=bare(l.close);l.h=null;if(l.far)l.far.visible=true}else if(l.close)tiles.level(l.close,d)}
@@ -2498,7 +2498,7 @@ const stream=(e,jump)=>{jobs=[];snowNear(e);
  for(const[k,g]of groves)if(Math.hypot(gapTo(e.x,g.gi*GROVE,GROVE),gapTo(e.z,g.gj*GROVE,GROVE))>BUSCH+500){uproot(g);groves.delete(k)}
  for(let j=Math.floor((e.z-BUSCH)/GROVE);j<=(e.z+BUSCH)/GROVE;j++)for(let i=Math.floor((e.x-BUSCH)/GROVE);i<=(e.x+BUSCH)/GROVE;i++){if(j>-4&&j<3&&i>-4&&i<6&&!welt9.has(i+','+j))continue;const k=i+','+j,d=Math.hypot(gapTo(e.x,i*GROVE,GROVE),gapTo(e.z,j*GROVE,GROVE));if(d<BUSCH&&!groves.has(k))jobs.push([d+400,()=>{grove=plantGrove(i,j)},d<500])}
  for(const c of[haven,mainstadt])if(c&&!c.begun){const d=Math.hypot(c.x-e.x,c.z-e.z)-300,r=c===mainstadt?3600:2300;if(d<r)jobs.push([d+200,()=>{grove=c.build()},d<500])}
- for(const q of later){const d=within(q.r,e,NIGH);if(d<NIGH)jobs.push([d-1000,()=>{grove=build(q)},d<1500])}
+ for(const q of later){const d=within(q.r,e,NIGH);if(d<NIGH)jobs.push([d-1000,()=>{grove=build(q)},d<q.sofort])}
  jobs.sort((a,b)=>a[0]-b[0]);if(jump){const now=jobs.filter(q=>q[2]);jobs=jobs.filter(q=>!q[2]);while(grove||now.length)step(now)}};
 const step=list=>{if(!grove)list.shift()[1]();else if(grove.next().done)grove=null};
 const toil=ms=>{const t=performance.now();while((grove||jobs.length)&&performance.now()-t<ms)step(jobs)}; // je Bild nur ein paar Millisekunden Arbeit
@@ -2717,7 +2717,7 @@ self.leistungstest=async({zeigen,abbruch})=>{const res=[],wait=ms=>new Promise(o
 const film=dt=>on(probe.r,()=>{const d=probe.d+=10*dt,p=me.g.position;put(me,d,1.5,0);me.g.visible=true;me.step(dt,10,80);BOTS.forEach((b,i)=>{if(b.r.g.visible=i<6){put(b.r,d+5+i*6,i%2?2.5:.8,0);b.r.step(dt,10,80)}});for(const b of COME)if(b.r)b.r.g.visible=false;
  dirAt(d,Rt);at(d-6.2,eye);eye.x-=Rt.z*2;eye.z+=Rt.x*2;eye.y+=2.35;at(d+9,look);look.y+=1.1;C.position.copy(eye);C.lookAt(look);sky.position.copy(eye);world(dt,eye,d);shine(p);fleck()});
 const LAP=[]; // Steigungen der gewählten Strecke für die Schätzung in der Garage
-const marksOf=q=>PASS.flatMap(([n,d,,r=ring])=>{const p=on(r,()=>at(d)),o=[];q.P.forEach((a,i)=>{if(Math.hypot(a.x-p.x,a.z-p.z)<4&&!(i*q.STEP-(o.at(-1)?.[1]??-99)<50))o.push([n,i*q.STEP])});return o}).filter(m=>on(q,()=>at(m[1]-300).y<at(m[1]).y-6)).sort((a,b)=>a[1]-b[1]).filter((m,i,l)=>!i||m[1]-l[i-1][1]>250); // nur bergauf erreichte Höhen, welche Passhöhen auf der Strecke liegen
+const marksOf=q=>PASS.flatMap(([n,d,,r=ring])=>{if(q.legs&&q.id!=='ring'&&!q.legs.some(l=>l[0]===r.id))return[];const p=on(r,()=>at(d)),o=[];q.P.forEach((a,i)=>{if(Math.hypot(a.x-p.x,a.z-p.z)<4&&!(i*q.STEP-(o.at(-1)?.[1]??-99)<50))o.push([n,i*q.STEP])});return o}).filter(m=>on(q,()=>at(m[1]-300).y<at(m[1]).y-6)).sort((a,b)=>a[1]-b[1]).filter((m,i,l)=>!i||m[1]-l[i-1][1]>250); // nur bergauf erreichte Höhen, welche Passhöhen auf der Strecke liegen
 for(const q of TOURS){let m;if(q.late)Object.defineProperty(q,'marks',{get:()=>m??=marksOf(q)});else q.marks=marksOf(q)}
 const HOME=[ring,0,1];let depart=HOME; // Start der freien Fahrt: Straße, Punkt, Richtung
 isle={chart,foto(){if(garage)return null;R.render(S,C);return R.domElement}, // Bild der 3D-Ansicht, siehe startbild.js
