@@ -7,7 +7,7 @@
    - Einladung von Hand #einladung=…: Die Verbindungsdaten stecken im Link selbst, die Antwort kommt als Text zurück. Der Ersatz, falls kein Relay erreichbar ist.
    Kommen zwei aus der Gruppe nicht direkt zueinander, reicht ein Dritter ihre Nachrichten weiter, siehe pass().
 
-   Nachrichten: i Absender, q laufende Nummer, r weitergereicht, k Art: h Vorstellung, p Position, e Emote, d Bestleistungen, b Abschied.
+   Nachrichten: i Absender, q laufende Nummer, r weitergereicht, k Art: h Vorstellung, p Position, e Emote, d Bestleistungen, t gemeinsamer Start (siehe treffen.js), b Abschied.
    Alles, was von anderen kommt, wird geprüft (look, num, clean). Namen gehen nur als Text in die Seite, nie als HTML. */
 self.freunde=api=>{
 const{T,S,C,ride,el,note,clamp,dec,at,dirAt,bend,dot,MAP,FIT,choices,wearing,EMOTES}=api,$=i=>document.getElementById(i);
@@ -37,9 +37,9 @@ function receive(link,m){
   let f=mates.get(m.i);
   if(!f){if(m.k!=='h'||mates.size>=OTHERS)return;const lane=LANES.findIndex((_,i)=>![...mates.values()].some(o=>o.lane===i));mates.set(m.i,f={id:m.i,lane,q:0,l:[],name:'',state:0,v:0,w:0,cad:0,err:new T.Vector3()})}
   if(m.q<=f.q)return;f.q=m.q;f.heard=performance.now();
-  if(m.k==='h')meet(f,m);else if(m.k==='p')move(f,m);else if(m.k==='e')f.r&&Object.hasOwn(EMOTES,m.n)&&f.r.emote(m.n);else if(m.k==='d')learn(f,m.s);else if(m.k==='b')drop(f,true);
+  if(m.k==='h')meet(f,m);else if(m.k==='p')move(f,m);else if(m.k==='e')f.r&&Object.hasOwn(EMOTES,m.n)&&f.r.emote(m.n);else if(m.k==='d')learn(f,m.s);else if(m.k==='t'){if(f.name)meetup?.receive(f,m)}else if(m.k==='b')drop(f,true);
   if(!m.r)pass(m,m.i)}
-const intro=()=>({k:'h',v:VERSION,n:myName(),u:mine.uid,f:myLook(),l:direct()}),hello=()=>send(intro());
+const intro=()=>({k:'h',v:VERSION,n:myName(),u:mine.uid,f:myLook(),l:direct(),g:meetup?1:0}),hello=()=>send(intro());
 
 /* ================= Aussehen ================= */
 /* Körpergewicht geht niemanden etwas an: Verschickt wird nur leicht, mittel oder schwer. Auch die Breite der Figur wird daraus gerechnet, sonst ließe es sich aus ihr und der Größe ablesen */
@@ -62,18 +62,18 @@ const untag=f=>{f.tag?.removeFromParent();f.tag?.material.map.dispose();f.tag?.m
 /* ================= Freunde ================= */
 const met=new Map(); // Name -> wann zuletzt da, damit ein kurzer Abriss nicht jedes Mal gemeldet wird
 function meet(f,m){
-  const fresh=!f.name,q=look(m.f),name=clean(m.n)||'Freund';f.l=(Array.isArray(m.l)?m.l:[]).filter(x=>typeof x==='string').slice(0,12);f.name=name;f.old=m.v!==VERSION;f.uid=/^[A-Z2-9]{10}$/.test(m.u)&&m.u!==mine.uid?m.u:'';
+  const fresh=!f.name,q=look(m.f),name=clean(m.n)||'Freund';f.l=(Array.isArray(m.l)?m.l:[]).filter(x=>typeof x==='string').slice(0,12);f.name=name;f.old=m.v!==VERSION;f.meets=m.g===1;f.uid=/^[A-Z2-9]{10}$/.test(m.u)&&m.u!==mine.uid?m.u:'';
   if(JSON.stringify(q)!==JSON.stringify(f.look)){f.look=q;dress(f)}
   const s=saved(f.uid);if(s&&(s.name!==name||s.look!==f.look)){s.name=name;s.look=f.look;store()}
-  if(!fresh)return;trouble='';if(!(performance.now()-met.get(name)<12e4))note({title:name+' ist dabei',text:'Ihr seht euch jetzt auf der Insel'});hello();tellBest();for(const b of api.bots)if(b.pal===f.uid&&f.uid&&!b.own){plain(b);b.d=-1e9}draw()} // jetzt fährt er selbst
+  if(!fresh)return;trouble='';if(!(performance.now()-met.get(name)<12e4))note({title:name+' ist dabei',text:'Ihr seht euch jetzt auf der Insel'});hello();tellBest();meetup?.tell();for(const b of api.bots)if(b.pal===f.uid&&f.uid&&!b.own){plain(b);b.d=-1e9}draw()} // jetzt fährt er selbst
 function drop(f,bye){mates.delete(f.id);met.set(f.name,performance.now());if(bye)for(const[k,l]of links)if(l.id===f.id)links.delete(k); // wer nur verstummt, etwa weil das Handy schläft, kommt auf derselben Leitung wieder
-  undress(f);untag(f);f.dot?.remove();f.row?.remove();if(bye&&f.name)note({title:f.name+' ist ausgestiegen'});draw()}
+  undress(f);untag(f);f.dot?.remove();f.row?.remove();meetup?.gone(f);if(bye&&f.name)note({title:f.name+' ist ausgestiegen'});draw()}
 /* Position: der Weg des Freundes liegt als drei Punkte vor (jetzt, in g und in 2g Metern). Zwischen zwei Nachrichten fährt er darauf mit seinem Tempo weiter,
    deshalb bleibt ihr nebeneinander, statt dass jeder den anderen verspätet hinter sich sieht */
 function move(f,m){
   const now=performance.now(),a=Array.isArray(m.a)&&m.a.length===9&&m.a.every(v=>Number.isFinite(v)&&Math.abs(v)<1e5)?m.a:null;
   const t=num(m.t,0,1e12),o=now-t;f.lag=f.lag===undefined||o-f.lag>2000?o:Math.min(f.lag+1,o); // Unterschied der Uhren samt kürzester Laufzeit
-  f.state=a||m.s===0||m.s===3?num(m.s,0,3)|0:0;f.v=num(m.v,0,45);f.w=num(m.w,0,2500);f.cad=num(m.c,0,220);f.lean=num(m.b,-.4,.4);if(!a)return f.a=null;
+  f.state=a||m.s===0||m.s===3?num(m.s,0,3)|0:0;f.v=num(m.v,0,45);f.w=num(m.w,0,2500);f.cad=num(m.c,0,220);f.lean=num(m.b,-.4,.4);f.d=Number.isFinite(m.d)?m.d:NaN;f.at=t;if(f.w<15)f.lazy||=now;else f.lazy=0;if(!a)return f.a=null;
   const was=f.a&&f.r?.g.visible?spot(f,now).p.clone().add(f.err):null;f.a=a;f.g=num(m.g,1,60,5);f.t=t;
   if(was){f.err.copy(was).sub(spot(f,now).p);if(f.err.length()>25)f.err.set(0,0,0)}else f.err.set(0,0,0)}
 const P=new T.Vector3(),D=new T.Vector3(),H=new T.Vector3(),W=new T.Vector3();
@@ -84,23 +84,25 @@ const status=f=>f.old?'andere Version':f.state===0?'auf der Startseite':f.state=
 const gap=f=>{const p=api.me.g.position;dirAt(ride.d,H);W.copy(spot(f,performance.now()).p).sub(p);const m=Math.hypot(W.x,W.z),ahead=W.x*H.x+W.z*H.z>=0;return m<8?'bei dir':(ahead?'+':'−')+(m<1000?Math.round(m)+' m':dec(m/1000)+' km')};
 
 /* Eigene Position verschicken: unterwegs fünfmal je Sekunde, sonst einmal */
-const packet=()=>{const s=api.lobby?0:api.course?3:api.paused||document.hidden?2:1,v=s===1?ride.v:0,m={k:'p',t:Math.round(performance.now()),s,v:+v.toFixed(2),w:s===1?Math.round(api.watt):0,c:s===1?Math.round(api.cad):0};
+const packet=()=>{const s=api.lobby?0:api.course?3:api.paused||document.hidden?2:1,v=s===1?ride.v:0,m={k:'p',t:Math.round(performance.now()),s,...(meetup?.busy?{d:+ride.d.toFixed(2)}:{}),v:+v.toFixed(2),w:s===1?Math.round(api.watt):0,c:s===1?Math.round(api.cad):0};
   if(s===1||s===2){const g=Math.max(2,v*.7);m.g=+g.toFixed(2);m.b=+(bend(ride.d,v)*Math.min(1,v/5)).toFixed(3);m.a=[0,1,2].flatMap(n=>at(ride.d+n*g,P).toArray().map(q=>+q.toFixed(2)))}return m};
 function pulse(){
   if(!group)return;const now=performance.now();beat++;
   if(links.size&&(!(beat%5)||!api.lobby&&!api.paused&&!document.hidden))send(packet());
   if(links.size&&!(beat%15))hello();
+  if(links.size&&!(beat%5))meetup?.tell();
   for(const f of[...mates.values()])if(now-f.heard>12e3)drop(f);
   if(!(beat%5))check();if(!(beat%150))recheck()}
 document.addEventListener('visibilitychange',()=>{if(links.size)send(packet())});
 addEventListener('pagehide',()=>{if(links.size)send({k:'b'})});addEventListener('pageshow',e=>{if(e.persisted&&group)location.reload()}); // aus dem Zwischenspeicher zurück: die Leitungen sind tot
 
 /* ================= Bestleistungen =================
-   s: {ftp, kg (nur 60, 75 oder 90), p: beste Watt über 5 s, 1, 5 und 20 min, t: Strecke -> [Länge, Sekunden], km, up, lv} */
+   s: {ftp, kg (nur 60, 75 oder 90), p: beste Watt über 5 s, 1, 5 und 20 min, t: Strecke -> [Länge, Sekunden], z: Sprint oder Anstieg -> Sekunden (wertung.js), km, up, lv} */
 const TIMES=['5 Sekunden','1 Minute','5 Minuten','20 Minuten'];
 const saved=u=>u?mine.list.find(o=>o.uid===u):undefined;
 const vet=s=>{if(!s||typeof s!=='object')return null;const t={};if(s.t&&typeof s.t==='object')for(const q of api.tours()){const b=Object.hasOwn(s.t,q.id)&&s.t[q.id];if(Array.isArray(b)&&Math.abs(b[0]-q.LEN)<1.5&&b[1]>30&&b[1]<4e5)t[q.id]=[+b[0],+b[1]]}
-  return{ftp:Math.round(num(s.ftp,60,500,200)),kg:CLASS.includes(s.kg)?s.kg:75,p:TIMES.map((_,i)=>Math.round(num(Array.isArray(s.p)?s.p[i]:0,0,2500))),t,km:num(s.km,0,1e6),up:num(s.up,0,1e8),lv:Math.round(num(s.lv,1,999,1))}};
+  const z={};if(s.z&&typeof s.z==='object')for(const[id,v]of Object.entries(s.z).slice(0,500))if(api.segment?.(id,v))z[id]=+v;
+  return{z,ftp:Math.round(num(s.ftp,60,500,200)),kg:CLASS.includes(s.kg)?s.kg:75,p:TIMES.map((_,i)=>Math.round(num(Array.isArray(s.p)?s.p[i]:0,0,2500))),t,km:num(s.km,0,1e6),up:num(s.up,0,1e8),lv:Math.round(num(s.lv,1,999,1))}};
 try{const q=JSON.parse(localStorage.getItem(KEY)||'{}');Object.assign(mine,{name:clean(q.name),share:q.share!==false,npc:q.npc!==false,uid:/^[A-Z2-9]{10}$/.test(q.uid)?q.uid:mine.uid,
   list:(Array.isArray(q.list)?q.list:[]).filter(o=>/^[A-Z2-9]{10}$/.test(o?.uid)).map(o=>({uid:o.uid,name:clean(o.name)||'Freund',look:look(o.look),s:vet(o.s),at:num(o.at,0,1e14)})).filter(o=>o.s)})}catch{}
 let best=null,told=''; // eigene Werte, zuletzt verschickter Stand
@@ -147,7 +149,7 @@ async function join(code){
 function check(){ // steht mindestens ein Relay bereit?
   if(!room)return;const up=Object.values(self.trystero.getRelaySockets()).some(s=>s?.readyState===1),now=up?'bereit':performance.now()-since>12e3?'stumm':state;if(now!==state){state=now;draw()}}
 async function leave(){
-  if(links.size)send({k:'b'});const r=room;room=null;group=null;state='aus';trouble='';try{sessionStorage.removeItem(STAY)}catch{}
+  meetup?.leave();if(links.size)send({k:'b'});const r=room;room=null;group=null;state='aus';trouble='';try{sessionStorage.removeItem(STAY)}catch{}
   for(const f of[...mates.values()])drop(f);links.clear();for(const p of hands.values())setTimeout(()=>p.close(),300);hands.clear();offer=answer=null;draw();
   if(r)await r.leave().catch(e=>console.warn('Freunde:',e.message))}
 
@@ -201,7 +203,7 @@ const nameField=()=>{const i=el('input',{type:'text',value:named()?myName():'',m
 const asked=()=>{if(named())return true;tell('Trag zuerst deinen Namen ein, damit die anderen dich erkennen.');body.querySelector('[data-k=name]')?.focus();return false};
 const privacy=()=>el('p',{className:'fine',textContent:'Ihr seid direkt miteinander verbunden. Wer in der Gruppe ist, sieht deinen Namen, deinen Fahrer, Ort, Tempo und Watt und könnte deine IP-Adresse herausfinden. Lade deshalb nur Leute ein, die du kennst.'});
 const toggle=(title,text,key,f)=>{const i=el('input',{type:'checkbox',checked:mine[key],onchange:()=>{mine[key]=i.checked;store();f?.()}});return el('label',{className:'set'},el('span',{},el('b',{textContent:title}),el('small',{textContent:text})),i)};
-const sharing=()=>toggle('Meine Bestleistungen teilen','FTP, beste Watt, Bestzeiten, Kilometer und Level. Dein Gewicht nur grob als leicht, mittel oder schwer. Freunde können damit auch ohne dich gegen dich fahren. Schaltest du es ab, werden die Werte bei ihnen gelöscht, sobald ihr wieder verbunden seid.','share',tellBest);
+const sharing=()=>toggle('Meine Bestleistungen teilen','FTP, beste Watt, Bestzeiten auf Strecken, an Sprints und Anstiegen, Kilometer und Level. Dein Gewicht nur grob als leicht, mittel oder schwer. Freunde können damit auch ohne dich gegen dich fahren. Schaltest du es ab, werden die Werte bei ihnen gelöscht, sobald ihr wieder verbunden seid.','share',tellBest);
 /* Freunde, die gerade nicht da sind */
 let person=null; // Kennung des Freundes, dessen Bestleistungen offen sind
 const friends=()=>{const l=mine.list.filter(o=>![...mates.values()].some(f=>f.uid===o.uid));if(!mine.list.length)return[];
@@ -221,7 +223,7 @@ const SAY={sucht:'Verbindung wird aufgebaut …',bereit:'Bereit. Wer deinen Link
 const TROUBLE={voll:'Diese Gruppe ist schon voll. Mehr als '+(OTHERS+1)+' Leute gehen nicht.',netz:'Mit jemandem aus der Gruppe klappt die direkte Verbindung nicht. Meist liegt das am Netz, zum Beispiel im Mobilfunk, in einer Firma oder mit VPN. Ein anderes WLAN hilft oft.'};
 let details=false;
 function draw(){
-  const n=mates.size;card.querySelector('small').textContent=!group?'Einladen und zusammen fahren':n?n===1?[...mates.values()][0].name+' ist dabei':n+' Freunde sind dabei':'Gruppe offen, noch niemand da';
+  const n=mates.size;card.querySelector('small').textContent=meetup?.brief()?meetup.brief():!group?'Einladen und zusammen fahren':n?n===1?[...mates.values()][0].name+' ist dabei':n+' Freunde sind dabei':'Gruppe offen, noch niemand da';
   rows();if(!box.open)return;const active=document.activeElement?.dataset?.k,typed=[...body.querySelectorAll('[data-k]')].map(e=>[e.dataset.k,e.value]); // was gerade getippt wird, bleibt stehen
   if(!self.RTCPeerConnection)body.replaceChildren(el('p',{textContent:'Dieser Browser kann keine direkten Verbindungen aufbauen. Mit einem aktuellen Chrome, Edge, Firefox oder Safari klappt es.'}));
   else if(invited){const b=el('button',{className:'go',textContent:'Mitfahren',onclick:()=>asked()&&tryIt(b,async()=>{const q=invited;if(q.hand){await accept(q.hand);invited=null}else{invited=null;await join(q.code)}draw()},'Diese Einladung lässt sich nicht lesen. Lass dir eine neue schicken.')});
@@ -236,7 +238,8 @@ function draw(){
     if(trouble)parts.push(el('p',{className:'warn',textContent:TROUBLE[trouble]}));
     if(!hand&&!n)parts.push(el('p',{className:state==='stumm'?'warn':'',textContent:SAY[state]||''}));
     if(hand&&!n&&!answer)parts.push(el('p',{className:'warn',textContent:'Die Verbindung ist weg. Lass dir eine neue Einladung schicken.'}));
-    f_rows=el('div');parts.push(f_rows,...friends(),nameField(),sharing());
+    const start=n&&meetup?meetup.view():[];if(meetup?.ev)parts.unshift(...start.splice(0,1)); // was gerade ansteht, zuerst
+    f_rows=el('div');parts.push(f_rows,...start,...friends(),nameField(),sharing());
     if(!hand){const d=el('details',{open:details||!!offer,ontoggle:()=>details=d.open},el('summary',{textContent:'Klappt es nicht? Einladung von Hand'}),el('p',{textContent:'Das geht ohne Vermittler: Du schickst einen langen Link, dein Freund schickt dir eine Antwort zurück, die fügst du hier ein. Jeder Link gilt für einen Freund.'}));
       if(!offer){const b=el('button',{textContent:'Einladung erzeugen',onclick:()=>tryIt(b,invite,'Das hat nicht geklappt. Dein Browser ist dafür vielleicht zu alt.')});d.append(el('div',{className:'bar'},b))}
       else{const t=el('textarea',{placeholder:'Antwort hier einfügen'}),b=el('button',{className:'go',textContent:'Verbinden',onclick:()=>tryIt(b,async()=>{await finish(t.value);tell('Verbindung wird aufgebaut …')},'Diese Antwort passt nicht zu deiner Einladung.')});t.dataset.k='antwort';t.setAttribute('aria-label','Antwort deines Freundes');d.append(sharer(offer,'Einladung von Hand','Fahr mit mir auf der Insel'),t,el('div',{className:'bar',style:'margin-top:0'},b))}
@@ -251,27 +254,34 @@ function people(){if(!f_rows?.isConnected)return;const all=[...mates.values()];
 /* Kleine Liste unter der Karte während der Fahrt */
 function rows(){list.hidden=!mates.size;for(const f of mates.values()){
   if(!f.row){f.row=el('li',{},pip(f),el('span',{},el('b'),el('small')));list.append(f.row)}
-  const[a,b]=f.row.children[1].children;a.textContent=f.name;b.textContent=onRoad(f)&&!api.course&&!api.lobby?gap(f)+(f.state===2?' · Pause':''):status(f)}}
+  const[a,b]=f.row.children[1].children;a.textContent=f.name;b.textContent=meetup?.placeOf(f)||(onRoad(f)&&!api.course&&!api.lobby?gap(f)+(f.state===2?' · Pause':''):status(f))}}
 function open(){tell('');details=false;person=null;if(!box.open)box.showModal();draw();box.scrollTop=0}
 box.addEventListener('close',()=>{invited=null;api.closed()});
 
 /* ================= Jedes Bild ================= */
 let slow=0;
 function tick(dt){
+  meetup?.tick(dt);
   for(const m of sims.values())if(m.r.g.visible){const far=m.r.g.position.distanceTo(C.position);if(m.tag)m.tag.visible=far>3;sign(m,'simuliert · '+m.w+' W','#8b7a57');hang(m,far)}
   if(!mates.size)return;const now=performance.now(),fade=Math.exp(-dt*4),p=api.me.g.position,eye=C.position;slow+=dt;const full=slow>.25;if(full)slow=0;
-  for(const f of mates.values()){const g=f.r?.g;if(!g)continue;
+  dirAt(ride.d,H);for(const f of mates.values()){const g=f.r?.g;f.ahead=NaN;if(!g)continue;
     if(!onRoad(f)||api.course||api.garage){g.visible=false;if(f.dot)f.dot.style.display='none';continue}
-    spot(f,now);f.err.multiplyScalar(fade);P.add(f.err);const x=LANES[f.lane],flat=Math.hypot(D.x,D.z)||1,away=Math.hypot(P.x-p.x,P.z-p.z);
+    spot(f,now);f.err.multiplyScalar(fade);P.add(f.err);const x=meetup?.lane(f)??LANES[f.lane],flat=Math.hypot(D.x,D.z)||1,away=Math.hypot(P.x-p.x,P.z-p.z);
+    {const c=at(ride.d,W),dx=P.x-c.x,dz=P.z-c.z;if(D.x*H.x+D.z*H.z>.5&&Math.abs(dx*H.z-dz*H.x)<4&&f.state===1&&now-f.heard<2500)f.ahead=dx*H.x+dz*H.z} // Meter vor dir auf derselben Straße
     if(full){f.dot??=dot(56,TINTS[f.lane]);if(!f.dot.isConnected)$('dots')?.append(f.dot);f.dot.style.display='';f.dot.setAttribute('cx',P.x*MAP);f.dot.setAttribute('cy',P.z*MAP);f.dot.setAttribute('r',56*api.zoom);f.dot.setAttribute('stroke-width',14*api.zoom)}
     if(g.visible=away<400){g.position.set(P.x-D.z/flat*x,P.y+.05*(1-Math.abs(x)/4),P.z+D.x/flat*x);g.rotation.y=Math.atan2(D.x,D.z);g.rotation.x=-Math.asin(clamp(D.y,-1,1));g.rotation.z=f.lean||0;
       const far=g.position.distanceTo(eye);if(far<2.4){g.visible=false;continue} // nicht direkt vor der Kamera
-      f.r.step(dt,f.v,f.cad);sign(f);hang(f,far)}}
+      f.r.step(dt,f.v,f.cad);sign(f);hang(f,far);if(f.tag)f.tag.visible=far>4.5}} // dicht neben der Kamera wäre das Schild riesig
   if(full){rows();if(box.open)people()}}
 
 /* ================= Start ================= */
 const arrive=()=>{if(!/^#(gruppe|einladung)=/.test(location.hash))return false;const q=read(location.hash);history.replaceState(null,'',location.pathname+location.search);if(!q){open();tell('Dieser Einladungslink ist unvollständig. Lass ihn dir noch einmal schicken.');return true}if(q.code&&q.code===group){open();return true}open();invited=q;draw();return true};
+/* Gemeinsamer Start liegt in treffen.js. Fehlt die Datei, sieht man sich nur unterwegs */
+const meetup=self.treffen?.({...api,mates,ME,TINTS,send,random,draw,close:()=>box.close(),show:()=>api.halt(open),
+  start(q){box.close();api.start(q)},get lobby(){return api.lobby},get paused(){return api.paused},get watt(){return api.watt},get way(){return api.course?'':api.way},get trainer(){return api.trainer}})||null;
+/* Fährt ein Freund dicht vor dir? Dann hast du Windschatten wie hinter jedem anderen Fahrer */
+const draft=()=>{for(const f of mates.values())if(f.ahead>1.5&&f.ahead<7)return true;return false};
 addEventListener('hashchange',arrive);setInterval(pulse,200);draw();
 if(!arrive())try{const c=sessionStorage.getItem(STAY);if(c&&read(c)?.code)join(c)}catch{} // nach dem Neuladen wieder in die Gruppe
 store();
-return{tick,open,plain,join:join_,guests,saved:()=>mine.list,sims,emote:n=>{if(links.size&&!api.lobby&&!api.garage&&Object.hasOwn(EMOTES,n))send({k:'e',n})},mates,links,visit,get group(){return group},get state(){return state}}};
+return{tick,open,plain,draft,meetup,get hold(){return!!meetup?.hold},get busy(){return!!meetup?.busy},pace:(v,dt)=>meetup?.pace(v,dt)??null,board:()=>meetup?.board()||null,status:()=>meetup?.status()||null,answer:y=>!!meetup?.answer(y),join:join_,guests,saved:()=>mine.list,news:recheck,sims,emote:n=>{if(links.size&&!api.lobby&&!api.garage&&Object.hasOwn(EMOTES,n))send({k:'e',n})},mates,links,visit,get group(){return group},get state(){return state}}};

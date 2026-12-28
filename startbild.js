@@ -31,7 +31,7 @@ const karte=id=>{tour=id;const k=last?.karte?.id===id?last.karte:id===VORGABE.id
   $('oLen').textContent=k.len;return true};
 
 /* Knöpfe, die die Insel brauchen, merken sich den Druck, solange sie noch entsteht */
-const LATER={sGo:'Es geht gleich los.',bRoute:'Die Strecken öffnen sich gleich.',bCareer:'Die Karriere öffnet sich gleich.',bGarageStart:'Die Garage öffnet sich gleich.',bShopStart:'Der Shop öffnet sich gleich.',bFreunde:'„Mit Freunden“ öffnet sich gleich.'};
+const LATER={sGo:'Es geht gleich los.',bRoute:'Die Strecken öffnen sich gleich.',bTempo:'Die Tempogruppen öffnen sich gleich.',bCareer:'Die Karriere öffnet sich gleich.',bGarageStart:'Die Garage öffnet sich gleich.',bShopStart:'Der Shop öffnet sich gleich.',bFreunde:'„Mit Freunden“ öffnet sich gleich.'};
 const ask=b=>{wish?.removeAttribute('aria-busy');wish=b;b?.setAttribute('aria-busy',true);const g=$('sGo');if(b===g)g.textContent='Gleich geht es los …';else if(g.dataset.text)g.textContent=g.dataset.text;$('loadmsg').textContent=b?LATER[b.id]:'Die Insel lädt im Hintergrund.'};
 $('start').addEventListener('click',e=>{const b=e.target.closest('button');if(!laden||!b)return;
   if(!LATER[b.id])return void(wish&&ask(null)); // etwas anderes gewählt: nichts mehr vormerken

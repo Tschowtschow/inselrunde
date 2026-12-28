@@ -42,6 +42,7 @@ Jede Datei beginnt mit einem Kommentar, der erklärt, was sie tut und wie `index
 | Trainings | `workouts.js` |
 | Sammeln und Aufgaben | `album.js`, `aufgaben.js`, `bergwertung.js`, `eastereggs.js`, `ereignisse.js`, `insel.js` |
 | Freunde und Geist | `freunde.js`, `geist.js`, `trystero.js` |
+| Power-ups an Torbögen | `powerups.js` |
 | Accounts und Fahrten löschen | `accounts.js`, `loeschen.js` |
 | Grafikstufen und Leistung | `leistung.js` |
 | Strava | [`strava-relay/`](strava-relay/README.md) |
