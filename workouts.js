@@ -292,8 +292,8 @@ const picture=steps=>{ // wie bars() in index.html, aber ein Pfad je Farbe: bei 
  const g=document.createElementNS(NS,'svg');g.setAttribute('viewBox','0 0 1000 100');g.setAttribute('preserveAspectRatio','none');g.setAttribute('aria-hidden','true');
  g.innerHTML=Object.entries(by).map(([c,d])=>`<path d="${d}" fill="${c}"/>`).join('');return g};
 
-/* own(): eigene Dateien, rides(): gespeicherte Fahrten, now(): laufende Einheit, start(p), remove(p), plan() und test(): Karten von Trainingsplan (plan.js) und FTP-Test (ftptest.js) */
-const picker=({$,el,cfg,save,own,rides,now,start,remove,plan,test})=>{
+/* own(): eigene Dateien, rides(): gespeicherte Fahrten, now(): laufende Einheit, start(p), remove(p), hint(p,redo): Anpassung aus mitwachsen.js, plan() und test(): Karten von Trainingsplan (plan.js) und FTP-Test (ftptest.js) */
+const picker=({$,el,cfg,save,own,rides,now,start,remove,plan,test,hint})=>{
  const F={goal:null,time:null,hard:null,state:null,q:''},rows=new Map(),narrow=matchMedia('(max-width:699px)');let mine=[],done=new Map(),begun=new Map(),last=[],shown=null,seen=0,top=0; // top: wo die Liste stand, bevor die Einheit sie auf dem Handy ersetzt hat
 
  const fav=()=>Array.isArray(cfg.woFav)?cfg.woFav:cfg.woFav=[],goals=()=>[...GOALS,...(mine.length?[['eigen','Eigene Dateien','Aus deinen .zwo-Dateien']]:[])];
@@ -333,13 +333,13 @@ const picker=({$,el,cfg,save,own,rides,now,start,remove,plan,test})=>{
    else for(const[id,name]of goals()){const h=hit.filter(p=>p.goal===id);if(h.length)out.push(head(name,h.length),...h.map(row))}
    if(!hit.length)out.push(el('p',{textContent:'Dazu gibt es keine Einheit. Nimm einen Filter heraus oder suche nach etwas anderem.'}))}
   $('woList').replaceChildren(...out)}
- const len=s=>s<60?s+' s':s%60?s<120?s+' s':(s/60|0)+':'+String(s%60).padStart(2,'0')+' min':s/60+' min',watt=v=>Math.round(v*cfg.ftp);
+ const len=s=>s<60?s+' s':s%60?s<120?s+' s':(s/60|0)+':'+String(s%60).padStart(2,'0')+' min':s/60+' min',watt=v=>Math.round(v*cfg.ftp*self.workouts.scale(shown.id));
  const goal=([,a,b])=>a===null?'frei fahren':a===b?watt(a)+' W':watt(a)+' bis '+watt(b)+' W';
  function show(p,go){
   const before=shown;shown=p;for(const q of[before,p])if(q)rows.get(q.id)?.setAttribute('aria-pressed',q===p);
   const on=fav().includes(p.id),star=$('woStar'),big=picture(p.steps);star.textContent=on?'★ Favorit':'☆ Merken';star.setAttribute('aria-pressed',on);
-  $('woName').textContent=p.name;$('woInfo').textContent=p.info;mark_($('woDone'),p);$('woPic').replaceChildren(big);
-  $('woFacts').replaceChildren(...[['Dauer',min(p)],['Härte',LEVEL[p.hard]],['Belastung',p.test?'offen':p.load],['Ziel',title(p.goal)]].map(([k,v])=>el('div',{},el('dt',{textContent:k}),el('dd',{textContent:v}))));
+  $('woName').textContent=p.name;$('woInfo').textContent=p.info;mark_($('woDone'),p);$('woWach').replaceChildren(...hint?.(p,()=>show(p))||[]);$('woPic').replaceChildren(big);
+  $('woFacts').replaceChildren(...[['Dauer',min(p)],['Härte',LEVEL[p.hard]],['Belastung',p.test?'offen':Math.round(p.load*self.workouts.scale(p.id)**2)],['Ziel',title(p.goal)]].map(([k,v])=>el('div',{},el('dt',{textContent:k}),el('dd',{textContent:v}))));
   $('woFlow').replaceChildren(...fold(p.steps).map(({n,steps})=>{const li=el('li',{});if(n>1)li.append(el('b',{textContent:n+' ×'}));
    li.append(el('span',{},...steps.map(s=>{const i=el('span',{textContent:len(s[0])+' · '+goal(s)});i.style.setProperty('--c',TINT(s[1]===null?null:Math.max(s[1],s[2])));return i})));return li}));
   $('woDel').hidden=p.goal!=='eigen';$('woDel').textContent='Löschen';
@@ -361,5 +361,5 @@ const picker=({$,el,cfg,save,own,rides,now,start,remove,plan,test})=>{
   if($('dWork').open){list();if(shown)mark_($('woDone'),shown)}}
  return{open,refresh,ftp:()=>shown&&show(shown)}};
 
-self.workouts={LIST,GOALS,TESTS,LEVEL,read,rate,fold,picture,picker};
+self.workouts={LIST,GOALS,TESTS,LEVEL,read,rate,fold,picture,picker,scale:()=>1}; // scale(id): Faktor für die Wattzahlen, setzt mitwachsen.js
 })();
