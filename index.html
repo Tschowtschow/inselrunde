@@ -1379,7 +1379,8 @@ const landAt=(x,z,q=0)=>{let r=q;for(const[l,w]of lands(x,z))if((r-=w)<0)return 
 /* Schneegrenze in Metern, im Shader steht dieselbe Rechnung (GL.snow). WELT.SCHNEE verschiebt sie je Gegend: Im Weißland reicht der Schnee bis ans Meer, in den warmen Ländern gibt es keinen.
    Der Shader kennt nur die vier Ellipsen, die der Kamera am nächsten sind. snowy: 0 kein Schnee, 1 geschlossene Decke. Der Vulkan ist zu warm */
 const SNOW=self.WELT?.SCHNEE||[],snowU={schneeA:{value:Array.from({length:4},()=>new T.Vector4(0,0,1,1))},schneeD:{value:[0,0,0,0]}},snowAt=(x,z)=>.05*Math.sin(x/900+z/1700)+.035*Math.sin(z/420-x/610);
-const snowLine=(x,z)=>{if(!draussen(x,z))return x>2650?9999:255+14*Math.sin(x/90+z/130);let l=465+40*Math.sin(x/310+1.3*Math.sin(z/230));const o=snowAt(x,z);for(const s of SNOW){const r=Math.hypot((x-s.x)/s.a,(z-s.z)/s.b);if(r<1.2)l+=s.d*(1-smooth(r+o,.84,1.03))}return l};
+const snowBy=new Map(),snowLine=(x,z)=>{if(!draussen(x,z))return x>2650?9999:255+14*Math.sin(x/90+z/130);let l=465+40*Math.sin(x/310+1.3*Math.sin(z/230));const i=Math.floor(x/1024),j=Math.floor(z/1024),k=i*4096+j;let near=snowBy.get(k);if(!near)snowBy.set(k,near=SNOW.filter(s=>Math.hypot((clamp(s.x,i*1024,i*1024+1024)-s.x)/s.a,(clamp(s.z,j*1024,j*1024+1024)-s.z)/s.b)<1.2));
+ if(!near.length)return l;const o=snowAt(x,z);for(const s of near){const r=Math.hypot((x-s.x)/s.a,(z-s.z)/s.b);if(r<1.2)l+=s.d*(1-smooth(r+o,.84,1.03))}return l};
 const snowNear=e=>{const l=SNOW.map(s=>[(Math.hypot((e.x-s.x)/s.a,(e.z-s.z)/s.b)-1)*Math.min(s.a,s.b),s]).sort((a,b)=>a[0]-b[0]);for(let i=0;i<4;i++){const s=l[i]?.[1];snowU.schneeA.value[i].set(s?s.x:0,s?s.z:0,s?1/s.a:1,s?1/s.b:1);snowU.schneeD.value[i]=s?s.d:0}};
 const snowy=(x,z,y)=>smooth(y-snowLine(x,z),-45,45);
 GL.snow=`uniform vec4 schneeA[4];uniform float schneeD[4];

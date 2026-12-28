@@ -62,13 +62,15 @@ const gelaende=({fbm,noise,hash})=>{
   feld:(x,z,m,l)=>smooth(m,0,.08)*(3+l.hoch*fbm(x/800+2,z/800+7))+smooth(m,.1,.4)*l.hoch*.5*fbm(x/2100,z/2100+3),
   main:(x,z,m)=>1.7+(4+46*fbm(x/700+5,z/700)**2)*smooth(m,.05,.3)*smooth(Math.max(Math.abs(x-9700)-1150,-7000-z,z+5780),0,450),
   riesen:(x,z,m)=>smooth(m,.01,.1)*(8+70*fbm(x/800+3,z/800))+smooth(m,.12,.4)*170*Math.pow(fbm(x/1900+9,z/1900+2),1.3)};
+ /* Welche Länder kommen an einer Stelle infrage? Je Kachel von 1024 m gemerkt, sonst liefe jeder Punkt durch alle */
+ const kacheln=new Map(),bei=(x,z)=>{const i=Math.floor(x/1024),j=Math.floor(z/1024),k=i*4096+j;let l=kacheln.get(k);if(!l)kacheln.set(k,l=LAENDER.filter(l=>((clamp(l.x,i*1024,i*1024+1024)-l.x)/l.a)**2+((clamp(l.z,j*1024,j*1024+1024)-l.z)/l.b)**2<2.2));return l};
  const W=LAENDER.map(()=>0),rausch=(x,z)=>(fbm(x/2600+3,z/2600+8)-.5)*.62,echt=self.BERUEHMT?.hoehe;
- return(x,z,alt)=>{const[m0,h0]=alt(x,z);let M=m0,any=false,n=null;
-  for(let i=0;i<LAENDER.length;i++){const l=LAENDER[i],dx=(x-l.x)/l.a,dz=(z-l.z)/l.b,r=dx*dx+dz*dz;if(r>=2.2){W[i]=-9;continue}W[i]=l.k*(1-Math.sqrt(r))+(l.v?rausch(x-l.v[0],z-l.v[1]):n??=rausch(x,z));if(W[i]>-.2)any=true;if(W[i]>M)M=W[i]}
+ return(x,z,alt)=>{const[m0,h0]=alt(x,z);let M=m0,any=false,n=null;const L=bei(x,z);
+  for(let i=0;i<L.length;i++){const l=L[i],dx=(x-l.x)/l.a,dz=(z-l.z)/l.b,r=dx*dx+dz*dz;if(r>=2.2){W[i]=-9;continue}W[i]=l.k*(1-Math.sqrt(r))+(l.v?rausch(x-l.v[0],z-l.v[1]):n??=rausch(x,z));if(W[i]>-.2)any=true;if(W[i]>M)M=W[i]}
   const t=1-Math.hypot((x-TIEFE.x)/TIEFE.a,(z-TIEFE.z)/TIEFE.b);let y=h0;
   if(any){if(M<-.04)y=-16;else{
    const base=-16+20*smooth(M,-.04,.012);let s=0,h=0,w=smooth(m0-M,-.17,0);if(w){s=w;h=w*(h0-(m0<-.04?-16:-16+20*smooth(m0,-.04,.012)))}
-   for(let i=0;i<LAENDER.length;i++){w=smooth(W[i]-M,-.17,0);if(w){const l=LAENDER[i],v=l.v;s+=w;h+=w*form[l.form||l.id](v?x-v[0]:x,v?z-v[1]:z,W[i],l)}}
+   for(let i=0;i<L.length;i++){w=smooth(W[i]-M,-.17,0);if(w){const l=L[i],v=l.v;s+=w;h+=w*form[l.form||l.id](v?x-v[0]:x,v?z-v[1]:z,W[i],l)}}
    y=base+h/s;const f=fluss(x,z);if(f)y=mix(y,Math.min(y,-5),f)}}
   if(t>0&&y<=-16)y=mix(-16,TIEFE.y+14*fbm(x/420,z/420)+7*fbm(x/90+5,z/90),smooth(t,0,.3));
   return echt?echt(x,z,y):y}};
