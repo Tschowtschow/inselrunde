@@ -131,6 +131,7 @@ dialog .bar{margin-top:14px}dialog .bar button{background:#f3dfbd}dialog .bar .g
 .cols12{display:grid;grid-template-columns:repeat(12,1fr);height:150px;align-items:end;border-bottom:1px solid var(--ink)}
 .cols12 button{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-height:0;padding:0;background:none;border-radius:0;font-size:13px}
 .cols12 i{display:block;width:min(24px,70%);background:var(--sea);border-radius:4px 4px 0 0}.cols12 button:hover i,.cols12 button:focus-visible i{background:var(--ink)}
+.form .fkey{display:flex;gap:18px;margin:0 0 8px -40px;font-size:14px}.fkey span::before{content:"";display:inline-block;width:18px;height:3px;margin-right:6px;vertical-align:middle;background:var(--c)}.formnow{margin:0 0 12px}.formnow b{font-size:22px;line-height:1.2}.formnow p{margin:2px 0 0}.formnow+.tiles{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
 .under{display:grid;grid-template-columns:repeat(12,1fr);font-size:13px;text-align:center}
 .broad .bar button[aria-pressed=true]{background:var(--ink);color:#fff}
 #load{position:fixed;inset:0;background:#8fd0d6}
@@ -326,8 +327,8 @@ body.garage #hud{visibility:hidden}
   <nav id="sNav" aria-label="Bereiche"><button id="bCareer" class="card" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.500H3.500c0 3.500 1.500 5 4 5M17 5.500h3.500c0 3.500-1.500 5-4 5M12 14v4M8 20.500h8M9.500 18h5"/></svg><span><b>Karriere</b><small id="oCareer"></small></span></button><button id="bProgress" class="card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-7M21.500 20H2.500"/></svg><span><b>Fortschritt</b><small id="oZiel"></small></span></button><button id="bGarageStart" class="card" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.500" cy="16" r="4"/><circle cx="18.500" cy="16" r="4"/><path d="M5.500 16l4-8h6.500l3 8M9.500 8l3.500 8 3.500-7M5.500 16H13M8 5.500h3M16 8l-.6-2.500H18"/></svg><span><b>Garage</b><small id="oGarage"></small></span></button><button id="bShopStart" class="card" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 8h15l1 12.500h-17zM8.500 10.500V7a3.500 3.500 0 0 1 7 0v3.500"/></svg><span><b>Shop</b><small id="oShop"></small></span></button><button id="bFreunde" class="card" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.500" cy="8" r="3.500"/><path d="M2 20c0-4 2.800-6.500 6.500-6.500S15 16 15 20M15.500 4.800a3.500 3.500 0 0 1 0 6.400M18 14c2.500.8 4 3 4 6"/></svg><span><b>Mit Freunden</b><small>Einladen und zusammen fahren</small></span></button></nav>
   <div class="foot"><div id="fresh" hidden><b>Eine neue Version ist da.</b><button id="bFresh">Neu laden</button></div><p id="loadmsg" role="status">Die Insel lädt im Hintergrund.</p><p id="sMsg" role="status"></p><button id="bPairGo" class="go" hidden>Trainer verbinden</button><button id="sGo" class="go">Losfahren</button></div>
 </main>
-<script src="accounts.js?v=20261230k"></script>
-<script src="startbild.js?v=20261230k"></script>
+<script src="accounts.js?v=20261231a"></script>
+<script src="startbild.js?v=20261231a"></script>
 <div id="hud">
   <div class="top">
     <div class="nums">
@@ -453,41 +454,42 @@ body.garage #hud{visibility:hidden}
   <header><div class="gh"><h2 id="gTitle" tabindex="-1" autofocus></h2><p id="gPurse"></p><button id="gOther"></button><button data-close class="x" aria-label="Schließen">✕</button></div><div class="tabs" id="gTabs" role="tablist"></div><dl id="gStats"></dl></header>
   <div id="gBody" role="tabpanel"></div><div id="gBuy" hidden><p id="gBuyText" role="status"></p><button id="gBuyGo" class="go"></button></div></div></dialog>
 
-<script src="tiere.js?v=20261230k"></script>
-<script src="tiere-formen.js?v=20261230k" async></script>
+<script src="tiere.js?v=20261231a"></script>
+<script src="tiere-formen.js?v=20261231a" async></script>
 <script src="three.min.js?v=0.160.0"></script>
-<script src="leistung.js?v=20261230k"></script>
-<script src="welt.js?v=20261230k"></script>
-<script src="welt-deko.js?v=20261230k"></script>
-<script src="welt-strassen.js?v=20261230k"></script>
-<script src="frankfurt.js?v=20261230k"></script>
-<script src="strecken.js?v=20261230k"></script>
-<script src="trikots.js?v=20261230k"></script>
-<script src="eastereggs.js?v=20261230k"></script>
-<script src="aufgaben.js?v=20261230k"></script>
-<script src="jochen.js?v=20261230k"></script>
-<script src="emotes.js?v=20261230k"></script>
-<script src="raeder.js?v=20261230k"></script>
-<script src="fahrer.js?v=20261230k"></script>
-<script src="radladen.js?v=20261230k"></script>
-<script src="album.js?v=20261230k"></script>
-<script src="publikum.js?v=20261230k"></script>
-<script src="nordstadt.js?v=20261230k"></script>
-<script src="bergwertung.js?v=20261230k"></script>
-<script src="liga.js?v=20261230k"></script>
-<script src="rundfahrt.js?v=20261230k"></script>
-<script src="kapitel.js?v=20261230k"></script>
-<script src="faehigkeiten.js?v=20261230k"></script>
-<script src="kampagne.js?v=20261230k"></script>
-<script src="rennen.js?v=20261230k"></script>
-<script src="insel.js?v=20261230k"></script>
-<script src="geist.js?v=20261230k"></script>
-<script src="loeschen.js?v=20261230k"></script>
-<script src="karriere.js?v=20261230k"></script>
-<script src="ereignisse.js?v=20261230k"></script>
-<script src="freunde.js?v=20261230k"></script>
-<script src="workouts.js?v=20261230k"></script>
-<script src="auswahl.js?v=20261230k"></script>
+<script src="leistung.js?v=20261231a"></script>
+<script src="welt.js?v=20261231a"></script>
+<script src="welt-deko.js?v=20261231a"></script>
+<script src="welt-strassen.js?v=20261231a"></script>
+<script src="frankfurt.js?v=20261231a"></script>
+<script src="strecken.js?v=20261231a"></script>
+<script src="trikots.js?v=20261231a"></script>
+<script src="eastereggs.js?v=20261231a"></script>
+<script src="aufgaben.js?v=20261231a"></script>
+<script src="jochen.js?v=20261231a"></script>
+<script src="emotes.js?v=20261231a"></script>
+<script src="raeder.js?v=20261231a"></script>
+<script src="fahrer.js?v=20261231a"></script>
+<script src="radladen.js?v=20261231a"></script>
+<script src="album.js?v=20261231a"></script>
+<script src="publikum.js?v=20261231a"></script>
+<script src="nordstadt.js?v=20261231a"></script>
+<script src="bergwertung.js?v=20261231a"></script>
+<script src="liga.js?v=20261231a"></script>
+<script src="rundfahrt.js?v=20261231a"></script>
+<script src="kapitel.js?v=20261231a"></script>
+<script src="faehigkeiten.js?v=20261231a"></script>
+<script src="kampagne.js?v=20261231a"></script>
+<script src="rennen.js?v=20261231a"></script>
+<script src="insel.js?v=20261231a"></script>
+<script src="geist.js?v=20261231a"></script>
+<script src="formkurve.js?v=20261231a"></script>
+<script src="loeschen.js?v=20261231a"></script>
+<script src="karriere.js?v=20261231a"></script>
+<script src="ereignisse.js?v=20261231a"></script>
+<script src="freunde.js?v=20261231a"></script>
+<script src="workouts.js?v=20261231a"></script>
+<script src="auswahl.js?v=20261231a"></script>
 <script>
 {
 const $=i=>document.getElementById(i), T=self.THREE;
@@ -536,7 +538,7 @@ const stats=(f=fit,kg=cfg.kg)=>{let bike=0,cda=.07+.25*(f.cm/180)**.725*(kg/75)*
 let my=stats();cfg.bike=+my.bike.toFixed(2);
 const save=()=>{try{localStorage.setItem(accounts.key('inselrunde'),JSON.stringify(cfg))}catch{}};
 const ride={d:0,v:5,t:0,up:0,lapT:0,last:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[],climbs:[],trainings:[],test:false,echt:null,skill:false}; /* echt: Tempo, Meter und Höhenmeter ohne die Fähigkeiten des Charakters, nur wenn sie in dieser Fahrt gegolten haben. skill: gelten sie gerade? lapSkill: in dieser Runde? */ // climbs: gefahrene Bergwertungen; test: nach einem Sprung, zählt und speichert nichts; real, lapReal: Sekunden mit echtem Trainer, gesamt und in dieser Runde; trace: Meter in der Runde, siehe Geist
-let ziele=null, album=null, insel=null, gast=null; // Aufgaben (aufgaben.js) und Sammelalbum (album.js)
+let ziele=null, album=null, insel=null, gast=null, form=null; // Aufgaben (aufgaben.js) und Sammelalbum (album.js)
 let course=null, isle=null, berge=null, work=null, restart=()=>{}, emote=()=>{}, jubel=null, jubilate=async()=>{}, answer=()=>false, career=null, drawCourse=()=>{};
 const live={trainer:false,w:0,cad:0,hr:0,at:0,hrAt:0};
 let paused=true, lobby=true, ready=false, dropped=false, cam=0, msgTimer; // lobby: die Startseite ist offen
@@ -651,7 +653,8 @@ const konto=(()=>{
     const gone=Math.max(0,n-k.coins);k.coins=Math.max(0,k.coins-n);k.earned=Math.max(0,k.earned-n);return gone});news.length=0;return lost},
   owns(id){return !Object.hasOwn(WARES,id)||Object.hasOwn(k.own,id)},
   unlock(id){return change(()=>{if(Object.hasOwn(k.own,id))return false;k.own[id]=Date.now();return true})},
-  settle(r){const D=digest(r),s={d:Math.round(r.d),t:Math.round(r.t),up:Math.round(r.up),kj:Math.round(D.kj),p:D.peak.map(Math.round),kg:r.kg||cfg.kg,rec:r.laps?.some(l=>l.rec)?1:0,name:r.course||'',...(r.way?{way:r.way}:{}),g:Math.round((r.spiel||r).d),l:r.laps?.length||0}; // liefert die neu gutgeschriebenen Münzen
+  weigh(rs){const l=rs.filter(r=>k.rides[r.id]&&!Number.isFinite(k.rides[r.id].load)&&r.log?.length);if(l.length)change(()=>{for(const r of l)if(k.rides[r.id])k.rides[r.id].load=Math.round(digest(r).load*10)/10})}, // Belastung für die Formkurve bei Fahrten nachtragen, die vor ihr entstanden sind
+  settle(r){const D=digest(r),s={d:Math.round(r.d),t:Math.round(r.t),up:Math.round(r.up),kj:Math.round(D.kj),load:Math.round(D.load*10)/10,p:D.peak.map(Math.round),kg:r.kg||cfg.kg,rec:r.laps?.some(l=>l.rec)?1:0,name:r.course||'',...(r.way?{way:r.way}:{}),g:Math.round((r.spiel||r).d),l:r.laps?.length||0}; // liefert die neu gutgeschriebenen Münzen
    return change(()=>{const o=obj(k.rides[r.id]),n=pay(s),more=Math.max(0,n-num(o.n));if(num(o.t)<=s.t)k.rides[r.id]={...s,n:Math.max(n,num(o.n))};if(more)note(more,'Fahrt über '+dec(s.d/1000)+' km','fahrt:'+r.id);const b=more&&k.book.find(b=>b.id==='fahrt:'+r.id);if(b)b.text='Fahrt über '+dec(s.d/1000)+' km';return more})}};
 })();
 const wareName=id=>{const[k,v]=id.split(':'),p=PARTS[k]?.[v];return p?p[0]:LOOKS[k][v]};
@@ -3311,7 +3314,8 @@ async function openProg(){
   const laps=[...(isle?.tours||[])].flatMap(q=>['+trainer',''].map(k=>[q,k,cfg.bests[q.id+k]])).filter(([q,,b])=>b&&b[0]===Math.round(q.LEN)).map(([q,k,b])=>[q.name,k?'Trainer':'Regler',clock(b[1]),dec(q.LEN/b[1]*3.6)+' km/h']);
   const times=laps.length?[el('h3',{textContent:'Bestzeiten je Strecke'}),table(['Strecke','Gefahren mit','Zeit','Schnitt'],laps)]:[];
   if(!$('dProg').open)$('dProg').showModal();$('dProg').scrollTop=0;
-  if(!rs.length)return B.replaceChildren(...totalTiles(),el('p',{textContent:'Hier wächst dein Fortschritt, sobald du die erste Fahrt mit Trainer von mindestens einer Minute gespeichert hast.'}),...times);
+  const shape=form?.view(charts)||[];
+  if(!rs.length)return B.replaceChildren(...shape,...totalTiles(),el('p',{textContent:'Hier wächst dein Fortschritt, sobald du die erste Fahrt mit Trainer von mindestens einer Minute gespeichert hast.'}),...times);
   const weeks=Array.from({length:12},(_,i)=>{const a=monday(Date.now());a.setDate(a.getDate()-7*(11-i));const b=new Date(a);b.setDate(b.getDate()+7);return{a,rides:rs.filter(r=>r.id>=a&&r.id<b)}});
   const chart=el('div'),paintWeeks=()=>{const[name,f,txt]=MEASURE[measure],v=weeks.map(w=>w.rides.reduce((a,r)=>a+f(r),0)),top=Math.max(...v)||1,read=el('p',{className:'read',role:'status'}),
       tell=i=>read.textContent='Woche ab '+weeks[i].a.toLocaleDateString('de-DE',{day:'numeric',month:'numeric'})+': '+txt(v[i])+' in '+weeks[i].rides.length+(weeks[i].rides.length===1?' Fahrt':' Fahrten');
@@ -3319,7 +3323,7 @@ async function openProg(){
       el('div',{className:'cols12'},...v.map((q,i)=>{const bar=el('i');bar.style.height=q/top*82+'%';const b=el('button',{onpointerenter:()=>tell(i),onfocus:()=>tell(i),onclick:()=>tell(i)},q&&(q===top||i===11)?(measure==='zeit'?clock(q*3600).replace(/:\d\d$/,' h'):Math.round(q)+''):'',bar);b.setAttribute('aria-label','Woche ab '+weeks[i].a.toLocaleDateString('de-DE')+': '+txt(q));return b})),
       el('div',{className:'under'},...weeks.map((w,i)=>el('span',{textContent:i%2?w.a.toLocaleDateString('de-DE',{day:'numeric',month:'numeric'}):''}))),read);tell(11)};paintWeeks();
   const top=SPAN.map(()=>[0]);for(const r of rs)digest(r).peak.forEach((p,i)=>{if(p>top[i][0])top[i]=[p,r]});
-  B.replaceChildren(...totalTiles(),
+  B.replaceChildren(...shape,...totalTiles(),
     el('h3',{textContent:'Die letzten zwölf Wochen'}),chart,
     el('h3',{textContent:'Bestleistungen'}),table(['Dauer','Leistung','W/kg','Fahrt'],SPAN.flatMap(([,name],i)=>top[i][0]?[[name,Math.round(top[i][0])+' W',dec(top[i][0]/(top[i][1].kg||cfg.kg)),new Date(top[i][1].id).toLocaleDateString('de-DE')]]:[])),...times);
 }
@@ -3361,7 +3365,7 @@ $('saveIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';$('sa
   catch(x){$('saveMsg').textContent='Laden hat nicht geklappt. '+(x instanceof SyntaxError?'Die Datei ist beschädigt oder kein Spielstand.':x.message)}};
 
 /* Fahrten aus der Zeit vor dem Konto nachträglich gutschreiben */
-own('rides').then(rs=>{let n=0;const had=Object.keys(konto.badges).length;for(const r of rs)if(!Object.hasOwn(konto.rides,r.id)&&r.log?.length)n+=konto.settle(r);
+own('rides').then(rs=>{let n=0;const had=Object.keys(konto.badges).length;for(const r of rs)if(!Object.hasOwn(konto.rides,r.id)&&r.log?.length)n+=konto.settle(r);konto.weigh(rs);
   if(rs.length)navigator.storage?.persist?.().catch(()=>{}); // der Browser soll die Fahrten nicht von selbst aufräumen
   const b=Object.keys(konto.badges).length-had;if(n&&lobby){konto.news();$('sMsg').textContent='Deine bisherigen Fahrten zählen mit: '+coin(n)+(b?' und '+b+' Abzeichen':'')+'.';showStart()}
   const got=konto.check().filter(t=>t.startsWith('Freigeschaltet'));if(got.length)note({title:got.length>1?got.length+' Dinge freigeschaltet':got[0],text:got.length>1?got.map(t=>t.slice(16)).join(', '):'Das Ziel dafür hattest du schon erreicht.'})});
@@ -3407,6 +3411,7 @@ const openSky=()=>{showSky();$('dSky').showModal()};$('bSky').onclick=openSky;$(
 /* ================= Aufgaben und Album ================= */
 ziele=self.aufgaben?.({$,el,meter,konto,cfg,ride,live,coin,dec,note,route:n=>isle?.route?.(n),closed:()=>showStart()});
 /* Geister von Freunden */
+form=self.formkurve?.({el,konto})||null;self.__form=form; // Formkurve, auch für andere Teile der App
 gast=self.geist?.({el,konto,ghosts:()=>ghosts,STEP:GEIST_S,clock,coin,dec,tours:()=>isle?.tours||[],on:()=>cfg.geist,redraw:async id=>{if(!$('dRoute').open)return;const r=routes.find(r=>r.id===(id||shown?.id));if(r){showRoute(r);$('rGeist').scrollIntoView({block:'nearest'})}}})||null;
 /* Fortschritt: sieben Fenster, die sich wie eines mit Reitern verhalten */
 const HUB=[['dZiele','Aufgaben',()=>ziele.show(),()=>ziele],['dRides','Fahrten',async()=>{await keepRide();openRides()}],['dProg','Statistik',()=>openProg()],['dBerg','Berge',()=>openBerge(),()=>berge],['dKonto','Abzeichen',()=>openKonto()],['dInsel','Insel',()=>insel.show(),()=>insel],['dAlbum','Album',()=>album.show(),()=>album]];
