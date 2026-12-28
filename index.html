@@ -1085,6 +1085,7 @@ const store=(()=>{
 })();
 /* Kurz abgeben, damit der Startbildschirm beim Bauen bedienbar bleibt. Kein setTimeout, das wäre in einem Hintergrund-Tab sehr langsam */
 const breathe=()=>new Promise(ok=>{const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();ok()};c.port2.postMessage(0)});
+const daheim=p=>p.x>-3300&&p.x<6000&&Math.abs(p.z)<3300; // Hauptinsel und Feuerinsel mit etwas Rand
 const build=async kept=>{ // kept: gespeichertes Gelände oder null. Pausen nur vor „Anzeigen“, danach greift der Startbildschirm auf die Welt zu
 const V3=T.Vector3,PI=Math.PI;
 /* Eine Straße oder Strecke ist eine Punktreihe in gleichem Abstand. use() bestimmt, auf welcher at, dirAt und near rechnen */
@@ -2572,7 +2573,6 @@ const lapDone=()=>{ // Runde oder GPX-Strecke zu Ende: mit der Bestzeit vergleic
 const NS='http://www.w3.org/2000/svg',dot=(r,c)=>{const e=document.createElementNS(NS,'circle');e.setAttribute('r',r);e.setAttribute('fill',c);e.setAttribute('stroke','#10303a');e.setAttribute('stroke-width',14);return e};
 for(const b of BOTS)b.dot=dot(34,'#ffd24a');const myDot=dot(66,'#ff5a3c'),ghostDot=dot(50,'#bfe9ff');
 let zoom=1; // auf großen Ausschnitten werden Linien und Punkte dicker gezeichnet
-const daheim=p=>p.x>-EXT-600&&p.x<EAST+600&&p.z>-EXT-600&&p.z<EXT+600; // Hauptinsel und Feuerinsel mit etwas Rand
 const northern=r=>r.P.some((p,i)=>i%20===0&&!daheim(p));
 const land=(all=true)=>sheets.slice(all?0:1).map(b=>`<image href="${b.relief}" x="${b.x0*MAP}" y="${b.z0*MAP}" width="${(b.x1-b.x0)*MAP}" height="${(b.z1-b.z0)*MAP}" preserveAspectRatio="none"/>`).join('')+roads.map(r=>`<poly${r.closed?'gon':'line'} points="${xy(r)}" fill="none" stroke="#10303a" stroke-opacity=".45" stroke-width="${Math.round(20*zoom)}" stroke-linejoin="round"/>`).join('');
 const chart={...HOMEMAP,relief:sheets[1].relief,sheets,world:{...WORLD,relief:world_},roads,towns:TOWNS}; // alles für die Karte der Streckenauswahl, in Metern
