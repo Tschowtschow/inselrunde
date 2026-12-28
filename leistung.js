@@ -9,29 +9,31 @@ const lies=(s,k)=>{try{return JSON.parse(s.getItem(k))}catch{return null}},leg=(
 /* ================= Stufen ================= */
 const DETAIL=['Minimal','Niedrig','Mittel','Hoch','Sehr hoch'],WEITE=[['Sehr nah',900],['Nah',1500],['Mittel',2300],['Weit',3200],['Sehr weit',4300]],
  SCHARF=[['Sehr niedrig',.5],['Niedrig',.7],['Mittel',.85],['Hoch',1],['Sehr hoch',1.25],['Voll',2]],TAKT=[['30',30],['60',60]];
-/* Die Leiter der Automatik von der sparsamsten zur schönsten Stufe: [Detailtiefe, Sichtweite, Auflösung]. Stufe 8 entspricht dem früheren „Ausgewogen“ */
-const LEITER=[[0,0,0],[0,0,1],[0,1,1],[1,1,1],[1,2,2],[2,2,2],[2,3,3],[3,3,3],[3,4,4],[4,4,4]],TOP=LEITER.length-1;
+/* Die Leiter der Automatik von der sparsamsten zur schönsten Stufe: [Detailtiefe, Sichtweite, Auflösung]. Stufe 8 entspricht dem früheren „Ausgewogen“.
+   In der Mitte steigt die Sichtweite zuletzt, denn dort fahren Laptops ohne eigene Grafikkarte */
+const LEITER=[[0,0,0],[0,0,1],[0,1,1],[1,1,1],[1,1,2],[1,2,2],[2,2,2],[2,3,3],[3,4,4],[4,4,4]],TOP=LEITER.length-1;
 
 /* ================= Gerät ================= */
-/* Punkte auf der Leiter je Grafikkarte. Der erste Treffer zählt, Unbekanntes bekommt einen mittleren Wert und wird beim Fahren eingependelt */
+/* Punkte auf der Leiter je Grafikkarte. Der erste Treffer zählt, Unbekanntes bekommt einen mittleren Wert und wird beim Fahren eingependelt.
+   Schwache Karten starten lieber zu tief: Nach oben tastet sich die Automatik unbemerkt, nach unten ruckelt es vorher */
 const KARTEN=[[/swiftshader|llvmpipe|softpipe|basic render|software/i,1],
- [/(rtx|gtx (9|1\d)|quadro (rtx|p)|radeon (rx|pro)|arc\W|geforce (9|1\d)\d\d)/i,9],[/apple m\d/i,9],[/iris\W*(\(\w+\)\W*)?(xe|plus)|radeon.*(vega|[67]\d0m|graphics)/i,7],[/(gt|gts|mx|gtx)\W*\d+/i,7],
- [/uhd|iris|hd graphics [56]\d\d/i,6],[/hd graphics|intel/i,3],
- [/adreno\D*([78]\d\d)/i,7],[/adreno\D*6[3-9]\d/i,6],[/adreno\D*6\d\d/i,4],[/adreno\D*5[3-9]\d/i,3],[/adreno/i,1],[/immortalis|mali-g(7[7-9]|[67]1\d)/i,7],[/mali-g(7\d|68)/i,5],[/mali-g/i,3],[/mali|powervr|videocore|vivante|tegra/i,1],[/xclipse/i,6]];
+ [/(rtx|gtx (9|1\d)|quadro (rtx|p)|radeon (rx|pro)|arc\W|geforce (9|1\d)\d\d)/i,9],[/apple m\d/i,9],[/iris\W*(\(\w+\)\W*)?(xe|plus)|radeon.*(vega|[67]\d0m|graphics)/i,5],[/(gt|gts|mx|gtx)\W*\d+/i,6],
+ [/uhd|iris|hd graphics [56]\d\d/i,4],[/hd graphics|intel/i,2],
+ [/adreno\D*([78]\d\d)/i,6],[/adreno\D*6[3-9]\d/i,5],[/adreno\D*6\d\d/i,3],[/adreno\D*5[3-9]\d/i,2],[/adreno/i,1],[/immortalis|mali-g(7[7-9]|[67]1\d)/i,6],[/mali-g(7\d|68)/i,4],[/mali-g/i,2],[/mali|powervr|videocore|vivante|tegra/i,1],[/xclipse/i,5]];
 const geraet={karte:'',kerne:navigator.hardwareConcurrency||0,speicher:navigator.deviceMemory||0,handy:coarse&&Math.min(screen.width,screen.height)<600,tablet:coarse&&Math.min(screen.width,screen.height)>=600,software:false};
-const schaetze=()=>{const k=geraet.karte;let q=KARTEN.find(([r])=>r.test(k))?.[1]??(/apple/i.test(k)?coarse?6:8:coarse?4:6);geraet.software=q===1&&KARTEN[0][0].test(k);
+const schaetze=()=>{const k=geraet.karte;let q=KARTEN.find(([r])=>r.test(k))?.[1]??(/apple/i.test(k)?coarse?6:8:coarse?3:5);geraet.software=q===1&&KARTEN[0][0].test(k);
  if(geraet.speicher&&geraet.speicher<=2)q-=2;else if(geraet.speicher&&geraet.speicher<4)q-=1; // Browser melden höchstens 8 GB
- if(geraet.kerne&&geraet.kerne<=2)q-=2;else if(geraet.kerne&&geraet.kerne<=4&&coarse)q-=1;
+ if(geraet.kerne&&geraet.kerne<=2)q-=2;else if(geraet.kerne&&geraet.kerne<=4)q-=1;
  if(innerWidth*innerHeight>3.2e6)q-=1;return clamp(q,0,8)}; // die höchste Stufe erreicht nur, wer sie auch flüssig schafft
 const karteVon=g=>{const e=g.getExtension('WEBGL_debug_renderer_info');return String((e&&g.getParameter(e.UNMASKED_RENDERER_WEBGL))||g.getParameter(g.RENDERER)||'').replace(/^ANGLE \((.*)\)$/,'$1').replace(/ \(0x[\da-f]+\)|Direct3D.*|vs_.*|, OpenGL.*/gi,'').replace(/, *$/,'').slice(0,90)};
 
 /* ================= Gespeichertes ================= */
 const wahl={detail:'auto',weite:'auto',schaerfe:'auto',takt:'auto',anzeige:false}; // Auswahl in den Einstellungen
-let st=lies(localStorage,KEY),q=null,ruhig30=false,ruhigSeit=0; // ruhig30: Die Automatik hat sich für 30 Bilder entschieden. Nach drei Tagen versucht sie es wieder mit 60, vielleicht war das Gerät nur heiß
+let st=lies(localStorage,KEY),q=null,alt_=false,ruhig30=false,ruhigSeit=0; // ruhig30: Die Automatik hat sich für 30 Bilder entschieden. Nach drei Tagen versucht sie es wieder mit 60, vielleicht war das Gerät nur heiß
 const gut=(k,v)=>v==='auto'||Number.isInteger(v)&&v>=0&&v<{detail:DETAIL,weite:WEITE,schaerfe:SCHARF,takt:TAKT}[k].length;
 if(st&&typeof st==='object'){for(const k in wahl)if(k==='anzeige')wahl[k]=st.wahl?.[k]===true;else if(gut(k,st.wahl?.[k]))wahl[k]=st.wahl[k];
- if(Number.isInteger(st.q))q=clamp(st.q,0,TOP);if(Date.now()-st.ruhig30<2592e5){ruhig30=true;ruhigSeit=st.ruhig30}geraet.karte=typeof st.karte==='string'?st.karte:''}
-const merke=()=>leg(localStorage,KEY,{v:1,q,ruhig30:ruhig30?ruhigSeit||=Date.now():0,karte:geraet.karte,wahl});
+ if(Number.isInteger(st.q))q=clamp(st.q,0,TOP);alt_=!(st.v>=2);if(Date.now()-st.ruhig30<2592e5){ruhig30=true;ruhigSeit=st.ruhig30}geraet.karte=typeof st.karte==='string'?st.karte:''}
+const merke=()=>leg(localStorage,KEY,{v:2,q,ruhig30:ruhig30?ruhigSeit||=Date.now():0,karte:geraet.karte,wahl});
 /* Früher gab es eine einzige Auswahl im Account. Wer dort bewusst etwas gewählt hatte, behält es */
 const erbe=alt=>{if(st)return;st={};if(alt==='spar'){wahl.takt=0;wahl.detail=2}else if(alt==='schoen')wahl.detail=4};
 
@@ -63,10 +65,10 @@ const bild=(dt,js,fps,faehrt)=>{ // dt: Abstand zum letzten Bild in s, js: Reche
  ab_.push(dt*1000);js_.push(js);if(ab_.length<30||ab_.length<fps*1.5&&dt*ab_.length<1.5)return;
  const m=med(ab_),p=anteil(ab_,.9),j=med(js_),ziel=Math.max(1000/fps,grenze),dauer=ab_.reduce((a,b)=>a+b,0)/1000;ab_=[];js_=[];
  if(q===null||fest()&&(wahl.takt!=='auto'||ruhig30))return;
- if(m>ziel*1.25||p>ziel*1.9){gutZeit=0;if(++lahm<2&&m<ziel*2)return;lahm=0;
+ if(m>ziel*1.25||p>ziel*1.9){gutZeit=0;if(++lahm<2&&m<ziel*1.5)return;lahm=0;
   if(probe>0){deckel=q-1;probe=0} // die höhere Stufe war zu viel
   if(vor&&vor.n>=3&&m>vor.m*.92&&j<m*.4&&p<m*1.35){grenze=m*1.02;const z=vor.q;vor=null;ruhig30=false;ruhigSeit=0;stufe(z);return} // drei Stufen tiefer und kein Bild schneller: Der Bildschirm gibt den Takt vor
-  tiefer(m>ziel*2.2?2:1,m);return}
+  tiefer(m>ziel*2.2?3:m>ziel*1.5?2:1,m);return} // je langsamer, desto größer der Schritt
  lahm=0;if(vor&&m<vor.m*.92)vor=null;if(probe>0)probe-=dauer;if(!faehrt||m>ziel*1.12||p>ziel*1.5){gutZeit=0;return}
  gutZeit+=dauer;const luft=j<ziel*.45&&(gpu?gpu<ziel*.5:true);
  if(!luft||gutZeit<(gpu?15:30)||grenze>20)return;gutZeit=0; // gibt der Bildschirm höchstens 50 Bilder her, will das Gerät meist Strom sparen
@@ -133,7 +135,8 @@ let verlust=0;const schutz=(R,o)=>{const c=R.domElement;let t=0;
 /* ================= Start ================= */
 /* Vor dem Renderer: Welche Karte ist es? Kantenglättung lässt sich nur beim Anlegen wählen. Beim allerersten Start verrät es ein kleiner Probe-Canvas */
 const vorab=alt=>{erbe(alt);if(q===null||!geraet.karte)try{const g=document.createElement('canvas').getContext('webgl2')||document.createElement('canvas').getContext('webgl');if(g){geraet.karte=karteVon(g);g.getExtension('WEBGL_lose_context')?.loseContext()}}catch(e){notiere('Erkennung',e)}
- const s=schaetze();if(q===null)q=s;if(rest){sturz=true;q=clamp(Math.min(q,Number.isInteger(rest.q)?rest.q:q)-2,0,TOP)}laeuft=true;mark();merke();setze();return{glatt:jetzt.detail>0}};
+ const s=schaetze();if(q===null||alt_&&s<8)q=Math.min(q??s,s); // Stufen aus der Zeit vor den strengeren Startwerten gelten auf schwachen Geräten nicht mehr
+ if(rest){sturz=true;q=clamp(Math.min(q,Number.isInteger(rest.q)?rest.q:q)-2,0,TOP)}laeuft=true;mark();merke();setze();return{glatt:jetzt.detail>0}};
 const an=(three,R)=>{T=three;G=R.getContext();const k=karteVon(G);if(k&&k!==geraet.karte){geraet.karte=k;q=schaetze();setze()}merke();ext=G.getExtension?.('EXT_disjoint_timer_query_webgl2')||null;if(ext&&typeof G.beginQuery!=='function')ext=null;pause(4)};
 
 /* ================= Anzeige und Test ================= */
