@@ -1,5 +1,6 @@
 /* Die weite Welt rund um das Nordland: sieben Länder mit eigener Geländeform. Hier stehen Form, Landschaften, Orte, Strecken und Wahrzeichen,
    die Straßen liegen in welt-strassen.js und werden mit werkzeug/welt/strassen.mjs berechnet. Fehlt eine der Dateien, bleibt es beim Nordland.
+   Die berühmten Strecken kommen aus beruehmt.js, das vorher geladen wird: hoehe(x,z,h) legt ihr echtes Gelände über dieses hier, dazu ringe, strassen, strecken, landschaften, marken und schnee in denselben Formen wie hier.
 
    gelaende({fbm,noise}) liefert hoehe(x,z,alt): alt(x,z) ist das Gelände des Nordlands samt Halbinsel als [Küstenmaß, Höhe].
    Das Küstenmaß m ist 0 an der Küste und wächst ins Land. Wer die Form ändert, muss die Straßen und das Kartenbild neu berechnen */

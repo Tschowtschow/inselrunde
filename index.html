@@ -1023,7 +1023,7 @@ const LANDS={
   {id:'lavendel',name:'Lavendelküste',herds:['esel','schnucke','hase'],at:[[9900,-8900],[11800,-8500],[13900,-8800],[12400,-10200]],grass:['#8b7aa6','#7f8b5c','#a48fc4'],rock:'#efe2cc',high:1.1,dens:.7,trees:[['cypress',.45],['leaf',.2,['#a8b48c','#97a67e']],['bush',.35,['#8a6cc0','#a084d0','#7d9455']]],flowers:['#7a4fd0','#9a72e0','#b79af0'],bloom:.05},
   {id:'pinien',name:'Pinienkap',herds:['ziege','reh','pferd'],at:[[15300,-10700],[14200,-12500],[11700,-12700],[9700,-12300]],grass:['#a9a866','#8a9a55','#c7b67c'],rock:'#e6cbaa',high:.9,dens:1.4,trees:[['pine',.75,['#5f8a48','#6f9a50','#527a40']],['bush',.25,['#e0b030','#7f9a4a','#c9d070']]],flowers:['#ffd23e','#ffffff','#e85a8a'],bloom:.45}]};
 /* Die weite Welt rund um das Nordland liegt in welt.js. Fehlt die Datei, endet die Karte am Nordland */
-if(self.WELT?.ringe.length){RINGS.push(...WELT.ringe);ROADS.push(...WELT.strassen);TOWNS.push(...WELT.orte());TOURS.push(...WELT.strecken());LANDS.nord.push(...WELT.LANDS)}
+if(self.WELT?.ringe.length){const B=self.BERUEHMT||{};RINGS.push(...WELT.ringe,...B.ringe||[]);ROADS.push(...B.strassen||[],...WELT.strassen);TOWNS.push(...WELT.orte());TOURS.push(...WELT.strecken(),...B.strecken||[]);LANDS.nord.push(...WELT.LANDS,...B.landschaften||[])}
 /* Das berechnete Gelände bleibt im Browser liegen, der nächste Start spart sich die Rechnung. mark ändert sich mit jedem Zeichen in diesem Skript,
    eine neue Version der App rechnet also immer neu. Ohne Speicher läuft alles wie beim ersten Start */
 const store=(()=>{
@@ -1628,7 +1628,7 @@ const props={};
 let deko_;const deko=()=>deko_??=self.WELT.deko({T,merge,tint,noise}),signs=[]; // die Formen entstehen erst, wenn jemand in die weite Welt fährt
 /* Wahrzeichen der weiten Welt: signs merkt sich ihre Plätze, damit dort keine Bäume wachsen. Gebaut werden sie mit ihrem Straßenstück */
 const meer=self.unterwasser?.({T,S,byId,ground,rnd:dice(4242),strip,place,merge,tint,noise,clock:clock_,HAZE,U,deko:self.WELT?.deko&&deko})||null;if(meer)for(const r of[byId.tunnel,byId.riffbogen])for(const q of r?.cuts||[])soon(q,()=>meer.bau(q));
-if(self.WELT?.deko)WELT.MARKEN.forEach(([id,f,kind,off,r,k=1,up=0],n)=>{const R=byId[id],i=Math.round(f*(R.N-1)),p=R.P[i],w=R.right[i],s=n%2?1:-1,x=p.x+w.x*off*s,z=p.z+w.z*off*s,name=kind==='ballon'?'ballon'+n%4:kind,q=R.cuts.find(c=>i>=c.first&&i<c.first+c.N);if(r)signs.push({x,z,r:r*k});
+if(self.WELT?.deko)[...WELT.MARKEN,...self.BERUEHMT?.marken||[]].forEach(([id,f,kind,off,r,k=1,up=0],n)=>{const R=byId[id],i=Math.round(f*(R.N-1)),p=R.P[i],w=R.right[i],s=n%2?1:-1,x=p.x+w.x*off*s,z=p.z+w.z*off*s,name=kind==='ballon'?'ballon'+n%4:kind,q=R.cuts.find(c=>i>=c.first&&i<c.first+c.N);if(r)signs.push({x,z,r:r*k});
  soon(q,()=>{const y=!off?p.y:kind==='pfahlhaus'?Math.max(.2,ground(x,z)):kind==='pyramiden'?Math.min(...[-80,0,80].map(o=>ground(x+o,z+o))):ground(x,z)+up;place(deko().teile[name],[{x,y,z,k,r:Math.atan2(-w.z,w.x)+(off?(s>0?-PI/2:PI/2):0)}],true,deko().sicht[name])})});
 /* Wasserfälle im Fjordland: wo neben der Straße eine hohe Wand steht, läuft ein weißes Band den Hang hinunter */
 const fallT=tex(paint(128,256,(g,w,h)=>{g.fillStyle='#7fb0cc';g.fillRect(0,0,w,h);for(let i=0;i<420;i++){const x=rnd()*w,y=rnd()*h,l=20+rnd()*70;g.fillStyle=`rgba(255,255,255,${.15+rnd()*.5})`;for(const o of[0,-h])g.fillRect(x,y+o,1+rnd()*4,l)}})),fallM=new T.MeshLambertMaterial({map:fallT,emissive:0x5a7480,emissiveIntensity:.22,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8});
