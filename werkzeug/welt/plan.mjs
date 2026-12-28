@@ -55,7 +55,16 @@ export const STRASSEN=[
  {id:'riviera',name:'Rivierastraße',from:['rivwest','gebirgsstrasse',-9300,13200],via:[[-8400,14700],[-5000,14700]],to:['rivost','gebirgsstrasse',-4300,13000]},
  {id:'tauern',name:'Tauernring',from:['tauernwest','kante',-12700,-18300],via:[[-13200,-23000],[-14300,-26500],[-14300,-31000],[-12000,-33500],[-8900,-31500],[-8900,-26500]],to:['tauernost','kante',-10100,-23600],k:.055},
  {id:'wulingring',name:'Wulingring',from:['wulingsued','stufen',22900,-17500],via:[[27800,-18500],[28000,-23000],[26000,-26700],[21500,-26700]],to:['wulingnord','kegel',20600,-21900],k:.05},
- {id:'lavaring',name:'Lavaring',from:['lavanord','canyon',24900,-4300],via:[[28500,-4100],[33700,-2500],[32500,2300],[28000,2500]],to:['lavasued','duenen',25300,3600]}];
+ {id:'lavaring',name:'Lavaring',from:['lavanord','canyon',24900,-4300],via:[[28500,-4100],[33700,-2500],[32500,2300],[28000,2500]],to:['lavasued','duenen',25300,3600]},
+ {id:'galibierbogen',name:'Galibierbogen',from:['galost','westalpen',-13900,16700],via:[[-12500,18800],[-12800,22700],[-15500,23300],[-18400,22300],[-18500,18500]],to:['galwest','westalpen',-17700,16600],k:.055},
+ {id:'asturien',name:'Apfelbaumstraße',from:['astwest','pyrenaeen',-27600,10900],via:[[-28600,13500],[-28200,17100],[-24500,17500],[-20500,17300]],to:['astost','westalpen',-18800,15000],k:.055},
+ {id:'suedkueste',name:'Südküstenstraße',from:['kuestewest','alpenstrasse',1600,16100],via:[[-2700,18000],[-2600,21000],[500,22300],[4700,22100],[8000,22300],[11200,21000],[15000,20700],[19000,20000],[23000,19900],[27000,18700],[26800,14900],[23500,14100]],to:['kuesteost','alpenstrasse',20100,14000],k:.055},
+ {id:'ortlerweg',name:'Ortlerweg',from:['ortlernord','alpenstrasse',4700,16800],to:['ortlersued','suedkueste',4700,22100],k:.055},
+ {id:'adamelloweg',name:'Adamelloweg',from:['adamellonord','alpenstrasse',11100,16300],to:['adamellosued','suedkueste',11100,21000],k:.055},
+ {id:'karnischerweg',name:'Karnischer Weg',from:['karnischnord','alpenstrasse',19000,15100],to:['karnischsued','suedkueste',19000,20000],k:.055},
+ {id:'trollkueste',name:'Trollküstenweg',from:['trollkai','fjorde',-19700,-14900],via:[[-19900,-18000],[-20100,-21500],[-19000,-25800],[-16500,-27000]],to:['trolltor','tauern',-14300,-27500],k:.055},
+ {id:'vulkankueste',name:'Vulkanküstenstraße',from:['vulkannord','wulingring',27700,-18600],via:[[29200,-15500],[29200,-11500],[27500,-8400],[25000,-8300]],to:['vulkansued','stufen',22600,-8800],k:.055},
+ {id:'provenceweg',name:'Lavendelbogen',from:['provnord','stufen',22700,-17200],via:[[20500,-16600],[16900,-15000],[16600,-12500],[18500,-10500],[21300,-10400]],to:['provsued','stufen',23000,-11300],k:.055}];
 /* Das Netz dazwischen: Der Generator sucht in jedem Land die größte Lücke, legt eine Straße hindurch und macht weiter, bis kein Ort weiter als "bis" Meter von einer Straße weg ist oder die Namen ausgehen. cut: höchster Einschnitt oder Damm in Metern.
    Die Runden darauf stellt er selbst zusammen: [Name, ungefähre Länge in km, Beschreibung] */
 export const NETZ=[
@@ -72,4 +81,11 @@ export const NETZ=[
  {id:'canyon',bis:900,k:.055,max:.09,namen:['Kaktusweg','Goldgräberstraße','Kojotenweg','Postkutschenweg','Geisterstadtweg','Rotsandweg','Ballonstraße','Hufeisenweg','Klapperschlangenweg','Adobeweg','Geierweg','Sheriffweg'],
   runden:[['Kojotenrunde',12,'Kurz durch die roten Wände'],['Goldgräberrunde',18,'Auf und ab durch die Seitentäler'],['Postkutschenrunde',28,'Die alte Route zwischen Canyon und Wüste']]},
  {id:'wueste',bis:850,k:.05,max:.08,namen:['Skorpionweg','Dattelweg','Sterndünenweg','Pyramidenstraße','Nomadenweg','Kamelpfad','Sandmeerstraße','Mirageweg','Wüstenfuchsweg','Zeltlagerweg'],
-  runden:[['Dattelrunde',10,'Kurze Runde durch die Dünen'],['Nomadenrunde',16,'Quer durch die Dünen'],['Pyramidenrunde',24,'Weit hinaus in das Dünenmeer']]}];
+  runden:[['Dattelrunde',10,'Kurze Runde durch die Dünen'],['Nomadenrunde',16,'Quer durch die Dünen'],['Pyramidenrunde',24,'Weit hinaus in das Dünenmeer']]},
+ /* Mehrere kleine Länder zusammen (laender). Die Rechtecke der berühmten Strecken bleiben frei, siehe FREI */
+ {id:'feld',laender:['flandern','paris','kemmel','hainaut','flusstal','westfeld','surrey','suedhals'],bis:900,k:.05,max:.08,namen:['Hopfenweg','Windmühlenweg','Pappelallee','Fritteweg','Kanalweg','Rübenweg','Glockenturmweg','Waffelweg','Heckenweg','Mohnweg','Schafweg'],
+  runden:[['Windmühlenrunde',12,'Topfeben zwischen Feldern und Pappeln'],['Waffelrunde',20,'Quer durch das Flachland'],['Pappelrunde',28,'Die große Runde durch das Flachland']]},
+];
+/* Hier liegen die berühmten Strecken mit ihrem Umland: Mitte x, z, Breite, Tiefe */
+export const FREI=[[-16700,-21100,3838,9519],[-15200,12600,5094,6356],[-7400,9900,4373,4700],[-6500,16000,2479,1909],[9000,700,7078,6028],[-11500,-29000,4028,7839],[24250,-22500,5946,7301],[20000,-13550,5541,4782],[26000,-13500,4649,8783],[-24000,8500,9069,4313],
+ [-24000,14200,7944,5325],[-15500,20000,4723,5420],[1000,19500,6431,4532],[8000,19500,5617,4463],[15000,18000,7189,4109],[23000,17000,6958,4479],[29500,-750,7644,5386],[9500,6500,3154,2127],[13000,11750,3214,3347],[-1250,4500,2324,2321]];
