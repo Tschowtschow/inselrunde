@@ -294,26 +294,28 @@ const picture=steps=>{ // wie bars() in index.html, aber ein Pfad je Farbe: bei 
 
 /* own(): eigene Dateien, rides(): gespeicherte Fahrten, now(): laufende Einheit, start(p), remove(p) */
 const picker=({$,el,cfg,save,own,rides,now,start,remove})=>{
- const F={goal:null,time:null,hard:null,q:''},rows=new Map(),narrow=matchMedia('(max-width:699px)');let mine=[],done=new Map(),last=[],shown=null,seen=0,top=0; // top: wo die Liste stand, bevor die Einheit sie auf dem Handy ersetzt hat
+ const F={goal:null,time:null,hard:null,state:null,q:''},rows=new Map(),narrow=matchMedia('(max-width:699px)');let mine=[],done=new Map(),begun=new Map(),last=[],shown=null,seen=0,top=0; // top: wo die Liste stand, bevor die Einheit sie auf dem Handy ersetzt hat
 
  const fav=()=>Array.isArray(cfg.woFav)?cfg.woFav:cfg.woFav=[],goals=()=>[...GOALS,...(mine.length?[['eigen','Eigene Dateien','Aus deinen .zwo-Dateien']]:[])];
  const everything=()=>[...LIST,...mine],min=p=>Math.round(p.time/60)+' min',title=g=>goals().find(q=>q[0]===g)?.[1];
  const tag=p=>el('span',{className:'lv',textContent:LEVEL[p.hard]});
- const note=p=>{const n=done.get(p.id);return n?' · '+(n>1?n+'-mal':'schon')+' geschafft':''};
+ const STATE=['Neu','Angefangen','Geschafft'],stateOf=p=>done.has(p.id)?2:begun.has(p.id)?1:0;
+ const note=p=>{const n=done.get(p.id);return n?'✓ '+(n>1?n+'-mal geschafft':'Geschafft'):begun.has(p.id)?'Angefangen, bisher '+Math.max(1,Math.min(99,Math.floor(begun.get(p.id)*100)))+' %':''};
+ const mark_=(e,p)=>{const part=stateOf(p)===1;e.className='bt'+(part?' teil':'');e.textContent=note(p);if(part){const b=el('i',{className:'pb'});b.style.setProperty('--p',Math.max(3,Math.min(100,begun.get(p.id)*100))+'%');e.append(b)}}; // mit Balken, solange die Einheit nicht geschafft ist
  function row(p){let r=rows.get(p.id);if(!r){
-   r=el('button',{className:'wo1',onclick:()=>show(p,true),ondblclick:()=>start(p)},el('span',{className:'wn'},el('b',{textContent:p.name}),el('small')),el('span',{className:'wt'},el('b',{textContent:min(p)}),tag(p)),picture(p.steps));
+   r=el('button',{className:'wo1',onclick:()=>show(p,true),ondblclick:()=>start(p)},el('span',{className:'wn'},el('b',{textContent:p.name}),el('small'),el('small',{className:'bt'})),el('span',{className:'wt'},el('b',{textContent:min(p)}),tag(p)),picture(p.steps));
    r.style.setProperty('--lv',COLOR[p.hard]);rows.set(p.id,r)}
-  r.querySelector('small').textContent=(fav().includes(p.id)?'★ ':'')+p.info+note(p);r.setAttribute('aria-pressed',p===shown);return r}
+  r.querySelector('small').textContent=(fav().includes(p.id)?'★ ':'')+p.info;mark_(r.querySelector('.bt'),p);r.setAttribute('aria-pressed',p===shown);return r}
  const words=()=>plain(F.q).split(/\s+/).filter(Boolean);
- const fits=(p,skip)=>(skip==='time'||F.time===null||p.time>TIMES[F.time][1]&&p.time<=TIMES[F.time][2])&&(skip==='hard'||F.hard===null||p.hard===F.hard)&&(!F.goal||(F.goal==='fav'?fav().includes(p.id):p.goal===F.goal))
+ const fits=(p,skip)=>(skip==='time'||F.time===null||p.time>TIMES[F.time][1]&&p.time<=TIMES[F.time][2])&&(skip==='hard'||F.hard===null||p.hard===F.hard)&&(skip==='state'||F.state===null||stateOf(p)===F.state)&&(!F.goal||(F.goal==='fav'?fav().includes(p.id):p.goal===F.goal))
   &&words().every(w=>p.find.includes(w));
  function chips(){ // Zahl der Treffer je Filter, leere sind gesperrt
   const all=everything(),make=(box,key,names)=>{names.forEach((t,i)=>{const b=$(box).children[i]||$(box).appendChild(el('button',{textContent:t,onclick:()=>{F[key]=F[key]===i?null:i;list()}}));
-   b.setAttribute('aria-pressed',F[key]===i);b.disabled=F[key]!==i&&!all.some(p=>fits(p,key)&&(key==='time'?p.time>TIMES[i][1]&&p.time<=TIMES[i][2]:p.hard===i))})};
-  make('woTime','time',TIMES.map(t=>t[0]));make('woHard','hard',LEVEL)}
+   b.setAttribute('aria-pressed',F[key]===i);b.disabled=F[key]!==i&&!all.some(p=>fits(p,key)&&(key==='time'?p.time>TIMES[i][1]&&p.time<=TIMES[i][2]:key==='state'?stateOf(p)===i:p.hard===i))})};
+  make('woTime','time',TIMES.map(t=>t[0]));make('woHard','hard',LEVEL);make('woState','state',STATE)}
  const head=(t,n)=>el('h4',{},t,...(n===undefined?[]:[el('small',{textContent:' '+n})]));
  function list(){
-  chips();const out=[],all=everything(),open=F.goal||F.time!==null||F.hard!==null||F.q.trim();
+  chips();const out=[],all=everything(),open=F.goal||F.time!==null||F.hard!==null||F.state!==null||F.q.trim();
   if(!open){
    const f=all.filter(p=>fav().includes(p.id)),l=last.map(id=>all.find(p=>p.id===id)).filter(Boolean).slice(0,3);
    if(l.length)out.push(head('Zuletzt gefahren'),...l.map(row));
@@ -324,7 +326,7 @@ const picker=({$,el,cfg,save,own,rides,now,start,remove})=>{
    out.push(box)}
   else{
    const hit=all.filter(p=>fits(p)).sort((a,b)=>a.time-b.time||a.load-b.load),g=F.goal==='fav'?['fav','Favoriten','Von dir markiert']:goals().find(q=>q[0]===F.goal);
-   out.push(el('button',{className:'back',textContent:F.goal?'‹ Alle Ziele':'‹ Filter zurücksetzen',onclick:()=>{if(F.goal)F.goal=null;else{F.time=F.hard=null;F.q=$('woFind').value=''}list();$('woList').querySelector('button')?.focus()}}));
+   out.push(el('button',{className:'back',textContent:F.goal?'‹ Alle Ziele':'‹ Filter zurücksetzen',onclick:()=>{if(F.goal)F.goal=null;else{F.time=F.hard=F.state=null;F.q=$('woFind').value=''}list();$('woList').querySelector('button')?.focus()}}));
    if(g)out.push(head(g[1],hit.length),el('p',{className:'gi',textContent:g[2]}),...hit.map(row));
    else for(const[id,name]of goals()){const h=hit.filter(p=>p.goal===id);if(h.length)out.push(head(name,h.length),...h.map(row))}
    if(!hit.length)out.push(el('p',{textContent:'Dazu gibt es keine Einheit. Nimm einen Filter heraus oder suche nach etwas anderem.'}))}
@@ -334,7 +336,7 @@ const picker=({$,el,cfg,save,own,rides,now,start,remove})=>{
  function show(p,go){
   const before=shown;shown=p;for(const q of[before,p])if(q)rows.get(q.id)?.setAttribute('aria-pressed',q===p);
   const on=fav().includes(p.id),star=$('woStar'),big=picture(p.steps);star.textContent=on?'★ Favorit':'☆ Merken';star.setAttribute('aria-pressed',on);
-  $('woName').textContent=p.name;$('woInfo').textContent=p.info;$('woPic').replaceChildren(big);
+  $('woName').textContent=p.name;$('woInfo').textContent=p.info;mark_($('woDone'),p);$('woPic').replaceChildren(big);
   $('woFacts').replaceChildren(...[['Dauer',min(p)],['Härte',LEVEL[p.hard]],['Belastung',p.test?'offen':p.load],['Ziel',title(p.goal)]].map(([k,v])=>el('div',{},el('dt',{textContent:k}),el('dd',{textContent:v}))));
   $('woFlow').replaceChildren(...fold(p.steps).map(({n,steps})=>{const li=el('li',{});if(n>1)li.append(el('b',{textContent:n+' ×'}));
    li.append(el('span',{},...steps.map(s=>{const i=el('span',{textContent:len(s[0])+' · '+goal(s)});i.style.setProperty('--c',TINT(s[1]===null?null:Math.max(s[1],s[2])));return i})));return li}));
@@ -351,9 +353,10 @@ const picker=({$,el,cfg,save,own,rides,now,start,remove})=>{
   const all=everything(),id=pick||shown?.id||now()?.id;list();show(all.find(p=>p.id===id)||all.find(p=>p.id===last[0])||LIST.find(p=>p.id==='sweet'),!!pick)}
  async function open(){
   $('dWork').classList.remove('one');if(!$('dWork').open)$('dWork').showModal();const turn=++seen;await refresh();
-  const l=(await rides()).flatMap(r=>(r.trainings||[]).map(t=>({id:t.id,ok:t.done,at:r.id}))).sort((a,b)=>b.at-a.at);if(turn!==seen)return;
-  done=new Map();for(const t of l)if(t.ok)done.set(t.id,(done.get(t.id)||0)+1);last=[...new Set(l.map(t=>t.id))].filter(i=>everything().some(p=>p.id===i));
-  if(l.length&&$('dWork').open)list()}
+  const l=(await rides()).flatMap(r=>(r.trainings||[]).map(t=>({id:t.id,ok:t.done&&t.t>=t.full*.9||!!t.ftp,part:t.t/t.full||0,at:r.id}))).sort((a,b)=>b.at-a.at);if(turn!==seen)return;
+  // Geschafft heißt bis zum Ende und ohne viel zu überspringen. Ein Test mit Ergebnis gilt auch, wenn er vor dem letzten Schritt endet
+  done=new Map();begun=new Map();for(const t of l)if(t.ok)done.set(t.id,(done.get(t.id)||0)+1);else begun.set(t.id,Math.max(begun.get(t.id)||0,t.part));last=[...new Set(l.map(t=>t.id))].filter(i=>everything().some(p=>p.id===i));
+  if($('dWork').open){list();if(shown)mark_($('woDone'),shown)}}
  return{open,refresh,ftp:()=>shown&&show(shown)}};
 
 self.workouts={LIST,GOALS,TESTS,read,rate,fold,picker};
