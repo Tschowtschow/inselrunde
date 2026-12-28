@@ -3436,7 +3436,7 @@ function showPick(){ // die gewählte Strecke mit Karte und Höhenprofil
 }
 function showStart(){
   if(!lobby)return;
-  if(ready)showPick();else{const id=cfg.tour;$('oRoute').textContent=id==='frei'?'Freie Fahrt':(TOURS.find(q=>q.id===id)||TOURS[0]).name;if(!startbild.karte(id))$('oLen').textContent=id==='frei'?'Du wählst an jeder Kreuzung den Weg':'\u00a0'}
+  if(ready)showPick();else{const id=cfg.tour;$('oRoute').textContent=id==='frei'?'Freie Fahrt':(TOURS.find(q=>q.id===id)||self.STRECKEN?.find(q=>q.id===id)||TOURS[0]).name;if(!startbild.karte(id))$('oLen').textContent=id==='frei'?'Du wählst an jeder Kreuzung den Weg':'\u00a0'}
   $('oWork').textContent=work?work.plan.name+', '+Math.round(total(work.plan.steps)/60)+' min':'Ohne, einfach fahren';$('bNoPlan').hidden=!work;
   $('oSky').textContent=DAYTIME[cfg.zeit]+', '+AIR[cfg.wetter].toLowerCase();$('bGarageStart').hidden=$('bShopStart').hidden=ready&&!self.openGarage;$('bFreunde').hidden=ready?!self.__sim?.friends:!self.freunde;$('oGarage').textContent='Was dir gehört';$('oShop').textContent=coin(konto.coins)+' zum Ausgeben';
   $('bCareer').hidden=!(ready?career:self.karriere);$('oCareer').textContent=ready?career?.brief()||'':startbild.karriere;$('oZiel').textContent=ziele?.brief().text||'Fahrten und Statistik';
@@ -3450,7 +3450,7 @@ function showStart(){
   $('sGo').disabled=startbild.tot||Object.values(gear).some(g=>g.state==='busy');
   const link_=canBle&&!live.trainer;$('bPairGo').hidden=!link_;$('bPairGo').disabled=gear.trainer.state!=='off';$('bPairGo').textContent=gear.trainer.state==='busy'?'Verbinde …':'Trainer verbinden';$('sGo').classList.toggle('go',!link_);
   startbild.text(stuck?'Neue Fahrt ohne Trainer':underway()?'Weiterfahren':live.trainer?'Losfahren':'Ohne Trainer losfahren');
-  if(ready&&!document.querySelector('dialog[open]'))startbild.merken({karriere:$('oCareer').textContent,key:JSON.stringify([nowId(),cfg.zeit,cfg.wetter,fit,innerWidth>innerHeight,$('oCareer').textContent]),foto:()=>lobby&&!underway()&&!course&&isle.foto(),karte:()=>{ // für den nächsten Start
+  if(ready&&!document.querySelector('dialog[open]'))startbild.merken({karriere:$('oCareer').textContent,key:JSON.stringify([nowId(),cfg.zeit,cfg.wetter,fit,innerWidth>innerHeight,$('oCareer').textContent,$('oLen').textContent]),foto:()=>lobby&&!underway()&&!course&&isle.foto(),karte:()=>{ // für den nächsten Start
     const m=$('oMap');return course?null:{id:nowId(),len:$('oLen').textContent,view:m.getAttribute('viewBox'),bg:m.style.background,prof:$('oProf').innerHTML,map:isle.chart.sheets.reduce((h,q)=>q.fine?h.replaceAll(q.fine,q.relief):h,m.innerHTML)}}});
 }
 function openStart(){
