@@ -29,7 +29,16 @@ button.go{background:var(--hot);color:#2a0a02}
 .side{width:clamp(112px,22vw,210px);display:grid;gap:8px}
 #map{pointer-events:auto;width:100%;aspect-ratio:1;background:var(--sea);border-radius:14px;display:block;cursor:pointer}
 #dJump{width:min(1200px,calc(100vw - 32px),calc((100dvh - 310px)*1.5))}
-#bigMap{display:block;width:100%;aspect-ratio:3/2;background:var(--sea);border-radius:14px;cursor:crosshair}
+#bigMap{display:block;width:100%;aspect-ratio:3/2;background:var(--sea);border-radius:14px}
+/* Karten zum Zoomen und Ziehen, siehe bedienung.js. Linien bleiben auf dem Bildschirm immer gleich dick */
+.kz{position:relative}.kz>svg{cursor:crosshair;user-select:none;-webkit-user-select:none}.kz>svg.zieht{cursor:grabbing}.kzb{position:absolute;right:10px;top:10px;display:grid;gap:6px}dialog .kzb button{width:44px;min-height:44px;padding:0;font-size:24px;line-height:1;background:var(--paper);box-shadow:0 2px 0 #10303a55}dialog .kzb button:hover{background:#fff}
+#bigMap :is(polyline,polygon){vector-effect:non-scaling-stroke;stroke-width:2.5px}#bigMap .weg0{stroke-width:9px}#bigMap .weg1{stroke-width:5px}
+#bigMap .fern{display:none}#bigMap.weit .fern{display:inline}#bigMap.weit .nah{display:none}
+#jumpRow{display:flex;align-items:center;gap:12px;min-height:52px;margin-top:10px}#jumpRow p{flex:1;margin:0}#jumpGo{background:var(--hot)}
+@media(max-width:699px) and (orientation:portrait){#bigMap{aspect-ratio:4/5}#dJump{width:calc(100vw - 20px);padding:18px}#dJump .dh{margin:-18px -18px 12px;top:-18px}#mapBar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#mapBar button{flex:none}}
+/* Buchstabe, der den Knopf drückt. Nur, wo es eine Maus und damit wohl eine Tastatur gibt */
+@media(hover:hover) and (pointer:fine){[data-taste]{position:relative}[data-taste]::after{content:attr(data-taste);position:absolute;right:8px;top:8px;display:grid;place-content:center;width:22px;height:22px;border-radius:6px;background:var(--paper);box-shadow:inset 0 0 0 1.500px #10303a55;font-size:13px;font-weight:700;line-height:1;color:var(--ink)}.line[data-taste]::after{position:static;flex:none;margin-left:auto}#sTop [data-taste]::after{display:none}}
+@media(hover:none){.kzb .lupe{display:none}.dh::before{content:"";position:absolute;left:50%;top:5px;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:#10303a40}}
 #mapBar button[aria-pressed=true]{background:var(--ink);color:#fff}
 #bigMap text{font-weight:700;fill:#10303a;stroke:#fff6e6;paint-order:stroke;text-anchor:middle;pointer-events:none}
 #rank{margin:0;padding:8px 12px;list-style:none;background:var(--paper);border-radius:14px;font-size:17px}
@@ -217,7 +226,7 @@ body.jubel .low>:not(#msg){display:none!important}body.jubel *{cursor:pointer}
 .mini.plain{background:#86b04e}.mini.far{--relief:var(--relief2)}
 .rview{display:flex;flex-direction:column;gap:8px;min-height:0;padding:0 0 16px 18px;border-left:2px solid #f3dfbd;overflow:hidden}
 .rview h3{margin:0 0 6px}#rName{margin:0;font-size:26px;line-height:1.15}#rWhere{margin-bottom:10px!important}#rFacts{display:grid;grid-template-columns:repeat(4,auto);gap:4px 14px;margin:0}#rFacts dt{font-size:14px}#rFacts dd{margin:0;font-size:19px;font-weight:700;line-height:1.2}#rWhere{font-size:15px}#rQuelle{font-size:12px;line-height:1.35;opacity:.75;margin-top:10px!important}.rview p{margin:0}
-#rMap{flex:1 1 0;min-height:140px;width:100%;display:block;border-radius:14px;background:var(--sea);touch-action:none}
+.rview>.kz{flex:1 1 0;min-height:140px;display:flex}#rMap{flex:1 1 0;width:100%;display:block;border-radius:14px;background:var(--sea);touch-action:none}
 #rMap text{font-weight:700;fill:var(--ink);stroke:var(--paper);paint-order:stroke;stroke-linejoin:round;text-anchor:middle}
 .rprof{position:relative}.rprof svg{display:block;width:100%;height:84px}
 #dRoute .rprof input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:crosshair}
@@ -227,8 +236,8 @@ body.jubel .low>:not(#msg){display:none!important}body.jubel *{cursor:pointer}
 @media(max-width:699px){#dRoute{padding:14px 12px 0}#dRoute .dh{margin:-14px -12px 10px}#rLeft,.rview{height:100%}.rview{border:0;padding:0 0 12px}#dRoute:not(.one) .rview,#dRoute.one #rLeft{display:none}#rBack{display:block}#rFilters.open{display:block}.rprof svg{height:60px}#rFacts dd{font-size:16px}#rFacts dt{font-size:13px}#rFacts{gap:4px 8px}}
 @media(max-width:899px){.atlas{display:none}.lands{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}.lands .land,.lands i{display:block}.lands button{display:flex!important;flex-direction:column;justify-content:flex-start;padding:6px 6px 10px;line-height:1.25}.lands i{aspect-ratio:1.6;border-radius:9px;background:var(--sea) no-repeat;margin-bottom:6px}.lands b,.lands small{display:block;margin:0 6px}.lands b{font-size:18px}.lands button:not(:has(i)){justify-content:center}}
 @media(max-width:899px),(max-height:480px){#rFilter{display:block}#rFilters:not(.open){display:none}#rLeft .wf{flex-wrap:wrap}#rFind{flex:1 0 100%}#rLeft .wf button{flex:1 1 auto}}
-@media(max-width:699px),(max-height:640px){.rview{overflow-y:auto;overscroll-behavior:contain;padding-bottom:0}.rview>*{flex:none}#rMap{flex:1 0 140px}#rMore{max-height:none;overflow:visible}#dRoute .rview>.bar{position:sticky;bottom:0;padding:8px 0 12px;background:var(--paper)}}
-@media(max-height:480px){.rview{gap:4px}#rAll{display:none}#rName{font-size:20px}.rprof svg{height:34px}#rMap{min-height:110px}#dRoute .bar button{min-height:40px}}
+@media(max-width:699px),(max-height:640px){.rview{overflow-y:auto;overscroll-behavior:contain;padding-bottom:0}.rview>*{flex:none}.rview>.kz{flex:1 0 140px}#rMore{max-height:none;overflow:visible}#dRoute .rview>.bar{position:sticky;bottom:0;padding:8px 0 12px;background:var(--paper)}}
+@media(max-height:480px){.rview{gap:4px}#rAll{display:none}#rName{font-size:20px}.rprof svg{height:34px}.rview>.kz{min-height:110px}#dRoute .bar button{min-height:40px}}
 #dWork{width:min(1120px,calc(100vw - 24px))}#dWork[open]{display:flex;flex-direction:column}
 #dWork .dh,#dRoute .dh{margin:-18px -18px 14px;flex:none}.wk{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px}
 #woLeft,#woRight{overflow-y:auto;overscroll-behavior:contain;padding:3px 3px 18px}#woRight{border-left:2px solid #f3dfbd;padding-left:18px}
@@ -417,8 +426,9 @@ body.garage #hud{visibility:hidden}
   <label class="set"><span><b>Lautstärke</b></span><input id="laut" type="range" min="5" max="100" step="5"></label>
   <label class="set"><span><b>Kamera bei Emotes</b><small>Schwenkt nach vorn, damit du dich siehst</small></span><input id="emoCam" type="checkbox"></label>
   <h3>Grafik und Leistung</h3><div id="gfx"></div>
-  <h3>Tasten und Lenker</h3>
-  <table class="keys"><thead><tr><th scope="col">Aktion</th><th scope="col">Tastatur</th><th scope="col">Zwift Ride</th></tr></thead><tbody><tr><th scope="row">Pause und Menü</th><td>Leertaste</td><td>A</td></tr><tr><th scope="row">Schalten</th><td>↑ und ↓</td><td>Schalttasten</td></tr><tr><th scope="row">Watt halten, wieder loslassen</th><td>H</td><td>Beide Schalttasten zugleich</td></tr><tr><th scope="row">Abbiegen in der freien Fahrt</th><td>← und →</td><td>Steuerkreuz ← →</td></tr><tr><th scope="row">Bremsen</th><td>S halten</td><td>Z oder Bremshebel</td></tr><tr><th scope="row">Frage annehmen, ablehnen</th><td>J, N</td><td>A, B</td></tr><tr><th scope="row">Kamera wechseln</th><td>C</td><td>B</td></tr><tr><th scope="row">Power-up einsetzen</th><td>P</td><td>Y</td></tr><tr><th scope="row">Emotes</th><td>E oder 1 bis 9 und 0</td><td>Y ohne Power-up, Steuerkreuz ↑ ↓</td></tr><tr><th scope="row">Karte</th><td>K</td><td>–</td></tr><tr><th scope="row">Ton</th><td>M</td><td>–</td></tr><tr><th scope="row">In Menüs</th><td>Pfeiltasten, Enter, Esc</td><td>Steuerkreuz, A, B</td></tr></tbody></table>
+  <h3 id="tasten">Tasten und Lenker</h3>
+  <table class="keys"><thead><tr><th scope="col">Aktion</th><th scope="col">Tastatur</th><th scope="col">Zwift Ride</th></tr></thead><tbody><tr><th scope="row">Pause und Menü</th><td>Leertaste oder Esc</td><td>A</td></tr><tr><th scope="row">Schalten</th><td>↑ und ↓</td><td>Schalttasten</td></tr><tr><th scope="row">Watt halten, wieder loslassen</th><td>H</td><td>Beide Schalttasten zugleich</td></tr><tr><th scope="row">Abbiegen in der freien Fahrt</th><td>← und →</td><td>Steuerkreuz ← →</td></tr><tr><th scope="row">Bremsen</th><td>S halten</td><td>Z oder Bremshebel</td></tr><tr><th scope="row">Frage annehmen, ablehnen</th><td>J, N</td><td>A, B</td></tr><tr><th scope="row">Kamera wechseln</th><td>C</td><td>B</td></tr><tr><th scope="row">Power-up einsetzen</th><td>P</td><td>Y</td></tr><tr><th scope="row">Emotes</th><td>E oder 1 bis 9 und 0</td><td>Y ohne Power-up, Steuerkreuz ↑ ↓</td></tr><tr><th scope="row">Karte</th><td>K</td><td>–</td></tr><tr><th scope="row">Ton</th><td>M</td><td>–</td></tr><tr><th scope="row">In Menüs bewegen und wählen</th><td>Pfeiltasten, Enter</td><td>Steuerkreuz, A</td></tr><tr><th scope="row">Fenster schließen</th><td>Esc oder Klick daneben</td><td>B</td></tr><tr><th scope="row">Menüpunkt direkt öffnen</th><td>Buchstabe am Knopf</td><td>–</td></tr><tr><th scope="row">Reiter wechseln</th><td>Q und E</td><td>–</td></tr><tr><th scope="row">Eine Ebene zurück</th><td>Rücktaste</td><td>–</td></tr><tr><th scope="row">Strecke oder Training suchen</th><td>F</td><td>–</td></tr><tr><th scope="row">Karten zoomen</th><td>Mausrad, + und −, 0 für alles</td><td>–</td></tr><tr><th scope="row">Diese Liste zeigen</th><td>?</td><td>–</td></tr></tbody></table>
+  <h3>Mit den Fingern</h3><p>Karten: mit zwei Fingern zoomen, mit einem ziehen, doppelt tippen vergrößert. Fenster: nach unten wischen schließt, seitlich wischen wechselt den Reiter, nach rechts wischen führt zurück zur Liste.</p>
   <p class="fine">Bei Gang 12 bremst der Trainer wie ohne virtuelle Gänge.</p>
   <h3>Spielstand sichern</h3><p>Gesichert wird der Account, mit dem du gerade fährst. Alles liegt nur in diesem Browser. Mit einer Sicherung geht nichts verloren, wenn du die Browserdaten löschst oder das Gerät wechselst.</p>
   <div class="bar"><button id="saveOut">Spielstand speichern</button><button id="savePick">Spielstand laden</button></div><input id="saveIn" type="file" accept=".json,application/json" hidden>
@@ -440,9 +450,9 @@ body.garage #hud{visibility:hidden}
 <dialog id="dTempo" class="mid"><h2 tabindex="-1" autofocus>Tempogruppe</h2><p id="teInfo"></p><div id="teList"></div>
   <h3 id="teNt">Größe der Gruppe</h3><div class="opts gfx" id="teN" role="group" aria-labelledby="teNt"></div><p class="fine" id="teFein"></p></dialog>
 <dialog id="dJump"><h2 tabindex="-1" autofocus>Karte</h2>
-  <p>Klicke auf einen Ort, um dorthin zu springen. Du landest auf der nächsten Straße, ab dann als Testfahrt ohne Bestzeit und ohne Speichern.</p>
+  <p>Wähle einen Punkt und spring dorthin. Du landest auf der nächsten Straße, ab dann als Testfahrt ohne Bestzeit und ohne Speichern.</p>
   <svg id="bigMap" viewBox="-1080 -1080 3240 2160" role="img" aria-label="Karte der Inseln"></svg>
-  <p id="jumpMsg" class="read"></p>
+  <div id="jumpRow"><p id="jumpMsg" class="read"></p><button id="jumpGo" class="go" hidden>Hierhin springen</button></div>
   <div class="bar" id="mapBar" role="group" aria-label="Kartenausschnitt"></div></dialog>
 <dialog id="dRoute"><h2 tabindex="-1" autofocus>Strecken</h2>
   <div class="wk"><div id="rLeft">
@@ -528,13 +538,14 @@ body.garage #hud{visibility:hidden}
 <script src="karriere.js?v=20270101h"></script>
 <script src="ereignisse.js?v=20270101h"></script>
 <script src="treffen.js?v=20270101h"></script>
-<script src="freunde.js?v=20270101s"></script>
+<script src="freunde.js?v=20270102a"></script>
 <script src="workouts.js?v=20270101m"></script>
 <script src="ftptest.js?v=20270101h"></script>
 <script src="mitwachsen.js?v=20270101m"></script>
 <script src="plan.js?v=20270101m"></script>
 <script src="bonus.js?v=20270101h"></script>
 <script src="auswahl.js?v=20270101h"></script>
+<script src="bedienung.js?v=20270102a"></script>
 <script src="tempogruppe.js?v=20270101h"></script>
 <script>
 {
@@ -2848,15 +2859,25 @@ const jump=(x,z)=>{
 isle.jump=jump;
 let goOn=false,area=0;const onMap=e=>{const q=new DOMPoint(e.clientX,e.clientY).matrixTransform($('bigMap').getScreenCTM().inverse());return[q.x/MAP,q.y/MAP]};
 const setDot=(e,p)=>{e.setAttribute('cx',p.x*MAP);e.setAttribute('cy',p.z*MAP)};
-const drawJump=()=>{const b=AREAS[area][1],m=$('bigMap'),was=zoom;zoom=(b.x1-b.x0)/(HOMEMAP.x1-HOMEMAP.x0);
-  m.setAttribute('viewBox',[b.x0,b.z0,b.x1-b.x0,b.z1-b.z0].map(v=>(v*MAP).toFixed()).join(' '));m.style.fontSize=52*zoom*clamp(700/(m.clientWidth||700),1,1.9)+'px';m.style.strokeWidth=12*zoom+'px';$('mapBar').replaceChildren(...AREAS.map(([n],i)=>{const e=el('button',{type:'button',textContent:n,onclick:()=>{area=i;drawJump()}});e.setAttribute('aria-pressed',i===area);return e}));
-  m.innerHTML=land()+(course?'':mine())+(b===WORLD&&self.WELT?.NAMEN||TOWNS.filter(t=>t.x>b.x0&&t.x<b.x1&&t.z>b.z0&&t.z<b.z1)).map(t=>`<text x="${(t.x*MAP).toFixed()}" y="${(t.z*MAP-50*zoom).toFixed()}">${t.name}</text>`).join('');scaleDots();zoom=was;
-  spot.style.display='none';if(!course){setDot(hereDot,at(ride.d));m.append(hereDot)}m.append(spot)};
+/* Die Karte wird beim Öffnen einmal gezeichnet, danach ändert sich nur der Ausschnitt. Namen und Punkte behalten auf dem Bildschirm ihre Größe */
+let ziel=null;const kasten=b=>({x:b.x0*MAP,y:b.z0*MAP,w:(b.x1-b.x0)*MAP,h:(b.z1-b.z0)*MAP});
+const sprung=self.kartenzoom($('bigMap'),{grenze:()=>kasten(WORLD),eng:1500*MAP,knoepfe:[['◎','Zu meinem Standort',()=>{if(course)return zeigeGebiet(0);const p=at(ride.d);sprung.zeige(kasten({x0:p.x-2200,x1:p.x+2200,z0:p.z-1500,z1:p.z+1500}),true);gebiet(-1)}]],
+  sicht:v=>{const m=$('bigMap'),u=v.w/(m.clientWidth||700);m.classList.toggle('weit',u/MAP>38);m.style.fontSize=(m.clientWidth<500?13:u/MAP>38?15:17)*u+'px';m.style.strokeWidth=4*u+'px';for(const e of[spot,hereDot]){e.setAttribute('r',9*u);e.setAttribute('stroke-width',3*u)}
+    if(area>=0&&Math.abs(sprung.sicht.w/gebietW-1)>.02)gebiet(-1)},
+  tippen:e=>{const{r,p}=roadAt(...onMap(e));ziel=[p.x,p.z];zeigePunkt(r,p);$('jumpGo').hidden=false;$('jumpGo').focus({preventScroll:true})}});
+let gebietW=1;const gebiet=i=>{area=i;[...$('mapBar').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i))};
+const zeigeGebiet=(i,weich=true)=>{gebiet(-1);sprung.zeige(kasten(AREAS[i][1]),weich);gebietW=sprung.sicht?.w||1;gebiet(i)};
+const zeigePunkt=(r,p)=>{spot.style.display='';setDot(spot,p);$('jumpMsg').textContent=(r.name||'Ringstraße')+', '+Math.round(p.y)+' m Höhe'};
+const drawJump=()=>{const m=$('bigMap'),namen=(l,c)=>`<g class="${c}">`+l.map(t=>`<text x="${(t.x*MAP).toFixed()}" y="${(t.z*MAP).toFixed()}" dy="-.7em">${t.name}</text>`).join('')+'</g>',fern=self.WELT?.NAMEN;
+  if(!$('mapBar').children.length)$('mapBar').append(...AREAS.map(([n],i)=>el('button',{type:'button',textContent:n,onclick:()=>zeigeGebiet(i)})));
+  m.innerHTML=land()+(course?'':mine())+namen(TOWNS,fern?'nah':'')+(fern?namen(fern,'fern'):'');m.querySelectorAll('.mine,polygon[stroke="#fff6e6"],polygon[stroke="#10303a"][stroke-opacity=".35"]').forEach(e=>e.classList.add(e.getAttribute('stroke')==='#fff6e6'?'weg1':'weg0'));
+  spot.style.display='none';if(!course){setDot(hereDot,at(ride.d));m.append(hereDot)}m.append(spot);ziel=null;$('jumpGo').hidden=true;zeigeGebiet(Math.max(0,area),false);
+  sheets.forEach(async(q,i)=>{q.fine??=await q.sharpen();m.querySelectorAll('image')[i]?.setAttribute('href',q.fine)})}; // beim Hineinzoomen zählt das scharfe Bild
 const whereAt=p=>Math.max(0,daheim(p)?0:AREAS.findIndex(([,b],i)=>i&&p.x>b.x0&&p.x<b.x1&&p.z>b.z0&&p.z<b.z1)); // Kartenausschnitt, in dem ein Punkt liegt
 const openJump=()=>{if(lobby||$('dJump').open)return;$('dSet').close();goOn=!paused;setPause(true);area=course?0:whereAt(at(ride.d));
   $('jumpMsg').textContent=course?'':'Gelb: hier bist du gerade.';$('dJump').showModal();drawJump()};
-$('bigMap').onpointermove=e=>{const{r,p}=roadAt(...onMap(e));spot.style.display='';setDot(spot,p);$('jumpMsg').textContent=(r.name||'Ringstraße')+', '+Math.round(p.y)+' m Höhe'};
-$('bigMap').onclick=e=>{const q=onMap(e);goOn=false;$('dJump').close();jump(...q)};
+$('bigMap').addEventListener('pointermove',e=>{if(ziel||e.buttons||e.pointerType!=='mouse')return;const{r,p}=roadAt(...onMap(e));zeigePunkt(r,p)});
+$('jumpGo').onclick=()=>{if(!ziel)return;const q=ziel;goOn=false;$('dJump').close();jump(...q)};
 $('dJump').addEventListener('close',()=>{scaleDots();if(goOn)setPause(false);goOn=false});
 $('map').onclick=openJump;$('bJump').onclick=fromMenu(openJump);
 addEventListener('keydown',e=>{if(e.key==='k'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.target.tagName!=='INPUT'&&!document.querySelector('dialog[open]'))openJump()});
@@ -3037,6 +3058,7 @@ addEventListener('keydown',e=>{const y=e.key==='ArrowDown'?1:e.key==='ArrowUp'?-
   const t=e.target;if(x&&(t.matches('input:not([type=checkbox]):not([type=file])')||t.closest('.graph')))return;e.preventDefault();move(x,y)});
 addEventListener('pointerdown',()=>document.body.classList.remove('byKey'));
 const openGear=()=>{showGear();$('dTrain').showModal()},openSet=()=>{$('ftp2').value=cfg.ftp;$('saveMsg').textContent='';$('saveGo').hidden=true;$('dSet').showModal();$('dSet').scrollTop=0};
+self.bedienung({oben:topBox,hilfe:()=>{if(!lobby&&!paused){setPause(true);openMenu()}if($('dMenu').open)$('bSet').click();else if(!$('dSet').open)openSet();$('tasten').scrollIntoView({block:'start'})}});
 $('bTrain').onclick=fromMenu(openGear);$('bGear').onclick=openGear;$('bSet').onclick=fromMenu(openSet);$('bSetStart').onclick=openSet;
 /* Jedes Fenster hat oben denselben Kopf mit Titel und Schließen */
 const frame=d=>{if(d.querySelector('.dh'))return;const h=d.querySelector('h2'),x=document.createElement('button'),b=document.createElement('header');b.className='dh';x.textContent='✕';x.className='x';x.setAttribute('aria-label','Schließen');x.onclick=()=>d.close();h.before(b);b.append(h,x)};
@@ -3276,11 +3298,16 @@ function showRoute(r){
   $('rProf').innerHTML=`<path d="${slopeShape(r,b.lo,high,400)}" fill="#1c8c96"/><line id="rLine" y1="0" y2="100" stroke="#ff5a3c" stroke-width="3" vector-effect="non-scaling-stroke"/>`;
   $('rBerg').replaceChildren(...climbTable(r));$('rGeist').replaceChildren(...!r.gpx&&gast?gast.view(isle.tours.find(q=>q.id===r.id)):[]);$('rAt').value=0;$('rMore').scrollTop=0;drawMap();
 }
-function drawMap(){
-  const r=shown,m=$('rMap'),w=m.clientWidth,h=m.clientHeight;if(!r||!w||!h)return;
-  const c=isle.chart,b=whole&&!r.gpx?c.world:span(r),pad=whole&&!r.gpx?0:Math.max(b.x1-b.x0,b.z1-b.z0)*.1+(r.gpx?50:250),least=r.gpx||whole?0:3200;
-  const W=Math.max(b.x1-b.x0+2*pad,(b.z1-b.z0+2*pad)*w/h,least),u=W/w,H=h*u,X=(b.x0+b.x1-W)/2,Z=(b.z0+b.z1-H)/2;view=[X,Z,W,H]; // u: Meter je Bildpunkt
-  m.setAttribute('viewBox',view.map(v=>v.toFixed(1)).join(' '));m.style.background=r.gpx?'#86b04e':'';m.setAttribute('aria-label','Karte der Strecke '+r.name);
+/* Ausschnitt wählen: die Strecke oder die ganze Karte. Danach zoomt und zieht kartenzoom, und sobald die Karte ruht, wird sie mit passenden Linien und Namen neu gezeichnet */
+const ausschnitt=(r,all)=>{const b=all?isle.chart.world:span(r),pad=all?0:Math.max(b.x1-b.x0,b.z1-b.z0)*.1+(r.gpx?50:250),w=Math.max(b.x1-b.x0+2*pad,r.gpx||all?0:3200),h=b.z1-b.z0+2*pad;return{x:(b.x0+b.x1-w)/2,y:b.z0-pad,w,h}};
+let gemalt=null,maltT=0;const rKarte=self.kartenzoom($('rMap'),{eng:900,grenze:()=>shown?ausschnitt(shown,!shown.gpx):{x:view[0],y:view[1],w:view[2],h:view[3]},sicht:v=>{view=[v.x,v.y,v.w,v.h];clearTimeout(maltT);maltT=setTimeout(paintMap,110)}});
+function drawMap(weich){
+  const r=shown;if(!r||!$('rMap').clientWidth||!$('rMap').clientHeight)return;
+  rKarte.zeige(ausschnitt(r,whole&&!r.gpx),weich);if(!weich)paintMap();gemalt=r}
+function paintMap(){
+  const r=shown,m=$('rMap'),w=m.clientWidth;clearTimeout(maltT);if(!r||!w)return;
+  const c=isle.chart,[X,Z,W,H]=view,u=W/w; // u: Meter je Bildpunkt
+  m.style.background=r.gpx?'#86b04e':'';m.setAttribute('aria-label','Karte der Strecke '+r.name);
   const stroke=(p,q,width,more='')=>`<polyline points="${p}" fill="none" stroke="${q}" stroke-width="${width*u}" stroke-linejoin="round" stroke-linecap="round" ${more}/>`;
   const seen=[],label=(x,z,t,size=14)=>{const lw=t.length*size*.56*u,lh=size*1.3*u;x=clamp(x,X+lw/2+6*u,X+W-lw/2-6*u); // Beschriftung nur, wo noch Platz ist
     if(z-lh<Z||z>Z+H||seen.some(q=>Math.abs(q[0]-x)<(q[2]+lw)/2&&Math.abs(q[1]-z)<(q[3]+lh)/2))return'';seen.push([x,z,lw,lh]);return`<text x="${x}" y="${z}" font-size="${size*u}" stroke-width="${4*u}">${esc(t)}</text>`};
@@ -3304,10 +3331,10 @@ $('rAt').onpointermove=e=>{const b=e.target.getBoundingClientRect();pointAt(clam
 $('rMap').onpointermove=$('rMap').onpointerdown=e=>{ // nächster Punkt der Strecke unter dem Zeiger
   if(!shown)return;const b=$('rMap').getBoundingClientRect(),u=view[2]/b.width,x=view[0]+(e.clientX-b.left)*u,z=view[1]+(e.clientY-b.top)*u;let m=(40*u)**2,j=-1;
   shown.pts.forEach((p,i)=>{const d=(p.x-x)**2+(p.z-z)**2;if(d<m){m=d;j=i}});if(j>=0)pointAt(j/(shown.pts.length-1))};
-$('rAll').onclick=()=>{whole=!whole;$('rAll').setAttribute('aria-pressed',whole);$('rAll').textContent=whole?'Nur diese Strecke':'Ganze Karte';drawMap()};
+$('rAll').onclick=()=>{whole=!whole;$('rAll').setAttribute('aria-pressed',whole);$('rAll').textContent=whole?'Nur diese Strecke':'Ganze Karte';drawMap(true)};
 $('rGo').onclick=()=>shown?.go();
 $('rDel').onclick=async()=>{const b=$('rDel');if(b.textContent==='Löschen')return b.textContent='Wirklich löschen?';const id=shown.id;await drop('routes',id);forget(id);berge?.forget(id);jagd?.drop(id);shown=null;picker.toList();listRoutes()};
-new ResizeObserver(()=>{if($('dRoute').open)drawMap()}).observe($('rMap'));
+new ResizeObserver(()=>{if($('dRoute').open&&gemalt!==shown)drawMap()}).observe($('rMap')); // auf dem Handy bekommt die Karte erst mit der Einzelansicht eine Größe
 async function openRoutes(id){ // id: diese Strecke gleich zeigen
   if(!isle)return;fileNote('','gpxMsg');$('dSet').close();shown=null;$('dRoute').classList.remove('one');if(!$('dRoute').open)$('dRoute').showModal();await listRoutes();{const r=id&&routes.find(r=>r.id===id);if(r){$('dRoute').classList.add('one');showRoute(r)}}
   const c=isle.chart.sheets;for(const i of shown?.far?[0,1]:[1,0])if(!c[i].fine){c[i].fine=await c[i].sharpen();$('rRelief'+i)?.setAttribute('href',c[i].fine)}
