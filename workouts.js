@@ -292,8 +292,8 @@ const picture=steps=>{ // wie bars() in index.html, aber ein Pfad je Farbe: bei 
  const g=document.createElementNS(NS,'svg');g.setAttribute('viewBox','0 0 1000 100');g.setAttribute('preserveAspectRatio','none');g.setAttribute('aria-hidden','true');
  g.innerHTML=Object.entries(by).map(([c,d])=>`<path d="${d}" fill="${c}"/>`).join('');return g};
 
-/* own(): eigene Dateien, rides(): gespeicherte Fahrten, now(): laufende Einheit, start(p), remove(p) */
-const picker=({$,el,cfg,save,own,rides,now,start,remove})=>{
+/* own(): eigene Dateien, rides(): gespeicherte Fahrten, now(): laufende Einheit, start(p), remove(p), plan(): Karte des Trainingsplans aus plan.js */
+const picker=({$,el,cfg,save,own,rides,now,start,remove,plan})=>{
  const F={goal:null,time:null,hard:null,state:null,q:''},rows=new Map(),narrow=matchMedia('(max-width:699px)');let mine=[],done=new Map(),begun=new Map(),last=[],shown=null,seen=0,top=0; // top: wo die Liste stand, bevor die Einheit sie auf dem Handy ersetzt hat
 
  const fav=()=>Array.isArray(cfg.woFav)?cfg.woFav:cfg.woFav=[],goals=()=>[...GOALS,...(mine.length?[['eigen','Eigene Dateien','Aus deinen .zwo-Dateien']]:[])];
@@ -317,6 +317,7 @@ const picker=({$,el,cfg,save,own,rides,now,start,remove})=>{
  function list(){
   chips();const out=[],all=everything(),open=F.goal||F.time!==null||F.hard!==null||F.state!==null||F.q.trim();
   if(!open){
+   const c=plan?.();if(c)out.push(c);
    const f=all.filter(p=>fav().includes(p.id)),l=last.map(id=>all.find(p=>p.id===id)).filter(Boolean).slice(0,3);
    if(l.length)out.push(head('Zuletzt gefahren'),...l.map(row));
    out.push(head('Was willst du trainieren?'));const box=el('div',{className:'goals'});
@@ -359,5 +360,5 @@ const picker=({$,el,cfg,save,own,rides,now,start,remove})=>{
   if($('dWork').open){list();if(shown)mark_($('woDone'),shown)}}
  return{open,refresh,ftp:()=>shown&&show(shown)}};
 
-self.workouts={LIST,GOALS,TESTS,read,rate,fold,picker};
+self.workouts={LIST,GOALS,TESTS,LEVEL,read,rate,fold,picture,picker};
 })();
