@@ -138,10 +138,12 @@ dialog .bar{margin-top:14px}dialog .bar button{background:#f3dfbd}dialog .bar .g
 .broad .bar button[aria-pressed=true]{background:var(--ink);color:#fff}
 #load{position:fixed;inset:0;background:#8fd0d6}
 /* Ladebildschirm, siehe ladebild.js. laedt: die Insel fehlt noch */
-#lade{position:fixed;inset:0;z-index:70;overflow:hidden;background:linear-gradient(#8fd0d6,#fff6e6 72%);transition:opacity .5s}#lade.weg{opacity:0;pointer-events:none}
-#ladeB,#ladeB svg,#ladeB div{position:absolute}#ladeB{inset:0}#ladeB svg{display:block;overflow:visible}#ladeF{inset:0;overflow:hidden;transform:translateX(-100%)}#ladeF>div{inset:0}#ladeF,#ladeF>div,#ladeR,#ladeR div{will-change:transform}#ladeR{left:0;top:0}
-#lade h1{position:relative;margin:max(7dvh,16px) 16px 0;text-align:center;font:400 clamp(48px,min(11vw,17dvh),120px)/1 Yesteryear,"Brush Script MT",cursive;color:var(--paper);text-shadow:0 .035em 0 #b52c10,0 .07em .16em #10303a80}
-#ladeT{position:absolute;left:50%;bottom:max(7dvh,20px);transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);margin:0;padding:9px 18px;border-radius:12px;background:var(--ink);color:#fff;font-size:clamp(17px,2.2vw,20px);text-align:center}
+#lade{position:fixed;inset:0;z-index:70;display:grid;place-content:center;justify-items:center;gap:clamp(28px,6dvh,56px);background:radial-gradient(circle at 50% 42%,#1d5160,#10303a 62%);color:var(--paper);transition:opacity .5s}#lade.weg{opacity:0;pointer-events:none}
+#ladeR{position:relative;width:min(78vw,440px,84dvh);aspect-ratio:400/236}#ladeR svg{position:absolute;display:block;fill:none;stroke-linecap:round;stroke-linejoin:round}#ladeR>svg:not([class]){inset:0;width:100%;height:100%}
+#ladeR .rund{width:34%;aspect-ratio:1;top:41.1%;will-change:transform;animation:ladeD 1.5s linear infinite}#ladeR .kurbel{width:18%;aspect-ratio:1;left:35.5%;top:57.63%;will-change:transform;animation:ladeD 3.6s linear infinite}
+#ladeT{position:relative;width:min(92vw,620px);height:1.4em;font-size:clamp(19px,2.4vw,25px);letter-spacing:.02em;text-align:center}#ladeT p{position:absolute;inset:0;margin:0;opacity:0;will-change:opacity,transform;animation:ladeS 31.2s infinite both}
+@keyframes ladeD{to{transform:rotate(360deg)}}@keyframes ladeS{0%{opacity:0;transform:translateY(10px)}1.3%,7%{opacity:1;transform:none}8.3%,100%{opacity:0;transform:translateY(-10px)}}
+@media(prefers-reduced-motion:reduce){#ladeR .rund,#ladeR .kurbel{animation:none}}
 .laedt #start,.laedt dialog,.laedt dialog::backdrop{visibility:hidden}
 #start{position:fixed;inset:0;overflow:auto;display:grid;gap:14px;align-content:start;padding:14px 14px 0;grid-template:"title top" max-content "gap gap" 11dvh "ride ride" max-content "nav nav" max-content "foot foot" max-content / minmax(0,1fr) auto}
 #start>*{position:relative}
@@ -340,9 +342,9 @@ body.garage #hud{visibility:hidden}
   <nav id="sNav" aria-label="Bereiche"><button id="bCareer" class="card" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.500H3.500c0 3.500 1.500 5 4 5M17 5.500h3.500c0 3.500-1.500 5-4 5M12 14v4M8 20.500h8M9.500 18h5"/></svg><span><b>Karriere</b><small id="oCareer"></small></span></button><button id="bProgress" class="card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-7M21.500 20H2.500"/></svg><span><b>Fortschritt</b><small id="oZiel"></small></span></button><button id="bGarageStart" class="card" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.500" cy="16" r="4"/><circle cx="18.500" cy="16" r="4"/><path d="M5.500 16l4-8h6.500l3 8M9.500 8l3.500 8 3.500-7M5.500 16H13M8 5.500h3M16 8l-.6-2.500H18"/></svg><span><b>Garage</b><small id="oGarage"></small></span></button><button id="bShopStart" class="card" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 8h15l1 12.500h-17zM8.500 10.500V7a3.500 3.500 0 0 1 7 0v3.500"/></svg><span><b>Shop</b><small id="oShop"></small></span></button><button id="bFreunde" class="card" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.500" cy="8" r="3.500"/><path d="M2 20c0-4 2.800-6.500 6.500-6.500S15 16 15 20M15.500 4.800a3.500 3.500 0 0 1 0 6.400M18 14c2.500.8 4 3 4 6"/></svg><span><b>Mit Freunden</b><small>Einladen und zusammen fahren</small></span></button></nav>
   <div class="foot"><div id="fresh" hidden><b>Eine neue Version ist da.</b><button id="bFresh">Neu laden</button></div><p id="loadmsg" role="status"></p><p id="sMsg" role="status"></p><button id="bPairGo" class="go" hidden>Trainer verbinden</button><button id="sGo" class="go" disabled>Losfahren</button></div>
 </main>
-<script src="accounts.js?v=20261231y"></script>
-<div id="lade" role="progressbar" aria-label="Die Insel wird geladen" aria-valuemin="0" aria-valuemax="100"><div id="ladeB" aria-hidden="true"></div><h1 aria-hidden="true">Inselrunde</h1><p id="ladeT"></p></div>
-<script src="ladebild.js?v=20261231y"></script>
+<script src="accounts.js?v=20261231z"></script>
+<div id="lade" role="status" aria-label="Die Insel wird geladen"><div id="ladeR" aria-hidden="true"><svg class="rund" style="left:6.75%" viewBox="0 0 136 136"><path d="M68,68L125.0,68.0M68,68L120.7,89.8M68,68L108.3,108.3M68,68L89.8,120.7M68,68L68.0,125.0M68,68L46.2,120.7M68,68L27.7,108.3M68,68L15.3,89.8M68,68L11.0,68.0M68,68L15.3,46.2M68,68L27.7,27.7M68,68L46.2,15.3M68,68L68.0,11.0M68,68L89.8,15.3M68,68L108.3,27.7M68,68L120.7,46.2" stroke="#fff6e6" stroke-opacity=".3" stroke-width="1.2"/><circle cx="68" cy="68" r="62" stroke="#fff6e6" stroke-width="5"/><path d="M68,6A62,62 0 0 1 121.700,37" stroke="#ff5a3c" stroke-width="5"/><circle cx="68" cy="68" r="5" fill="#fff6e6"/></svg><svg class="rund" style="left:59.25%" viewBox="0 0 136 136"><path d="M68,68L125.0,68.0M68,68L120.7,89.8M68,68L108.3,108.3M68,68L89.8,120.7M68,68L68.0,125.0M68,68L46.2,120.7M68,68L27.7,108.3M68,68L15.3,89.8M68,68L11.0,68.0M68,68L15.3,46.2M68,68L27.7,27.7M68,68L46.2,15.3M68,68L68.0,11.0M68,68L89.8,15.3M68,68L108.3,27.7M68,68L120.7,46.2" stroke="#fff6e6" stroke-opacity=".3" stroke-width="1.2"/><circle cx="68" cy="68" r="62" stroke="#fff6e6" stroke-width="5"/><path d="M68,6A62,62 0 0 1 121.700,37" stroke="#ff5a3c" stroke-width="5"/><circle cx="68" cy="68" r="5" fill="#fff6e6"/></svg><svg viewBox="0 0 400 236"><path d="M20,233H380" stroke="#fff6e6" stroke-opacity=".25" stroke-width="2"/><path d="M95,157L179,151M95,173L179,185" stroke="#fff6e6" stroke-opacity=".55" stroke-width="2"/><circle cx="95" cy="165" r="8" stroke="#fff6e6" stroke-width="3"/><path d="M279,94C283,120 290,138 305,165" stroke="#fff6e6" stroke-width="6"/><path d="M95,165L179,168L157,82L95,165M179,168L278,92M159,88L272,76" stroke="#ff5a3c" stroke-width="7"/><path d="M271,70L279,97" stroke="#ff5a3c" stroke-width="9"/><path d="M157,82L151,58" stroke="#fff6e6" stroke-width="5"/><path d="M129,53Q138,57 152,55L178,54" stroke="#fff6e6" stroke-width="8"/><path d="M271,68L268,58L291,53" stroke="#fff6e6" stroke-width="6"/><path d="M291,53H305C325,53 330,84 303,88H294" stroke="#fff6e6" stroke-width="6"/><path d="M311,55L322,42M318,59Q325,70 318,82" stroke="#fff6e6" stroke-width="5"/></svg><svg class="kurbel" viewBox="0 0 72 72"><circle cx="36" cy="36" r="17" stroke="#fff6e6" stroke-width="4"/><path d="M36,36L36,6M36,36L36,66M28,6H44M28,66H44" stroke="#fff6e6" stroke-width="5"/><circle cx="36" cy="36" r="4" fill="#fff6e6"/></svg></div><div id="ladeT" aria-hidden="true"></div></div>
+<script src="ladebild.js?v=20261231z"></script>
 <div id="hud">
   <div class="top">
     <div class="left"><div class="nums">
@@ -476,51 +478,51 @@ body.garage #hud{visibility:hidden}
   <header><div class="gh"><h2 id="gTitle" tabindex="-1" autofocus></h2><p id="gPurse"></p><button id="gOther"></button><button data-close class="x" aria-label="Schließen">✕</button></div><div class="tabs" id="gTabs" role="tablist"></div><dl id="gStats"></dl></header>
   <div id="gBody" role="tabpanel"></div><div id="gBuy" hidden><p id="gBuyText" role="status"></p><button id="gBuyGo" class="go"></button></div></div></dialog>
 
-<script src="tiere.js?v=20261231y"></script>
-<script src="tiere-formen.js?v=20261231y" async></script>
+<script src="tiere.js?v=20261231z"></script>
+<script src="tiere-formen.js?v=20261231z" async></script>
 <script src="three.min.js?v=0.160.0"></script>
-<script src="leistung.js?v=20261231y"></script>
-<script src="beruehmt-daten.js?v=20261231y"></script>
-<script src="beruehmt.js?v=20261231y"></script>
-<script src="welt.js?v=20261231y"></script>
-<script src="welt-deko.js?v=20261231y"></script>
-<script src="welt-strassen.js?v=20261231y"></script>
-<script src="frankfurt.js?v=20261231y"></script>
-<script src="unterwasser.js?v=20261231y"></script>
-<script src="strecken.js?v=20261231y"></script>
-<script src="trikots.js?v=20261231y"></script>
-<script src="eastereggs.js?v=20261231y"></script>
-<script src="aufgaben.js?v=20261231y"></script>
-<script src="jochen.js?v=20261231y"></script>
-<script src="emotes.js?v=20261231y"></script>
-<script src="raeder.js?v=20261231y"></script>
-<script src="fahrer.js?v=20261231y"></script>
-<script src="radladen.js?v=20261231y"></script>
-<script src="album.js?v=20261231y"></script>
-<script src="publikum.js?v=20261231y"></script>
-<script src="nordstadt.js?v=20261231y"></script>
-<script src="bergwertung.js?v=20261231y"></script>
-<script src="wertung.js?v=20261231y"></script>
-<script src="liga.js?v=20261231y"></script>
-<script src="rundfahrt.js?v=20261231y"></script>
-<script src="kapitel.js?v=20261231y"></script>
-<script src="faehigkeiten.js?v=20261231y"></script>
-<script src="kampagne.js?v=20261231y"></script>
-<script src="rennen.js?v=20261231y"></script>
-<script src="insel.js?v=20261231y"></script>
-<script src="geist.js?v=20261231y"></script>
-<script src="powerups.js?v=20261231y"></script>
-<script src="formkurve.js?v=20261231y"></script>
-<script src="loeschen.js?v=20261231y"></script>
-<script src="karriere.js?v=20261231y"></script>
-<script src="ereignisse.js?v=20261231y"></script>
-<script src="treffen.js?v=20261231y"></script>
-<script src="freunde.js?v=20261231y"></script>
-<script src="workouts.js?v=20261231y"></script>
-<script src="plan.js?v=20261231y"></script>
-<script src="bonus.js?v=20261231y"></script>
-<script src="auswahl.js?v=20261231y"></script>
-<script src="tempogruppe.js?v=20261231y"></script>
+<script src="leistung.js?v=20261231z"></script>
+<script src="beruehmt-daten.js?v=20261231z"></script>
+<script src="beruehmt.js?v=20261231z"></script>
+<script src="welt.js?v=20261231z"></script>
+<script src="welt-deko.js?v=20261231z"></script>
+<script src="welt-strassen.js?v=20261231z"></script>
+<script src="frankfurt.js?v=20261231z"></script>
+<script src="unterwasser.js?v=20261231z"></script>
+<script src="strecken.js?v=20261231z"></script>
+<script src="trikots.js?v=20261231z"></script>
+<script src="eastereggs.js?v=20261231z"></script>
+<script src="aufgaben.js?v=20261231z"></script>
+<script src="jochen.js?v=20261231z"></script>
+<script src="emotes.js?v=20261231z"></script>
+<script src="raeder.js?v=20261231z"></script>
+<script src="fahrer.js?v=20261231z"></script>
+<script src="radladen.js?v=20261231z"></script>
+<script src="album.js?v=20261231z"></script>
+<script src="publikum.js?v=20261231z"></script>
+<script src="nordstadt.js?v=20261231z"></script>
+<script src="bergwertung.js?v=20261231z"></script>
+<script src="wertung.js?v=20261231z"></script>
+<script src="liga.js?v=20261231z"></script>
+<script src="rundfahrt.js?v=20261231z"></script>
+<script src="kapitel.js?v=20261231z"></script>
+<script src="faehigkeiten.js?v=20261231z"></script>
+<script src="kampagne.js?v=20261231z"></script>
+<script src="rennen.js?v=20261231z"></script>
+<script src="insel.js?v=20261231z"></script>
+<script src="geist.js?v=20261231z"></script>
+<script src="powerups.js?v=20261231z"></script>
+<script src="formkurve.js?v=20261231z"></script>
+<script src="loeschen.js?v=20261231z"></script>
+<script src="karriere.js?v=20261231z"></script>
+<script src="ereignisse.js?v=20261231z"></script>
+<script src="treffen.js?v=20261231z"></script>
+<script src="freunde.js?v=20261231z"></script>
+<script src="workouts.js?v=20261231z"></script>
+<script src="plan.js?v=20261231z"></script>
+<script src="bonus.js?v=20261231z"></script>
+<script src="auswahl.js?v=20261231z"></script>
+<script src="tempogruppe.js?v=20261231z"></script>
 <script>
 {
 const $=i=>document.getElementById(i), T=self.THREE;
@@ -1082,8 +1084,8 @@ const store=(()=>{
       return o?.mark===mark&&['H','D','pave','fremd'].every(k=>o[k] instanceof Float32Array&&o[k].length===n)?o:null}catch(e){console.warn('Gelände:',e?.message);return null}},
     async keep(o){if(src)try{await use('readwrite',b=>b.put({mark,...o},'insel'))}catch(e){console.warn('Gelände:',e?.message)}}}
 })();
-/* Kurz abgeben, damit der Ladebildschirm weiterkommt. Kein setTimeout, das wäre in einem Hintergrund-Tab sehr langsam */
-const breathe=()=>ladebild.weiter().then(()=>new Promise(ok=>{const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();ok()};c.port2.postMessage(0)}));
+/* Kurz abgeben, damit der Browser zwischendurch reagieren kann. Kein setTimeout, das wäre in einem Hintergrund-Tab sehr langsam */
+const breathe=()=>new Promise(ok=>{const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();ok()};c.port2.postMessage(0)});
 const daheim=p=>p.x>-3300&&p.x<6000&&Math.abs(p.z)<3300; // Hauptinsel und Feuerinsel mit etwas Rand
 const build=async kept=>{ // kept: gespeichertes Gelände oder null. Pausen nur vor „Anzeigen“, danach greift der Startbildschirm auf die Welt zu
 const V3=T.Vector3,PI=Math.PI;
@@ -2914,7 +2916,7 @@ box.addEventListener('pointermove',e=>{if(drag)spin+=e.movementX*.01});
 for(const n of['pointerup','pointercancel'])box.addEventListener(n,()=>drag=0);
 $('bGarage').onclick=fromMenu(()=>openGarage());
 /* Alle Materialien vorab übersetzen. Die Grafikkarte macht das nebenher, beim ersten Bild würde sie alles auf einmal verlangen */
-detailTo();tick(0);await breathe();await Promise.race([R.compileAsync(S,C),new Promise(ok=>setTimeout(ok,6000))]).catch(e=>leistung.notiere('Material',e));built_=true;leistung.startzeit=performance.now();
+detailTo();tick(0);await Promise.race([R.compileAsync(S,C),new Promise(ok=>setTimeout(ok,6000))]).catch(e=>leistung.notiere('Material',e));built_=true;leistung.startzeit=performance.now();
 $('load').remove();requestAnimationFrame(loop);
 };
 
@@ -3626,7 +3628,7 @@ lookNew();setInterval(()=>{if(lobby)lookNew()},3e5);document.addEventListener('v
 
 self.claude?.hot?.snapshot(()=>({d:ride.d,v:ride.v,t:ride.t,up:ride.up,lapT:ride.lapT,trace:ride.trace,lapReal:ride.lapReal,laps:ride.laps,climbs:ride.climbs,test:ride.test}));
 const start=s=>{if(s?.d)for(const k of['d','v','t','up','lapT','trace','lapReal','laps','climbs','test'])ride[k]=s[k]??ride[k];
-  if(!T)return ladebild.fehler(),$('loadmsg').textContent='Die 3D-Bibliothek konnte nicht geladen werden. Bitte Verbindung prüfen und neu laden.';
+  ladebild.baut();if(!T)return ladebild.fehler(),$('loadmsg').textContent='Die 3D-Bibliothek konnte nicht geladen werden. Bitte Verbindung prüfen und neu laden.';
   setTimeout(async()=>{try{await build(await store.read());if(s)self.__sim.gather();ready=true;$('loadmsg').textContent=leistung.hinweis();showStart();ladebild.fertig()}catch(e){ladebild.fehler();console.error(e);leistung.notiere('Start',e);$('loadmsg').textContent=/WebGL/i.test(e.message)?'Dein Browser kann hier gerade kein 3D zeichnen. Meist hilft es, die Hardwarebeschleunigung in den Browsereinstellungen einzuschalten, andere Tabs zu schließen oder einen aktuellen Browser zu nehmen.':'3D lässt sich hier nicht starten: '+e.message}},30)};
 self.claude?.hot?.ready?self.claude.hot.ready(start):start(self.claude?.hot?.data);
 }
