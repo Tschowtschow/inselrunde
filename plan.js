@@ -173,9 +173,9 @@ const speech=(t,...more)=>el('div',{className:'brief pjo'},face(92),el('div',{},
 const mins=p=>Math.round(p.time/60)+' min',hours=m=>m<60?m+' min':(m/60|0)+' h'+(m%60?' '+m%60+' min':''),ROLE={key:'Harte Einheit',long:'Lange Einheit',easy:'Lockere Einheit',recover:'Erholung',test:'Test',ende:'Abschluss'};
 const go=u=>{box.close();start(UNIT.get(u.id))};
 const pic=p=>{const g=workouts.picture(p.steps);g.classList.add('ppic');return g};
-const flow=p=>workouts.fold(p.steps).filter(q=>q.n>1).map(q=>q.n+' × '+q.steps.map(([s,a,b])=>(s<60?s+' s':s%60?Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' min':s/60+' min')+(a===null?'':' bei '+Math.round((a+b)/2*cfg.ftp)+' W')).join(', '))[0]||'';
+const flow=p=>workouts.fold(p.steps).filter(q=>q.n>1).map(q=>q.n+' × '+q.steps.map(([s,a,b])=>(s<60?s+' s':s%60?Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' min':s/60+' min')+(a===null?'':' bei '+Math.round((a+b)/2*cfg.ftp*workouts.scale(p.id))+' W')).join(', '))[0]||'';
 const big=u=>{const p=UNIT.get(u.id),t=today(),f=flow(p);return el('div',{className:'loot pday'},el('small',{textContent:(u.day===t?'Heute':u.day===t+1?'Morgen':dayName(u.day))+' · '+ROLE[u.role]}),el('b',{textContent:p.name}),el('p',{textContent:p.info+(/[.!?]$/.test(p.info)?'':'.')}),pic(p),
-  el('p',{textContent:mins(p)+' · '+workouts.LEVEL[p.hard]+(f?' · '+f:'')}),el('div',{className:'bar'},el('button',{className:u.day===t?'go':'',textContent:u.day===t?'Einheit starten':'Schon heute fahren',onclick:()=>go(u)})))};
+  el('p',{textContent:mins(p)+' · '+workouts.LEVEL[p.hard]+(f?' · '+f:'')+(workouts.scale(p.id)!==1?' · von Jochen angepasst auf '+Math.round(workouts.scale(p.id)*100)+' %':'')}),el('div',{className:'bar'},el('button',{className:u.day===t?'go':'',textContent:u.day===t?'Einheit starten':'Schon heute fahren',onclick:()=>go(u)})))};
 const brief_=n=>show(n,{weekday:'short',day:'numeric',month:'short'});
 const from=u=>weekNo(u.was)===weekNo(u.day)?dayName(u.was):dayName(u.was)+', '+date(u.was);
 const moves=u=>strong(u)&&course(st,index(),index()).art!=='ruhe'; // was in einer Ruhewoche ausfällt, holt niemand nach

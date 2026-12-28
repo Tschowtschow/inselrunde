@@ -6,7 +6,7 @@
    state(), restore(s)  alles sichern und wiederherstellen, für „Rückgängig“
    Neue Teile der App, die je Fahrt etwas speichern, gehören in KEYS und müssen auf das Ereignis storage hin neu lesen. */
 self.loeschen=({accounts,konto,local,flush,recheck})=>{
-const KEYS=['inselrunde-berge','inselrunde-aufgaben','inselrunde-album','inselrunde-karriere','inselrunde-eier','inselrunde-insel','inselrunde-wertung','inselrunde-abschnittsgeister','inselrunde-plan'];
+const KEYS=['inselrunde-berge','inselrunde-aufgaben','inselrunde-album','inselrunde-karriere','inselrunde-eier','inselrunde-insel','inselrunde-wertung','inselrunde-abschnittsgeister','inselrunde-plan','inselrunde-gefuehl'];
 const WHOLE={liga:'der Stand in der Liga',tour:'der Stand der Rundfahrt'}; // nur als Ganzes zurückzunehmen, sonst passt die Tabelle nicht mehr
 const SUMS=['n','won','lost']; // Zähler: Späteres bleibt erhalten, nur der Anteil der Fahrt geht weg
 const LISTS=['days','log','tours','zwerge']; // Sammlungen: Einträge der Fahrt gehen einzeln wieder heraus
@@ -48,6 +48,7 @@ return{
   if(c?.parts.own)local.set(undo('own')); // zuerst Bestzeiten und Konto: Schon beim ersten put rechnen die Aufgaben neu
   const lost=konto.revoke(r,c?.konto);
   if(c)for(const k in c.parts)if(k!=='own')put(k,undo(k));
+  {const k='inselrunde-gefuehl',q=parse(localStorage.getItem(accounts.key(k)));if(q.log?.some?.(e=>e?.ride===r.id))put(k,{...q,log:q.log.filter(e=>e?.ride!==r.id)})} // die Antwort kommt erst nach dem Speichern, sie steht deshalb nicht sicher in booked
   recheck();return{lost,open,old:!c}},
  state:()=>{const s=grab();s.konto=konto.raw();return s},
  restore(s){local.set(s.own);konto.restore(s.konto);for(const k of KEYS)put(k,s[k])}};
