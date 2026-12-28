@@ -3,11 +3,8 @@
    Fische und Quallen bewegt allein die Grafikkarte. Gezeichnet wird, was näher ist als die Sicht im Wasser.
      self.meerestiere(api)  liefert {bau(q),frame(e,t)}
    bau(q): Liste kleiner Arbeiten für ein Straßenstück. frame: große Tiere bewegen, Fernes ausblenden */
-self.meerestiere=({T,herde,strassen,ground,rnd,WEITE})=>{
-const PI=Math.PI,V3=T.Vector3,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,zeit={value:0};
-
-/* ================= Formen ================= */
-const farbe=h=>{const c=new T.Color(h);return[c.r,c.g,c.b]},mische=(a,b,t)=>a.map((v,i)=>mix(v,b[i],clamp(t,0,1)));
+/* Werkzeug für Formen aus gekrümmten Gittern, auch für riff.js */
+self.meerform=T=>{const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t;
 const netz=()=>{const p=[],c=[],ix=[];return{p,c,ix,punkt(x,y,z,f){p.push(x,y,z);c.push(...f);return p.length/3-1},
  gitter(n,m,f,zu=false){const o=p.length/3;for(let i=0;i<=n;i++)for(let j=0;j<=m;j++)this.punkt(...f(i/n,j/m));for(let i=0;i<n;i++)for(let j=0;j<m;j++){const a=o+i*(m+1)+j,b=a+1,d=a+m+1,e=d+1;zu?ix.push(a,d,b,b,d,e):ix.push(a,b,d,b,e,d)}return this},
  fertig(){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(ix);g.computeVertexNormals();
@@ -17,6 +14,13 @@ const netz=()=>{const p=[],c=[],ix=[];return{p,c,ix,punkt(x,y,z,f){p.push(x,y,z)
 /* Weiche Kurve durch Stützstellen [t,a,b,…], t aufsteigend */
 const kurve=l=>t=>{let i=0;while(i<l.length-2&&t>l[i+1][0])i++;const a=l[Math.max(0,i-1)],b=l[i],c=l[i+1],d=l[Math.min(l.length-1,i+2)],h=c[0]-b[0],u=clamp((t-b[0])/h,0,1);
  return b.slice(1).map((v,k)=>{k++;const m0=(c[k]-a[k])/(c[0]-a[0])*h,m1=(d[k]-b[k])/(d[0]-b[0])*h,u2=u*u,u3=u2*u;return(2*u3-3*u2+1)*v+(u3-2*u2+u)*m0+(3*u2-2*u3)*c[k]+(u3-u2)*m1})};
+return{netz,kurve,mix,clamp}};
+
+self.meerestiere=({T,herde,strassen,ground,rnd,WEITE})=>{
+const PI=Math.PI,V3=T.Vector3,{netz,kurve,mix,clamp}=self.meerform(T),zeit={value:0};
+
+/* ================= Formen ================= */
+const farbe=h=>{const c=new T.Color(h);return[c.r,c.g,c.b]},mische=(a,b,t)=>a.map((v,i)=>mix(v,b[i],clamp(t,0,1)));
 /* Rumpf aus Ringen quer zu z. Stützstellen: z, Rücken y, Bauch y, halbe Breite */
 const rumpf=(g,l,n,m,f)=>{const k=kurve(l),z0=l[0][0],z1=l.at(-1)[0];return g.gitter(n,m,(u,v)=>{const z=mix(z0,z1,.5-.5*Math.cos(u*PI)),[o,b,w]=k(z),a=v*2*PI,s=Math.sin(a),y=(o+b)/2+(o-b)/2*Math.cos(a);return[w*Math.sign(s)*Math.abs(s)**.9,y,z,f(z,Math.cos(a))]},true)};
 let flach=1; // Achse, in der eine Flosse dünn ist
