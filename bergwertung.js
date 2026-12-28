@@ -2,6 +2,8 @@
    Die Anstiege werden aus dem Höhenverlauf der Straßen und Strecken gesucht, neue Straßen und Strecken bekommen ihre Wertung also von selbst.
    Derselbe Anstieg hat auf allen Strecken und in der freien Fahrt dieselbe Bestzeit. Zeiten mit Wattregler werden getrennt geführt, Medaillen gibt es nur mit Trainer.
 
+   still(): keine Anzeige und keine Meldung, Zeiten und Medaillen zählen trotzdem. trikot(r,c): Satz zur Bestenliste aus wertung.js.
+
    Schnittstelle für andere Teile, in index.html heißt das Objekt berge:
      berge.on(tour)      Anstiege einer Strecke aus TOURS, nach Streckenmetern sortiert: [{id,name,from,to,len,up,grade,cat,points}]
      berge.profile(q)    dasselbe für eine eigene Strecke: q={id,len,y(d)}
@@ -11,7 +13,7 @@
      berge.estimate(c,watt,masse,cda,crr)  Fahrzeit in Sekunden bei gleichmäßiger Leistung
      berge.watch(f)      f(r) nach jedem ganz gefahrenen Anstieg, r={id,name,cat,points,t,medal,rec,trainer,test}
      berge.tick(dt,was)  in jedem Schritt der Fahrt, nachdem ride.d weitergezählt wurde. was: Streckenmeter davor */
-self.bergwertung=({cfg,fit,stats,ride,live,konto,push,clock,dec,say,sound,tours,roads,joints,roam,passes,towns,roadName,at,way,course,key})=>{
+self.bergwertung=({cfg,fit,stats,ride,live,konto,push,clock,dec,say,sound,tours,roads,joints,roam,passes,towns,roadName,at,way,course,key,still=()=>false,trikot=()=>''})=>{
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t;
 
 /* ================= Anstiege suchen ================= */
@@ -125,8 +127,8 @@ const settle=(o,over)=>{const{c}=o,t=ride.t-over-o.t0,real=o.real>t*.98,test=rid
  s+=won?(real&&!test?(r.fresh?LABEL[won]+'medaille!':'Wieder '+LABEL[won]+'.'):'Das ist eine '+LABEL[won]+'zeit.'):'';
  if(coins)s+=' +'+coins+' Münzen.';
  if(test)s+=' Testfahrt, zählt nicht.';else if(rec&&old)s+=' Bestzeit, '+dec(old-t)+' s schneller!';else if(old)s+=' '+dec(t-old)+' s hinter der Bestzeit.';
- if(!real&&!test&&won)s+=' Medaillen gibt es nur mit Trainer.';if(next)s+=' Zu '+LABEL[next]+' fehlen '+clock(Math.max(1,Math.ceil(t-g[next])))+(t-g[next]<60?' min':'')+'.';
- say(s.replace(/ +/g,' '),9000);sound.ping(r.fresh?'sieg':rec&&!test?'rekord':'runde');for(const f of subs)try{f(r)}catch(e){console.error('Bergwertung:',e)}};
+ if(!real&&!test&&won)s+=' Medaillen gibt es nur mit Trainer.';const shirt=trikot(r,c);s+=shirt;if(next&&!shirt)s+=' Zu '+LABEL[next]+' fehlen '+clock(Math.max(1,Math.ceil(t-g[next])))+(t-g[next]<60?' min':'')+'.';
+ if(!still()){say(s.replace(/ +/g,' '),9000);sound.ping(r.fresh||r.trikot?'sieg':rec&&!test?'rekord':'runde')}for(const f of subs)try{f(r)}catch(e){console.error('Bergwertung:',e)}};
 const tick=(dt,was)=>{
  const k=course()?.id||way().id;if(k!==where||Math.abs(was-last)>1){where=k;reset()}last=ride.d;if(ride.skill)for(const o of open)o.skill=true; // mit den Fähigkeiten aus der Karriere zählt ein Anstieg nicht
  if((scanT+=dt)>.5){scanT=0;plan=look()}
@@ -138,7 +140,7 @@ const tick=(dt,was)=>{
   if(open.some(q=>q.c.len>o.c.len&&q.d1-ride.d<150))continue; // gleich endet ein längerer Anstieg an derselben Stelle, dann zählt nur der
   open=open.filter(q=>q.d1-ride.d>=150);if(!o.skill)settle(o,dt*(ride.d-o.d1)/step)}};
 /* Was die Anzeige gerade zeigen soll: der laufende Anstieg oder der nächste kurz davor */
-const now=()=>{if(ride.skill)return null;const o=[...open].sort((a,b)=>b.c.len-a.c.len)[0];
+const now=()=>{if(ride.skill||still())return null;const o=[...open].sort((a,b)=>b.c.len-a.c.len)[0];
  if(o){const s=ride.d-o.d0,t=ride.t-o.t0,g=targets(o.c),mark=m=>{const l=g[m].marks,f=clamp(s/20,0,l.length-1.001),i=f|0;return mix(l[i],l[i+1]??g[m].t,f-i)},m=[...ORDER].reverse().find(m=>t<=mark(m)+.5)||'bronze';
   return{c:o.c,run:true,left:o.d1-ride.d,part:clamp(s/o.c.len,0,1),t,m,gap:mark(m)-t}}
  const n=plan.filter(o=>o.d0>ride.d&&o.d0-ride.d<AHEAD).sort((a,b)=>b.c.len-a.c.len)[0];return n?{c:n.c,run:false,left:n.d0-ride.d,part:0}:null};

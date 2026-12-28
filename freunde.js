@@ -96,11 +96,12 @@ document.addEventListener('visibilitychange',()=>{if(links.size)send(packet())})
 addEventListener('pagehide',()=>{if(links.size)send({k:'b'})});addEventListener('pageshow',e=>{if(e.persisted&&group)location.reload()}); // aus dem Zwischenspeicher zurück: die Leitungen sind tot
 
 /* ================= Bestleistungen =================
-   s: {ftp, kg (nur 60, 75 oder 90), p: beste Watt über 5 s, 1, 5 und 20 min, t: Strecke -> [Länge, Sekunden], km, up, lv} */
+   s: {ftp, kg (nur 60, 75 oder 90), p: beste Watt über 5 s, 1, 5 und 20 min, t: Strecke -> [Länge, Sekunden], z: Sprint oder Anstieg -> Sekunden (wertung.js), km, up, lv} */
 const TIMES=['5 Sekunden','1 Minute','5 Minuten','20 Minuten'];
 const saved=u=>u?mine.list.find(o=>o.uid===u):undefined;
 const vet=s=>{if(!s||typeof s!=='object')return null;const t={};if(s.t&&typeof s.t==='object')for(const q of api.tours()){const b=Object.hasOwn(s.t,q.id)&&s.t[q.id];if(Array.isArray(b)&&Math.abs(b[0]-q.LEN)<1.5&&b[1]>30&&b[1]<4e5)t[q.id]=[+b[0],+b[1]]}
-  return{ftp:Math.round(num(s.ftp,60,500,200)),kg:CLASS.includes(s.kg)?s.kg:75,p:TIMES.map((_,i)=>Math.round(num(Array.isArray(s.p)?s.p[i]:0,0,2500))),t,km:num(s.km,0,1e6),up:num(s.up,0,1e8),lv:Math.round(num(s.lv,1,999,1))}};
+  const z={};if(s.z&&typeof s.z==='object')for(const[id,v]of Object.entries(s.z).slice(0,500))if(api.segment?.(id,v))z[id]=+v;
+  return{z,ftp:Math.round(num(s.ftp,60,500,200)),kg:CLASS.includes(s.kg)?s.kg:75,p:TIMES.map((_,i)=>Math.round(num(Array.isArray(s.p)?s.p[i]:0,0,2500))),t,km:num(s.km,0,1e6),up:num(s.up,0,1e8),lv:Math.round(num(s.lv,1,999,1))}};
 try{const q=JSON.parse(localStorage.getItem(KEY)||'{}');Object.assign(mine,{name:clean(q.name),share:q.share!==false,npc:q.npc!==false,uid:/^[A-Z2-9]{10}$/.test(q.uid)?q.uid:mine.uid,
   list:(Array.isArray(q.list)?q.list:[]).filter(o=>/^[A-Z2-9]{10}$/.test(o?.uid)).map(o=>({uid:o.uid,name:clean(o.name)||'Freund',look:look(o.look),s:vet(o.s),at:num(o.at,0,1e14)})).filter(o=>o.s)})}catch{}
 let best=null,told=''; // eigene Werte, zuletzt verschickter Stand
@@ -201,7 +202,7 @@ const nameField=()=>{const i=el('input',{type:'text',value:named()?myName():'',m
 const asked=()=>{if(named())return true;tell('Trag zuerst deinen Namen ein, damit die anderen dich erkennen.');body.querySelector('[data-k=name]')?.focus();return false};
 const privacy=()=>el('p',{className:'fine',textContent:'Ihr seid direkt miteinander verbunden. Wer in der Gruppe ist, sieht deinen Namen, deinen Fahrer, Ort, Tempo und Watt und könnte deine IP-Adresse herausfinden. Lade deshalb nur Leute ein, die du kennst.'});
 const toggle=(title,text,key,f)=>{const i=el('input',{type:'checkbox',checked:mine[key],onchange:()=>{mine[key]=i.checked;store();f?.()}});return el('label',{className:'set'},el('span',{},el('b',{textContent:title}),el('small',{textContent:text})),i)};
-const sharing=()=>toggle('Meine Bestleistungen teilen','FTP, beste Watt, Bestzeiten, Kilometer und Level. Dein Gewicht nur grob als leicht, mittel oder schwer. Freunde können damit auch ohne dich gegen dich fahren. Schaltest du es ab, werden die Werte bei ihnen gelöscht, sobald ihr wieder verbunden seid.','share',tellBest);
+const sharing=()=>toggle('Meine Bestleistungen teilen','FTP, beste Watt, Bestzeiten auf Strecken, an Sprints und Anstiegen, Kilometer und Level. Dein Gewicht nur grob als leicht, mittel oder schwer. Freunde können damit auch ohne dich gegen dich fahren. Schaltest du es ab, werden die Werte bei ihnen gelöscht, sobald ihr wieder verbunden seid.','share',tellBest);
 /* Freunde, die gerade nicht da sind */
 let person=null; // Kennung des Freundes, dessen Bestleistungen offen sind
 const friends=()=>{const l=mine.list.filter(o=>![...mates.values()].some(f=>f.uid===o.uid));if(!mine.list.length)return[];
@@ -274,4 +275,4 @@ const arrive=()=>{if(!/^#(gruppe|einladung)=/.test(location.hash))return false;c
 addEventListener('hashchange',arrive);setInterval(pulse,200);draw();
 if(!arrive())try{const c=sessionStorage.getItem(STAY);if(c&&read(c)?.code)join(c)}catch{} // nach dem Neuladen wieder in die Gruppe
 store();
-return{tick,open,plain,join:join_,guests,saved:()=>mine.list,sims,emote:n=>{if(links.size&&!api.lobby&&!api.garage&&Object.hasOwn(EMOTES,n))send({k:'e',n})},mates,links,visit,get group(){return group},get state(){return state}}};
+return{tick,open,plain,join:join_,guests,saved:()=>mine.list,news:recheck,sims,emote:n=>{if(links.size&&!api.lobby&&!api.garage&&Object.hasOwn(EMOTES,n))send({k:'e',n})},mates,links,visit,get group(){return group},get state(){return state}}};
