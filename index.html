@@ -207,6 +207,8 @@ body.jubel .low>:not(#msg){display:none!important}body.jubel *{cursor:pointer}
 .route:hover{background:#ecd3a8}.route[aria-pressed=true]{background:var(--ink);color:#fff}
 .route b{display:block}.route small{display:block;font-weight:500;font-size:14px}.route .mi{min-height:64px}
 .route .up{display:block;height:20px;margin-top:4px}.route .up svg{display:block;width:100%;height:20px}.route[aria-pressed=true] .up{filter:brightness(1.35)}
+.bonus{display:inline-block;padding:1px 8px;border-radius:7px;background:#ffd24a;color:var(--ink);font-weight:700!important}.route .bonus{width:fit-content;margin:3px 0 1px}#rBonus{margin-top:6px;width:fit-content}.bonus[hidden]{display:none}
+#bBonus{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:12px 0 0;padding:10px 14px;background:#ffd24a;text-align:left;line-height:1.25}#bBonus:hover{background:#ffdc6e}#bBonus b,#bBonus small{display:block}#bBonus small{font-weight:500;font-size:14px}
 .mini{display:block;height:64px;aspect-ratio:var(--chart,1.5);max-width:110px;border-radius:8px;background:var(--sea) var(--relief,none) center/100% 100% no-repeat}
 .mini.plain{background:#86b04e}.mini.far{--relief:var(--relief2)}
 .rview{display:flex;flex-direction:column;gap:8px;min-height:0;padding:0 0 16px 18px;border-left:2px solid #f3dfbd;overflow:hidden}
@@ -431,7 +433,7 @@ body.garage #hud{visibility:hidden}
     <div id="tourList"></div>
     <label class="wide" style="margin-top:16px">Eigene Strecke laden (.gpx)<input id="gpx" type="file" accept=".gpx,.xml"></label>
     <p id="gpxMsg" role="status" hidden></p></div>
-  <div class="rview"><button id="rBack">‹ Zur Liste</button><div class="rhead"><h3 id="rName"></h3><p id="rInfo"></p><p id="rDone" class="bt"></p></div><dl id="rFacts"></dl>
+  <div class="rview"><button id="rBack">‹ Zur Liste</button><div class="rhead"><h3 id="rName"></h3><p id="rInfo"></p><p id="rDone" class="bt"></p><p id="rBonus" class="bonus" hidden></p></div><dl id="rFacts"></dl>
     <svg id="rMap" role="img"></svg>
     <div class="rprof"><svg id="rProf" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"></svg><input id="rAt" type="range" min="0" max="1000" value="0" aria-label="Punkt auf der Strecke"></div>
     <p id="rRead"></p><div id="rMore"><p id="rWhere"></p><div id="rBerg"></div><div id="rGeist"></div></div>
@@ -496,6 +498,7 @@ body.garage #hud{visibility:hidden}
 <script src="ereignisse.js?v=20261231a"></script>
 <script src="freunde.js?v=20261231a"></script>
 <script src="workouts.js?v=20261231a"></script>
+<script src="bonus.js?v=20261231a"></script>
 <script src="auswahl.js?v=20261231a"></script>
 <script src="tempogruppe.js?v=20261231a"></script>
 <script>
@@ -635,7 +638,7 @@ const konto=(()=>{
  const pay=s=>Math.floor(s.d/100+s.up/4)+(s.rec?50:0); // 10 je Kilometer, 1 je 4 Höhenmeter, 50 für eine Bestzeit
  read();addEventListener('storage',e=>{if(e.key===KEY){read();for(const s of subs)s()}});
  return{
-  get coins(){return k.coins},get earned(){return k.earned},get rides(){return k.rides},get badges(){return k.badges},get counts(){return k.counts},get book(){return k.book},get own(){return k.own},
+  get coins(){return k.coins},get earned(){return k.earned},get rides(){return k.rides},get badges(){return k.badges},get counts(){return k.counts},get book(){return k.book},get own(){return k.own},get paid(){return k.paid},
   need,pay,totals,get level(){return level()},levelFor(n){let l=1;while(need(l+1)<=n)l++;return l},
   news(){return news.splice(0)},
   buy(id){return change(()=>{const w=WARES[id];if(!w?.price||Object.hasOwn(k.own,id)||level()<(w.level||1)||k.coins<w.price)return false;k.coins-=w.price;k.own[id]=Date.now();k.book=[{t:Date.now(),n:-w.price,text:'Gekauft: '+wareName(id)},...k.book].slice(0,60);return true})},
@@ -2485,14 +2488,16 @@ if(cfg.best&&cfg.loop===Math.round(ring.LEN))cfg.bests.ring??=[cfg.loop,cfg.best
 const mark=(real=live.trainer)=>(course?course.id:way.id)+(real?'+trainer':'');
 const best=(k=mark())=>{const b=cfg.bests[k];return b?.[0]===Math.round(lap())?b[1]:0}; // gilt nur, solange die Strecke gleich lang bleibt
 const rival=()=>{if(!cfg.geist||ride.test)return null;const v=!course&&gast?.on(way);if(v)return v;const g=ghosts[mark()];return g&&Math.abs(g.len-lap())<1&&g.t===best()?g:null};
+const bonus=self.bonus({konto,tours:TOURS}); // acht ausgeloste Strecken im Monat, siehe bonus.js
 const lapDone=()=>{ // Runde oder GPX-Strecke zu Ende: mit der Bestzeit vergleichen, liefert den Satz für die Meldung
   if(ride.test){const t=ride.lapT;ride.lapT=0;ride.lapReal=0;ride.trace=[0];return clock(t)+'. Testfahrt, zählt nicht als Bestzeit.'}
-  if(ride.lapSkill){const t=ride.lapT;sound.ping('runde');Object.assign(ride,{lapSkill:ride.skill,lapT:0,lapReal:0,trace:[0]});return clock(t)+'. Mit Fähigkeiten zählt sie nicht als Bestzeit.'}
+  const c=!course&&ride.lapReal>ride.lapT*.98&&bonus.pay(way,Date.now()-ride.lapT*1000),extra=c?' Bonusstrecke: +'+coin(c)+'!':'';
+  if(ride.lapSkill){const t=ride.lapT;sound.ping('runde');Object.assign(ride,{lapSkill:ride.skill,lapT:0,lapReal:0,trace:[0]});return clock(t)+'. Mit Fähigkeiten zählt sie nicht als Bestzeit.'+extra}
   const t=ride.lapT,k=mark(ride.lapReal>t*.98),old=best(k),rec=!old||t<old,len=lap(),full=ride.trace.length>=Math.floor(t/GEIST_S);
   if(rec){cfg.bests[k]=[Math.round(len),t];save();if(full)ghosts[k]={len,t,p:ride.trace.map(d=>Math.round(d*10)/10)};else delete ghosts[k];keepGhosts()}
   const duel=!course&&gast?.lap(way,t,ride.lapReal>t*.98)||'';
   sound.ping(duel&&gast.won?'sieg':rec?'rekord':'runde');ride.laps.push({t:+t.toFixed(1),rec});ride.lapT=0;ride.lapReal=0;ride.trace=[0];
-  return clock(t)+(!old?'. Deine erste Bestzeit!':rec?'. Neue Bestzeit, '+dec(old-t)+' s schneller!':', '+dec(t-old)+' s hinter der Bestzeit.')+duel};
+  return clock(t)+(!old?'. Deine erste Bestzeit!':rec?'. Neue Bestzeit, '+dec(old-t)+' s schneller!':', '+dec(t-old)+' s hinter der Bestzeit.')+duel+extra};
 const NS='http://www.w3.org/2000/svg',dot=(r,c)=>{const e=document.createElementNS(NS,'circle');e.setAttribute('r',r);e.setAttribute('fill',c);e.setAttribute('stroke','#10303a');e.setAttribute('stroke-width',14);return e};
 for(const b of BOTS)b.dot=dot(34,'#ffd24a');const myDot=dot(66,'#ff5a3c'),ghostDot=dot(50,'#bfe9ff');
 let zoom=1; // auf großen Ausschnitten werden Linien und Punkte dicker gezeichnet
@@ -2635,7 +2640,7 @@ const marksOf=q=>PASS.flatMap(([n,d,,r=ring])=>{const p=on(r,()=>at(d)),o=[];q.P
 for(const q of TOURS){let m;if(q.late)Object.defineProperty(q,'marks',{get:()=>m??=marksOf(q)});else q.marks=marksOf(q)}
 const HOME=[ring,0,1];let depart=HOME; // Start der freien Fahrt: Straße, Punkt, Richtung
 isle={chart,foto(){if(garage)return null;R.render(S,C);return R.domElement}, // Bild der 3D-Ansicht, siehe startbild.js
- tours:TOURS,trip,open:roam,nearRoad,get now(){return way},
+ tours:TOURS,trip,bonus,open:roam,nearRoad,get now(){return way},
  get spot(){return at(ride.d,new V3())}, // Ort des Fahrers für die Karte auf der Startseite
  here(){return course||ride.d<1?HOME:nearRoad(at(ride.d),dirAt(ride.d,new V3()))}, // wo der Fahrer gerade ist
  free(r,i,dir){depart=[r,i,dir];use(roam);freeAt(r,i,dir);this.fresh();gather()},
@@ -3080,11 +3085,11 @@ const mini=(s,r)=>{ // kleine Übersicht: die ganze Karte mit dieser Strecke
 const svg=()=>document.createElementNS('http://www.w3.org/2000/svg','svg');
 /* Geschätzte Dauer bei lockeren 70 Prozent der Schwelle: Tempo in der Ebene, dazu Zeit für die Höhenmeter. Bergab kommt nur ein Teil davon zurück */
 const EASY=.7,minutes=r=>{const w=cfg.ftp*EASY,z=isle.my(),v=isle.steady(z,w)/3.6,m=(r.len/v+r.up*z.mass*9.81/(w*.97)*.62)/60;return Math.max(5,Math.round(m/5)*5)};
-const picker=auswahl({$,el,dec,cfg,save,chart:()=>isle.chart,line:beenLine,kind:beenKind,mark:beenMark,now:()=>nowId(),show:r=>showRoute(r),
+const picker=auswahl({$,el,dec,cfg,save,chart:()=>isle.chart,line:beenLine,kind:beenKind,mark:beenMark,now:()=>nowId(),bonus:()=>isle.bonus,show:r=>showRoute(r),
   draw(r,colour){const b=span(r),up=svg();up.setAttribute('viewBox','0 0 1000 100');up.setAttribute('preserveAspectRatio','none');up.setAttribute('aria-hidden','true');up.innerHTML=`<path d="${slopeShape(r,b.lo,Math.max(100,b.hi-b.lo),100)}" fill="${colour}"/>`;return{map:mini(svg(),r),profile:up}}});
 async function listRoutes(added){
   if(!isle)return;$('bFree').setAttribute('aria-pressed',nowId()==='frei');
-  routes=[...isle.tours.map(asTour),...(await own('routes')).map(asGpx)];for(const r of routes){r.been=been(r);r.min=minutes(r)}
+  routes=[...isle.tours.map(asTour),...(await own('routes')).map(asGpx)];for(const r of routes){r.been=been(r);r.min=minutes(r);r.bonus=r.gpx?null:isle.bonus.of(r.id)}
   picker.refresh(routes,added);if($('dRoute').open)showRoute(routes.find(r=>r.id===shown?.id)||routes.find(r=>r.id===nowId())||routes[0]);
 }
 const climbRow=(c,first)=>{const g=berge.goals(c),t=berge.best(c,true),u=berge.best(c,false);return[first,dec(c.len/1000)+' km · '+dec(c.grade)+' %',clock(g.bronze),clock(g.silber),clock(g.gold),t?clock(t.t):u?clock(u.t)+' (Regler)':'–',medalTag(berge.medal(c))]};
@@ -3101,6 +3106,7 @@ function showRoute(r){
   shown=r;picker.mark(r);
   $('rName').textContent=r.name;$('rInfo').textContent=r.info;$('rFacts').replaceChildren(...[['Länge',dec(r.len/1000)+' km'],['Bergauf',Math.round(r.up)+' m'],['Dauer',picker.time(r.min)],['Höchster Punkt',Math.round(r.max)+' m']].map(([k,v])=>el('div',{},el('dt',{textContent:k}),el('dd',{textContent:v}))));
   $('rWhere').textContent=(r.gpx?'':picker.where(r)+(r.trip.towns.length?', über '+r.trip.towns.join(', '):'')+'. ')+'Die Dauer gilt für lockere '+Math.round(cfg.ftp*EASY)+' Watt.';{const p=beenLine(r.been,'p',true);p.id='rDone';if(!p.textContent)p.textContent='Hier bist du noch nicht gefahren.';$('rDone').replaceWith(p)}
+  $('rBonus').hidden=!r.bonus;if(r.bonus)$('rBonus').textContent=r.bonus.got?'✓ Bonus im '+isle.bonus.month()+' geholt':'Bonusstrecke im '+isle.bonus.month()+': +'+coin(r.bonus.n);
   $('rGo').textContent=underway()?'Neue Fahrt auf dieser Strecke':'Diese Strecke wählen';$('rDel').hidden=!r.gpx;$('rDel').textContent='Löschen';$('rAll').hidden=!!r.gpx;
   const b=span(r),high=Math.max(60,b.hi-b.lo);
   $('rProf').innerHTML=`<path d="${slopeShape(r,b.lo,high,400)}" fill="#1c8c96"/><line id="rLine" y1="0" y2="100" stroke="#ff5a3c" stroke-width="3" vector-effect="non-scaling-stroke"/>`;
