@@ -11,7 +11,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),table=(...a)=>api.ui().table(...a
 const LEVELS=[['Locker',.7,.6],['Sportlich',.83,1],['Hart',.95,1.4],['Profi',1.03,1.8]]; // Name, Leistung der Gegner als Anteil ihrer Schwelle, Faktor für Münzen
 const SIZES=[6,10,15,20],LAPS=[1,2,3,5],LAST=20;
 const START=20,BASE=.6,RISE=.025,SHOW=6; // Ausreißversuch: Vorsprung am Start in Sekunden, Leistung des Felds als Anteil deiner FTP, Zuwachs je Minute, Sekunden Nachlauf, in denen das Feld vorbeizieht
-const S=()=>{const k=state(),r=k.rennen??={};r.wahl={art:'rennen',on:'wein',laps:1,size:10,level:1,...r.wahl};if(!tourOf(r.wahl.on))r.wahl.on='wein';if(!Array.isArray(r.log))r.log=[];r.flucht??={};if(!Array.isArray(r.flucht.log))r.flucht.log=[];return r};
+const S=()=>{const k=state(),r=k.rennen??={};r.wahl={art:'rennen',on:'wein',laps:1,size:10,level:1,kraft:true,...r.wahl};if(!tourOf(r.wahl.on))r.wahl.on='wein';if(!Array.isArray(r.log))r.log=[];r.flucht??={};if(!Array.isArray(r.flucht.log))r.flucht.log=[];return r};
 const set=(k,v)=>{S().wahl[k]=v;keep();api.paint()};
 const real=(sum,time)=>sum>time*.98;
 
@@ -34,11 +34,11 @@ let armed=null,racing=null; // armed: gewählt, wartet auf den Start; racing: da
 const go=art=>{const w={...S().wahl};api.only();armed={art,w};out=null;const q=tourOf(w.on);api.go(q);say((art==='flucht'?'Ausreißversuch':'Rennen')+': '+q.name+'.'+(live.trainer?'':' Verbinde den Trainer, sonst zählt es nicht.'),9000);if(api.lobby()&&live.trainer)document.getElementById('sGo').click()};
 function begin(){
  const{art,w}=armed,q=tourOf(w.on);if(art==='flucht')return hunt={q,d:0,v:ride.v,t:0,real:0,best:S().flucht.best?.d||0,over:0,near:false};
- const f=forecast(w);racing={w,near:false};
- tour.launch({q,len:f.len,field:f.list,f:LEVELS[w.level][1],seed:f.seed,title:'Rennen',end:arrive});api.line(f.len);sound.ping('los');say('Los geht’s! '+dec(f.len/1000)+' km, '+w.size+' Fahrer.',5000)}
+ const f=forecast(w);racing={w,near:false};const P=api.powerups?.(),bows=w.kraft&&P?.along(q)||[];P?.race(!!w.kraft);
+ tour.launch({q,len:f.len,field:f.list,f:LEVELS[w.level][1],seed:f.seed,title:'Rennen',bows:Array.from({length:w.laps},(_,i)=>bows.map(d=>d+i*q.LEN)).flat(),end:arrive});api.line(f.len);sound.ping('los');say('Los geht’s! '+dec(f.len/1000)+' km, '+w.size+' Fahrer.',5000)}
 let out=null; // Ergebnis, das im Fenster oben steht
 function arrive(r){
- const{w}=racing,q=tourOf(w.on),counts=real(r.real,r.time),list=[{n:'Du',me:1,time:r.time},...r.order].sort((a,b)=>a.time-b.time);racing=armed=null;api.line(null);
+ const{w}=racing,q=tourOf(w.on),counts=real(r.real,r.time),list=[{n:'Du',me:1,time:r.time},...r.order].sort((a,b)=>a.time-b.time);racing=armed=null;api.line(null);api.powerups?.()?.race(null);
  out={art:'rennen',place:r.place,size:w.size,list,counts,time:r.time,coins:0};
  if(counts){const s=S(),e={at:Date.now(),on:w.on,laps:w.laps,size:w.size,level:w.level,place:r.place,time:Math.round(r.time*10)/10};s.log=[e,...s.log].slice(0,LAST);keep(); // erst merken, dann auszahlen
   const n=(25+([80,50,30][r.place-1]||0)*Math.min(1,w.size/10))*LEVELS[w.level][2]*clamp(q.LEN*w.laps/12000,.5,2);out.coins=konto.earn(Math.round(n/5)*5,'Rennen '+q.name+', Platz '+r.place)}
@@ -66,10 +66,10 @@ function caught(){
 /* ================= Unterwegs ================= */
 function tick(dt){
  if(armed&&!racing&&!hunt){if(api.way()!==armed.w.on){armed=null;return}if(ride.test||ride.d>40)return;begin()}
- if(racing&&!tour.now){racing=armed=null;api.line(null);return} // Rennen abgebrochen
+ if(racing&&!tour.now){racing=armed=null;api.line(null);api.powerups?.()?.race(null);return} // Rennen abgebrochen
  if(racing){const left=tour.now.len-ride.d;if(left<1000&&left>0&&!racing.near&&tour.now.len>2500){racing.near=true;sound.ping('duell');say('Letzter Kilometer, '+tour.status().replace('Rennen: ','')+'!',5000)}}
  if(hunt){if(ride.test||api.way()!==hunt.q.id){drop();return}chase(dt)}}
-const drop=()=>{if(hunt||racing){hunt=racing=null;api.line(null);api.done()}};
+const drop=()=>{if(hunt||racing){if(racing)api.powerups?.()?.race(null);hunt=racing=null;api.line(null);api.done()}};
 const reset=()=>drop(); // armed bleibt, dann beginnt es nach einem Neustart von vorn
 const board=()=>{if(!hunt)return null;const h=hunt;return[['Ausreißversuch',''],['Vorsprung',h.over?'eingeholt':clock(lead()),1],['Feld fährt',Math.round(watts(h.t)/5)*5+' W'],...(h.best?[['Dein Rekord',dec(h.best/1000)+' km']]:[])]};
 const status=()=>hunt?'Ausreißversuch · '+(h=>h?'Rekord '+dec(h/1000)+' km':'erster Versuch')(hunt.best):null;
@@ -96,6 +96,7 @@ function view(){
   el('p',{className:'fine',style:'margin-top:12px',textContent:'Das Feld hat dein Gewicht und deinen Luftwiderstand, es zählen also nur die Watt. Gewertet wird nur mit Trainer.'})]}
  const f=forecast(w);return[...result(),kind,el('div',{style:'height:10px'}),route(w),
   pick('Runden',LAPS.map(n=>[n,n+'']),w.laps,v=>set('laps',v)),pick('Fahrer am Start',SIZES.map(n=>[n,n+'']),w.size,v=>set('size',v)),pick('Stärke der Gegner',LEVELS.map(([n],i)=>[i,n]),w.level,v=>set('level',v)),
+  ...(api.powerups?.()?[pick('Power-ups an Torbögen',[[true,'An'],[false,'Aus']],w.kraft,v=>set('kraft',v))]:[]),
   ...friends(w),
   el('p',{style:'margin-top:14px',textContent:dec(f.len/1000)+' km · '+Math.round(q.up*w.laps)+' Hm · etwa '+Math.round(f.min)+' Minuten. Allein im Wind brauchst du für den Sieg etwa '+f.win+' Watt, für Platz '+f.mid+' etwa '+f.half+'. Im Windschatten geht es leichter.'}),
   el('div',{className:'bar'},el('button',{className:'go',textContent:'Rennen starten',onclick:()=>go('rennen')})),

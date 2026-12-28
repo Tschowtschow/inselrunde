@@ -55,8 +55,11 @@ const gap=s=>(s<0?'−':'+')+clock(Math.abs(s)+.5);
 /* ================= Unterwegs ================= */
 let armed=null,now=null; // armed: gewählte Etappe, wartet auf den Start; now: die laufende Etappe
 /* Einzelnes Rennen. o: {q, len, field, f, seed, title, end}, f ist die Leistung der Gegner als Anteil ihrer Schwelle. end bekommt {place, time, real, order, got}.
-   total: deine Gesamtzeit vor einer Etappe, dann zählen auch die Zeiten t im Feld und die Bergwertungen */
-const launch=o=>{const S=stageTimes(o.q,o.field,o.f,o.seed,o.len);now={...o,opp:o.field.map((x,i)=>({...x,s:S[i],c:ALLC.findIndex(c=>c.id===x.id)})),mine:[0],real:0,tops:o.total===undefined?[]:climbs(o.q).filter(c=>c.to<=o.len).map(c=>({...c})),got:0,b:o.field.map(()=>0)};shown=null};
+   total: deine Gesamtzeit vor einer Etappe, dann zählen auch die Zeiten t im Feld und die Bergwertungen.
+   bows: Meter der Torbögen, an denen auch die Gegner Power-ups bekommen. Jeder Einsatz macht einen Gegner ab dort ein paar Sekunden schneller */
+const kicks=(s,g,bows,len,seed)=>{const rnd=dice(seed),out=[];for(const b of bows){const d=b+80+rnd()*900,win=1.5+rnd()*2;if(rnd()>.8||d+400>len)continue;const G=g[(d/g.step|0)%g.length];out.push({t:timeAt(s,d,len),d,kind:G>3?'feder':G<-3?'schwer':rnd()<.5?'turbo':'pfeil'});
+  for(let i=Math.ceil(d/GAP);i<s.length;i++)s[i]-=win*clamp((i*GAP-d)/400,0,1);s.end-=win}return out};
+const launch=o=>{const S=stageTimes(o.q,o.field,o.f,o.seed,o.len),G=Object.assign([...grades(o.q)],{step:o.q.STEP}),K=S.map((s,i)=>kicks(s,G,o.bows||[],o.len,o.seed+i));now={...o,opp:o.field.map((x,i)=>({...x,s:S[i],kicks:K[i],c:ALLC.findIndex(c=>c.id===x.id)})),mine:[0],real:0,told:-99,tops:o.total===undefined?[]:climbs(o.q).filter(c=>c.to<=o.len).map(c=>({...c})),got:0,b:o.field.map(()=>0)};shown=null};
 function begin(){
  const t=state().tour,r=race(),q=tourOf(r.on[t.stage]),S=stageTimes(q,t.field,LEVELS[t.level][1]*rise(),t.seed+t.stage);
  now={q,len:q.LEN,stage:t.stage,opp:t.field.map((o,i)=>({...o,s:S[i],c:ALLC.findIndex(c=>c.id===o.id)})),mine:[0],real:0,tops:climbs(q).map(c=>({...c})),got:0,b:t.field.map(()=>0)};
@@ -75,6 +78,7 @@ function tick(dt){
  if(ride.test||api.way()!==now.q.id){drop();return}
  const t=ride.t;if(live.trainer)now.real+=dt;
  while(now.mine.length*GAP<=Math.min(ride.d,now.len))now.mine.push(t-(ride.d-now.mine.length*GAP)/Math.max(1,ride.v));
+ for(const o of now.opp)while(o.kicks?.length&&o.kicks[0].t<=t){const k=o.kicks.shift();if(Math.abs(k.d-ride.d)<120&&t-now.told>15){now.told=t;const P=api.powerups?.();P?.auch(o.n,k.kind);say(o.n+' setzt ein Power-up ein: '+(P?.KINDS[k.kind].name||'')+'!',3000)}}
  for(const c of now.tops)if(!c.done&&ride.d>=c.to){c.done=true;const at=t-(ride.d-c.to)/Math.max(1,ride.v),l=[[at,-1],...now.opp.map((o,i)=>[timeAt(o.s,c.to,now.len),i])].sort((a,b)=>a[0]-b[0]);
   l.slice(0,4).forEach(([,i],k)=>{const p=Math.round(c.points*SHARE[k]);if(i<0)now.got+=p;else now.b[i]+=p});const k=l.findIndex(x=>x[1]<0),p=k<4?Math.round(c.points*SHARE[k]):0;
   say('Bergwertung '+c.name+': Platz '+(k+1)+(p?', '+p+(p===1?' Bergpunkt':' Bergpunkte'):'')+'.',6000);sound.ping(k?'runde':'sieg')}
