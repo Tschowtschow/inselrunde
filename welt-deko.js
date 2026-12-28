@@ -22,6 +22,8 @@ const MARKEN=[
  ['canyon',.1,'bogen',0,18],['canyon',.42,'bogen',0,18],['canyon',.76,'bogen',0,18],['schlucht',.3,'bogen',0,18],['schlucht',.7,'bogen',0,18],['stufen',.7,'bogen',0,18],['tafel',.6,'bogen',0,18],
  ['canyon',.22,'ballon',170,0,1,90],['canyon',.24,'ballon',300,0,1,170],['canyon',.27,'ballon',-220,0,1,130],['schlucht',.5,'ballon',200,0,1,150],['tafel',.4,'ballon',-180,0,1,110],['tafel',.7,'ballon',260,0,1,190],['canyon',.55,'ballon',240,0,1,120],['kegel',.3,'ballon',260,0,1,150],['kegel',.33,'ballon',-300,0,1,190],
  ['duenen',.3,'pyramiden',330,240],['karawane',.4,'wrack',40,26],['duenen',.1,'zelte',34,24],['karawane',.6,'zelte',34,24],['duenen',.62,'zelte',34,24],['duenen',.8,'tempel',40,26],['oase',.6,'tempel',40,26],['salz',.35,'zelte',34,24],
+ /* in der Unterwasserwelt */
+ ['riffbogen',.5,'wrack',34,26],['riffbogen',.27,'tempel',36,26],['riffbogen',.75,'steinkopf',20,8,1.3],['tunnel',.42,'steinkopf',19,8,1.5],['tunnel',.43,'steinkopf',21,8,1.1],['tunnel',.6,'tempel',38,26],['tunnel',.3,'wrack',36,26],
  /* an den kleinen Straßen dazwischen */
  ['atoll1',.5,'pfahlhaus',44,34],['atoll3',.5,'steinkopf',24,10,1.2],['atoll3',.52,'steinkopf',26,8,.9],['atoll5',.4,'pfahlhaus',44,34],['fjord1',.45,'leuchtturm',28,14,.8],['fjord2',.5,'troll',26,16,1.2],['fjord3',.55,'troll',26,14,.9],
  ['eis1',.5,'station',42,34],['eis2',.4,'eistor',0,16],['eis5',.5,'eistor',0,16],['eis8',.5,'iglu',20,14],['eis15',.5,'iglu',20,14],['riesen1',.5,'baumtor',0,22],['riesen8',.5,'baumtor',0,22],['riesen2',.5,'pilzhaus',26,16,1.1],['riesen6',.5,'pilzhaus',24,16],
