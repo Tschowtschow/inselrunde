@@ -12,7 +12,8 @@
      now()             laufender oder naher Sprint für die Anzeige, sonst null
      leader(k,s)       wer führt: {name,t,me} oder null. k ist 'sprint' oder 'berg', s der Sprint oder der Anstieg
      times(), known(id,t)  eigene Bestzeiten für Freunde, und ob eine fremde Zeit glaubhaft ist
-     reset()           neue Fahrt: Trikot ausziehen */
+     reset()           neue Fahrt: Trikot ausziehen
+     live              der laufende oder nahe Sprint {s,d0,d1,t0,bad} für abschnittsgeist.js. Welcher Geist mitfährt, wählt man hier im Fenster */
 self.wertung=api=>{
 const{cfg,ride,live,konto,push,clock,dec,sound,borders,berge,at,dirAt,road,el}=api;
 const LEN=300,STEP=10,AHEAD=250,KEY=accounts.key('inselrunde-wertung');
@@ -76,9 +77,9 @@ const look=()=>{for(let d=ride.d+2;d<ride.d+AHEAD+30;d+=6){at(d,V);for(const s o
   if(dirAt(d,D).dot(s.q)<.6)continue;const d0=d+(p.x-V.x)*D.x+(p.z-V.z)*D.z;if(d0>ride.d&&matches(s,d0))return{s,d0,d1:d0+s.len,real:0}}}return null};
 const settle=(o,t)=>{const{s}=o,real=o.real>t*.98,test=ride.test,old=best('sprint',s,real)?.t,rec=!old||t<old,r={id:s.id,name:s.name,t:+t.toFixed(1),rec:rec&&!test,trainer:real,test};endedAt=ride.t;
  if(!test){read();const b=book[s.id]??={};b.n=(b.n||0)+1;b.name=s.name;if(rec)b[real?'trainer':'regler']={t:r.t,at:Date.now()};write();(ride.sprints??=[]).push(r)}
- const text=award('sprint',s,r);if(rec&&!test)api.news();if(!on())return;
+ const geist=api.geist?.(o,r)||'',text=award('sprint',s,r);if(rec&&!test)api.news();if(!on())return;
  let m=s.name+' in '+show('sprint',t)+'.';if(test)m+=' Testfahrt, zählt nicht.';else if(old)m+=rec?' Bestzeit, '+dec(old-t)+' s schneller!':' '+dec(t-old)+' s hinter deiner Bestzeit.';
- api.say(m+text,8000);sound.ping(r.trikot?'sieg':rec&&!test?'rekord':'runde')};
+ api.say(m+geist+text,8000);sound.ping(r.trikot?'sieg':rec&&!test?'rekord':'runde')};
 const reset=()=>{next=null;held={};wear(null);if(ride.t<1)ride.sprints=[]};
 const tick=(dt,was)=>{
  if(Math.abs(was-last)>1)next=null;last=ride.d; // Sprung oder neue Fahrt
@@ -98,10 +99,18 @@ document.head.append(el('style',{textContent:'#dTrikot td button{min-height:40px
 const tag=(k,text=NAME[k])=>el('span',{className:'trikot '+k,textContent:text});
 let detail=null;
 const who=o=>o.me?'Du':o.name+(o.sim?' (simuliert)':'');
+/* Geister (abschnittsgeist.js): wer an einem Abschnitt mitfährt, und die Regel für alle, an denen nichts gewählt ist */
+const RULE=[['auto','Wer knapp vor dir liegt'],['ich','Deine Bestzeit'],['freund','Schnellster Freund']];
+const ghostRule=()=>!api.jagd?.()?[]:[el('h3',{textContent:'Geisterfahrer'}),el('p',{textContent:cfg.geist?'An jedem Sprint und Anstieg fährt ein Geist mit, sobald es dort eine Aufzeichnung gibt. Hier legst du die Regel fest. Für einen einzelnen Abschnitt wählst du ihn, wenn du oben in der Liste darauf tippst.':'Geisterfahrer sind in den Einstellungen ausgeschaltet.'}),
+ ...(cfg.geist?[el('div',{className:'bar',style:'margin:0 0 14px'},...RULE.map(([k,t])=>{const b=el('button',{textContent:t,onclick:()=>{cfg.geistWahl=k;api.cfgSave();paint(true)}});b.setAttribute('aria-pressed',(cfg.geistWahl||'auto')===k);return b}))]:[])];
+const ghostPick=s=>{const j=api.jagd?.();if(!j||!cfg.geist)return[];const l=j.list(s),now=j.chosen(s)?.who,fix=j.picked(s);
+ if(!l.length)return[el('p',{className:'fine',style:'margin-top:12px',textContent:'Hier gibt es noch keinen Geist. Fahr den Abschnitt einmal ganz, beim nächsten Mal fährt deine Aufzeichnung mit.'})];
+ return[el('h3',{textContent:'Dein Geisterfahrer hier'}),el('div',{className:'bar'},...l.map(o=>{const b=el('button',{textContent:(o.name||'Du')+', '+(o.t<60?dec(o.t)+'\u00a0s':clock(o.t)),onclick:()=>{j.pick(s,o.who);paint(true)}});b.setAttribute('aria-pressed',o.who===now);return b})),
+  el('p',{className:'fine',style:'margin-top:8px',textContent:l.some(o=>o.who===fix)?'Fest gewählt. Noch einmal antippen, dann gilt wieder die allgemeine Regel.':'Gewählt nach der allgemeinen Regel. Tippe auf einen Namen, um ihn hier festzulegen.'})]};
 function view(){
  if(detail){const[k,s]=byId.get(detail),l=board(k,s),reg=best(k,s,false),t=api.ui().table(['Platz','Fahrer','Zeit'],l.map((o,i)=>[i+1+'.',i?[who(o)]:[who(o)+' ',tag(k)],show(k,o.t)]));t.className='rang';l.forEach((o,i)=>{if(o.me)t.tBodies[0].rows[i].className='me'});
   return[el('div',{className:'bar',style:'margin:0 0 6px'},el('button',{textContent:'← Zurück',onclick:()=>{detail=null;paint()}})),el('h3',{textContent:s.name}),el('p',{textContent:k==='sprint'?s.len+' m ab dem Ortsschild':dec(s.len/1000)+' km mit '+dec(s.grade)+' % Steigung'}),t,
-   ...(l.some(o=>o.me)?[]:[el('p',{className:'fine',style:'margin-top:12px',textContent:'Hier hast du noch keine Zeit mit Trainer.'+(reg?' Mit dem Wattregler waren es '+show(k,reg.t)+'.':'')})])]}
+   ...(l.some(o=>o.me)?[]:[el('p',{className:'fine',style:'margin-top:12px',textContent:'Hier hast du noch keine Zeit mit Trainer.'+(reg?' Mit dem Wattregler waren es '+show(k,reg.t)+'.':'')})]),...ghostPick(s)]}
  const rows=(k,all)=>all.map(s=>({s,b:best(k,s),f:friends(s.id).length})).filter(o=>o.b||o.f).map(o=>({...o,l:board(k,o.s)})).sort((a,b)=>!!b.b-!!a.b||(b.b?.at||0)-(a.b?.at||0));
  const S=rows('sprint',sprints),B=rows('berg',berge.all),led=l=>l.filter(o=>o.l[0].me).length;
  const list=(k,l)=>l.length?el('div',{className:'wide_'},api.ui().table([k==='sprint'?'Sprint':'Anstieg','Deine Zeit','Platz','Vorn'],l.map(({s,b,l})=>[el('button',{textContent:s.name.replace(/^Sprint /,''),onclick:()=>{detail=s.id;paint()}}),b?show(k,b.t):'–',b?l.findIndex(o=>o.me)+1+'.':'–',l[0].me?tag(k,'Du'):l[0].name+', '+show(k,l[0].t)]))):
@@ -110,9 +119,9 @@ function view(){
  return[api.ui().tiles([['Sprints vorn',led(S)+'',' von '+sprints.length],['Anstiege vorn',led(B)+'',' von '+berge.all.length]]),
   ...(off?[el('p',{},el('b',{textContent:'Die Trikots sind gerade ausgeschaltet. '}),'Deine Zeiten werden trotzdem gemerkt. '),el('div',{className:'bar',style:'margin:0 0 14px'},el('button',{className:'go',textContent:'Trikots einschalten',onclick:()=>{api.enable();paint()}}))]:[]),
   el('p',{textContent:'Wer in der Bestenliste vorn liegt, trägt das Trikot. In der Liste stehen du, deine Freunde und sechs simulierte Rivalen. Es zählen nur Zeiten mit Trainer.'}),
-  el('h3',{},tag('sprint')),list('sprint',S),el('h3',{},tag('berg')),list('berg',B),
+  el('h3',{},tag('sprint')),list('sprint',S),el('h3',{},tag('berg')),list('berg',B),...ghostRule(),
   el('p',{className:'fine',style:'margin-top:12px',textContent:'Zeiten deiner Freunde erscheinen, sobald ihr einmal verbunden wart und sie ihre Bestleistungen teilen.'})]}
-function paint(){body.replaceChildren(...view());box.scrollTop=0}
+function paint(stay){const y=box.scrollTop;body.replaceChildren(...view());box.scrollTop=stay===true?y:0}
 function open(){detail=null;paint();if(!box.open)box.showModal()}
 box.addEventListener('close',()=>api.closed());
-return{tick,climb,now,leader,times,known,reset,open,board,sprints,tag,on,byId,get held(){return held},get worn(){return worn},get busy(){return!!next&&next.t0!==undefined||ride.t-endedAt<6&&ride.t>=endedAt}}};
+return{tick,climb,now,get live(){return next},leader,times,known,reset,open,board,sprints,tag,on,byId,get held(){return held},get worn(){return worn},get busy(){return!!next&&next.t0!==undefined||ride.t-endedAt<6&&ride.t>=endedAt}}};

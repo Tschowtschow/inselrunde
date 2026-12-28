@@ -7,7 +7,7 @@
    - Einladung von Hand #einladung=…: Die Verbindungsdaten stecken im Link selbst, die Antwort kommt als Text zurück. Der Ersatz, falls kein Relay erreichbar ist.
    Kommen zwei aus der Gruppe nicht direkt zueinander, reicht ein Dritter ihre Nachrichten weiter, siehe pass().
 
-   Nachrichten: i Absender, q laufende Nummer, r weitergereicht, k Art: h Vorstellung, p Position, e Emote, d Bestleistungen, t gemeinsamer Start (siehe treffen.js), b Abschied.
+   Nachrichten: i Absender, q laufende Nummer, r weitergereicht, k Art: h Vorstellung, p Position, e Emote, d Bestleistungen, g Geist eines Abschnitts (abschnittsgeist.js), t gemeinsamer Start (siehe treffen.js), b Abschied.
    Alles, was von anderen kommt, wird geprüft (look, num, clean). Namen gehen nur als Text in die Seite, nie als HTML. */
 self.freunde=api=>{
 const{T,S,C,ride,el,note,clamp,dec,at,dirAt,bend,dot,MAP,FIT,choices,wearing,EMOTES}=api,$=i=>document.getElementById(i);
@@ -35,9 +35,9 @@ function receive(link,m){
   if(!m||typeof m!=='object'||typeof m.i!=='string'||!/^[A-Z2-9]{8}$/.test(m.i)||m.i===ME||!Number.isSafeInteger(m.q))return;
   if(!m.r&&link.id!==m.i){if(link.id||m.k!=='h')return;link.id=m.i;hello()}
   let f=mates.get(m.i);
-  if(!f){if(m.k!=='h'||mates.size>=OTHERS)return;const lane=LANES.findIndex((_,i)=>![...mates.values()].some(o=>o.lane===i));mates.set(m.i,f={id:m.i,lane,q:0,l:[],name:'',state:0,v:0,w:0,cad:0,err:new T.Vector3()})}
+  if(!f){if(m.k!=='h'||mates.size>=OTHERS)return;const lane=LANES.findIndex((_,i)=>![...mates.values()].some(o=>o.lane===i));mates.set(m.i,f={id:m.i,lane,q:0,l:[],name:'',state:0,geister:0,v:0,w:0,cad:0,err:new T.Vector3()})}
   if(m.q<=f.q)return;f.q=m.q;f.heard=performance.now();
-  if(m.k==='h')meet(f,m);else if(m.k==='p')move(f,m);else if(m.k==='e')f.r&&Object.hasOwn(EMOTES,m.n)&&f.r.emote(m.n);else if(m.k==='d')learn(f,m.s);else if(m.k==='t'){if(f.name)meetup?.receive(f,m)}else if(m.k==='b')drop(f,true);
+  if(m.k==='h')meet(f,m);else if(m.k==='p')move(f,m);else if(m.k==='e')f.r&&Object.hasOwn(EMOTES,m.n)&&f.r.emote(m.n);else if(m.k==='d')learn(f,m.s);else if(m.k==='g'){if(saved(f.uid)&&++f.geister<1000)api.jagd?.()?.learn(f.uid,m.n,m.g)}else if(m.k==='t'){if(f.name)meetup?.receive(f,m)}else if(m.k==='b')drop(f,true);
   if(!m.r)pass(m,m.i)}
 const intro=()=>({k:'h',v:VERSION,n:myName(),u:mine.uid,f:myLook(),l:direct(),g:meetup?1:0}),hello=()=>send(intro());
 
@@ -65,7 +65,7 @@ function meet(f,m){
   const fresh=!f.name,q=look(m.f),name=clean(m.n)||'Freund';f.l=(Array.isArray(m.l)?m.l:[]).filter(x=>typeof x==='string').slice(0,12);f.name=name;f.old=m.v!==VERSION;f.meets=m.g===1;f.uid=/^[A-Z2-9]{10}$/.test(m.u)&&m.u!==mine.uid?m.u:'';
   if(JSON.stringify(q)!==JSON.stringify(f.look)){f.look=q;dress(f)}
   const s=saved(f.uid);if(s&&(s.name!==name||s.look!==f.look)){s.name=name;s.look=f.look;store()}
-  if(!fresh)return;trouble='';if(!(performance.now()-met.get(name)<12e4))note({title:name+' ist dabei',text:'Ihr seht euch jetzt auf der Insel'});hello();tellBest();meetup?.tell();for(const b of api.bots)if(b.pal===f.uid&&f.uid&&!b.own){plain(b);b.d=-1e9}draw()} // jetzt fährt er selbst
+  if(!fresh)return;trouble='';if(!(performance.now()-met.get(name)<12e4))note({title:name+' ist dabei',text:'Ihr seht euch jetzt auf der Insel'});hello();tellBest();ghosts=mine.share?api.jagd?.()?.mine()||[]:[];meetup?.tell();for(const b of api.bots)if(b.pal===f.uid&&f.uid&&!b.own){plain(b);b.d=-1e9}draw()} // jetzt fährt er selbst
 function drop(f,bye){mates.delete(f.id);met.set(f.name,performance.now());if(bye)for(const[k,l]of links)if(l.id===f.id)links.delete(k); // wer nur verstummt, etwa weil das Handy schläft, kommt auf derselben Leitung wieder
   undress(f);untag(f);f.dot?.remove();f.row?.remove();meetup?.gone(f);if(bye&&f.name)note({title:f.name+' ist ausgestiegen'});draw()}
 /* Position: der Weg des Freundes liegt als drei Punkte vor (jetzt, in g und in 2g Metern). Zwischen zwei Nachrichten fährt er darauf mit seinem Tempo weiter,
@@ -92,6 +92,7 @@ function pulse(){
   if(links.size&&!(beat%15))hello();
   if(links.size&&!(beat%5))meetup?.tell();
   for(const f of[...mates.values()])if(now-f.heard>12e3)drop(f);
+  if(links.size&&mine.share&&ghosts.length&&!(beat%2)){const[n,g]=ghosts.shift();send({k:'g',n,g})} // nacheinander, damit die Positionen nicht warten müssen
   if(!(beat%5))check();if(!(beat%150))recheck()}
 document.addEventListener('visibilitychange',()=>{if(links.size)send(packet())});
 addEventListener('pagehide',()=>{if(links.size)send({k:'b'})});addEventListener('pageshow',e=>{if(e.persisted&&group)location.reload()}); // aus dem Zwischenspeicher zurück: die Leitungen sind tot
@@ -105,14 +106,16 @@ const vet=s=>{if(!s||typeof s!=='object')return null;const t={};if(s.t&&typeof s
   return{z,ftp:Math.round(num(s.ftp,60,500,200)),kg:CLASS.includes(s.kg)?s.kg:75,p:TIMES.map((_,i)=>Math.round(num(Array.isArray(s.p)?s.p[i]:0,0,2500))),t,km:num(s.km,0,1e6),up:num(s.up,0,1e8),lv:Math.round(num(s.lv,1,999,1))}};
 try{const q=JSON.parse(localStorage.getItem(KEY)||'{}');Object.assign(mine,{name:clean(q.name),share:q.share!==false,npc:q.npc!==false,uid:/^[A-Z2-9]{10}$/.test(q.uid)?q.uid:mine.uid,
   list:(Array.isArray(q.list)?q.list:[]).filter(o=>/^[A-Z2-9]{10}$/.test(o?.uid)).map(o=>({uid:o.uid,name:clean(o.name)||'Freund',look:look(o.look),s:vet(o.s),at:num(o.at,0,1e14)})).filter(o=>o.s)})}catch{}
+let ghosts=[]; // Geister, die noch zu verschicken sind: [Abschnitt, Aufzeichnung]
+const ghost=id=>{if(!links.size||!mine.share)return;const g=api.jagd?.()?.mine().find(q=>q[0]===id);if(g)ghosts=[g,...ghosts.filter(q=>q[0]!==id)]}; // neue eigene Bestzeit auf einem Abschnitt
 let best=null,told=''; // eigene Werte, zuletzt verschickter Stand
 const load=()=>best=vet({...api.best(),kg:heavy()});
 function tellBest(){if(!links.size)return;const s=mine.share?load():null;told=JSON.stringify(s);send({k:'d',s})}
 const recheck=()=>{if(links.size&&mine.share&&JSON.stringify(load())!==told)tellBest()};
 function learn(f,s){ // null: teilt nichts oder nicht mehr, dann wird auch Gemerktes gelöscht
   if(!f.uid)return;s=vet(s);if(!s){forget(f.uid);return}
-  const o=saved(f.uid)||{uid:f.uid};Object.assign(o,{name:f.name,look:f.look,s,at:Date.now()});mine.list=[o,...mine.list.filter(x=>x!==o)].slice(0,20);store();draw()}
-function forget(u){if(!saved(u))return;mine.list=mine.list.filter(o=>o.uid!==u);store();for(const b of api.bots)if(b.pal===u)plain(b);const m=sims.get(u);if(m&&!busy(m))shed(m);if(person===u)person=null;draw()}
+  const o=saved(f.uid)||{uid:f.uid};Object.assign(o,{name:f.name,look:f.look,s,at:Date.now()});const l=[o,...mine.list.filter(x=>x!==o)];mine.list=l.slice(0,20);for(const x of l.slice(20))api.jagd?.()?.forget(x.uid);store();draw()}
+function forget(u){if(!saved(u))return;mine.list=mine.list.filter(o=>o.uid!==u);store();api.jagd?.()?.forget(u);for(const b of api.bots)if(b.pal===u)plain(b);const m=sims.get(u);if(m&&!busy(m))shed(m);if(person===u)person=null;draw()}
 
 /* ================= Freunde als simulierte Fahrer =================
    Ein Mitfahrer (bots) leiht sich Modell und Namen eines Freundes. b.pal ist dessen Kennung, b.was der Körper darunter. Darüber kann karriere.js ihn wie jeden anderen übernehmen (b.own) */
@@ -203,7 +206,7 @@ const nameField=()=>{const i=el('input',{type:'text',value:named()?myName():'',m
 const asked=()=>{if(named())return true;tell('Trag zuerst deinen Namen ein, damit die anderen dich erkennen.');body.querySelector('[data-k=name]')?.focus();return false};
 const privacy=()=>el('p',{className:'fine',textContent:'Ihr seid direkt miteinander verbunden. Wer in der Gruppe ist, sieht deinen Namen, deinen Fahrer, Ort, Tempo und Watt und könnte deine IP-Adresse herausfinden. Lade deshalb nur Leute ein, die du kennst.'});
 const toggle=(title,text,key,f)=>{const i=el('input',{type:'checkbox',checked:mine[key],onchange:()=>{mine[key]=i.checked;store();f?.()}});return el('label',{className:'set'},el('span',{},el('b',{textContent:title}),el('small',{textContent:text})),i)};
-const sharing=()=>toggle('Meine Bestleistungen teilen','FTP, beste Watt, Bestzeiten auf Strecken, an Sprints und Anstiegen, Kilometer und Level. Dein Gewicht nur grob als leicht, mittel oder schwer. Freunde können damit auch ohne dich gegen dich fahren. Schaltest du es ab, werden die Werte bei ihnen gelöscht, sobald ihr wieder verbunden seid.','share',tellBest);
+const sharing=()=>toggle('Meine Bestleistungen teilen','FTP, beste Watt, Bestzeiten auf Strecken, an Sprints und Anstiegen samt Geist, Kilometer und Level. Dein Gewicht nur grob als leicht, mittel oder schwer. Freunde können damit auch ohne dich gegen dich fahren. Schaltest du es ab, werden die Werte bei ihnen gelöscht, sobald ihr wieder verbunden seid.','share',tellBest);
 /* Freunde, die gerade nicht da sind */
 let person=null; // Kennung des Freundes, dessen Bestleistungen offen sind
 const friends=()=>{const l=mine.list.filter(o=>![...mates.values()].some(f=>f.uid===o.uid));if(!mine.list.length)return[];
@@ -284,4 +287,4 @@ const draft=()=>{for(const f of mates.values())if(f.ahead>1.5&&f.ahead<7)return 
 addEventListener('hashchange',arrive);setInterval(pulse,200);draw();
 if(!arrive())try{const c=sessionStorage.getItem(STAY);if(c&&read(c)?.code)join(c)}catch{} // nach dem Neuladen wieder in die Gruppe
 store();
-return{tick,open,plain,draft,meetup,get hold(){return!!meetup?.hold},get busy(){return!!meetup?.busy},pace:(v,dt)=>meetup?.pace(v,dt)??null,board:()=>meetup?.board()||null,status:()=>meetup?.status()||null,answer:y=>!!meetup?.answer(y),join:join_,guests,saved:()=>mine.list,news:recheck,sims,emote:n=>{if(links.size&&!api.lobby&&!api.garage&&Object.hasOwn(EMOTES,n))send({k:'e',n})},mates,links,visit,get group(){return group},get state(){return state}}};
+return{tick,open,plain,draft,meetup,get hold(){return!!meetup?.hold},get busy(){return!!meetup?.busy},pace:(v,dt)=>meetup?.pace(v,dt)??null,board:()=>meetup?.board()||null,status:()=>meetup?.status()||null,answer:y=>!!meetup?.answer(y),join:join_,guests,saved:()=>mine.list,news:recheck,ghost,sims,emote:n=>{if(links.size&&!api.lobby&&!api.garage&&Object.hasOwn(EMOTES,n))send({k:'e',n})},mates,links,visit,get group(){return group},get state(){return state}}};
