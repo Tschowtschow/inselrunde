@@ -11,6 +11,7 @@
      use()                     setzt ein, was du hast. Liefert false, wenn da nichts ist
    Andere Teile
      race(an)                  im Rennen: true an, false aus, null danach wieder wie eingestellt. Leert den Vorrat, damit alle gleich starten
+     aktiv                     wahr, solange ein Power-up wirkt. Dasselbe steht in ride.kraft
      along(q)                  Meter der Bögen auf einer Strecke aus TOURS, aufsteigend */
 self.powerups=api=>{
 const{T,S,cfg,ride,live,konto,say,sound,at,dirAt,roads,gate,blocked,bots}=api;
@@ -41,7 +42,7 @@ const along=q=>{place();if(q.bows_)return q.bows_;const o=[];for(const s of site
 
 /* ================= Zustand ================= */
 let have=null,rolling=null,on=null,left=0,forced=null,told=false,last=0,sides=new Map(),w_=0,g_=0; // have: im Vorrat, rolling: {t, kind} wird ausgelost, on: läuft gerade, sides: Abstand zu den nahen Bögen im letzten Schritt
-const allowed=()=>forced??(cfg.powerups&&!api.busy());
+const allowed=()=>forced??(cfg.powerups&&cfg.wettkampf!==false&&!api.busy());
 const clear=()=>{have=rolling=on=null;left=0;sides=new Map()};
 const race=v=>{forced=v;clear();show()};
 function pick(){
@@ -89,4 +90,4 @@ function frame(dt,eye,me){
  bows.forEach((b,i)=>{const s=close[i];b.visible=!!s;if(s)b.scale.setScalar(clamp((FAR-Math.hypot(s.x-eye.x,s.z-eye.z))/(FAR-NEAR),.01,1))});
  ring.visible=!!on&&!api.lobby()&&me.visible;if(ring.visible){ring.material.color.set(KINDS[on].col);ring.position.copy(me.position);ring.position.y+=.05;ring.rotation.copy(me.rotation);ring.material.opacity=left<4?.35+.35*Math.cos(left*6):.7}
  if((showT+=dt)>.1){showT=0;show()}}
-return{KINDS,tick,frame,use,race,along,get have(){return have},set have(v){have=v},get on(){return on},get sites(){place();return sites},get power(){return on&&KINDS[on].power||1}}};
+return{KINDS,tick,frame,use,race,along,get have(){return have},set have(v){have=v},get on(){return on},get aktiv(){return!!on},get sites(){place();return sites},get power(){return on&&KINDS[on].power||1}}};
