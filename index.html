@@ -186,31 +186,35 @@ dialog .bar{margin-top:14px}dialog .bar button{background:#f3dfbd}dialog .bar .g
 .dev button{background:#f3dfbd}.dev button.go{background:var(--hot)}
 body.lobby #hud,body.garage #start{display:none}
 body.jubel .low>:not(#msg){display:none!important}body.jubel *{cursor:pointer}
-#dRoute{padding:0;width:min(1180px,calc(100vw - 24px));height:calc(100dvh - 24px);max-height:none;max-width:none;overflow:hidden}
-#dRoute[open]{display:grid;grid-template-columns:minmax(300px,380px) 1fr}
-.rlist{overflow-y:auto;overscroll-behavior:contain;padding:16px;border-right:2px solid #f3dfbd}
-.rtop{position:sticky;top:-16px;z-index:2;margin:-16px -16px 0;padding:16px 16px 6px;background:var(--paper)}#rBeen{margin:0;display:grid;grid-template-columns:repeat(4,auto)}#rBeen button{padding:0 6px}#rBeen small{margin-left:4px;font-weight:500;font-size:13px}
+#dRoute,#dWork{height:calc(100dvh - 24px);max-height:none;overflow:hidden;padding:18px 18px 0}#dRoute[open]{display:flex;flex-direction:column}#dRoute{width:min(1320px,calc(100vw - 24px))}@media(min-width:700px){#dRoute .wk{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}}
+#rLeft{overflow-y:auto;overscroll-behavior:contain;padding:3px 6px 18px 3px}#rFilters{display:flex;flex-wrap:wrap;gap:0 18px}#rFilters button{padding:0 10px}#rFilters .chipset:last-child>b{width:auto}#bFree[aria-pressed=true]{background:var(--ink);color:#fff}#rFind{appearance:none}#rFilter,#rBack{display:none}#rBack{background:#f3dfbd;align-self:flex-start}
+#tourList h4{margin:14px 0 6px;font-size:18px}#tourList h4 small{font-weight:500}#tourList .gi{margin:0 0 8px}.rsort{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:8px}.rsort+h4{margin-top:4px!important}.rsort .back{flex:none;background:none;padding:0 6px 0 0;min-height:40px;color:#a8380f}.rsort select{width:auto;min-width:0;min-height:40px;font-size:15px;margin:0}
+.atlas{position:relative;border-radius:14px;overflow:hidden;background:var(--sea) center/100% 100%}.atlas svg{display:block;width:100%;height:100%}.atlas button{position:absolute;transform:translate(-50%,-50%);min-height:32px;padding:0 9px;border-radius:16px;background:var(--paper);font-size:15px;line-height:1;white-space:nowrap;box-shadow:0 2px 0 #10303a55}.atlas button:hover,.atlas button:focus-visible{background:var(--ink);color:#fff;z-index:1}.atlas small{font-weight:500;font-size:13px}
+.lands{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.lands .land{display:none}.lands button{background:#f3dfbd;padding:0 14px;min-height:44px;text-align:left}.lands button:hover{background:#ecd3a8}.lands i{display:none}.lands small{font-weight:500;font-size:14px;margin-left:8px}
 .mi{position:relative;display:block}.been{position:absolute;right:-6px;bottom:-4px;display:grid;place-content:center;width:26px;height:26px;border-radius:50%;border:3px solid var(--paper);background:#17693f;color:#fff;font-style:normal;font-size:14px;font-weight:700;line-height:1}.pb{display:block;height:8px;max-width:260px;margin:4px 0 2px;border-radius:4px;background:linear-gradient(#e0922e,#e0922e) 0/var(--p) 100% no-repeat #10303a26}[aria-pressed=true] .pb{background-color:#ffffff40}
-.route .bt,.wo1 .bt{display:block}.bt:empty{display:none!important}.bt{color:#17693f;font-weight:700!important}.bt.teil{color:#8a4b00}.bt.neu{color:inherit}[aria-pressed=true] .bt{color:#9fe0b4}[aria-pressed=true] .bt.teil{color:#ffc37a}.rlist h4{margin:16px 0 6px}.rlist h4:first-child{margin-top:0}
-.route{display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:center;width:100%;text-align:left;margin:0 0 6px;padding:8px;background:none;line-height:1.25}
-.route:hover{background:#f3dfbd}.route[aria-pressed=true]{background:var(--ink);color:#fff}
-.route small{display:block;font-weight:500;font-size:14px}
-.route .up{display:block;width:100%;height:22px;margin-top:4px}.route[aria-pressed=true] .up{filter:brightness(1.5)}
+.route .bt,.wo1 .bt{display:block}.bt:empty{display:none!important}.bt{color:#17693f;font-weight:700!important}.bt.teil{color:#8a4b00}.bt.neu{color:inherit}[aria-pressed=true] .bt{color:#9fe0b4}[aria-pressed=true] .bt.teil{color:#ffc37a}
+.route{display:grid;grid-template-columns:102px minmax(0,1fr);gap:0 14px;align-items:center;width:100%;min-height:84px;text-align:left;margin:0 0 6px;padding:8px 12px 8px 8px;background:#f3dfbd;border-left:6px solid var(--lv);line-height:1.25}
+.route:hover{background:#ecd3a8}.route[aria-pressed=true]{background:var(--ink);color:#fff}
+.route b{display:block}.route small{display:block;font-weight:500;font-size:14px}.route .mi{min-height:64px}
+.route .up{display:block;height:20px;margin-top:4px}.route .up svg{display:block;width:100%;height:20px}.route[aria-pressed=true] .up{filter:brightness(1.35)}
 .mini{display:block;height:64px;aspect-ratio:var(--chart,1.5);max-width:110px;border-radius:8px;background:var(--sea) var(--relief,none) center/100% 100% no-repeat}
 .mini.plain{background:#86b04e}.mini.far{--relief:var(--relief2)}
-.rview{display:flex;flex-direction:column;gap:10px;padding:16px;overflow:hidden}
-.rhead button{float:right;width:44px;padding:0;margin-left:8px;background:#f3dfbd}.rview h2{margin:0;font-size:26px}.rview p{margin:0}
-#rMap{flex:1 1 0;min-height:120px;width:100%;display:block;border-radius:14px;background:var(--sea);touch-action:none}
+.rview{display:flex;flex-direction:column;gap:8px;min-height:0;padding:0 0 16px 18px;border-left:2px solid #f3dfbd;overflow:hidden}
+.rview h3{margin:0 0 6px}#rName{margin:0;font-size:26px;line-height:1.15}#rWhere{margin-bottom:10px!important}#rFacts{display:grid;grid-template-columns:repeat(4,auto);gap:4px 14px;margin:0}#rFacts dt{font-size:14px}#rFacts dd{margin:0;font-size:19px;font-weight:700;line-height:1.2}#rWhere{font-size:15px}.rview p{margin:0}
+#rMap{flex:1 1 0;min-height:140px;width:100%;display:block;border-radius:14px;background:var(--sea);touch-action:none}
 #rMap text{font-weight:700;fill:var(--ink);stroke:var(--paper);paint-order:stroke;stroke-linejoin:round;text-anchor:middle}
 .rprof{position:relative}.rprof svg{display:block;width:100%;height:84px}
 #dRoute .rprof input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:crosshair}
 .rprof:focus-within{outline:3px solid var(--ink);outline-offset:2px;border-radius:4px}
-#rRead{font-variant-numeric:tabular-nums}#rMore{flex:0 1 auto;min-height:56px;max-height:46%;overflow:auto}#rMore h3{margin-top:0}#rGeist h3{margin-top:14px}
+#rRead{font-variant-numeric:tabular-nums}#rMore{flex:0 1 auto;min-height:56px;max-height:28%;overflow:auto}#rGeist h3{margin-top:14px}
 #dRoute .rview .bar{margin:0}
-@media(max-width:699px){#dRoute[open]{grid-template-columns:1fr;grid-template-rows:62% 1fr}.rlist{order:2;border-right:0;border-top:2px solid #f3dfbd;padding:12px}.rtop{top:-12px;margin:-12px -12px 0;padding:10px 12px 6px}.rtop #bFree{min-height:40px;padding:4px 14px;margin-bottom:6px}.rtop #bFree small{display:none}.rview{padding:12px;gap:6px}.rview h2{font-size:22px}.rprof svg{height:48px}}
-@media(max-height:480px){.rview{padding:10px;gap:4px}.rview h2{font-size:20px}.rprof svg{height:34px}#rMap{min-height:60px}#dRoute .bar button{min-height:40px}}
-#dWork{width:min(1120px,calc(100vw - 24px));height:calc(100dvh - 24px);max-height:none;overflow:hidden;padding:18px 18px 0}#dWork[open]{display:flex;flex-direction:column}
-#dWork .dh{margin:-18px -18px 14px;flex:none}.wk{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px}
+@media(max-width:699px){#dRoute{padding:14px 12px 0}#dRoute .dh{margin:-14px -12px 10px}#rLeft,.rview{height:100%}.rview{border:0;padding:0 0 12px}#dRoute:not(.one) .rview,#dRoute.one #rLeft{display:none}#rBack{display:block}#rFilters.open{display:block}.rprof svg{height:60px}#rFacts dd{font-size:16px}#rFacts dt{font-size:13px}#rFacts{gap:4px 8px}}
+@media(max-width:899px){.atlas{display:none}.lands{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}.lands .land,.lands i{display:block}.lands button{display:flex!important;flex-direction:column;justify-content:flex-start;padding:6px 6px 10px;line-height:1.25}.lands i{aspect-ratio:1.6;border-radius:9px;background:var(--sea) no-repeat;margin-bottom:6px}.lands b,.lands small{display:block;margin:0 6px}.lands b{font-size:18px}.lands button:not(:has(i)){justify-content:center}}
+@media(max-width:899px),(max-height:480px){#rFilter{display:block}#rFilters:not(.open){display:none}#rLeft .wf{flex-wrap:wrap}#rFind{flex:1 0 100%}#rLeft .wf button{flex:1 1 auto}}
+@media(max-width:699px),(max-height:640px){.rview{overflow-y:auto;overscroll-behavior:contain;padding-bottom:0}.rview>*{flex:none}#rMap{flex:1 0 140px}#rMore{max-height:none;overflow:visible}#dRoute .rview>.bar{position:sticky;bottom:0;padding:8px 0 12px;background:var(--paper)}}
+@media(max-height:480px){.rview{gap:4px}#rAll{display:none}#rName{font-size:20px}.rprof svg{height:34px}#rMap{min-height:110px}#dRoute .bar button{min-height:40px}}
+#dWork{width:min(1120px,calc(100vw - 24px))}#dWork[open]{display:flex;flex-direction:column}
+#dWork .dh,#dRoute .dh{margin:-18px -18px 14px;flex:none}.wk{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px}
 #woLeft,#woRight{overflow-y:auto;overscroll-behavior:contain;padding:3px 3px 18px}#woRight{border-left:2px solid #f3dfbd;padding-left:18px}
 #woFind{appearance:none}.wf{display:flex;gap:8px;margin-bottom:8px}.wf button{flex:none;background:#f3dfbd}
 .chipset{display:flex;gap:6px;margin:0 0 8px;align-items:center}.chipset>b{flex:none;width:50px;font-size:15px}.chipset>div{display:flex;flex-wrap:wrap;gap:6px}
@@ -398,15 +402,21 @@ body.garage #hud{visibility:hidden}
   <svg id="bigMap" viewBox="-1080 -1080 3240 2160" role="img" aria-label="Karte der Inseln"></svg>
   <p id="jumpMsg" class="read"></p>
   <div class="bar" id="mapBar" role="group" aria-label="Kartenausschnitt"></div></dialog>
-<dialog id="dRoute" aria-label="Strecke wählen">
-  <div class="rlist"><div class="rtop"><button class="pick" id="bFree">Freie Fahrt<small>Ohne feste Strecke: An jeder Kreuzung entscheidest du, wo du abbiegst</small></button><div id="rBeen" class="chipset" role="group" aria-label="Strecken filtern"></div></div><div id="tourList"></div>
-    <label class="wide">Eigene Strecke laden (.gpx)<input id="gpx" type="file" accept=".gpx,.xml"></label>
+<dialog id="dRoute"><h2 tabindex="-1" autofocus>Strecken</h2>
+  <div class="wk"><div id="rLeft">
+    <div class="wf"><input id="rFind" type="text" enterkeyhint="search" autocomplete="off" placeholder="Suchen, zum Beispiel Königspass oder Lagune" aria-label="Strecke suchen"><button id="rFilter" aria-controls="rFilters"></button><button id="rLuck">Zufall</button><button id="bFree" title="Ohne feste Strecke: An jeder Kreuzung entscheidest du, wo du abbiegst">Freie Fahrt</button></div>
+    <div id="rFilters">
+      <div class="chipset"><b id="rKmT">Länge</b><div id="rKm" role="group" aria-labelledby="rKmT"></div></div>
+      <div class="chipset"><b id="rProT">Profil</b><div id="rPro" role="group" aria-labelledby="rProT"></div></div>
+      <div class="chipset"><b id="rStateT">Stand</b><div id="rState" role="group" aria-labelledby="rStateT"></div></div></div>
+    <div id="tourList"></div>
+    <label class="wide" style="margin-top:16px">Eigene Strecke laden (.gpx)<input id="gpx" type="file" accept=".gpx,.xml"></label>
     <p id="gpxMsg" role="status" hidden></p></div>
-  <div class="rview"><div class="rhead"><button data-close aria-label="Schließen">✕</button><h2 id="rName" tabindex="-1" autofocus></h2><p id="rInfo"></p><p id="rDone" class="bt"></p></div>
+  <div class="rview"><button id="rBack">‹ Zur Liste</button><div class="rhead"><h3 id="rName"></h3><p id="rInfo"></p><p id="rDone" class="bt"></p></div><dl id="rFacts"></dl>
     <svg id="rMap" role="img"></svg>
     <div class="rprof"><svg id="rProf" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"></svg><input id="rAt" type="range" min="0" max="1000" value="0" aria-label="Punkt auf der Strecke"></div>
-    <p id="rRead"></p><div id="rMore"><div id="rBerg"></div><div id="rGeist"></div></div>
-    <div class="bar"><button id="rGo" class="go"></button><button id="rAll" aria-pressed="false">Ganze Karte</button><button id="rDel">Löschen</button></div></div></dialog>
+    <p id="rRead"></p><div id="rMore"><p id="rWhere"></p><div id="rBerg"></div><div id="rGeist"></div></div>
+    <div class="bar"><button id="rGo" class="go"></button><button id="rStar"></button><button id="rAll" aria-pressed="false">Ganze Karte</button><button id="rDel">Löschen</button></div></div></div></dialog>
 <dialog id="dSky"><h2 tabindex="-1" autofocus>Tageszeit und Wetter</h2>
   <h3>Tageszeit</h3><div class="opts" id="skyTime"></div><h3>Wetter</h3><div class="opts" id="skyAir"></div>
   <p style="margin-top:14px">Das Wetter ändert nur, wie die Insel aussieht. Tempo und Widerstand bleiben gleich.</p></dialog>
@@ -440,6 +450,7 @@ body.garage #hud{visibility:hidden}
 <script src="welt-deko.js?v=20261230a"></script>
 <script src="welt-strassen.js?v=20261230a"></script>
 <script src="frankfurt.js?v=20261230a"></script>
+<script src="strecken.js?v=20261230a"></script>
 <script src="accounts.js?v=20261230a"></script>
 <script src="trikots.js?v=20261230a"></script>
 <script src="eastereggs.js?v=20261230a"></script>
@@ -465,6 +476,7 @@ body.garage #hud{visibility:hidden}
 <script src="ereignisse.js?v=20261230a"></script>
 <script src="freunde.js?v=20261230a"></script>
 <script src="workouts.js?v=20261230a"></script>
+<script src="auswahl.js?v=20261230a"></script>
 <script>
 {
 const $=i=>document.getElementById(i), T=self.THREE;
@@ -1053,6 +1065,15 @@ const tour=q=>{ // setzt eine Strecke aus Abschnitten und Abbiegebögen zusammen
   Object.assign(q,{P,N,LEN,STEP:LEN/N,closed:true})}
  q.up=q.P.reduce((a,p,i)=>a+Math.max(0,q.P[(i+1)%q.N].y-p.y),0);q.max=Math.max(...q.P.map(p=>p.y));return q};
 for(const q of TOURS)tour(q);
+/* Die Strecken aus strecken.js bauen ihren Verlauf erst beim ersten Zugriff auf P, sonst dauert der Start länger. LEN und up stehen in der Datei. Nur die zuletzt gebauten bleiben im Speicher */
+const recent=[];for(const s of self.STRECKEN||[])if(s.legs.every(([r,a,b])=>byId[r]&&joints[a]&&joints[b])){let t=null;
+ const q={id:s.id,name:s.name,info:s.info,legs:s.legs,LEN:s.len,up:s.up,max:s.max,closed:true,late:true,get N(){return Math.round(s.len/4.35)},get STEP(){return s.len/this.N},
+  get P(){if(!t){t=tour({legs:s.legs,start:s.start}).P;recent.push({q,drop(){t=null}});for(let i=0;recent.length>8&&i<recent.length-1;)recent[i].q===way?i++:recent.splice(i,1)[0].drop()}return t}};TOURS.push(q)}
+const eager=TOURS.filter(q=>!q.late); // jede Straße liegt auf mindestens einer dieser Strecken
+const trip=q=>{ // wo eine Strecke entlangführt: Meter je Straße, Orte und Pässe. Kommt ohne den Verlauf aus
+ const roads={},names=[],spots=[];for(const[id,a,b,d=1]of q.legs||[]){const r=byId[id],pos=j=>!j?0:joints[j].host===r?joints[j].i:joints[j].end?r.N-1:0,i=pos(a),j=pos(b),dir=r.closed?d:j>i?1:-1,n=r.closed?((j-i)*dir+r.N)%r.N||r.N:Math.abs(j-i);
+   roads[id]=(roads[id]||0)+n*r.STEP;names.push(r.name||'Ringstraße');for(const g of goals())if(g.r===r&&(r.closed?((g.i-i)*dir+r.N)%r.N:(g.i-i)*dir)<=n&&(r.closed||(g.i-i)*dir>=0)&&!spots.includes(g))spots.push(g)}
+ return{roads,names:[...new Set(names)],towns:[...new Set(spots.filter(g=>!g.pass).map(g=>g.name))],passes:[...new Set(spots.filter(g=>g.pass).map(g=>g.name))]}};
 /* ================= Freie Fahrt ==========   Der Weg ist eine offene Punktreihe, die vor dem Fahrer weiterwächst. nodes sind die Kreuzungen, die noch vor ihm liegen, die nächste zuerst.
    Wählt er dort anders, wird der Weg ab der Kreuzung verworfen und neu gelegt. off: Meter im Weg, an denen die Fahrt bei 0 beginnt */
 const roam={id:'frei',name:'Freie Fahrt',closed:false,LEN:1/0,STEP:4.35,P:[],N:0,off:0,marks:[],nodes:[],seen:{},road:null},AHEAD=3600,LOCK=15;
@@ -2563,22 +2584,23 @@ self.leistungstest=async({zeigen,abbruch})=>{const res=[],wait=ms=>new Promise(o
 const film=dt=>on(probe.r,()=>{const d=probe.d+=10*dt,p=me.g.position;put(me,d,1.5,0);me.g.visible=true;me.step(dt,10,80);BOTS.forEach((b,i)=>{if(b.r.g.visible=i<6){put(b.r,d+5+i*6,i%2?2.5:.8,0);b.r.step(dt,10,80)}});for(const b of COME)if(b.r)b.r.g.visible=false;
  dirAt(d,Rt);at(d-6.2,eye);eye.x-=Rt.z*2;eye.z+=Rt.x*2;eye.y+=2.35;at(d+9,look);look.y+=1.1;C.position.copy(eye);C.lookAt(look);sky.position.copy(eye);world(dt,eye,d);shine(p);fleck()});
 const LAP=[]; // Steigungen der gewählten Strecke für die Schätzung in der Garage
-for(const q of TOURS)q.marks=PASS.flatMap(([n,d,,r=ring])=>{const p=on(r,()=>at(d)),o=[];q.P.forEach((a,i)=>{if(Math.hypot(a.x-p.x,a.z-p.z)<4&&!(i*q.STEP-(o.at(-1)?.[1]??-99)<50))o.push([n,i*q.STEP])});return o}).filter(m=>on(q,()=>at(m[1]-300).y<at(m[1]).y-6)).sort((a,b)=>a[1]-b[1]).filter((m,i,l)=>!i||m[1]-l[i-1][1]>250); // nur bergauf erreichte Höhen, welche Passhöhen auf der Strecke liegen
+const marksOf=q=>PASS.flatMap(([n,d,,r=ring])=>{const p=on(r,()=>at(d)),o=[];q.P.forEach((a,i)=>{if(Math.hypot(a.x-p.x,a.z-p.z)<4&&!(i*q.STEP-(o.at(-1)?.[1]??-99)<50))o.push([n,i*q.STEP])});return o}).filter(m=>on(q,()=>at(m[1]-300).y<at(m[1]).y-6)).sort((a,b)=>a[1]-b[1]).filter((m,i,l)=>!i||m[1]-l[i-1][1]>250); // nur bergauf erreichte Höhen, welche Passhöhen auf der Strecke liegen
+for(const q of TOURS){let m;if(q.late)Object.defineProperty(q,'marks',{get:()=>m??=marksOf(q)});else q.marks=marksOf(q)}
 const HOME=[ring,0,1];let depart=HOME; // Start der freien Fahrt: Straße, Punkt, Richtung
-isle={chart,tours:TOURS,open:roam,nearRoad,get now(){return way},
+isle={chart,tours:TOURS,trip,open:roam,nearRoad,get now(){return way},
  get spot(){return at(ride.d,new V3())}, // Ort des Fahrers für die Karte auf der Startseite
  here(){return course||ride.d<1?HOME:nearRoad(at(ride.d),dirAt(ride.d,new V3()))}, // wo der Fahrer gerade ist
  free(r,i,dir){depart=[r,i,dir];use(roam);freeAt(r,i,dir);this.fresh();gather()},
  use(id){if(id==='frei')return this.free(...depart);use(TOURS.find(q=>q.id===id)||TOURS[0]);this.fresh()},
  fresh(){LAP.length=0;startGate.visible=way!==roam;startGate.put(0);for(const c of chunks)c.k=undefined;wT=9;first=true;drawCourse()}};
-berge=self.bergwertung?.({cfg,fit,stats:()=>stats({...FIT,cm:fit.cm}),ride,live,konto,push,clock,dec,say:tellBerg,sound,tours:TOURS,roads,joints,roam,passes:PASS.map(([name,d,,r=ring])=>({name,p:on(r,()=>at(d).clone())})),towns:TOWNS,roadName,
+berge=self.bergwertung?.({cfg,fit,stats:()=>stats({...FIT,cm:fit.cm}),ride,live,konto,push,clock,dec,say:tellBerg,sound,tours:eager,roads,joints,roam,passes:PASS.map(([name,d,,r=ring])=>({name,p:on(r,()=>at(d).clone())})),towns:TOWNS,roadName,
  at:d=>at(d,_b),way:()=>way,course:()=>course,key:accounts.key('inselrunde-berge')});
-isle.use(cfg.tour);applySky();gather();
+isle.my=()=>my;isle.steady=(z,w)=>steady(z,w,0);isle.use(cfg.tour);applySky();gather();
 /* Orte fürs Sammelalbum: Der Fahrer ist da, wenn er näher als r Meter kommt */
 const xyz=p=>({x:p.x,y:p.y,z:p.z});
 const PLACES=[...TOWNS.map(t=>({name:t.name,kind:'ort',town:t.city?650:320,r:60,...xyz(on(t.on,()=>at(t.d)))})),...PASS.map(([name,d,,q=ring])=>({name,kind:'pass',r:35,...xyz(on(q,()=>at(d)))})),
  {name:'Leuchtturm',kind:'ort',r:60,...xyz(on(ring,()=>at(CAPE)))},{name:'Bergsee',kind:'ort',r:LAKE.r+90,x:LAKE.x,y:LAKE.y,z:LAKE.z}];
-const via=new Map(),route=name=>{if(!via.has(name)){const p=PLACES.find(q=>q.name===name);via.set(name,p?TOURS.filter(q=>q.P.some(a=>Math.hypot(a.x-p.x,a.z-p.z)<p.r)).sort((a,b)=>a.LEN-b.LEN)[0]:null)}const q=via.get(name);return q&&{name:q.name,len:q.LEN}}; // kürzeste Strecke dorthin
+const via=new Map(),route=name=>{if(!via.has(name)){const p=PLACES.find(q=>q.name===name);via.set(name,p?eager.filter(q=>q.P.some(a=>Math.hypot(a.x-p.x,a.z-p.z)<p.r)).sort((a,b)=>a.LEN-b.LEN)[0]:null)}const q=via.get(name);return q&&{name:q.name,len:q.LEN}}; // kürzeste Strecke dorthin
 isle.route=route;
 album=self.album?.({T,S,C,R,el,konto,ride,herd,beast,gulls,pods,landAt,ground,treesAt,coin,note,route,places:PLACES,lands:Object.entries(LANDS).flatMap(([k,L])=>L.map(l=>({id:l.id,name:l.name,where:{haupt:'auf der Hauptinsel',feuer:'auf der Feuerinsel',nord:l.wo||'im Nordland'}[k]}))),
  visit:(k,n)=>ziele?.visit(k,n),get cat(){return alley?.cat?.g.position},closed:()=>showStart(),heading:()=>Math.atan2(Rt.x,Rt.z),get me(){return me},get paused(){return paused},get lobby(){return lobby},get garage(){return garage}});
@@ -2600,7 +2622,7 @@ career=self.karriere?.({guests:()=>friends?.guests()||[],plain:b=>friends?.plain
  end:()=>way===roam&&!course?roam.nodes[0]?.d??pathEnd()-60:course?course.len-20:1/0, // so weit steht der Weg fest
  tops:()=>{if(course)return[];const l=way===roam?0:Math.floor(ride.d/LEN)*LEN;return way.marks.map(([n,d])=>[n,d+l])}, // Passhöhen in Metern der Fahrt
  line:d=>{if(d===null)noLine();else finishLine(d)},settled:()=>{chalkT=0},
- fit:()=>fit,name:()=>accounts.name,startWork:p=>startWork(p),berge:()=>self.__sim?.berge,tours:()=>TOURS,my:()=>my,way:()=>course?'':way.id,lobby:()=>lobby,rideTour:q=>rideTour(q),been:q=>been({id:q.id,name:q.name,len:q.LEN}).done,
+ fit:()=>fit,name:()=>accounts.name,startWork:p=>startWork(p),berge:()=>self.__sim?.berge,tours:()=>TOURS,my:()=>my,way:()=>course?'':way.id,lobby:()=>lobby,rideTour:q=>rideTour(q),been:q=>been({id:q.id,name:q.name,len:q.LEN}).done,groups:()=>picker.groups(TOURS.map(q=>({id:q.id,name:q.name,len:q.LEN,up:q.up,trip:trip(q)}))),
  wear:m=>{if((worn.muster||null)!==m){worn=m?{muster:m}:{};dress()}},
  hold:f=>{setPause(true);f();$('dCareer').addEventListener('close',()=>{if(!lobby&&!ride.done)setPause(false)},{once:true})}})||null; // Fahrt anhalten, solange das Fenster offen ist
 self.__sim.career=career;
@@ -2620,7 +2642,7 @@ const nearest=(r,x,z)=>on(r,()=>{const d=near(x,z),p=at(d);return{r,d,p,far:Math
 const roadAt=(x,z)=>roads.map(r=>nearest(r,x,z)).reduce((a,b)=>b.far<a.far?b:a);
 const jump=(x,z)=>{
   const{r,d,p}=roadAt(x,z);if(!course&&way===roam){restart();isle.free(r,Math.round(d/r.STEP),1);ride.test=true;return say('Gesprungen: '+roadName(r)+'. Diese Testfahrt zählt nicht. „Neu starten“ im Pausenmenü beginnt hier eine echte Fahrt.',8000)}
-  const all=TOURS.map(q=>nearest(q,p.x,p.z)),lim=Math.min(...all.map(h=>h.far))+12; // in Kurven an Kreuzungen liegen Strecken etwas neben der Straße
+  const all=(way.late?[...eager,way]:eager).map(q=>nearest(q,p.x,p.z)),lim=Math.min(...all.map(h=>h.far))+12; // in Kurven an Kreuzungen liegen Strecken etwas neben der Straße
   const ok=all.filter(h=>h.far<=lim),hit=!course&&ok.find(h=>h.r===way)||ok.reduce((a,b)=>b.r.LEN<a.r.LEN?b:a);
   restart();course=null;isle.use(hit.r.id);Object.assign(ride,{d:hit.d,test:true});gather();
   say('Gesprungen: '+(r.name||'Ringstraße')+', Strecke '+hit.r.name+'. Diese Testfahrt zählt nicht. „Neu starten“ im Pausenmenü beendet sie.',8000)};
@@ -2805,7 +2827,7 @@ const openGear=()=>{showGear();$('dTrain').showModal()},openSet=()=>{$('ftp2').v
 $('bTrain').onclick=fromMenu(openGear);$('bGear').onclick=openGear;$('bSet').onclick=fromMenu(openSet);$('bSetStart').onclick=openSet;
 /* Jedes Fenster hat oben denselben Kopf mit Titel und Schließen */
 const frame=d=>{if(d.querySelector('.dh'))return;const h=d.querySelector('h2'),x=document.createElement('button'),b=document.createElement('header');b.className='dh';x.textContent='✕';x.className='x';x.setAttribute('aria-label','Schließen');x.onclick=()=>d.close();h.before(b);b.append(h,x)};
-for(const id of['dTrain','dSet','dWork','dJump','dSky','dRides','dProg','dBerg','dKonto','dCareer','dAccounts'])frame($(id));
+for(const id of['dTrain','dSet','dWork','dRoute','dJump','dSky','dRides','dProg','dBerg','dKonto','dCareer','dAccounts'])frame($(id));
 for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close();
 $('ftp2').onchange=e=>{const i=e.target;$('ftp').value=i.value=cfg.ftp=clamp(+i.value||cfg.ftp,60,500);save()};
 for(const k of['real','ftp']){$(k).value=cfg[k];$(k).onchange=e=>{const i=e.target,v=clamp(+i.value||cfg[k],+i.min,+i.max);i.value=cfg[k]=v;save()}}
@@ -2971,9 +2993,9 @@ const trainings=workouts.picker({$,el,cfg,save,own:()=>own('plans'),rides:()=>ow
   start:p=>{$('dWork').close();if(ride.done)restart();startWork(p);if(paused&&!lobby)setPause(false);if(lobby)showStart();tell('Training „'+p.name+'“ läuft.')}});
 const listPlans=o=>trainings.refresh(o?.id);$('ftp').addEventListener('change',trainings.ftp);
 /* Streckenauswahl: Liste, Karte und Höhenprofil. Alle Strecken in einer Form, pts sind Punkte in gleichem Abstand */
-const asTour=q=>({id:q.id,name:q.name,info:q.info,len:q.LEN,up:q.up,pts:q.P,marks:q.marks||[],loop:true,far:q.P.some(p=>p.z<-3500),go:()=>rideTour(q)});
-const asGpx=r=>({id:r.id,name:r.name,info:'Eigene Strecke. Steigung und Höhe kommen aus der Datei, die Landschaft bleibt die Insel.',len:r.len,up:r.up,pts:r.x.map((x,i)=>({x,y:r.y[i],z:r.z[i]})),marks:[],gpx:true,go:()=>ridePath(makeCourse(r))});
-const SIZES=[['Kurz, bis 10 km',1e4],['Mittel, 10 bis 30 km',3e4],['Lang, 30 bis 60 km',6e4],['Sehr lang, über 60 km',1/0]];
+const asTour=q=>({id:q.id,name:q.name,info:q.info,len:q.LEN,up:q.up,max:q.max,get pts(){return q.P},get marks(){return q.marks||[]},trip:isle.trip(q),loop:true,far:q.legs.some(l=>!MAIN_ROADS.has(l[0])),go:()=>rideTour(q)});
+const MAIN_ROADS=new Set('ring,tal,ost,west,mauer,nord,see,alm,forst,hirsch,stadt,bruecke,feuer,krater'.split(',')); // Straßen auf dem Kartenbild der Hauptinsel
+const asGpx=r=>({id:r.id,name:r.name,info:'Eigene Strecke. Steigung und Höhe kommen aus der Datei, die Landschaft bleibt die Insel.',len:r.len,up:r.up,max:r.y.reduce((a,v)=>Math.max(a,v),-1/0),pts:r.x.map((x,i)=>({x,y:r.y[i],z:r.z[i]})),marks:[],gpx:true,go:()=>ridePath(makeCourse(r))});
 let routes=[],shown=null,whole=false,view=[0,0,1,1];
 const nowId=()=>course?course.id:isle?.now.id;
 /* Was bist du auf einer Strecke {id, name, len} schon gefahren? n: ganze Runden, part: weiteste angefangene Fahrt als Anteil, at: letzte Fahrt, best: gültige Bestzeit, done: mindestens einmal ganz.
@@ -2987,7 +3009,6 @@ const beenKind=z=>z.done?'voll':z.part?'teil':'neu';
 const beenMark=z=>el('i',{className:'been',textContent:'✓',ariaHidden:'true',hidden:!z.done}); // Haken nur für ganz gefahrene Strecken
 const beenBar=z=>{const b=el('i',{className:'pb',hidden:beenKind(z)!=='teil'});b.style.setProperty('--p',Math.max(3,z.part*100)+'%');return b};
 const beenLine=(z,tag='small',long)=>{const e=el(tag,{className:'bt '+beenKind(z),textContent:beenText(z,long)});if(beenKind(z)==='teil')e.append(beenBar(z));return e}; // mit Balken, solange die Strecke nicht ganz gefahren ist
-const BEEN=[[null,'Alle'],['neu','Neu'],['teil','Angefangen'],['voll','Gefahren']];let beenOnly=null; // Filter der Streckenauswahl
 const thin=(pts,n)=>{const k=Math.max(1,Math.floor(pts.length/n));return pts.filter((_,i)=>i%k===0||i===pts.length-1)};
 const line=(r,n)=>thin(r.pts,n).concat(r.loop?[r.pts[0]]:[]).map(p=>p.x.toFixed()+','+p.z.toFixed()).join(' ');
 const span=r=>{let x0=1/0,x1=-1/0,z0=1/0,z1=-1/0,lo=1/0,hi=-1/0;for(const p of r.pts){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);z0=Math.min(z0,p.z);z1=Math.max(z1,p.z);lo=Math.min(lo,p.y);hi=Math.max(hi,p.y)}return{x0,x1,z0,z1,lo,hi}};
@@ -2999,19 +3020,14 @@ const mini=(s,r)=>{ // kleine Übersicht: die ganze Karte mit dieser Strecke
   s.setAttribute('class','mini'+(r.gpx?' plain':r.far?' far':''));s.setAttribute('viewBox',b?`${(b.x0+b.x1-k)/2} ${(b.z0+b.z1-k)/2} ${k} ${k}`:`${c.x0} ${c.z0} ${c.x1-c.x0} ${c.z1-c.z0}`);
   s.innerHTML=[['#10303a',5],['#fff6e6',2.5]].map(([q,w])=>`<polyline points="${line(r,160)}" fill="none" stroke="${q}" stroke-width="${w}" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`).join('');return s};
 const svg=()=>document.createElementNS('http://www.w3.org/2000/svg','svg');
+/* Geschätzte Dauer bei lockeren 70 Prozent der Schwelle: Tempo in der Ebene, dazu Zeit für die Höhenmeter. Bergab kommt nur ein Teil davon zurück */
+const EASY=.7,minutes=r=>{const w=cfg.ftp*EASY,z=isle.my(),v=isle.steady(z,w)/3.6,m=(r.len/v+r.up*z.mass*9.81/(w*.97)*.62)/60;return Math.max(5,Math.round(m/5)*5)};
+const picker=auswahl({$,el,dec,cfg,save,chart:()=>isle.chart,line:beenLine,kind:beenKind,mark:beenMark,now:()=>nowId(),show:r=>showRoute(r),
+  draw(r,colour){const b=span(r),up=svg();up.setAttribute('viewBox','0 0 1000 100');up.setAttribute('preserveAspectRatio','none');up.setAttribute('aria-hidden','true');up.innerHTML=`<path d="${slopeShape(r,b.lo,Math.max(100,b.hi-b.lo),100)}" fill="${colour}"/>`;return{map:mini(svg(),r),profile:up}}});
 async function listRoutes(added){
-  if(!isle)return;if(added)beenOnly=null; // was gerade geladen wurde, soll zu sehen sein
-  $('bFree').setAttribute('aria-pressed',nowId()==='frei');
-  const tours=isle.tours.map(asTour).sort((a,b)=>a.len-b.len),mine=(await own('routes')).map(asGpx),top=Math.max(...tours.map(r=>span(r).hi)),out=[];routes=[...tours,...mine];let group='';for(const r of routes)r.been=been(r);
-  $('rBeen').replaceChildren(...BEEN.map(([k,t],i)=>{const n=routes.filter(r=>!k||beenKind(r.been)===k).length,b=el('button',{disabled:!n&&beenOnly!==k,onclick:async()=>{beenOnly=k;await listRoutes();$('rBeen').children[i].focus();$('rBeen').closest('.rlist').scrollTop=0}},t,el('small',{textContent:n}));b.setAttribute('aria-pressed',beenOnly===k);return b}));
-  for(const r of routes){const on=!beenOnly||beenKind(r.been)===beenOnly;
-    const g=r.gpx?'Eigene GPX-Strecken':SIZES.find(q=>r.len<q[1])[0];if(on&&g!==group)out.push(el('h4',{textContent:group=g}));
-    const b=r.gpx&&span(r),e=el('button',{className:'route',onclick:()=>showRoute(r),ondblclick:()=>r.go()},el('span',{className:'mi'},mini(svg(),r),beenMark(r.been)),el('span',{},r.name,el('small',{textContent:dec(r.len/1000)+' km · '+Math.round(r.up)+' Hm'+(r.id===nowId()?' · gewählt':'')}),...(beenText(r.been)?[beenLine(r.been)]:[])));
-    e.lastChild.insertAdjacentHTML('beforeend',`<svg class="up" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path d="${b?slopeShape(r,b.lo,Math.max(60,b.hi-b.lo),100):slopeShape(r,0,top,100)}" fill="#1c8c96"/></svg>`);
-    r.row=e;if(on)out.push(e)}
-  if(!out.length)out.push(el('p',{textContent:'Hier ist gerade keine Strecke.'}));
-  $('tourList').replaceChildren(...out);
-  if($('dRoute').open)showRoute(routes.find(r=>r.id===shown?.id)||routes.find(r=>r.id===nowId())||routes[0]);
+  if(!isle)return;$('bFree').setAttribute('aria-pressed',nowId()==='frei');
+  routes=[...isle.tours.map(asTour),...(await own('routes')).map(asGpx)];for(const r of routes){r.been=been(r);r.min=minutes(r)}
+  picker.refresh(routes,added);if($('dRoute').open)showRoute(routes.find(r=>r.id===shown?.id)||routes.find(r=>r.id===nowId())||routes[0]);
 }
 const climbRow=(c,first)=>{const g=berge.goals(c),t=berge.best(c,true),u=berge.best(c,false);return[first,dec(c.len/1000)+' km · '+dec(c.grade)+' %',clock(g.bronze),clock(g.silber),clock(g.gold),t?clock(t.t):u?clock(u.t)+' (Regler)':'–',medalTag(berge.medal(c))]};
 const CLIMBHEAD=['Anstieg','Länge','Bronze','Silber','Gold','Bestzeit','Medaille'];
@@ -3024,8 +3040,9 @@ function openBerge(){ // alle Anstiege der Inseln, die schwersten zuerst
     el('div',{className:'wide_'},table(CLIMBHEAD,l.map(c=>climbRow(c,c.name+' · Kat.\u00a0'+c.cat)))));
   if(!$('dBerg').open)$('dBerg').showModal();$('dBerg').scrollTop=0}
 function showRoute(r){
-  shown=r;for(const q of routes)q.row.setAttribute('aria-pressed',q===r);
-  $('rName').textContent=r.name;$('rInfo').textContent=dec(r.len/1000)+' km · '+Math.round(r.up)+' Höhenmeter · '+r.info;{const p=beenLine(r.been,'p',true);p.id='rDone';if(!p.textContent)p.textContent='Hier bist du noch nicht gefahren.';$('rDone').replaceWith(p)}
+  shown=r;picker.mark(r);
+  $('rName').textContent=r.name;$('rInfo').textContent=r.info;$('rFacts').replaceChildren(...[['Länge',dec(r.len/1000)+' km'],['Bergauf',Math.round(r.up)+' m'],['Dauer',picker.time(r.min)],['Höchster Punkt',Math.round(r.max)+' m']].map(([k,v])=>el('div',{},el('dt',{textContent:k}),el('dd',{textContent:v}))));
+  $('rWhere').textContent=(r.gpx?'':picker.where(r)+(r.trip.towns.length?', über '+r.trip.towns.join(', '):'')+'. ')+'Die Dauer gilt für lockere '+Math.round(cfg.ftp*EASY)+' Watt.';{const p=beenLine(r.been,'p',true);p.id='rDone';if(!p.textContent)p.textContent='Hier bist du noch nicht gefahren.';$('rDone').replaceWith(p)}
   $('rGo').textContent=underway()?'Neue Fahrt auf dieser Strecke':'Diese Strecke wählen';$('rDel').hidden=!r.gpx;$('rDel').textContent='Löschen';$('rAll').hidden=!!r.gpx;
   const b=span(r),high=Math.max(60,b.hi-b.lo);
   $('rProf').innerHTML=`<path d="${slopeShape(r,b.lo,high,400)}" fill="#1c8c96"/><line id="rLine" y1="0" y2="100" stroke="#ff5a3c" stroke-width="3" vector-effect="non-scaling-stroke"/>`;
@@ -3061,10 +3078,10 @@ $('rMap').onpointermove=$('rMap').onpointerdown=e=>{ // nächster Punkt der Stre
   shown.pts.forEach((p,i)=>{const d=(p.x-x)**2+(p.z-z)**2;if(d<m){m=d;j=i}});if(j>=0)pointAt(j/(shown.pts.length-1))};
 $('rAll').onclick=()=>{whole=!whole;$('rAll').setAttribute('aria-pressed',whole);$('rAll').textContent=whole?'Nur diese Strecke':'Ganze Karte';drawMap()};
 $('rGo').onclick=()=>shown?.go();
-$('rDel').onclick=async()=>{const b=$('rDel');if(b.textContent==='Löschen')return b.textContent='Wirklich löschen?';const id=shown.id;await drop('routes',id);forget(id);berge?.forget(id);shown=null;listRoutes()};
+$('rDel').onclick=async()=>{const b=$('rDel');if(b.textContent==='Löschen')return b.textContent='Wirklich löschen?';const id=shown.id;await drop('routes',id);forget(id);berge?.forget(id);shown=null;picker.toList();listRoutes()};
 new ResizeObserver(()=>{if($('dRoute').open)drawMap()}).observe($('rMap'));
 async function openRoutes(){
-  if(!isle)return;fileNote('','gpxMsg');$('dSet').close();shown=null;if(!$('dRoute').open)$('dRoute').showModal();await listRoutes();shown?.row.scrollIntoView({block:'center'});
+  if(!isle)return;fileNote('','gpxMsg');$('dSet').close();shown=null;$('dRoute').classList.remove('one');if(!$('dRoute').open)$('dRoute').showModal();await listRoutes();
   const c=isle.chart.sheets;for(const i of shown?.far?[0,1]:[1,0])if(!c[i].fine){c[i].fine=await c[i].sharpen();$('rRelief'+i)?.setAttribute('href',c[i].fine)}
 }
 $('bRoute2').onclick=fromMenu(openRoutes);$('bFree').onclick=()=>rideFree();
