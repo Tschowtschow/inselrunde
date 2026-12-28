@@ -26,7 +26,9 @@ const KINDS={
  turbo:{name:'Turbo',info:'20 Prozent mehr Kraft',secs:20,power:1.2,col:'#d43d6b',gut:w=>w>cfg.ftp*1.15,icon:'M12 2c4 3 5 8 3 13H9C7 10 8 5 12 2M9 12l-3 3v3l3-2M15 12l3 3v3l-3-2M12 18v4M12 8v.1'}};
 /* Lasso: Wer eingefangen ist, zieht mit bis zu PULL Watt und nimmt den Wind weg. Es reicht REACH Meter weit und springt weiter, sobald du vorbei bist */
 const REACH=35,PULL=60;let caught=null;
-const prey=()=>{let o=null;for(const b of bots){const g=b.d-ride.d;if(g>2.5&&g<REACH&&b.r.g.visible&&(!o||g<o.d-ride.d))o=b}return o};
+const group=new WeakMap(),inGroup=m=>{let b=group.get(m);if(!b)group.set(m,b={m,get name(){return m.name},get d(){return m.d},r:{g:new T.Object3D()}});return b}; // die Tempogruppe zeichnet alle auf einmal, deshalb hat dort niemand ein eigenes Modell
+const prey=()=>{let o=null,best=1e9;const test=(b,d)=>{const g=d-ride.d,far=Math.abs(g-10);if(g>2.5&&g<REACH&&far<best){best=far;o=b}}; // am liebsten jemand gut 10 Meter weiter vorn, dann lohnt sich der Zug
+ for(const b of bots)if(b.r.g.visible)test(b,b.d);for(const m of api.group())test(m,m.d);return o&&!o.r?inGroup(o):o};
 const COINS=15,LUCK=.15,ROLL=1.1; // Münzen statt Power-up, wie oft, Sekunden Auslosung
 const any=a=>a[Math.random()*a.length|0];
 const downhill=()=>{for(let d=ride.d+100;d<ride.d+3000;d+=100){const a=at(d,_p).y;if(at(d+400,_p).y<a-10)return true}return false}; // Schwergewicht gibt es nur, wenn bald eine Abfahrt kommt
@@ -131,7 +133,7 @@ const MAKE={
  /* Das Lasso kreist über dem Kopf, fliegt nach vorn und legt sich um den Vordermann */
  lasso(p){const m=std(0xf0c060,{roughness:.8}),n=18,rope=swarm(S,new T.CylinderGeometry(.03,.03,1,6),m,n),L=mesh(S,new T.TorusGeometry(.42,.035,8,30).rotateX(PI/2),m),was=new V3();p.userData.more=[rope,L];let who=null,since=0;rope.castShadow=true;
   const hat=mesh(p,new T.CylinderGeometry(.27,.29,.02,26),std(0x8a5a30,{roughness:.8}),0,1.66,.31),top=mesh(hat,new T.CylinderGeometry(.12,.145,.15,20),hat.material,0,.08,0);mesh(hat,new T.CylinderGeometry(.148,.15,.035,20),std(0x3a2416),0,.03,0);hat.scale.setScalar(.01);
-  return q=>{const b=q.mine?caught:q.prey;if(b&&b!==who){who=b;since=q.t}const g=who?.r.g,t=q.t-since,fly=ease((t-.75)/.45),o=ease(q.out*2);hat.scale.setScalar(Math.max(.01,boing(q.t/.7)*(1-o)));hat.rotation.set(.12,0,.03*Math.sin(q.t*5));
+  return q=>{const b=q.mine?caught:q.prey;if(b&&b!==who){who=b;since=q.t}if(who?.m)api.put(who.r,who.m.d,who.m.x,0);const g=who?.r.g,t=q.t-since,fly=ease((t-.75)/.45),o=ease(q.out*2);hat.scale.setScalar(Math.max(.01,boing(q.t/.7)*(1-o)));hat.rotation.set(.12,0,.03*Math.sin(q.t*5));
    _a.set(.22,.98,.5).applyMatrix4(p.matrixWorld);const a=q.t*11;_b.set(.25+Math.cos(a)*.25,2.05,.3+Math.sin(a)*.25).applyMatrix4(p.matrixWorld);
    if(g&&fly){was.set(0,1.12,-.05);g.updateMatrix();was.applyMatrix4(g.matrix)}if(fly)_b.lerp(was,fly);_b.y+=Math.sin(fly*PI)*1.2;
    L.position.copy(_b);L.rotation.set(fly<1?.25*Math.sin(a):.1,a*(1-fly),fly<1?.25*Math.cos(a):0);L.scale.setScalar(Math.max(.01,(1.25-.3*fly)*q.u*(1-o)));const far=_a.distanceTo(_b),sag=.05+far*.02*(1+Math.sin(q.t*3)*.4)+(1-fly)*.1;
