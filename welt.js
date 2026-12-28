@@ -13,8 +13,12 @@ const LAENDER=[
  {id:'karst',x:14800,z:-20300,a:6300,b:5400,k:.6},
  {id:'canyon',x:24600,z:-15800,a:7200,b:6300,k:.62},
  {id:'wueste',x:25200,z:-7400,a:7400,b:4300,k:.6},
- {id:'riesen',x:15800,z:-29200,a:7600,b:4500,k:.6}];
+ {id:'riesen',x:15800,z:-29200,a:7600,b:4500,k:.6},
+ {id:'main',x:9700,z:-6250,a:2150,b:1650,k:.85}];
 const SALZ={x:28300,z:-9900,r:1750,y:9}; // der Salzsee, eine vollkommen ebene Fläche im Osten der Wüste
+/* Der Main teilt die Insel Mainland. In der Stadt läuft er schnurgerade, mit Kanten auf dem 9-m-Raster des Geländes, draußen in weiten Bögen. fluss: 0 an Land, 1 im Flussbett */
+const MAIN={x0:8650,x1:10790,z:-6102,r:54};
+const fluss=(x,z)=>{if(z<-7300||z>-5000||x<6900||x>12400)return 0;const o=Math.max(MAIN.x0-x,x-MAIN.x1,0),t=smooth(o,0,700);return smooth(MAIN.r+o*.03-Math.abs(z-MAIN.z-t*170*Math.sin(o/420)),0,9)};
 const RAND={x0:-23500,z0:-34500,x1:33500,z1:-2700};
 const gelaende=({fbm,noise,hash})=>{
  const form={
@@ -35,6 +39,8 @@ const gelaende=({fbm,noise,hash})=>{
   wueste:(x,z,m)=>{const u=(x*.42+z*.91)/470+noise(x/1300,z/1300)*2.6+noise(x/420,z/420)*.5,t=u-Math.floor(u),d=t<.72?t/.72:(1-t)/.28,A=smooth(noise(x/2100+5,z/2100),.2,.75),h=9*smooth(m,0,.05)+smooth(m,.02,.1)*(6+30*fbm(x/2300,z/2300)+(8+40*A)*d*d*(3-2*d));
    const e=Math.hypot(x-SALZ.x,z-SALZ.z)-SALZ.r-(noise(x/260,z/260)-.5)*420;return mix(SALZ.y-4,h,smooth(e,0,420))},
   // Riesenwald: weiche, runde Hügel
+  // Mainland: Felder und kleine Hügel, um die Stadt herum eben
+  main:(x,z,m)=>1.7+(4+46*fbm(x/700+5,z/700)**2)*smooth(m,.05,.3)*smooth(Math.max(Math.abs(x-9700)-1150,-7000-z,z+5780),0,450),
   riesen:(x,z,m)=>smooth(m,.01,.1)*(8+70*fbm(x/800+3,z/800))+smooth(m,.12,.4)*170*Math.pow(fbm(x/1900+9,z/1900+2),1.3)};
  const W=LAENDER.map(()=>0);
  return(x,z,alt)=>{const[m0,h0]=alt(x,z),n=(fbm(x/2600+3,z/2600+8)-.5)*.62;let M=m0,any=false;
@@ -42,7 +48,7 @@ const gelaende=({fbm,noise,hash})=>{
   if(!any)return h0;if(M<-.04)return-16;
   const base=-16+20*smooth(M,-.04,.012);let s=0,h=0,w=smooth(m0-M,-.17,0);if(w){s=w;h=w*(h0-(m0<-.04?-16:-16+20*smooth(m0,-.04,.012)))}
   for(let i=0;i<LAENDER.length;i++){w=smooth(W[i]-M,-.17,0);if(w){s+=w;h+=w*form[LAENDER[i].id](x,z,W[i])}}
-  return base+h/s}};
+  const f=fluss(x,z);return f?mix(base+h/s,Math.min(base+h/s,-5),f):base+h/s}};
 /* Aus Stützpunkten [x, z, Höhe] wird eine Punktreihe im Abstand von etwa 4,35 m mit geglätteter Höhe, wie trace in index.html, nur viel schneller */
 const spur=(q,closed,V3)=>{const n=q.length,fx=[],fz=[],fy=[],s=[0],at=i=>closed?q[(i+n)%n]:i<0?[2*q[0][0]-q[1][0],2*q[0][1]-q[1][1],q[0][2]]:i>=n?[2*q[n-1][0]-q[n-2][0],2*q[n-1][1]-q[n-2][1],q[n-1][2]]:q[i],D=(a,b)=>Math.max(1e-4,Math.sqrt(Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])));
  for(let i=0,e=closed?n:n-1;i<e;i++){const a=at(i-1),b=at(i),c=at(i+1),d=at(i+2),r=D(a,b),t=D(b,c),u=D(c,d),k=[0,1,2].map(j=>{const m=((b[j]-a[j])/r-(c[j]-a[j])/(r+t)+(c[j]-b[j])/t)*t,o=((c[j]-b[j])/t-(d[j]-b[j])/(t+u)+(d[j]-c[j])/u)*t;return[b[j],m,-3*b[j]+3*c[j]-2*m-o,2*b[j]-2*c[j]+m+o]}),l=Math.max(2,Math.round(t*t/9));
@@ -63,12 +69,13 @@ const LANDS=[
  {id:'kegelberge',strasse:'#ece4cc',name:'Kegelberge',wo:'bei den Kegelbergen',herds:['storch','capybara','kuh'],at:[[9800,-20500],[17800,-21500],[12000,-23500],[16800,-16500],[11000,-17200]],grass:['#8fb84a','#a9c050','#6fa044'],rock:'#93a08c',high:1.15,dens:.8,felder:['#8fc04a','#b8cc5a','#6fae7a','#7fb8a0','#c9b84a'],trees:[['leaf',.5,['#c0e0a0','#a8d090']],['bunt',.3,['#fbd9e3','#f7b9cf','#ffffff']],['palm',.2]],flowers:['#ff9ec4','#ffffff'],bloom:.5},
  {id:'canyonland',strasse:'#f0b698',name:'Canyonland',wo:'im Canyonland',herds:['kamel','strauss','leguan'],at:[[24600,-17000],[21000,-17500],[28500,-17500],[24000,-13500]],grass:['#c98a5c','#b9744c','#d9a878'],rock:'#d0693a',high:.5,halm:.35,dens:.3,bunt:1,trees:[['bush',.7,['#9a9450','#b8a45a','#7f8848']],['pine',.2,['#7c8848','#8a9450']],['dead',.1]],flowers:['#ffb03c','#e2452c'],bloom:.7},
  {id:'duenen_',strasse:'#f4dcae',name:'Dünenmeer',wo:'im Dünenmeer',herds:['kamel','leguan','strauss'],at:[[24000,-6800],[21000,-7500],[28500,-6500],[30500,-9000]],grass:['#e2bd7c','#d8ae6a','#eccb90'],rock:'#d9a86a',high:.5,halm:.1,dens:.12,trees:[['palm',.45],['bush',.35,['#a8a05a','#8f9450']],['dead',.2]],flowers:['#ffd23e'],bloom:.9},
+ {id:'mainland',name:'Mainland',wo:'am Main',herds:['pferd','kuh','fuchs'],at:[[9700,-6300],[8500,-6300],[10900,-6200]],grass:['#6f9a45','#5a8a3c','#94aa58'],rock:'#a89c8c',high:1,dens:.8,felder:['#d9b65a','#7fae3c','#e8c81c','#a8c050'],trees:[['leaf',.7,['#c0e0a0','#a8d090','#d0dc98']],['birch',.15],['bush',.15]],flowers:['#ffffff','#e2452c','#ffd23e'],bloom:.5},
  {id:'salzsee',strasse:'#fff6ec',name:'Salzsee',wo:'im Dünenmeer',herds:['flamingo','kamel'],at:[[28300,-9900]],grass:['#ece6dc','#f4f0ea','#dcd4cc'],rock:'#e8dccb',high:.3,halm:.03,dens:.02,trees:[['bush',1,['#c08a6a','#b89a6a']]],flowers:['#f6b8c0'],bloom:.95}];
 /* Orte an den Straßen. f: Lage als Anteil der Stützpunkte, c: Farben der Häuser */
 const WEISS=['#ffffff','#f7eede','#cfe4ea','#f4e0c8'],BUNT=['#c8432e','#e0a02c','#f4efe4','#3f6f94','#7a9a5c'],LEHM=['#d9a46a','#c98a54','#e8c08a','#b9744c'],HOLZ=['#b98a5a','#a87848','#d0b088','#8f6a44'];
 const ORTE=[['Perlmutt','lagune',.04,22,WEISS,1],['Korallenhaven','lagune',.42,20,WEISS],['Muschelsand','lagune',.72,14,WEISS],['Skarvik','fjorde',.05,20,BUNT],['Trollhaven','fjorde',.4,18,BUNT],['Nebelvik','fjorde',.68,16,BUNT,1],['Almsund','troll',.55,10,BUNT],
  ['Frosthaven','polar',.02,20,BUNT],['Station Nordlicht','polar',.45,12,['#e0702c','#f4efe4','#3f6f94']],['Robbensund','polar',.78,14,BUNT],['Wurzelheim','wald',.2,18,HOLZ],['Glimmerbach','wald',.62,16,HOLZ],['Moosbruck','mammut',.5,10,HOLZ],
- ['Laternental','kegel',.05,22,HOLZ],['Drachenstein','kegel',.45,18,HOLZ],['Teehausen','tee',.5,14,HOLZ],['Kupferschlucht','canyon',.2,16,LEHM],['Roter Stein','canyon',.62,16,LEHM],['Palmenoase','duenen',.12,20,LEHM],['Dünenrand','duenen',.5,14,LEHM],['Salzhütten','salz',.55,9,LEHM]];
+ ['Laternental','kegel',.05,22,HOLZ],['Drachenstein','kegel',.45,18,HOLZ],['Teehausen','tee',.5,14,HOLZ],['Kupferschlucht','canyon',.2,16,LEHM],['Roter Stein','canyon',.62,16,LEHM],['Palmenoase','duenen',.12,20,LEHM],['Dünenrand','duenen',.5,14,LEHM],['Salzhütten','salz',.55,9,LEHM],['Frankfurt','mainring',.22,0,WEISS,0,700]]; // Frankfurt baut frankfurt.js
 /* Strecken, gleiche Form wie TOURS in index.html. start: [Straße, Anteil der Stützpunkte] */
 const STRECKEN=[
  {id:'w-lagune',name:'Lagunenring',info:'Von Insel zu Insel über das helle Wasser, völlig flach',start:['lagune',.04],legs:[['lagune']]},
@@ -92,6 +99,9 @@ const STRECKEN=[
  {id:'w-duenen',name:'Dünenring',info:'Auf und ab über die langen Dünenkämme',start:['duenen',.12],legs:[['duenen']]},
  {id:'w-karawane',name:'Karawanenweg',info:'Von der Oase ans Meer und durch die Dünen zurück',start:['duenen',.12],legs:[['karawane','karawanesued','karawanenord'],['duenen','karawanenord','karawanesued',1]]},
  {id:'w-salz',name:'Salzseerunde',info:'Schnurgerade über den weißen Salzsee',start:['salz',.55],legs:[['salz','salzwest','salzost'],['duenen','salzost','karawanenord',1],['karawane','karawanenord','salzwest']]},
+ {id:'w-skyline',name:'Skyline-Runde',info:'Durch Frankfurt: Hochhäuser, Alte Oper und beide Mainufer',start:['anlagenring',.1],legs:[['anlagenring','mainbruecke','ostend'],['mainring','ostend','mainbruecke',1]]},
+ {id:'w-mainufer',name:'Mainufer',info:'Über zwei Brücken um den Main, mit Blick auf die Skyline',start:['mainring',.2],legs:[['mainring']]},
+ {id:'w-apfelwein',name:'Apfelweinrunde',info:'Von der Nordlandküste nach Frankfurt und über das Pinienkap zurück',start:['apfelwein',.3],legs:[['apfelwein','apfelwest','gallus'],['mainring','gallus','mainbruecke',1],['anlagenring','mainbruecke','taunustor'],['feldberg','taunustor','feldbergkap'],['kap','feldbergkap','kapsued'],['kueste','kapsued','apfelwest',-1]]},
  {id:'w-insel',name:'Inselspringen',info:'Fjordheim, Lagune, Fjordland und über den Sund zurück',start:['perlen',.4],legs:[['perlen','perltor','perlkai'],['lagune','perlkai','schaerkai',-1],['schaeren','schaerkai','schaeren'],['fjorde','schaeren','sundkai',1],['sund','sundkai','sundtorwest'],['kueste','sundtorwest','perltor',1]]},
  {id:'w-nordwest',name:'Vom Fjord ins Eis',info:'Über den Sund ins Fjordland und an der Eiskante zurück',start:['sund',.3],legs:[['sund','sundtorwest','sundkai'],['fjorde','sundkai','kantewest',1],['kante','kantewest','kanteost'],['polar','kanteost','eiskai',-1],['eisweg','eiskai','eistor2'],['kueste','eistor2','sundtorwest',1]]},
  {id:'w-laternen',name:'Laternenfahrt',info:'Eis, Kegelberge und Pinienkap an einem Tag',start:['eisweg',.4],legs:[['eisweg','eistor2','eiskai'],['polar','eiskai','laterntor',-1],['laternen','laterntor','laternkai'],['kegel','laternkai','pinienkai',-1],['pinien','pinienkai','pinientor'],['kap','pinientor','kapnord'],['kueste','kapnord','eistor2',1]]},
@@ -99,9 +109,9 @@ const STRECKEN=[
  {id:'w-seide',name:'Seidenstraße',info:'Vom Pinienkap durch den Canyon zu den Kegelbergen',start:['morgen',.3],legs:[['morgen','morgentor','morgenkai'],['canyon','morgenkai','stufenkai',1],['stufen','stufenkai','stufentor'],['kegel','stufentor','pinienkai',1],['pinien','pinienkai','pinientor'],['kap','pinientor','morgentor']]},
  {id:'w-welt',name:'Weltumrundung',info:'Durch alle Länder, die längste Strecke der Welt',start:['perlen',.4],legs:[['perlen','perltor','perlkai'],['lagune','perlkai','schaerkai',1],['schaeren','schaerkai','schaeren'],['fjorde','schaeren','kantewest',1],['kante','kantewest','kanteost'],['polar','kanteost','nebeltor',1],['nebel','nebeltor','nebelwald'],['wald','nebelwald','bambustor',1],['bambus','bambustor','bambuskai'],['kegel','bambuskai','stufentor',1],['stufen','stufentor','stufenkai'],['canyon','stufenkai','oasentor',1],['oase','oasentor','oasenkai'],['duenen','oasenkai','oasenkai',1],['oase','oasenkai','oasentor'],['canyon','oasentor','morgenkai',1],['morgen','morgenkai','morgentor'],['kap','morgentor','kapsued'],['kueste','kapsued','perltor',-1]]}];
 const stelle=(id,f)=>{const r=[...WELT.ringe,...WELT.strassen].find(r=>r.id===id),p=r.pts[Math.round(f*(r.pts.length-1))];return[p[0],p[1]]};
-const orte=()=>ORTE.map(([name,road,f,n,c,church])=>{const[x,z]=stelle(road,f);return{name,road,x,z,a:120+n*4,b:120+n*4,n,r:130+n*5,c,church}}),strecken=()=>[...STRECKEN,...WELT.runden].map(q=>({...q,start:stelle(...q.start)}));
-const KARTE={x0:-24500,z0:-35200,x1:34500,z1:2700,bild:'welt-karte.webp?v=20261229a'}; // fertiges Kartenbild, siehe werkzeug/welt/karte.mjs
+const orte=()=>ORTE.map(([name,road,f,n,c,church,weit=120])=>{const[x,z]=stelle(road,f);return{name,road,x,z,a:weit+n*4,b:weit+n*4,n,r:130+n*5,c,church}}),strecken=()=>[...STRECKEN,...WELT.runden].map(q=>({...q,start:stelle(...q.start)}));
+const KARTE={x0:-24500,z0:-35200,x1:34500,z1:2700,bild:'welt-karte.webp?v=20261230c'}; // fertiges Kartenbild, siehe werkzeug/welt/karte.mjs
 const GEBIETE=[['Lagune und Fjorde',{x0:-24500,z0:-27500,x1:2500,z1:-3500}],['Weißland',{x0:-9500,z0:-32500,x1:11500,z1:-16500}],['Riesenwald und Kegelberge',{x0:5500,z0:-34500,x1:26500,z1:-13500}],['Canyon und Dünen',{x0:12500,z0:-23000,x1:34500,z1:-2700}]];
-const NAMEN=[['Lagune',-14500,-7300],['Fjordland',-15500,-20500],['Weißland',1200,-24500],['Riesenwald',15500,-29500],['Kegelberge',13500,-20000],['Canyonland',25000,-17000],['Dünenmeer',25500,-6300],['Nordland',200,-9500],['Pinienkap',12300,-10700],['Hauptinsel',1200,0]].map(([name,x,z])=>({name,x,z})); // Beschriftung der ganzen Welt
-self.WELT={spur,LANDS,NAMEN,KARTE,GEBIETE,orte,strecken,ringe:[],strassen:[],runden:[],LAENDER,SALZ,RAND,gelaende};
+const NAMEN=[['Lagune',-14500,-7300],['Fjordland',-15500,-20500],['Weißland',1200,-24500],['Riesenwald',15500,-29500],['Kegelberge',13500,-20000],['Canyonland',25000,-17000],['Dünenmeer',25500,-6300],['Nordland',200,-9500],['Pinienkap',12300,-10700],['Frankfurt',9700,-5000],['Hauptinsel',1200,0]].map(([name,x,z])=>({name,x,z})); // Beschriftung der ganzen Welt
+self.WELT={spur,LANDS,NAMEN,KARTE,GEBIETE,orte,strecken,ringe:[],strassen:[],runden:[],LAENDER,SALZ,RAND,gelaende,fluss,MAIN};
 })();
