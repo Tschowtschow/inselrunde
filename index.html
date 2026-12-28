@@ -212,7 +212,7 @@ body.jubel .low>:not(#msg){display:none!important}body.jubel *{cursor:pointer}
 .mini{display:block;height:64px;aspect-ratio:var(--chart,1.5);max-width:110px;border-radius:8px;background:var(--sea) var(--relief,none) center/100% 100% no-repeat}
 .mini.plain{background:#86b04e}.mini.far{--relief:var(--relief2)}
 .rview{display:flex;flex-direction:column;gap:8px;min-height:0;padding:0 0 16px 18px;border-left:2px solid #f3dfbd;overflow:hidden}
-.rview h3{margin:0 0 6px}#rName{margin:0;font-size:26px;line-height:1.15}#rWhere{margin-bottom:10px!important}#rFacts{display:grid;grid-template-columns:repeat(4,auto);gap:4px 14px;margin:0}#rFacts dt{font-size:14px}#rFacts dd{margin:0;font-size:19px;font-weight:700;line-height:1.2}#rWhere{font-size:15px}.rview p{margin:0}
+.rview h3{margin:0 0 6px}#rName{margin:0;font-size:26px;line-height:1.15}#rWhere{margin-bottom:10px!important}#rFacts{display:grid;grid-template-columns:repeat(4,auto);gap:4px 14px;margin:0}#rFacts dt{font-size:14px}#rFacts dd{margin:0;font-size:19px;font-weight:700;line-height:1.2}#rWhere{font-size:15px}#rQuelle{font-size:12px;line-height:1.35;opacity:.75;margin-top:10px!important}.rview p{margin:0}
 #rMap{flex:1 1 0;min-height:140px;width:100%;display:block;border-radius:14px;background:var(--sea);touch-action:none}
 #rMap text{font-weight:700;fill:var(--ink);stroke:var(--paper);paint-order:stroke;stroke-linejoin:round;text-anchor:middle}
 .rprof{position:relative}.rprof svg{display:block;width:100%;height:84px}
@@ -447,7 +447,7 @@ body.garage #hud{visibility:hidden}
     <div id="tourList"></div>
     <label class="wide" style="margin-top:16px">Eigene Strecke laden (.gpx)<input id="gpx" type="file" accept=".gpx,.xml"></label>
     <p id="gpxMsg" role="status" hidden></p></div>
-  <div class="rview"><button id="rBack">‹ Zur Liste</button><div class="rhead"><h3 id="rName"></h3><p id="rInfo"></p><p id="rDone" class="bt"></p><p id="rBonus" class="bonus" hidden></p></div><dl id="rFacts"></dl>
+  <div class="rview"><button id="rBack">‹ Zur Liste</button><div class="rhead"><h3 id="rName"></h3><p id="rInfo"></p><p id="rDone" class="bt"></p><p id="rBonus" class="bonus" hidden></p></div><dl id="rFacts"></dl><p id="rQuelle" hidden></p>
     <svg id="rMap" role="img"></svg>
     <div class="rprof"><svg id="rProf" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"></svg><input id="rAt" type="range" min="0" max="1000" value="0" aria-label="Punkt auf der Strecke"></div>
     <p id="rRead"></p><div id="rMore"><p id="rWhere"></p><div id="rBerg"></div><div id="rGeist"></div></div>
@@ -1074,7 +1074,8 @@ if(self.WELT?.ringe.length){const B=self.BERUEHMT||{};RINGS.push(...WELT.ringe,.
 /* Das berechnete Gelände bleibt im Browser liegen, der nächste Start spart sich die Rechnung. mark ändert sich mit jedem Zeichen in diesem Skript,
    eine neue Version der App rechnet also immer neu. Ohne Speicher läuft alles wie beim ersten Start */
 const store=(()=>{
-  const src=document.currentScript?.textContent,n=901*601;let mark=0;if(src)for(let i=0;i<src.length;i++)mark=Math.imul(mark,31)+src.charCodeAt(i)|0;
+  const src=document.currentScript&&document.currentScript.textContent+document.querySelector('script[src^="welt.js"]')?.src,n=901*601; // Straßen und Gelände der weiten Welt ändern sich mit der Nummer hinter welt.js
+ let mark=0;if(src)for(let i=0;i<src.length;i++)mark=Math.imul(mark,31)+src.charCodeAt(i)|0;
   const open=()=>new Promise((ok,no)=>{const q=indexedDB.open('inselrunde-welt',1);q.onupgradeneeded=()=>q.result.createObjectStore('land');q.onsuccess=()=>ok(q.result);q.onerror=q.onblocked=()=>no(q.error)});
   const use=async(mode,f)=>{const d=await open();try{return await new Promise((ok,no)=>{const t=d.transaction('land',mode),q=f(t.objectStore('land'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)})}finally{d.close()}};
   return{
@@ -1123,11 +1124,14 @@ const tour=q=>{ // setzt eine Strecke aus Abschnitten und Abbiegebögen zusammen
   for(let i=0,j=0;i<N;i++){const d=i/N*LEN;while(L[j+1]<=d)j++;P.push(new V3().lerpVectors(pts[j],pts[(j+1)%pts.length],(d-L[j])/(L[j+1]-L[j])))}
   Object.assign(q,{P,N,LEN,STEP:LEN/N,closed:true})}
  q.up=q.P.reduce((a,p,i)=>a+Math.max(0,q.P[(i+1)%q.N].y-p.y),0);q.max=Math.max(...q.P.map(p=>p.y));return q};
-for(const q of TOURS)tour(q);
+/* Strecken aus der Liste SPAET liegen ganz auf Straßen und Anstiegen anderer Strecken und bauen ihren Verlauf ebenfalls später */
+const spaet=self.SPAET||{};for(const q of TOURS)if(!spaet[q.id])tour(q);
 /* Die Strecken aus strecken.js bauen ihren Verlauf erst beim ersten Zugriff auf P, sonst dauert der Start länger. LEN und up stehen in der Datei. Nur die zuletzt gebauten bleiben im Speicher */
-const recent=[];for(const s of self.STRECKEN||[])if(s.legs.every(([r,a,b])=>byId[r]&&joints[a]&&joints[b])){let t=null;
+const recent=[],late=s=>{let t=null;
  const q={id:s.id,name:s.name,info:s.info,legs:s.legs,LEN:s.len,up:s.up,max:s.max,closed:true,late:true,get N(){return Math.round(s.len/4.35)},get STEP(){return s.len/this.N},
-  get P(){if(!t){t=tour({legs:s.legs,start:s.start}).P;recent.push({q,drop(){t=null}});for(let i=0;recent.length>8&&i<recent.length-1;)recent[i].q===way?i++:recent.splice(i,1)[0].drop()}return t}};TOURS.push(q)}
+  get P(){if(!t){t=tour({legs:s.legs,start:s.start}).P;recent.push({q,drop(){t=null}});for(let i=0;recent.length>8&&i<recent.length-1;)recent[i].q===way?i++:recent.splice(i,1)[0].drop()}return t}};return q};
+TOURS.forEach((q,i)=>{const l=spaet[q.id];if(l)TOURS[i]=Object.assign(late({...q,len:l[0],up:l[1],max:l[2]}),q.beruehmt&&{beruehmt:true})});
+for(const s of self.STRECKEN||[])if(s.legs.every(([r,a,b])=>byId[r]&&joints[a]&&joints[b]))TOURS.push(late(s));
 const eager=TOURS.filter(q=>!q.late); // jede Straße liegt auf mindestens einer dieser Strecken
 const trip=q=>{ // wo eine Strecke entlangführt: Meter je Straße, Orte und Pässe. Kommt ohne den Verlauf aus
  const roads={},names=[],spots=[];for(const[id,a,b,d=1]of q.legs||[]){const r=byId[id],pos=j=>!j?0:joints[j].host===r?joints[j].i:joints[j].end?r.N-1:0,i=pos(a),j=pos(b),dir=r.closed?d:j>i?1:-1,n=r.closed?((j-i)*dir+r.N)%r.N||r.N:Math.abs(j-i);
@@ -1608,7 +1612,8 @@ const steinig=(r,i)=>{const w=r.whole||r,f=(i+(r.first||0))/w.N;return w.pflaste
 const stein=k=>{const t=steinM??={b:[],t:tex(paint(512,512,(g,w,h)=>{g.fillStyle='#4b4740';g.fillRect(0,0,w,h);const R=16,hoch=h/R;
  for(let j=0;j<R;j++){let x=-rnd()*20;const first=x;while(x<first+w-8){const b=Math.min(28+rnd()*18,first+w-x),v=112+rnd()*66|0;for(const o of[0,w]){g.fillStyle=`rgb(${v},${v*.97|0},${v*.92|0})`;g.beginPath();g.roundRect(x+o+1.5,j*hoch+1.5,b-3,hoch-3,8);g.fill();g.fillStyle='rgba(255,250,235,.16)';g.beginPath();g.ellipse(x+o+b*.45,j*hoch+hoch*.4,b*.3,hoch*.22,0,0,7);g.fill()}x+=b}}grain(g,w,h,30)}))};t.t.repeat.set(2,4);return t.b[k]??=frost(std(0xffffff,{map:t.t,bumpMap:t.t,bumpScale:1.4,roughness:.92,...under(2*k)}),'all')};
 /* In der weiten Welt nimmt der Asphalt die Farbe des Landes an: rötlich im Canyon, sandig in den Dünen. hues: eine Farbe je Punkt */
-const hues=P=>P.map(p=>{const c=[0,0,0];for(const[l,w]of lands(p.x,p.z)){const t=l.t??=l.strasse?new T.Color(l.strasse):new T.Color(1,1,1);c[0]+=t.r*w;c[1]+=t.g*w;c[2]+=t.b*w}return c}),hued=m=>m.hued??=(()=>{const c=m.clone();c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;c.vertexColors=true;return c})();
+const hues=P=>{const S=8,one=p=>{const c=[0,0,0];for(const[l,w]of lands(p.x,p.z)){const t=l.t??=l.strasse?new T.Color(l.strasse):new T.Color(1,1,1);c[0]+=t.r*w;c[1]+=t.g*w;c[2]+=t.b*w}return c}; // alle 35 m gerechnet, dazwischen gemischt
+ const o=[];for(let i=0;i<P.length+S;i+=S)o.push(one(P[Math.min(i,P.length-1)]));return P.map((_,i)=>{const a=o[i/S|0],b=o[(i/S|0)+1],t=i%S/S;return[mix(a[0],b[0],t),mix(a[1],b[1],t),mix(a[2],b[2],t)]})},hued=m=>m.hued??=(()=>{const c=m.clone();c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;c.vertexColors=true;return c})();
 let tarmac;const tarO={map:roadT,roughness:.86,bumpMap:roadT,bumpScale:.6,onBeforeCompile:asphalt},under=k=>({polygonOffset:true,polygonOffsetFactor:0,polygonOffsetUnits:k-6}),grav=frost(std(0xffffff,{map:gravT,roughness:1}),'all');
 {const face=[[-4,0,0],[0,.05,.5],[4,0,1]],edges=[[[-5.6,-.5,0],[-4.5,-.08,.6],[-4,0,1]],[[4,0,0],[4.5,-.08,.4],[5.6,-.5,1]]],side=roads.map((_,k)=>frost(std(0xffffff,{...tarO,...under(2*k)}),'road')),low=frost(std(0xffffff,{map:gravT,roughness:1,...under(6)}),'all'), // an Kreuzungen liegt oben, wer den kleineren Rang hat
   plainT=tex(paint(256,256,(g,w,h)=>{g.fillStyle='#69696a';g.fillRect(0,0,w,h);for(let i=0;i<60;i++){const v=rnd()<.5?70:140;g.fillStyle=`rgba(${v},${v},${v},.05)`;wrapDot(g,w,h,rnd()*w,rnd()*h,20+rnd()*50)}grain(g,w,h,52)})),plain=roads.map((_,k)=>std(0xffffff,{map:plainT,roughness:.86,...under(2*k+1)}));
@@ -3154,7 +3159,7 @@ const trainings=workouts.picker({$,el,cfg,save,own:()=>own('plans'),rides:()=>ow
   start:startPlan,plan:()=>plan?.card()});
 const listPlans=o=>trainings.refresh(o?.id);$('ftp').addEventListener('change',trainings.ftp);
 /* Streckenauswahl: Liste, Karte und Höhenprofil. Alle Strecken in einer Form, pts sind Punkte in gleichem Abstand */
-const asTour=q=>({id:q.id,name:q.name,info:q.info,len:q.LEN,up:q.up,max:q.max,get pts(){return q.P},get marks(){return q.marks||[]},trip:isle.trip(q),loop:true,far:q.legs.some(l=>!MAIN_ROADS.has(l[0])),go:()=>rideTour(q)});
+const asTour=q=>({id:q.id,name:q.name,info:q.info,quelle:q.beruehmt?BERUEHMT.quelle:'',len:q.LEN,up:q.up,max:q.max,get pts(){return q.P},get marks(){return q.marks||[]},trip:isle.trip(q),loop:true,far:q.legs.some(l=>!MAIN_ROADS.has(l[0])),go:()=>rideTour(q)});
 const MAIN_ROADS=new Set('ring,tal,ost,west,mauer,nord,see,alm,forst,hirsch,stadt,bruecke,feuer,krater'.split(',')); // Straßen auf dem Kartenbild der Hauptinsel
 const asGpx=r=>({id:r.id,name:r.name,info:'Eigene Strecke. Steigung und Höhe kommen aus der Datei, die Landschaft bleibt die Insel.',len:r.len,up:r.up,max:r.y.reduce((a,v)=>Math.max(a,v),-1/0),pts:r.x.map((x,i)=>({x,y:r.y[i],z:r.z[i]})),marks:[],gpx:true,go:()=>ridePath(makeCourse(r))});
 let routes=[],shown=null,whole=false,view=[0,0,1,1];
@@ -3202,7 +3207,7 @@ function openBerge(){ // alle Anstiege der Inseln, die schwersten zuerst
   if(!$('dBerg').open)$('dBerg').showModal();$('dBerg').scrollTop=0}
 function showRoute(r){
   shown=r;picker.mark(r);
-  $('rName').textContent=r.name;$('rInfo').textContent=r.info;$('rFacts').replaceChildren(...[['Länge',dec(r.len/1000)+' km'],['Bergauf',Math.round(r.up)+' m'],['Dauer',picker.time(r.min)],['Höchster Punkt',Math.round(r.max)+' m']].map(([k,v])=>el('div',{},el('dt',{textContent:k}),el('dd',{textContent:v}))));
+  $('rName').textContent=r.name;$('rInfo').textContent=r.info;$('rQuelle').textContent=r.quelle||'';$('rQuelle').hidden=!r.quelle;$('rFacts').replaceChildren(...[['Länge',dec(r.len/1000)+' km'],['Bergauf',Math.round(r.up)+' m'],['Dauer',picker.time(r.min)],['Höchster Punkt',Math.round(r.max)+' m']].map(([k,v])=>el('div',{},el('dt',{textContent:k}),el('dd',{textContent:v}))));
   $('rWhere').textContent=(r.gpx?'':picker.where(r)+(r.trip.towns.length?', über '+r.trip.towns.join(', '):'')+'. ')+'Die Dauer gilt für lockere '+Math.round(cfg.ftp*EASY)+' Watt.';{const p=beenLine(r.been,'p',true);p.id='rDone';if(!p.textContent)p.textContent='Hier bist du noch nicht gefahren.';$('rDone').replaceWith(p)}
   $('rBonus').hidden=!r.bonus;if(r.bonus)$('rBonus').textContent=r.bonus.got?'✓ Bonus im '+isle.bonus.month()+' geholt':'Bonusstrecke im '+isle.bonus.month()+': +'+coin(r.bonus.n);
   $('rGo').textContent=underway()?'Neue Fahrt auf dieser Strecke':'Diese Strecke wählen';$('rDel').hidden=!r.gpx;$('rDel').textContent='Löschen';$('rAll').hidden=!!r.gpx;
