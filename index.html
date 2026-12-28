@@ -370,7 +370,7 @@ body.garage #hud{visibility:hidden}
       <div class="bar" id="duB"><button id="duYes" class="go">Annehmen<small aria-hidden="true">J</small></button><button id="duNo">Ablehnen<small aria-hidden="true">N</small></button></div>
     </div>
     <div class="wo" id="berg" role="group" aria-label="Bergwertung" hidden>
-      <div class="stats"><b id="beT"></b><span id="beS"></span><span id="beM"></span><span id="beL" hidden></span></div><div class="lane" aria-hidden="true"><i id="beBar"></i></div></div>
+      <div class="stats"><b id="beT"></b><span id="beS"></span><span id="beM"></span><span id="beL" hidden></span><span id="beN" hidden></span></div><div class="lane" aria-hidden="true"><i id="beBar"></i></div></div>
     <div class="wo" id="tempo" role="group" aria-label="Tempogruppe" hidden>
       <div class="stats"><b id="teT"></b><span id="teG"></span><span id="teP"></span></div><div class="lane" aria-hidden="true"><i id="teBar"></i></div><div class="bar" id="teB" hidden><button id="teGo">Wieder anschließen</button></div></div>
     <div class="turn" id="turn" hidden><b id="turnIn"></b><div id="turnGo"></div></div>
@@ -405,7 +405,7 @@ body.garage #hud{visibility:hidden}
   <label class="set"><span><b>Steigung am Trainer</b> <span id="realOut"></span><small>Bei 100 % bremst der Trainer wie der echte Berg. Das Tempo im Spiel bleibt gleich.</small></span><input id="real" type="range" min="0" max="100" step="10" value="50"></label>
   <label class="set"><span><b>Geisterfahrer</b><small>Deine Bestzeit oder die eines Freundes fährt durchscheinend mit, auf ganzen Runden, an Sprints und an Anstiegen</small></span><input id="geist" type="checkbox"></label>
   <h3>Unterwegs</h3>
-  <label class="set"><span><b>Kleine Wettkämpfe</b><small>Aus heißt: einfach nur fahren. Keine Trikots, Sprints, Duelle, Aufträge und keine Zeitjagd am Berg. Bestzeiten und Medaillen zählen still weiter.</small></span><input id="wettkampf" type="checkbox"></label>
+  <label class="set"><span><b>Kleine Wettkämpfe</b><small>Aus heißt: einfach nur fahren. Keine Trikots, Sprints, Duelle, Aufträge und keine Zeitjagd am Berg. Bestzeiten, Medaillen und Stammfahrer zählen still weiter.</small></span><input id="wettkampf" type="checkbox"></label>
   <label class="set"><span><b>Sprint- und Bergtrikots</b><small>Wer an einem Sprint oder Anstieg die beste Zeit hat, trägt das Trikot</small></span><input id="wTrikots" type="checkbox"></label>
   <label class="set"><span><b>Ortsschildsprints</b><small>Mitfahrer fordern dich ab und zu zum Sprint heraus</small></span><input id="sprints" type="checkbox"></label>
   <label class="set"><span><b>Zufallsereignisse</b><small>Lieferaufträge, Ausreißer und Wetterumschwünge</small></span><input id="events" type="checkbox"></label>
@@ -509,8 +509,8 @@ body.garage #hud{visibility:hidden}
 <script src="album.js?v=20270101h"></script>
 <script src="publikum.js?v=20270101h"></script>
 <script src="nordstadt.js?v=20270101h"></script>
-<script src="bergwertung.js?v=20270101h"></script>
-<script src="wertung.js?v=20270101h"></script>
+<script src="bergwertung.js?v=20270101s"></script>
+<script src="wertung.js?v=20270101s"></script>
 <script src="liga.js?v=20270101h"></script>
 <script src="rundfahrt.js?v=20270101h"></script>
 <script src="kapitel.js?v=20270101h"></script>
@@ -520,14 +520,15 @@ body.garage #hud{visibility:hidden}
 <script src="insel.js?v=20270101i"></script>
 <script src="geist.js?v=20270101h"></script>
 <script src="abschnittsgeist.js?v=20270101h"></script>
+<script src="stammfahrer.js?v=20270101s"></script>
 <script src="powerups.js?v=20270101h"></script>
 <script src="formkurve.js?v=20270101h"></script>
 <script src="leistungskurve.js?v=20270101h"></script>
-<script src="loeschen.js?v=20270101m"></script>
+<script src="loeschen.js?v=20270101s"></script>
 <script src="karriere.js?v=20270101h"></script>
 <script src="ereignisse.js?v=20270101h"></script>
 <script src="treffen.js?v=20270101h"></script>
-<script src="freunde.js?v=20270101h"></script>
+<script src="freunde.js?v=20270101s"></script>
 <script src="workouts.js?v=20270101m"></script>
 <script src="ftptest.js?v=20270101h"></script>
 <script src="mitwachsen.js?v=20270101m"></script>
@@ -584,7 +585,7 @@ let my=stats();cfg.bike=+my.bike.toFixed(2);
 const save=()=>{try{localStorage.setItem(accounts.key('inselrunde'),JSON.stringify(cfg))}catch{}};
 const ride={d:0,v:5,t:0,up:0,lapT:0,last:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[],climbs:[],trainings:[],test:false,echt:null,skill:false,kraft:false}; /* echt: Tempo, Meter und Höhenmeter ohne die Fähigkeiten des Charakters, nur wenn sie in dieser Fahrt gegolten haben. skill: gelten sie gerade? lapSkill: in dieser Runde? kraft und lapKraft: dasselbe für Power-ups, siehe powerups.js. echt.skill und echt.kraft: was davon kam in dieser Fahrt vor? */ // climbs: gefahrene Bergwertungen; test: nach einem Sprung, zählt und speichert nichts; real, lapReal: Sekunden mit echtem Trainer, gesamt und in dieser Runde; trace: Meter in der Runde, siehe Geist
 let ziele=null, plan=null, tests=null, wachsen=null, album=null, insel=null, gast=null, powerups=null, form=null, kurve=null; // Aufgaben (aufgaben.js) und Sammelalbum (album.js)
-let course=null, isle=null, berge=null, wertung=null, jagd=null, relax=()=>{}, work=null, restart=()=>{}, emote=()=>{}, jubel=null, jubilate=async()=>{}, answer=()=>false, career=null, drawCourse=()=>{};
+let course=null, isle=null, berge=null, wertung=null, jagd=null, stamm=null, relax=()=>{}, work=null, restart=()=>{}, emote=()=>{}, jubel=null, jubilate=async()=>{}, answer=()=>false, career=null, drawCourse=()=>{};
 const live={trainer:false,w:0,cad:0,hr:0,at:0,hrAt:0};
 let paused=true, lobby=true, ready=false, dropped=false, cam=0, msgTimer; // lobby: die Startseite ist offen
 const say=(t,ms=5000)=>{if(lobby)return void($('sMsg').textContent=t);$('msg').textContent=t;$('msg').hidden=false;clearTimeout(msgTimer);if(ms)msgTimer=setTimeout(()=>$('msg').hidden=true,ms)};
@@ -649,6 +650,7 @@ const AWARDS=[
  {id:'berge',name:'Bergwertungen',unit:'mit Medaille geschafft',value:z=>z.climbs,steps:[[1,50],[5,100],[15,250],[30,500]]},
  {id:'gold',name:'Goldene Gipfel',unit:'mal Gold am Berg',value:z=>z.gold,steps:[[1,100],[5,250],[15,600]]},
  {id:'sprint',name:'Ortsschildsprints',unit:'gewonnen',value:z=>z.sprints,steps:[[1,50],[5,100,'muster:sprint'],[10,200],[25,400]]},
+ {id:'stamm',name:'Stammfahrer',unit:'Abschnitte mit Titel',value:z=>z.regular,steps:[[1,50],[5,150],[15,400]]},
  {id:'aufgaben',name:'Aufgaben',unit:'geschafft',value:z=>z.tasks,steps:[[5,50],[25,150],[100,400],[250,800]]},
  {id:'serie',name:'Serie',unit:'Tage mit einer Tagesaufgabe in Folge',value:z=>z.streak,steps:[[3,50],[7,100],[14,200],[30,500],[60,1000]]},
  {id:'album',name:'Sammelalbum',unit:'Entdeckungen',value:z=>z.album,steps:[[5,50],[15,100],[30,200],[50,400],[75,800]]},
@@ -663,7 +665,7 @@ const konto=(()=>{
  const note=(n,text,id)=>{k.coins+=n;k.earned+=n;const o=id&&k.book.find(b=>b.id===id);if(o)o.n+=n;else k.book=[{t:Date.now(),n,text,...(id?{id}:{})},...k.book].slice(0,60)};
  const need=l=>150*l*(l-1),level=()=>{let l=1;while(need(l+1)<=k.earned)l++;return l},news=[]; // need: Münzen, die man für ein Level insgesamt verdient haben muss; news: noch nicht gemeldete Erfolge
  const week=t=>{const d=new Date(+t);return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5+3)/7)}; // fortlaufende Nummer der Woche ab Montag
- const totals=()=>{const L=Object.entries(k.rides),z={n:L.length,d:0,t:0,up:0,kj:0,far:0,long:0,high:0,weeks:0,now:0,tours:Object.keys(cfg.bests).filter(b=>b.endsWith('+trainer')).length,sprints:num(cfg.sprint?.won),climbs:num(k.counts.berge),gold:num(k.counts.gold),fast:num(k.counts.sprinttrikot),tasks:num(k.counts.aufgabe),streak:num(k.counts.serie),album:num(k.counts.album),rivals:num(k.counts.rivale),events:num(k.counts.ereignis)};
+ const totals=()=>{const L=Object.entries(k.rides),z={n:L.length,d:0,t:0,up:0,kj:0,far:0,long:0,high:0,weeks:0,now:0,tours:Object.keys(cfg.bests).filter(b=>b.endsWith('+trainer')).length,sprints:num(cfg.sprint?.won),climbs:num(k.counts.berge),gold:num(k.counts.gold),fast:num(k.counts.sprinttrikot),regular:num(k.counts.stamm),tasks:num(k.counts.aufgabe),streak:num(k.counts.serie),album:num(k.counts.album),rivals:num(k.counts.rivale),events:num(k.counts.ereignis)};
   for(const[,r]of L){z.d+=num(r.d);z.t+=num(r.t);z.up+=num(r.up);z.kj+=num(r.kj);z.far=Math.max(z.far,num(r.d));z.long=Math.max(z.long,num(r.t));z.high=Math.max(z.high,num(r.up))}
   let run=0,last;for(const w of[...new Set(L.map(([id])=>week(id)))].sort((a,b)=>a-b)){run=w-last===1?run+1:1;last=w;z.weeks=Math.max(z.weeks,run)}if(week(Date.now())-last<=1)z.now=run;return z}; // weeks: längste Serie, now: laufende Serie
  const review=()=>{const z=totals();for(const a of AWARDS)for(const[goal,n,gift]of a.steps){const id=a.id+':'+goal;if(Object.hasOwn(k.badges,id)||a.value(z)<goal)continue;
@@ -2637,7 +2639,7 @@ const showTurn=()=>{const q=!course&&way===roam&&!lobby?gate_():null,m=q?q.d+TUR
   $('turnIn').textContent='Kreuzung in '+(m<1000?Math.round(m/10)*10+' m':dec(m/1000)+' km');[...$('turnGo').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===q.sel))};
 self.steer=n=>{const q=!course&&way===roam&&!paused?gate_():null;if(!q)return;peek=performance.now()+4000;const k=clamp(q.sel+n,0,q.opts.length-1);if(k!==q.sel){choose(k);sound.ping('gang')}showTurn()}; // -1 weiter links, 1 weiter rechts
 /* Bergwertung (bergwertung.js): kurz vor dem Anstieg die Zielzeit für Gold, danach die Medaille, die bei diesem Tempo herauskommt */
-const showBerg=()=>{const free=!lobby&&$('duel').hidden&&$('event')?.hidden!==false&&!self.turnOpen,z=free&&wertung?.now(),q=!z&&free&&berge?.now(),far=m=>m<1000?Math.round(m/10)*10+' m':dec(m/1000)+' km';$('berg').hidden=!q&&!z;if(z)return showSprint(z,far);if(!q)return;const{c}=q,name=c.name+(q.run?'':' in '+far(q.left));
+const showBerg=()=>{const free=!lobby&&$('duel').hidden&&$('event')?.hidden!==false&&!self.turnOpen,z=free&&wertung?.now(),q=!z&&free&&berge?.now(),far=m=>m<1000?Math.round(m/10)*10+' m':dec(m/1000)+' km';$('berg').hidden=!q&&!z;const abs=z?!z.run&&z.s:q&&!q.run&&q.c;$('beN').hidden=!abs||!stamm;if(abs&&stamm)$('beN').textContent=stamm.label(abs);if(z)return showSprint(z,far);if(!q)return;const{c}=q,name=c.name+(q.run?'':' in '+far(q.left));
   if($('beT').textContent!==name)$('beT').textContent=name;$('beBar').style.left=q.part*100+'%';
   $('beS').textContent=q.run?'noch '+far(q.left)+' · '+clock(q.t):far(c.len)+' · '+dec(c.grade)+' % · Kategorie '+c.cat;
   const on=q.run&&q.part>.08,m=on?q.m:'gold';$('beM').className='medal '+(on&&q.gap<0?'':m);$('beM').textContent=on?q.gap<0?Math.ceil(-q.gap)+' s hinter Bronze':berge.LABEL[m]+'-Kurs, '+Math.floor(q.gap)+' s Reserve':'Gold unter '+clock(berge.goals(c).gold);
@@ -2764,17 +2766,20 @@ isle={chart,tours:TOURS,trip,bonus,open:roam,nearRoad,get now(){return way},
  use(id){if(id==='frei')return this.free(...depart);use(TOURS.find(q=>q.id===id)||TOURS[0]);this.fresh()},
  fresh(){LAP.length=0;startGate.visible=way!==roam;startGate.put(0);for(const c of chunks)c.k=undefined;wT=9;first=true;drawCourse()}};
 berge=self.bergwertung?.({cfg,fit,stats:()=>stats({...FIT,cm:fit.cm}),ride,live,konto,push,clock,dec,say:tellBerg,sound,tours:eager,roads,joints,roam,passes:PASS.map(([name,d,,r=ring])=>({name,p:on(r,()=>at(d).clone())})),towns:TOWNS,roadName,
- at:d=>at(d,_b),way:()=>way,course:()=>course,key:accounts.key('inselrunde-berge'),still:()=>cfg.wettkampf===false,geist:(o,r)=>jagd?.done(o,r)||'',trikot:(r,c)=>wertung?.climb(r,c)||''});
+ at:d=>at(d,_b),way:()=>way,course:()=>course,key:accounts.key('inselrunde-berge'),still:()=>cfg.wettkampf===false,geist:(o,r)=>(jagd?.done(o,r)||'')+(stamm?.ride(o.c,r)||''),trikot:(r,c)=>wertung?.climb(r,c)||''});
 /* Sprint- und Bergtrikots liegen in wertung.js. Fehlt die Datei, bleiben nur die Medaillen */
 wertung=berge&&self.wertung?.({T,cfg,ride,live,konto,push,clock,dec,sound,borders,berge,at,dirAt,roadName,el:(...a)=>el(...a),ui:()=>charts,road:(r,d)=>on(r,()=>at(d,new V3())),
  end:()=>way===roam?pathEnd():1/0,say:(t,ms)=>duel?setTimeout(()=>lobby||say(t,ms),7500):say(t,ms), // erst das Ergebnis des Duells
  line:d=>{if(duel||career?.b||career?.racing)return;chalkT=0;if(!chalk.visible||arch.userData.d!==d){finishLine(d);arch.put(d);arch.visible=true;arch.userData.d=d}},
- geist:(o,r)=>jagd?.done(o,r)||'',jagd:()=>jagd,cfgSave:()=>save(),racing:()=>!!career?.racing||!!friends?.busy,boosted:()=>!!ride.kraft||!!ride.zug,hold:t=>career?career.hold(t):1,rivals:()=>career?career.CAST.map(c=>({...c,w:career.k.r[c.id].w})):[],
+ geist:(o,r)=>jagd?.done(o,r)||'',jagd:()=>jagd,stamm:()=>stamm,cfgSave:()=>save(),racing:()=>!!career?.racing||!!friends?.busy,boosted:()=>!!ride.kraft||!!ride.zug,hold:t=>career?career.hold(t):1,rivals:()=>career?career.CAST.map(c=>({...c,w:career.k.r[c.id].w})):[],
  friends:()=>friends?.saved()||[],news:()=>friends?.news(),closed:()=>showStart(),wear:m=>{if((worn.muster||null)===m)return;worn=m?{muster:m}:{};reshirt()},enable:()=>{contest(true);cfg.trikots=$('wTrikots').checked=true;save()},
  get work(){return work},get course(){return course}})||null;
 /* Geister an Sprints und Anstiegen liegen in abschnittsgeist.js */
 jagd=wertung&&self.abschnittsgeist?.({cfg,ride,live,dec,clock,save:()=>save(),sprint:()=>wertung?.live,climbs:()=>berge.open,ahead:()=>berge.plan,find:id=>wertung?.byId.get(id)?.[1],known:(id,t)=>!!wertung?.known(id,t),
  friends:()=>friends?.saved()||[],news:id=>friends?.ghost(id),busy:()=>!!work||lobby||!!career?.racing||!!friends?.busy})||null;
+/* Stammfahrer: Wer einen Abschnitt am häufigsten fährt, siehe stammfahrer.js */
+stamm=wertung&&self.stammfahrer?.({konto,ride,el:(...a)=>el(...a),ui:()=>charts,find:id=>wertung?.byId.get(id)?.[1],rides:()=>own('rides'),friends:()=>friends?.saved()||[],news:()=>friends?.news(),
+ rivals:()=>career?.CAST||[],shown:()=>cfg.wettkampf!==false&&!work&&!career?.racing&&!friends?.busy})||null;
 isle.my=()=>my;isle.steady=(z,w)=>steady(z,w,0);isle.use(cfg.tour);applySky();gather();
 /* Orte fürs Sammelalbum: Der Fahrer ist da, wenn er näher als r Meter kommt */
 const xyz=p=>({x:p.x,y:p.y,z:p.z});
@@ -2819,7 +2824,7 @@ pack=self.tempogruppe?.({T,S,C,cfg,save,ride,live,konto,el:(...a)=>el(...a),$,ri
  frei:()=>!career?.busy&&!friends?.busy,ende:()=>course?course.len+400:way===roam?pathEnd()-20:1/0,schluss:()=>course?course.len:1/0,get lobby(){return lobby},get garage(){return garage},get vorn(){return faceCam>0}})||null;self.__sim.pack=pack;
 $('bTempo').hidden=$('bTempo2').hidden=!pack;$('bTempo').onclick=()=>pack.oeffne();$('bTempo2').onclick=fromMenu(()=>pack.oeffne());
 /* Mit Freunden fahren liegt in freunde.js. Fehlt die Datei, fährt man allein */
-friends=self.freunde?.({bots:BOTS,clock,tours:()=>TOURS,table:(...a)=>charts.table(...a),cda:(f,kg)=>stats({...FIT,...f},kg).cda,best:()=>({...myBest(),z:wertung?.times()||{}}),segment:(id,t)=>!!wertung?.known(id,t),jagd:()=>jagd,T,S,C,ride,el,note,clamp,dec,at,dirAt,bend,dot,MAP,FIT,EMOTES,wearing,drop,colourOf,fromMenu,choices:{...PARTS,...LOOKS},fit:()=>({...fit,...worn}),kg:()=>cfg.kg,closed:()=>showStart(),
+friends=self.freunde?.({bots:BOTS,clock,tours:()=>TOURS,table:(...a)=>charts.table(...a),cda:(f,kg)=>stats({...FIT,...f},kg).cda,best:()=>({...myBest(),z:wertung?.times()||{},n:stamm?.counts()||{}}),segment:(id,t)=>!!wertung?.known(id,t),section:id=>!!wertung?.byId.has(id),jagd:()=>jagd,T,S,C,ride,el,note,clamp,dec,at,dirAt,bend,dot,MAP,FIT,EMOTES,wearing,drop,colourOf,fromMenu,choices:{...PARTS,...LOOKS},fit:()=>({...fit,...worn}),kg:()=>cfg.kg,closed:()=>showStart(),
  say:(...a)=>say(...a),sound,emote:n=>emote(n),work:()=>work,startWork:p=>startWork(p),groups:()=>picker.groups(TOURS.map(q=>({id:q.id,name:q.name,len:q.LEN,up:q.up,trip:trip(q)}))),
  halt(f){setPause(true);f();$('dFreunde').addEventListener('close',()=>{if(!lobby&&!ride.done)setPause(false)},{once:true})}, // Fahrt anhalten, solange das Fenster offen ist
  start(q){career?.disarm();keepRide();course=null;cfg.tour=q.id;save();isle.use(q.id);restart();ride.v=0;career?.clear();if(lobby)$('sGo').click()}, // an die Startlinie einer Strecke
@@ -3098,7 +3103,7 @@ async function discard(r){
   try{saved=await box('rides','readonly',b=>b.get(r.id));if(saved)await drop('rides',r.id)}
   catch(e){console.warn('Löschen:',e);if(saved)return say('Die Fahrt konnte nicht gelöscht werden: '+(e?.message||'Speicher gesperrt'),9000)}
   const was=wipe?.state(),booked=wipe?.changes(r.id);if(saved&&booked)saved.booked=booked;
-  const{lost=0,open=[],old=false}=wipe?.revert({...r,...saved})||{};
+  const{lost=0,open=[],old=false}=wipe?.revert({...r,...saved})||{};stamm?.drop({...r,...saved});
   if(strip()){save();dress()}
   const text=['Fahrt gelöscht.'];
   if(old&&(r.laps?.some(l=>l.rec)||r.climbs?.some(c=>c.rec||c.fresh)))text.push('Bestzeiten und Medaillen daraus bleiben, weil sie vor dem Einbau des Löschens entstanden sind.');
@@ -3494,8 +3499,8 @@ async function openSum(r,kept,mid=false){ // mid: mitten in der Fahrt, direkt na
     ...tr.flatMap(o=>planned(o,r)),el('h3',{textContent:'Verlauf der Fahrt'}),...graphs(r,D),
     ...(peaks.length?[el('h3',{textContent:'Beste Abschnitte'}),table(['Dauer','Diese Fahrt','W/kg',...(kept?['Bisher am besten']:[])],peaks)]:[]),
     ...(r.laps?.length?[el('h3',{textContent:'Runden'}),table(['Runde','Zeit'],r.laps.map((l,i)=>[i+1+'',[clock(l.t),...(l.rec?[el('span',{className:'neu',textContent:'Bestzeit'})]:[]),...(l.kraft?[el('span',{className:'neu',textContent:'mit Power-up'})]:[])]]))]:[]),
-    ...(r.climbs?.length?[el('h3',{textContent:'Bergwertungen'}),table(['Anstieg','Zeit','Ergebnis'],r.climbs.map(c=>[c.name,[clock(c.t),...(c.rec?[el('span',{className:'neu',textContent:'Bestzeit'})]:[])],[medalTag(c.medal,c.trainer),...(c.trikot?[' ',wertung?.tag('berg')||'']:[])]]))]:[]),
-    ...(r.sprints?.length?[el('h3',{textContent:'Sprints'}),table(['Sprint','Zeit','Ergebnis'],r.sprints.map(c=>[c.name,[dec(c.t)+' s ',...(c.rec?[el('span',{className:'neu',textContent:'Bestzeit'})]:[])],c.trikot&&wertung?wertung.tag('sprint'):'–']))]:[]),
+    ...(r.climbs?.length?[el('h3',{textContent:'Bergwertungen'}),table(['Anstieg','Zeit','Ergebnis'],r.climbs.map(c=>[c.name,[clock(c.t),...(c.rec?[el('span',{className:'neu',textContent:'Bestzeit'})]:[])],[medalTag(c.medal,c.trainer),...(c.trikot?[' ',wertung?.tag('berg')||'']:[]),...(c.stamm&&stamm?[' ',stamm.tag()]:[])]]))]:[]),
+    ...(r.sprints?.length?[el('h3',{textContent:'Sprints'}),table(['Sprint','Zeit','Ergebnis'],r.sprints.map(c=>[c.name,[dec(c.t)+' s ',...(c.rec?[el('span',{className:'neu',textContent:'Bestzeit'})]:[])],c.trikot&&wertung||c.stamm&&stamm?[c.trikot&&wertung?wertung.tag('sprint'):'',' ',c.stamm&&stamm?stamm.tag():'']:'–']))]:[]),
     el('h3',{textContent:'Zeit in den Leistungsbereichen'}),...ZONES.map(([name,hi],i)=>{const lo=i?Math.round(ZONES[i-1][1]*D.ftp):0,bar=el('i');bar.style.width=D.zone[i]/Math.max(...D.zone)*100+'%';if(!D.zone[i])bar.style.visibility='hidden';
       return el('div',{className:'zone'},el('span',{},name,el('small',{textContent:hi===1/0?' ab '+lo+' W':i?' '+lo+'–'+(Math.ceil(hi*D.ftp)-1)+' W':' bis '+(Math.ceil(hi*D.ftp)-1)+' W'})),el('span',{},bar),el('span',{textContent:clock(D.zone[i])+' · '+Math.round(D.zone[i]/all*100)+' %'}))}),
     el('p',{textContent:`Bereiche und Belastung rechnen mit einer Schwellenleistung von ${D.ftp} Watt. Belastung 100 entspricht einer Stunde an der Schwelle. Bei der gewichteten Leistung zählen harte Abschnitte stärker.`}));
