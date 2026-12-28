@@ -39,9 +39,9 @@ Jede Datei beginnt mit einem Kommentar, der erklärt, was sie tut und wie `index
 | Tiere | `tiere.js`, `tiere-formen.js` |
 | Karriere und Rennen | `karriere.js`, `kampagne.js`, `kapitel.js`, `faehigkeiten.js`, `jochen.js`, `liga.js`, `rundfahrt.js`, `rennen.js` |
 | Strecken und Streckenauswahl | `strecken.js`, `auswahl.js` |
-| Trainings | `workouts.js`, Trainingsplan in `plan.js` |
+| Trainings | `workouts.js`, Trainingsplan in `plan.js`, FTP-Tests in `ftptest.js` |
 | Sammeln und Aufgaben | `album.js`, `aufgaben.js`, `bergwertung.js`, `eastereggs.js`, `ereignisse.js`, `insel.js` |
-| Freunde und Geist | `freunde.js`, `geist.js`, `trystero.js` |
+| Freunde und Geist | `freunde.js`, `geist.js`, `abschnittsgeist.js`, `trystero.js` |
 | Power-ups an Torbögen | `powerups.js` |
 | Accounts und Fahrten löschen | `accounts.js`, `loeschen.js` |
 | Grafikstufen und Leistung | `leistung.js` |
