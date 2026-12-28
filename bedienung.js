@@ -54,7 +54,7 @@ self.kartenzoom=(svg,{grenze,eng=1000,sicht,tippen,rollt=false,knoepfe=[]})=>{
   const n=halte({...z,x:z.x+x*z.w*.18,y:z.y+y*z.h*.18},b);if(Math.hypot(n.x-z.x,n.y-z.y)<z.w*.002)return;e.preventDefault();setz(n,true)}); // am Rand geht es mit den Pfeilen zum nächsten Knopf
 
  const huelle=document.createElement('div'),leiste=document.createElement('div');huelle.className='kz';leiste.className='kzb';
- for(const[t,name,f]of[['+','Karte vergrößern',()=>mal(1.8)],['−','Karte verkleinern',()=>mal(1/1.8)],...knoepfe]){const k=document.createElement('button');k.type='button';k.textContent=t;k.title=name;k.setAttribute('aria-label',name);k.onclick=f;leiste.append(k)}
+ for(const[t,name,f]of[['+','Karte vergrößern',()=>mal(1.8)],['−','Karte verkleinern',()=>mal(1/1.8)],...knoepfe]){const k=document.createElement('button');k.type='button';k.textContent=t;if(/[+−]/.test(t))k.className='lupe';k.title=name;k.setAttribute('aria-label',name);k.onclick=f;leiste.append(k)}
  svg.replaceWith(huelle);huelle.append(svg,leiste);
  return svg.karte={zeige,mal,passe,ganz,get sicht(){return z}}};
 

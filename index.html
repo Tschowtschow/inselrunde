@@ -38,7 +38,7 @@ button.go{background:var(--hot);color:#2a0a02}
 @media(max-width:699px) and (orientation:portrait){#bigMap{aspect-ratio:4/5}#dJump{width:calc(100vw - 20px);padding:18px}#dJump .dh{margin:-18px -18px 12px;top:-18px}#mapBar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#mapBar button{flex:none}}
 /* Buchstabe, der den Knopf drückt. Nur, wo es eine Maus und damit wohl eine Tastatur gibt */
 @media(hover:hover) and (pointer:fine){[data-taste]{position:relative}[data-taste]::after{content:attr(data-taste);position:absolute;right:8px;top:8px;display:grid;place-content:center;width:22px;height:22px;border-radius:6px;background:var(--paper);box-shadow:inset 0 0 0 1.500px #10303a55;font-size:13px;font-weight:700;line-height:1;color:var(--ink)}.line[data-taste]::after{position:static;flex:none;margin-left:auto}#sTop [data-taste]::after{display:none}}
-@media(hover:none){.dh::before{content:"";position:absolute;left:50%;top:5px;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:#10303a40}}
+@media(hover:none){.kzb .lupe{display:none}.dh::before{content:"";position:absolute;left:50%;top:5px;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:#10303a40}}
 #mapBar button[aria-pressed=true]{background:var(--ink);color:#fff}
 #bigMap text{font-weight:700;fill:#10303a;stroke:#fff6e6;paint-order:stroke;text-anchor:middle;pointer-events:none}
 #rank{margin:0;padding:8px 12px;list-style:none;background:var(--paper);border-radius:14px;font-size:17px}
