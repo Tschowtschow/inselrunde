@@ -53,7 +53,7 @@ const wind=c=>{const p=c.pts[0],e=c.pts.at(-1),x=e.x-p.x,z=e.z-p.z;return' nach 
 for(const c of list){const p=c.pts[0],e=c.pts.at(-1),mid=c.pts[c.pts.length>>1],foot=towns.map(t=>[Math.hypot(t.x-p.x,t.z-p.z)-(t.r||0),t.name]).sort((a,b)=>a[0]-b[0])[0];
  const pass=passes.map(q=>[Math.min(...c.pts.slice(-Math.ceil(400/c.step)).map(o=>flat2(o,q.p))),q.name]).sort((a,b)=>a[0]-b[0])[0];
  const r=roadOf(mid),J=Object.values(joints).find(J=>flat2(J.p,p)<120**2),s=J?J.road===r?J.host:J.road:roadOf(p);
- c.name=pass&&pass[0]<200**2?pass[1]:roadName(r);c.foot=foot&&foot[0]<300?' von '+foot[1]:s===r?wind(c):' '+zum(roadName(s));
+ c.name=pass&&pass[0]<200**2?pass[1]:roadName(r);c.foot=foot&&foot[0]<300?' von '+foot[1]:roadName(s)===roadName(r)?wind(c):' '+zum(roadName(s));
  c.at=[p.x,p.z,e.x,e.z].map(Math.round);c.id=c.at.map(v=>Math.round(v/10)).join('_')}
 const twice=(k,f)=>{const m=new Map();for(const c of list)m.set(c[k],[...(m.get(c[k])||[]),c]);for(const l of m.values())if(l.length>1)f(l)};
 twice('name',l=>l.forEach(c=>c.name+=c.foot));
@@ -101,7 +101,9 @@ let book={};
 const read=()=>{try{const o=JSON.parse(localStorage.getItem(key)||'{}');book=o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(e){console.warn('Bergwertung:',e.message)}},
  write=()=>{try{localStorage.setItem(key,JSON.stringify(book))}catch(e){console.warn('Bergwertung:',e.message)}};
 read();addEventListener('storage',e=>{if(e.key===key)read()});
-{let moved=false;for(const[id,o]of Object.entries(book))if(!byId.has(id)&&Array.isArray(o.at)){ // hat sich ein Ende durch neue Strecken leicht verschoben, zieht der Eintrag mit um
+{let moved=false;for(const[id,o]of Object.entries(book))if(!byId.has(id))for(const[x,z]of self.WELT?.umzug.schritte||[]){ // ganze Länder sind umgezogen, die Kennung enthält Koordinaten in Zehnern
+  const c=byId.get(id.split('_').map((q,i)=>+q+(i%2?z:x)/10).join('_'));if(!c||book[c.id])continue;if(o.at)o.at=c.at;book[c.id]=o;delete book[id];moved=true;break}
+ for(const[id,o]of Object.entries(book))if(!byId.has(id)&&Array.isArray(o.at)){ // hat sich ein Ende durch neue Strecken leicht verschoben, zieht der Eintrag mit um
   const c=list.find(c=>!book[c.id]&&Math.abs(c.len-o.len)<c.len*.03&&Math.hypot(c.at[0]-o.at[0],c.at[1]-o.at[1])<80&&Math.hypot(c.at[2]-o.at[2],c.at[3]-o.at[3])<80);if(c){book[c.id]=o;delete book[id];moved=true}}
  if(moved)write()}
 const best=(c,real=live.trainer)=>book[c.id]?.[real?'trainer':'regler']||null,medal=c=>book[c.id]?.medal||null;

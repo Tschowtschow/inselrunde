@@ -6,18 +6,26 @@
 (()=>{
 /* Kennung, Name, Beschreibung, Straßen, Kartenausschnitt [Mitte x, Mitte z, Breite] in Metern, Schild auf der Weltkarte [x, z] */
 const LAND=[
- ['haupt','Hauptinsel','Hafenstadt, Reben, Bergsee und die Mauer',/^(ring|tal|ost|west|mauer|nord|see|alm|forst|hirsch|stadt)$/,[0,0,5600],[-6200,-300]],
- ['feuer','Feuerinsel','Regenwald, Asche und ein Vulkan',/^(feuer|krater)$/,[3950,900,3600],[11300,700]],
- ['nord','Nordland','Hohe Pässe, stille Täler und viel Küste',/^(kueste|speicher|korn|pass|osttal|westtal|adler|moor|wolf|wiesen|koog|eis)$/,[-200,-10600,17500],[-1200,-10700]],
- ['kap','Pinienkap','Lavendel, Pinien und das Meer auf drei Seiten',/^(kap|grat)$/,[12700,-10700,9500],[12900,-11300]],
- ['frankfurt','Frankfurt','Hochhäuser, Mainufer und Apfelwein',/^(mainring|anlagenring|apfelwein|feldberg)$/,[9700,-6350,3400],[9900,-6000]],
- ['lagune','Lagune','Flach über helles Wasser und Sandinseln',/^(lagune|riff|atoll\d+)$/,[-15800,-8000,14500],[-14900,-7300]],
- ['fjord','Fjordland','Steile Wände, Trolle und lange Anstiege',/^(fjorde|troll|fjordtal|fjord\d+)$/,[-15200,-19500,17500],[-15500,-20500]],
- ['eis','Weißland','Schnee, Gletscher und weite Sicht',/^(polar|gletscher|firn|robben|eis\d+)$/,[1200,-24200,18500],[1200,-24500]],
- ['riesen','Riesenwald','Bäume wie Kirchtürme und Leuchtpilze',/^(wald|mammut|moos|riesen\d+)$/,[16500,-29800,14500],[15800,-29800]],
- ['karst','Kegelberge','Teegärten, Felder und runde Felstürme',/^(kegel|tee|drachen|karst\d+)$/,[14500,-20000,14500],[13300,-20300]],
- ['canyon','Canyonland','Rote Schluchten und Tafelberge',/^(canyon|schlucht|tafel|canyon\d+)$/,[24800,-17400,14000],[26600,-16600]],
- ['wueste','Dünenmeer','Dünen, Oasen und ein Salzsee',/^(duenen|karawane|salz|wueste\d+)$/,[25500,-7800,14500],[26000,-6800]]
+ ['beruehmt','Berühmte Strecken','Die 20 bekanntesten Anstiege und Klassiker der Welt',new RegExp('^(zu)?('+(self.BERUEHMT?.ids||['-']).join('|')+')(tal|oben)?$'),[2300,-5600,66000],[-19500,21800]],
+ ['haupt','Hauptinsel','Hafenstadt, Reben, Bergsee und die Mauer',/^(ring|tal|ost|west|mauer|nord|see|alm|forst|hirsch|stadt)$/,[0,0,5600],[-1700,-1400]],
+ ['feuer','Feuerinsel','Regenwald, Asche und ein Vulkan',/^(feuer|krater)$/,[3950,900,3600],[9800,6100]],
+ ['nord','Nordland','Hohe Pässe, stille Täler und viel Küste',/^(kueste|speicher|korn|pass|osttal|westtal|adler|moor|wolf|wiesen|koog|eis)$/,[-200,-10600,17500],[-1500,-11500]],
+ ['kap','Pinienkap','Lavendel, Pinien und das Meer auf drei Seiten',/^(kap|grat)$/,[12700,-10700,9500],[13800,-10900]],
+ ['frankfurt','Frankfurt','Hochhäuser, Mainufer und Apfelwein',/^(mainring|anlagenring|apfelwein|feldberg)$/,[9700,-6350,3400],[10000,-5900]],
+ ['tiefe','Unterwasserwelt','Glastunnel, Korallenriff und ein Wal',/^(tunnel|riffbogen)$/,[-6000,1200,8500],[-8800,4000]],
+ ['flach','Flachland','Kopfsteinpflaster, Pappeln und grüne Hügel',/^(suedstrasse|surreyweg|oststrasse|flandernweg|pflasterweg|feld\d+)$/,[7000,4500,20000],[14200,1100]],
+ ['lagune','Lagune','Flach über helles Wasser und Sandinseln',/^(lagune|riff|atoll\d+)$/,[-17000,2000,14500],[-21000,300]],
+ ['fjord','Fjordland','Steile Wände, Trolle und lange Anstiege',/^(fjorde|troll|fjordtal|fjord\d+)$/,[-16400,-9500,17500],[-19500,-10500]],
+ ['tauern','Tauern','Trollberge und Tauern, Granit und schroffe Wände',/^(tauern|trollkueste|kante|tau\d+)$/,[-14000,-24500,24000],[-14000,-28500]],
+ ['eis','Weißland','Schnee, Gletscher und weite Sicht',/^(polar|gletscher|firn|robben|eis\d+)$/,[1200,-24200,18500],[1300,-26000]],
+ ['karst','Kegelberge','Teegärten, Felder und runde Felstürme',/^(kegel|tee|drachen|wulingring|karst\d+)$/,[17500,-21500,24500],[14500,-21500]],
+ ['provence','Provence','Lavendel auf der einen, Lava auf der anderen Seite',/^(provenceweg|vulkankueste|vulk\d+)$/,[23000,-13000,17000],[25500,-16100]],
+ ['canyon','Canyonland','Rote Schluchten und Tafelberge',/^(canyon|schlucht|tafel|lavaring|canyon\d+)$/,[22500,-1500,23000],[26000,-3400]],
+ ['wueste','Dünenmeer','Dünen, Oasen und ein Salzsee',/^(duenen|karawane|salz|wuestentor|wueste\d+)$/,[20500,6700,14500],[24000,6900]],
+ ['riesen','Riesenwald','Bäume wie Kirchtürme und Leuchtpilze',/^(wald|mammut|moos|riesen\d+)$/,[4200,10200,14500],[4500,11300]],
+ ['westalpen','Westalpen','Hohe Pässe und die Riviera mit ihren Palmen',/^(westalpen|gebirgsstrasse|riviera|galibierbogen|alp\d+)$/,[-10500,15000,21000],[-9500,15600]],
+ ['pyrenaeen','Pyrenäen','Grüne Berge am Westrand der Welt',/^(pyrenaeen|asturien)$/,[-24000,11500,16000],[-23500,10200]],
+ ['suedalpen','Südalpen','Vier große Gebirge zwischen Wald und Meer',/^(alpenstrasse|suedkueste|ortlerweg|adamelloweg|karnischerweg|dolo\d+)$/,[12500,18000,33000],[13500,18500]]
 ].map(([id,name,info,roads,box,at])=>({id,name,info,roads,box,at}));
 const REISE={id:'reise',name:'Reisen',info:'Durch mehrere Länder auf einer Runde'},EIGEN={id:'eigen',name:'Eigene Strecken',info:'Aus deinen .gpx-Dateien'},FAV={id:'fav',name:'★ Favoriten',info:'Von dir gemerkt'},BONUS={id:'bonus',name:'Bonusstrecken'};
 const KM=[['bis 10 km',0,10],['10 bis 20',10,20],['20 bis 40',20,40],['40 bis 60',40,60],['über 60',60,1/0]];

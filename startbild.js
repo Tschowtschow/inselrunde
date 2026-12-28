@@ -11,7 +11,7 @@
    merken(o)         für den nächsten Start: {key, foto(), karte(), karriere}, einmal je Änderung von key */
 self.startbild=(()=>{
 const $=i=>document.getElementById(i),body=document.body,box=$('still');
-const VORGABE={id:'ring',len:'16,5 km · 342 Höhenmeter',view:'0 0 960 352',map:'<image href="start-karte.webp?v=1" width="960" height="352"/>',prof:'<path d="M0,100L0,97.9L12,98.0L24,97.9L36,97.5L48,96.9L60,96.3L72,95.8L84,95.2L96,94.7L108,93.9L120,92.4L132,90.4L144,88.8L156,87.8L168,87.9L180,88.8L192,88.1L204,85.7L216,82.5L228,78.8L240,74.9L252,70.9L264,67.3L276,63.3L288,59.6L300,55.3L312,51.1L324,46.9L336,43.5L348,42.2L360,45.3L372,51.0L384,57.5L396,63.3L408,70.2L420,77.2L432,83.2L444,88.4L456,92.2L468,95.0L480,96.7L492,97.4L504,97.5L516,96.7L528,94.8L540,91.8L552,88.0L564,83.6L576,78.3L588,72.2L600,67.8L612,61.7L624,56.7L636,51.3L648,45.2L660,40.8L672,34.1L684,29.0L696,22.6L708,16.2L720,12.4L732,13.9L744,17.7L756,22.0L768,26.5L780,30.4L792,33.3L804,34.6L816,35.5L828,40.2L840,46.6L852,53.4L864,60.6L876,68.3L888,74.2L900,79.7L912,84.7L924,88.9L936,92.4L948,94.7L960,96.3L972,97.2L984,97.7L996,97.9L1000,100Z" fill="#fff6e6"/>'};
+const VORGABE={id:'ring',len:'16,5 km · 342 Höhenmeter',view:'0 0 960 352',map:'<image href="start-karte.webp?v=2" width="960" height="352"/>',prof:'<path d="M0,100L0,97.9L12,98.0L24,97.9L36,97.5L48,96.9L60,96.3L72,95.8L84,95.2L96,94.7L108,93.9L120,92.4L132,90.4L144,88.8L156,87.8L168,87.9L180,88.8L192,88.1L204,85.7L216,82.5L228,78.8L240,74.9L252,70.9L264,67.3L276,63.3L288,59.6L300,55.3L312,51.1L324,46.9L336,43.5L348,42.2L360,45.3L372,51.0L384,57.5L396,63.3L408,70.2L420,77.2L432,83.2L444,88.4L456,92.2L468,95.0L480,96.7L492,97.4L504,97.5L516,96.7L528,94.8L540,91.8L552,88.0L564,83.6L576,78.3L588,72.2L600,67.8L612,61.7L624,56.7L636,51.3L648,45.2L660,40.8L672,34.1L684,29.0L696,22.6L708,16.2L720,12.4L732,13.9L744,17.7L756,22.0L768,26.5L780,30.4L792,33.3L804,34.6L816,35.5L828,40.2L840,46.6L852,53.4L864,60.6L876,68.3L888,74.2L900,79.7L912,84.7L924,88.9L936,92.4L948,94.7L960,96.3L972,97.2L984,97.7L996,97.9L1000,100Z" fill="#fff6e6"/>'};
 const who=self.accounts?.id||'';
 const open=()=>new Promise((ok,no)=>{const q=indexedDB.open('inselrunde-start',1);q.onupgradeneeded=()=>q.result.createObjectStore('bild');q.onsuccess=()=>ok(q.result);q.onerror=q.onblocked=()=>no(q.error)});
 const use=async(mode,f)=>{const d=await open();try{return await new Promise((ok,no)=>{const t=d.transaction('bild',mode),q=f(t.objectStore('bild'));t.oncomplete=()=>ok(q?.result);t.onerror=t.onabort=()=>no(t.error)})}finally{d.close()}};
@@ -21,7 +21,7 @@ let last=null,url='',laden=true,wish=null,tour='',tot=false; // tot: die Insel k
 /* Standbild */
 const show=src=>{if(!laden&&!tot)return;const i=new Image;i.alt='';i.onload=()=>i.classList.add('da');i.src=src;box.append(i)};
 const got=(async()=>{try{last=await Promise.race([use('readonly',b=>b.get(who)),new Promise(ok=>setTimeout(ok,400))])||null}catch(e){console.warn('Startbild:',e?.message)}
-  show(last?.foto?url=URL.createObjectURL(last.foto):(innerWidth<innerHeight?'start-hoch':'start-quer')+'.webp?v=1');if(tour)karte(tour);$('oCareer').textContent=karriere()})();
+  show(last?.foto?url=URL.createObjectURL(last.foto):(innerWidth<innerHeight?'start-hoch':'start-quer')+'.webp?v=2');if(tour)karte(tour);$('oCareer').textContent=karriere()})();
 
 /* Menü */
 const zeigen=()=>got.then(()=>body.classList.remove('boot'));

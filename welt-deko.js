@@ -22,6 +22,8 @@ const MARKEN=[
  ['canyon',.1,'bogen',0,18],['canyon',.42,'bogen',0,18],['canyon',.76,'bogen',0,18],['schlucht',.3,'bogen',0,18],['schlucht',.7,'bogen',0,18],['stufen',.7,'bogen',0,18],['tafel',.6,'bogen',0,18],
  ['canyon',.22,'ballon',170,0,1,90],['canyon',.24,'ballon',300,0,1,170],['canyon',.27,'ballon',-220,0,1,130],['schlucht',.5,'ballon',200,0,1,150],['tafel',.4,'ballon',-180,0,1,110],['tafel',.7,'ballon',260,0,1,190],['canyon',.55,'ballon',240,0,1,120],['kegel',.3,'ballon',260,0,1,150],['kegel',.33,'ballon',-300,0,1,190],
  ['duenen',.3,'pyramiden',330,240],['karawane',.4,'wrack',40,26],['duenen',.1,'zelte',34,24],['karawane',.6,'zelte',34,24],['duenen',.62,'zelte',34,24],['duenen',.8,'tempel',40,26],['oase',.6,'tempel',40,26],['salz',.35,'zelte',34,24],
+ /* in der Unterwasserwelt */
+ ['riffbogen',.5,'wrack',34,26],['riffbogen',.27,'tempel',36,26],['riffbogen',.75,'steinkopf',20,8,1.3],['tunnel',.42,'steinkopf',19,8,1.5],['tunnel',.43,'steinkopf',21,8,1.1],['tunnel',.6,'tempel',38,26],['tunnel',.3,'wrack',36,26],
  /* an den kleinen Straßen dazwischen */
  ['atoll1',.5,'pfahlhaus',44,34],['atoll3',.5,'steinkopf',24,10,1.2],['atoll3',.52,'steinkopf',26,8,.9],['atoll5',.4,'pfahlhaus',44,34],['fjord1',.45,'leuchtturm',28,14,.8],['fjord2',.5,'troll',26,16,1.2],['fjord3',.55,'troll',26,14,.9],
  ['eis1',.5,'station',42,34],['eis2',.4,'eistor',0,16],['eis5',.5,'eistor',0,16],['eis8',.5,'iglu',20,14],['eis15',.5,'iglu',20,14],['riesen1',.5,'baumtor',0,22],['riesen8',.5,'baumtor',0,22],['riesen2',.5,'pilzhaus',26,16,1.1],['riesen6',.5,'pilzhaus',24,16],
@@ -98,6 +100,7 @@ const bau=({T,merge,tint,noise})=>{
  {const g=[],T2=[['#d8c8a0','#a83a2c'],['#e8dcc0','#2f6f8a'],['#c89a68','#e0a02c'],['#efe2c6','#7a3a4a']];[[-11,0,4.6],[0,-6,5.6],[11,1,4.2],[2,9,3.6]].forEach(([x,z,r],i)=>{g.push(tint(rund([[r,-.2],[r*.96,1.9],[r*.55,3],[r*.16,4.4],[.02,5.2]],12,16).translate(x,0,z),(a,y,b)=>y>1.6&&y<2.2?T2[i][1]:Math.abs(Math.floor(Math.atan2(b-z,a-x)*2.5))%2?T2[i][0]:hell(T2[i][0],.86)),tint(new T.PlaneGeometry(r*.5,2).translate(x,.9,z+r*.99),'#3a2a22'),tint(stab(.05,.05,1.3,5).translate(x,5,z),'#6a4a30'),tint(new T.PlaneGeometry(1.1,.5).translate(x+.55,6,z),T2[i][1]))});g.push(tint(new T.TorusGeometry(.8,.2,6,10).rotateX(PI/2).translate(-3,.1,3),'#6f6860'));neu('zelte',1300,[g,blatt],[[tint(new T.ConeGeometry(.5,1.2,8).translate(-3,.6,3),'#ff9a3a')],glut])}
  {const h='#7a5a40',g=new T.SphereGeometry(1,26,16),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);p.setXYZ(i,x*4.6*(1-.25*Math.max(0,-y)),y>0?y*.25+1.2+z*z*2.4:y*4.4+1.2+z*z*1.6,z*15)}g.computeVertexNormals();const q=[tint(g,(x,y,z)=>hell(h,.68+.35*(Math.floor(y*1.7)%2?1:.72)+.15*noise(z,y))),tint(stab(.4,.26,13).translate(0,.5,3),'#6a4a34'),tint(stab(.34,.2,9).translate(0,.5,-5),'#6a4a34'),tint(rohr([V(-4,9,3),V(4,10,3)],.16,1,6),'#6a4a34'),tint(new T.PlaneGeometry(6.6,5,5,4).translate(0,6.6,3.3),(x,y)=>noise(x*2,y*2)>.7?'#8a7a60':'#d8c8a4')];for(const k of q)k.rotateZ(.32).rotateX(-.06).translate(0,1.6,0);neu('wrack',1800,[q,blatt])}
  neu('salz',420,[tint(rau(rund([[1.7,-.2],[1.2,.7],[.5,1.6],[.02,2]],12,6),.07,2),'#fbf8f4')]);
+ self.BERUEHMT?.bau({T,tint,neu,V,rund,dreh,kugel,stab,rohr,kiste,rau,glut,hell,noise,PI}); // Teile der berühmten Strecken, siehe beruehmt.js
  return{teile,sicht}};
-Object.assign(self.WELT||={},{DEKO,MARKEN,deko:bau});
+Object.assign(self.WELT||={},{DEKO:Object.assign(DEKO,self.BERUEHMT?.deko),MARKEN,deko:bau});
 }

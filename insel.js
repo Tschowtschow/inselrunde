@@ -37,7 +37,8 @@ function tick(){
  const p=api.at(ride.d),q=take(p.x,p.z);if(!q)return;write();api.changed?.();if(!q.id)return;
  if(q.all>7&&q.got===Math.ceil(q.all/2))note({title:q.name+' halb erobert',text:'Noch '+dec((q.all-q.got)*q.len/q.all/1000)+' km bis zur Belohnung.'});reward()}
 let busy=null;
-const rescan=()=>busy??=(async()=>{try{let n=0;for(const r of await api.rides()){road=-1;for(const e of r.log||[])if(e.length>7&&take(e[6],e[7]))n++}road=-1;if(n||!st.past){st.past=Date.now();write();reward();api.changed?.()}}catch(e){console.warn('Insel:',e.message)}finally{busy=null}})();
+const rescan=()=>busy??=(async()=>{try{let n=0;for(const r of await api.rides()){road=-1;const l=(r.log||[]).filter(e=>e.length>7),alt=l.map(e=>self.WELT?.umzug(e[6],e[7])||[e[6],e[7]]),wie=o=>o.reduce((a,[x,z],i)=>a+(i%5===0&&!!find(x,z)),0),neu=l.map(e=>[e[6],e[7]]); // Fahrten von vor der Verschiebung der Länder liegen an den alten Stellen
+ for(const[x,z]of wie(alt)>wie(neu)?alt:neu)if(take(x,z))n++}road=-1;if(n||!st.past){st.past=Date.now();write();reward();api.changed?.()}}catch(e){console.warn('Insel:',e.message)}finally{busy=null}})();
 if(!st.past)setTimeout(rescan,6000);
 
 /* ================= Karte ================= */
@@ -56,7 +57,7 @@ function show(){
   el('small',{textContent:dec(q.got*q.len/q.all/1000)+' von '+dec(q.len/1000)+' km'+(full(q)?'':' · '+coin(pay(q))+', wenn alles dir gehört')}));
  body.replaceChildren(api.ui().tiles([['Erobert',got&&got<all*.01?'unter 1':Math.floor(got/all*100)+'','%'],['Straßen',dec(got/all*len/1000),'von '+Math.round(len/1000)+' km'],['Regionen',wins+'','von '+L.length]]),
   tabs,map,el('p',{style:'margin-top:12px',textContent:'Jede Straße, die du mit Trainer fährst, gehört danach dir, auch in früheren Fahrten. '+(wins<SHIRT?'Für '+SHIRT+' ganz eroberte Regionen bekommst du das Trikot „Eroberer“.':'Das Trikot „Eroberer“ hast du schon.')+' In der freien Fahrt kommst du auf jede Straße.'}),
-  ...[['haupt','Hauptinsel'],['feuer','Feuerinsel'],['nord','Nordland']].flatMap(([k,t])=>{const l=L.filter(q=>q.isle===k).sort((a,b)=>part(b)-part(a));return l.length?[el('h3',{textContent:t}),...l.map(row)]:[]}));
+  ...[['haupt','Hauptinsel'],['feuer','Feuerinsel'],['nord','Nordland und weite Welt']].flatMap(([k,t])=>{const l=L.filter(q=>q.isle===k).sort((a,b)=>part(b)-part(a));return l.length?[el('h3',{textContent:t}),...l.map(row)]:[]}));
  if(!box.open)box.showModal()}
 const line=(zoom=1)=>{const d=path(),f=(c,w)=>`<path class="mineWon" d="${d}" fill="none" stroke="${c}" stroke-width="${Math.round(w*zoom)}" stroke-linejoin="round" stroke-linecap="round"/>`;return f('#10303a',34)+f(api.colour(),20)};
 return{tick,show,path,line,rescan,regions,nets,find,take,full,get state(){return st}}};
