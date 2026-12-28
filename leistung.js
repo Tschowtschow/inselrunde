@@ -154,8 +154,8 @@ const hinweis=()=>geraet.software?'Dein Browser zeichnet ohne Grafikkarte. Schal
 const bericht=l=>{const i=info(),ua=navigator.userAgent.replace(/^Mozilla\/5\.0 /,'').slice(0,130),fps=l.reduce((a,m)=>a+m.fps,0)/l.length;
  return{fps,text:['Leistungstest Rennrad-Sim','Gerät: '+kurz(),'Browser: '+ua,`Bildschirm: ${screen.width}×${screen.height}, Pixeldichte ${zahl(devicePixelRatio||1,2)}, gezeichnet ${i.breite}×${i.hoehe}`,'Einstellungen: '+zeile()+(Object.keys(NAMEN).every(k=>wahl[k]==='auto')?' (automatisch, Stufe '+q+' von '+TOP+')':' (teils selbst gewählt)'),
   ...l.map(m=>`${m.name}: ${zahl(m.fps)} Bilder/s, 95 % unter ${zahl(m.p95)} ms, längstes ${zahl(m.max)} ms, Rechnen ${zahl(m.js,1)} ms${m.gpu?', Zeichnen '+zahl(m.gpu,1)+' ms':''}, ${zahl(m.dreiecke/1000)} Tsd. Dreiecke, ${m.aufrufe} Aufrufe`),
-  ...(startzeit?['Startzeit: '+zahl(startzeit/1000,1)+' s']:[]),...(verlust?['Grafik verloren: '+verlust+'×']:[]),...(sturz?['Letzter Start: unerwartet beendet']:[]),...(fehler.length?['Fehler: '+fehler.map(f=>f.n+'× '+f.t).join('; ')]:[])].join('\n')}};
-let startzeit=0;
+  ...(startzeit?['Startzeit: '+zahl(startzeit/1000,1)+' s'+(startteile.grafik===undefined?'':' (Herunterladen '+zahl(startteile.laden/1000,1)+', Insel bauen '+zahl(startteile.bauen/1000,1)+', Grafikkarte vorbereiten '+zahl(startteile.grafik/1000,1)+')')]:[]),...(verlust?['Grafik verloren: '+verlust+'×']:[]),...(sturz?['Letzter Start: unerwartet beendet']:[]),...(fehler.length?['Fehler: '+fehler.map(f=>f.n+'× '+f.t).join('; ')]:[])].join('\n')}};
+let startzeit=0;const startteile={}; // wie lange die Abschnitte des Starts gedauert haben, in ms: laden, bauen, grafik
 
 /* ================= Einstellungen ================= */
 const NAMEN={detail:['Detailtiefe','Schatten, Gras, Formen und Boden',DETAIL],weite:['Sichtweite','Wie weit du die Landschaft siehst',WEITE.map(w=>w[0])],schaerfe:['Auflösung','Wirkt am stärksten, wenn es ruckelt',SCHARF.map(w=>w[0])],takt:['Bilder pro Sekunde','30 hält das Gerät kühl und leise',TAKT.map(w=>w[0])]};
@@ -172,7 +172,22 @@ const einstellungen=({box,el,test,dialog})=>{const p=el('p',{}),jetzt_=el('p',{c
  const w=el('label',{className:'set'},el('span',{},el('b',{textContent:'Leistung anzeigen'}),el('small',{textContent:'Bilder pro Sekunde und Rechenzeit oben links'})),an_);
  box.replaceChildren(p,jetzt_,det,w,el('div',{className:'bar'},go,copy),msg,out);zeige();new MutationObserver(()=>dialog.open&&zeige()).observe(dialog,{attributes:true,attributeFilter:['open']})};
 
-const api={jetzt,wahl,geraet,fehler,get stufe(){return q},get sturz(){return sturz},get gpu(){return gpu},get letzte(){return letzte},DETAIL,WEITE,SCHARF,TAKT,vorab,an,schutz,notiere,bild,messen,ablesen,pause,stufen,ordne,leute,frei,frist:ms=>{frist=performance.now()+ms},beginn,sammle,ende,zeile,kurz,hinweis,einstellungen,set startzeit(v){startzeit=v},
+/* Eine Gruppe aus vielen festen Teilen (Kirche, Leuchtturm, Schiff) kostet je Teil einen Zeichenaufruf und damit Prozessorzeit. buendeln legt Teile zusammen, die gleich gezeichnet werden:
+   dasselbe Material, oder einfarbige Materialien, die sich nur in der Farbe unterscheiden. Die Farbe steckt dann in den Punkten. los: Teile, die sich einzeln bewegen und so bleiben müssen */
+const FARBIG=new Map(),einfarbig=m=>m.type==='MeshStandardMaterial'&&!m.transparent&&!m.vertexColors&&m.emissive.getHex()===0&&m.onBeforeCompile===T.Material.prototype.onBeforeCompile&&!m.flatShading&&!m.polygonOffset&&!Object.keys(m).some(k=>/map$/i.test(k)&&m[k]);
+const buendeln=(g,los=[])=>{const arten=new Map();
+ for(const o of g.children){const q=o.geometry,m=o.material;if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.children.length||!o.visible||!o.frustumCulled||los.includes(o)||Array.isArray(m)||m.transparent||!q.attributes.normal||q.drawRange.count!==Infinity)continue;
+  const bunt=einfarbig(m)&&!q.attributes.color,k=[bunt?['bunt',m.roughness,m.metalness,m.envMapIntensity,m.side]:[m.uuid,Object.keys(q.attributes).sort()],o.castShadow,o.receiveShadow].join();(arten.get(k)||arten.set(k,{bunt,l:[]}).get(k)).l.push(o)}
+ for(const[k,{bunt,l}]of arten){if(l.length<2)continue;const erst=l[0],namen=bunt?['position','normal']:Object.keys(erst.geometry.attributes),n=l.reduce((s,o)=>s+o.geometry.attributes.position.count,0),z=l.reduce((s,o)=>s+(o.geometry.index||o.geometry.attributes.position).count,0),at={},ix=n>65535?new Uint32Array(z):new Uint16Array(z),v=new T.Vector3(),N=new T.Matrix3(),neu=new T.BufferGeometry();
+  for(const a of namen){const s=erst.geometry.attributes[a].itemSize;neu.setAttribute(a,at[a]=new T.BufferAttribute(new Float32Array(n*s),s))}if(bunt)neu.setAttribute('color',at.color=new T.BufferAttribute(new Float32Array(n*3),3));
+  let p=0,i=0;for(const o of l){const q=o.geometry,c=q.attributes.position.count;o.updateMatrix();N.getNormalMatrix(o.matrix);
+   for(const a of namen){const A=q.attributes[a],B=at[a];for(let e=0;e<c;e++)if(a==='position')v.fromBufferAttribute(A,e).applyMatrix4(o.matrix).toArray(B.array,(p+e)*3);else if(a==='normal')v.fromBufferAttribute(A,e).applyMatrix3(N).normalize().toArray(B.array,(p+e)*3);else for(let d=0;d<A.itemSize;d++)B.array[(p+e)*A.itemSize+d]=A.getComponent(e,d)}
+   if(bunt)for(let e=0;e<c;e++)o.material.color.toArray(at.color.array,(p+e)*3);
+   const x=q.index?.array,m=x?x.length:c,um=o.matrix.determinant()<0;for(let e=0;e<m;e++){const w=um?e-e%3+[0,2,1][e%3]:e;ix[i++]=p+(x?x[w]:w)}p+=c;g.remove(o)}
+  neu.setIndex(new T.BufferAttribute(ix,1));let mat=erst.material;if(bunt&&!(mat=FARBIG.get(k))){mat=erst.material.clone();mat.color.set(0xffffff);mat.vertexColors=true;FARBIG.set(k,mat)}
+  const o=new T.Mesh(neu,mat);o.castShadow=erst.castShadow;o.receiveShadow=erst.receiveShadow;g.add(o)}return g};
+
+const api={buendeln,jetzt,wahl,geraet,fehler,get stufe(){return q},get sturz(){return sturz},get gpu(){return gpu},get letzte(){return letzte},DETAIL,WEITE,SCHARF,TAKT,vorab,an,schutz,notiere,bild,messen,ablesen,pause,stufen,ordne,leute,frei,frist:ms=>{frist=performance.now()+ms},beginn,sammle,ende,zeile,kurz,hinweis,einstellungen,set startzeit(v){startzeit=v},teile:startteile,
  set neu(f){hoeren=f},set info(f){info=f},
  waehle(k,v){if(k==='anzeige'){wahl.anzeige=!!v;merke();v?male():feld&&(feld.hidden=true);return}if(!gut(k,v))return;wahl[k]=v;if(k==='takt'&&v==='auto')ruhig30=false;ruhigSeit=0;grenze=0;vor=null;deckel=TOP;merke();setze()}};return api
 })();
