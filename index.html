@@ -432,38 +432,39 @@ body.garage #hud{visibility:hidden}
   <header><div class="gh"><h2 id="gTitle" tabindex="-1" autofocus></h2><p id="gPurse"></p><button id="gOther"></button><button data-close class="x" aria-label="Schließen">✕</button></div><div class="tabs" id="gTabs" role="tablist"></div><dl id="gStats"></dl></header>
   <div id="gBody" role="tabpanel"></div><div id="gBuy" hidden><p id="gBuyText" role="status"></p><button id="gBuyGo" class="go"></button></div></div></dialog>
 
-<script src="tiere.js?v=20261229r"></script>
-<script src="tiere-formen.js?v=20261229r" async></script>
+<script src="tiere.js?v=20261229t"></script>
+<script src="tiere-formen.js?v=20261229t" async></script>
 <script src="three.min.js?v=0.160.0"></script>
-<script src="leistung.js?v=20261229r"></script>
-<script src="welt.js?v=20261229r"></script>
-<script src="welt-deko.js?v=20261229r"></script>
-<script src="welt-strassen.js?v=20261229r"></script>
-<script src="accounts.js?v=20261229r"></script>
-<script src="trikots.js?v=20261229r"></script>
-<script src="eastereggs.js?v=20261229r"></script>
-<script src="aufgaben.js?v=20261229r"></script>
-<script src="jochen.js?v=20261229r"></script>
-<script src="emotes.js?v=20261229r"></script>
-<script src="raeder.js?v=20261229r"></script>
-<script src="fahrer.js?v=20261229r"></script>
-<script src="album.js?v=20261229r"></script>
-<script src="publikum.js?v=20261229r"></script>
-<script src="nordstadt.js?v=20261229r"></script>
-<script src="bergwertung.js?v=20261229r"></script>
-<script src="liga.js?v=20261229r"></script>
-<script src="rundfahrt.js?v=20261229r"></script>
-<script src="kapitel.js?v=20261229r"></script>
-<script src="faehigkeiten.js?v=20261229r"></script>
-<script src="kampagne.js?v=20261229r"></script>
-<script src="rennen.js?v=20261229r"></script>
-<script src="insel.js?v=20261229r"></script>
-<script src="geist.js?v=20261229r"></script>
-<script src="loeschen.js?v=20261229r"></script>
-<script src="karriere.js?v=20261229r"></script>
-<script src="ereignisse.js?v=20261229r"></script>
-<script src="freunde.js?v=20261229r"></script>
-<script src="workouts.js?v=20261229r"></script>
+<script src="leistung.js?v=20261229t"></script>
+<script src="welt.js?v=20261229t"></script>
+<script src="welt-deko.js?v=20261229t"></script>
+<script src="welt-strassen.js?v=20261229t"></script>
+<script src="accounts.js?v=20261229t"></script>
+<script src="trikots.js?v=20261229t"></script>
+<script src="eastereggs.js?v=20261229t"></script>
+<script src="aufgaben.js?v=20261229t"></script>
+<script src="jochen.js?v=20261229t"></script>
+<script src="emotes.js?v=20261229t"></script>
+<script src="raeder.js?v=20261229t"></script>
+<script src="fahrer.js?v=20261229t"></script>
+<script src="album.js?v=20261229t"></script>
+<script src="publikum.js?v=20261229t"></script>
+<script src="nordstadt.js?v=20261229t"></script>
+<script src="bergwertung.js?v=20261229t"></script>
+<script src="liga.js?v=20261229t"></script>
+<script src="rundfahrt.js?v=20261229t"></script>
+<script src="kapitel.js?v=20261229t"></script>
+<script src="faehigkeiten.js?v=20261229t"></script>
+<script src="kampagne.js?v=20261229t"></script>
+<script src="rennen.js?v=20261229t"></script>
+<script src="insel.js?v=20261229t"></script>
+<script src="geist.js?v=20261229t"></script>
+<script src="loeschen.js?v=20261229t"></script>
+<script src="karriere.js?v=20261229t"></script>
+<script src="ereignisse.js?v=20261229t"></script>
+<script src="treffen.js?v=20261229t"></script>
+<script src="freunde.js?v=20261229t"></script>
+<script src="workouts.js?v=20261229t"></script>
 <script>
 {
 const $=i=>document.getElementById(i), T=self.THREE;
@@ -1963,7 +1964,7 @@ const mine_={d:0,v:0,x:1.5}; // du, aus Sicht der anderen
 const LEFT=.45; // weiter links fährt niemand, der in deine Richtung unterwegs ist. Die Mittellinie liegt bei 0
 let alone=0;
 const held=b=>b===duel?.b||!!career?.holds(b)||!!events?.holds(b); // fährt gerade Sprint, Duell, Etappe oder Zufallsereignis und wird dort gesteuert
-const quiet=()=>!duel&&!career?.busy&&!events?.busy; // weder Sprint noch Duell, Etappe oder Zufallsereignis fragt oder läuft
+const quiet=()=>!duel&&!career?.busy&&!events?.busy&&!friends?.busy; // weder Sprint noch Duell, Etappe oder Zufallsereignis fragt oder läuft
 function mates(dt,w){
   form.w+=(w-form.w)*Math.min(1,dt/30);mine_.d=ride.d;mine_.v=ride.v;
   for(const b of BOTS){
@@ -2038,7 +2039,7 @@ const track=()=>live.trainer?'trainer':'regler';
 function challenge(b,from,town){
   const goal=townEnd(from,town);duel={b,from,goal,town,len:goal-from,state:'ask',t:0,go:false,sum:0,secs:0,w:(wins.level[track()]||cfg.ftp*1.5)*chance(.87,1.05)};
   $('duel').hidden=false;$('duB').hidden=false;$('duL').hidden=true;$('duT').textContent=b.name+' fordert dich zum Sprint heraus, Start am Ortsschild '+town+'!';sound.ping('duell');b.r.emote('winken');showDuel()}
-answer=yes=>{if(lobby||paused)return false;if(career?.answer(yes)||events?.answer(yes))return true;if(duel?.state!=='ask')return false;const{b}=duel;
+answer=yes=>{if(lobby||paused)return false;if(friends?.answer(yes)||career?.answer(yes)||events?.answer(yes))return true;if(duel?.state!=='ask')return false;const{b}=duel;
   if(!yes){freed();say(b.name+': Schade, dann beim nächsten Schild.',4000);return true}
   duel.state='ready';duel.go=true;$('duB').hidden=true;$('duL').hidden=false;$('duT').textContent='Sprint gegen '+b.name;sound.ping('schritt');showDuel();
   finishLine(duel.goal);arch.put(duel.goal);layLine(startLine,duel.from);arch.visible=true;return true};
@@ -2423,7 +2424,7 @@ const best=(k=mark())=>{const b=cfg.bests[k];return b?.[0]===Math.round(lap())?b
 const rival=()=>{if(!cfg.geist||ride.test)return null;const v=!course&&gast?.on(way);if(v)return v;const g=ghosts[mark()];return g&&Math.abs(g.len-lap())<1&&g.t===best()?g:null};
 const lapDone=()=>{ // Runde oder GPX-Strecke zu Ende: mit der Bestzeit vergleichen, liefert den Satz für die Meldung
   if(ride.test){const t=ride.lapT;ride.lapT=0;ride.lapReal=0;ride.trace=[0];return clock(t)+'. Testfahrt, zählt nicht als Bestzeit.'}
-  if(ride.lapSkill){const t=ride.lapT;sound.ping('runde');Object.assign(ride,{lapSkill:ride.skill,lapT:0,lapReal:0,trace:[0]});return clock(t)+'. Mit Fähigkeiten zählt sie nicht als Bestzeit.'}
+  if(ride.lapSkill){const t=ride.lapT,zug=ride.lapSkill==='zug';sound.ping('runde');Object.assign(ride,{lapSkill:ride.skill,lapT:0,lapReal:0,trace:[0]});return clock(t)+(zug?'. Weil ihr zusammenbleibt, zählt sie nicht als Bestzeit.':'. Mit Fähigkeiten zählt sie nicht als Bestzeit.')}
   const t=ride.lapT,k=mark(ride.lapReal>t*.98),old=best(k),rec=!old||t<old,len=lap(),full=ride.trace.length>=Math.floor(t/GEIST_S);
   if(rec){cfg.bests[k]=[Math.round(len),t];save();if(full)ghosts[k]={len,t,p:ride.trace.map(d=>Math.round(d*10)/10)};else delete ghosts[k];keepGhosts()}
   const duel=!course&&gast?.lap(way,t,ride.lapReal>t*.98)||'';
@@ -2469,7 +2470,7 @@ let shownW=0,hudT=0,logT=0;
 const hud=(w,cad,grade)=>{
   const now=performance.now();$('nW').textContent=Math.round(w);const mehr=ride.skill&&w>0?'Watt, im Spiel '+Math.round(w*career.boost(w,grade)):'Watt';if($('nWl').textContent!==mehr)$('nWl').textContent=mehr;$('nV').textContent=dec(ride.v*3.6);$('nG').textContent=dec(grade).replace('-','−');$('nC').textContent=Math.round(cad);$('nC').parentNode.hidden=!cad;const hr=now-live.hrAt<5000&&live.hr;$('nH').textContent=hr||'';$('nH').parentNode.hidden=!hr;
   $('sD').textContent=(ride.test?'bei ':'')+dec(ride.d/1000,2)+(course?' von '+dec(course.len/1000):'')+' km';$('sT').textContent=clock(ride.t);$('sU').textContent=Math.round(ride.up)+' Höhenmeter';
-  $('sL').textContent=ride.test?'Testfahrt · '+way.name:(course?course.name:'Runde '+(Math.floor(ride.d/LEN)+1))+(best()?' · Bestzeit '+clock(best()):'');const race=career?.board();if(race)$('sL').textContent=career.status();
+  $('sL').textContent=ride.test?'Testfahrt · '+way.name:(course?course.name:'Runde '+(Math.floor(ride.d/LEN)+1))+(best()?' · Bestzeit '+clock(best()):'');const race=friends?.board()||career?.board(),mit=friends?.status();if(mit||race)$('sL').textContent=mit||career.status();
   const g=rival(),from=ride.d-ride.d%lap(),gd=g&&from+ghostAt(g,ride.lapT),gap=g&&ride.lapT-ghostTime(g,ride.d-from);
   ghostDot.style.display=g?'':'none';$('sG').hidden=!g;if(g)$('sG').textContent=Math.abs(gap)<.5?'Gleichauf mit '+(g.name||'dem Geist'):dec(Math.abs(gap),Math.abs(gap)<10?1:0)+' s '+(gap<0?'vor ':'hinter ')+(g.name||'dem Geist');
   if(!course&&way===roam){if(ride.d-from0>500)drawPath();$('map').setAttribute('viewBox',frame());$('sL').textContent=(ride.test?'Testfahrt':'Freie Fahrt')+' · '+roadName(roam.road)}showTurn();showBerg();
@@ -2488,12 +2489,14 @@ const tick=dt=>{
   if(!live.trainer&&w)w+=Math.sin(now/900)*4+Math.sin(now/370)*3;
   if(work&&!paused)tally(dt,w);
   if(!garage)tailor(dt);
-  if(!paused){
+  if(!paused&&friends?.hold){ride.v=0;me.step(dt,0,0)} // an der Startlinie, siehe treffen.js
+  else if(!paused){
     ride.t+=dt;ride.lapT+=dt;if(live.trainer)ride.lapReal+=dt;
-    const draft=BOTS.some(o=>o.d-ride.d>1.5&&o.d-ride.d<7)?.72:1;
+    const draft=BOTS.some(o=>o.d-ride.d>1.5&&o.d-ride.d<7)||friends?.draft()?.72:1;
     ride.skill=!!career?.skilled;if(ride.skill){ride.lapSkill=true;ride.echt??={v:ride.v,d:ride.d,up:ride.up}}const power=w*(ride.skill?career.boost(w,grade):1);
     const stop=braking(brakes.btn);if(brakes.z+brakes.lever&&now-gear.keys.at>12000)brakes.z=brakes.lever=0; // falls das Loslassen nicht ankam
     ride.v=Math.max(0,push(ride.v,stop?0:power,mass,grade,my.cda*(ride.skill&&draft<1?career.draft():draft),dt,my.crr)-stop*5*dt);
+    const zug=stop?null:friends?.pace(ride.v,dt)??null;ride.zug=zug!==null;if(ride.zug){ride.lapSkill||='zug';ride.echt??={v:ride.v,d:ride.d,up:ride.up,zug:true};ride.v=zug} // die Gruppe bleibt zusammen, aufgezeichnet wird die eigene Leistung
     const e=ride.echt;if(e){const y=high(e.d);e.v=Math.max(0,push(e.v,stop?0:w,mass,slope(e.d),my.cda*draft,dt,my.crr)-stop*5*dt);e.d+=e.v*dt;e.up+=Math.max(0,high(e.d)-y)} // dieselbe Strecke mit denselben Watt, aber ohne Fähigkeiten: Das wird aufgezeichnet
     const was=ride.d,y0=high(was);ride.d+=ride.v*dt;if(!course&&way===roam)freeTick();const dy=high(ride.d)-y0;if(dy>0)ride.up+=dy;
     if(dt>0)berge?.tick(dt,was);
@@ -2605,10 +2608,15 @@ events=self.ereignisse?.({T,S,cfg,ride,live,sound,say,at,dirAt,slope,high,ground
  end:()=>way===roam?pathEnd():1/0,get work(){return work},get course(){return course},get zoom(){return zoom},get cam(){return cam}})||null;
 /* Mit Freunden fahren liegt in freunde.js. Fehlt die Datei, fährt man allein */
 friends=self.freunde?.({bots:BOTS,clock,tours:()=>TOURS,table:(...a)=>charts.table(...a),cda:(f,kg)=>stats({...FIT,...f},kg).cda,best:()=>myBest(),T,S,C,ride,el,note,clamp,dec,at,dirAt,bend,dot,MAP,FIT,EMOTES,wearing,drop,colourOf,fromMenu,choices:{...PARTS,...LOOKS},fit:()=>({...fit,...worn}),kg:()=>cfg.kg,closed:()=>showStart(),
+ say:(...a)=>say(...a),sound,emote:n=>emote(n),work:()=>work,startWork:p=>startWork(p),groups:()=>[['Strecken',TOURS]],
+ halt(f){setPause(true);f();$('dFreunde').addEventListener('close',()=>{if(!lobby&&!ride.done)setPause(false)},{once:true})}, // Fahrt anhalten, solange das Fenster offen ist
+ start(q){career?.disarm();keepRide();course=null;cfg.tour=q.id;save();isle.use(q.id);restart();ride.v=0;career?.clear();if(lobby)$('sGo').click()}, // an die Startlinie einer Strecke
+ free(more){career?.done();if(!more)this.extras(null)},hasExtras:()=>typeof powerups!=='undefined'&&!!powerups?.race,extras(on){if(this.hasExtras())powerups.race(on)},
+ get way(){return way.id},get trainer(){return live.trainer},
  go(p,d,v){const[r,i,dir]=nearRoad(p,d),k=i-2*dir;rideFree(r,r.closed?(k+r.N)%r.N:clamp(k,0,r.N-1),dir);ride.v=Math.max(5,v);if(lobby)$('sGo').click()}, // freie Fahrt ein paar Meter hinter dem Freund
  get me(){return me},get paused(){return paused},get lobby(){return lobby},get garage(){return garage},get course(){return course},get zoom(){return zoom},get watt(){return shownW},get cad(){return pedal}})||null;
 if(friends){const own=emote;emote=n=>{own(n);friends?.emote(n)}}self.__sim.friends=friends;if(friends?.saved().length)gather(); // gemerkte Freunde schon beim ersten Start dabei
-restart=keepWork=>{const plan=keepWork===true&&work?.plan;stopWork();keepRide();Object.assign(ride,{d:0,v:5,t:0,up:0,lapT:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[],climbs:[],trainings:[],test:false,echt:null,skill:false,lapSkill:false});if(!course&&way===roam)isle.free(...depart);gather();first=true;logT=0;if(plan)startWork(plan);setPause(false)};
+restart=keepWork=>{const plan=keepWork===true&&work?.plan;stopWork();keepRide();Object.assign(ride,{d:0,v:5,t:0,up:0,lapT:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[],climbs:[],trainings:[],test:false,echt:null,skill:false,lapSkill:false,zug:false});if(!course&&way===roam)isle.free(...depart);gather();first=true;logT=0;if(plan)startWork(plan);setPause(false)};
 $('bCam').onclick=()=>{cam=(cam+1)%3;first=true};
 
 /* ================= Springen: Klick auf die Karte setzt den Fahrer dorthin ==========   Danach läuft eine Testfahrt (ride.test), bis neu gestartet oder eine Strecke gewählt wird. */
@@ -2821,7 +2829,7 @@ const day=t=>new Date(t).toLocaleString('de-DE',{weekday:'short',day:'numeric',m
 let rideId=0; // Kennung der Fahrt, zugleich Zeit ihres ersten Eintrags
 /* Die Strecke wird beim ersten Eintrag festgehalten: Beim Wechsel ist die neue schon gewählt, wenn die alte Fahrt zum letzten Mal gespeichert wird */
 const where=()=>({course:course?.name||(isle.now.id==='ring'?'':isle.now.name),way:nowId()});
-const record=()=>({id:ride.log[0][0],d:(ride.echt||ride).d,t:ride.t,up:(ride.echt||ride).up,...(ride.echt?{spiel:{d:ride.d,up:ride.up}}:{}),log:ride.log,laps:ride.laps,climbs:ride.climbs,trainings:ride.trainings,ftp:cfg.ftp,kg:cfg.kg,...(ride.on||where()),plan:ride.plan||''});
+const record=()=>({id:ride.log[0][0],d:(ride.echt||ride).d,t:ride.t,up:(ride.echt||ride).up,...(ride.echt?{spiel:{d:ride.d,up:ride.up,...(ride.echt.zug?{zug:true}:{})}}:{}),log:ride.log,laps:ride.laps,climbs:ride.climbs,trainings:ride.trainings,ftp:cfg.ftp,kg:cfg.kg,...(ride.on||where()),plan:ride.plan||''});
 async function keepRide(){
   if(ride.done||ride.real<60||!ride.log.length)return;const r=record();
   konto.settle(r);ziele?.check();const booked=wipe?.changes(r.id);if(booked)r.booked=booked;
@@ -3247,7 +3255,7 @@ async function openSum(r,kept,mid=false){ // mid: mitten in der Fahrt, direkt na
   const N=$('sumNote');N.hidden=true;const tell=t=>{N.textContent=t;N.hidden=false};$('sumGarmin').hidden=$('sumStrava').hidden=!kept||mid;toGarmin($('sumGarmin'),r,tell);toStrava($('sumStrava'),r,tell);
   $('sumRides').hidden=mid;$('sumEnd').hidden=!mid;$('sumGo').textContent=mid?'Weiterfahren':'Schließen';
   B.replaceChildren(...(kept?loot(r):[]),
-    ...(r.spiel?[el('p',{textContent:'Im Spiel bist du dank der Fähigkeiten deines Charakters '+dec(r.spiel.d/1000)+' km und '+Math.round(r.spiel.up)+' Höhenmeter gefahren. Unten stehen deine Werte ohne Fähigkeiten, so gehen sie auch in den Export und an Strava.'})]:[]),
+    ...(r.spiel?[el('p',{textContent:(r.spiel.zug?'Zusammen mit deinen Freunden bist du ':'Im Spiel bist du dank der Fähigkeiten deines Charakters ')+dec(r.spiel.d/1000)+' km und '+Math.round(r.spiel.up)+' Höhenmeter gefahren. '+(r.spiel.zug?'Unten steht, wie weit du mit deinen Watt allein gekommen wärst, so':'Unten stehen deine Werte ohne Fähigkeiten, so')+' gehen sie auch in den Export und an Strava.'})]:[]),
     tiles([['Strecke',dec(r.d/1000),'km'],['Zeit',clock(r.t)],['Schnitt',dec(r.d/Math.max(1,r.t)*3.6),'km/h'],['Höhenmeter',Math.round(r.up)+'','m'],['Leistung im Schnitt',Math.round(D.avg)+'','W'],D.np&&['Gewichtete Leistung',Math.round(D.np)+'','W'],['Höchste Leistung',Math.round(D.max)+'','W'],['Arbeit',Math.round(D.kj)+'','kJ'],D.load>=1&&['Belastung',Math.round(D.load)+''],D.cad&&['Trittfrequenz',Math.round(D.cad)+'','U/min'],D.hr&&['Puls im Schnitt',Math.round(D.hr)+''],D.hr&&['Höchster Puls',D.hrMax+'']]),
     ...tr.flatMap(o=>planned(o,r)),el('h3',{textContent:'Verlauf der Fahrt'}),...graphs(r,D),
     ...(peaks.length?[el('h3',{textContent:'Beste Abschnitte'}),table(['Dauer','Diese Fahrt','W/kg',...(kept?['Bisher am besten']:[])],peaks)]:[]),
