@@ -2667,7 +2667,7 @@ berge=self.bergwertung?.({cfg,fit,stats:()=>stats({...FIT,cm:fit.cm}),ride,live,
 wertung=berge&&self.wertung?.({T,cfg,ride,live,konto,push,clock,dec,sound,borders,berge,at,dirAt,roadName,el:(...a)=>el(...a),ui:()=>charts,road:(r,d)=>on(r,()=>at(d,new V3())),
  end:()=>way===roam?pathEnd():1/0,say:(t,ms)=>duel?setTimeout(()=>lobby||say(t,ms),7500):say(t,ms), // erst das Ergebnis des Duells
  line:d=>{if(duel||career?.b||career?.racing)return;chalkT=0;if(!chalk.visible||arch.userData.d!==d){finishLine(d);arch.put(d);arch.visible=true;arch.userData.d=d}},
- racing:()=>!!career?.racing||!!friends?.busy,boosted:()=>!!ride.kraft,hold:t=>career?career.hold(t):1,rivals:()=>career?career.CAST.map(c=>({...c,w:career.k.r[c.id].w})):[],
+ racing:()=>!!career?.racing||!!friends?.busy,boosted:()=>!!ride.kraft||!!ride.zug,hold:t=>career?career.hold(t):1,rivals:()=>career?career.CAST.map(c=>({...c,w:career.k.r[c.id].w})):[],
  friends:()=>friends?.saved()||[],news:()=>friends?.news(),closed:()=>showStart(),wear:m=>{if((worn.muster||null)===m)return;worn=m?{muster:m}:{};reshirt()},enable:()=>{contest(true);cfg.trikots=$('wTrikots').checked=true;save()},
  get work(){return work},get course(){return course}})||null;
 isle.my=()=>my;isle.steady=(z,w)=>steady(z,w,0);isle.use(cfg.tour);applySky();gather();
