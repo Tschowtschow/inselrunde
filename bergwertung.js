@@ -99,7 +99,9 @@ let book={};
 const read=()=>{try{const o=JSON.parse(localStorage.getItem(key)||'{}');book=o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(e){console.warn('Bergwertung:',e.message)}},
  write=()=>{try{localStorage.setItem(key,JSON.stringify(book))}catch(e){console.warn('Bergwertung:',e.message)}};
 read();addEventListener('storage',e=>{if(e.key===key)read()});
-{let moved=false;for(const[id,o]of Object.entries(book))if(!byId.has(id)&&Array.isArray(o.at)){ // hat sich ein Ende durch neue Strecken leicht verschoben, zieht der Eintrag mit um
+{let moved=false;for(const[id,o]of Object.entries(book))if(!byId.has(id))for(const[x,z]of self.WELT?.umzug.schritte||[]){ // ganze Länder sind umgezogen, die Kennung enthält Koordinaten in Zehnern
+  const c=byId.get(id.split('_').map((q,i)=>+q+(i%2?z:x)/10).join('_'));if(!c||book[c.id])continue;if(o.at)o.at=c.at;book[c.id]=o;delete book[id];moved=true;break}
+ for(const[id,o]of Object.entries(book))if(!byId.has(id)&&Array.isArray(o.at)){ // hat sich ein Ende durch neue Strecken leicht verschoben, zieht der Eintrag mit um
   const c=list.find(c=>!book[c.id]&&Math.abs(c.len-o.len)<c.len*.03&&Math.hypot(c.at[0]-o.at[0],c.at[1]-o.at[1])<80&&Math.hypot(c.at[2]-o.at[2],c.at[3]-o.at[3])<80);if(c){book[c.id]=o;delete book[id];moved=true}}
  if(moved)write()}
 const best=(c,real=live.trainer)=>book[c.id]?.[real?'trainer':'regler']||null,medal=c=>book[c.id]?.medal||null;

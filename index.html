@@ -1252,17 +1252,17 @@ if(!kept){// Grobes Raster: je Straße der nächste Punkt, dazu die gemittelte S
  for(let j=0;j<=G;j++){const z=-EXT+j*CELL,cross=[];
   for(const{Q,closed}of nets)if(closed)for(let q=0,M=Q.length;q<M;q++){const a=Q[q],b=Q[(q+M-1)%M];if((a.z>z)!==(b.z>z))cross.push((b.x-a.x)*(z-a.z)/(b.z-a.z)+a.x)}cross.sort((a,b)=>a-b);
   for(let i=0,c=0;i<=GX;i++){const x=-EXT+i*CELL;while(c<cross.length&&cross[c]<=x)c++;const ins=c%2===1;
-   const gi=Math.min(i/F|0,W-2),gj=Math.min(j/F|0,WZ-2),g=gj*W+gi,u=i/F-gi,v=j/F-gj;let d=1/0,y=0,yw=0,rough=1/0;for(let q=0;q<nets.length;q++)rough=Math.min(rough,nets[q].d[g]);
-   for(let q=0;q<nets.length;q++){const t=nets[q];if(t.d[g]>rough+130)continue;const r=foot(t,g,x,z),s=fs,R=t.r;let ry=fy;
+   const gi=Math.min(i/F|0,W-2),gj=Math.min(j/F|0,WZ-2),g=gj*W+gi,u=i/F-gi,v=j/F-gj;let d=1/0,dh=1/0,y=0,yw=0,rough=1/0;for(let q=0;q<nets.length;q++){rough=Math.min(rough,nets[q].d[g]);if(!nets[q].r.far)dh=Math.min(dh,nets[q].d[g])} // dh: Abstand zur nächsten Straße der Hauptinsel, nur sie heben das Umland an
+   let dn=1/0;for(let q=0;q<nets.length;q++){const t=nets[q];if(t.d[g]>rough+130)continue;const r=foot(t,g,x,z),s=fs,R=t.r;let ry=fy;
     if(!t.closed&&r<62){if(s<80)ry=mix(surf(R.a,x,z),ry,ease(s));if(R.LEN-s<80)ry=mix(surf(R.b,x,z),ry,ease(R.LEN-s))} // an Kreuzungen liegt auch der Boden in der Fläche der Hauptstraße
-    const w=1/(r**6+1);y+=ry*w;yw+=w;d=Math.min(d,r)}y/=yw; // zwischen zwei Straßen wird die Höhe gemischt
-   const n=j*(GX+1)+i,avg=mix(mix(cy[g],cy[g+1],u),mix(cy[g+W],cy[g+W+1],u),v);D[n]=ins?d:-d;if(!ins&&d>150+avg*2.2){H[n]=-16;continue}
+    const w=1/(r**6+1);y+=ry*w;yw+=w;d=Math.min(d,r);if(!R.far)dn=Math.min(dn,r)}y/=yw;if(dn<1/0)dh=dn; // zwischen zwei Straßen wird die Höhe gemischt
+   const n=j*(GX+1)+i,avg=mix(mix(cy[g],cy[g+1],u),mix(cy[g+W],cy[g+W+1],u),v);D[n]=ins?d:-d;if(!ins&&dh>150+avg*2.2){H[n]=d<62?mix(y-.3,-16,smooth(d,17,62)):-16;continue}
    let h=avg+(fbm(x/190,z/190)-.4)*(ins?95:45)*smooth(d,16,170);
    if(ins){const r=1-Math.abs(fbm(x/420+3,z/420)*2-1);h+=Math.pow(smooth(d,80,520),1.2)*(45+150*r*r)+smooth(d,330,1050)*(20+260*fbm(x/520+8,z/520))+(fbm(x/45,z/45)-.45)*26*smooth(d,90,250);
     if(h<6)h=6-(6-h)*.12; // keine Tümpel auf Meereshöhe
     const c=Math.hypot(x-VOLCANO.x,z-VOLCANO.z)*(.93+.14*fbm(x/70,z/70));if(c<420){const v=VOLCANO.top-(c<VOLCANO.rim?48*smooth(VOLCANO.rim-c,0,45):(c-VOLCANO.rim)*.84)+(fbm(x/38,z/38)-.5)*20*smooth(c,20,120);h=c<135?v:Math.max(h,v)}
     const e=shore(x,z);if(e<170)h=mix(LAKE.y+clamp(e*.1,-7,17),h,smooth(e,60,170))}
-   else h=mix(-16,h+(fbm(x/60,z/60)-.45)*22*smooth(d,30,80),1-smooth(d,24+noise(x/70,z/70)*26,95+avg*2.2+noise(x/90,z/90)*50));
+   else h=mix(-16,h+(fbm(x/60,z/60)-.45)*22*smooth(dh,30,80),1-smooth(dh,24+noise(x/70,z/70)*26,95+avg*2.2+noise(x/90,z/90)*50));
    H[n]=mix(y-.3,h,smooth(d,17,62))}}}
 const samp=(A,x,z)=>{const u=clamp((x+EXT)/CELL,0,GX-.001),v=clamp((z+EXT)/CELL,0,G-.001),i=u|0,j=v|0,n=j*(GX+1)+i;return mix(mix(A[n],A[n+1],u-i),mix(A[n+GX+1],A[n+GX+2],u-i),v-j)};
 
@@ -2483,6 +2483,8 @@ const sheet=(b,w,W)=>{const at=w=>[w,Math.round(w*(b.z1-b.z0)/(b.x1-b.x0))],pic=
 const sheets=[self.WELT?.KARTE?{...WORLD,relief:WORLD.bild,fine:WORLD.bild}:sheet(NORTHMAP,280,1680),sheet(HOMEMAP,450,1500)];
 const world_=WORLD.bild||paint(360,Math.round(360*(WORLD.z1-WORLD.z0)/(WORLD.x1-WORLD.x0)),(g,w)=>{const k=w/(WORLD.x1-WORLD.x0);for(const b of sheets)g.drawImage(b.pic,(b.x0-WORLD.x0)*k,(b.z0-WORLD.z0)*k,(b.x1-b.x0)*k,(b.z1-b.z0)*k)}).toDataURL();
 if(cfg.best&&cfg.loop===Math.round(ring.LEN))cfg.bests.ring??=[cfg.loop,cfg.best];cfg.best=0; // früher gab es nur eine Bestzeit
+// Beim Umbau zur zusammenhängenden Welt sind diese Strecken um höchstens zwei Meter länger oder kürzer geworden, ihre Bestzeiten gelten weiter
+for(const[id,alt,neu]of[['s-eiskantentour',35661,35663],['s-kranich-und-drache',11437,11436],['s-goldgraebersprint',7657,7656],['s-walfaengerrunde',14211,14212],['s-klapperschlangenrunde',8516,8515]])for(const k of[id,id+'+trainer']){if(cfg.bests[k]?.[0]===alt)cfg.bests[k][0]=neu;if(ghosts[k]&&Math.round(ghosts[k].len)===alt)ghosts[k].len=neu}
 const mark=(real=live.trainer)=>(course?course.id:way.id)+(real?'+trainer':'');
 const best=(k=mark())=>{const b=cfg.bests[k];return b?.[0]===Math.round(lap())?b[1]:0}; // gilt nur, solange die Strecke gleich lang bleibt
 const rival=()=>{if(!cfg.geist||ride.test)return null;const v=!course&&gast?.on(way);if(v)return v;const g=ghosts[mark()];return g&&Math.abs(g.len-lap())<1&&g.t===best()?g:null};
@@ -2497,7 +2499,8 @@ const lapDone=()=>{ // Runde oder GPX-Strecke zu Ende: mit der Bestzeit vergleic
 const NS='http://www.w3.org/2000/svg',dot=(r,c)=>{const e=document.createElementNS(NS,'circle');e.setAttribute('r',r);e.setAttribute('fill',c);e.setAttribute('stroke','#10303a');e.setAttribute('stroke-width',14);return e};
 for(const b of BOTS)b.dot=dot(34,'#ffd24a');const myDot=dot(66,'#ff5a3c'),ghostDot=dot(50,'#bfe9ff');
 let zoom=1; // auf großen Ausschnitten werden Linien und Punkte dicker gezeichnet
-const northern=r=>r.P.some((p,i)=>i%20===0&&p.z<-3500);
+const daheim=p=>p.x>-EXT-600&&p.x<EAST+600&&p.z>-EXT-600&&p.z<EXT+600; // Hauptinsel und Feuerinsel mit etwas Rand
+const northern=r=>r.P.some((p,i)=>i%20===0&&!daheim(p));
 const land=(all=true)=>sheets.slice(all?0:1).map(b=>`<image href="${b.relief}" x="${b.x0*MAP}" y="${b.z0*MAP}" width="${(b.x1-b.x0)*MAP}" height="${(b.z1-b.z0)*MAP}" preserveAspectRatio="none"/>`).join('')+roads.map(r=>`<poly${r.closed?'gon':'line'} points="${xy(r)}" fill="none" stroke="#10303a" stroke-opacity=".45" stroke-width="${Math.round(20*zoom)}" stroke-linejoin="round"/>`).join('');
 const chart={...HOMEMAP,relief:sheets[1].relief,sheets,world:{...WORLD,relief:world_},roads,towns:TOWNS}; // alles für die Karte der Streckenauswahl, in Metern
 const line=()=>roam.P.slice(Math.max(0,Math.round((ride.d+roam.off)/roam.STEP)-60)).filter((_,i)=>i%4===0).map(p=>(p.x*MAP).toFixed()+','+(p.z*MAP).toFixed()).join(' ');
@@ -2699,7 +2702,7 @@ const drawJump=()=>{const b=AREAS[area][1],m=$('bigMap'),was=zoom;zoom=(b.x1-b.x
   m.setAttribute('viewBox',[b.x0,b.z0,b.x1-b.x0,b.z1-b.z0].map(v=>(v*MAP).toFixed()).join(' '));m.style.fontSize=52*zoom*clamp(700/(m.clientWidth||700),1,1.9)+'px';m.style.strokeWidth=12*zoom+'px';$('mapBar').replaceChildren(...AREAS.map(([n],i)=>{const e=el('button',{type:'button',textContent:n,onclick:()=>{area=i;drawJump()}});e.setAttribute('aria-pressed',i===area);return e}));
   m.innerHTML=land()+(course?'':mine())+(b===WORLD&&self.WELT?.NAMEN||TOWNS.filter(t=>t.x>b.x0&&t.x<b.x1&&t.z>b.z0&&t.z<b.z1)).map(t=>`<text x="${(t.x*MAP).toFixed()}" y="${(t.z*MAP-50*zoom).toFixed()}">${t.name}</text>`).join('');scaleDots();zoom=was;
   spot.style.display='none';if(!course){setDot(hereDot,at(ride.d));m.append(hereDot)}m.append(spot)};
-const whereAt=p=>Math.max(0,p.z>-3300?0:AREAS.findIndex(([,b],i)=>i&&p.x>b.x0&&p.x<b.x1&&p.z>b.z0&&p.z<b.z1)); // Kartenausschnitt, in dem ein Punkt liegt
+const whereAt=p=>Math.max(0,daheim(p)?0:AREAS.findIndex(([,b],i)=>i&&p.x>b.x0&&p.x<b.x1&&p.z>b.z0&&p.z<b.z1)); // Kartenausschnitt, in dem ein Punkt liegt
 const openJump=()=>{if(lobby||$('dJump').open)return;$('dSet').close();goOn=!paused;setPause(true);area=course?0:whereAt(at(ride.d));
   $('jumpMsg').textContent=course?'':'Gelb: hier bist du gerade.';$('dJump').showModal();drawJump()};
 $('bigMap').onpointermove=e=>{const{r,p}=roadAt(...onMap(e));spot.style.display='';setDot(spot,p);$('jumpMsg').textContent=(r.name||'Ringstraße')+', '+Math.round(p.y)+' m Höhe'};
@@ -3456,7 +3459,7 @@ function showPick(){ // die gewählte Strecke mit Karte und Höhenprofil
   const css=document.documentElement.style;for(const[q,n]of[[c,''],[c.world,'2']]){css.setProperty('--relief'+n,`url(${q.relief})`);css.setProperty('--chart'+n,(q.x1-q.x0)/(q.z1-q.z0))}
   const n=600,r=free?null:course?{name:course.name,len:course.len,gpx:true,pts:Array.from({length:n},(_,i)=>{const d=i/(n-1)*course.len;return{...course.map(d),y:course.y(d)}})}:asTour(isle.now);
   $('oRoute').textContent=free?'Freie Fahrt':r.name;$('oLen').textContent=free?'Du wählst an jeder Kreuzung den Weg':dec(r.len/1000)+' km'+(r.up?' · '+Math.round(r.up)+' Höhenmeter':'')+(z.done?' · ✓\u00a0gefahren':z.part?' · angefangen':'');
-  const p=free?isle.spot:null,b=free?p.z<-3500?c.world:c:span(r),w=m.clientWidth||360,h=m.clientHeight||176,low=free||h<120?0:46, // unten liegt das Höhenprofil über der Karte
+  const p=free?isle.spot:null,b=free?daheim(p)?c:c.world:span(r),w=m.clientWidth||360,h=m.clientHeight||176,low=free||h<120?0:46, // unten liegt das Höhenprofil über der Karte
     u=Math.max((b.x1-b.x0)/(w-40),(b.z1-b.z0)/(h-low-26),course?0:4),W=w*u,H=h*u,X=(b.x0+b.x1-W)/2,Z=(b.z0+b.z1)/2-(h-low)/2*u,
     path=(q,o,t,more='')=>`<polyline points="${q}" fill="none" stroke="${o}" stroke-width="${t*u}" stroke-linejoin="round" stroke-linecap="round" ${more}/>`;
   m.setAttribute('viewBox',[X,Z,W,H].map(v=>v.toFixed(1)).join(' '));m.style.background=course?'#86b04e':'';
