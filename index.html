@@ -247,6 +247,7 @@ body.jubel .low>:not(#msg){display:none!important}body.jubel *{cursor:pointer}
 @media(max-width:699px){#dWork{padding:14px 12px 0}#dWork .dh{margin:-14px -12px 10px}.wk{display:block;position:relative}#woLeft,#woRight{height:100%}#woRight{border:0;padding-left:3px}#dWork:not(.one) #woRight,#dWork.one #woLeft{display:none}#dWork.one #woBack{display:block}
  .chipset>b{display:none}.chipset{margin-right:-3px}.chipset>div{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:3px;margin:-3px}.goals{grid-template-columns:1fr 1fr}.goals button{padding:10px 10px 10px 12px;justify-content:flex-start}.goals b{padding-right:24px;font-size:18px}.goals span{right:10px}#woFacts{grid-template-columns:1fr 1fr}#woPic svg{height:96px}}
 /* Trainingsplan, siehe plan.js */
+.gefuehl .pchips{margin-top:10px}.gefuehl [aria-pressed=true]{background:var(--ink);color:#fff}#woWach{margin:0 0 8px;font-weight:700}#woWach:empty{display:none}#woWach button{background:none;padding:0 4px;min-height:44px;color:#a8380f}
 #dFtp table{width:100%;border-collapse:collapse;margin:0 0 14px}#dFtp :is(th,td){text-align:left;padding:6px 0;border-bottom:2px solid #f3dfbd}#dFtp :is(th,td):last-child{text-align:right}.pcard{display:flex;align-items:center;gap:14px;width:100%;min-height:84px;margin:0 0 6px;padding:8px 14px;text-align:left;line-height:1.25;background:#ffd24a}.pcard:hover{background:#f7c62f}.pcard b{display:block;font-size:19px}.pcard small{font-size:15px;font-weight:500}.pcard .portrait{border-width:3px}
 .pjo{margin-bottom:16px}.pjo .sagt{font-size:20px;font-weight:700;line-height:1.25}.pjo p:last-child{margin-bottom:0}
 .pday>b{display:block;font-size:24px;line-height:1.2}.pday .ppic{display:block;width:100%;height:64px;margin:10px 0 6px}.pday .bar{margin-top:12px}.pday .bar button:not(.go){background:var(--paper)}.pday .pweeks{margin:10px 0 0}
@@ -410,6 +411,7 @@ body.garage #hud{visibility:hidden}
   <label class="set"><span><b>Zufallsereignisse</b><small>Lieferaufträge, Ausreißer und Wetterumschwünge</small></span><input id="events" type="checkbox"></label>
   <label class="set"><span><b>Power-ups</b><small>Violette Torbögen verteilen kurze Vorteile. Runden, in denen du einen einsetzt, zählen nicht als Bestzeit</small></span><input id="powerups" type="checkbox"></label>
   <label class="set"><span><b>Trainer Jochen</b><small>Treibt dich in Workouts über Funk an und fährt in harten Phasen ab und zu mit, nicht immer höflich</small></span><input id="jochen" type="checkbox"></label>
+  <label class="set"><span><b>Mitwachsende Workouts</b><small>Jochen fragt nach dem Training, wie hart es war, und passt das nächste an</small></span><input id="wachsen" type="checkbox"></label>
   <h3>Ton und Bild</h3>
   <label class="set"><span><b>Ton</b><small>Auch mit der Taste M</small></span><input id="ton" type="checkbox"></label>
   <label class="set"><span><b>Lautstärke</b></span><input id="laut" type="range" min="5" max="100" step="5"></label>
@@ -430,7 +432,7 @@ body.garage #hud{visibility:hidden}
     <div id="woList"></div>
     <label class="wide" style="margin-top:16px">Eigenes Training laden (.zwo)<input id="zwo" type="file" accept=".zwo,.xml"></label>
     <p id="fileMsg" role="status" hidden></p></div>
-  <div id="woRight"><button id="woBack">‹ Zur Liste</button><h3 id="woName"></h3><p id="woInfo"></p><p id="woDone" class="bt"></p><div id="woPic"></div><dl id="woFacts"></dl>
+  <div id="woRight"><button id="woBack">‹ Zur Liste</button><h3 id="woName"></h3><p id="woInfo"></p><p id="woDone" class="bt"></p><p id="woWach"></p><div id="woPic"></div><dl id="woFacts"></dl>
     <div class="bar"><button id="woGo" class="go">Training starten</button><button id="woStar"></button><button id="woDel" hidden></button></div>
     <ol id="woFlow"></ol>
     <label>Deine Schwellenleistung (FTP) in Watt<input id="ftp" type="number" min="60" max="500" value="200"></label>
@@ -527,9 +529,10 @@ body.garage #hud{visibility:hidden}
 <script src="ereignisse.js?v=20270101h"></script>
 <script src="treffen.js?v=20270101h"></script>
 <script src="freunde.js?v=20270101s"></script>
-<script src="workouts.js?v=20270101h"></script>
+<script src="workouts.js?v=20270101m"></script>
 <script src="ftptest.js?v=20270101h"></script>
-<script src="plan.js?v=20270101h"></script>
+<script src="mitwachsen.js?v=20270101m"></script>
+<script src="plan.js?v=20270101m"></script>
 <script src="bonus.js?v=20270101h"></script>
 <script src="auswahl.js?v=20270101h"></script>
 <script src="tempogruppe.js?v=20270101h"></script>
@@ -544,7 +547,7 @@ const smooth=(v,a,b)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
 let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
 
 /* ================= Einstellungen und Fahrzustand ================= */
-const cfg={kg:75,bike:9,real:50,watt:180,best:0,bests:{},tour:'ring',ftp:200,geist:true,geistWahl:'auto',geister:{},zeit:'tag',wetter:'heiter',ton:true,laut:60,emoCam:true,sprints:true,wettkampf:true,trikots:true,events:true,powerups:true,kraftzeiten:{},jochen:true,gruppe:'',gruppeN:0,grafik:'mittel'};
+const cfg={kg:75,bike:9,real:50,watt:180,best:0,bests:{},tour:'ring',ftp:200,geist:true,geistWahl:'auto',geister:{},zeit:'tag',wetter:'heiter',ton:true,laut:60,emoCam:true,sprints:true,wettkampf:true,trikots:true,events:true,powerups:true,kraftzeiten:{},jochen:true,wachsen:true,gruppe:'',gruppeN:0,grafik:'mittel'};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem(accounts.key('inselrunde'))||'{}'))}catch{}
 /* Fahrer und Rad. Jede Auswahl: [Name, kg, Änderung der Luftwiderstandsfläche cdA in m², Rollwiderstand (nur Reifen)].
    Alle Werte sind Richtwerte für einen Fahrer mit 180 cm und 75 kg. „basis“ ist die Grundausstattung: Damit fängt jeder an, alles andere kostet etwas */
@@ -581,7 +584,7 @@ const stats=(f=fit,kg=cfg.kg)=>{let bike=0,cda=.07+.25*(f.cm/180)**.725*(kg/75)*
 let my=stats();cfg.bike=+my.bike.toFixed(2);
 const save=()=>{try{localStorage.setItem(accounts.key('inselrunde'),JSON.stringify(cfg))}catch{}};
 const ride={d:0,v:5,t:0,up:0,lapT:0,last:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[],climbs:[],trainings:[],test:false,echt:null,skill:false,kraft:false}; /* echt: Tempo, Meter und Höhenmeter ohne die Fähigkeiten des Charakters, nur wenn sie in dieser Fahrt gegolten haben. skill: gelten sie gerade? lapSkill: in dieser Runde? kraft und lapKraft: dasselbe für Power-ups, siehe powerups.js. echt.skill und echt.kraft: was davon kam in dieser Fahrt vor? */ // climbs: gefahrene Bergwertungen; test: nach einem Sprung, zählt und speichert nichts; real, lapReal: Sekunden mit echtem Trainer, gesamt und in dieser Runde; trace: Meter in der Runde, siehe Geist
-let ziele=null, plan=null, tests=null, album=null, insel=null, gast=null, powerups=null, form=null, kurve=null; // Aufgaben (aufgaben.js) und Sammelalbum (album.js)
+let ziele=null, plan=null, tests=null, wachsen=null, album=null, insel=null, gast=null, powerups=null, form=null, kurve=null; // Aufgaben (aufgaben.js) und Sammelalbum (album.js)
 let course=null, isle=null, berge=null, wertung=null, jagd=null, stamm=null, relax=()=>{}, work=null, restart=()=>{}, emote=()=>{}, jubel=null, jubilate=async()=>{}, answer=()=>false, career=null, drawCourse=()=>{};
 const live={trainer:false,w:0,cad:0,hr:0,at:0,hrAt:0};
 let paused=true, lobby=true, ready=false, dropped=false, cam=0, msgTimer; // lobby: die Startseite ist offen
@@ -3007,7 +3010,7 @@ const showEmo=on=>{if(on)listEmo();$('emo').hidden=!on;$('bEmo').setAttribute('a
 const doEmote=name=>{showEmo(false);if(konto.owns('emote:'+name))emote(name)};
 const stepEmote=()=>{const i=emoAt<0?(EMO[2]?2:0):(emoAt+1)%EMO.length;showEmo(true);emoAt=i;const b=$('emo').children[i];b.dataset.on='';b.scrollIntoView({block:'nearest'});emoT=setTimeout(()=>doEmote(EMO[i][0]),1100)};
 konto.watch(()=>{EMO=myEmo();if(!$('emo').hidden)listEmo()});
-$('bEmo').onclick=()=>showEmo($('emo').hidden);$('emoCam').checked=cfg.emoCam;$('emoCam').onchange=e=>{cfg.emoCam=e.target.checked;save()};$('jochen').checked=cfg.jochen;$('jochen').onchange=e=>{cfg.jochen=e.target.checked;save()};
+$('bEmo').onclick=()=>showEmo($('emo').hidden);$('emoCam').checked=cfg.emoCam;$('emoCam').onchange=e=>{cfg.emoCam=e.target.checked;save()};$('jochen').checked=cfg.jochen;$('jochen').onchange=e=>{cfg.jochen=e.target.checked;save()};$('wachsen').checked=cfg.wachsen;$('wachsen').onchange=e=>{cfg.wachsen=e.target.checked;save()};
 document.addEventListener('pointerdown',awake,{once:true});
 /* ================= Menüs ohne Maus: Pfeiltasten oder Steuerkreuz springen zum nächsten Knopf in dieser Richtung ================= */
 const HITS='button:not(:disabled),a[href],input:not(:disabled),summary,[tabindex="0"]';
@@ -3127,13 +3130,14 @@ const bars=st=>{const sum=total(st);let x=0;const h=v=>v===null?30:Math.min(1.5,
 const newPart=()=>{const s=work.plan.steps[work.i];work.parts.push(work.part={n:s[0],t:0,a:0,b:0,g:0,w:0,on:0,hit:0,free:s[1]===null})};
 const inGoal=(w,g)=>Math.abs(w-g)<=Math.max(10,g*.06);
 const tally=(dt,w)=>{const p=work.part,g=goalNow();work.even+=(w-work.even)*Math.min(1,dt/3);p.t+=dt;p.w+=w*dt;if(g===null)return;
-  if(!p.a)p.a=g;p.b=g;p.g+=g*dt;if(p.t>Math.min(8,p.n*.25)){p.on+=dt;if(inGoal(work.even,g))p.hit+=dt}};
-const startWork=plan=>{stopWork();hold=null;work={plan:tests?.prepare(plan)||plan,test:workouts.TESTS[plan.id]||null,i:0,t:0,bias:1,slow:0,ease:false,from:ride.log.length,parts:[],even:0};newPart();ride.plan=plan.name;$('wo').hidden=false;$('woLess').hidden=$('woMore').hidden=!!work.test;drawWork();showWork()};
+  if(!p.a)p.a=g;p.b=g;p.g+=g*dt;work.mw+=g*g*dt;work.mb+=work.bias*g*g*dt;if(p.t>Math.min(8,p.n*.25)){p.on+=dt;if(inGoal(work.even,g))p.hit+=dt}};
+const startWork=plan=>{stopWork();hold=null;work={plan:tests?.prepare(plan)||plan,test:workouts.TESTS[plan.id]||null,i:0,t:0,bias:wachsen?.of(plan.id)||1,mb:0,mw:0,slow:0,ease:false,from:ride.log.length,parts:[],even:0};newPart();ride.plan=plan.name;$('wo').hidden=false;$('woLess').hidden=$('woMore').hidden=!!work.test;drawWork();showWork()};
 const drawWork=()=>$('woBars').innerHTML=bars(work.plan.steps)+'<rect id="woAt" y="0" width="5" height="100" fill="#10303a"/>';
 function stopWork(done=false){ // legt das Training bei der Fahrt ab und liefert es, wenn es mindestens eine Minute lief
-  if(!work)return null;const{plan,from,parts}=work,found=work.test&&tests?.result(work);work=null;$('wo').hidden=true;
+  if(!work)return null;const{plan,from,parts,mb,mw}=work,found=work.test&&tests?.result(work);work=null;$('wo').hidden=true;
   const t=parts.reduce((a,p)=>a+p.t,0);if(t<60||ride.test)return null;const cut=v=>Math.round(v*10)/10;
   const o={id:plan.id,name:plan.name,done,full:total(plan.steps),t:cut(t),from,to:ride.log.length,parts:parts.filter(p=>p.t>=1).map(p=>Object.fromEntries(Object.entries(p).map(([k,v])=>[k,k==='free'?v:cut(v)])))};
+  if(mw)o.bias=Math.round(mb/mw*100)/100; // mittlere Anpassung, harte Abschnitte zählen mehr, siehe mitwachsen.js
   if(found)Object.assign(o,found); // FTP und beste Leistung aus einem Test, siehe ftptest.js
   ride.trainings.push(o);return o;
 }
@@ -3201,7 +3205,9 @@ const ridePath=c=>{keepRide();course=c;isle.use('ring');$('dRoute').close();rest
 const fileNote=(t,id='fileMsg')=>{$(id).textContent=t;$(id).hidden=!t};
 const pick=(name,info,go,del)=>{const b=el('button',{className:'pick',onclick:go},name,el('small',{textContent:info}));return del?el('div',{className:'bar'},b,el('button',{textContent:'Löschen',onclick:del})):b};
 const own=async n=>{try{return await all(n)}catch{return[]}};
-const startPlan=p=>{$('dWork').close();if(ride.done)restart();startWork(p);if(paused&&!lobby)setPause(false);if(lobby)showStart();tell('Training „'+p.name+'“ läuft.')};
+const startPlan=p=>{$('dWork').close();if(ride.done)restart();startWork(p);if(paused&&!lobby)setPause(false);if(lobby)showStart();tell('Training „'+p.name+'“ läuft'+(work.bias!==1?', von Jochen angepasst auf '+Math.round(work.bias*100)+' %.':'.'))};
+/* Workouts, die sich deiner Rückmeldung anpassen, siehe mitwachsen.js. Fehlt die Datei, bleiben sie wie geplant */
+wachsen=self.mitwachsen?.({$,el,cfg,workouts})||null;if(wachsen)workouts.scale=wachsen.of;
 /* FTP-Tests mit Jochen, siehe ftptest.js */
 const setFtp=v=>{cfg.ftp=clamp(Math.round(v)||cfg.ftp,60,500);$('ftp').value=$('ftp2').value=cfg.ftp;save();trainings.refresh()};
 tests=self.ftptest?.({$,el,cfg,ride,live,workouts,say,dec,topMean:(...a)=>topMean(...a),frame,setFtp,table:(...a)=>table(...a),rides:()=>own('rides'),work:()=>work,goal:()=>goalNow(),redraw:()=>drawWork(),
@@ -3210,7 +3216,7 @@ $('bFtp').hidden=!tests;$('bFtp').onclick=()=>tests.open();
 /* Trainingsplan über mehrere Wochen, siehe plan.js. Fehlt die Datei, gibt es nur einzelne Trainings */
 plan=self.trainingsplan?.({$,el,cfg,konto,workouts,note,coin,frame,start:startPlan,rides:()=>own('rides'),load:r=>digest(r).load,closed:()=>{showStart();if($('dWork').open)trainings.refresh()}})||null;
 const trainings=workouts.picker({$,el,cfg,save,own:()=>own('plans'),rides:()=>own('rides'),now:()=>work?.plan,remove:p=>drop('plans',p.id),
-  start:startPlan,plan:()=>plan?.card(),test:()=>tests?.card()});
+  start:startPlan,hint:(...a)=>wachsen?.hint(...a)||[],plan:()=>plan?.card(),test:()=>tests?.card()});
 const listPlans=o=>trainings.refresh(o?.id);$('ftp').addEventListener('change',trainings.ftp);
 /* Streckenauswahl: Liste, Karte und Höhenprofil. Alle Strecken in einer Form, pts sind Punkte in gleichem Abstand */
 const asTour=q=>({id:q.id,name:q.name,info:q.info,quelle:q.beruehmt?BERUEHMT.quelle:'',len:q.LEN,up:q.up,max:q.max,get pts(){return q.P},get marks(){return q.marks||[]},trip:isle.trip(q),loop:true,far:q.legs.some(l=>!MAIN_ROADS.has(l[0])),go:()=>rideTour(q)});
@@ -3487,7 +3493,7 @@ async function openSum(r,kept,mid=false){ // mid: mitten in der Fahrt, direkt na
   B1.onclick=()=>{sumLive=false;$('dSum').close();discard(r)};
   const N=$('sumNote');N.hidden=true;const tell=t=>{N.textContent=t;N.hidden=false};$('sumGarmin').hidden=$('sumStrava').hidden=!kept||mid;toGarmin($('sumGarmin'),r,tell);toStrava($('sumStrava'),r,tell);
   $('sumRides').hidden=mid;$('sumEnd').hidden=!mid;$('sumGo').textContent=mid?'Weiterfahren':'Schließen';
-  B.replaceChildren(...tr.flatMap(o=>tests?.loot(o,r)||[]),...(kept?loot(r):[]),
+  B.replaceChildren(...(kept?tr.map((o,i)=>[o,i]).slice(mid?-1:0).reverse().flatMap(([o,i])=>wachsen?.ask(o,r,i)||[]):[]),...tr.flatMap(o=>tests?.loot(o,r)||[]),...(kept?loot(r):[]),
     ...(r.spiel?[el('p',{textContent:(r.spiel.zug?'Zusammen mit deinen Freunden bist du ':'Im Spiel bist du dank '+(r.spiel.kraft?r.spiel.skill?'Fähigkeiten und Power-ups ':'deiner Power-ups ':'der Fähigkeiten deines Charakters '))+dec(r.spiel.d/1000)+' km und '+Math.round(r.spiel.up)+' Höhenmeter gefahren. '+(r.spiel.zug?'Unten steht, wie weit du mit deinen Watt allein gekommen wärst, so':'Unten stehen deine Werte ohne diese Hilfe, so')+' gehen sie auch in den Export und an Strava.'})]:[]),
     tiles([['Strecke',dec(r.d/1000),'km'],['Zeit',clock(r.t)],['Schnitt',dec(r.d/Math.max(1,r.t)*3.6),'km/h'],['Höhenmeter',Math.round(r.up)+'','m'],r.neu>=50&&['Neu entdeckt',dec(r.neu/1000),'km'],['Leistung im Schnitt',Math.round(D.avg)+'','W'],D.np&&['Gewichtete Leistung',Math.round(D.np)+'','W'],['Höchste Leistung',Math.round(D.max)+'','W'],['Arbeit',Math.round(D.kj)+'','kJ'],D.load>=1&&['Belastung',Math.round(D.load)+''],D.cad&&['Trittfrequenz',Math.round(D.cad)+'','U/min'],D.hr&&['Puls im Schnitt',Math.round(D.hr)+''],D.hr&&['Höchster Puls',D.hrMax+'']]),
     ...tr.flatMap(o=>planned(o,r)),el('h3',{textContent:'Verlauf der Fahrt'}),...graphs(r,D),
