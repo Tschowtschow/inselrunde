@@ -129,7 +129,7 @@ dialog .bar{margin-top:14px}dialog .bar button{background:#f3dfbd}dialog .bar .g
 #dStory{width:min(860px,calc(100vw - 24px));margin:auto auto max(24px,env(safe-area-inset-bottom));padding:0;overflow:visible;background:none}#dStory::backdrop{background:linear-gradient(#10303a55,#10303ae6)}
 .scene{display:flex;align-items:flex-end}.scene.mine{flex-direction:row-reverse}.speech{flex:1;background:var(--paper);border-radius:18px;padding:18px 22px;min-height:178px;display:flex;flex-direction:column}.speech>p:first-child{margin:0 0 4px;font-size:20px}.speech small{margin-left:6px;font-size:15px}#stText{flex:1;font-size:20px;line-height:1.35;margin:0}
 .portrait{flex:none;display:block;border-radius:50%;overflow:hidden;border:4px solid var(--paper)}.portrait svg{display:block;width:100%;height:100%}#stFace{flex:none;margin:0 -14px 14px 0;z-index:1}.scene.mine #stFace{margin:0 0 14px -14px}
-#funk{justify-self:center;display:flex;align-items:center;gap:12px;background:var(--ink);color:#fff;border-radius:16px;padding:8px 18px 8px 8px;max-width:680px;font-size:18px;line-height:1.3}#funk p{margin:0}#funk b{color:#ffd24a;margin-right:4px}
+#funk{justify-self:center;display:flex;align-items:center;gap:12px;background:var(--ink);color:#fff;border-radius:16px;padding:8px 18px 8px 8px;max-width:680px;font-size:18px;line-height:1.3}#funk p{margin:0}#fuFace{flex:none}#funk b{color:#ffd24a;margin-right:4px}
 #mission{border-left:8px solid var(--sea)}#mission .stats{font-size:18px}#mission[data-on=nein]{border-color:var(--hot)}
 .chapter{background:var(--ink);color:var(--paper);border-radius:14px;padding:14px 18px;margin:0 0 16px;display:grid;gap:2px}.chapter b{font-size:25px;line-height:1.15}.stars{color:#c98a00;letter-spacing:1px;white-space:nowrap}.chapter .stars{color:#ffd24a;margin-top:4px;letter-spacing:0}
 .brief{display:flex;gap:16px;align-items:center;margin:0 0 12px}.brief .portrait{border-color:#f3dfbd}.brief>div>b{display:block;font-size:24px;line-height:1.15}.brief p{margin:4px 0 8px}.brief .chips{margin:6px 0 0}
@@ -351,9 +351,9 @@ body.garage #hud{visibility:hidden}
   <nav id="sNav" aria-label="Bereiche"><button id="bCareer" class="card" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.500H3.500c0 3.500 1.500 5 4 5M17 5.500h3.500c0 3.500-1.500 5-4 5M12 14v4M8 20.500h8M9.500 18h5"/></svg><span><b>Karriere</b><small id="oCareer"></small></span></button><button id="bProgress" class="card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-7M21.500 20H2.500"/></svg><span><b>Fortschritt</b><small id="oZiel"></small></span></button><button id="bGarageStart" class="card" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.500" cy="16" r="4"/><circle cx="18.500" cy="16" r="4"/><path d="M5.500 16l4-8h6.500l3 8M9.500 8l3.500 8 3.500-7M5.500 16H13M8 5.500h3M16 8l-.6-2.500H18"/></svg><span><b>Garage</b><small id="oGarage"></small></span></button><button id="bShopStart" class="card" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 8h15l1 12.500h-17zM8.500 10.500V7a3.500 3.500 0 0 1 7 0v3.500"/></svg><span><b>Shop</b><small id="oShop"></small></span></button><button id="bFreunde" class="card" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.500" cy="8" r="3.500"/><path d="M2 20c0-4 2.800-6.500 6.500-6.500S15 16 15 20M15.500 4.800a3.500 3.500 0 0 1 0 6.400M18 14c2.500.8 4 3 4 6"/></svg><span><b>Mit Freunden</b><small>Einladen und zusammen fahren</small></span></button></nav>
   <div class="foot"><div id="fresh" hidden><b>Eine neue Version ist da.</b><button id="bFresh">Neu laden</button></div><p id="loadmsg" role="status"></p><p id="sMsg" role="status"></p><button id="bPairGo" class="go" hidden>Trainer verbinden</button><button id="sGo" class="go" disabled>Losfahren</button></div>
 </main>
-<script src="accounts.js?v=20270101e"></script>
+<script src="accounts.js?v=20270101h"></script>
 <div id="lade" role="status" aria-label="Die Insel wird geladen"><div id="ladeR" aria-hidden="true"><svg class="rund" style="left:6.75%" viewBox="0 0 136 136"><path d="M68,68L125.0,68.0M68,68L120.7,89.8M68,68L108.3,108.3M68,68L89.8,120.7M68,68L68.0,125.0M68,68L46.2,120.7M68,68L27.7,108.3M68,68L15.3,89.8M68,68L11.0,68.0M68,68L15.3,46.2M68,68L27.7,27.7M68,68L46.2,15.3M68,68L68.0,11.0M68,68L89.8,15.3M68,68L108.3,27.7M68,68L120.7,46.2" stroke="#fff6e6" stroke-opacity=".3" stroke-width="1.2"/><circle cx="68" cy="68" r="62" stroke="#fff6e6" stroke-width="5"/><path d="M68,6A62,62 0 0 1 121.700,37" stroke="#ff5a3c" stroke-width="5"/><circle cx="68" cy="68" r="5" fill="#fff6e6"/></svg><svg class="rund" style="left:59.25%" viewBox="0 0 136 136"><path d="M68,68L125.0,68.0M68,68L120.7,89.8M68,68L108.3,108.3M68,68L89.8,120.7M68,68L68.0,125.0M68,68L46.2,120.7M68,68L27.7,108.3M68,68L15.3,89.8M68,68L11.0,68.0M68,68L15.3,46.2M68,68L27.7,27.7M68,68L46.2,15.3M68,68L68.0,11.0M68,68L89.8,15.3M68,68L108.3,27.7M68,68L120.7,46.2" stroke="#fff6e6" stroke-opacity=".3" stroke-width="1.2"/><circle cx="68" cy="68" r="62" stroke="#fff6e6" stroke-width="5"/><path d="M68,6A62,62 0 0 1 121.700,37" stroke="#ff5a3c" stroke-width="5"/><circle cx="68" cy="68" r="5" fill="#fff6e6"/></svg><svg viewBox="0 0 400 236"><path d="M20,233H380" stroke="#fff6e6" stroke-opacity=".25" stroke-width="2"/><path d="M95,157L179,151M95,173L179,185" stroke="#fff6e6" stroke-opacity=".55" stroke-width="2"/><circle cx="95" cy="165" r="8" stroke="#fff6e6" stroke-width="3"/><path d="M279,94C283,120 290,138 305,165" stroke="#fff6e6" stroke-width="6"/><path d="M95,165L179,168L157,82L95,165M179,168L278,92M159,88L272,76" stroke="#ff5a3c" stroke-width="7"/><path d="M271,70L279,97" stroke="#ff5a3c" stroke-width="9"/><path d="M157,82L151,58" stroke="#fff6e6" stroke-width="5"/><path d="M129,53Q138,57 152,55L178,54" stroke="#fff6e6" stroke-width="8"/><path d="M271,68L268,58L291,53" stroke="#fff6e6" stroke-width="6"/><path d="M291,53H305C325,53 330,84 303,88H294" stroke="#fff6e6" stroke-width="6"/><path d="M311,55L322,42M318,59Q325,70 318,82" stroke="#fff6e6" stroke-width="5"/></svg><svg class="kurbel" viewBox="0 0 72 72"><circle cx="36" cy="36" r="17" stroke="#fff6e6" stroke-width="4"/><path d="M36,36L36,6M36,36L36,66M28,6H44M28,66H44" stroke="#fff6e6" stroke-width="5"/><circle cx="36" cy="36" r="4" fill="#fff6e6"/></svg></div><div id="ladeT" aria-hidden="true"></div></div>
-<script src="ladebild.js?v=20270101e"></script>
+<script src="ladebild.js?v=20270101h"></script>
 <div id="hud">
   <div class="top">
     <div class="left"><div class="nums">
@@ -415,7 +415,7 @@ body.garage #hud{visibility:hidden}
   <label class="set"><span><b>Ortsschildsprints</b><small>Mitfahrer fordern dich ab und zu zum Sprint heraus</small></span><input id="sprints" type="checkbox"></label>
   <label class="set"><span><b>Zufallsereignisse</b><small>Lieferaufträge, Ausreißer und Wetterumschwünge</small></span><input id="events" type="checkbox"></label>
   <label class="set"><span><b>Power-ups</b><small>Violette Torbögen verteilen kurze Vorteile. Runden, in denen du einen einsetzt, zählen nicht als Bestzeit</small></span><input id="powerups" type="checkbox"></label>
-  <label class="set"><span><b>Trainer Jochen</b><small>Treibt dich in Workouts über Funk an, nicht immer höflich</small></span><input id="jochen" type="checkbox"></label>
+  <label class="set"><span><b>Trainer Jochen</b><small>Treibt dich in Workouts über Funk an und fährt in harten Phasen ab und zu mit, nicht immer höflich</small></span><input id="jochen" type="checkbox"></label>
   <h3>Ton und Bild</h3>
   <label class="set"><span><b>Ton</b><small>Auch mit der Taste M</small></span><input id="ton" type="checkbox"></label>
   <label class="set"><span><b>Lautstärke</b></span><input id="laut" type="range" min="5" max="100" step="5"></label>
@@ -489,56 +489,56 @@ body.garage #hud{visibility:hidden}
   <header><div class="gh"><h2 id="gTitle" tabindex="-1" autofocus></h2><p id="gPurse"></p><button id="gOther"></button><button data-close class="x" aria-label="Schließen">✕</button></div><div class="tabs" id="gTabs" role="tablist"></div><dl id="gStats"></dl></header>
   <div id="gBody" role="tabpanel"></div><div id="gBuy" hidden><p id="gBuyText" role="status"></p><button id="gBuyGo" class="go"></button></div></div></dialog>
 
-<script src="tiere.js?v=20270101e"></script>
-<script src="tiere-formen.js?v=20270101e" async></script>
+<script src="tiere.js?v=20270101h"></script>
+<script src="tiere-formen.js?v=20270101h" async></script>
 <script src="three.min.js?v=0.160.0"></script>
-<script src="leistung.js?v=20270101e"></script>
-<script src="beruehmt-daten.js?v=20270101e"></script>
-<script src="beruehmt.js?v=20270101e"></script>
-<script src="welt.js?v=20270101e"></script>
-<script src="welt-deko.js?v=20270101e"></script>
-<script src="welt-strassen.js?v=20270101e"></script>
-<script src="frankfurt.js?v=20270101e"></script>
-<script src="meerestiere.js?v=20270101e"></script>
-<script src="riff.js?v=20270101e"></script>
-<script src="unterwasser.js?v=20270101e"></script>
-<script src="strecken.js?v=20270101e"></script>
-<script src="trikots.js?v=20270101e"></script>
-<script src="eastereggs.js?v=20270101e"></script>
-<script src="aufgaben.js?v=20270101e"></script>
-<script src="jochen.js?v=20270101e"></script>
-<script src="emotes.js?v=20270101e"></script>
-<script src="raeder.js?v=20270101e"></script>
-<script src="fahrer.js?v=20270101e"></script>
-<script src="radladen.js?v=20270101e"></script>
-<script src="album.js?v=20270101e"></script>
-<script src="publikum.js?v=20270101e"></script>
-<script src="nordstadt.js?v=20270101e"></script>
-<script src="bergwertung.js?v=20270101e"></script>
-<script src="wertung.js?v=20270101e"></script>
-<script src="liga.js?v=20270101e"></script>
-<script src="rundfahrt.js?v=20270101e"></script>
-<script src="kapitel.js?v=20270101e"></script>
-<script src="faehigkeiten.js?v=20270101e"></script>
-<script src="kampagne.js?v=20270101e"></script>
-<script src="rennen.js?v=20270101e"></script>
-<script src="insel.js?v=20270101e"></script>
-<script src="geist.js?v=20270101e"></script>
-<script src="abschnittsgeist.js?v=20270101e"></script>
-<script src="powerups.js?v=20270101e"></script>
-<script src="formkurve.js?v=20270101e"></script>
-<script src="loeschen.js?v=20270101e"></script>
-<script src="karriere.js?v=20270101e"></script>
-<script src="ereignisse.js?v=20270101e"></script>
-<script src="treffen.js?v=20270101e"></script>
+<script src="leistung.js?v=20270101h"></script>
+<script src="beruehmt-daten.js?v=20270101h"></script>
+<script src="beruehmt.js?v=20270101h"></script>
+<script src="welt.js?v=20270101h"></script>
+<script src="welt-deko.js?v=20270101h"></script>
+<script src="welt-strassen.js?v=20270101h"></script>
+<script src="frankfurt.js?v=20270101h"></script>
+<script src="meerestiere.js?v=20270101h"></script>
+<script src="riff.js?v=20270101h"></script>
+<script src="unterwasser.js?v=20270101h"></script>
+<script src="strecken.js?v=20270101h"></script>
+<script src="trikots.js?v=20270101h"></script>
+<script src="eastereggs.js?v=20270101h"></script>
+<script src="aufgaben.js?v=20270101h"></script>
+<script src="jochen.js?v=20270101h"></script>
+<script src="emotes.js?v=20270101h"></script>
+<script src="raeder.js?v=20270101h"></script>
+<script src="fahrer.js?v=20270101h"></script>
+<script src="radladen.js?v=20270101h"></script>
+<script src="album.js?v=20270101h"></script>
+<script src="publikum.js?v=20270101h"></script>
+<script src="nordstadt.js?v=20270101h"></script>
+<script src="bergwertung.js?v=20270101h"></script>
+<script src="wertung.js?v=20270101h"></script>
+<script src="liga.js?v=20270101h"></script>
+<script src="rundfahrt.js?v=20270101h"></script>
+<script src="kapitel.js?v=20270101h"></script>
+<script src="faehigkeiten.js?v=20270101h"></script>
+<script src="kampagne.js?v=20270101h"></script>
+<script src="rennen.js?v=20270101h"></script>
+<script src="insel.js?v=20270101h"></script>
+<script src="geist.js?v=20270101h"></script>
+<script src="abschnittsgeist.js?v=20270101h"></script>
+<script src="powerups.js?v=20270101h"></script>
+<script src="formkurve.js?v=20270101h"></script>
+<script src="loeschen.js?v=20270101h"></script>
+<script src="karriere.js?v=20270101h"></script>
+<script src="ereignisse.js?v=20270101h"></script>
+<script src="treffen.js?v=20270101h"></script>
 <script src="freunde.js?v=20270102a"></script>
-<script src="workouts.js?v=20270101e"></script>
-<script src="ftptest.js?v=20270101e"></script>
-<script src="plan.js?v=20270101e"></script>
-<script src="bonus.js?v=20270101e"></script>
-<script src="auswahl.js?v=20270101e"></script>
+<script src="workouts.js?v=20270101h"></script>
+<script src="ftptest.js?v=20270101h"></script>
+<script src="plan.js?v=20270101h"></script>
+<script src="bonus.js?v=20270101h"></script>
+<script src="auswahl.js?v=20270101h"></script>
 <script src="bedienung.js?v=20270102a"></script>
-<script src="tempogruppe.js?v=20270101e"></script>
+<script src="tempogruppe.js?v=20270101h"></script>
 <script>
 {
 const $=i=>document.getElementById(i), T=self.THREE;
@@ -2082,6 +2082,7 @@ let sewT=0,naht=null; // naht: der Körper, der gerade in kleinen Schritten ents
 const tailor=dt=>{ // Fundus auffüllen und in Ruhe erneuern, höchstens ein Körper je .6 Sekunden
  if(naht){const t=performance.now();do{const q=naht.next();if(q.done){naht=null;const neu=q.value;if(FUND.length<BOTS.length+COME.length+SPARE)FUND.push(neu);else{const i=FUND.findIndex(q=>!q.on&&q.at);if(i<0)drop(neu.r.g);else{const old=FUND[i];FUND[i]=neu;drop(old.r.g)}}return}}while(performance.now()-t<1.5);return}
  const calm=lobby||paused,full=FUND.length>=BOTS.length+COME.length+SPARE;if((sewT+=dt)<(calm?.6:20)||!calm&&(full||Fein.detail<3&&FUND.some(q=>!q.on)))return;sewT=0; // auf langsamen Geräten beim Fahren nur im Notfall, denn das Bauen ruckelt
+ if(calm&&cfg.jochen&&career?.bau())return;
  const more={ph:Math.random()*6}; // die Zufallszahlen der Welt nicht verbrauchen
  const old=full&&FUND.find(q=>!q.on&&q.at);if(!full||old)naht=shapeG(full?old.woman:FUND.length%2>0,more)};
 const NAMES=['Adam,Anton,Arne,Ben,Bo,Bruno,Carlos,Cem,David,Deniz,Elias,Emil,Emre,Enzo,Fabio,Felix,Finn,Georg,Hugo,Igor,Ivo,Jan,Jonas,Karim,Kofi,Lars,Levin,Luca,Malik,Marek,Mats,Mika,Milan,Nils,Omar,Oskar,Pablo,Paul,Pawel,Quentin,Rafael,Samir,Sven,Tariq,Theo,Tom,Uwe,Viktor,Willi,Yusuf',
@@ -2119,7 +2120,7 @@ const quiet=()=>!pack?.nah&&!duel&&!career?.busy&&!events?.busy&&!friends?.busy;
 const warteBots=(on,alle)=>{for(const b of BOTS)if(on&&!b.weg&&!b.own&&(alle||!seen(b)||Math.abs(b.d-ride.d)<60)){friends?.plain(b);b.weg=true;b.on=b.skip=null;b.d=-1e9;b.v=0;b.r.g.visible=false;b.dot.style.display='none'}else if(!on&&b.weg)lossBot(b)};
 const lossBot=b=>{b.weg=false;b.dot.style.display='';enter(b)},lossBots=()=>{for(const b of BOTS)if(b.weg)lossBot(b)};
 function mates(dt,w){
-  form.w+=(w-form.w)*Math.min(1,dt/30);mine_.d=ride.d;mine_.v=ride.v;
+  form.w+=(w-form.w)*Math.min(1,dt/30);mine_.d=ride.d;mine_.v=ride.v;const jo=career?.beside?.b; // Jochen braucht den Platz links neben dir, wer in deinem Windschatten fährt, macht ihm Platz
   for(const b of BOTS){
     if(held(b)||b.weg)continue;
     let o=null,gap=1e9;for(const q of[mine_,...BOTS])if(q!==b){const g=q.d-b.d;if(g>0&&g<gap){gap=g;o=q}}
@@ -2128,8 +2129,8 @@ function mates(dt,w){
     else if(o&&gap<9&&b.cool<0&&o!==b.skip&&Math.abs(o.v-b.v)<1.8&&!held(o)){if(Math.random()<.65){b.on=o;b.stay=chance(25,180);b.itch=0}else b.skip=o}
     let v=push(b.v,b.on?pow*1.2:pow,b.kg+9,gr,gap>1.5&&gap<7?.23:.32,dt);
     if(b.on){const lim=b.on.v+(b.on.d-b.d-4.6)*.3;b.itch=v-lim>.6&&b.on.v<3?b.itch+dt:0;v=Math.min(v,Math.max(0,lim,b.v-2.5*dt))} // am Hinterrad bleiben, aber nicht hinter einem Stehenden warten
-    let x=b.on===mine_?LEFT:b.on?b.on.x+.12*Math.sin(b.wave):b.lane; // Spur: hinter dem Vordermann, zum Überholen links vorbei, aber nur bis zur Mittellinie
-    if(!b.on||b.on===mine_)for(const q of[mine_,...BOTS])if(q!==b){const g=q.d-b.d;if(g>-3&&g<12&&(g<3||b.v>q.v)&&(q===mine_||q.x<=b.x+1.2&&q.x>b.x-.5||g>3)&&b.v>=q.v-.3)x=Math.min(x,q.x-1.1)}
+    let x=b.on===mine_?jo?mine_.x:LEFT:b.on?b.on.x+.12*Math.sin(b.wave):b.lane; // Spur: hinter dem Vordermann, zum Überholen links vorbei, aber nur bis zur Mittellinie
+    if(!b.on||b.on===mine_&&!jo)for(const q of[mine_,...BOTS])if(q!==b){const g=q.d-b.d;if(g>-3&&g<12&&(g<3||b.v>q.v)&&(q===mine_||q.x<=b.x+1.2&&q.x>b.x-.5||g>3)&&b.v>=q.v-.3)x=Math.min(x,q.x-1.1)}
     x=Math.max(x,LEFT);
     for(const q of[mine_,...BOTS])if(q!==b&&q!==b.on){const g=q.d-b.d;if(g>0&&g<7&&v>q.v-.5&&Math.abs(q.x-b.x)<.7&&(g<3||Math.abs(q.x-x)<.7))v=Math.min(v,Math.max(0,q.v+(g-2.6)*.5,b.v-3*dt))} // kein Platz zum Überholen: dahinter warten
     b.v=v;b.d+=v*dt;b.x+=clamp(x-b.x,-.8*dt,.5*dt);
@@ -2210,7 +2211,7 @@ function lookout(dt){ // steht bald ein Ortsschild an und passt es gerade?
   const n=nextBorder(ride.d+ride.v*15,ride.d+ride.v*24);if(!n||Math.abs(n.d-asked)<60)return;asked=n.d;
   const end=townEnd(n.d,n.town),hill=(high(end)-high(n.d))/(end-n.d)*100;if(hill<-3.5||hill>6)return; // bergab rollt man nur, steil bergauf ist es kein Sprint
   if(askedAt>-1e8&&(ride.t-askedAt<240||Math.random()>.6))return; // das erste Schild einer Fahrt gilt immer, danach ab und zu
-  const b=BOTS.filter(o=>Math.abs(o.d-ride.d)<40&&!o.r.busy).sort(()=>Math.random()-.5)[0];if(!b)return;askedAt=ride.t;challenge(b,n.d,n.town)}
+  const b=BOTS.filter(o=>Math.abs(o.d-ride.d)<40&&!o.r.busy&&!held(o)).sort(()=>Math.random()-.5)[0];if(!b)return;askedAt=ride.t;challenge(b,n.d,n.town)}
 function duelTick(dt,w,was){ // was: deine Meter vor diesem Schritt
   if(chalk.visible&&!duel&&!career?.b&&(chalkT+=dt)>8)noLine();
   if(!duel)return lookout(dt);
@@ -2677,7 +2678,7 @@ const tick=dt=>{
   if(!paused&&friends?.hold){ride.v=0;me.step(dt,0,0)} // an der Startlinie, siehe treffen.js
   else if(!paused){
     ride.t+=dt;ride.lapT+=dt;if(live.trainer)ride.lapReal+=dt;
-    const draft=BOTS.some(o=>o.d-ride.d>1.5&&o.d-ride.d<7)||friends?.draft()?.72:1;
+    const draft=BOTS.some(o=>o.d-ride.d>1.5&&o.d-ride.d<7&&o!==career?.beside?.b)||friends?.draft()?.72:1;
     const wind=Math.min(draft,pack?.sog??1);ride.skill=!!career?.skilled;if(ride.skill){ride.lapSkill=true;(ride.echt??={v:ride.v,d:ride.d,up:ride.up}).skill=true}
     const z=powerups?.tick(dt,w,grade);if(z){ride.lapKraft=true;(ride.echt??={v:ride.v,d:ride.d,up:ride.up}).kraft=true}
     const power=w*(ride.skill?career.boost(w,grade):1)*(z?.power||1)+(z?.pull||0);
@@ -2800,7 +2801,7 @@ eggs=self.eastereggs?.({T,S,C,renderer:R,cfg,ride,live,sound,say,at,dirAt,slope,
 self.__sim={malen:(b,w,j0,j1,g)=>toneRows(b,g,w,Math.round(w*(b.z1-b.z0)/(b.x1-b.x0)),j0,j1),get berge(){return berge},get wertung(){return wertung},get jagd(){return jagd},get spirit(){return spirit},get events(){return events},get powerups(){return powerups},airNow:()=>[forced,airId(),airNow],PLACES,LANDS,route,get album(){return album},get insel(){return insel},get gast(){return gast},get ziele(){return ziele},gulls,COME,alley,strollers,haven,mainstadt,paved,built,world,lots,beast,landAt,snowy,forests,away,lotOf:lotAt,detail,fill(){stream(eye,true);toil(1e6)},get jobs(){return jobs.length+!!grove+later.length},borders,nextBorder,challenge,wins,get duel(){return duel},answer:y=>answer(y),crowd,get eggs(){return eggs},EMOTES,readKeys,gather,reroute,form,faster,brakes,setBrake:v=>braking(v),seen,cfg,sound,inGear,setPedal(v){pedal=v},ride,isle,roads,joints,TOURS,samp,D,BOTS,get LEN(){return LEN},TOP,tick,gradeAt,readBike,live,ground,get P(){return P},get me(){return me},get my(){return my},push,herd,pods,C,R,S,drawCourse,shot(){first=true;hudT=1;wT=9;tick(.016);if(garage)develop();R.render(S,C)},snaps(n){for(let i=0;i<n;i++)develop()},setCam(c){cam=c}};
 /* Karriere mit Rivalen liegt in karriere.js. Fehlt die Datei, läuft alles andere normal */
 career=self.karriere?.({powerups:()=>powerups,guests:()=>friends?.guests()||[],plain:b=>friends?.plain(b),cfg,save,ride,live,say,sound,konto,slope,high,push,rider,add:g=>S.add(g),BOTS,seen,el:(...a)=>el(...a),ui:()=>charts,dec,coin,clock,emote:n=>emote(n),work:()=>work,
- calm:()=>quiet()&&!work&&!lobby&&!self.turnOpen&&ride.t-askedAt>90&&!document.querySelector('dialog[open]'), // passt gerade eine Herausforderung?
+ quiet:()=>quiet(),held:b=>held(b),voll:()=>!!pack?.nah||!!friends?.busy,calm:()=>quiet()&&!work&&!lobby&&!self.turnOpen&&ride.t-askedAt>90&&!document.querySelector('dialog[open]'), // passt gerade eine Herausforderung?
  end:()=>way===roam&&!course?roam.nodes[0]?.d??pathEnd()-60:course?course.len-20:1/0, // so weit steht der Weg fest
  tops:()=>{if(course)return[];const l=way===roam?0:Math.floor(ride.d/LEN)*LEN;return way.marks.map(([n,d])=>[n,d+l])}, // Passhöhen in Metern der Fahrt
  line:d=>{if(d===null)noLine();else finishLine(d)},settled:()=>{chalkT=0},
