@@ -21,7 +21,7 @@ self.kartenzoom=(svg,{grenze,eng=1000,sicht,tippen,rollt=false,knoepfe=[]})=>{
  const halte=(q,b)=>{const g=grenze(),w=breite(q.w,b),h=w*b.height/b.width,an=(p,l,a,n)=>l>=n?a+(n-l)/2:klemm(p,a,a+n-l);return{x:an(q.x,w,g.x,g.w),y:an(q.y,h,g.y,g.h),w,h}};
  const amGrund=()=>!z||!grund||z.w>=grund.w*.99;
  const male=()=>{svg.setAttribute('viewBox',[v.x,v.y,v.w,v.h].map(n=>n.toFixed(1)).join(' '));svg.style.touchAction=rollt&&amGrund()?'pan-y':'none';sicht?.(v)};
- const schritt=t=>{lauf=0;const k=1-Math.exp(-Math.min(60,t-alt)/70);alt=t;const nah=['x','y','w'].every(n=>Math.abs(z[n]-v[n])<z.w*.001);
+ const schritt=t=>{lauf=0;const k=1-Math.exp(-Math.min(200,t-alt)/70);alt=t;const nah=['x','y','w'].every(n=>Math.abs(z[n]-v[n])<z.w*.001);
   if(nah)v={...z};else for(const n of['x','y','w','h'])v[n]+=(z[n]-v[n])*k;male();if(!nah&&svg.isConnected)lauf=requestAnimationFrame(schritt)};
  const setz=(q,weich)=>{const b=mass();if(!b)return;z=halte(q,b);if(weich&&v&&!ruhig.matches){if(!lauf){alt=performance.now();lauf=requestAnimationFrame(schritt)}return}
   cancelAnimationFrame(lauf);lauf=0;v={...z};male()};
@@ -31,7 +31,7 @@ self.kartenzoom=(svg,{grenze,eng=1000,sicht,tippen,rollt=false,knoepfe=[]})=>{
  const passe=()=>{if(z)setz(z)};new ResizeObserver(passe).observe(svg);
 
  svg.addEventListener('wheel',e=>{if(!z)return;if(rollt&&!e.ctrlKey&&(e.deltaY>0&&amGrund()||performance.now()-gerollt<350))return;
-  e.preventDefault();um(e.clientX,e.clientY,Math.exp(-klemm(e.deltaY*[1,33,400][e.deltaMode],-240,240)*(e.ctrlKey?.01:.0028)),true)},{passive:false}); // ctrlKey: zwei Finger auf dem Touchpad
+  e.preventDefault();um(e.clientX,e.clientY,Math.exp(-klemm(e.deltaY*[1,33,400][e.deltaMode],-700,700)*(e.ctrlKey?.01:.0028)),true)},{passive:false}); // ctrlKey: zwei Finger auf dem Touchpad
 
  const F=new Map();let start=null,gezogen=false,tempo=null,tipp=null;
  svg.addEventListener('pointerdown',e=>{if(!z||e.pointerType==='mouse'&&e.button)return;if(!F.size){start=[e.clientX,e.clientY];gezogen=false;tempo=null;if(lauf)setz(v)}else gezogen=true;
