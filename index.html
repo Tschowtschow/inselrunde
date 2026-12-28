@@ -137,13 +137,12 @@ dialog .bar{margin-top:14px}dialog .bar button{background:#f3dfbd}dialog .bar .g
 .under{display:grid;grid-template-columns:repeat(12,1fr);font-size:13px;text-align:center}
 .broad .bar button[aria-pressed=true]{background:var(--ink);color:#fff}
 #load{position:fixed;inset:0;background:#8fd0d6}
-/* Während die Insel entsteht, siehe startbild.js. boot: das Menü ist noch nicht ausgefüllt. laedt: die Insel fehlt noch */
-#still{position:fixed;inset:0;overflow:hidden;pointer-events:none;transition:opacity .7s}#still.weg{opacity:0}#still img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s}#still img.da{opacity:1}
-#start>:not(h1){transition:opacity .25s}.boot #start>:not(h1){opacity:0;visibility:hidden}
-.laedt #loadmsg{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
-.laedt #sGo,#start [aria-busy=true]{position:relative;overflow:hidden}.laedt #sGo::after,#start [aria-busy=true]::after{content:"";position:absolute;left:0;bottom:0;width:40%;height:5px;border-radius:3px;background:currentColor;opacity:.45;animation:laedt 1.5s ease-in-out infinite alternate}#start [aria-busy=true]::after{opacity:.9}
-@keyframes laedt{to{transform:translateX(150%)}}
-@media(prefers-reduced-motion:reduce){#still,#still img,#start>*{transition:none!important}.laedt #sGo::after,#start [aria-busy=true]::after{animation:none;width:100%}}
+/* Ladebildschirm, siehe ladebild.js. laedt: die Insel fehlt noch */
+#lade{position:fixed;inset:0;z-index:70;overflow:hidden;background:linear-gradient(#8fd0d6,#fff6e6 72%);transition:opacity .5s}#lade.weg{opacity:0;pointer-events:none}
+#ladeB,#ladeB svg,#ladeB div{position:absolute}#ladeB{inset:0}#ladeB svg{display:block;overflow:visible}#ladeF{inset:0;overflow:hidden;transform:translateX(-100%)}#ladeF>div{inset:0}#ladeF,#ladeF>div,#ladeR,#ladeR div{will-change:transform}#ladeR{left:0;top:0}
+#lade h1{position:relative;margin:max(7dvh,16px) 16px 0;text-align:center;font:400 clamp(48px,min(11vw,17dvh),120px)/1 Yesteryear,"Brush Script MT",cursive;color:var(--paper);text-shadow:0 .035em 0 #b52c10,0 .07em .16em #10303a80}
+#ladeT{position:absolute;left:50%;bottom:max(7dvh,20px);transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);margin:0;padding:9px 18px;border-radius:12px;background:var(--ink);color:#fff;font-size:clamp(17px,2.2vw,20px);text-align:center}
+.laedt #start,.laedt dialog,.laedt dialog::backdrop{visibility:hidden}
 #start{position:fixed;inset:0;overflow:auto;display:grid;gap:14px;align-content:start;padding:14px 14px 0;grid-template:"title top" max-content "gap gap" 11dvh "ride ride" max-content "nav nav" max-content "foot foot" max-content / minmax(0,1fr) auto}
 #start>*{position:relative}
 #start h1{grid-area:title;margin:0;font:400 clamp(60px,6.4vw,92px)/1 Yesteryear,"Brush Script MT",cursive;color:var(--paper);text-shadow:0 .035em 0 #b52c10,0 .07em .16em #10303a80;padding-left:.06em}
@@ -324,10 +323,9 @@ body.garage #hud{visibility:hidden}
 @media(max-width:699px){#sNav #bFreunde{order:-1;grid-column:1/-1;flex-direction:row;justify-content:center;gap:12px;min-height:50px;padding:6px 14px}#sNav #bFreunde svg{width:28px;height:28px}#sNav #bFreunde b{font-size:18px}.rpic{height:118px}}
 </style>
 </head>
-<body class="lobby boot laedt">
+<body class="lobby laedt">
 <canvas id="view" aria-label="3D-Ansicht der Strecke"></canvas>
 <div id="load"></div>
-<div id="still" aria-hidden="true"></div>
 <main id="start">
   <h1>Inselrunde</h1>
   <div id="sTop"><button id="bAccount" class="card"><span class="face" id="oFace" aria-hidden="true"></span><span><b id="oName"></b><small id="oLevel"></small></span></button><button id="bSetStart" class="card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="2.800"/><circle cx="9" cy="17" r="2.800"/></svg><span>Einstellungen</span></button></div>
@@ -340,10 +338,11 @@ body.garage #hud{visibility:hidden}
     <button id="bGear" class="line"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7.500l10 9-5 4.500V3l5 4.500-10 9"/></svg><span><b>Trainer und Geräte</b><small id="oGear" role="status"></small></span></button>
   </section>
   <nav id="sNav" aria-label="Bereiche"><button id="bCareer" class="card" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.500H3.500c0 3.500 1.500 5 4 5M17 5.500h3.500c0 3.500-1.500 5-4 5M12 14v4M8 20.500h8M9.500 18h5"/></svg><span><b>Karriere</b><small id="oCareer"></small></span></button><button id="bProgress" class="card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-7M21.500 20H2.500"/></svg><span><b>Fortschritt</b><small id="oZiel"></small></span></button><button id="bGarageStart" class="card" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.500" cy="16" r="4"/><circle cx="18.500" cy="16" r="4"/><path d="M5.500 16l4-8h6.500l3 8M9.500 8l3.500 8 3.500-7M5.500 16H13M8 5.500h3M16 8l-.6-2.500H18"/></svg><span><b>Garage</b><small id="oGarage"></small></span></button><button id="bShopStart" class="card" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 8h15l1 12.500h-17zM8.500 10.500V7a3.500 3.500 0 0 1 7 0v3.500"/></svg><span><b>Shop</b><small id="oShop"></small></span></button><button id="bFreunde" class="card" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.500" cy="8" r="3.500"/><path d="M2 20c0-4 2.800-6.500 6.500-6.500S15 16 15 20M15.500 4.800a3.500 3.500 0 0 1 0 6.400M18 14c2.500.8 4 3 4 6"/></svg><span><b>Mit Freunden</b><small>Einladen und zusammen fahren</small></span></button></nav>
-  <div class="foot"><div id="fresh" hidden><b>Eine neue Version ist da.</b><button id="bFresh">Neu laden</button></div><p id="loadmsg" role="status">Die Insel lädt im Hintergrund.</p><p id="sMsg" role="status"></p><button id="bPairGo" class="go" hidden>Trainer verbinden</button><button id="sGo" class="go">Losfahren</button></div>
+  <div class="foot"><div id="fresh" hidden><b>Eine neue Version ist da.</b><button id="bFresh">Neu laden</button></div><p id="loadmsg" role="status"></p><p id="sMsg" role="status"></p><button id="bPairGo" class="go" hidden>Trainer verbinden</button><button id="sGo" class="go" disabled>Losfahren</button></div>
 </main>
-<script src="accounts.js?v=20261231x"></script>
-<script src="startbild.js?v=20261231x"></script>
+<script src="accounts.js?v=20261231y"></script>
+<div id="lade" role="progressbar" aria-label="Die Insel wird geladen" aria-valuemin="0" aria-valuemax="100"><div id="ladeB" aria-hidden="true"></div><h1 aria-hidden="true">Inselrunde</h1><p id="ladeT"></p></div>
+<script src="ladebild.js?v=20261231y"></script>
 <div id="hud">
   <div class="top">
     <div class="left"><div class="nums">
@@ -477,51 +476,51 @@ body.garage #hud{visibility:hidden}
   <header><div class="gh"><h2 id="gTitle" tabindex="-1" autofocus></h2><p id="gPurse"></p><button id="gOther"></button><button data-close class="x" aria-label="Schließen">✕</button></div><div class="tabs" id="gTabs" role="tablist"></div><dl id="gStats"></dl></header>
   <div id="gBody" role="tabpanel"></div><div id="gBuy" hidden><p id="gBuyText" role="status"></p><button id="gBuyGo" class="go"></button></div></div></dialog>
 
-<script src="tiere.js?v=20261231x"></script>
-<script src="tiere-formen.js?v=20261231x" async></script>
+<script src="tiere.js?v=20261231y"></script>
+<script src="tiere-formen.js?v=20261231y" async></script>
 <script src="three.min.js?v=0.160.0"></script>
-<script src="leistung.js?v=20261231x"></script>
-<script src="beruehmt-daten.js?v=20261231x"></script>
-<script src="beruehmt.js?v=20261231x"></script>
-<script src="welt.js?v=20261231x"></script>
-<script src="welt-deko.js?v=20261231x"></script>
-<script src="welt-strassen.js?v=20261231x"></script>
-<script src="frankfurt.js?v=20261231x"></script>
-<script src="unterwasser.js?v=20261231x"></script>
-<script src="strecken.js?v=20261231x"></script>
-<script src="trikots.js?v=20261231x"></script>
-<script src="eastereggs.js?v=20261231x"></script>
-<script src="aufgaben.js?v=20261231x"></script>
-<script src="jochen.js?v=20261231x"></script>
-<script src="emotes.js?v=20261231x"></script>
-<script src="raeder.js?v=20261231x"></script>
-<script src="fahrer.js?v=20261231x"></script>
-<script src="radladen.js?v=20261231x"></script>
-<script src="album.js?v=20261231x"></script>
-<script src="publikum.js?v=20261231x"></script>
-<script src="nordstadt.js?v=20261231x"></script>
-<script src="bergwertung.js?v=20261231x"></script>
-<script src="wertung.js?v=20261231x"></script>
-<script src="liga.js?v=20261231x"></script>
-<script src="rundfahrt.js?v=20261231x"></script>
-<script src="kapitel.js?v=20261231x"></script>
-<script src="faehigkeiten.js?v=20261231x"></script>
-<script src="kampagne.js?v=20261231x"></script>
-<script src="rennen.js?v=20261231x"></script>
-<script src="insel.js?v=20261231x"></script>
-<script src="geist.js?v=20261231x"></script>
-<script src="powerups.js?v=20261231x"></script>
-<script src="formkurve.js?v=20261231x"></script>
-<script src="loeschen.js?v=20261231x"></script>
-<script src="karriere.js?v=20261231x"></script>
-<script src="ereignisse.js?v=20261231x"></script>
-<script src="treffen.js?v=20261231x"></script>
-<script src="freunde.js?v=20261231x"></script>
-<script src="workouts.js?v=20261231x"></script>
-<script src="plan.js?v=20261231x"></script>
-<script src="bonus.js?v=20261231x"></script>
-<script src="auswahl.js?v=20261231x"></script>
-<script src="tempogruppe.js?v=20261231x"></script>
+<script src="leistung.js?v=20261231y"></script>
+<script src="beruehmt-daten.js?v=20261231y"></script>
+<script src="beruehmt.js?v=20261231y"></script>
+<script src="welt.js?v=20261231y"></script>
+<script src="welt-deko.js?v=20261231y"></script>
+<script src="welt-strassen.js?v=20261231y"></script>
+<script src="frankfurt.js?v=20261231y"></script>
+<script src="unterwasser.js?v=20261231y"></script>
+<script src="strecken.js?v=20261231y"></script>
+<script src="trikots.js?v=20261231y"></script>
+<script src="eastereggs.js?v=20261231y"></script>
+<script src="aufgaben.js?v=20261231y"></script>
+<script src="jochen.js?v=20261231y"></script>
+<script src="emotes.js?v=20261231y"></script>
+<script src="raeder.js?v=20261231y"></script>
+<script src="fahrer.js?v=20261231y"></script>
+<script src="radladen.js?v=20261231y"></script>
+<script src="album.js?v=20261231y"></script>
+<script src="publikum.js?v=20261231y"></script>
+<script src="nordstadt.js?v=20261231y"></script>
+<script src="bergwertung.js?v=20261231y"></script>
+<script src="wertung.js?v=20261231y"></script>
+<script src="liga.js?v=20261231y"></script>
+<script src="rundfahrt.js?v=20261231y"></script>
+<script src="kapitel.js?v=20261231y"></script>
+<script src="faehigkeiten.js?v=20261231y"></script>
+<script src="kampagne.js?v=20261231y"></script>
+<script src="rennen.js?v=20261231y"></script>
+<script src="insel.js?v=20261231y"></script>
+<script src="geist.js?v=20261231y"></script>
+<script src="powerups.js?v=20261231y"></script>
+<script src="formkurve.js?v=20261231y"></script>
+<script src="loeschen.js?v=20261231y"></script>
+<script src="karriere.js?v=20261231y"></script>
+<script src="ereignisse.js?v=20261231y"></script>
+<script src="treffen.js?v=20261231y"></script>
+<script src="freunde.js?v=20261231y"></script>
+<script src="workouts.js?v=20261231y"></script>
+<script src="plan.js?v=20261231y"></script>
+<script src="bonus.js?v=20261231y"></script>
+<script src="auswahl.js?v=20261231y"></script>
+<script src="tempogruppe.js?v=20261231y"></script>
 <script>
 {
 const $=i=>document.getElementById(i), T=self.THREE;
@@ -1083,8 +1082,8 @@ const store=(()=>{
       return o?.mark===mark&&['H','D','pave','fremd'].every(k=>o[k] instanceof Float32Array&&o[k].length===n)?o:null}catch(e){console.warn('Gelände:',e?.message);return null}},
     async keep(o){if(src)try{await use('readwrite',b=>b.put({mark,...o},'insel'))}catch(e){console.warn('Gelände:',e?.message)}}}
 })();
-/* Kurz abgeben, damit der Startbildschirm beim Bauen bedienbar bleibt. Kein setTimeout, das wäre in einem Hintergrund-Tab sehr langsam */
-const breathe=()=>new Promise(ok=>{const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();ok()};c.port2.postMessage(0)});
+/* Kurz abgeben, damit der Ladebildschirm weiterkommt. Kein setTimeout, das wäre in einem Hintergrund-Tab sehr langsam */
+const breathe=()=>ladebild.weiter().then(()=>new Promise(ok=>{const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();ok()};c.port2.postMessage(0)}));
 const daheim=p=>p.x>-3300&&p.x<6000&&Math.abs(p.z)<3300; // Hauptinsel und Feuerinsel mit etwas Rand
 const build=async kept=>{ // kept: gespeichertes Gelände oder null. Pausen nur vor „Anzeigen“, danach greift der Startbildschirm auf die Welt zu
 const V3=T.Vector3,PI=Math.PI;
@@ -2721,8 +2720,7 @@ const LAP=[]; // Steigungen der gewählten Strecke für die Schätzung in der Ga
 const marksOf=q=>PASS.flatMap(([n,d,,r=ring])=>{if(q.legs&&q.id!=='ring'&&!q.legs.some(l=>l[0]===r.id))return[];const p=on(r,()=>at(d)),o=[];q.P.forEach((a,i)=>{if(Math.hypot(a.x-p.x,a.z-p.z)<4&&!(i*q.STEP-(o.at(-1)?.[1]??-99)<50))o.push([n,i*q.STEP])});return o}).filter(m=>on(q,()=>at(m[1]-300).y<at(m[1]).y-6)).sort((a,b)=>a[1]-b[1]).filter((m,i,l)=>!i||m[1]-l[i-1][1]>250); // nur bergauf erreichte Höhen, welche Passhöhen auf der Strecke liegen
 for(const q of TOURS){let m;if(q.late)Object.defineProperty(q,'marks',{get:()=>m??=marksOf(q)});else q.marks=marksOf(q)}
 const HOME=[ring,0,1];let depart=HOME; // Start der freien Fahrt: Straße, Punkt, Richtung
-isle={chart,foto(){if(garage)return null;R.render(S,C);return R.domElement}, // Bild der 3D-Ansicht, siehe startbild.js
- tours:TOURS,trip,bonus,open:roam,nearRoad,get now(){return way},
+isle={chart,tours:TOURS,trip,bonus,open:roam,nearRoad,get now(){return way},
  get spot(){return at(ride.d,new V3())}, // Ort des Fahrers für die Karte auf der Startseite
  here(){return course||ride.d<1?HOME:nearRoad(at(ride.d),dirAt(ride.d,new V3()))}, // wo der Fahrer gerade ist
  free(r,i,dir){depart=[r,i,dir];use(roam);freeAt(r,i,dir);this.fresh();gather()},
@@ -2916,7 +2914,7 @@ box.addEventListener('pointermove',e=>{if(drag)spin+=e.movementX*.01});
 for(const n of['pointerup','pointercancel'])box.addEventListener(n,()=>drag=0);
 $('bGarage').onclick=fromMenu(()=>openGarage());
 /* Alle Materialien vorab übersetzen. Die Grafikkarte macht das nebenher, beim ersten Bild würde sie alles auf einmal verlangen */
-detailTo();tick(0);await Promise.race([R.compileAsync(S,C),new Promise(ok=>setTimeout(ok,6000))]).catch(e=>leistung.notiere('Material',e));built_=true;leistung.startzeit=performance.now();
+detailTo();tick(0);await breathe();await Promise.race([R.compileAsync(S,C),new Promise(ok=>setTimeout(ok,6000))]).catch(e=>leistung.notiere('Material',e));built_=true;leistung.startzeit=performance.now();
 $('load').remove();requestAnimationFrame(loop);
 };
 
@@ -3583,11 +3581,11 @@ function showPick(){ // die gewählte Strecke mit Karte und Höhenprofil
 }
 function showStart(){
   if(!lobby)return;
-  if(ready)showPick();else{const id=cfg.tour;$('oRoute').textContent=id==='frei'?'Freie Fahrt':(TOURS.find(q=>q.id===id)||self.STRECKEN?.find(q=>q.id===id)||TOURS[0]).name;if(!startbild.karte(id))$('oLen').textContent=id==='frei'?'Du wählst an jeder Kreuzung den Weg':'\u00a0'}
+  $('bRoute').disabled=!ready;if(ready)showPick();
   $('oWork').textContent=work?work.plan.name+', '+Math.round(total(work.plan.steps)/60)+' min':plan?.brief()||'Ohne, einfach fahren';$('bNoPlan').hidden=!work;
-  {const g=self.tempofeld?.GRUPPEN.find(g=>g.id===cfg.gruppe);$('oTempo').textContent=self.__sim?.pack?.kurz()||(g?g.name+', '+dec(g.wkg)+' W/kg':'Ohne');$('bTempo').hidden=ready?!self.__sim?.pack:!self.tempogruppe}
-  $('oSky').textContent=DAYTIME[cfg.zeit]+', '+AIR[cfg.wetter].toLowerCase();$('bGarageStart').hidden=$('bShopStart').hidden=ready&&!self.openGarage;$('bFreunde').hidden=ready?!self.__sim?.friends:!self.freunde;$('oGarage').textContent='Was dir gehört';$('oShop').textContent=coin(konto.coins)+' zum Ausgeben';
-  $('bCareer').hidden=!(ready?career:self.karriere);$('oCareer').textContent=ready?career?.brief()||'':startbild.karriere;$('oZiel').textContent=ziele?.brief().text||'Fahrten und Statistik';
+  {const g=self.tempofeld?.GRUPPEN.find(g=>g.id===cfg.gruppe);$('oTempo').textContent=self.__sim?.pack?.kurz()||(g?g.name+', '+dec(g.wkg)+' W/kg':'Ohne');$('bTempo').hidden=!self.__sim?.pack}
+  $('oSky').textContent=DAYTIME[cfg.zeit]+', '+AIR[cfg.wetter].toLowerCase();$('bGarageStart').hidden=$('bShopStart').hidden=!self.openGarage;$('bFreunde').hidden=!self.__sim?.friends;$('oGarage').textContent='Was dir gehört';$('oShop').textContent=coin(konto.coins)+' zum Ausgeben';
+  $('bCareer').hidden=!career;$('oCareer').textContent=career?.brief()||'';$('oZiel').textContent=ziele?.brief().text||'Fahrten und Statistik';
   $('oName').textContent=accounts.name;$('oFace').textContent=face(accounts.name);$('oLevel').textContent='Level '+konto.level;
   const G=gear.trainer.state==='off'&&hasMeter()?gear.meter:gear.trainer,more=['meter','hr','keys'].filter(k=>gear[k].state==='on'&&gear[k]!==G).map(k=>gear[k].title);
   $('bGear').dataset.state=G.state;$('oGear').textContent=[G.state==='on'?G.name+' verbunden':G.text||(canBle?cfg.gear?.trainer?'Zuletzt: '+cfg.gear.trainer:'Nicht verbunden':'Hier nicht möglich, tippe für mehr'),...more].join(' · ');
@@ -3595,11 +3593,9 @@ function showStart(){
   const stuck=underway()&&ride.real&&!live.trainer;
   if(underway())$('sMsg').textContent=ride.test?'Deine Testfahrt wartet.':'Deine Fahrt wartet: '+dec(ride.d/1000)+' km in '+clock(ride.t)+'.'+(stuck?' Verbinde den Trainer, um sie fortzusetzen.':'');
   else if(/^Deine (Testf|F)ahrt wartet/.test($('sMsg').textContent))$('sMsg').textContent='';
-  $('sGo').disabled=startbild.tot||Object.values(gear).some(g=>g.state==='busy');
+  $('sGo').disabled=!ready||Object.values(gear).some(g=>g.state==='busy');
   const link_=canBle&&!live.trainer;$('bPairGo').hidden=!link_;$('bPairGo').disabled=gear.trainer.state!=='off';$('bPairGo').textContent=gear.trainer.state==='busy'?'Verbinde …':'Trainer verbinden';$('sGo').classList.toggle('go',!link_);
-  startbild.text(stuck?'Neue Fahrt ohne Trainer':underway()?'Weiterfahren':live.trainer?'Losfahren':'Ohne Trainer losfahren');
-  if(ready&&!document.querySelector('dialog[open]'))startbild.merken({karriere:$('oCareer').textContent,key:JSON.stringify([nowId(),cfg.zeit,cfg.wetter,cfg.gruppe,fit,innerWidth>innerHeight,$('oCareer').textContent,$('oLen').textContent]),foto:()=>lobby&&!underway()&&!course&&isle.foto(),karte:()=>{ // für den nächsten Start
-    const m=$('oMap');return course?null:{id:nowId(),len:$('oLen').textContent,view:m.getAttribute('viewBox'),bg:m.style.background,prof:$('oProf').innerHTML,map:isle.chart.sheets.reduce((h,q)=>q.fine?h.replaceAll(q.fine,q.relief):h,m.innerHTML)}}});
+  $('sGo').textContent=stuck?'Neue Fahrt ohne Trainer':underway()?'Weiterfahren':live.trainer?'Losfahren':'Ohne Trainer losfahren';
 }
 function openStart(){
   if(lobby)return;setPause(true);keepRide();lobby=true;dropped=false;$('sMsg').textContent='';$('msg').hidden=true;
@@ -3630,8 +3626,8 @@ lookNew();setInterval(()=>{if(lobby)lookNew()},3e5);document.addEventListener('v
 
 self.claude?.hot?.snapshot(()=>({d:ride.d,v:ride.v,t:ride.t,up:ride.up,lapT:ride.lapT,trace:ride.trace,lapReal:ride.lapReal,laps:ride.laps,climbs:ride.climbs,test:ride.test}));
 const start=s=>{if(s?.d)for(const k of['d','v','t','up','lapT','trace','lapReal','laps','climbs','test'])ride[k]=s[k]??ride[k];
-  startbild.zeigen();if(!T)return startbild.fehler(),$('loadmsg').textContent='Die 3D-Bibliothek konnte nicht geladen werden. Bitte Verbindung prüfen und neu laden.';
-  setTimeout(async()=>{try{await build(await store.read());if(s)self.__sim.gather();ready=true;$('loadmsg').textContent=leistung.hinweis();showStart();startbild.fertig()}catch(e){startbild.fehler();console.error(e);leistung.notiere('Start',e);$('loadmsg').textContent=/WebGL/i.test(e.message)?'Dein Browser kann hier gerade kein 3D zeichnen. Meist hilft es, die Hardwarebeschleunigung in den Browsereinstellungen einzuschalten, andere Tabs zu schließen oder einen aktuellen Browser zu nehmen.':'3D lässt sich hier nicht starten: '+e.message}},30)};
+  if(!T)return ladebild.fehler(),$('loadmsg').textContent='Die 3D-Bibliothek konnte nicht geladen werden. Bitte Verbindung prüfen und neu laden.';
+  setTimeout(async()=>{try{await build(await store.read());if(s)self.__sim.gather();ready=true;$('loadmsg').textContent=leistung.hinweis();showStart();ladebild.fertig()}catch(e){ladebild.fehler();console.error(e);leistung.notiere('Start',e);$('loadmsg').textContent=/WebGL/i.test(e.message)?'Dein Browser kann hier gerade kein 3D zeichnen. Meist hilft es, die Hardwarebeschleunigung in den Browsereinstellungen einzuschalten, andere Tabs zu schließen oder einen aktuellen Browser zu nehmen.':'3D lässt sich hier nicht starten: '+e.message}},30)};
 self.claude?.hot?.ready?self.claude.hot.ready(start):start(self.claude?.hot?.data);
 }
 </script>
