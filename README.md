@@ -1,0 +1,50 @@
+# Inselrunde
+
+Rennradfahren im Browser: Rolle per Bluetooth verbinden und losfahren, allein, gegen Rivalen oder mit Freunden.
+
+**[App öffnen](https://tschowtschow.github.io/inselrunde/)**
+
+## Was ist zu tun?
+
+| Ich will … | Hier entlang |
+| --- | --- |
+| eine freie Aufgabe finden | [Offene Aufgaben ohne Zuständige](https://github.com/Tschowtschow/inselrunde/issues?q=is%3Aissue+is%3Aopen+no%3Aassignee) |
+| sehen, woran gerade jemand sitzt | [Vergebene Aufgaben](https://github.com/Tschowtschow/inselrunde/issues?q=is%3Aissue+is%3Aopen+assignee%3A*) und [offene Pull Requests](https://github.com/Tschowtschow/inselrunde/pulls) |
+| sehen, was zuletzt fertig wurde | [Übernommene Pull Requests](https://github.com/Tschowtschow/inselrunde/pulls?q=is%3Apr+is%3Amerged) |
+| eine alte Arbeit wiederfinden | [Archiv der alten Branches](ARCHIV.md) |
+| einen Fehler oder eine Idee festhalten | [Neue Aufgabe anlegen](https://github.com/Tschowtschow/inselrunde/issues/new/choose) |
+
+Wie wir zusammenarbeiten, steht in [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Lokal starten
+
+Es gibt keinen Build-Schritt. Im Hauptordner einen kleinen Webserver starten und http://localhost:8000 öffnen:
+
+```sh
+python3 -m http.server 8000
+```
+
+Die Verbindung zur Rolle braucht einen Browser mit Web Bluetooth, zum Beispiel Chrome oder Edge.
+
+## Wo liegt was?
+
+Jede Datei beginnt mit einem Kommentar, der erklärt, was sie tut und wie `index.html` sie aufruft.
+
+| Bereich | Dateien |
+| --- | --- |
+| Oberfläche, Fahrphysik, Bluetooth, Hauptschleife | `index.html` |
+| Welt und Städte | `welt.js`, `welt-strassen.js`, `welt-deko.js`, `nordstadt.js`, `frankfurt.js`, `publikum.js` |
+| Fahrer, Räder, Trikots, Emotes | `fahrer.js`, `raeder.js`, `trikots.js`, `emotes.js` |
+| Startbild, Shop-Kulisse | `startbild.js`, `radladen.js` |
+| Tiere | `tiere.js`, `tiere-formen.js` |
+| Karriere und Rennen | `karriere.js`, `kampagne.js`, `kapitel.js`, `faehigkeiten.js`, `jochen.js`, `liga.js`, `rundfahrt.js`, `rennen.js` |
+| Strecken und Streckenauswahl | `strecken.js`, `auswahl.js` |
+| Trainings | `workouts.js` |
+| Sammeln und Aufgaben | `album.js`, `aufgaben.js`, `bergwertung.js`, `eastereggs.js`, `ereignisse.js`, `insel.js` |
+| Freunde und Geist | `freunde.js`, `geist.js`, `trystero.js` |
+| Accounts und Fahrten löschen | `accounts.js`, `loeschen.js` |
+| Grafikstufen und Leistung | `leistung.js` |
+| Strava | [`strava-relay/`](strava-relay/README.md) |
+| Skripte, die Dateien erzeugen | `werkzeug/` |
+
+`tiere-formen.js` und `welt-strassen.js` werden von Skripten in `werkzeug/` erzeugt. Bitte nicht von Hand ändern.
