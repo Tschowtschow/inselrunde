@@ -77,7 +77,7 @@ document.head.append(Object.assign(document.createElement('style'),{textContent:
 #kraft svg{flex:none;width:40px;height:40px;padding:7px;border-radius:50%;background:var(--c);fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#kraft b,#kraft small{display:block}#kraft small{font-size:14px;font-weight:500}
 #kraft i{position:absolute;left:0;bottom:0;height:6px;width:100%;transform-origin:0 0;background:var(--c)}
 @media(prefers-reduced-motion:no-preference){#kraft.gut{animation:kraft 1s ease-in-out infinite alternate}@keyframes kraft{to{box-shadow:0 0 0 7px color-mix(in srgb,var(--c) 45%,transparent)}}}
-@media(max-height:480px){#kraft{min-height:44px;padding:3px 10px 3px 5px;font-size:15px}#kraft svg{width:32px;height:32px;padding:5px}#kraft small{display:none}}`}));
+@media(max-height:480px){.left{grid-auto-flow:column;align-items:start}#kraft{min-height:44px;padding:3px 10px 3px 5px;font-size:15px}#kraft svg{width:32px;height:32px;padding:5px}#kraft small{display:none}}`}));
 const box=Object.assign(document.createElement('button'),{id:'kraft',type:'button',hidden:true});box.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg><span><b></b><small></small></span><i hidden></i>';
 const[svg,label,bar]=box.children,path=svg.firstChild,[name,sub]=label.children;$('hud').querySelector('.left').append(box);box.onclick=()=>{use();box.blur()};
 const text=(e,s)=>{if(e.textContent!==s)e.textContent=s};
