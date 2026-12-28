@@ -53,7 +53,7 @@ const wind=c=>{const p=c.pts[0],e=c.pts.at(-1),x=e.x-p.x,z=e.z-p.z;return' nach 
 for(const c of list){const p=c.pts[0],e=c.pts.at(-1),mid=c.pts[c.pts.length>>1],foot=towns.map(t=>[Math.hypot(t.x-p.x,t.z-p.z)-(t.r||0),t.name]).sort((a,b)=>a[0]-b[0])[0];
  const pass=passes.map(q=>[Math.min(...c.pts.slice(-Math.ceil(400/c.step)).map(o=>flat2(o,q.p))),q.name]).sort((a,b)=>a[0]-b[0])[0];
  const r=roadOf(mid),J=Object.values(joints).find(J=>flat2(J.p,p)<120**2),s=J?J.road===r?J.host:J.road:roadOf(p);
- c.name=pass&&pass[0]<200**2?pass[1]:roadName(r);c.foot=foot&&foot[0]<300?' von '+foot[1]:s===r?wind(c):' '+zum(roadName(s));
+ c.name=pass&&pass[0]<200**2?pass[1]:roadName(r);c.foot=foot&&foot[0]<300?' von '+foot[1]:roadName(s)===roadName(r)?wind(c):' '+zum(roadName(s));
  c.at=[p.x,p.z,e.x,e.z].map(Math.round);c.id=c.at.map(v=>Math.round(v/10)).join('_')}
 const twice=(k,f)=>{const m=new Map();for(const c of list)m.set(c[k],[...(m.get(c[k])||[]),c]);for(const l of m.values())if(l.length>1)f(l)};
 twice('name',l=>l.forEach(c=>c.name+=c.foot));
