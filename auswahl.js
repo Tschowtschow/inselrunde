@@ -2,7 +2,7 @@
    Jede Strecke gehört zu einer Gegend, das ergibt sich aus ihren Straßen. Wer weniger als vier Fünftel in einer Gegend liegt, zählt zu den Reisen
    und steht zusätzlich unter jeder Gegend, durch die er führt. Eine neue Gegend ist ein Eintrag in LAND.
      self.auswahl(api)  liefert {refresh(routes,added),mark(route),toList,land(route)}
-   Eine Strecke hat hier die Form von asTour in index.html, dazu trip={roads:{Straße:Meter},towns,passes}, been und min (geschätzte Minuten) */
+   Eine Strecke hat hier die Form von asTour in index.html, dazu trip={roads:{Straße:Meter},towns,passes}, been, bonus (siehe bonus.js) und min (geschätzte Minuten) */
 (()=>{
 /* Kennung, Name, Beschreibung, Straßen, Kartenausschnitt [Mitte x, Mitte z, Breite] in Metern, Schild auf der Weltkarte [x, z] */
 const LAND=[
@@ -26,7 +26,7 @@ const LAND=[
  ['pyrenaeen','Pyrenäen','Grüne Berge am Westrand der Welt',/^(pyrenaeen|asturien)$/,[-24000,11500,16000],[-24500,11200]],
  ['suedalpen','Südalpen','Vier große Gebirge zwischen Wald und Meer',/^(alpenstrasse|suedkueste|ortlerweg|adamelloweg|karnischerweg|dolo\d+)$/,[12500,18000,33000],[12000,18200]]
 ].map(([id,name,info,roads,box,at])=>({id,name,info,roads,box,at}));
-const REISE={id:'reise',name:'Reisen',info:'Durch mehrere Länder auf einer Runde'},EIGEN={id:'eigen',name:'Eigene Strecken',info:'Aus deinen .gpx-Dateien'},FAV={id:'fav',name:'★ Favoriten',info:'Von dir gemerkt'};
+const REISE={id:'reise',name:'Reisen',info:'Durch mehrere Länder auf einer Runde'},EIGEN={id:'eigen',name:'Eigene Strecken',info:'Aus deinen .gpx-Dateien'},FAV={id:'fav',name:'★ Favoriten',info:'Von dir gemerkt'},BONUS={id:'bonus',name:'Bonusstrecken'};
 const KM=[['bis 10 km',0,10],['10 bis 20',10,20],['20 bis 40',20,40],['40 bis 60',40,60],['über 60',60,1/0]];
 const PROFIL=['Flach','Wellig','Bergig'],COLOR=['#1c8c96','#e0922e','#ff5a3c'],STATE=['Neu','Angefangen','Gefahren'];
 const SORT=[['Kürzeste zuerst',(a,b)=>a.len-b.len],['Längste zuerst',(a,b)=>b.len-a.len],['Meiste Höhenmeter zuerst',(a,b)=>b.up-a.up],['Flachste zuerst',(a,b)=>a.up/a.len-b.up/b.len],['Nach Name',(a,b)=>a.name.localeCompare(b.name,'de')]];
@@ -36,17 +36,17 @@ const place=r=>{ // home: Gegend der Strecke, via: alle Gegenden mit mehr als ei
  if(r.gpx)return{home:EIGEN,via:[]};const sum=new Map();let all=0;for(const id in r.trip.roads){const l=LAND.find(l=>l.roads.test(id));if(!l)continue;sum.set(l,(sum.get(l)||0)+r.trip.roads[id]);all+=r.trip.roads[id]}
  const best=[...sum].sort((a,b)=>b[1]-a[1]);return{home:best[0]&&best[0][1]>=all*.8?best[0][0]:REISE,via:best.filter(q=>q[1]>all*.1).map(q=>q[0])}};
 
-self.auswahl=({$,el,dec,cfg,save,show,chart,draw,line,kind,mark:badge,now})=>{
+self.auswahl=({$,el,dec,cfg,save,show,chart,draw,line,kind,mark:badge,now,bonus})=>{
 const F={land:null,km:null,pro:null,state:null,q:'',sort:0},narrow=matchMedia('(max-width:699px)');let routes=[],shown=null,top=0,opened=false;
 const fav=()=>Array.isArray(cfg.fav)?cfg.fav:cfg.fav=[],stateOf=r=>['neu','teil','voll'].indexOf(kind(r.been));
-const inside=(r,k)=>k==='fav'?fav().includes(r.id):r.home.id===k,words=()=>plain(F.q).split(/\s+/).filter(Boolean);
+const inside=(r,k)=>k==='fav'?fav().includes(r.id):k==='bonus'?!!r.bonus:r.home.id===k,words=()=>plain(F.q).split(/\s+/).filter(Boolean);
 const fits=(r,skip)=>(skip==='km'||F.km===null||r.len/1000>=KM[F.km][1]&&r.len/1000<KM[F.km][2])&&(skip==='pro'||F.pro===null||steep(r)===F.pro)&&(skip==='state'||F.state===null||stateOf(r)===F.state)&&words().every(w=>r.find.includes(w));
 const narrowed=()=>F.km!==null||F.pro!==null||F.state!==null;
 
 /* Kleine Karte und Profil entstehen erst, wenn die Zeile zu sehen ist: Dafür muss der Verlauf der Strecke gebaut werden */
 const eye=new IntersectionObserver(l=>{for(const e of l)if(e.isIntersecting){eye.unobserve(e.target);e.target.draw()}},{root:$('rLeft'),rootMargin:'200px 0px'});
 const row=r=>{if(!r.row){const mi=el('span',{className:'mi'}),up=el('span',{className:'up'}),
-  e=r.row=el('button',{className:'route',onclick:()=>open(r),ondblclick:()=>r.go()},mi,el('span',{className:'rt'},el('b',{textContent:r.name}),el('small'),line(r.been),up));
+  e=r.row=el('button',{className:'route',onclick:()=>open(r),ondblclick:()=>r.go()},mi,el('span',{className:'rt'},el('b',{textContent:r.name}),el('small'),line(r.been),...(r.bonus?[el('small',{className:'bonus',textContent:r.bonus.got?'✓ Bonus geholt':'Bonus +'+r.bonus.n+' Münzen'})]:[]),up));
   mi.append(badge(r.been));e.style.setProperty('--lv',COLOR[steep(r)]);e.draw=()=>{const q=draw(r,COLOR[steep(r)]);mi.prepend(q.map);up.append(q.profile)};eye.observe(e)}
  r.row.querySelector('small').textContent=(fav().includes(r.id)?'★ ':'')+dec(r.len/1000)+' km · '+Math.round(r.up)+' Hm · '+time(r.min)+(r.id===now()?' · gewählt':'');r.row.setAttribute('aria-pressed',r===shown);return r.row};
 const time=m=>'~'+(m<60?m+' min':(m/60|0)+' h'+(m%60?' '+m%60:''));
@@ -75,12 +75,14 @@ function list(){
  chips();const out=[],hit=routes.filter(r=>fits(r)),sort=l=>l.sort(SORT[F.sort][1]),open=F.land||narrowed()||F.q.trim();
  if(!open){
   const by=new Map();for(const r of routes)for(const l of new Set([r.home,...r.via]))by.set(l.id,[...(by.get(l.id)||[]),r]);const f=routes.filter(r=>fav().includes(r.id)),last=routes.filter(r=>r.been.at).sort((a,b)=>b.been.at-a.been.at).slice(0,2);if(f.length)by.set('fav',f);
+  const extra=routes.filter(r=>r.bonus),got=extra.filter(r=>r.bonus.got).length;
+  if(extra.length)out.push(el('button',{id:'bBonus',onclick:()=>go('bonus')},el('span',{},el('b',{textContent:'Bonusstrecken im '+bonus().month()}),el('small',{textContent:extra.length+' Strecken mit doppelten Münzen'+(got?' · '+(got===extra.length?'✓ alle':got)+' geholt':'')})),el('b',{textContent:'›',ariaHidden:'true'})));
   out.push(head('Wo willst du fahren?'),world(by),el('div',{className:'lands'},...[FAV,...LAND,REISE,EIGEN].filter(l=>by.has(l.id)).map(l=>tile(l,by.get(l.id)))));
   if(last.length)out.push(head('Zuletzt gefahren'),...last.map(row))}
  else{
-  const l=[FAV,...LAND,REISE,EIGEN].find(l=>l.id===F.land),mine=l?sort(hit.filter(r=>inside(r,l.id))):sort(hit);
+  const l=[FAV,BONUS,...LAND,REISE,EIGEN].find(l=>l.id===F.land),mine=l?sort(hit.filter(r=>inside(r,l.id))):sort(hit);
   out.push(el('div',{className:'rsort'},el('button',{className:'back',textContent:l?'‹ Alle Gegenden':'‹ Zurücksetzen',onclick:()=>{if(l)go(null);else{F.km=F.pro=F.state=null;F.q=$('rFind').value='';go(null)}}}),sorter()));
-  if(l){const via=l.box?sort(hit.filter(r=>r.home!==l&&r.via.includes(l))):[];out.push(head(l.name,mine.length),el('p',{className:'gi',textContent:l.info}),...mine.map(row));
+  if(l){const via=l.box?sort(hit.filter(r=>r.home!==l&&r.via.includes(l))):[];out.push(head(l.name,mine.length),el('p',{className:'gi',textContent:l===BONUS?'Für die erste ganze Runde auf jeder dieser Strecken gibt es die Münzen doppelt. Das zählt nur mit Trainer. Am '+bonus().next()+' werden neue Strecken ausgelost.':l.info}),...mine.map(row));
    if(via.length)out.push(head('Reisen durch diese Gegend',via.length),...via.map(row))}
   else out.push(head(hit.length===1?'1 Strecke gefunden':hit.length+' Strecken gefunden'),...mine.map(row));
   if(!hit.length||l&&!mine.length&&out.length<4)out.push(el('p',{textContent:'Dazu gibt es keine Strecke. Nimm einen Filter heraus oder suche nach etwas anderem.'}))}
