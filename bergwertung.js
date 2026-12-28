@@ -2,7 +2,7 @@
    Die Anstiege werden aus dem Höhenverlauf der Straßen und Strecken gesucht, neue Straßen und Strecken bekommen ihre Wertung also von selbst.
    Derselbe Anstieg hat auf allen Strecken und in der freien Fahrt dieselbe Bestzeit. Zeiten mit Wattregler werden getrennt geführt, Medaillen gibt es nur mit Trainer.
 
-   still(): keine Anzeige und keine Meldung, Zeiten und Medaillen zählen trotzdem. trikot(r,c): Satz zur Bestenliste aus wertung.js. geist(o,r): Satz zum Geist aus abschnittsgeist.js.
+   still(): keine Anzeige und keine Meldung, Zeiten und Medaillen zählen trotzdem. trikot(r,c): Satz zur Bestenliste aus wertung.js. geist(o,r): Sätze zum Geist aus abschnittsgeist.js und zum Titel aus stammfahrer.js.
 
    Schnittstelle für andere Teile, in index.html heißt das Objekt berge:
      berge.on(tour)      Anstiege einer Strecke aus TOURS, nach Streckenmetern sortiert: [{id,name,from,to,len,up,grade,cat,points}]
@@ -130,7 +130,7 @@ const settle=(o,over)=>{const{c}=o,t=ride.t-over-o.t0,real=o.real>t*.98,test=rid
  if(coins)s+=' +'+coins+' Münzen.';
  if(test)s+=' Testfahrt, zählt nicht.';else if(rec&&old)s+=' Bestzeit, '+dec(old-t)+' s schneller!';else if(old)s+=' '+dec(t-old)+' s hinter der Bestzeit.';
  if(!real&&!test&&won)s+=' Medaillen gibt es nur mit Trainer.';const shirt=trikot(r,c);s+=shirt;if(next&&!shirt)s+=' Zu '+LABEL[next]+' fehlen '+clock(Math.max(1,Math.ceil(t-g[next])))+(t-g[next]<60?' min':'')+'.';
- s+=geist(o,r);if(!still()){say(s.replace(/ +/g,' '),9000);sound.ping(r.fresh||r.trikot?'sieg':rec&&!test?'rekord':'runde')}for(const f of subs)try{f(r)}catch(e){console.error('Bergwertung:',e)}};
+ s+=geist(o,r);if(!still()){say(s.replace(/ +/g,' '),9000);sound.ping(r.fresh||r.trikot||r.stamm===2?'sieg':rec&&!test?'rekord':'runde')}for(const f of subs)try{f(r)}catch(e){console.error('Bergwertung:',e)}};
 const tick=(dt,was)=>{
  const k=course()?.id||way().id;if(k!==where||Math.abs(was-last)>1){where=k;reset()}last=ride.d;if(ride.skill||ride.zug||ride.kraft)for(const o of open)o.skill=true; // mit den Fähigkeiten aus der Karriere oder einem Power-up zählt ein Anstieg nicht
  if((scanT+=dt)>.5){scanT=0;plan=look()}
