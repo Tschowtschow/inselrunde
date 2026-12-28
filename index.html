@@ -442,41 +442,41 @@ body.garage #hud{visibility:hidden}
   <header><div class="gh"><h2 id="gTitle" tabindex="-1" autofocus></h2><p id="gPurse"></p><button id="gOther"></button><button data-close class="x" aria-label="Schließen">✕</button></div><div class="tabs" id="gTabs" role="tablist"></div><dl id="gStats"></dl></header>
   <div id="gBody" role="tabpanel"></div><div id="gBuy" hidden><p id="gBuyText" role="status"></p><button id="gBuyGo" class="go"></button></div></div></dialog>
 
-<script src="tiere.js?v=20261230c"></script>
-<script src="tiere-formen.js?v=20261230c" async></script>
+<script src="tiere.js?v=20261230d"></script>
+<script src="tiere-formen.js?v=20261230d" async></script>
 <script src="three.min.js?v=0.160.0"></script>
-<script src="leistung.js?v=20261230c"></script>
-<script src="welt.js?v=20261230c"></script>
-<script src="welt-deko.js?v=20261230c"></script>
-<script src="welt-strassen.js?v=20261230c"></script>
-<script src="frankfurt.js?v=20261230c"></script>
-<script src="strecken.js?v=20261230c"></script>
-<script src="accounts.js?v=20261230c"></script>
-<script src="trikots.js?v=20261230c"></script>
-<script src="eastereggs.js?v=20261230c"></script>
-<script src="aufgaben.js?v=20261230c"></script>
-<script src="jochen.js?v=20261230c"></script>
-<script src="emotes.js?v=20261230c"></script>
-<script src="raeder.js?v=20261230c"></script>
-<script src="fahrer.js?v=20261230c"></script>
-<script src="album.js?v=20261230c"></script>
-<script src="publikum.js?v=20261230c"></script>
-<script src="nordstadt.js?v=20261230c"></script>
-<script src="bergwertung.js?v=20261230c"></script>
-<script src="liga.js?v=20261230c"></script>
-<script src="rundfahrt.js?v=20261230c"></script>
-<script src="kapitel.js?v=20261230c"></script>
-<script src="faehigkeiten.js?v=20261230c"></script>
-<script src="kampagne.js?v=20261230c"></script>
-<script src="rennen.js?v=20261230c"></script>
-<script src="insel.js?v=20261230c"></script>
-<script src="geist.js?v=20261230c"></script>
-<script src="loeschen.js?v=20261230c"></script>
-<script src="karriere.js?v=20261230c"></script>
-<script src="ereignisse.js?v=20261230c"></script>
-<script src="freunde.js?v=20261230c"></script>
-<script src="workouts.js?v=20261230c"></script>
-<script src="auswahl.js?v=20261230c"></script>
+<script src="leistung.js?v=20261230d"></script>
+<script src="welt.js?v=20261230d"></script>
+<script src="welt-deko.js?v=20261230d"></script>
+<script src="welt-strassen.js?v=20261230d"></script>
+<script src="frankfurt.js?v=20261230d"></script>
+<script src="strecken.js?v=20261230d"></script>
+<script src="accounts.js?v=20261230d"></script>
+<script src="trikots.js?v=20261230d"></script>
+<script src="eastereggs.js?v=20261230d"></script>
+<script src="aufgaben.js?v=20261230d"></script>
+<script src="jochen.js?v=20261230d"></script>
+<script src="emotes.js?v=20261230d"></script>
+<script src="raeder.js?v=20261230d"></script>
+<script src="fahrer.js?v=20261230d"></script>
+<script src="album.js?v=20261230d"></script>
+<script src="publikum.js?v=20261230d"></script>
+<script src="nordstadt.js?v=20261230d"></script>
+<script src="bergwertung.js?v=20261230d"></script>
+<script src="liga.js?v=20261230d"></script>
+<script src="rundfahrt.js?v=20261230d"></script>
+<script src="kapitel.js?v=20261230d"></script>
+<script src="faehigkeiten.js?v=20261230d"></script>
+<script src="kampagne.js?v=20261230d"></script>
+<script src="rennen.js?v=20261230d"></script>
+<script src="insel.js?v=20261230d"></script>
+<script src="geist.js?v=20261230d"></script>
+<script src="loeschen.js?v=20261230d"></script>
+<script src="karriere.js?v=20261230d"></script>
+<script src="ereignisse.js?v=20261230d"></script>
+<script src="freunde.js?v=20261230d"></script>
+<script src="workouts.js?v=20261230d"></script>
+<script src="auswahl.js?v=20261230d"></script>
 <script>
 {
 const $=i=>document.getElementById(i), T=self.THREE;
@@ -1115,8 +1115,8 @@ const choose=k=>{const q=gate_();if(!q||k===q.sel||!q.opts[k])return;q.sel=k;
  drawPath();showTurn()};
 const freeTick=()=>{const q=roam.nodes[0];if(q&&ride.d>q.d+2*TURN){const o=q.opts[q.sel];roam.seen[o.key]=(roam.seen[o.key]|0)+1;roam.road=o.r;roam.nodes.shift()}if(pathEnd()<ride.d+AHEAD-200)grow()};
 for(const t of TOWNS){t.on=byId[t.road||'ring'];t.d=on(t.on,()=>near(t.x,t.z))}
-const knots=new Map();for(const{p}of Object.values(joints))for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const k=(Math.floor(p.x/100)+i)*1e4+Math.floor(p.z/100)+j;knots.has(k)?knots.get(k).push(p):knots.set(k,[p])} // Kreuzungen in Kacheln von 100 m samt Nachbarn
-const atJoint=(p,r)=>knots.get(Math.floor(p.x/100)*1e4+Math.floor(p.z/100))?.some(q=>(q.x-p.x)**2+(q.z-p.z)**2<r*r)||false; // r höchstens 100
+const crossing=new Map();for(const J of Object.values(joints)){const x=Math.floor(J.p.x/60),z=Math.floor(J.p.z/60);for(let a=x-1;a<=x+1;a++)for(let b=z-1;b<=z+1;b++){const k=a*1e4+b;crossing.has(k)?crossing.get(k).push(J.p):crossing.set(k,[J.p])}} // Kreuzungen in Kacheln von 60 m, jede steht auch in den Nachbarkacheln
+const atJoint=(p,r)=>{const l=crossing.get(Math.floor(p.x/60)*1e4+Math.floor(p.z/60));if(l)for(const q of l)if(Math.hypot(q.x-p.x,q.z-p.z)<r)return true;return false}; // r höchstens 60
 const _a=new V3(),_b=new V3();
 const gradeAt=d=>{at(d-12,_a);at(d+12,_b);return (_b.y-_a.y)/(Math.hypot(_b.x-_a.x,_b.z-_a.z)||1)*100};
 const slope=d=>course?course.grade(d):gradeAt(d), high=d=>course?course.y(d):at(d,_a).y, lap=()=>course?course.len:LEN; // Runde oder GPX-Strecke
@@ -1360,7 +1360,7 @@ const near0=TOWNS.filter(t=>t.z+t.r>-EXT),village=(x,z)=>(z>-EXT?near0:TOWNS).so
 const kinds={leaf:[],fir:[],cypress:[],palm:[],bunt:[],birch:[],pine:[],bush:[],dead:[]},stones=[],houses=[],shade=new Float32Array((GX+1)*(G+1));
 haven=self.nordstadt?.({T,S,byId,on,at,dirAt,off,mouth,ground,rnd:dice(4711),pond:POND,tree:(k,o)=>kinds[k].push(o),kit:()=>({std,tex,paint,grain,merge,tint,strip,place,watch,bow,glowM,bulbM,poolM,water:harbour,night:()=>nightNow})})||null;
 /* Frankfurt in der weiten Welt, siehe frankfurt.js: genauso, erst nur der Plan */
-if(byId.mainring)mainstadt=self.frankfurt?.({T,S,byId,ground,rnd:dice(6969),tree:(k,o)=>kinds[k].push(o),kit:()=>({std,tex,paint,merge,tint,strip,watch,glowM,night:()=>nightNow})})||null;
+if(byId.mainring)mainstadt=self.frankfurt?.({T,S,byId,ground,rnd:dice(6969),tree:(k,o)=>kinds[k].push(o),kit:()=>({std,tex,paint,merge,tint,strip,watch,place,bulbM,poolM,glowM,night:()=>nightNow,join:(x,z,o)=>strollers.join(x,z,[],o)})})||null;
 for(const w of TOWNS)on(w.on,()=>{for(let i=0,tries=0;i<w.n&&tries<6000;tries++){const d=w.d-w.a+rnd()*(w.a+w.b),sd=rnd()<.6?-1:1,q=at(d),t=dirAt(d,new V3()),o=w.city?-36-rnd()*80:sd*(13.5+rnd()*(sd<0?75:14)),x=q.x-t.z*o,z=q.z+t.x*o,y=ground(x,z);
   if(y<2.2||wet(x,z,y)||Math.abs(ground(x+5,z)-y)+Math.abs(ground(x,z+5)-y)>2.6||away(x,z)<12.5||houses.some(h=>Math.hypot(h.x-x,h.z-z)<14.5)||built(x,z,8))continue;
   houses.push({x,y:y-.5,z,r:Math.atan2(t.x,t.z)+(rnd()<.5?0:PI)+(rnd()<.3?PI/2:0),k:.9+rnd()*.3,t:rnd()*3|0,c:['#fff4e2','#f4d9ae','#eab38f','#f7eede','#e2c9a6','#d9e0dc'][rnd()*6|0]});i++}});
@@ -1556,7 +1556,7 @@ const posts=list=>{place(postG,list.flatMap(r=>r.P.flatMap((p,i)=>[-1,1].filter(
 place(reflectG,list.flatMap(r=>r.P.flatMap((p,i)=>i%10||atJoint(p,30)||paved(p.x,p.z)>.3?[]:[-5,5].filter(o=>!rail(r,i,o)).map(o=>({x:p.x+r.right[i].x*o,y:p.y-.2,z:p.z+r.right[i].z*o})))),false,600,300)};
 posts(home);
 /* Was im Norden an den Straßen steht, entsteht erst, wenn der Fahrer in die Nähe der Straße r kommt, oder nach und nach auf der Startseite */
-const later=[],soon=(r,f)=>later.push({r,f}),reach=(r,e)=>{let m=1/0;for(let i=0;i<r.P.length;i+=40){const p=r.P[i];m=Math.min(m,(p.x-e.x)**2+(p.z-e.z)**2)}return Math.sqrt(m)}, // reach: Abstand eines Orts zur Straße
+const later=[],soon=(r,f)=>later.push({r,f}),reach=(r,e)=>r.P.reduce((m,p,i)=>i%40?m:Math.min(m,Math.hypot(p.x-e.x,p.z-e.z)),1/0), // reach: Abstand eines Orts zur Straße
  within=(r,e,lim)=>{const k=r.box??=r.P.reduce((b,p)=>[Math.min(b[0],p.x),Math.max(b[1],p.x),Math.min(b[2],p.z),Math.max(b[3],p.z)],[1/0,-1/0,1/0,-1/0]);return Math.hypot(Math.max(0,k[0]-e.x,e.x-k[1]),Math.max(0,k[2]-e.z,e.z-k[3]))>lim?1/0:reach(r,e)}; // dasselbe, aber ohne lange Rechnung, wenn sie weiter weg ist als lim
 /* Lange Straßen der weiten Welt entstehen in Stücken von etwa 2,6 km (cuts) und verschwinden wieder, wenn sie weit hinter dem Fahrer liegen */
 const CUT=600;for(const r of north)if(r.far){const n=Math.max(1,Math.round((r.N-1)/CUT)),end=r.closed?r.N:r.N-1;r.cuts=Array.from({length:n},(_,k)=>{const i=Math.round(end*k/n),j=Math.round(end*(k+1)/n),P=[],right=[];for(let q=i;q<=j;q++){P.push(r.P[q%r.N]);right.push(r.right[q%r.N])}
@@ -2241,7 +2241,7 @@ const strollers=(()=>{const CAP=100,L=(pr,n=8)=>tint(new T.LatheGeometry(pr.map(
     else if(f.orbit){f.d+=f.dir*f.v*dt/f.orbit;f.x=q0.x+Math.cos(f.d)*f.orbit;f.z=q0.z+Math.sin(f.d)*f.orbit;f.y=square.y+.1;f.a=Math.atan2(-Math.sin(f.d)*f.dir,Math.cos(f.d)*f.dir)}
     if(f.v)f.ph+=dt*PI*f.v/(.68*f.k*Math.min(1.15,f.v/1.2));
     const dx=f.x-e.x,dz=f.z-e.z,l=Math.hypot(dx,dz);if(f.ph0>show||l>near_||l>12&&dx*fw.x+dz*fw.z<-6||c>=CAP)continue;c++;draw(f,now,me_)}}
-  for(const k in part){const I=part[k];I.count=n[k];I.visible=n[k]>0;if(n[k]){I.instanceMatrix.needsUpdate=I.instanceColor.needsUpdate=true}}},{folk,groups,part})})();
+  for(const k in part){const I=part[k];I.count=n[k];I.visible=n[k]>0;if(n[k]){I.instanceMatrix.needsUpdate=I.instanceColor.needsUpdate=true}}},{folk,groups,part,join})})();
 
 const turn=(a,b,k)=>{let q=(b-a+PI)%(2*PI);if(q<0)q+=2*PI;return a+clamp(q-PI,-k,k)};
 /* Möwen */
@@ -2391,7 +2391,7 @@ const stream=(e,jump)=>{jobs=[];if(e.z-NIGH>-EXT)return; // von der Südküste a
   if(!l.on)jobs.push([d*.3,()=>rough(l),1]);if(d<FINE&&!l.h)jobs.push([d,()=>{if(!l.sea){refine(l);if(l.close){tiles.level(l.close,d);tiles.cross(l.far,l.close,()=>{if(l.far)l.far.visible=!l.close})}}},d<700])}
  for(const[k,g]of groves)if(Math.hypot(gapTo(e.x,g.gi*GROVE,GROVE),gapTo(e.z,g.gj*GROVE,GROVE))>BUSCH+500){uproot(g);groves.delete(k)}
  for(let j=Math.floor((e.z-BUSCH)/GROVE);j<=Math.min(-3,Math.floor((e.z+BUSCH)/GROVE));j++)for(let i=Math.floor((e.x-BUSCH)/GROVE);i<=(e.x+BUSCH)/GROVE;i++){const k=i+','+j,d=Math.hypot(gapTo(e.x,i*GROVE,GROVE),gapTo(e.z,j*GROVE,GROVE));if(d<BUSCH&&!groves.has(k))jobs.push([d+400,()=>{grove=plantGrove(i,j)},d<500])}
- for(const c of[haven,mainstadt])if(c&&!c.begun){const d=Math.hypot(c.x-e.x,c.z-e.z)-300;if(d<(c===mainstadt?Math.min(3600,BUSCH):2300))jobs.push([d+200,()=>{grove=c.build()},d<500])}
+ for(const c of[haven,mainstadt])if(c&&!c.begun){const d=Math.hypot(c.x-e.x,c.z-e.z)-300,r=c===mainstadt?3600:2300;if(d<r)jobs.push([d+200,()=>{grove=c.build()},d<500])}
  for(const q of later){const d=within(q.r,e,NIGH);if(d<NIGH)jobs.push([d-1000,()=>{grove=build(q)},d<1500])}
  jobs.sort((a,b)=>a[0]-b[0]);if(jump){const now=jobs.filter(q=>q[2]);jobs=jobs.filter(q=>!q[2]);while(grove||now.length)step(now)}};
 const step=list=>{if(!grove)list.shift()[1]();else if(grove.next().done)grove=null};
