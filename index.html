@@ -207,7 +207,7 @@ body.jubel .low>:not(#msg){display:none!important}body.jubel *{cursor:pointer}
 .mini{display:block;height:64px;aspect-ratio:var(--chart,1.5);max-width:110px;border-radius:8px;background:var(--sea) var(--relief,none) center/100% 100% no-repeat}
 .mini.plain{background:#86b04e}.mini.far{--relief:var(--relief2)}
 .rview{display:flex;flex-direction:column;gap:8px;min-height:0;padding:0 0 16px 18px;border-left:2px solid #f3dfbd;overflow:hidden}
-.rview h3{margin:0 0 6px}#rName{margin:0;font-size:26px;line-height:1.15}#rWhere{margin-bottom:10px!important}#rFacts{display:grid;grid-template-columns:repeat(4,auto);gap:4px 14px;margin:0}#rFacts dt{font-size:14px}#rFacts dd{margin:0;font-size:19px;font-weight:700;line-height:1.2}#rWhere{font-size:15px}.rview p{margin:0}
+.rview h3{margin:0 0 6px}#rName{margin:0;font-size:26px;line-height:1.15}#rWhere{margin-bottom:10px!important}#rFacts{display:grid;grid-template-columns:repeat(4,auto);gap:4px 14px;margin:0}#rFacts dt{font-size:14px}#rFacts dd{margin:0;font-size:19px;font-weight:700;line-height:1.2}#rWhere{font-size:15px}#rQuelle{font-size:12px;line-height:1.35;opacity:.75;margin-top:10px!important}.rview p{margin:0}
 #rMap{flex:1 1 0;min-height:140px;width:100%;display:block;border-radius:14px;background:var(--sea);touch-action:none}
 #rMap text{font-weight:700;fill:var(--ink);stroke:var(--paper);paint-order:stroke;stroke-linejoin:round;text-anchor:middle}
 .rprof{position:relative}.rprof svg{display:block;width:100%;height:84px}
@@ -423,7 +423,7 @@ body.garage #hud{visibility:hidden}
     <div id="tourList"></div>
     <label class="wide" style="margin-top:16px">Eigene Strecke laden (.gpx)<input id="gpx" type="file" accept=".gpx,.xml"></label>
     <p id="gpxMsg" role="status" hidden></p></div>
-  <div class="rview"><button id="rBack">‹ Zur Liste</button><div class="rhead"><h3 id="rName"></h3><p id="rInfo"></p><p id="rDone" class="bt"></p></div><dl id="rFacts"></dl>
+  <div class="rview"><button id="rBack">‹ Zur Liste</button><div class="rhead"><h3 id="rName"></h3><p id="rInfo"></p><p id="rDone" class="bt"></p></div><dl id="rFacts"></dl><p id="rQuelle" hidden></p>
     <svg id="rMap" role="img"></svg>
     <div class="rprof"><svg id="rProf" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"></svg><input id="rAt" type="range" min="0" max="1000" value="0" aria-label="Punkt auf der Strecke"></div>
     <p id="rRead"></p><div id="rMore"><p id="rWhere"></p><div id="rBerg"></div><div id="rGeist"></div></div>
@@ -3055,7 +3055,7 @@ const trainings=workouts.picker({$,el,cfg,save,own:()=>own('plans'),rides:()=>ow
   start:p=>{$('dWork').close();if(ride.done)restart();startWork(p);if(paused&&!lobby)setPause(false);if(lobby)showStart();tell('Training „'+p.name+'“ läuft.')}});
 const listPlans=o=>trainings.refresh(o?.id);$('ftp').addEventListener('change',trainings.ftp);
 /* Streckenauswahl: Liste, Karte und Höhenprofil. Alle Strecken in einer Form, pts sind Punkte in gleichem Abstand */
-const asTour=q=>({id:q.id,name:q.name,info:q.info,len:q.LEN,up:q.up,max:q.max,get pts(){return q.P},get marks(){return q.marks||[]},trip:isle.trip(q),loop:true,far:q.legs.some(l=>!MAIN_ROADS.has(l[0])),go:()=>rideTour(q)});
+const asTour=q=>({id:q.id,name:q.name,info:q.info,quelle:q.beruehmt?BERUEHMT.quelle:'',len:q.LEN,up:q.up,max:q.max,get pts(){return q.P},get marks(){return q.marks||[]},trip:isle.trip(q),loop:true,far:q.legs.some(l=>!MAIN_ROADS.has(l[0])),go:()=>rideTour(q)});
 const MAIN_ROADS=new Set('ring,tal,ost,west,mauer,nord,see,alm,forst,hirsch,stadt,bruecke,feuer,krater'.split(',')); // Straßen auf dem Kartenbild der Hauptinsel
 const asGpx=r=>({id:r.id,name:r.name,info:'Eigene Strecke. Steigung und Höhe kommen aus der Datei, die Landschaft bleibt die Insel.',len:r.len,up:r.up,max:r.y.reduce((a,v)=>Math.max(a,v),-1/0),pts:r.x.map((x,i)=>({x,y:r.y[i],z:r.z[i]})),marks:[],gpx:true,go:()=>ridePath(makeCourse(r))});
 let routes=[],shown=null,whole=false,view=[0,0,1,1];
@@ -3103,7 +3103,7 @@ function openBerge(){ // alle Anstiege der Inseln, die schwersten zuerst
   if(!$('dBerg').open)$('dBerg').showModal();$('dBerg').scrollTop=0}
 function showRoute(r){
   shown=r;picker.mark(r);
-  $('rName').textContent=r.name;$('rInfo').textContent=r.info;$('rFacts').replaceChildren(...[['Länge',dec(r.len/1000)+' km'],['Bergauf',Math.round(r.up)+' m'],['Dauer',picker.time(r.min)],['Höchster Punkt',Math.round(r.max)+' m']].map(([k,v])=>el('div',{},el('dt',{textContent:k}),el('dd',{textContent:v}))));
+  $('rName').textContent=r.name;$('rInfo').textContent=r.info;$('rQuelle').textContent=r.quelle||'';$('rQuelle').hidden=!r.quelle;$('rFacts').replaceChildren(...[['Länge',dec(r.len/1000)+' km'],['Bergauf',Math.round(r.up)+' m'],['Dauer',picker.time(r.min)],['Höchster Punkt',Math.round(r.max)+' m']].map(([k,v])=>el('div',{},el('dt',{textContent:k}),el('dd',{textContent:v}))));
   $('rWhere').textContent=(r.gpx?'':picker.where(r)+(r.trip.towns.length?', über '+r.trip.towns.join(', '):'')+'. ')+'Die Dauer gilt für lockere '+Math.round(cfg.ftp*EASY)+' Watt.';{const p=beenLine(r.been,'p',true);p.id='rDone';if(!p.textContent)p.textContent='Hier bist du noch nicht gefahren.';$('rDone').replaceWith(p)}
   $('rGo').textContent=underway()?'Neue Fahrt auf dieser Strecke':'Diese Strecke wählen';$('rDel').hidden=!r.gpx;$('rDel').textContent='Löschen';$('rAll').hidden=!!r.gpx;
   const b=span(r),high=Math.max(60,b.hi-b.lo);

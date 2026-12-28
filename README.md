@@ -33,7 +33,7 @@ Jede Datei beginnt mit einem Kommentar, der erklärt, was sie tut und wie `index
 | Bereich | Dateien |
 | --- | --- |
 | Oberfläche, Fahrphysik, Bluetooth, Hauptschleife | `index.html` |
-| Welt und Städte | `welt.js`, `welt-strassen.js`, `welt-deko.js`, `nordstadt.js`, `frankfurt.js`, `publikum.js` |
+| Welt und Städte | `welt.js`, `welt-strassen.js`, `welt-deko.js`, `beruehmt.js`, `beruehmt-daten.js`, `nordstadt.js`, `frankfurt.js`, `publikum.js` |
 | Fahrer, Räder, Trikots, Emotes | `fahrer.js`, `raeder.js`, `trikots.js`, `emotes.js` |
 | Startbild, Shop-Kulisse | `startbild.js`, `radladen.js` |
 | Tiere | `tiere.js`, `tiere-formen.js` |
@@ -47,4 +47,4 @@ Jede Datei beginnt mit einem Kommentar, der erklärt, was sie tut und wie `index
 | Strava | [`strava-relay/`](strava-relay/README.md) |
 | Skripte, die Dateien erzeugen | `werkzeug/` |
 
-`tiere-formen.js` und `welt-strassen.js` werden von Skripten in `werkzeug/` erzeugt. Bitte nicht von Hand ändern.
+`tiere-formen.js`, `welt-strassen.js` und `beruehmt-daten.js` werden von Skripten in `werkzeug/` erzeugt. Bitte nicht von Hand ändern.
