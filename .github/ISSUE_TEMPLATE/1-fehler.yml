@@ -1,0 +1,21 @@
+name: Fehler
+description: Etwas funktioniert nicht oder sieht falsch aus
+labels: [bug]
+body:
+  - type: textarea
+    id: was
+    attributes:
+      label: Was passiert, und was hättest du erwartet?
+      description: Ein Screenshot hilft oft am meisten.
+    validations:
+      required: true
+  - type: textarea
+    id: wie
+    attributes:
+      label: Wie kommt man dorthin?
+      placeholder: Strecke, Fenster, Knopf
+  - type: input
+    id: geraet
+    attributes:
+      label: Gerät und Browser
+      placeholder: iPhone 15 mit Safari, Laptop mit Chrome

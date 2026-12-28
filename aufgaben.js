@@ -27,7 +27,7 @@ const KINDS={
  fuenf:{make:r=>({goal:step(cfg.ftp*(.85+r()*.12),5)}),text:a=>'Halte 5 Minuten lang im Schnitt '+a.goal+' Watt',value:(a,z)=>z.five,show:(v,a)=>'Bisher '+plain(v,a)+' W'},
  eine:{make:r=>({goal:step(cfg.ftp*(1.1+r()*.15),5)}),text:a=>'Halte 1 Minute lang im Schnitt '+a.goal+' Watt',value:(a,z)=>z.one,show:(v,a)=>'Bisher '+plain(v,a)+' W'},
  kurbeln:{make:r=>({goal:step(8+r()*8,2)}),text:a=>'Tritt '+a.goal+' Minuten mit mindestens 85 U/min',value:(a,z,e)=>(e.kurbeln||0)/60,show:(v,a)=>plain(v,a)+' min'},
- sprint:{ok:()=>cfg.sprints,make:()=>({goal:1}),wide:()=>({goal:3}),text:a=>'Gewinne '+(a.goal===1?'einen Ortsschildsprint':a.goal+' Ortsschildsprints'),value:(a,z,e)=>e.sprint||0},
+ sprint:{ok:()=>cfg.sprints&&cfg.wettkampf!==false,make:()=>({goal:1}),wide:()=>({goal:3}),text:a=>'Gewinne '+(a.goal===1?'einen Ortsschildsprint':a.goal+' Ortsschildsprints'),value:(a,z,e)=>e.sprint||0},
  rivale:{ok:()=>!!self.karriere,make:()=>({goal:1}),wide:()=>({goal:3}),text:a=>a.goal===1?'Schlage einen Rivalen':'Schlage '+a.goal+'-mal einen Rivalen',value:(a,z,e)=>e.rivale||0},
  medaille:{ok:()=>SOURCES.medaille()>0,make:()=>({goal:1}),text:()=>'Hol dir eine neue Medaille an einer Bergwertung',value:(a,z,e)=>e.medaille||0},
  ereignis:{ok:()=>SOURCES.ereignis()>0,make:()=>({goal:1}),wide:()=>({goal:3}),text:a=>'Schaffe '+(a.goal===1?'ein Zufallsereignis':a.goal+' Zufallsereignisse'),value:(a,z,e)=>e.ereignis||0},

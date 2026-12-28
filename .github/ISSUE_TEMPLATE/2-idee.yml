@@ -1,0 +1,14 @@
+name: Idee oder Aufgabe
+description: Eine neue Funktion, eine Verbesserung oder etwas, das erledigt werden muss
+labels: [enhancement]
+body:
+  - type: textarea
+    id: was
+    attributes:
+      label: Was soll es geben?
+    validations:
+      required: true
+  - type: textarea
+    id: fertig
+    attributes:
+      label: Woran merken wir, dass es fertig ist?
