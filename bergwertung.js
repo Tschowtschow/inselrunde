@@ -2,7 +2,7 @@
    Die Anstiege werden aus dem Höhenverlauf der Straßen und Strecken gesucht, neue Straßen und Strecken bekommen ihre Wertung also von selbst.
    Derselbe Anstieg hat auf allen Strecken und in der freien Fahrt dieselbe Bestzeit. Zeiten mit Wattregler werden getrennt geführt, Medaillen gibt es nur mit Trainer.
 
-   still(): keine Anzeige und keine Meldung, Zeiten und Medaillen zählen trotzdem. trikot(r,c): Satz zur Bestenliste aus wertung.js.
+   still(): keine Anzeige und keine Meldung, Zeiten und Medaillen zählen trotzdem. trikot(r,c): Satz zur Bestenliste aus wertung.js. geist(o,r): Satz zum Geist aus abschnittsgeist.js.
 
    Schnittstelle für andere Teile, in index.html heißt das Objekt berge:
      berge.on(tour)      Anstiege einer Strecke aus TOURS, nach Streckenmetern sortiert: [{id,name,from,to,len,up,grade,cat,points}]
@@ -13,7 +13,7 @@
      berge.estimate(c,watt,masse,cda,crr)  Fahrzeit in Sekunden bei gleichmäßiger Leistung
      berge.watch(f)      f(r) nach jedem ganz gefahrenen Anstieg, r={id,name,cat,points,t,medal,rec,trainer,test}
      berge.tick(dt,was)  in jedem Schritt der Fahrt, nachdem ride.d weitergezählt wurde. was: Streckenmeter davor */
-self.bergwertung=({cfg,fit,stats,ride,live,konto,push,clock,dec,say,sound,tours,roads,joints,roam,passes,towns,roadName,at,way,course,key,still=()=>false,trikot=()=>''})=>{
+self.bergwertung=({cfg,fit,stats,ride,live,konto,push,clock,dec,say,sound,tours,roads,joints,roam,passes,towns,roadName,at,way,course,key,still=()=>false,trikot=()=>'',geist=()=>''})=>{
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t;
 
 /* ================= Anstiege suchen ================= */
@@ -130,7 +130,7 @@ const settle=(o,over)=>{const{c}=o,t=ride.t-over-o.t0,real=o.real>t*.98,test=rid
  if(coins)s+=' +'+coins+' Münzen.';
  if(test)s+=' Testfahrt, zählt nicht.';else if(rec&&old)s+=' Bestzeit, '+dec(old-t)+' s schneller!';else if(old)s+=' '+dec(t-old)+' s hinter der Bestzeit.';
  if(!real&&!test&&won)s+=' Medaillen gibt es nur mit Trainer.';const shirt=trikot(r,c);s+=shirt;if(next&&!shirt)s+=' Zu '+LABEL[next]+' fehlen '+clock(Math.max(1,Math.ceil(t-g[next])))+(t-g[next]<60?' min':'')+'.';
- if(!still()){say(s.replace(/ +/g,' '),9000);sound.ping(r.fresh||r.trikot?'sieg':rec&&!test?'rekord':'runde')}for(const f of subs)try{f(r)}catch(e){console.error('Bergwertung:',e)}};
+ s+=geist(o,r);if(!still()){say(s.replace(/ +/g,' '),9000);sound.ping(r.fresh||r.trikot?'sieg':rec&&!test?'rekord':'runde')}for(const f of subs)try{f(r)}catch(e){console.error('Bergwertung:',e)}};
 const tick=(dt,was)=>{
  const k=course()?.id||way().id;if(k!==where||Math.abs(was-last)>1){where=k;reset()}last=ride.d;if(ride.skill||ride.zug||ride.kraft)for(const o of open)o.skill=true; // mit den Fähigkeiten aus der Karriere oder einem Power-up zählt ein Anstieg nicht
  if((scanT+=dt)>.5){scanT=0;plan=look()}
@@ -146,7 +146,7 @@ const now=()=>{if(ride.skill||ride.zug||still())return null;const o=open.filter(
  if(o){const s=ride.d-o.d0,t=ride.t-o.t0,g=targets(o.c),mark=m=>{const l=g[m].marks,f=clamp(s/20,0,l.length-1.001),i=f|0;return mix(l[i],l[i+1]??g[m].t,f-i)},m=[...ORDER].reverse().find(m=>t<=mark(m)+.5)||'bronze';
   return{c:o.c,run:true,left:o.d1-ride.d,part:clamp(s/o.c.len,0,1),t,m,gap:mark(m)-t}}
  const n=plan.filter(o=>o.d0>ride.d&&o.d0-ride.d<AHEAD).sort((a,b)=>b.c.len-a.c.len)[0];return n?{c:n.c,run:false,left:n.d0-ride.d,part:0}:null};
-return{all:list,on:q=>flatList(listOf(q)),profile:q=>flatList(profile(q)),goals,best,medal,estimate,tick,now,ORDER,LABEL,targets,worth,
+return{all:list,on:q=>flatList(listOf(q)),profile:q=>flatList(profile(q)),goals,best,medal,estimate,tick,now,get open(){return open},get plan(){return plan},find:id=>byId.get(id),ORDER,LABEL,targets,worth,
  watch(f){subs.push(f)},get busy(){return open.some(o=>o.d1-ride.d<400)||ride.t-endedAt<12&&ride.t>=endedAt},
  get medals(){const z={bronze:0,silber:0,gold:0};for(const o of Object.values(book))if(z[o.medal]!==undefined)z[o.medal]++;return z},
  forget(id){read();for(const k of Object.keys(book))if(k.startsWith(id+':'))delete book[k];own.delete(id);write()}}};
