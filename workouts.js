@@ -238,7 +238,7 @@ n-bahn|Punkterennen auf der Bahn|Alle zwei Minuten ein Sprint|V 10(12s@175 108s@
 n-einzel|Zeitfahren mit Wende|Zwei Hälften, dazwischen kurz anbremsen und wieder antreten|V 10@99 10s@50 15s@150 10@99 C
 n-chaos|Keine Ahnung, was kommt|Unregelmäßige Wechsel, bis zum Schluss offen|V 2@95 30s@140 4@72 3@102 1@55 20s@160 5@80 1@120 2@60 6@90 40s@130 3@55 2@108 15s@180 C`],
 ['test','Test','Herausfinden, wie stark du gerade bist',`
-ramp|Rampentest|Jede Minute schwerer, fahre so weit du kannst. Danach kennst du deine FTP.|5@45 22x1@50+6 3@40
+ramp|Rampentest|Jede Minute schwerer, bis du nicht mehr kannst. Das Ende erkennt die App, danach kennst du deine FTP.|5@45 22x1@50+6 3@40
 x-sanft|Rampentest in kleinen Stufen|Steigt langsamer, gut für den ersten Test|5@40 30x1@40+4 3@40
 x-zwanzig|20-Minuten-Test|Zwanzig Minuten so viel, wie du gerade durchhältst. Die Leistung bestimmst du selbst.|V 5@60 20@frei 5@50-40
 x-acht|Zweimal acht Minuten|Zwei freie Blöcke, der bessere zählt|V 3@55 8@frei 10@50 8@frei 5@50-40`]];
@@ -292,8 +292,8 @@ const picture=steps=>{ // wie bars() in index.html, aber ein Pfad je Farbe: bei 
  const g=document.createElementNS(NS,'svg');g.setAttribute('viewBox','0 0 1000 100');g.setAttribute('preserveAspectRatio','none');g.setAttribute('aria-hidden','true');
  g.innerHTML=Object.entries(by).map(([c,d])=>`<path d="${d}" fill="${c}"/>`).join('');return g};
 
-/* own(): eigene Dateien, rides(): gespeicherte Fahrten, now(): laufende Einheit, start(p), remove(p), plan(): Karte des Trainingsplans aus plan.js */
-const picker=({$,el,cfg,save,own,rides,now,start,remove,plan})=>{
+/* own(): eigene Dateien, rides(): gespeicherte Fahrten, now(): laufende Einheit, start(p), remove(p), plan() und test(): Karten von Trainingsplan (plan.js) und FTP-Test (ftptest.js) */
+const picker=({$,el,cfg,save,own,rides,now,start,remove,plan,test})=>{
  const F={goal:null,time:null,hard:null,state:null,q:''},rows=new Map(),narrow=matchMedia('(max-width:699px)');let mine=[],done=new Map(),begun=new Map(),last=[],shown=null,seen=0,top=0; // top: wo die Liste stand, bevor die Einheit sie auf dem Handy ersetzt hat
 
  const fav=()=>Array.isArray(cfg.woFav)?cfg.woFav:cfg.woFav=[],goals=()=>[...GOALS,...(mine.length?[['eigen','Eigene Dateien','Aus deinen .zwo-Dateien']]:[])];
@@ -317,7 +317,7 @@ const picker=({$,el,cfg,save,own,rides,now,start,remove,plan})=>{
  function list(){
   chips();const out=[],all=everything(),open=F.goal||F.time!==null||F.hard!==null||F.state!==null||F.q.trim();
   if(!open){
-   const c=plan?.();if(c)out.push(c);
+   const c=plan?.(),q=test?.();if(c)out.push(c);if(q)out.push(q);
    const f=all.filter(p=>fav().includes(p.id)),l=last.map(id=>all.find(p=>p.id===id)).filter(Boolean).slice(0,3);
    if(l.length)out.push(head('Zuletzt gefahren'),...l.map(row));
    out.push(head('Was willst du trainieren?'));const box=el('div',{className:'goals'});
@@ -328,6 +328,7 @@ const picker=({$,el,cfg,save,own,rides,now,start,remove,plan})=>{
   else{
    const hit=all.filter(p=>fits(p)).sort((a,b)=>a.time-b.time||a.load-b.load),g=F.goal==='fav'?['fav','Favoriten','Von dir markiert']:goals().find(q=>q[0]===F.goal);
    out.push(el('button',{className:'back',textContent:F.goal?'‹ Alle Ziele':'‹ Filter zurücksetzen',onclick:()=>{if(F.goal)F.goal=null;else{F.time=F.hard=F.state=null;F.q=$('woFind').value=''}list();$('woList').querySelector('button')?.focus()}}));
+   if(F.goal==='test'){const q=test?.();if(q)out.push(q)}
    if(g)out.push(head(g[1],hit.length),el('p',{className:'gi',textContent:g[2]}),...hit.map(row));
    else for(const[id,name]of goals()){const h=hit.filter(p=>p.goal===id);if(h.length)out.push(head(name,h.length),...h.map(row))}
    if(!hit.length)out.push(el('p',{textContent:'Dazu gibt es keine Einheit. Nimm einen Filter heraus oder suche nach etwas anderem.'}))}

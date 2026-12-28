@@ -244,7 +244,7 @@ body.jubel .low>:not(#msg){display:none!important}body.jubel *{cursor:pointer}
 @media(max-width:699px){#dWork{padding:14px 12px 0}#dWork .dh{margin:-14px -12px 10px}.wk{display:block;position:relative}#woLeft,#woRight{height:100%}#woRight{border:0;padding-left:3px}#dWork:not(.one) #woRight,#dWork.one #woLeft{display:none}#dWork.one #woBack{display:block}
  .chipset>b{display:none}.chipset{margin-right:-3px}.chipset>div{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:3px;margin:-3px}.goals{grid-template-columns:1fr 1fr}.goals button{padding:10px 10px 10px 12px;justify-content:flex-start}.goals b{padding-right:24px;font-size:18px}.goals span{right:10px}#woFacts{grid-template-columns:1fr 1fr}#woPic svg{height:96px}}
 /* Trainingsplan, siehe plan.js */
-.pcard{display:flex;align-items:center;gap:14px;width:100%;min-height:84px;margin:0 0 6px;padding:8px 14px;text-align:left;line-height:1.25;background:#ffd24a}.pcard:hover{background:#f7c62f}.pcard b{display:block;font-size:19px}.pcard small{font-size:15px;font-weight:500}.pcard .portrait{border-width:3px}
+#dFtp table{width:100%;border-collapse:collapse;margin:0 0 14px}#dFtp :is(th,td){text-align:left;padding:6px 0;border-bottom:2px solid #f3dfbd}#dFtp :is(th,td):last-child{text-align:right}.pcard{display:flex;align-items:center;gap:14px;width:100%;min-height:84px;margin:0 0 6px;padding:8px 14px;text-align:left;line-height:1.25;background:#ffd24a}.pcard:hover{background:#f7c62f}.pcard b{display:block;font-size:19px}.pcard small{font-size:15px;font-weight:500}.pcard .portrait{border-width:3px}
 .pjo{margin-bottom:16px}.pjo .sagt{font-size:20px;font-weight:700;line-height:1.25}.pjo p:last-child{margin-bottom:0}
 .pday>b{display:block;font-size:24px;line-height:1.2}.pday .ppic{display:block;width:100%;height:64px;margin:10px 0 6px}.pday .bar{margin-top:12px}.pday .bar button:not(.go){background:var(--paper)}.pday .pweeks{margin:10px 0 0}
 .punit{display:grid;grid-template-columns:auto 1fr clamp(56px,16vw,150px);gap:12px;align-items:center;width:100%;min-height:62px;padding:8px 10px;border-top:2px solid #f3dfbd;border-radius:0;background:none;text-align:left;line-height:1.25}button.punit:hover{background:#f3dfbd}.punit b,.punit small{display:block}.punit small{font-size:14px;font-weight:500}.punit .pst{color:#8a4b00;font-weight:700}.punit.done .pst{color:#17693f}.punit.weg>.ppic,.punit.weg>span>:not(.pst){opacity:.55}
@@ -397,6 +397,7 @@ body.garage #hud{visibility:hidden}
 <dialog id="dSet" class="mid"><h2 tabindex="-1" autofocus>Einstellungen</h2>
   <h3>Fahren</h3>
   <label class="set"><span><b>Schwellenleistung (FTP)</b><small>Watt, die du etwa eine Stunde halten kannst</small></span><input id="ftp2" type="number" min="60" max="500"></label>
+  <div class="bar" style="margin:0 0 12px"><button id="bFtp" hidden>FTP mit Jochen testen</button></div>
   <label class="set"><span><b>Steigung am Trainer</b> <span id="realOut"></span><small>Bei 100 % bremst der Trainer wie der echte Berg. Das Tempo im Spiel bleibt gleich.</small></span><input id="real" type="range" min="0" max="100" step="10" value="50"></label>
   <label class="set"><span><b>Geisterfahrer</b><small>Deine Bestzeit oder die eines Freundes fährt durchscheinend mit, auf ganzen Runden, an Sprints und an Anstiegen</small></span><input id="geist" type="checkbox"></label>
   <h3>Unterwegs</h3>
@@ -495,7 +496,7 @@ body.garage #hud{visibility:hidden}
 <script src="trikots.js?v=20270101c"></script>
 <script src="eastereggs.js?v=20270101c"></script>
 <script src="aufgaben.js?v=20270101c"></script>
-<script src="jochen.js?v=20270101c"></script>
+<script src="jochen.js?v=20270101d"></script>
 <script src="emotes.js?v=20270101c"></script>
 <script src="raeder.js?v=20270101c"></script>
 <script src="fahrer.js?v=20270101c"></script>
@@ -521,7 +522,8 @@ body.garage #hud{visibility:hidden}
 <script src="ereignisse.js?v=20270101c"></script>
 <script src="treffen.js?v=20270101c"></script>
 <script src="freunde.js?v=20270101d"></script>
-<script src="workouts.js?v=20270101c"></script>
+<script src="workouts.js?v=20270101d"></script>
+<script src="ftptest.js?v=20270101d"></script>
 <script src="plan.js?v=20270101c"></script>
 <script src="bonus.js?v=20270101c"></script>
 <script src="auswahl.js?v=20270101c"></script>
@@ -574,7 +576,7 @@ const stats=(f=fit,kg=cfg.kg)=>{let bike=0,cda=.07+.25*(f.cm/180)**.725*(kg/75)*
 let my=stats();cfg.bike=+my.bike.toFixed(2);
 const save=()=>{try{localStorage.setItem(accounts.key('inselrunde'),JSON.stringify(cfg))}catch{}};
 const ride={d:0,v:5,t:0,up:0,lapT:0,last:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[],climbs:[],trainings:[],test:false,echt:null,skill:false,kraft:false}; /* echt: Tempo, Meter und Höhenmeter ohne die Fähigkeiten des Charakters, nur wenn sie in dieser Fahrt gegolten haben. skill: gelten sie gerade? lapSkill: in dieser Runde? kraft und lapKraft: dasselbe für Power-ups, siehe powerups.js. echt.skill und echt.kraft: was davon kam in dieser Fahrt vor? */ // climbs: gefahrene Bergwertungen; test: nach einem Sprung, zählt und speichert nichts; real, lapReal: Sekunden mit echtem Trainer, gesamt und in dieser Runde; trace: Meter in der Runde, siehe Geist
-let ziele=null, plan=null, album=null, insel=null, gast=null, powerups=null, form=null; // Aufgaben (aufgaben.js) und Sammelalbum (album.js)
+let ziele=null, plan=null, tests=null, album=null, insel=null, gast=null, powerups=null, form=null; // Aufgaben (aufgaben.js) und Sammelalbum (album.js)
 let course=null, isle=null, berge=null, wertung=null, jagd=null, relax=()=>{}, work=null, restart=()=>{}, emote=()=>{}, jubel=null, jubilate=async()=>{}, answer=()=>false, career=null, drawCourse=()=>{};
 const live={trainer:false,w:0,cad:0,hr:0,at:0,hrAt:0};
 let paused=true, lobby=true, ready=false, dropped=false, cam=0, msgTimer; // lobby: die Startseite ist offen
@@ -2680,7 +2682,7 @@ const tick=dt=>{
   }
   if(jubel)rollOut(dt);
   erg=goal!==null&&!noErg&&!!control;pedal+=(cad-pedal)*Math.min(1,dt);
-  if(goal!==null&&!noErg&&!paused)target(goal);else simulate(paused?0:grade);
+  if(goal!==null&&!noErg&&!paused)target(goal);else simulate(paused||work?.test?0:grade); // im 20-Minuten-Test bleibt der Trainer flach, damit sich die Kraft einteilen lässt
   const rock=paused?0:Math.min(1,ride.v/5);
   put(me,ride.d,1.5,bend(ride.d,ride.v)*rock);for(const b of BOTS)if(b.r.g.visible=seen(b)){put(b.r,b.d,b.x,bend(b.d,b.v)*rock);b.body.at=now}
   for(const b of COME)if(b.r)if(b.r.g.visible=b.on&&!lobby&&b.d-ride.d<300){face(b);b.body.at=now}
@@ -3100,19 +3102,19 @@ const newPart=()=>{const s=work.plan.steps[work.i];work.parts.push(work.part={n:
 const inGoal=(w,g)=>Math.abs(w-g)<=Math.max(10,g*.06);
 const tally=(dt,w)=>{const p=work.part,g=goalNow();work.even+=(w-work.even)*Math.min(1,dt/3);p.t+=dt;p.w+=w*dt;if(g===null)return;
   if(!p.a)p.a=g;p.b=g;p.g+=g*dt;if(p.t>Math.min(8,p.n*.25)){p.on+=dt;if(inGoal(work.even,g))p.hit+=dt}};
-const startWork=plan=>{stopWork();hold=null;work={plan,i:0,t:0,bias:1,slow:0,ease:false,from:ride.log.length,parts:[],even:0};newPart();ride.plan=plan.name;$('wo').hidden=false;
-  $('woBars').innerHTML=bars(plan.steps)+'<rect id="woAt" y="0" width="5" height="100" fill="#10303a"/>';showWork()};
+const startWork=plan=>{stopWork();hold=null;work={plan:tests?.prepare(plan)||plan,test:workouts.TESTS[plan.id]||null,i:0,t:0,bias:1,slow:0,ease:false,from:ride.log.length,parts:[],even:0};newPart();ride.plan=plan.name;$('wo').hidden=false;$('woLess').hidden=$('woMore').hidden=!!work.test;drawWork();showWork()};
+const drawWork=()=>$('woBars').innerHTML=bars(work.plan.steps)+'<rect id="woAt" y="0" width="5" height="100" fill="#10303a"/>';
 function stopWork(done=false){ // legt das Training bei der Fahrt ab und liefert es, wenn es mindestens eine Minute lief
-  if(!work)return null;const{plan,from,parts}=work;work=null;$('wo').hidden=true;
+  if(!work)return null;const{plan,from,parts}=work,found=work.test&&tests?.result(work);work=null;$('wo').hidden=true;
   const t=parts.reduce((a,p)=>a+p.t,0);if(t<60||ride.test)return null;const cut=v=>Math.round(v*10)/10;
   const o={id:plan.id,name:plan.name,done,full:total(plan.steps),t:cut(t),from,to:ride.log.length,parts:parts.filter(p=>p.t>=1).map(p=>Object.fromEntries(Object.entries(p).map(([k,v])=>[k,k==='free'?v:cut(v)])))};
-  const q=workouts.TESTS[plan.id];if(q&&live.trainer){const w=ride.log.slice(from).map(x=>x[3]);if(w.length>=q.least){o.top=Math.round(topMean(w,q.s));o.ftp=clamp(Math.round(o.top*q.k),60,500)}} // vorher ist es für ein Ergebnis zu früh
+  if(found)Object.assign(o,found); // FTP und beste Leistung aus einem Test, siehe ftptest.js
   ride.trainings.push(o);return o;
 }
 const goalNow=()=>{const s=work.plan.steps[work.i];return s[1]===null?null:mix(s[1],s[2],work.t/s[0])*cfg.ftp*work.bias};
 const nextStep=()=>{sound.ping('schritt');work.t=0;if(++work.i>=work.plan.steps.length)trained(stopWork(true),'Training geschafft. Ab hier fährst du wieder frei.');else newPart()};
 function workTick(dt,cad){ // liefert die Zielwatt oder null, wenn frei gefahren wird
-  if(!work)return null;work.t+=dt;if(work.t>=work.plan.steps[work.i][0])nextStep();if(!work)return null;
+  if(!work)return null;work.t+=dt;if(work.test)tests?.tick(dt);if(work.t>=work.plan.steps[work.i][0])nextStep();if(!work)return null;
   const g=goalNow();if(g===null)return null;
   return relieve(work,g,dt,cad);
 }
@@ -3120,11 +3122,12 @@ function showWork(){
   if(!work)return;const st=work.plan.steps,s=st[work.i],n=st[work.i+1],txt=q=>q[1]===null?'frei fahren':q[1]===q[2]?Math.round(q[1]*cfg.ftp*work.bias)+' W':Math.round(q[1]*cfg.ftp*work.bias)+'–'+Math.round(q[2]*cfg.ftp*work.bias)+' W',g=goalNow();
   $('woNow').textContent=(work.ease?'Weiter treten!':g===null?'Frei fahren':'Ziel '+Math.round(g)+' W')+' · '+clock(Math.ceil(s[0]-work.t));
   $('woNext').textContent=n?'Danach '+txt(n)+', '+clock(n[0]):'Letzter Abschnitt';
-  $('woPos').textContent=(work.i+1)+' von '+st.length+(work.bias!==1?' · '+Math.round(work.bias*100)+' %':'');
+  $('woPos').textContent=work.test&&tests?.status()||(work.i+1)+' von '+st.length+(work.bias!==1?' · '+Math.round(work.bias*100)+' %':'');
+  if(work.test){const b=$('woSkip'),t=tests?.climbing()?'Ich kann nicht mehr':'Überspringen';b.hidden=s[1]===null;if(b.textContent!==t)b.textContent=t}
   $('woAt').setAttribute('x',(total(st.slice(0,work.i))+work.t)/total(st)*1000-2);
 }
-$('woLess').onclick=()=>{work.bias=Math.max(.5,work.bias-.05);showWork()};$('woMore').onclick=()=>{work.bias=Math.min(1.5,work.bias+.05);showWork()};
-$('woSkip').onclick=()=>{nextStep();showWork()};$('woStop').onclick=()=>trained(stopWork(),'Training beendet. Ab hier fährst du wieder frei.');
+$('woLess').onclick=()=>{if(work.test)return;work.bias=Math.max(.5,work.bias-.05);showWork()};$('woMore').onclick=()=>{if(work.test)return;work.bias=Math.min(1.5,work.bias+.05);showWork()};
+$('woSkip').onclick=()=>{if(tests?.climbing())tests.quit();else nextStep();showWork()};$('woStop').onclick=()=>trained(stopWork(),'Training beendet. Ab hier fährst du wieder frei.');
 
 const xml=t=>{const d=new DOMParser().parseFromString(t,'application/xml');if(d.querySelector('parsererror'))throw Error('Die Datei ist kein gültiges XML.');return d};
 const tags=(d,n)=>[...d.getElementsByTagNameNS('*',n)];
@@ -3173,10 +3176,15 @@ const fileNote=(t,id='fileMsg')=>{$(id).textContent=t;$(id).hidden=!t};
 const pick=(name,info,go,del)=>{const b=el('button',{className:'pick',onclick:go},name,el('small',{textContent:info}));return del?el('div',{className:'bar'},b,el('button',{textContent:'Löschen',onclick:del})):b};
 const own=async n=>{try{return await all(n)}catch{return[]}};
 const startPlan=p=>{$('dWork').close();if(ride.done)restart();startWork(p);if(paused&&!lobby)setPause(false);if(lobby)showStart();tell('Training „'+p.name+'“ läuft.')};
+/* FTP-Tests mit Jochen, siehe ftptest.js */
+const setFtp=v=>{cfg.ftp=clamp(Math.round(v)||cfg.ftp,60,500);$('ftp').value=$('ftp2').value=cfg.ftp;save();trainings.refresh()};
+tests=self.ftptest?.({$,el,cfg,ride,live,workouts,say,dec,topMean:(...a)=>topMean(...a),frame,setFtp,table:(...a)=>table(...a),rides:()=>own('rides'),work:()=>work,goal:()=>goalNow(),redraw:()=>drawWork(),
+  jump:i=>{sound.ping('schritt');work.i=i;work.t=0;work.ease=false;work.slow=0;newPart()},start:p=>{$('dSet').close();startPlan(p)},closed:()=>showStart()})||null;
+$('bFtp').hidden=!tests;$('bFtp').onclick=()=>tests.open();
 /* Trainingsplan über mehrere Wochen, siehe plan.js. Fehlt die Datei, gibt es nur einzelne Trainings */
 plan=self.trainingsplan?.({$,el,cfg,konto,workouts,note,coin,frame,start:startPlan,rides:()=>own('rides'),load:r=>digest(r).load,closed:()=>{showStart();if($('dWork').open)trainings.refresh()}})||null;
 const trainings=workouts.picker({$,el,cfg,save,own:()=>own('plans'),rides:()=>own('rides'),now:()=>work?.plan,remove:p=>drop('plans',p.id),
-  start:startPlan,plan:()=>plan?.card()});
+  start:startPlan,plan:()=>plan?.card(),test:()=>tests?.card()});
 const listPlans=o=>trainings.refresh(o?.id);$('ftp').addEventListener('change',trainings.ftp);
 /* Streckenauswahl: Liste, Karte und Höhenprofil. Alle Strecken in einer Form, pts sind Punkte in gleichem Abstand */
 const asTour=q=>({id:q.id,name:q.name,info:q.info,quelle:q.beruehmt?BERUEHMT.quelle:'',len:q.LEN,up:q.up,max:q.max,get pts(){return q.P},get marks(){return q.marks||[]},trip:isle.trip(q),loop:true,far:q.legs.some(l=>!MAIN_ROADS.has(l[0])),go:()=>rideTour(q)});
@@ -3433,10 +3441,8 @@ function planned(o,r){ // Vorgabe und gefahrene Leistung eines Trainings
   const rows=o.parts.map((p,i)=>[(i+1)+'. '+name(p),clock(Math.round(p.t))+(p.t<p.n-2?' von '+clock(p.n):''),p.free?'–':Math.round(aim(p))+' W',Math.round(mean(p))+' W',p.on>3?Math.round(p.hit/p.on*100)+'\u00a0%':'–']),
    list=table(['Abschnitt','Dauer','Vorgabe','Gefahren','Im Ziel'],rows),skipped=o.parts.filter(p=>p.t<p.n-2).length;
   return[el('h3',{textContent:'Training: '+o.name}),el('p',{className:'key'},el('span',{textContent:'Vorgabe in Watt'}),el('span',{textContent:'gefahren'})),wrap,read,
-    ...(o.ftp?[(()=>{const p=el('p',{textContent:`${(workouts.TESTS[o.id]||workouts.TESTS.ramp).text} ${o.top} Watt. Das ergibt eine FTP von etwa ${o.ftp} Watt.`}),b=el('button',{className:'go',textContent:o.ftp===cfg.ftp?'Ist deine aktuelle FTP':'Als neue FTP übernehmen',disabled:o.ftp===cfg.ftp});
-      b.onclick=()=>{cfg.ftp=o.ftp;$('ftp').value=cfg.ftp;save();b.disabled=true;b.textContent='Übernommen: '+o.ftp+' Watt';listPlans()};return el('div',{className:'loot'},p,b)})()]:[]),
     ...(rows.length>8?[el('details',{},el('summary',{textContent:'Alle '+rows.length+' Abschnitte zeigen'}),list)]:[list]),
-    el('p',{className:'fine',textContent:'Im Ziel heißt: höchstens 6 Prozent oder 10 Watt neben der Vorgabe. Die ersten Sekunden jedes Abschnitts zählen nicht mit.'+(o.done&&skipped?' Übersprungenes fehlt im Verlauf.':'')})];
+    el('p',{className:'fine',textContent:'Im Ziel heißt: höchstens 6 Prozent oder 10 Watt neben der Vorgabe. Die ersten Sekunden jedes Abschnitts zählen nicht mit.'+(o.done&&skipped&&!workouts.TESTS[o.id]?' Übersprungenes fehlt im Verlauf.':'')})];
 }
 async function openSum(r,kept,mid=false){ // mid: mitten in der Fahrt, direkt nach einem Training
   const fresh=ride.log===r.log;ride.last_=fresh?r:null;
@@ -3446,7 +3452,7 @@ async function openSum(r,kept,mid=false){ // mid: mitten in der Fahrt, direkt na
   if(kept)peaks.forEach((p,i)=>{if(old.length&&Math.round(D.peak[i])>Math.round(before[i])){wow.push('Bestleistung '+SPAN[i][1]+': '+Math.round(D.peak[i])+' W');p[1]=[p[1],badge()]}});
   const fast=(r.laps||[]).filter(l=>l.rec).at(-1);if(fast)wow.unshift('Neue Bestzeit: '+clock(fast.t));
   const hit=t?share(t):null,left=t&&t.done&&t.parts.some(p=>p.t<p.n-2);
-  $('sumH').textContent=!t?'Deine Fahrt':t.done||t.ftp?'Training geschafft!':'Training beendet';
+  $('sumH').textContent=!t?'Deine Fahrt':t.ftp||t.done&&!workouts.TESTS[t.id]?'Training geschafft!':'Training beendet';
   $('sumTop').replaceChildren(el('p',{textContent:title(r)+' · '+day(r.id)}),el('div',{className:'heroRow'},...(hit===null?[]:[ring(hit)]),el('div',{},
     el('p',{textContent:!t?dec(r.d/1000)+' km in '+clock(r.t)+', im Schnitt '+Math.round(D.avg)+' Watt.':t.ftp?'Der Test ist durch. Deine FTP liegt bei etwa '+t.ftp+' Watt.':(!t.done||left?clock(t.t)+' von '+clock(t.full)+' gefahren. ':'')+(hit===null?'':hit>=90?'Du hast die Vorgaben fast durchgehend getroffen.':hit>=70?'Du warst die meiste Zeit im Ziel.':t.done&&!left?'Durchgezogen bis zum Schluss.':'')}),
     ...(kept?[]:[el('p',{textContent:'Ohne Trainer oder unter einer Minute gefahren, deshalb wird diese Fahrt nicht gespeichert.'})]))),...(wow.length?[el('ul',{className:'chips'},...wow.map(textContent=>el('li',{textContent})))]:[]));
@@ -3454,7 +3460,7 @@ async function openSum(r,kept,mid=false){ // mid: mitten in der Fahrt, direkt na
   B1.onclick=()=>{sumLive=false;$('dSum').close();discard(r)};
   const N=$('sumNote');N.hidden=true;const tell=t=>{N.textContent=t;N.hidden=false};$('sumGarmin').hidden=$('sumStrava').hidden=!kept||mid;toGarmin($('sumGarmin'),r,tell);toStrava($('sumStrava'),r,tell);
   $('sumRides').hidden=mid;$('sumEnd').hidden=!mid;$('sumGo').textContent=mid?'Weiterfahren':'Schließen';
-  B.replaceChildren(...(kept?loot(r):[]),
+  B.replaceChildren(...tr.flatMap(o=>tests?.loot(o,r)||[]),...(kept?loot(r):[]),
     ...(r.spiel?[el('p',{textContent:(r.spiel.zug?'Zusammen mit deinen Freunden bist du ':'Im Spiel bist du dank '+(r.spiel.kraft?r.spiel.skill?'Fähigkeiten und Power-ups ':'deiner Power-ups ':'der Fähigkeiten deines Charakters '))+dec(r.spiel.d/1000)+' km und '+Math.round(r.spiel.up)+' Höhenmeter gefahren. '+(r.spiel.zug?'Unten steht, wie weit du mit deinen Watt allein gekommen wärst, so':'Unten stehen deine Werte ohne diese Hilfe, so')+' gehen sie auch in den Export und an Strava.'})]:[]),
     tiles([['Strecke',dec(r.d/1000),'km'],['Zeit',clock(r.t)],['Schnitt',dec(r.d/Math.max(1,r.t)*3.6),'km/h'],['Höhenmeter',Math.round(r.up)+'','m'],['Leistung im Schnitt',Math.round(D.avg)+'','W'],D.np&&['Gewichtete Leistung',Math.round(D.np)+'','W'],['Höchste Leistung',Math.round(D.max)+'','W'],['Arbeit',Math.round(D.kj)+'','kJ'],D.load>=1&&['Belastung',Math.round(D.load)+''],D.cad&&['Trittfrequenz',Math.round(D.cad)+'','U/min'],D.hr&&['Puls im Schnitt',Math.round(D.hr)+''],D.hr&&['Höchster Puls',D.hrMax+'']]),
     ...tr.flatMap(o=>planned(o,r)),el('h3',{textContent:'Verlauf der Fahrt'}),...graphs(r,D),
