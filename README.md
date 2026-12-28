@@ -32,10 +32,12 @@ Jede Datei beginnt mit einem Kommentar, der erklärt, was sie tut und wie `index
 | Bereich | Dateien |
 | --- | --- |
 | Oberfläche, Fahrphysik, Bluetooth, Hauptschleife | `index.html` |
-| Welt und Städte | `welt.js`, `welt-strassen.js`, `welt-deko.js`, `nordstadt.js`, `publikum.js` |
+| Welt und Städte | `welt.js`, `welt-strassen.js`, `welt-deko.js`, `nordstadt.js`, `frankfurt.js`, `publikum.js` |
 | Fahrer, Räder, Trikots, Emotes | `fahrer.js`, `raeder.js`, `trikots.js`, `emotes.js` |
+| Startbild, Shop-Kulisse | `startbild.js`, `radladen.js` |
 | Tiere | `tiere.js`, `tiere-formen.js` |
 | Karriere und Rennen | `karriere.js`, `kampagne.js`, `kapitel.js`, `faehigkeiten.js`, `jochen.js`, `liga.js`, `rundfahrt.js`, `rennen.js` |
+| Strecken und Streckenauswahl | `strecken.js`, `auswahl.js` |
 | Trainings | `workouts.js` |
 | Sammeln und Aufgaben | `album.js`, `aufgaben.js`, `bergwertung.js`, `eastereggs.js`, `ereignisse.js`, `insel.js` |
 | Freunde und Geist | `freunde.js`, `geist.js`, `trystero.js` |
