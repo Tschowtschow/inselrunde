@@ -32,8 +32,10 @@ const wahl={detail:'auto',weite:'auto',schaerfe:'auto',takt:'auto',anzeige:false
 let st=lies(localStorage,KEY),q=null,alt_=false,ruhig30=false,ruhigSeit=0; // ruhig30: Die Automatik hat sich für 30 Bilder entschieden. Nach drei Tagen versucht sie es wieder mit 60, vielleicht war das Gerät nur heiß
 const gut=(k,v)=>v==='auto'||Number.isInteger(v)&&v>=0&&v<{detail:DETAIL,weite:WEITE,schaerfe:SCHARF,takt:TAKT}[k].length;
 if(st&&typeof st==='object'){for(const k in wahl)if(k==='anzeige')wahl[k]=st.wahl?.[k]===true;else if(gut(k,st.wahl?.[k]))wahl[k]=st.wahl[k];
- if(Number.isInteger(st.q))q=clamp(st.q,0,TOP);alt_=!(st.v>=2);if(Date.now()-st.ruhig30<2592e5){ruhig30=true;ruhigSeit=st.ruhig30}geraet.karte=typeof st.karte==='string'?st.karte:''}
-const merke=()=>leg(localStorage,KEY,{v:2,q,ruhig30:ruhig30?ruhigSeit||=Date.now():0,karte:geraet.karte,wahl});
+ if(Number.isInteger(st.q))q=clamp(st.q,0,TOP);alt_=!(st.v>=2);if(Date.now()-st.ruhig30<2592e5){ruhig30=true;ruhigSeit=st.ruhig30}
+ if(ruhig30&&!(st.v>=3)){q=null;ruhig30=false;ruhigSeit=0} // Früher hielt die Automatik den Stromsparmodus für ein zu langsames Gerät. Solche Geräte werden einmal neu eingeschätzt
+ geraet.karte=typeof st.karte==='string'?st.karte:''}
+const merke=()=>leg(localStorage,KEY,{v:3,q,ruhig30:ruhig30?ruhigSeit||=Date.now():0,karte:geraet.karte,wahl});
 /* Früher gab es eine einzige Auswahl im Account. Wer dort bewusst etwas gewählt hatte, behält es */
 const erbe=alt=>{if(st)return;st={};if(alt==='spar'){wahl.takt=0;wahl.detail=2}else if(alt==='schoen')wahl.detail=4};
 
@@ -56,8 +58,11 @@ const med=l=>{const a=[...l].sort((x,y)=>x-y);return a[a.length>>1]||0},anteil=(
 let ab_=[],js_=[],still=3,gutZeit=0,lahm=0,probe=0,deckel=TOP,grenze=0,vor=null,gpu=0;
 const pause=s=>{still=Math.max(still,s);ab_=[];js_=[]};
 const fest=()=>wahl.detail!=='auto'&&wahl.weite!=='auto'&&wahl.schaerfe!=='auto';
-const tiefer=(n,m)=>{let i=q;for(let k=0;k<n;k++){let z=i-1;while(z>=0&&gleich(z,i))z--;if(z<0)break;i=z} // Stufen überspringen, die bei den eigenen Einstellungen nichts ändern
-  if(i===q){if(wahl.takt==='auto'&&!ruhig30&&m>20){ruhig30=true;deckel=TOP;merke();setze()}return} // ganz unten: lieber gleichmäßige 30 als wacklige 40 Bilder
+/* Drosselt der Bildschirm oder der Stromsparmodus, kommen die Bilder gleichmäßig, das Rechnen ist kurz und Sparen hat nichts gebracht. Dann gilt sein Takt als Ziel, und die Stufe von vorher kommt zurück */
+const gedrosselt=(m,p,j)=>j<m*.4&&p<m*1.35&&(vor?m>vor.m*.92:Math.abs(m-1000/30)<1.5),
+ nimmTakt=m=>{grenze=m*1.02;const z=vor?.q??q;vor=null;ruhig30=false;ruhigSeit=0;stufe(z)};
+const tiefer=(n,m,p,j)=>{let i=q;for(let k=0;k<n;k++){let z=i-1;while(z>=0&&gleich(z,i))z--;if(z<0)break;i=z} // Stufen überspringen, die bei den eigenen Einstellungen nichts ändern
+  if(i===q){if(gedrosselt(m,p,j))return nimmTakt(m);if(wahl.takt==='auto'&&!ruhig30&&m>20){ruhig30=true;deckel=TOP;merke();setze()}return} // ganz unten: lieber gleichmäßige 30 als wacklige 40 Bilder
   vor??={q,m,n:0};vor.n++;stufe(i)};
 const gleich=(a,b)=>['detail','weite','schaerfe'].every((k,i)=>wahl[k]!=='auto'||LEITER[a][i]===LEITER[b][i]);
 const bild=(dt,js,fps,faehrt)=>{ // dt: Abstand zum letzten Bild in s, js: Rechenzeit in ms, fps: gerade angestrebte Bildrate
@@ -65,10 +70,11 @@ const bild=(dt,js,fps,faehrt)=>{ // dt: Abstand zum letzten Bild in s, js: Reche
  ab_.push(dt*1000);js_.push(js);if(ab_.length<30||ab_.length<fps*1.5&&dt*ab_.length<1.5)return;
  const m=med(ab_),p=anteil(ab_,.9),j=med(js_),ziel=Math.max(1000/fps,grenze),dauer=ab_.reduce((a,b)=>a+b,0)/1000;ab_=[];js_=[];
  if(q===null||fest()&&(wahl.takt!=='auto'||ruhig30))return;
+ if(grenze&&m<grenze*.75){grenze=0;vor=null;return} // die Drosselung ist vorbei
  if(m>ziel*1.25||p>ziel*1.9){gutZeit=0;if(++lahm<2&&m<ziel*1.5)return;lahm=0;
   if(probe>0){deckel=q-1;probe=0} // die höhere Stufe war zu viel
-  if(vor&&vor.n>=3&&m>vor.m*.92&&j<m*.4&&p<m*1.35){grenze=m*1.02;const z=vor.q;vor=null;ruhig30=false;ruhigSeit=0;stufe(z);return} // drei Stufen tiefer und kein Bild schneller: Der Bildschirm gibt den Takt vor
-  tiefer(m>ziel*2.2?3:m>ziel*1.5?2:1,m);return} // je langsamer, desto größer der Schritt
+  if(vor&&vor.n>=3&&gedrosselt(m,p,j))return nimmTakt(m); // drei Stufen tiefer und kein Bild schneller: Der Bildschirm gibt den Takt vor
+  tiefer(m>ziel*2.2?3:m>ziel*1.5?2:1,m,p,j);return} // je langsamer, desto größer der Schritt
  lahm=0;if(vor&&m<vor.m*.92)vor=null;if(probe>0)probe-=dauer;if(!faehrt||m>ziel*1.12||p>ziel*1.5){gutZeit=0;return}
  gutZeit+=dauer;const luft=j<ziel*.45&&(gpu?gpu<ziel*.5:true);
  if(!luft||gutZeit<(gpu?15:30)||grenze>20)return;gutZeit=0; // gibt der Bildschirm höchstens 50 Bilder her, will das Gerät meist Strom sparen
