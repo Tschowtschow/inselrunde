@@ -18,7 +18,13 @@ for(const q of D){q.x1=q.x+(q.nx-1)*q.d;q.z1=q.z+(q.nz-1)*q.d;X0=Math.min(X0,q.x
 /* Zwischen den Punkten eine quadratische B-Spline-Fläche, sonst sähe man die 48-m-Dreiecke in den Hängen */
 const echt=(q,x,z)=>{const H=q.H||lesen(q),u=(x-q.x)/q.d,v=(z-q.z)/q.d,i=Math.min(q.nx-2,Math.max(1,Math.round(u))),j=Math.min(q.nz-2,Math.max(1,Math.round(v))),a=u-i,b=v-j,p=.5*(.5-a)**2,r=.5*(.5+a)**2,m=1-p-r,s=.5*(.5-b)**2,t=.5*(.5+b)**2,o=1-s-t,n=j*q.nx+i,w=q.nx;
  return s*(p*H[n-w-1]+m*H[n-w]+r*H[n-w+1])+o*(p*H[n-1]+m*H[n]+r*H[n+1])+t*(p*H[n+w-1]+m*H[n+w]+r*H[n+w+1])};
-const anteil=(q,x,z)=>{const w=q.rand*.72;return smooth(Math.min(x-q.x,q.x1-x),0,w)*smooth(Math.min(z-q.z,q.z1-z),0,w)};
+/* Das echte Gelände folgt der Straße als breites Band mit unregelmäßigem Rand und läuft in die Berge der Welt aus. Am Rechteck selbst ist der Anteil immer 0, an der Straße immer 1 */
+const WEIT=240,ferne=q=>{const P=[...q.pts,...q.tal,...q.gipfel].filter((_,i)=>i%2===0),w=q.fw=Math.ceil((q.x1-q.x)/WEIT)+2,h=Math.ceil((q.z1-q.z)/WEIT)+2,F=new Float32Array(w*h); // grobes Raster: Abstand zur Straße
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){const x=q.x+i*WEIT,z=q.z+j*WEIT;let m=1e12;for(const p of P){const e=(p[0]-x)**2+(p[1]-z)**2;if(e<m)m=e}F[j*w+i]=Math.sqrt(m)}return q.F=F};
+const anteil=(q,x,z)=>{const R=q.rand,F=q.F||ferne(q),u=(x-q.x)/WEIT,v=(z-q.z)/WEIT,i=u|0,j=v|0,a=u-i,b=v-j,n=j*q.fw+i,d=(F[n]*(1-a)+F[n+1]*a)*(1-b)+(F[n+q.fw]*(1-a)+F[n+q.fw+1]*a)*b;
+ const e=Math.min(x-q.x,q.x1-x,z-q.z,q.z1-z);if(e<=0)return 0;const t=e/(e+d); // 0 am Rechteck, 1 auf der Straße, die Linien dazwischen folgen der Straße
+ const r=.3*Math.sin(x/410+1.6*Math.sin(z/530))+.3*Math.sin(z/350+1.9*Math.sin(x/470))+.2*Math.sin(x/130+1.4*Math.sin(z/170))+.2*Math.sin(z/110+1.7*Math.sin(x/150)); // welliger Rand
+ return smooth(t+r*.3*(1-t)*Math.min(1,e/300),.2,.72)};
 // Wie sehr gilt hier das echte Gelände (0 bis 1)? Dort passt der Hang schon zur Straße, index.html braucht dann nur einen schmalen Übergang
 const nah=(x,z)=>{if(x<X0||x>X1||z<Z0||z>Z1)return 0;const l=kacheln.get(Math.floor(x/K)*4096+Math.floor(z/K));let m=0;if(l)for(const q of l)if(x>q.x&&x<q.x1&&z>q.z&&z<q.z1)m=Math.max(m,anteil(q,x,z));return m};
 const hoehe=(x,z,h)=>{if(x<X0||x>X1||z<Z0||z>Z1)return h;const l=kacheln.get(Math.floor(x/K)*4096+Math.floor(z/K));if(!l)return h;for(const q of l)if(x>q.x&&x<q.x1&&z>q.z&&z<q.z1)h=mix(h,echt(q,x,z),anteil(q,x,z));return h};

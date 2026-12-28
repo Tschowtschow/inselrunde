@@ -6,6 +6,7 @@
 (()=>{
 /* Kennung, Name, Beschreibung, Straßen, Kartenausschnitt [Mitte x, Mitte z, Breite] in Metern, Schild auf der Weltkarte [x, z] */
 const LAND=[
+ ['beruehmt','Berühmte Strecken','Die 20 bekanntesten Anstiege und Klassiker der Welt',new RegExp('^(zu)?('+(self.BERUEHMT?.ids||['-']).join('|')+')(tal|oben)?$'),[2300,-5600,66000],[-6500,20500]],
  ['haupt','Hauptinsel','Hafenstadt, Reben, Bergsee und die Mauer',/^(ring|tal|ost|west|mauer|nord|see|alm|forst|hirsch|stadt)$/,[0,0,5600],[-200,-1500]],
  ['feuer','Feuerinsel','Regenwald, Asche und ein Vulkan',/^(feuer|krater)$/,[3950,900,3600],[4300,3300]],
  ['nord','Nordland','Hohe Pässe, stille Täler und viel Küste',/^(kueste|speicher|korn|pass|osttal|westtal|adler|moor|wolf|wiesen|koog|eis)$/,[-200,-10600,17500],[-1200,-10700]],

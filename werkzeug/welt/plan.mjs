@@ -64,7 +64,28 @@ export const STRASSEN=[
  {id:'karnischerweg',name:'Karnischer Weg',from:['karnischnord','alpenstrasse',19000,15100],to:['karnischsued','suedkueste',19000,20000],k:.055},
  {id:'trollkueste',name:'Trollküstenweg',from:['trollkai','fjorde',-19700,-14900],via:[[-19900,-18000],[-20100,-21500],[-19000,-25800],[-16500,-27000]],to:['trolltor','tauern',-14300,-27500],k:.055},
  {id:'vulkankueste',name:'Vulkanküstenstraße',from:['vulkannord','wulingring',27700,-18600],via:[[29200,-15500],[29200,-11500],[27500,-8400],[25000,-8300]],to:['vulkansued','stufen',22600,-8800],k:.055},
- {id:'provenceweg',name:'Lavendelbogen',from:['provnord','stufen',22700,-17200],via:[[20500,-16600],[16900,-15000],[16600,-12500],[18500,-10500],[21300,-10400]],to:['provsued','stufen',23000,-11300],k:.055}];
+ {id:'provenceweg',name:'Lavendelbogen',from:['provnord','stufen',22700,-17200],via:[[20500,-16600],[16900,-15000],[16600,-12500],[18500,-10500],[21300,-10400]],to:['provsued','stufen',23000,-11300],k:.055},
+ /* Zufahrten zu den Wendekreisen am Fuß der berühmten Strecken */
+ {id:'zutrollstigen',name:'Zufahrt Trollstigen',from:['zutrollstigena','tauern',-13900,-24673],to:['zutrollstigenb','trollstigental',-15905,-24710],k:.06},
+ {id:'zualpe',name:'Zufahrt Alpe d’Huez',from:['zualpea','westalpen',-17341,15340],to:['zualpeb','alpetal',-16633,14643],k:.06},
+ {id:'zusacalobra',name:'Zufahrt Sa Calobra',from:['zusacalobraa','gebirgsstrasse',-4352,12371],to:['zusacalobrab','sacalobratal',-7891,8728],via:[[-4500,9700],[-5000,7700],[-6900,7900]],k:.06},
+ {id:'zupoggio',name:'Zufahrt Poggio',from:['zupoggioa','riviera',-6344,14338],to:['zupoggiob','poggiotal',-5723,16435],k:.06},
+ {id:'zuflandern',name:'Zufahrt Flandern',from:['zuflanderna','oststrasse',5180,2278],to:['zuflandernb','flanderntal',6053,1891],k:.06},
+ {id:'zuglockner',name:'Zufahrt Großglockner',from:['zuglocknera','tauern',-11474,-33199],to:['zuglocknerb','glocknertal',-11633,-31729],k:.06},
+ {id:'zuwuling',name:'Zufahrt Wuling',from:['zuwulinga','wulingring',26365,-25648],to:['zuwulingb','wulingtal',26106,-24968],k:.06},
+ {id:'zuventoux',name:'Zufahrt Mont Ventoux',from:['zuventouxa','stufen',22227,-12133],to:['zuventouxb','ventouxtal',21739,-12293],k:.06},
+ {id:'zuhaleakala',name:'Zufahrt Haleakalā',from:['zuhaleakalaa','wulingring',24526,-17468],to:['zuhaleakalab','haleakalatal',25721,-16866],k:.06},
+ {id:'zutourmalet',name:'Zufahrt Tourmalet',from:['zutourmaleta','pyrenaeen',-28386,9624],to:['zutourmaletb','tourmalettal',-27430,9490],k:.06},
+ {id:'zuangliru',name:'Zufahrt Angliru',from:['zuanglirua','asturien',-19344,15644],to:['zuanglirub','anglirutal',-21140,13933],k:.06},
+ {id:'zugalibier',name:'Zufahrt Galibier',from:['zugalibiera','galibierbogen',-12945,18293],to:['zugalibierb','galibiertal',-14604,18469],k:.06},
+ {id:'zustelvio',name:'Zufahrt Stelvio',from:['zustelvioa','ortlerweg',3992,17880],to:['zustelviob','stelviotal',3032,18354],k:.06},
+ {id:'zumortirolo',name:'Zufahrt Mortirolo',from:['zumortiroloa','suedkueste',5095,20521],to:['zumortirolob','mortirolotal',6326,18997],k:.06},
+ {id:'zupordoi',name:'Zufahrt Passo Pordoi',from:['zupordoia','alpenstrasse',17424,16140],to:['zupordoib','pordoital',17435,17052],k:.06},
+ {id:'zuzoncolan',name:'Zufahrt Zoncolan',from:['zuzoncolana','suedkueste',19664,19302],to:['zuzoncolanb','zoncolantal',20722,17873],k:.06},
+ {id:'zuteide',name:'Zufahrt Teide',from:['zuteidea','lavaring',29580,2680],to:['zuteideb','teidetal',28620,883],k:.06},
+ {id:'zuchamps',name:'Zufahrt Champs-Élysées',from:['zuchampsa','pflasterweg',11310,6620],to:['zuchampsb','champstal',10579,6961],k:.06},
+ {id:'zuarenberg',name:'Zufahrt Wald von Arenberg',from:['zuarenberga','wuestentor',12282,9240],to:['zuarenbergb','arenbergtal',12308,10676],k:.06},
+ {id:'zuboxhill',name:'Zufahrt Box Hill',from:['zuboxhilla','surreyweg',-2443,4611],to:['zuboxhillb','boxhilltal',-1905,4430],k:.06}];
 /* Das Netz dazwischen: Der Generator sucht in jedem Land die größte Lücke, legt eine Straße hindurch und macht weiter, bis kein Ort weiter als "bis" Meter von einer Straße weg ist oder die Namen ausgehen. cut: höchster Einschnitt oder Damm in Metern.
    Die Runden darauf stellt er selbst zusammen: [Name, ungefähre Länge in km, Beschreibung] */
 export const NETZ=[
