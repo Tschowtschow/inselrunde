@@ -50,7 +50,7 @@ button.go{background:var(--hot);color:#2a0a02}
 #acts{display:flex;gap:8px;margin-left:auto;transition:opacity .4s}#bPause{flex:0 0 auto!important;min-width:128px;background:var(--ink);color:#fff}#bPause:hover{background:#1d4a57}
 @media(hover:hover){#bar.idle #acts{opacity:0;pointer-events:none}}
 #bBrake{touch-action:none;user-select:none;-webkit-user-select:none}#bBrake[aria-pressed=true]{background:var(--ink);color:#fff}
-#shift{flex:0 1 auto;padding:0 6px}#shift b{min-width:76px;text-align:center;font-variant-numeric:tabular-nums}
+#shift{flex:0 1 auto;padding:0 6px}#shift b{min-width:76px;text-align:center;font-variant-numeric:tabular-nums}#bar #bHold{width:auto;padding:0 12px;font-size:17px;white-space:nowrap}#bHold[aria-pressed=true]{background:var(--ink);color:#fff}@media(max-width:560px){#bar #shift{flex:1 1 100%}#shift b,#bar #bHold{flex:1 1 0}}
 .turn{justify-self:center;width:min(620px,100%);background:var(--paper);border-radius:14px;padding:8px 12px 12px;text-align:center}.turn>b{font-size:20px;font-variant-numeric:tabular-nums}
 #turnGo{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;margin-top:6px}#turnGo button{min-height:84px;padding:6px 8px;background:#f3dfbd;line-height:1.2;font-size:18px}#turnGo i{display:block;font-style:normal;font-size:32px;line-height:1}#turnGo small{display:block;font-weight:500;font-size:14px}#turnGo button[aria-pressed=true]{background:var(--hot)}
 #emo{display:flex;flex-wrap:wrap;gap:8px;max-height:min(212px,32vh);overflow-y:auto}#emo .more{background:#f3dfbd}#emo button{flex:1 1 auto;padding:0 10px;white-space:nowrap}#emo small{margin-left:7px;font-size:13px;font-weight:500}#emo [data-on]{background:var(--ink);color:#fff}
@@ -369,7 +369,7 @@ body.garage #hud{visibility:hidden}
     <div id="emo" role="group" aria-label="Emotes" hidden></div>
     <div class="bar" id="bar">
       <div class="pow" id="pow"><button id="minus" aria-label="10 Watt weniger">−</button><input id="slider" type="range" min="0" max="500" step="5" value="180" aria-label="Leistung in Watt"><button id="plus" aria-label="10 Watt mehr">+</button></div>
-      <div class="pow" id="shift" hidden><button id="gDown" aria-label="Leichterer Gang">−</button><b id="gNow" role="status"></b><button id="gUp" aria-label="Schwererer Gang">+</button></div>
+      <div class="pow" id="shift" hidden><button id="gDown" aria-label="Leichterer Gang">−</button><b id="gNow" role="status"></b><button id="gUp" aria-label="Schwererer Gang">+</button><button id="bHold" aria-pressed="false">Watt halten</button></div>
       <div id="acts"><button id="bEmo" aria-expanded="false" aria-controls="emo">Emotes</button><button id="bCam">Kamera</button><button id="bBrake" aria-pressed="false">Bremse</button></div><button id="bPause">Pause</button>
     </div>
   </div>
@@ -395,7 +395,7 @@ body.garage #hud{visibility:hidden}
   <label class="set"><span><b>Kamera bei Emotes</b><small>Schwenkt nach vorn, damit du dich siehst</small></span><input id="emoCam" type="checkbox"></label>
   <h3>Grafik und Leistung</h3><div id="gfx"></div>
   <h3>Tasten und Lenker</h3>
-  <table class="keys"><thead><tr><th scope="col">Aktion</th><th scope="col">Tastatur</th><th scope="col">Zwift Ride</th></tr></thead><tbody><tr><th scope="row">Pause und Menü</th><td>Leertaste</td><td>A</td></tr><tr><th scope="row">Schalten</th><td>↑ und ↓</td><td>Schalttasten</td></tr><tr><th scope="row">Abbiegen in der freien Fahrt</th><td>← und →</td><td>Steuerkreuz ← →</td></tr><tr><th scope="row">Bremsen</th><td>S halten</td><td>Z oder Bremshebel</td></tr><tr><th scope="row">Frage annehmen, ablehnen</th><td>J, N</td><td>A, B</td></tr><tr><th scope="row">Kamera wechseln</th><td>C</td><td>B</td></tr><tr><th scope="row">Emotes</th><td>E oder 1 bis 9 und 0</td><td>Y, Steuerkreuz ↑ ↓</td></tr><tr><th scope="row">Karte</th><td>K</td><td>–</td></tr><tr><th scope="row">Ton</th><td>M</td><td>–</td></tr><tr><th scope="row">In Menüs</th><td>Pfeiltasten, Enter, Esc</td><td>Steuerkreuz, A, B</td></tr></tbody></table>
+  <table class="keys"><thead><tr><th scope="col">Aktion</th><th scope="col">Tastatur</th><th scope="col">Zwift Ride</th></tr></thead><tbody><tr><th scope="row">Pause und Menü</th><td>Leertaste</td><td>A</td></tr><tr><th scope="row">Schalten</th><td>↑ und ↓</td><td>Schalttasten</td></tr><tr><th scope="row">Watt halten, wieder loslassen</th><td>H</td><td>Beide Schalttasten zugleich</td></tr><tr><th scope="row">Abbiegen in der freien Fahrt</th><td>← und →</td><td>Steuerkreuz ← →</td></tr><tr><th scope="row">Bremsen</th><td>S halten</td><td>Z oder Bremshebel</td></tr><tr><th scope="row">Frage annehmen, ablehnen</th><td>J, N</td><td>A, B</td></tr><tr><th scope="row">Kamera wechseln</th><td>C</td><td>B</td></tr><tr><th scope="row">Emotes</th><td>E oder 1 bis 9 und 0</td><td>Y, Steuerkreuz ↑ ↓</td></tr><tr><th scope="row">Karte</th><td>K</td><td>–</td></tr><tr><th scope="row">Ton</th><td>M</td><td>–</td></tr><tr><th scope="row">In Menüs</th><td>Pfeiltasten, Enter, Esc</td><td>Steuerkreuz, A, B</td></tr></tbody></table>
   <p class="fine">Bei Gang 12 bremst der Trainer wie ohne virtuelle Gänge.</p>
   <h3>Spielstand sichern</h3><p>Gesichert wird der Account, mit dem du gerade fährst. Alles liegt nur in diesem Browser. Mit einer Sicherung geht nichts verloren, wenn du die Browserdaten löschst oder das Gerät wechselst.</p>
   <div class="bar"><button id="saveOut">Spielstand speichern</button><button id="savePick">Spielstand laden</button></div><input id="saveIn" type="file" accept=".json,application/json" hidden>
@@ -719,11 +719,23 @@ const inGear=grade=>{ // Steigung, die der Trainer in diesem Gang nachstellen mu
   return k*(grade+c)-c+.6*my.cda*v*v*(k**3-1)/(my.mass*9.81)*100;
 };
 function shift(n){
-  if(erg)return $(n>0?'woMore':'woLess').click(); // bei fester Wattvorgabe ändern die Tasten die Vorgabe
+  if(hold){hold.w=clamp(hold.w+n*5,HOLD[0],HOLD[1]);return showShift()} // bei fester Wattvorgabe ändern die Tasten die Vorgabe
+  if(erg)return $(n>0?'woMore':'woLess').click();
   const g=clamp(cfg.gang+n,1,RATIO.length);if(g===cfg.gang)return;
   cfg.gang=g;save();sound.ping('gang');showShift();lastSim=Math.min(lastSim,performance.now()-800); // gleich an den Trainer schicken
 }
-const showShift=()=>{$('shift').hidden=!control||erg;const t='Gang '+cfg.gang;if($('gNow').textContent!==t)$('gNow').textContent=t};
+const showShift=()=>{$('shift').hidden=!control||erg&&!hold;$('bHold').hidden=noErg||!!work;const t=hold?hold.w+' W':'Gang '+cfg.gang;if($('gNow').textContent===t)return;$('gNow').textContent=t;
+  $('gDown').setAttribute('aria-label',hold?'5 Watt weniger':'Leichterer Gang');$('gUp').setAttribute('aria-label',hold?'5 Watt mehr':'Schwererer Gang');$('bHold').textContent=hold?'Loslassen':'Watt halten';$('bHold').setAttribute('aria-pressed',!!hold)};
+/* Watt halten: Der Trainer hält in der freien Fahrt eine feste Wattzahl, egal wie steil es ist. Los geht es mit dem, was du gerade trittst */
+const HOLD=[50,800];let hold=null, evenW=0, evenK=0; // hold: {w: Vorgabe, slow und ease wie im Training}; evenW: geglättete Leistung, evenK: wie viel davon schon gemessen ist, am Anfang der Fahrt unter 1
+const holdOn=()=>{if(!control||noErg||work||lobby)return;
+  if(hold){hold=null;say('Der Widerstand folgt wieder der Steigung.',4000)}
+  else{const now=evenW/(evenK||1),w=now<HOLD[0]?cfg.ftp*.6:Math.min(now,cfg.ftp*1.5);hold={w:clamp(Math.round(w/5)*5,HOLD[0],HOLD[1]),slow:0,ease:false};say('Dein Trainer hält jetzt '+hold.w+' Watt. Mit + und − änderst du die Zahl.',6000)}
+  sound.ping('gang');showShift()};
+const holdTick=(dt,cad)=>hold&&control?relieve(hold,hold.w,dt,cad):null;
+// Wer fast steht, bekäme bei fester Wattzahl die Kurbel nicht mehr herum: entlasten, bis wieder getreten wird
+const relieve=(o,g,dt,cad)=>{if(live.trainer&&(live.bikeCad||crank)){o.slow=cad<45?o.slow+dt:0;if(o.slow>3)o.ease=true;if(cad>60)o.ease=false}else o.ease=false;return o.ease?Math.min(g,cfg.ftp*.4):g};
+$('bHold').onclick=function(){this.blur();holdOn()};
 $('gDown').onclick=()=>shift(-1);$('gUp').onclick=()=>shift(1);
 
 /* ================= Bluetooth: Trainer (FTMS), Wattmesser, Puls, Lenkertasten ================= */
@@ -744,7 +756,7 @@ function onControl(v){ // Antwort des Trainers: 0x80, Befehl, Ergebnis
   const op=v.getUint8(1),res=v.getUint8(2);
   if(waiting?.op===op){waiting.done(res);waiting=null}
   else if(res===5&&(op===0x11||op===5)){send([0]);send([7]);lastW=-1} // Steuerung verloren, neu anfordern
-  else if(op===5&&res!==1){if(!noErg){noErg=true;say('Dein Trainer nimmt keine feste Wattvorgabe an. Der Widerstand folgt weiter der Steigung, halte die Zielwatt selbst.',12000)}}
+  else if(op===5&&res!==1){if(!noErg){noErg=true;const h=hold;hold=null;showShift();say(h?'Dein Trainer nimmt keine feste Wattzahl an, „Watt halten“ geht mit ihm nicht. Der Widerstand folgt weiter der Steigung.':'Dein Trainer nimmt keine feste Wattvorgabe an. Der Widerstand folgt weiter der Steigung, halte die Zielwatt selbst.',12000)}}
   else if(res!==1)console.warn('Trainer lehnt Befehl ab:',op,res);
 }
 function readPower(v,main){ // Cycling Power 0x2A63; main=false: nur die Trittfrequenz ergänzen
@@ -805,7 +817,8 @@ function readKeys(v){
   const e=hit(KEY.easier),h=hit(KEY.harder),p=hit(KEY.pause),c=hit(KEY.cam),wv=hit(KEY.wave),th=hit(KEY.thumb),y=hit(KEY.emo),l=hit(KEY.left),r=hit(KEY.right);held=down;g.at=performance.now();
   if(lobby||document.querySelector('dialog[open]')){letGo();for(const[on,x,y]of[[wv,0,-1],[th,0,1],[l,-1,0],[r,1,0]])if(on)move(x,y);if(p)press();if(c)goBack();return}
   braking(down&KEY.brake?1:0,'z');braking(levers(v),'lever');
-  if(e)shift(-1);if(h)shift(1);if(p&&!answer(true))$('bPause').click();if(c&&!answer(false))$('bCam').click();if(wv)doEmote('winken');if(th)doEmote('daumen');if(y)stepEmote();if(l)self.steer?.(-1);if(r)self.steer?.(1);
+  if(e)shift(-1);if(h)shift(1);if((e||h)&&down&KEY.easier&&down&KEY.harder)holdOn(); // das Schalten davor hebt sich auf
+  if(p&&!answer(true))$('bPause').click();if(c&&!answer(false))$('bCam').click();if(wv)doEmote('winken');if(th)doEmote('daumen');if(y)stepEmote();if(l)self.steer?.(-1);if(r)self.steer?.(1);
 }
 const listen=async(svc,id,f)=>{const c=await svc.getCharacteristic(id);c.addEventListener('characteristicvaluechanged',e=>f(e.target.value));await c.startNotifications();return c};
 /* Dienste je Gerät öffnen. Liefert den Text für die Anzeige; ok() ist falsch, sobald der Versuch abgebrochen wurde */
@@ -854,7 +867,7 @@ function source(){ // live.trainer heißt: Die Watt kommen von einem echten Ger�
   const was=live.trainer;live.trainer=gear.trainer.state==='on'||hasMeter();$('pow').hidden=live.trainer;
   if(was&&!live.trainer&&!paused){setPause(true);dropped=true}
 }
-function unlink(k){const g=gear[k];g.run++;g.state='off';g.text='';try{g.dev?.gatt.disconnect()}catch{}release(k);showGear()}
+function unlink(k){const g=gear[k];g.run++;g.state='off';g.text='';if(k==='trainer')hold=null;try{g.dev?.gatt.disconnect()}catch{}release(k);showGear()}
 async function pair(k,all){
   const g=gear[k];let d;
   try{d=await navigator.bluetooth.requestDevice(all?{acceptAllDevices:true,optionalServices:SEEK[k].optionalServices}:SEEK[k])}
@@ -2102,7 +2115,7 @@ const showDuel=()=>{const{b,from,goal,len,state,t}=duel,m=ride.d-b.d,left=goal-r
   else{$('duT').textContent=Math.abs(m)<.3?'Gleichauf mit '+b.name:dec(Math.abs(m))+' m '+(m>0?'vor ':'hinter ')+b.name;$('duS').textContent='noch '+Math.max(0,Math.round(left))+' m'}
   for(const[id,d]of[['duMe',ride.d],['duHe',b.d]])$(id).style.left=clamp(1-(goal-d)/len,0,1)*100+'%'};
 function lookout(dt){ // steht bald ein Ortsschild an und passt es gerade?
-  if((lookT+=dt)<1)return;lookT=0;if(!cfg.sprints||!quiet()||course||work||ride.t<20||ride.v<4||document.querySelector('dialog[open]')||self.turnOpen)return;
+  if((lookT+=dt)<1)return;lookT=0;if(!cfg.sprints||!quiet()||course||work||hold||ride.t<20||ride.v<4||document.querySelector('dialog[open]')||self.turnOpen)return;
   const n=nextBorder(ride.d+ride.v*15,ride.d+ride.v*24);if(!n||Math.abs(n.d-asked)<60)return;asked=n.d;
   const end=townEnd(n.d,n.town),hill=(high(end)-high(n.d))/(end-n.d)*100;if(hill<-3.5||hill>6)return; // bergab rollt man nur, steil bergauf ist es kein Sprint
   if(askedAt>-1e8&&(ride.t-askedAt<240||Math.random()>.6))return; // das erste Schild einer Fahrt gilt immer, danach ab und zu
@@ -2537,7 +2550,7 @@ const tick=dt=>{
   finest?.step(dt,paused?0:ride.v);
   const grade=slope(ride.d),now=performance.now(),mass=my.mass;
   let w=live.trainer?(now-live.at<3000?live.w:0):cfg.watt,cad=live.trainer?live.cad:(w?clamp(66+w/9-Math.max(0,grade)*1.6,55,100):0);
-  const goal=paused?null:workTick(dt,cad);if(!live.trainer&&goal!==null)w=goal; // ohne Trainer fährt die Vorgabe mit
+  const goal=paused?null:workTick(dt,cad)??holdTick(dt,cad);if(!paused){const k=Math.min(1,dt/3);evenW+=(w-evenW)*k;evenK+=(1-evenK)*k}if(!live.trainer&&goal!==null)w=goal; // ohne Trainer fährt die Vorgabe mit
   if(!live.trainer&&w)w+=Math.sin(now/900)*4+Math.sin(now/370)*3;
   if(work&&!paused)tally(dt,w);
   tailor(dt);
@@ -2673,7 +2686,7 @@ friends=self.freunde?.({bots:BOTS,clock,tours:()=>TOURS,table:(...a)=>charts.tab
  go(p,d,v){const[r,i,dir]=nearRoad(p,d),k=i-2*dir;rideFree(r,r.closed?(k+r.N)%r.N:clamp(k,0,r.N-1),dir);ride.v=Math.max(5,v);if(lobby)$('sGo').click()}, // freie Fahrt ein paar Meter hinter dem Freund
  get me(){return me},get paused(){return paused},get lobby(){return lobby},get garage(){return garage},get course(){return course},get zoom(){return zoom},get watt(){return shownW},get cad(){return pedal}})||null;
 if(friends){const own=emote;emote=n=>{own(n);friends?.emote(n)}}self.__sim.friends=friends;if(friends?.saved().length)gather(); // gemerkte Freunde schon beim ersten Start dabei
-restart=keepWork=>{const plan=keepWork===true&&work?.plan;stopWork();keepRide();Object.assign(ride,{d:0,v:5,t:0,up:0,lapT:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[],climbs:[],trainings:[],test:false,echt:null,skill:false,lapSkill:false});if(!course&&way===roam)isle.free(...depart);gather();first=true;logT=0;if(plan)startWork(plan);setPause(false)};
+restart=keepWork=>{const plan=keepWork===true&&work?.plan;stopWork();hold=null;evenW=evenK=0;keepRide();Object.assign(ride,{d:0,v:5,t:0,up:0,lapT:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[],climbs:[],trainings:[],test:false,echt:null,skill:false,lapSkill:false});if(!course&&way===roam)isle.free(...depart);gather();first=true;logT=0;if(plan)startWork(plan);setPause(false)};
 $('bCam').onclick=()=>{cam=(cam+1)%3;first=true};
 
 /* ================= Springen: Klick auf die Karte setzt den Fahrer dorthin ==========   Danach läuft eine Testfahrt (ride.test), bis neu gestartet oder eine Strecke gewählt wird. */
@@ -2834,7 +2847,7 @@ for(const n of['pointermove','pointerdown','focusin'])addEventListener(n,showAct
 const watt=w=>{cfg.watt=clamp(w,0,500);$('slider').value=cfg.watt;save()};
 $('slider').oninput=e=>watt(+e.target.value);$('slider').onpointerup=e=>e.target.blur(); // damit die Pfeiltasten wieder schalten und abbiegen
 $('minus').onclick=()=>watt(cfg.watt-10);$('plus').onclick=()=>watt(cfg.watt+10);
-addEventListener('keydown',e=>{if(lobby||e.target.tagName==='INPUT'||document.querySelector('dialog[open]'))return;const n=e.key==='ArrowUp'?1:e.key==='ArrowDown'?-1:0;if(n){e.preventDefault();control?shift(n):live.trainer||watt(cfg.watt+n*10)}const s=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;if(s){e.preventDefault();self.steer?.(s)}if(e.key===' '&&e.target.tagName!=='BUTTON')$('bPause').click();if(e.key.toLowerCase()==='s'&&!e.ctrlKey&&!e.metaKey&&!e.altKey)braking(1,'key');if(e.key==='c')$('bCam').click();if(e.key==='j'||e.key==='n')answer(e.key==='j');if(!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){if(e.key==='e')$('bEmo').click();const m=/^\d$/.test(e.key)&&EMO[(+e.key+9)%10];if(m)doEmote(m[0])}if(e.key==='m'){ton(!cfg.ton);say(cfg.ton?'Ton an':'Ton aus',1500)}});
+addEventListener('keydown',e=>{if(lobby||e.target.tagName==='INPUT'||document.querySelector('dialog[open]'))return;const n=e.key==='ArrowUp'?1:e.key==='ArrowDown'?-1:0;if(n){e.preventDefault();control?shift(n):live.trainer||watt(cfg.watt+n*10)}const s=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;if(s){e.preventDefault();self.steer?.(s)}if(e.key===' '&&e.target.tagName!=='BUTTON')$('bPause').click();if(e.key.toLowerCase()==='s'&&!e.ctrlKey&&!e.metaKey&&!e.altKey)braking(1,'key');if(e.key==='c')$('bCam').click();if(e.key==='h'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey)holdOn();if(e.key==='j'||e.key==='n')answer(e.key==='j');if(!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){if(e.key==='e')$('bEmo').click();const m=/^\d$/.test(e.key)&&EMO[(+e.key+9)%10];if(m)doEmote(m[0])}if(e.key==='m'){ton(!cfg.ton);say(cfg.ton?'Ton an':'Ton aus',1500)}});
 /* Emotes: Knopfreihe mit allen, die dir gehören. Tasten 1 bis 9 und 0 für die ersten zehn, am Lenker blättert Y und löst nach kurzem Warten aus. Es beginnt nach den ersten beiden, die liegen auf dem Steuerkreuz */
 const myEmo=()=>self.emoteList.filter(([id])=>konto.owns('emote:'+id));let EMO=myEmo(),emoAt=-1,emoT,shownEmo='';
 const listEmo=()=>{const mine=myEmo(),n=self.emoteList.length-mine.length;if(mine.join()===shownEmo)return;EMO=mine;shownEmo=mine.join();emoAt=-1;
@@ -2962,7 +2975,7 @@ const newPart=()=>{const s=work.plan.steps[work.i];work.parts.push(work.part={n:
 const inGoal=(w,g)=>Math.abs(w-g)<=Math.max(10,g*.06);
 const tally=(dt,w)=>{const p=work.part,g=goalNow();work.even+=(w-work.even)*Math.min(1,dt/3);p.t+=dt;p.w+=w*dt;if(g===null)return;
   if(!p.a)p.a=g;p.b=g;p.g+=g*dt;if(p.t>Math.min(8,p.n*.25)){p.on+=dt;if(inGoal(work.even,g))p.hit+=dt}};
-const startWork=plan=>{stopWork();work={plan,i:0,t:0,bias:1,slow:0,ease:false,from:ride.log.length,parts:[],even:0};newPart();ride.plan=plan.name;$('wo').hidden=false;
+const startWork=plan=>{stopWork();hold=null;work={plan,i:0,t:0,bias:1,slow:0,ease:false,from:ride.log.length,parts:[],even:0};newPart();ride.plan=plan.name;$('wo').hidden=false;
   $('woBars').innerHTML=bars(plan.steps)+'<rect id="woAt" y="0" width="5" height="100" fill="#10303a"/>';showWork()};
 function stopWork(done=false){ // legt das Training bei der Fahrt ab und liefert es, wenn es mindestens eine Minute lief
   if(!work)return null;const{plan,from,parts}=work;work=null;$('wo').hidden=true;
@@ -2976,9 +2989,7 @@ const nextStep=()=>{sound.ping('schritt');work.t=0;if(++work.i>=work.plan.steps.
 function workTick(dt,cad){ // liefert die Zielwatt oder null, wenn frei gefahren wird
   if(!work)return null;work.t+=dt;if(work.t>=work.plan.steps[work.i][0])nextStep();if(!work)return null;
   const g=goalNow();if(g===null)return null;
-  // Wer fast steht, bekäme bei fester Wattzahl die Kurbel nicht mehr herum: entlasten, bis wieder getreten wird
-  if(live.trainer&&(live.bikeCad||crank)){work.slow=cad<45?work.slow+dt:0;if(work.slow>3)work.ease=true;if(cad>60)work.ease=false}else work.ease=false;
-  return work.ease?Math.min(g,cfg.ftp*.4):g;
+  return relieve(work,g,dt,cad);
 }
 function showWork(){
   if(!work)return;const st=work.plan.steps,s=st[work.i],n=st[work.i+1],txt=q=>q[1]===null?'frei fahren':q[1]===q[2]?Math.round(q[1]*cfg.ftp*work.bias)+' W':Math.round(q[1]*cfg.ftp*work.bias)+'–'+Math.round(q[2]*cfg.ftp*work.bias)+' W',g=goalNow();
