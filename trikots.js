@@ -115,6 +115,8 @@ const LIST={
    wrap(g,w,w/2,760,()=>swirl(0,560,640,12));wrap(g,w,0,460,()=>swirl(0,560,380,12));both(g,w,'ORKAN',600,600,230,'#f3f8fb',{edge:'#1b2026',line:34,space:14})}],
  sprint:['Ortsschild',['#f7c62f','#16191b'],(g,w,h,J,A,p)=>{fill(g,J,0,0,w,h);if(p==='arm'){fill(g,A,0,h*.42,w,34);fill(g,A,0,h*.58,w,34);return}
    poly(g,A,[[340,0],[520,0],[430,h],[250,h]]);poly(g,A,[[w-340,0],[w-520,0],[w-430,h],[w-250,h]]);g.strokeStyle=A;g.lineWidth=20;g.beginPath();g.roundRect(w/2-440,330,880,450,46);g.stroke();word(g,'Inselrunde',w/2,480,170,A);word(g,'Sprintsieger',w/2,650,112,A);for(const x of[0,w]){word(g,'Sprint',x,520,130,A);fill(g,A,x-190,600,380,16)}}],
+ gruen:['Sprinttrikot',['#17803f','#f8f5ec'],(g,w,h,J,A,p)=>{fill(g,J,0,0,w,h);if(p==='arm'){fill(g,A,0,h*.46,w,60);return}
+   for(let i=0;i<3;i++){const y=560+i*96;for(const o of[-w/2,0,w/2,w])poly(g,i===1?'#f0b92c':A,[[o,y+150],[o+w/4,y],[o+w/2,y+150],[o+w/2,y+204],[o+w/4,y+54],[o,y+204]])}both(g,w,'SPRINT',420,420,190,A,{space:16})}],
  berg:['Bergtrikot',['#f8f5ec','#d1302a'],(g,w,h,J,A,p)=>{fill(g,J,0,0,w,h);dots(g,w,h,A,p==='body'?186:186,()=>56)}],
  eroberer:['Eroberer',['#1c8c96','#f2dfb2'],(g,w,h,J,A,p)=>{const f=field(w,53);fill(g,J,0,0,w,h);contours(g,w,h,f,Array.from({length:15},(_,i)=>-3+i*.43),A,p==='arm'?7:11);if(p==='arm')return;
    fill(g,dark(J,.35),0,440,w,250);fill(g,A,0,428,w,14);fill(g,A,0,688,w,14);both(g,w,'EROBERER',568,568,170,A,{space:14})}],

@@ -122,7 +122,7 @@ function answer(yes){
  duel.state='ready';$('duB').hidden=true;$('duL').hidden=false;$('duT').textContent='Duell mit '+c.name;sound.ping('schritt');api.line(duel.goal);show();return true}
 function lookout(dt){
  since+=dt;if((look+=dt)<1)return;look=0;
- if(cfg.rivalen===false||tour?.now||story?.run||races?.hunt||since<next||ride.v<3||!api.calm())return;
+ if(cfg.wettkampf===false||cfg.rivalen===false||tour?.now||story?.run||races?.hunt||since<next||ride.v<3||!api.calm())return;
  const s=stretch();if(s&&challenge(pickRival(s.g),s))next=PAUSE}
 function tick(dt,w,was){
  tour?.tick(dt);story?.tick(dt);races?.tick(dt);
@@ -197,4 +197,4 @@ const brief=()=>{if(story?.brief())return story.brief();if(tour?.brief())return 
  const w=CAST.reduce((a,c)=>a+k.r[c.id].won,0);return'Rivalen: '+w+(w===1?' Sieg':' Siege')};
 /* Gelten gerade die Fähigkeiten des Charakters? */
 const skilled=()=>!!(story?.skilled||tour?.now&&!story?.run)&&skill.any()&&!ride.test;
-return{clear:()=>stage([],true,true),done,disarm(){for(const q of[tour,story,races])if(q)q.armed=null},skill,get skilled(){return skilled()},boost:(w,g)=>skill.boost(w,g),draft:()=>skill.draft(),liga,tick,answer,reroute,reset,release,open,brief,tour,holds:b=>b===duel?.b||!!b.race,story,trained:(o,hit)=>!!story?.trained(o,hit),get busy(){return!!duel||!!tour?.now||!!story?.run||!!races?.hunt},races,board:()=>tour?.board()||races?.board(),status:()=>tour?.now?tour.status():races?.status(),get b(){return duel?.b},get duel(){return duel},get k(){return k},CAST,byId,stretch,challenge,guess,hold,effort,settle}};
+return{relax(){if(duel&&!duel.cb)drop()},get racing(){return!!tour?.now||!!story?.run||!!races?.hunt},clear:()=>stage([],true,true),done,disarm(){for(const q of[tour,story,races])if(q)q.armed=null},skill,get skilled(){return skilled()},boost:(w,g)=>skill.boost(w,g),draft:()=>skill.draft(),liga,tick,answer,reroute,reset,release,open,brief,tour,holds:b=>b===duel?.b||!!b.race,story,trained:(o,hit)=>!!story?.trained(o,hit),get busy(){return!!duel||!!tour?.now||!!story?.run||!!races?.hunt},races,board:()=>tour?.board()||races?.board(),status:()=>tour?.now?tour.status():races?.status(),get b(){return duel?.b},get duel(){return duel},get k(){return k},CAST,byId,stretch,challenge,guess,hold,effort,settle}};

@@ -102,7 +102,7 @@ function skyTick(dt){const s=storm;s.t+=dt;if(ride.v>2)s.moved+=dt;if(s.t<s.len)
 
 /* ================= Zufall ================= */
 const MAKE={kurier:courier,flucht:escape_};
-const calm=()=>!api.work&&!api.course&&ride.v>2.5&&!self.turnOpen&&api.quiet()&&!document.querySelector('dialog[open]');
+const calm=()=>cfg.wettkampf!==false&&!api.work&&!api.course&&ride.v>2.5&&!self.turnOpen&&api.quiet()&&!document.querySelector('dialog[open]');
 const start=k=>{if(k==='wetter'){if(!turnSky())return false}else{const e=calm()&&MAKE[k]();if(!e)return false;ask(e)}last=k;wait=rand(...PAUSE);return true};
 function look(dt){
   if(ride.v>2)wait-=dt;if(!api.quiet())wait=Math.max(wait,60);if(wait>0||storm||(lookT+=dt)<1)return;lookT=0; // nach einem Sprint erst einmal Ruhe
@@ -112,6 +112,7 @@ return{
   tick(dt,w){
     if(w>40){warm+=dt;base+=(w-base)*Math.min(1,dt/Math.min(240,warm))}
     if(!cfg.events){if(now)stop();clear();return}
+    if(now&&cfg.wettkampf===false)stop();
     if(storm)skyTick(dt);if(!now)return look(dt);
     const e=now;if(api.work||api.course)return stop();e.t+=dt;e.move?.(dt);
     if(e.state==='ask'){if(e.t>ASK_S)return void answer(false)}else{e.run(dt);if(now!==e)return}
