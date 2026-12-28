@@ -88,6 +88,11 @@ const story=liga&&self.kampagne?.({...api,skill,CAST,GUEST,state:()=>k,keep,tour
 /* Freies Rennen und Ausreißversuch liegen in rennen.js */
 const races=tour&&self.rennen?.({...api,skill,CAST,state:()=>k,keep,tour,power:id=>k.r[id].w,ftp:()=>k.ftp,stage,paint:()=>paint(),done,only:()=>{tour.armed=null;if(story)story.armed=null},
  go:q=>{$('dCareer').close();api.rideTour(q)},show:()=>api.hold(()=>show_('','Rennen'))});
+/* Jochen fährt in harten Phasen ab und zu neben dir, siehe jochen.js */
+const jochen=self.jochen?.cast,beside=jochen&&self.jochen.begleiter?.({cfg,ride,slope,bots:BOTS,work:api.work,funk:(...a)=>story?.funk(...a),leise:()=>story?.leise!==false,frei:()=>!duel&&api.quiet(),stoert:()=>!!duel||!!tour?.now||!!story?.run||!!races?.hunt||api.voll(),
+ pfeifen(){for(const q of self.jochen.pfiff)sound.tone(...q);const r=beside.b?.r;if(r&&!r.busy)r.emote('pfeife')},
+ leihen(){const alt=BOTS.find(b=>b.rival==='jochen');if(alt){if(api.seen(alt))return null;release(alt)}const b=BOTS.filter(b=>!b.own&&!b.weg&&!api.seen(b)&&!api.held(b)).sort((p,q)=>p.d-q.d)[0];if(!b)return null;api.plain?.(b);swap(b,jochen);b.on=b.skip=null;b.kg=jochen.kg;return b},
+ loslassen(b,w){if(!w){release(b);b.d=ride.d-999;return}b.on=b.skip=null;b.cool=60;b.lane=2.4;b.w=clamp(w,60,360)}})||null;
 /* Abschnitt vor dir, der sich für ein Rennen eignet: bis zu einer Passhöhe oder ein Stück flache Straße */
 function stretch(){
  const from=ride.d+clamp(ride.v*22,130,300),end=api.end();
@@ -122,11 +127,11 @@ function answer(yes){
  duel.state='ready';$('duB').hidden=true;$('duL').hidden=false;$('duT').textContent='Duell mit '+c.name;sound.ping('schritt');api.line(duel.goal);show();return true}
 function lookout(dt){
  since+=dt;if((look+=dt)<1)return;look=0;
- if(cfg.wettkampf===false||cfg.rivalen===false||tour?.now||story?.run||races?.hunt||since<next||ride.v<3||!api.calm())return;
+ if(cfg.wettkampf===false||cfg.rivalen===false||tour?.now||story?.run||races?.hunt||beside?.b||since<next||ride.v<3||!api.calm())return;
  const s=stretch();if(s&&challenge(pickRival(s.g),s))next=PAUSE}
 function tick(dt,w,was){
- tour?.tick(dt);story?.tick(dt);races?.tick(dt);
- for(const b of BOTS)if(b.own&&!b.race&&b!==duel?.b&&(b.d<ride.d-60||b.d>ride.d+320))release(b);
+ tour?.tick(dt);story?.tick(dt);races?.tick(dt);beside?.tick(dt,w);
+ for(const b of BOTS)if(b.own&&!b.race&&b!==duel?.b&&b!==beside?.b&&(b.d<ride.d-60||b.d>ride.d+320))release(b);
  if(!duel)return lookout(dt);
  const q=duel,{b,c}=q;if(api.work())return drop();
  q.t+=dt;q.halt=ride.v<.8?(q.halt||0)+dt:0;if(q.halt>10&&q.state!=='run')return drop('Du hältst an, das Duell fällt aus.');
@@ -162,7 +167,7 @@ function settle(lead,t){ // lead: Vorsprung in Sekunden, negativ bei einer Niede
  say(msg+' '+c.name+': „'+(won?c.pleite:c.sieg)+'“',10000)}
 /* d: ab hier führt der Weg jetzt woanders hin */
 const reroute=d=>{if(duel&&duel.goal>d)drop('Du bist abgebogen, das Duell fällt aus.');for(const b of BOTS)if(b.d>d)release(b)};
-const reset=()=>{story?.reset();tour?.reset();races?.reset();if(duel){free();api.line(null)}for(const b of BOTS)release(b);since=0;look=0;next=FIRST;};
+const reset=()=>{beside?.reset();story?.reset();tour?.reset();races?.reset();if(duel){free();api.line(null)}for(const b of BOTS)release(b);since=0;look=0;next=FIRST;};
 
 /* ================= Fenster „Karriere“ ================= */
 const face=c=>{const e=el('span',{className:'face',textContent:c.name[0]});e.setAttribute('aria-hidden','true');e.style.background='#'+c.look[0].toString(16).padStart(6,'0');return e};
@@ -197,4 +202,5 @@ const brief=()=>{if(story?.brief())return story.brief();if(tour?.brief())return 
  const w=CAST.reduce((a,c)=>a+k.r[c.id].won,0);return'Rivalen: '+w+(w===1?' Sieg':' Siege')};
 /* Gelten gerade die Fähigkeiten des Charakters? */
 const skilled=()=>!!(story?.skilled||tour?.now&&!story?.run)&&skill.any()&&!ride.test;
-return{relax(){if(duel&&!duel.cb)drop()},get racing(){return!!tour?.now||!!story?.run||!!races?.hunt},clear:()=>stage([],true,true),done,disarm(){for(const q of[tour,story,races])if(q)q.armed=null},skill,get skilled(){return skilled()},boost:(w,g)=>skill.boost(w,g),draft:()=>skill.draft(),liga,tick,answer,reroute,reset,release,open,brief,tour,holds:b=>b===duel?.b||!!b.race,story,trained:(o,hit)=>!!story?.trained(o,hit),get busy(){return!!duel||!!tour?.now||!!story?.run||!!races?.hunt},races,board:()=>tour?.board()||races?.board(),status:()=>tour?.now?tour.status():races?.status(),get b(){return duel?.b},get duel(){return duel},get k(){return k},CAST,byId,stretch,challenge,guess,hold,effort,settle}};
+return{relax(){if(duel&&!duel.cb)drop()},get racing(){return!!tour?.now||!!story?.run||!!races?.hunt},clear:()=>stage([],true,true),done,disarm(){for(const q of[tour,story,races])if(q)q.armed=null},skill,get skilled(){return skilled()},boost:(w,g)=>skill.boost(w,g),draft:()=>skill.draft(),liga,tick,answer,reroute,reset,release,open,brief,tour,holds:b=>b===duel?.b||b===beside?.b&&!!b.own||!!b.race,beside,bau(){if(!jochen||models.jochen)return false;model(jochen);return true}, // bau: Jochens Modell in Ruhe vorbereiten
+ story,trained:(o,hit)=>!!story?.trained(o,hit),get busy(){return!!duel||!!tour?.now||!!story?.run||!!races?.hunt},races,board:()=>tour?.board()||races?.board(),status:()=>tour?.now?tour.status():races?.status(),get b(){return duel?.b},get duel(){return duel},get k(){return k},CAST,byId,stretch,challenge,guess,hold,effort,settle}};

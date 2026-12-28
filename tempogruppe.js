@@ -18,7 +18,7 @@ const sog=vorn=>vorn<=0?1:vorn<15?mix(1,WIND,1-(1-vorn/15)**2):mix(WIND,.64,Math
 const warten=(vorn,lang,treu)=>treu>.96&&vorn<lang+60?clamp((vorn-lang*.6)/12,0,1):0; // treu: deine Leistung im Verhältnis zum Ziel
 const feld=(n,wkg)=>{
  const M=Array.from({length:n},(_,i)=>({i,spur:i%4,platz:i>>2,x:SPUR[i%4],d:0,v:0,ph:Math.random(),roll:0,takt:74+Math.random()*20,wo:Math.random()*TAU,wt:.1+Math.random()*.15}));
- const lang=()=>Math.ceil(n/4)*REIHE+1;
+ const dabei=()=>M.reduce((s,m)=>s+!m.raus,0),lang=()=>Math.ceil(dabei()/4)*REIHE+1;
  const F={M,wkg,d:0,v:0,t:0,arbeit:0,jetzt:wkg,luecke:null,antritt:40+Math.random()*60,phase:Math.random()*100,get lang(){return lang()},get mittel(){return F.t?F.arbeit/F.t:wkg},
   /* Aufstellen mit der Spitze bei d */
   stelle(d,v,du){F.d=d;F.v=v;F.luecke=null;loch(du);for(const m of M){m.d=d-weit(m);m.v=v;m.x=SPUR[m.spur]}},
@@ -28,9 +28,11 @@ const feld=(n,wkg)=>{
    F.antritt-=dt;if(F.antritt<0){if(F.antritt>-18)f+=.13;else if(F.antritt>-42)f-=.0975;else F.antritt=90+Math.random()*120}
    f+=clamp(grad,-4,4)*(grad>0?.006:.03);f+=clamp((1-F.mittel/wkg)*Math.min(F.t,240)/45,-.07,warte?0:.07)-.07*warte;
    F.jetzt+=(wkg*f-F.jetzt)*Math.min(1,dt/2);F.t+=dt;F.arbeit+=F.jetzt*dt;return F.jetzt},
+  /* Verkleinern, wenn das Gerät nicht nachkommt: Die Letzten lassen sich hinter dich zurückfallen und verschwinden erst dort */
+  schrumpfe(z){const l=M.filter(m=>!m.raus&&!m.fest).sort((a,b)=>b.platz-a.platz);for(let k=dabei()-z;k-->0&&l.length;)l.shift().raus=true},
   /* Alle an ihre Plätze. du: deine Meter, v: dein Tempo */
-  ordne(dt,du,duV){loch(du);
-   for(const m of M){const ziel=F.d-weit(m)+.3*Math.sin(F.t*m.wt+m.wo);let v=F.v+clamp((ziel-m.d)*.4,-1.5,1.5),x=SPUR[m.spur]+.1*Math.sin(F.t*m.wt*1.7+m.wo*2);
+  ordne(dt,du,duV){for(let i=M.length;i--;)if(M[i].raus&&(M[i].d<du-20||M[i].d>du+320))M.splice(i,1);loch(du);
+   for(const m of M){const ziel=m.raus?du-60:F.d-weit(m)+.3*Math.sin(F.t*m.wt+m.wo);let v=F.v+clamp((ziel-m.d)*.4,-1.5,1.5),x=SPUR[m.spur]+.1*Math.sin(F.t*m.wt*1.7+m.wo*2);
     const g=m.d-du,vorbei=(ziel-du)*g<0&&Math.abs(g)<5;
     if(vorbei||m.spur!==0&&Math.abs(g)<2.2)x=m.spur?Math.max(x,2.35):x; // an dir vorbei geht es rechts
     if(Math.abs(g)<2.3&&Math.abs(m.x-DU)<.66)v=g>0?Math.max(v,duV+(2.2-g)*.9):Math.min(v,duV-(2.2+g)*.9); // Platz machen, solange noch keiner daneben ist
@@ -38,10 +40,10 @@ const feld=(n,wkg)=>{
     if(g>-2&&g<2){const b=m.x-DU;if(b<.8&&b>-.8)s+=b>0?.8-b:-.8-b}
     m.v+=clamp(Math.max(0,v)-m.v,-3*dt,2*dt);m.d+=m.v*dt;m.x=clamp(m.x+clamp((x-m.x)*.8+s*1.6,-.8,.8)*dt,LINKS,RECHTS);
     m.roll+=m.v*dt}
-   if((tausch+=dt)>14){tausch=0;const a=M[Math.random()*n|0],b=M.filter(o=>Math.abs(o.spur-a.spur)===1&&Math.abs(Math.abs(o.d-a.d)-2.6)<.5&&Math.abs(o.d-du)>6)[0];if(b&&Math.abs(a.d-du)>6&&!a.fest&&!b.fest){[a.spur,b.spur]=[b.spur,a.spur];[a.platz,b.platz]=[b.platz,a.platz]}}}};
+   if((tausch+=dt)>14){tausch=0;const a=M[Math.random()*M.length|0],b=M.filter(o=>!o.raus&&Math.abs(o.spur-a.spur)===1&&Math.abs(Math.abs(o.d-a.d)-2.6)<.5&&Math.abs(o.d-du)>6)[0];if(b&&Math.abs(a.d-du)>6&&!a.fest&&!a.raus&&!b.fest){[a.spur,b.spur]=[b.spur,a.spur];[a.platz,b.platz]=[b.platz,a.platz]}}}};
  let tausch=0;
  /* In deiner Spur bleibt genau dort ein Platz frei, wo du fährst. Rückst du vor, lässt sich der Fahrer vor dir rechts an dir vorbei zurückfallen */
- const loch=du=>{const q=(F.d-du-VERSATZ[1])/REIHE;if(q<-1.2||q>Math.ceil(n/4)+1.2){F.luecke=null;return}if(F.luecke===null||Math.abs(q-F.luecke)>.7)F.luecke=Math.max(0,Math.round(q))};
+ const loch=du=>{const q=(F.d-du-VERSATZ[1])/REIHE;if(q<-1.2||q>Math.ceil(dabei()/4)+1.2){F.luecke=null;return}if(F.luecke===null||Math.abs(q-F.luecke)>.7)F.luecke=Math.max(0,Math.round(q))};
  const weit=m=>(m.platz+(m.spur===1&&F.luecke!==null&&m.platz>=F.luecke?1:0))*REIHE+VERSATZ[m.spur];
  return F};
 self.tempofeld={GRUPPEN,feld,sog,warten,WIND,DU};
@@ -106,7 +108,7 @@ let lichter=null;
 /* ================= Die Gruppe ================= */
 let G=null,art=null,kapitaen='',warZu=false,mit=0,weg=0,bonus=0,laut=false,punkte=[],schnitt=0,warnung=0,holt=false;
 const treu=()=>schnitt/cfg.kg/(art?.wkg||1);
-const groesse=()=>cfg.gruppeN||[24,32,40,50,60][Fein.detail];
+const AUTO=()=>[12,20,30,50,60][Fein.detail],groesse=()=>cfg.gruppeN||AUTO();
 const benenne=()=>{const da=NAMES.map(l=>[...l].sort(()=>Math.random()-.5));for(const m of G.M){m.name=(da[+m.v_.frau].pop()||da[+!m.v_.frau].pop()||'Gast');m.ton=m.i?TON[(m.i/vorlagen.length|0)%TON.length]:0}};
 const VOR=()=>Fein.detail<2?8:HEMD.length; // auf langsamen Geräten weniger verschiedene Gesichter, das spart Speicher und Zeichenaufrufe
 const fertig=()=>vorlagen.length>=VOR();
@@ -127,6 +129,7 @@ const tick=(dt,w)=>{if(!an()){if(G&&!warZu){warZu=true;verbirg();lossBots()}retu
  if(warZu){warZu=false;stelle(ride.d+15)}
  schnitt+=(w-schnitt)*Math.min(1,dt/30);const v=vorn();if(Math.abs(v)>2500)return; // so weit weg wartet sie, bis du dich wieder anschließt
  const wo=clamp(ride.d,G.d-G.lang,G.d),g=slope(wo),lage=my();
+ if(!cfg.gruppeN&&G.M.length>AUTO())G.schrumpfe(AUTO());
  const p=G.druck(dt,g,self.tempofeld.warten(v,G.lang,treu()));G.v=push(G.v,p*cfg.kg,lage.mass,g,lage.cda*self.tempofeld.WIND,dt,lage.crr);if(holt&&(v>10||v<-200))holt=false;G.d=Math.min(G.d+(G.v+(holt?1.3:0))*dt,ende()); // gerechnet mit deinem Gewicht und deinem Rad: Wer dieselben Watt je Kilogramm tritt, bleibt dran, egal wie schwer er ist
  G.ordne(dt,ride.d,ride.v);const roll=slope(ride.d)<-3;for(const m of G.M){if(!roll)m.ph=(m.ph+m.takt/60*dt)%1;m.roll%=m.v_.umfang}
  const ab=abstand();warteBots(Math.abs(ab)<400);
@@ -167,7 +170,7 @@ const zeige=()=>{const passt=self.tempofeld.GRUPPEN.reduce((a,b)=>Math.abs(b.wkg
  const knopf=(g,b)=>{const e=el('button',{type:'button',className:'pick tg',onclick(){waehle(g?.id||'');$('dTempo').close();api.neu()}},...b);e.setAttribute('aria-pressed',(art?.id||'')===(g?.id||''));return e};
  $('teList').replaceChildren(knopf(null,[el('span',{},el('b',{textContent:'Ohne Gruppe'}),el('small',{textContent:'Du triffst unterwegs einzelne Mitfahrer'}))]),
   ...self.tempofeld.GRUPPEN.map(g=>{const[t,s]=haerte(g);return knopf(g,[el('span',{},el('b',{textContent:g.name}),el('small',{textContent:Math.round(g.wkg*cfg.kg)+' Watt für dich, etwa '+Math.round(kmh(g))+' km/h in der Ebene'}),el('small',{className:'hart h'+s,textContent:t+(g===passt?', passt gut zu dir':'')})),el('strong',{},dec(g.wkg),el('small',{textContent:'W/kg'}))])}));
- $('teN').replaceChildren(...[0,20,50,80].map(n=>{const b=el('button',{type:'button',textContent:n||'Automatisch, '+[24,32,40,50,60][Fein.detail],onclick(){cfg.gruppeN=n;save();if(art)waehle(art.id);zeige();$('teN').children[[0,20,50,80].indexOf(n)].focus()}});b.setAttribute('aria-pressed',(cfg.gruppeN||0)===n);return b}));
+ $('teN').replaceChildren(...[0,20,50,80].map(n=>{const b=el('button',{type:'button',textContent:n||'Automatisch, '+AUTO(),onclick(){cfg.gruppeN=n;save();if(art)waehle(art.id);zeige();$('teN').children[[0,20,50,80].indexOf(n)].focus()}});b.setAttribute('aria-pressed',(cfg.gruppeN||0)===n);return b}));
  $('teFein').textContent='Gerechnet mit '+dec(cfg.kg,cfg.kg%1?1:0)+' kg und '+cfg.ftp+' Watt Schwellenleistung. Alle 5 Minuten in der Gruppe gibt es Münzen, von Mal zu Mal mehr.'};
 const oeffne=()=>{zeige();$('dTempo').showModal()};
 if(cfg.gruppe)waehle(cfg.gruppe,true);
