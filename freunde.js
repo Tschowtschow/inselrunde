@@ -184,13 +184,12 @@ document.head.append(el('style',{textContent:`
 #mates{margin:0;padding:6px 10px;list-style:none;background:var(--paper);border-radius:14px;font-size:16px;line-height:1.2;pointer-events:none}#mates li{display:flex;align-items:center;gap:7px;padding:3px 0}#mates .pip{width:12px;height:12px}#mates span{flex:1}#mates b,#mates small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mates small{font-size:13px;font-variant-numeric:tabular-nums}
 #dMenu .menu{grid-template-columns:repeat(3,1fr)}
 @media(max-width:560px){#dMenu .menu{grid-template-columns:1fr 1fr}#dMenu .menu>:last-child:nth-child(odd){grid-column:1/-1}}
-@media(max-width:699px){#sNav #bFreunde{order:-1;grid-column:1/-1;flex-direction:row;justify-content:center;gap:12px;min-height:50px;padding:6px 14px}#sNav #bFreunde svg{width:28px;height:28px}#sNav #bFreunde b{font-size:18px}.rpic{height:118px}}
 `}));
 const box=el('dialog',{id:'dFreunde',className:'mid'}),body=el('div'),msg=el('p',{role:'status',className:'fine'});
 const shut=el('button',{className:'x',textContent:'✕',onclick:()=>box.close()});shut.setAttribute('aria-label','Schließen');box.append(el('header',{className:'dh'},el('h2',{tabIndex:-1,autofocus:true,textContent:'Mit Freunden fahren'}),shut),body,msg);document.body.append(box);
 const ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.500" cy="8" r="3.500"/><path d="M2 20c0-4 2.800-6.500 6.500-6.500S15 16 15 20M15.500 4.800a3.500 3.500 0 0 1 0 6.400M18 14c2.500.8 4 3 4 6"/></svg>';
-const card=el('button',{id:'bFreunde',className:'card',innerHTML:ICON+'<span><b>Mit Freunden</b><small></small></span>',onclick:()=>open()}),menu=el('button',{innerHTML:ICON+'Freunde',onclick:api.fromMenu(()=>open())});
-$('sNav').append(card);document.querySelector('#dMenu .menu').append(menu);
+const card=Object.assign($('bFreunde'),{hidden:false,onclick:()=>open()}),menu=el('button',{innerHTML:ICON+'Freunde',onclick:api.fromMenu(()=>open())});
+document.querySelector('#dMenu .menu').append(menu);
 const list=el('ol',{id:'mates',hidden:true});list.setAttribute('aria-label','Freunde');$('map').parentNode.append(list);
 const web=/^https?:$/.test(location.protocol)&&self===top,base=()=>web?location.origin+location.pathname:'',pretty=c=>c.match(/.{4}/g).join('-');
 const read=s=>{s=String(s).trim();const h=/#?einladung=([\w-]+)/.exec(s);if(h)return{hand:h[1]};const c=(/gruppe=([\w-]+)/.exec(s)?.[1]||s).toUpperCase().replace(/[^A-Z0-9]/g,'');return c.length===LEN&&[...c].every(x=>ABC.includes(x))?{code:c}:null};

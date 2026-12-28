@@ -60,6 +60,13 @@ twice('name',l=>l.sort((a,b)=>b.len-a.len).forEach((c,i)=>{if(i)c.name+=', '+(l.
 twice('name',l=>l.forEach((c,i)=>{if(i)c.name+=' '+(i+1)}));
 for(const c of list)for(const k of['a','b','i','j','from','c'])delete c[k];
 for(const l of lists.values())l.sort((a,b)=>a.from-b.from);
+/* Strecken aus strecken.js (late) legen keine neuen Anstiege an, sonst könnten sich bestehende verschieben. Sie bekommen beim ersten Nachsehen die, die auf ihrem Weg liegen */
+const listOf=w=>{let l=lists.get(w.id);if(l||!w.late)return l||[];const P=w.P,step=w.STEP;l=[];lists.set(w.id,l);
+ for(const[a,b]of scan(P.map(p=>p.y),step)){const len=(b-a)*step;let best=null; // je Steigung der längste bekannte Anstieg, der ganz darin liegt
+  for(const c of list){if(c.len>len*1.01||best&&c.len<=best.c.len)continue;const i=along(P,c.pts[0],a+b>>1,Math.ceil((b-a)/2+80/step)),j=i<0?-1:along(P,c.pts.at(-1),i+Math.round(c.len/step),10);
+   if(j>i&&Math.abs((j-i)*step-c.len)<40&&along(P,c.pts[c.pts.length>>1],i+j>>1,10)>=0)best={c,from:i*step,to:j*step}}
+  if(best)l.push(best)}
+ return l};
 const byId=new Map(list.map(c=>[c.id,c]));
 const own=new Map(); // Anstiege eigener GPX-Strecken
 const profile=q=>{if(!own.has(q.id)){const n=Math.floor(q.len/10),y=Array.from({length:n+1},(_,i)=>q.y(Math.min(q.len,i*10)));
@@ -105,7 +112,7 @@ const matches=(c,d0)=>{const end=(roam.P.length-1)*roam.STEP+roam.rest-roam.off;
 const lookFree=()=>{const out=[],L=[];for(let d=ride.d-20;d<ride.d+500;d+=4)L.push([d,at(d).clone()]);
  for(const c of list){let m=36,d0=null;for(const[d,p]of L){const e=flat2(p,c.pts[0]);if(e<m){m=e;d0=d}}if(d0!==null&&matches(c,d0))out.push({c,d0,d1:d0+c.len})}return out};
 const look=()=>{const q=course(),w=way();if(!q&&w===roam){open=open.filter(o=>matches(o.c,o.d0));return lookFree()}
- const l=q?profile(q):lists.get(w.id)||[],L=q?1/0:w.LEN,n=q?0:Math.floor(ride.d/L);return(q?[0]:[n,n+1]).flatMap(k=>l.map(o=>({c:o.c,d0:(k?k*L:0)+o.from,d1:(k?k*L:0)+o.to})))};
+ const l=q?profile(q):listOf(w),L=q?1/0:w.LEN,n=q?0:Math.floor(ride.d/L);return(q?[0]:[n,n+1]).flatMap(k=>l.map(o=>({c:o.c,d0:(k?k*L:0)+o.from,d1:(k?k*L:0)+o.to})))};
 const reset=()=>{open=[];plan=look();scanT=0};
 const settle=(o,over)=>{const{c}=o,t=ride.t-over-o.t0,real=o.real>t*.98,test=ride.test,won=worth(c,t),old=best(c,real)?.t,rec=!old||t<old,had=medal(c);let coins=0;endedAt=ride.t;
  const r={id:c.id,name:c.name,cat:c.cat,points:c.points,len:c.len,up:c.up,t:+t.toFixed(1),medal:won,rec:rec&&!test,trainer:real,test};
@@ -135,7 +142,7 @@ const now=()=>{if(ride.skill||ride.zug)return null;const o=[...open].sort((a,b)=
  if(o){const s=ride.d-o.d0,t=ride.t-o.t0,g=targets(o.c),mark=m=>{const l=g[m].marks,f=clamp(s/20,0,l.length-1.001),i=f|0;return mix(l[i],l[i+1]??g[m].t,f-i)},m=[...ORDER].reverse().find(m=>t<=mark(m)+.5)||'bronze';
   return{c:o.c,run:true,left:o.d1-ride.d,part:clamp(s/o.c.len,0,1),t,m,gap:mark(m)-t}}
  const n=plan.filter(o=>o.d0>ride.d&&o.d0-ride.d<AHEAD).sort((a,b)=>b.c.len-a.c.len)[0];return n?{c:n.c,run:false,left:n.d0-ride.d,part:0}:null};
-return{all:list,on:q=>flatList(lists.get(q.id)||[]),profile:q=>flatList(profile(q)),goals,best,medal,estimate,tick,now,ORDER,LABEL,targets,worth,
+return{all:list,on:q=>flatList(listOf(q)),profile:q=>flatList(profile(q)),goals,best,medal,estimate,tick,now,ORDER,LABEL,targets,worth,
  watch(f){subs.push(f)},get busy(){return open.some(o=>o.d1-ride.d<400)||ride.t-endedAt<12&&ride.t>=endedAt},
  get medals(){const z={bronze:0,silber:0,gold:0};for(const o of Object.values(book))if(z[o.medal]!==undefined)z[o.medal]++;return z},
  forget(id){read();for(const k of Object.keys(book))if(k.startsWith(id+':'))delete book[k];own.delete(id);write()}}};
