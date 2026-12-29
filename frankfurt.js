@@ -193,6 +193,13 @@ const build=function*(){
   for(let i=0;i<7;i++)for(const s of[-1,1])for(const y of[2,11])put(3,tint(kiste(.4,5,2.6,x+s*22.1,Y+y,z-18+i*6),'#3f3a38'));put(3,tint(kiste(3,2.4,3,x,Y+34.4,z+17),'#e8dcc4'));put(3,tint(new T.ConeGeometry(1.4,4.4,6).translate(x,Y+39,z+17),'#5f8f80'));
   for(let k=0;k<3;k++)put(3,tint(stab(6-k*2.2,6.2-k*2.2,.6,x+34,Y+k*.9,z+34,20),k===2?'#8fc0d0':'#cfc6b6'))}yield;
 
+ /* Gehweg mit Bordstein an den beiden Straßen: nur im gepflasterten Teil der Stadt, nicht auf den Brücken und nicht, wo eine andere Straße kreuzt. Außen 7,9 m: dort stehen noch die Laternen, die Häuser beginnen ab 8,6 m */
+ {const belag=tex(paint(256,256,g=>{for(let j=0;j<4;j++)for(let i=0;i<4;i++){const q=wuerfel(i,j,31);g.fillStyle=`hsl(34 ${9+q*5}% ${62+q*6}%)`;g.fillRect(24+i*58+(j%2)*29,j*64,58,64);if(j%2&&i===3)g.fillRect(24,j*64,29,64);g.fillStyle='rgba(90,80,65,.35)';g.fillRect(24+i*58+(j%2)*29,j*64,2,64);g.fillRect(24,j*64,232,2)}g.fillStyle='#e6e2da';g.fillRect(0,0,24,256);g.fillStyle='rgba(70,62,52,.45)';g.fillRect(22,0,3,256);for(let j=0;j<4;j++)g.fillRect(0,j*64,24,2)}));
+  const pf=std(0xffffff,{map:belag,roughness:.95,side:T.DoubleSide}),rows=[[4.12,-.03,0],[4.12,.1,.02],[4.4,.12,.094],[7.9,.12,.999],[7.9,-.5,.97]];
+  for(const r of[ring,wall]){const andere=[ring,wall,byId.apfelwein,byId.feldberg].filter(o=>o!==r).flatMap(o=>o.P.filter(p=>Math.hypot(p.x-mid.x,p.z-mid.z)<1500));
+   const frei_=[1,-1].map(e=>r.P.map((p,i)=>{if(paved(p.x,p.z)<=.6||Math.abs(p.z-MZ)<MR+8)return false;const n=r.right[i],x=p.x+n.x*e*6,z=p.z+n.z*e*6;return!andere.some(o=>Math.abs(o.x-x)<6.5&&Math.abs(o.z-z)<6.5&&Math.hypot(o.x-x,o.z-z)<6.5)}));
+   strip([rows,rows.map(([a,y,u])=>[-a,y,u]).reverse()],pf,1.75,{keep:(i,k)=>frei_[k][i%r.N]&&frei_[k][(i+1)%r.N],max:700,sink:0},r);yield}}
+
  /* Kaimauern, Uferweg und die Straßenbrücken an beiden Enden */
  {const m='#b87f6a',x0=8650,x1=10790,B=[8800,10640];for(const s of[-1,1]){const zk=MZ+s*(MR-3);for(let x=x0;x<x1;x+=107)put(3,tint(kiste(107,10,6,x+53.5,Y-9.85,zk),(a,b)=>b>Y-.6?'#d0c4b0':m));
    for(let x=x0+60;x<x1-60;x+=36)put(3,tint(kiste(36,.09,.09,x+18,Y+1,MZ+s*(MR-5.6)),'#3f484c'));for(let x=x0+60;x<x1-60;x+=6)put(3,tint(kiste(.08,1,.08,x,Y,MZ+s*(MR-5.6)),'#3f484c'))}
