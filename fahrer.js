@@ -110,9 +110,9 @@ const FRONT=new V3(0,0,1),TH=.435,UA=.256,HY=.985,HZ=-.235;
 /* Einen Fahrer zu bauen dauert ein paar Bilder lang. rider(...) macht es am Stück, rider.nachundnach(...) in kleinen Schritten, damit die Fahrt dabei nicht stockt */
 const schritte=function*(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={}){
   // o: Auswahl aus der Garage. k = Größe zu 180 cm, wide = Statur, fit = trainiert von -1 bis 1, lean = Oberkörper gegenüber Bremsgriffhaltung, big = feine Textur, only 'rad' = ohne Mensch
-  const dicht=o.big?1:.72;dense=dicht;const k=clamp(o.k||1,.75,1.2),wide=o.wide||1,m=clamp(o.fit||0,-1,1),fat=Math.max(0,wide-1),lean={hoch:-.2,tief:.15}[o.pose]||0,hy=HY,hz=HZ,suit=o.kit==='anzug',plain=o.kit==='basis',baggy=o.kit==='weit',loose=baggy?1.06:plain?1.035:1,bare=o.only==='rad';
+  const dicht=o.big?1:.72;dense=dicht;const k=clamp(o.k||1,.75,1.2),wide=o.wide||1,m=clamp(o.fit||0,-1,1),fat=Math.max(0,wide-1),lean={hoch:-.2,tief:.15,aero:.44}[o.pose]||0,hy=HY,hz=HZ,suit=o.kit==='anzug',plain=o.kit==='basis',baggy=o.kit==='weit',loose=baggy?1.06:plain?1.035:1,bare=o.only==='rad';
   const W=o.figur==='frau',bust=W?.9:1,slim=W?.89:1,beard=!W&&o.beard==='bart',arm=(1+(wide-1)*.5)*slim,leg=(1+(wide-1)*.7)*(W?.985:1),span=1+(wide-1)*.5+.055*m;
-  const css=h=>'#'+new T.Color(h).getHexString(),muster=o.muster||(baggy?'uni':'ring'),[J,A]=trikots.colours(muster,css(jersey),css(accent)),K='#15181c',shoeC=css(o.shoe||'#f4f2ec');
+  const css=h=>'#'+new T.Color(h).getHexString(),muster=o.muster||(baggy?'uni':'ring'),[J,A]=trikots.colours(muster,css(jersey),css(accent)),K=css(o.hose||'#15181c'),shoeC=css(o.shoe||'#f4f2ec');
   const {kw,lift}=resize(k),g=new T.Group(),b=new T.Group(),B=new T.Group();g.rotation.order='YXZ';g.add(b);B.scale.setScalar(k);B.position.y=lift; // b wiegt im Tritt, B trägt den Menschen in seiner Größe
   const bike=buildBike(b,{accent,jersey,frame,hy,k,o,J,A}),wheels=bike.wheels;b.add(B);yield;dense=dicht;
   const M=kit(),X=bare?{put(){}}:M,S=kit(); // M Mensch und Kurbeln, S Trikot
@@ -146,12 +146,15 @@ const schritte=function*(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})
    weld=(geo,far,share)=>{const R=.06,p=geo.attributes.position,N=geo.attributes.normal,P=new V3(),n=new V3(),near=[],{bo,bw}=geo.userData;for(let i=0;i<p.count;i++){P.fromBufferAttribute(p,i);const d=far(P,n),e=Math.max(0,1-Math.abs(d)/R);near.push(e?[e,n.x,n.y,n.z]:null);if(!e)continue;if(share){const w=share(P,e);if(w>bw[i*2+1]){bo[i*2+1]=share.bone;bw[i*2+1]=w;bw[i*2]=1-w}}_q.fromBufferAttribute(N,i);p.setXYZ(i,P.x+_q.x*e*e*R*.3,P.y+_q.y*e*e*R*.3,P.z+_q.z*e*e*R*.3)}
      sleek(geo,...geo.userData.rows);for(let i=0;i<p.count;i++)if(near[i]){const[e,x,y,z]=near[i];_p.fromBufferAttribute(N,i);_p.x+=x*e*e;_p.y+=y*e*e;_p.z+=z*e*e;_p.normalize();N.setXYZ(i,_p.x,_p.y,_p.z)}};
   {const n=shell.attributes.position.count;shell.userData.bo=Array.from({length:n*2},(_,i)=>i%2?0:1);shell.userData.bw=Array.from({length:n*2},(_,i)=>i%2?0:1)}
-  const sleeve={weit:.72,anzug:.84,basis:.62}[o.kit]||.64,hand={hoch:[.11,.985,.46],tief:[.21,.885,.555]}[o.pose]||[.21,1.004,.545],cl=Math.cos(lean),sl=Math.sin(lean),arms=[],legs=[],top=SOCK[o.socken||'mittel'],long=o.hand==='lang',nude=o.hand==='ohne';
+  const sleeve={weit:.72,anzug:.84,basis:.62}[o.kit]||.64,hand={hoch:[.11,.985,.46],tief:[.21,.885,.555],aero:[.062,1.035,.64]}[o.pose]||[.21,1.004,.545],cl=Math.cos(lean),sl=Math.sin(lean),arms=[],legs=[],top=SOCK[o.socken||'mittel'],long=o.hand==='lang',nude=o.hand==='ohne';
   for(const s of[-1,1]){yield;dense=dicht;const i0=side(s),[ua,la,grip,th,sh,ft,cr]=bones.slice(i0,i0+7);
     // Schultern folgen dem Rumpf, die Hände liegen je nach Haltung am Lenker
     const sx=s*.168*span*bust,ry=.376,rz=.372,sy=hy+ry*cl-rz*sl,sz=hz+ry*sl+rz*cl,hx=s*(hand[0]+(o.pose==='hoch'?0:.006)),wy=hand[1]+.022,wz=hand[2]-.055;
-    const D=new V3(hx-sx,wy-sy,wz-sz),half=Math.min(UA*.995,D.length()/2),be=Math.sqrt(UA*UA-half*half);D.normalize();const pole=new V3(s*.62,-.7,-.3);pole.addScaledVector(D,-D.dot(pole)).normalize();
+    const D=new V3(hx-sx,wy-sy,wz-sz),half=Math.min(UA*.995,D.length()/2),be=Math.sqrt(UA*UA-half*half);D.normalize();const pole=o.pose==='aero'?new V3(s*.12,-1,-.15):new V3(s*.62,-.7,-.3);pole.addScaledVector(D,-D.dot(pole)).normalize();
     const E=new V3((sx+hx)/2,(sy+wy)/2,(sz+wz)/2).addScaledVector(pole,be),Sh=new V3(sx,sy,sz),Wr=new V3(hx,wy,wz),root=new V3(sx-s*.06,sy+.012,sz-.03);
+    if(o.pose==='aero'&&!bare){ // Auflieger: Schale unter dem Unterarm, Stütze zum Lenker, Verlängerung bis in die Hand
+     const P=E.clone().lerp(Wr,.14);M.put(new T.BoxGeometry(.075,.018,.1).translate(P.x,P.y-.046,P.z),{c:0x15181c,f:PLUM});
+     M.put(pipe([[s*.1,.969,.462],[P.x,P.y-.056,P.z]],.011,3,8),{c:0x15181c,f:CARBON});M.put(pipe([[P.x,P.y-.056,P.z],[s*.075,.985,.52],[s*.062,hand[1]-.004,hand[2]-.02],[s*.062,hand[1]+.022,hand[2]+.045]],.0115,16,8),{c:0x15181c,f:CARBON})}
     lie(ua,sx,sy,sz,E.x,E.y,E.z,pole);lie(la,E.x,E.y,E.z,hx,wy,wz,pole);grip.position.set(hx,hand[1],hand[2]);
     const way=bent([root,Sh,E,Wr],.055),dS=way.len[1],dE=way.len[2],tS=dS/way.L,tE=dE/way.L,w=arm*(1+.19*m),v=arm*(1+.11*m),cuff=tS+(tE-tS)*sleeve,U=q=>mix(tS,tE,q),V=q=>mix(tE,1,q),
      size=curve([[0,.036*w,.04*w,.04*w],[tS*.55,.054*w,.06*w,.058*w],[U(.12),.0585*w,.0605*w,.0605*w],[U(.42),.049*w,.0505*w,.053*w],[U(.8),.041*w,.0405*w,.043*w],[tE,.0395*v,.0365*v,.0425*v],[V(.24),.0445*v,.0405*v,.041*v],[V(.62),.0335*v,.030*v,.031*v],[V(.9),.0278*v,.0222*v,.0232*v],[1,.0285*v,.023*v,.024*v]]),
@@ -177,16 +180,17 @@ const schritte=function*(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})
     // Kurbel mit Pedal, liegt im Ursprung ihres Knochens
     cr.position.set(s*.066,BB,0);const cm=new T.Matrix4().makeTranslation(s*.066,BB,0);M.put(pipe([[0,0,0],[s*.004,.17,0]],t=>.0125-.003*t,1,8),{c:0x2a2e33,f:[.3,.6,1],b:i0+6},cm);M.put(new T.CylinderGeometry(.006,.006,.05,8).rotateZ(PI/2).translate(s*.024,.17,0),{c:0xc9ced1,f:CHROME,b:i0+6},cm);
     legs.push({s,x:lx,th,sh,ft,cr,hx:Hp.x})}
-  if(!bare)S.put(shell,{uv:1});
+  if(!bare){S.put(shell,{uv:1});o.extra?.({T,W,hull,pipe,ball,curve,range,kopf:(q,c,f=MATT)=>M.put(q,{c,f,b:2},mK),rumpf:(q,c,f=MATT)=>M.put(q,{c,f,b:1},mT)})} // extra: eigene Teile an Kopf und Rumpf
   yield;dense=dicht;
   // Haut
-  const skeleton=new T.Skeleton(bones,bones.map(q=>(q.updateMatrix(),q.matrix.clone().invert()))),dressed=(kit_,mat)=>{const q=new T.SkinnedMesh(kit_.done(true),mat);q.bind(skeleton,new T.Matrix4());q.castShadow=true;q.boundingSphere=new T.Sphere(new V3(0,1,0),1.4);B.add(q)};
+  const skeleton=new T.Skeleton(bones,bones.map(q=>(q.updateMatrix(),q.matrix.clone().invert()))),dressed=(kit_,mat)=>{const q=new T.SkinnedMesh(kit_.done(true),mat);q.bind(skeleton,new T.Matrix4());q.castShadow=true;q.boundingSphere=new T.Sphere(new V3(0,1,0),1.4);B.add(q);return q};
   const map=bare?null:yield*picture(o.big?512:256,fabric({J:rgb(J),A:rgb(A),K:rgb(K),S:rgb(skin),o,plain,baggy,top,long,W,skin,hair,beard}));if(map)map.userData.own=true;
-  B.updateMatrixWorld(true);dressed(M,paintM({map}));yield;dense=dicht;if(!bare)dressed(S,std(0xffffff,{map:trikots.texture(muster,J,A,o.big),roughness:suit?.5:.82,side:T.DoubleSide}));
+  B.updateMatrixWorld(true);const haut=dressed(M,paintM({map}));yield;dense=dicht;const hemd=bare?null:dressed(S,std(0xffffff,{map:trikots.texture(muster,J,A,o.big),roughness:suit?.5:.82,side:T.DoubleSide}));
   {const q=new T.Mesh(tailG,tailM);q.position.set(0,.7,-.27);B.add(q)}
   const pipe_=!bare&&o.pfeife?props.pfeife():null;if(pipe_){pipe_.position.set(0,-hy,-hz);torso.add(pipe_)} // Trillerpfeife am Band, hängt am Rumpf
   let ph=o.ph??rnd()*6;
   /* Emotes bewegen Rumpf, Kopf und Arme. Offene Hand, Faust und Daumen entstehen beim ersten Emote, sonst greift die Hand den Lenker */
+  const koerper={hemd,haut,becken:hips,rumpf:torso,kopf:hd,arme:arms}; // für Emotes, die auch die Kleidung ändern
   let mood='',next='',mt=0,free=false,fx=null; // fx: was sich bei einem Emote frei bewegt, etwa Konfetti
   const clear=()=>{if(!fx)return;B.remove(fx.o);drop(fx.o);fx.o.dispose?.();fx=null};
   const _hp=new V3(),_qh=new T.Quaternion(),_h=new V3(),_n=new V3(),_o=new V3(),_x=new V3(),_y=new V3(),_z=new V3(),_mm=new T.Matrix4(),_qa=new T.Quaternion(),_q0=new T.Quaternion(),
@@ -209,7 +213,7 @@ const schritte=function*(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})
       lie(a.ua,a.sx,sy,sz,ex,ey,ez,_o);lie(a.la,ex,ey,ez,_h.x,_h.y,_h.z,_o);
       const off=!!p&&v>.02,flat=off&&v>.8&&!p.fist;a.grip.scale.setScalar(off?1e-4:1);if(off)a.grip.position.copy(_h);else a.grip.position.set(a.hx,hand[1],hand[2]);a.H.visible=off;a.H.position.copy(_h);a.H.quaternion.copy(_q0);
       a.open.visible=flat;a.fist.visible=!flat;a.up.visible=!!p?.thumb&&v>.35;const n=p?.prop||'';if(n&&!a.held?.[n])a.H.add((a.held??={})[n]=props[n]());for(const q in a.held)a.held[q].visible=q===n}
-    if(fx&&fx.of!==E.fx)clear();if(E.fx){if(!fx){fx={of:E.fx,o:E.fx.make()};B.add(fx.o)}E.fx.step(fx.o,mt,w,arms.map(a=>a.H.position),hd)}};
+    if(fx&&fx.of!==E.fx)clear();if(E.fx){if(!fx){fx={of:E.fx,o:E.fx.make(koerper)};B.add(fx.o)}E.fx.step(fx.o,mt,w,arms.map(a=>a.H.position),hd,koerper)}};
   return{g,own:bike.own,hush,get busy(){return mood},
    emote(name,wait=0){if(!EMOTES[name])return;if(mood&&mt>0){next=name;mt=Math.max(mt,EMOTES[mood].len-.48)}else{mood=name;mt=-wait}}, // läuft schon eines, wird es zu Ende geführt und das neue schließt an
    step(dt,v,cad){if(mood)act(dt);ph+=cad/60*TAU*dt;for(const w of wheels)w.rotation.x+=v*dt/(AXLE*kw);b.rotation.z=Math.sin(ph)*.016;
@@ -227,7 +231,8 @@ const fabric=({J,A,K,S,o,plain,baggy,top,long,W,skin,hair,beard})=>{
       const c=lay(S,warm,.9*gauss(q,1,.1)*smooth(cs,.2,.9));return dim(c,1-.22*smooth(hem+.035-q,0,.035)-.06*gauss(q,.86,.05)*gauss(Math.abs(Math.sin(a)),.55,.2)*(cs>0?1:0)+.02*Math.sin(a*2))}
     const q=(v-.5)/.475;if(q>top){const h=q-top;let c=white;if(kind==='ringel')c=Math.floor(h/.062)%2?J:A;else if(kind==='hoch')c=h<.05?J:A;else if(kind==='mittel'&&(h>.03&&h<.065||h>.085&&h<.1))c=A;return dim(c,1-.05*(Math.floor(u*56)%2)-.14*smooth(q,.9,1))}
     const c=lay(S,warm,.9*gauss(q,0,.09)*smooth(cs,.2,.9));return dim(c,1-.2*smooth(q,top-.025,top)-.07*gauss(q,.09,.03)*smooth(cs,.3,.9)-.05*gauss(Math.sin(a),0,.12)*(cs<0?gauss(q,.3,.2):-.6*gauss(q,.35,.3)))};
-  return[[F_ARM,arm],[F_LEG,leg],[F_HEAD,headPaint(W,skin,hair,beard,o)]]};
+  const q=o.haut?(n,f)=>(u,v)=>o.haut(n,u,v,f(u,v)):(n,f)=>f; // haut: letzter Eingriff in die gemalte Textur
+  return[[F_ARM,q('arm',arm)],[F_LEG,q('bein',leg)],[F_HEAD,q('kopf',headPaint(W,skin,hair,beard,o))]]};
 const ARM_E=.319/.575;
 /* Kopf mit Frisur, Brille und Helm. mK = Kopf, mN = Hals und Rücken in Neutralhaltung */
 const buildHead=(M,{W,beard,hair,skin,accent,jersey,o,mK,mN})=>{
@@ -262,23 +267,28 @@ const buildHead=(M,{W,beard,hair,skin,accent,jersey,o,mK,mN})=>{
   // Kinnriemen liegen auf der Haut
   if(o.helmet!=='ohne')for(const s of[-1,1]){const st=(...q)=>on(pipe(q.map(([a,y,u])=>surf(s*a,y,u)),.0023,14,5),0x15181c,PLUM);st([1.12,.035,.004],[1.24,-.01,.003],[1.32,-.05,.003],[1.05,-.085,.003],[.55,-.104,.004],[0,-.1105,.004]);st([2.05,.03,.012],[1.75,-.02,.012],[1.32,-.05,.004])}
   // Augen, nur ohne Brille zu sehen
-  if(o.lens==='ohne')for(const s of[-1,1]){const x=s*.031,y=.0025,z=.0598,R_=.0128,lid=(t,rot,c,r)=>on(new T.SphereGeometry(r,16,7,0,TAU,0,t).rotateX(rot).rotateY(s*.12),c,SKIN,x,y,z);on(ball(R_,R_,R_,16),0xf3efe8,[.25,0,.7],x,y,z);
+  const clear=!!o.brille?.klar,gw=o.brille?.breit||1,gh=o.brille?.hoch||1; // Brille: Breite, Höhe, durchsichtige Gläser
+  if(o.lens==='ohne'||clear)for(const s of[-1,1]){const x=s*.031,y=.0025,z=.0598,R_=.0128,lid=(t,rot,c,r)=>on(new T.SphereGeometry(r,16,7,0,TAU,0,t).rotateX(rot).rotateY(s*.12),c,SKIN,x,y,z);on(ball(R_,R_,R_,16),0xf3efe8,[.25,0,.7],x,y,z);
    const disc=(r,c,d)=>on(new T.CircleGeometry(r,16).translate(0,0,d).rotateY(s*.03),c,[.2,0,.8],x,y,z);disc(.0058,0x5b3d26,.0131);disc(.0029,0x0c0a09,.0134);on(new T.CircleGeometry(.0011,8),0xffffff,[.2,0,1],x+.0018,y+.002,z+.0137);
    lid(1.12,.2,skin,.0141);lid(.98,-.18+PI,skin,.0139);on(new T.TorusGeometry(.0141*Math.sin(1.12),W?.0012:.0008,5,20).rotateX(PI/2).translate(0,.0141*Math.cos(1.12),0).rotateX(.2).rotateY(s*.12),0x1d1512,PLUM,x,y,z)}
   // Brille: eine gewölbte Scheibe mit Rahmen und Bügeln
-  else{const lens={orange:0xe8842a,blau:0x2a7fe0,pink:0xe0488f}[o.lens]||0x1b2128,lf=[.08,o.lens&&o.lens!=='dunkel'?.7:.55,1.25],v=[],ix=[],n=26,m=5,span=1.3,edge=[],pt=(i,h)=>{const a=(i/n-.5)*2*span,e=Math.abs(a)/span,top=.0355-.006*e*e,low=-.0165+.0185*gauss(a,0,.17)-.004*gauss(e,.45,.22)+.028*smooth(e,.62,1),y=mix(low,top,h),r=1-.35*(h-.6)**2*.25;return[Math.sin(a)*.0795*r,y,Math.cos(a)*.1045*r+.0015]};
+  if(clear){const fr=o.rahmen||'#15181c'; // zwei Fassungen mit Steg und Bügeln, die Gläser selbst bleiben unsichtbar
+   for(const s of[-1,1]){const p=[];for(let i=0;i<=18;i++){const a=i/18*TAU,c=Math.cos(a),n=Math.sin(a),e=.62,x=s*.033+Math.sign(c)*Math.abs(c)**e*.0265*gw,y=.003+Math.sign(n)*Math.abs(n)**e*.0185*gh-.002*(n<0?Math.abs(c):0);p.push([x,y,.0985-9*(Math.abs(x)-.012)**2])}
+    on(pipe(p,.0026,40,6),fr,GLOSS);const o_=s*(.033+.0265*gw);on(pipe([[o_,.01,.0985-9*(Math.abs(o_)-.012)**2],[s*.0765,.013,.05],[s*.0785,.013,.012],[s*.0775,.012,-.012],[s*.074,.004,-.034]],t=>.003-.001*t,10,6),fr,GLOSS)}
+   on(pipe([[-.0085,.007,.0985],[0,.0105,.1025],[.0085,.007,.0985]],.0024,8,6),fr,GLOSS)}
+  else if(o.lens!=='ohne'){const own=o.lens?.[0]==='#',lens=own?o.lens:{orange:0xe8842a,blau:0x2a7fe0,pink:0xe0488f}[o.lens]||0x1b2128,lf=[.08,o.lens&&o.lens!=='dunkel'?.7:.55,1.25],v=[],ix=[],n=26,m=5,span=1.3,edge=[],pt=(i,h)=>{const a=(i/n-.5)*2*span*Math.min(1,gw),e=Math.abs(a)/(span*Math.min(1,gw)),top=.0355-.006*e*e,low=-.0165+.0185*gauss(a,0,.17)-.004*gauss(e,.45,.22)+.028*smooth(e,.62,1),y=mix(low,top,h),r=1-.35*(h-.6)**2*.25;return[Math.sin(a)*.0795*r*(1+(gw-1)*.35),.0095+(y-.0095)*gh,Math.cos(a)*.1045*r+.0015]};
    for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){v.push(...pt(i,j/m));if(j<m&&i<n){const q=j*(n+1)+i;ix.push(q,q+1,q+n+1,q+1,q+n+2,q+n+1)}}
    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();M.put(g,{c:lens,f:lf,b:2},mK);
-   const fr=o.lens&&o.lens!=='dunkel'?'#f3f1ea':'#15181c',rim=[];for(let i=0;i<=n;i+=2)rim.push(pt(i,1));on(pipe(rim,.0028,26,6),fr,GLOSS);
+   const fr=o.rahmen||(o.lens&&!own&&o.lens!=='dunkel'?'#f3f1ea':'#15181c'),rim=[];for(let i=0;i<=n;i+=2)rim.push(pt(i,1));on(pipe(rim,.0028,26,6),fr,GLOSS);
    for(const s of[-1,1])on(pipe([[s*.0768,.027,.03],[s*.0785,.024,.012],[s*.0775,.02,-.012],[s*.074,.012,-.034]],t=>.0032-.001*t,6,6),fr,GLOSS)}
   if(o.helmet!=='ohne')helmet(M,{o,accent,jersey,mK})};
 
 /* Helm: innen dunkle Kappe, außen Rippen und Rand. So sind die Lüftungsschlitze echte Öffnungen */
 const helmet=(M,{o,accent,jersey,mK})=>{
-  const main=o.helm||'#f3f1ea',lightAc=['#f6f1e4','#f4f2ec'].includes('#'+new T.Color(accent).getHexString()),ac=o.helm||lightAc?jersey:accent,F=[.3,0,.7],aero=o.helmet==='aero',basic=o.helmet==='basis',DARK=0x0d0f12;
-  const dome=(X,f,r)=>{const e=Math.sqrt(Math.max(0,1-X*X)),Y=Math.cos(f)*e,Z=Math.sin(f)*e;return[X*.0925*r*(1-.1*smooth(-Z,.4,1)),.021+Y*.105*r,Z*(Z<0?(aero?.182:.143):.127)*r-.006]}; // X quer, f von vorn (+) nach hinten (−)
+  const main=o.helm||'#f3f1ea',lightAc=['#f6f1e4','#f4f2ec'].includes('#'+new T.Color(accent).getHexString()),ac=o.helm||lightAc?jersey:accent,F=[.3,0,.7],aero=o.helmet==='aero',basic=o.helmet==='basis',DARK=0x0d0f12,wd=.0925*clamp(o.helmBreit||1,.8,1.35);
+  const dome=(X,f,r)=>{const e=Math.sqrt(Math.max(0,1-X*X)),Y=Math.cos(f)*e,Z=Math.sin(f)*e;return[X*wd*r*(1-.1*smooth(-Z,.4,1)),.021+Y*.105*r,Z*(Z<0?(aero?.182:.143):.127)*r-.006]}; // X quer, f von vorn (+) nach hinten (−)
   const sheet=(fn,nu,nv,c,f=F)=>{const v=[],ix=[];for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){v.push(...fn(i/nu,j/nv));if(i<nu&&j<nv){const q=i*(nv+1)+j;ix.push(q,q+nv+1,q+1,q+1,q+nv+1,q+nv+2)}}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();M.put(g,{c,f,b:2},mK)};
-  const low=a=>{const c=Math.cos(a),b=(1-c)/2;return 1.3+.1*Math.sin(a)**2+.36*b*b},polar=(a,t,r)=>{const X=Math.sin(t)*Math.sin(a),Z=Math.sin(t)*Math.cos(a),Y=Math.cos(t);return[X*.0925*r*(1-.1*smooth(-Z,.4,1)),.021+Y*.105*r,Z*(Z<0?(aero?.182:.143):.127)*r-.006]};
+  const low=a=>{const c=Math.cos(a),b=(1-c)/2;return 1.3+.1*Math.sin(a)**2+.36*b*b},polar=(a,t,r)=>{const X=Math.sin(t)*Math.sin(a),Z=Math.sin(t)*Math.cos(a),Y=Math.cos(t);return[X*wd*r*(1-.1*smooth(-Z,.4,1)),.021+Y*.105*r,Z*(Z<0?(aero?.182:.143):.127)*r-.006]};
   const turn=u=>-u*TAU; // Umlaufsinn, damit die Außenseite außen liegt
   if(basic){sheet((u,v)=>polar(turn(u),v*low(turn(u)),1-.05*smooth(v,.94,1)),32,12,main,PLUM);sheet((u,v)=>polar(turn(u),mix(.82,.99,v)*low(turn(u)),1.007),32,2,0x3a3f44,PLUM); // schlichte Schale mit wenigen Schlitzen
    for(const[x,f0,f1]of[[0,.75,.1],[.4,.62,0],[-.4,.62,0],[.22,-.45,-1],[-.22,-.45,-1]])sheet((u,v)=>dome(x+(v-.5)*.12*Math.sin(PI*clamp(u,.04,.96)),mix(f0,f1,u),1.005),7,2,DARK,PLUM)}
@@ -327,7 +337,7 @@ const freeHand=(s,{skin,K,A,long,nude})=>{const tip=long?{c:K}:{c:skin,f:SKIN},b
 /* ================= Rad ================= */
 const buildBike=(b,{accent,jersey,frame,hy,k,o,J,A})=>{ // alles in den Maßen für 180 cm, fit() bringt es auf die Größe des Fahrers
   const{fit,kw,kx}=resize(k),bar={c:0x9aa0a4,f:[.45,.75,.45]},css=h=>'#'+new T.Color(h).getHexString();
-  const depth={basis:.02,flach:.026,mittel:.048,hoch:.068,scheibe:.068,drei:.05,sonne:.03,polar:.055}[o.wheel]||.048,ax=PI/2,X=kit(),Xl=LACQUER[o.lack]?.map&&kit(),Xb=o.band&&o.band!=='basis'&&kit(),Fr=o.lack==='gold'?0xe0ab3c:frame, // Lack und Lenkerband mit Muster brauchen eigene Stücke
+  let depth={basis:.02,flach:.026,mittel:.048,hoch:.068,scheibe:.068,drei:.05,sonne:.03,polar:.055}[o.wheel]||.048;if(o.tiefe)depth=clamp(o.tiefe,.015,.12);const ax=PI/2,X=kit(),Xl=LACQUER[o.lack]?.map&&kit(),Xb=o.band&&o.band!=='basis'&&kit(),Fr=o.lack==='gold'?0xe0ab3c:frame, // Lack und Lenkerband mit Muster brauchen eigene Stücke
    Ff={matt:[.85,0,.35],metallic:[.3,.75,1.3],gold:[.2,.95,1.5]}[o.lack]||[.24,.25,1],RUB=0x101214,CAR=0x14171a,CHR=0xc9ced1,paintF={c:Fr,f:Ff},rub={c:RUB,f:PLUM},car={c:CAR,f:CARBON},chr={c:CHR,f:CHROME},tape={c:o.tape||0x101214,f:PLUM};
   const own=finest?.frame(o.frame,{F:paintF,carbon:car,accent,hy}); // besondere Räder aus raeder.js bringen Rahmen und Gabel selbst mit
   const wheels=[-.5,.52].map((z,front)=>{const back=!front,w=kit(),fine=finest?.wheel(o.wheel,{carbon:car}),lamp=own?.ring||fine?.ring,alu=fine?.rim||(o.wheel==='basis'?{c:0x8f9498,f:[.55,.6,.45]}:o.wheel==='flach'?{c:0xaeb4b8,f:[.38,.8,.45]}:car);

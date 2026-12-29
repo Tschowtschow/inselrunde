@@ -181,7 +181,7 @@ dialog .bar{margin-top:14px}dialog .bar button{background:#f3dfbd}dialog .bar .g
 #bAccount b,#bAccount small{display:block;overflow-wrap:anywhere}#bAccount small{font-size:15px;font-weight:500}
 #bGear svg{stroke:#8b7a57}#bGear[data-state=on] svg{stroke:#17693f}#bGear[data-state=busy] svg,#bGear[data-state=lost] svg{stroke:var(--hot)}
 .face{flex:none;display:grid;place-content:center;width:46px;height:46px;border-radius:50%;background:var(--ink);color:#fff;font-size:22px;font-weight:700}
-.acc{display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:center}.acc>.bar,.acc>form,.acc>p{grid-column:1/-1}.acc>p{margin:10px 0 0}.acc b{overflow-wrap:anywhere}.acc.on .face{background:var(--sea)}
+.acc{display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:center}.acc>.bar,.acc>form,.acc>p{grid-column:1/-1}.acc>p{margin:10px 0 0}.acc b{overflow-wrap:anywhere}.acc.on .face{background:var(--sea)}#accCrew{margin-top:18px}.crewwahl{flex-wrap:wrap}.crewwahl button[aria-pressed=true]{background:var(--ink);color:#fff6e6}
 .task{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;padding:10px 0;border-top:2px solid #f3dfbd}.task small{font-size:14px}.task .pips span{flex:none}
 .task>i{display:grid;place-content:center;width:34px;height:34px;border-radius:50%;border:3px solid #f0dcb4;font-style:normal;font-weight:700}.task.done>i{background:#17693f;border-color:#17693f;color:#fff}
 .week{display:grid;grid-template-columns:repeat(7,1fr);max-width:380px;margin:0 0 12px;text-align:center}.week i{display:grid;place-content:center;width:34px;height:34px;margin:0 auto 4px;border-radius:50%;background:#f3dfbd;font-style:normal;font-weight:700}.week .ok i{background:#17693f;color:#fff}.week .now{font-weight:700}.week .now i{outline:3px solid var(--ink);outline-offset:2px}
@@ -489,7 +489,8 @@ body.garage #hud{visibility:hidden}
   <p>Jeder Account hat eigene Fahrten, Bestzeiten, Münzen, Einstellungen und eine eigene Strava-Anmeldung. Alles bleibt in diesem Browser.</p>
   <div id="accList"></div>
   <h3>Neuer Account</h3><form id="accNew"><label class="wide">Name<input id="accName" type="text" maxlength="24" autocomplete="off"></label><div class="bar" style="margin-top:0"><button class="go">Anlegen und wechseln</button></div></form>
-  <p id="accMsg" role="status" style="margin:12px 0 0"></p></dialog>
+  <p id="accMsg" role="status" style="margin:12px 0 0"></p>
+  <details id="accCrew"><summary>Crew</summary><div id="crewBox"></div></details></dialog>
 <dialog id="garage" aria-label="Fahrer und Rad anpassen"><div class="gp">
   <header><div class="gh"><h2 id="gTitle" tabindex="-1" autofocus></h2><p id="gPurse"></p><button id="gOther"></button><button data-close class="x" aria-label="Schließen">✕</button></div><div class="tabs" id="gTabs" role="tablist"></div><dl id="gStats"></dl></header>
   <div id="gBody" role="tabpanel"></div><div id="gBuy" hidden><p id="gBuyText" role="status"></p><button id="gBuyGo" class="go"></button></div></div></dialog>
@@ -514,8 +515,8 @@ body.garage #hud{visibility:hidden}
 <script src="aufgaben.js?v=20270102b"></script>
 <script src="jochen.js?v=20270102b"></script>
 <script src="emotes.js?v=20270102b"></script>
-<script src="raeder.js?v=20270102b"></script>
-<script src="fahrer.js?v=20270102b"></script>
+<script src="raeder.js?v=20270103a"></script>
+<script src="fahrer.js?v=20270103a"></script>
 <script src="radladen.js?v=20270102b"></script>
 <script src="album.js?v=20270102b"></script>
 <script src="publikum.js?v=20270102b"></script>
@@ -536,10 +537,10 @@ body.garage #hud{visibility:hidden}
 <script src="formkurve.js?v=20270102b"></script>
 <script src="leistungskurve.js?v=20270102b"></script>
 <script src="loeschen.js?v=20270102b"></script>
-<script src="karriere.js?v=20270102b"></script>
+<script src="karriere.js?v=20270103a"></script>
 <script src="ereignisse.js?v=20270102b"></script>
 <script src="treffen.js?v=20270102b"></script>
-<script src="freunde.js?v=20270102b"></script>
+<script src="freunde.js?v=20270103a"></script>
 <script src="workouts.js?v=20270102b"></script>
 <script src="ftptest.js?v=20270102b"></script>
 <script src="mitwachsen.js?v=20270102b"></script>
@@ -548,6 +549,7 @@ body.garage #hud{visibility:hidden}
 <script src="auswahl.js?v=20270102b"></script>
 <script src="bedienung.js?v=20270102b"></script>
 <script src="tempogruppe.js?v=20270102b"></script>
+<script src="crew.js?v=20270103a"></script>
 <script>
 {
 const $=i=>document.getElementById(i), T=self.THREE;
@@ -2122,7 +2124,7 @@ function enter(b,near=330){ // als neuer Fahrer auf die Straße kommen
     if(duo&&!pal)b.w=clamp(far.w*(b.kg+9)/(far.kg+9)*chance(.96,1.06),60,360);b.d=Math.min(farthest(),duo?far.d+5:Math.max(ride.d+near,far?far.d:0)+chance(30,130));b.v=duo?far.v:pace(b.w,b.kg+9,.32,slope(b.d))}
   b.x=b.lane}
 function gather(){ // Aufstellung am Start: ein lockeres Feld, das sich nach und nach sortiert
-  wertung?.reset();career?.reset();dropDuel();events?.drop();clearCome();form.w=live.trainer?150:Math.max(80,cfg.watt);
+  wertung?.reset();career?.reset();mannschaft?.reset();dropDuel();events?.drop();clearCome();form.w=live.trainer?150:Math.max(80,cfg.watt);
   const front=2+(Math.random()*3|0),near=front+1+(Math.random()*2|0);let ahead=0,back=-4; // zwei bis vier vor dir, einer oder zwei dahinter
   BOTS.forEach(b=>{friends?.plain(b);b.d=-1e9;shed(b)}); // erst alle zurück in den Fundus, dann neu verteilen
   BOTS.forEach((b,i)=>{if(i>=near)return enter(b,60);recast(b);christen(b);strength(b,form.w*chance(.7,1.3));if(i<2)friends?.join(b,.7)?.();b.d=ride.d+(i<front?ahead+=chance(4,6.5):back-=chance(4.5,6.5));b.x=i%2?b.lane:LEFT+.1;b.v=Math.max(5,ride.v)});
@@ -2131,13 +2133,13 @@ function gather(){ // Aufstellung am Start: ein lockeres Feld, das sich nach und
 const mine_={d:0,v:0,x:1.5}; // du, aus Sicht der anderen
 const LEFT=.45; // weiter links fährt niemand, der in deine Richtung unterwegs ist. Die Mittellinie liegt bei 0
 let alone=0;
-const held=b=>b===duel?.b||!!career?.holds(b)||!!events?.holds(b); // fährt gerade Sprint, Duell, Etappe oder Zufallsereignis und wird dort gesteuert
-const quiet=()=>!pack?.nah&&!duel&&!career?.busy&&!events?.busy&&!friends?.busy; // weder Sprint noch Duell, Etappe oder Zufallsereignis fragt oder läuft
+const held=b=>b===duel?.b||!!career?.holds(b)||!!events?.holds(b)||!!mannschaft?.holds(b); // fährt gerade Sprint, Duell, Etappe oder Zufallsereignis und wird dort gesteuert
+const quiet=()=>!pack?.nah&&!duel&&!career?.busy&&!events?.busy&&!friends?.busy&&!mannschaft?.da; // weder Sprint noch Duell, Etappe oder Zufallsereignis fragt oder läuft
 /* Solange eine Tempogruppe in Sicht ist, gehört ihr die Straße. Die Mitfahrer warten außer Sicht, wer gerade zu sehen ist, fährt erst weg */
 const warteBots=(on,alle)=>{for(const b of BOTS)if(on&&!b.weg&&!b.own&&(alle||!seen(b)||Math.abs(b.d-ride.d)<60)){friends?.plain(b);b.weg=true;b.on=b.skip=null;b.d=-1e9;b.v=0;b.r.g.visible=false;b.dot.style.display='none'}else if(!on&&b.weg)lossBot(b)};
 const lossBot=b=>{b.weg=false;b.dot.style.display='';enter(b)},lossBots=()=>{for(const b of BOTS)if(b.weg)lossBot(b)};
 function mates(dt,w){
-  form.w+=(w-form.w)*Math.min(1,dt/30);mine_.d=ride.d;mine_.v=ride.v;const jo=career?.beside?.b; // Jochen braucht den Platz links neben dir, wer in deinem Windschatten fährt, macht ihm Platz
+  form.w+=(w-form.w)*Math.min(1,dt/30);mine_.d=ride.d;mine_.v=ride.v;const jo=career?.beside?.b||mannschaft?.neben; // Jochen oder jemand aus der Crew braucht den Platz links neben dir, wer in deinem Windschatten fährt, macht ihm Platz
   for(const b of BOTS){
     if(held(b)||b.weg)continue;
     let o=null,gap=1e9;for(const q of[mine_,...BOTS])if(q!==b){const g=q.d-b.d;if(g>0&&g<gap){gap=g;o=q}}
@@ -2161,7 +2163,7 @@ function reroute(d){ // Ab d führt der Weg jetzt woanders hin: wer schon weiter
   events?.reroute(d);
   if(duel&&duel.goal>d){dropDuel();say('Du bist abgebogen, der Sprint fällt aus.')}
   for(const b of COME)if(b.on&&b.d>d)leave(b);
-  career?.reroute(d);
+  career?.reroute(d);mannschaft?.reroute(d);
   for(const b of BOTS)if(b.d>d&&!held(b)&&!b.weg)enter(b);
 }
 const seen=b=>{const g=b.d-ride.d;return !garage&&g>-30&&g<320&&(!lobby||Math.abs(g)>9)&&!(course&&(b.d<0||b.d>course.len))};
@@ -2196,6 +2198,7 @@ await breathe();
    Der Sprint startet genau am Ortsschild. Ziel ist das Schild am Ortsausgang, wenn es passend nah liegt, sonst ein Bogen nach 300 m.
    Der Gegner hat dein Gewicht und deinen Luftwiderstand, es zählen also Watt und Windschatten. Seine Leistung richtet sich nach deinen letzten Sprints. */
 const ASK_S=12, SHIRT=5; // Sekunden zum Antworten; Siege bis zum Ortsschild-Trikot
+let mannschaft=null; // Begegnungen mit der Crew, siehe crew.js
 let pack=null; // Tempogruppe, siehe tempogruppe.js
 let events=null; // Zufallsereignisse, siehe ereignisse.js
 let duel=null, lookT=0, asked=-1e9, askedAt=-1e9, chalkT=0; // asked: Meter des zuletzt geprüften Schilds; askedAt: Fahrzeit der letzten Frage
@@ -2700,11 +2703,11 @@ const tick=dt=>{
   const goal=paused?null:workTick(dt,cad)??holdTick(dt,cad);if(!paused){const k=Math.min(1,dt/3);evenW+=(w-evenW)*k;evenK+=(1-evenK)*k}if(!live.trainer&&goal!==null)w=goal; // ohne Trainer fährt die Vorgabe mit
   if(!live.trainer&&w)w+=Math.sin(now/900)*4+Math.sin(now/370)*3;
   if(work&&!paused)tally(dt,w);
-  tailor(dt);
+  tailor(dt);mannschaft?.bau(lobby||paused);
   if(!paused&&friends?.hold){ride.v=0;me.step(dt,0,0)} // an der Startlinie, siehe treffen.js
   else if(!paused){
     ride.t+=dt;ride.lapT+=dt;if(live.trainer)ride.lapReal+=dt;
-    const draft=BOTS.some(o=>o.d-ride.d>1.5&&o.d-ride.d<7&&o!==career?.beside?.b)||friends?.draft()?.72:1;
+    const draft=BOTS.some(o=>o.d-ride.d>1.5&&o.d-ride.d<7&&o!==career?.beside?.b&&o!==mannschaft?.neben)||friends?.draft()?.72:1;
     const wind=Math.min(draft,pack?.sog??1);ride.skill=!!career?.skilled;if(ride.skill){ride.lapSkill=true;(ride.echt??={v:ride.v,d:ride.d,up:ride.up}).skill=true}
     const z=powerups?.tick(dt,w,grade);if(z){ride.lapKraft=true;(ride.echt??={v:ride.v,d:ride.d,up:ride.up}).kraft=true}
     const power=w*(ride.skill?career.boost(w,grade):1)*(z?.power||1)+(z?.pull||0);
@@ -2718,7 +2721,7 @@ const tick=dt=>{
     if(course){if(ride.d>=course.len)finish('Strecke geschafft: '+course.name+' in '+lapDone())}
     else if(Math.floor(was/LEN)<Math.floor(ride.d/LEN))say('Runde in '+lapDone(),7000)
     if(!course)for(const[n,d]of way.marks)if(was%LEN<d&&ride.d%LEN>=d&&!berge?.busy)say(n+' geschafft. Jetzt rollen lassen!');
-    if(dt>0){pack?.tick(dt,w);mates(dt,w);oncoming(dt);duelTick(dt,w,was);career?.tick(dt,w,was);if(events)try{events.tick(dt,w)}catch(e){console.error('Zufallsereignisse:',e);events=null;forced=null;$('event').hidden=true}}for(const b of BOTS)if(seen(b))b.r.step(dt,b.v,b.v<1||slope(b.d)<-3?0:82);else if(b.r.busy)b.r.hush();
+    if(dt>0){pack?.tick(dt,w);mates(dt,w);oncoming(dt);duelTick(dt,w,was);career?.tick(dt,w,was);if(mannschaft)try{mannschaft.tick(dt)}catch(e){console.error('Crew:',e);mannschaft=null}if(events)try{events.tick(dt,w)}catch(e){console.error('Zufallsereignisse:',e);events=null;forced=null;$('event').hidden=true}}for(const b of BOTS)if(seen(b))b.r.step(dt,b.v,b.v<1||slope(b.d)<-3?0:82);else if(b.r.busy)b.r.hush();
     me.step(dt,ride.v,cad);
     if(live.trainer&&!ride.test)ride.real+=dt;
     ziele?.tick(dt,cad);
@@ -2732,6 +2735,7 @@ const tick=dt=>{
   const rock=paused?0:Math.min(1,ride.v/5);
   put(me,ride.d,1.5,bend(ride.d,ride.v)*rock);for(const b of BOTS)if(b.r.g.visible=seen(b)){put(b.r,b.d,b.x,bend(b.d,b.v)*rock);b.body.at=now}
   for(const b of COME)if(b.r)if(b.r.g.visible=b.on&&!lobby&&b.d-ride.d<300){face(b);b.body.at=now}
+  mannschaft?.male(paused?0:dt,rock,!lobby&&!garage);
   const p=me.g.position;dirAt(ride.d,Rt);
   if(lobby){const a=.6+(still?0:Math.sin(now/11000)*.3);want.set(p.x+Math.sin(a)*5.2,p.y+1.7,p.z+Math.cos(a)*5.2);want.y=Math.max(want.y,ground(want.x,want.z)+.8);wl.copy(p);wl.y+=.8} // Startseite: langsam vor dem Fahrer hin und her, das Starttor bleibt aus dem Bild
   else if(cam===0){at(ride.d-6.2,want);want.x-=Rt.z*2;want.z+=Rt.x*2;want.y+=2.35;at(ride.d+9,wl);wl.x-=Rt.z*.7;wl.z+=Rt.x*.7;wl.y+=1.1}
@@ -2860,6 +2864,16 @@ friends=self.freunde?.({bots:BOTS,clock,tours:()=>TOURS,table:(...a)=>charts.tab
  go(p,d,v){const[r,i,dir]=nearRoad(p,d),k=i-2*dir;rideFree(r,r.closed?(k+r.N)%r.N:clamp(k,0,r.N-1),dir);ride.v=Math.max(5,v);if(lobby)$('sGo').click()}, // freie Fahrt ein paar Meter hinter dem Freund
  get me(){return me},get paused(){return paused},get lobby(){return lobby},get garage(){return garage},get course(){return course},get zoom(){return zoom},get watt(){return shownW},get cad(){return pedal}})||null;
 if(friends){const own=emote;emote=n=>{own(n);friends?.emote(n)}}self.__sim.friends=friends;if(friends?.saved().length)gather(); // gemerkte Freunde schon beim ersten Start dabei
+/* Die Crew liegt in crew.js. Fehlt die Datei oder ist niemand angemeldet, sind nur die üblichen Mitfahrer unterwegs */
+if(self.crew){
+ mannschaft=self.crew.unterwegs({ride,bots:BOTS,slope,push,seen,held,say,plain:b=>friends?.plain(b),release:b=>career?career.release(b):0,
+  runde:()=>!course&&way!==roam?LEN:0,ende:()=>course?course.len-30:way===roam?pathEnd()-60:1/0,
+  frei:()=>!!career&&quiet()&&!work?.test&&!ride.test&&!lobby&&!career.beside?.b&&!document.querySelector('dialog[open]'),
+  gesperrt:()=>!!pack?.nah||!!career?.racing||!!friends?.busy,ruhig:()=>!duel,online:()=>friends?.crew()||[],
+  add:g=>S.add(g),warm:r=>{r.g.traverse(o=>{for(const m of[].concat(o.material||[]))if(m.map)R.initTexture(m.map)});R.compileAsync?.(r.g,C,S).catch(()=>{})}, // Texturen und Materialien vorbereiten, damit das erste Bild nicht stockt
+  stelle:(r,d,x,dreh,v)=>{const s=Math.cos(dreh);put(r,d,x,bend(d,v)*s);r.g.rotation.y+=dreh;r.g.rotation.x*=s}});
+ self.crew.lade({rider,trikots,finest,EMOTES,props:things,bau:{T,PI,clamp,mix,smooth,std,tex,paint},neu:()=>{mannschaft?.reset();friends?.hallo()}});
+ self.__sim.crew=self.crew;self.__sim.mannschaft=mannschaft}
 restart=keepWork=>{const plan=keepWork===true&&work?.plan;stopWork();hold=null;evenW=evenK=0;keepRide();Object.assign(ride,{d:0,v:5,t:0,up:0,lapT:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[],climbs:[],trainings:[],test:false,echt:null,skill:false,lapSkill:false,kraft:false,lapKraft:false,zug:false});if(!course&&way===roam)isle.free(...depart);gather();first=true;logT=0;if(plan)startWork(plan);setPause(false)};
 $('bCam').onclick=()=>{cam=(cam+1)%3;first=true};
 
@@ -3637,7 +3651,8 @@ function showAccounts(open={}){ // open: {id, what:'name'|'weg'}, der Account, d
     return row}));
   if(underway()&&!open.id)$('accMsg').textContent='Beim Wechseln endet deine angefangene Fahrt.'+(ride.real>=60?' Sie bleibt unter „Fahrten“ gespeichert.':'');
 }
-$('bAccount').onclick=()=>{showAccounts();$('accName').value='';$('dAccounts').showModal();$('dAccounts').scrollTop=0};
+const showCrew=()=>{if($('accCrew').hidden=!self.crew||!crypto.subtle)return;$('crewBox').replaceChildren(self.crew.kasten(showCrew))};
+$('bAccount').onclick=()=>{showAccounts();showCrew();$('accName').value='';$('dAccounts').showModal();$('dAccounts').scrollTop=0};
 $('accNew').onsubmit=e=>{e.preventDefault();accTry(()=>{const id=accounts.create($('accName').value);
   if(strava.relay)try{localStorage.setItem(accounts.keyOf(id,'inselrunde-strava'),JSON.stringify({relay:strava.relay}))}catch{} // der Vermittler gilt fürs Gerät, die Anmeldung nicht
   return goTo(id)})};

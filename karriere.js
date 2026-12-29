@@ -89,7 +89,7 @@ const story=liga&&self.kampagne?.({...api,skill,CAST,GUEST,state:()=>k,keep,tour
 const races=tour&&self.rennen?.({...api,skill,CAST,state:()=>k,keep,tour,power:id=>k.r[id].w,ftp:()=>k.ftp,stage,paint:()=>paint(),done,only:()=>{tour.armed=null;if(story)story.armed=null},
  go:q=>{$('dCareer').close();api.rideTour(q)},show:()=>api.hold(()=>show_('','Rennen'))});
 /* Jochen fährt in harten Phasen ab und zu neben dir, siehe jochen.js */
-const jochen=self.jochen?.cast,beside=jochen&&self.jochen.begleiter?.({cfg,ride,slope,bots:BOTS,work:api.work,funk:(...a)=>story?.funk(...a),leise:()=>story?.leise!==false,frei:()=>!duel&&api.quiet(),stoert:()=>!!duel||!!tour?.now||!!story?.run||!!races?.hunt||api.voll(),
+const jochen=self.jochen?.cast,beside=jochen&&self.jochen.begleiter?.({cfg,ride,slope,bots:BOTS,work:api.work,funk:(...a)=>story?.funk(...a),leise:()=>story?.leise!==false,frei:()=>!duel&&api.quiet(),stoert:()=>self.crew?.ich?.id==='jochen'||!!duel||!!tour?.now||!!story?.run||!!races?.hunt||api.voll(),
  pfeifen(){for(const q of self.jochen.pfiff)sound.tone(...q);const r=beside.b?.r;if(r&&!r.busy)r.emote('pfeife')},
  leihen(){const alt=BOTS.find(b=>b.rival==='jochen');if(alt){if(api.seen(alt))return null;release(alt)}const b=BOTS.filter(b=>!b.own&&!b.weg&&!api.seen(b)&&!api.held(b)).sort((p,q)=>p.d-q.d)[0];if(!b)return null;api.plain?.(b);swap(b,jochen);b.on=b.skip=null;b.kg=jochen.kg;return b},
  loslassen(b,w){if(!w){release(b);b.d=ride.d-999;return}b.on=b.skip=null;b.cool=60;b.lane=2.4;b.w=clamp(w,60,360)}})||null;
