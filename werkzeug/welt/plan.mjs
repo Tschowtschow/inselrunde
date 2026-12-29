@@ -43,6 +43,10 @@ export const STRASSEN=[
  /* tief: Tunnel am Meeresgrund, der Weg folgt genau den Punkten */
  {id:'tunnel',name:'Glastunnel',from:['tunnelost','ring',-800,1870],via:[[-1200,2120],[-2200,2250],[-3400,1900],[-4700,1300],[-6000,2200],[-7600,1900],[-9200,2050],[-10500,2300]],to:['tunnelwest','lagune',-12100,2400],tief:-28},
  {id:'riffbogen',name:'Riffbogen',from:['riffost','tunnel',-4500,1400],via:[[-4500,300],[-5700,-600],[-7200,-100],[-7800,900]],to:['riffwest','tunnel',-7500,1900],tief:-28},
+ {id:'tangwald',name:'Tangwaldweg',from:['tangost','tunnel',-3550,1800],via:[[-3350,2900],[-4200,4000],[-5700,4450],[-7000,4150],[-7950,3300]],to:['tangwest','tunnel',-8700,1960],tief:-27},
+ {id:'saeulen',name:'Säulenstraße',from:['saeulennord','tunnel',-6050,2200],via:[[-6250,2900],[-5800,3650]],to:['saeulensued','tangwald',-5750,4450],tief:-29},
+ {id:'tiefsee',name:'Tiefseegraben',from:['tiefost','riffbogen',-5900,-620],via:[[-6000,-1200],[-7300,-1650],[-8600,-1000],[-8800,0]],to:['tiefwest','riffbogen',-7780,750],tief:-43},
+ {id:'wrackweg',name:'Wrackweg',from:['wracksued','tunnel',-2750,2130],via:[[-2850,1000],[-3300,-200],[-4000,-750]],to:['wracknord','riffbogen',-4950,-230],tief:-30},
  {id:'surreyweg',name:'Hügelweg',from:['surreysued','suedstrasse',900,5900],via:[[-1200,6200],[-2650,4700],[-1900,3150]],to:['surreynord','suedstrasse',1250,3400]},
  {id:'oststrasse',name:'Oststraße',from:['ostende','feuer',4690,1350],via:[[5150,2200],[5500,4000],[9000,4300],[12900,3300]],to:['ostkai','canyon',15900,900]},
  {id:'flandernweg',name:'Feldweg nach Flandern',from:['sachsenhausen','mainring',9700,-6014],via:[[9700,-3700],[12000,-2900]],to:['flandernost','morgen',13300,-1800]},
