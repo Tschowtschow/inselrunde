@@ -1,5 +1,5 @@
 /* Leistungstest aus den Einstellungen. Die Kamera fährt an festen Orten ein Stück mit, die Fahrt selbst steht still, nichts davon wird gezählt.
-   Kurz: vier Orte mit den Einstellungen, die gerade gelten. Gründlich: elf Orte, und das auf fünf Grafikstufen von sparsam bis Ultra.
+   Kurz: vier Orte mit den Einstellungen, die gerade gelten. Gründlich: dreizehn Orte, und das auf fünf Grafikstufen von sparsam bis Ultra.
 
    Zwischenstände liegen in localStorage. Stürzt die App auf einer hohen Stufe ab, steht nach dem Neustart trotzdem da, was bis dahin gemessen wurde und wo es endete.
    Die eigenen Einstellungen bleiben unberührt: leistung.vorgabe gilt nur, solange der Test läuft.
@@ -11,7 +11,10 @@ const KEY='rennrad-test',warte=ms=>new Promise(ok=>setTimeout(ok,ms));
 /* id: Straße. d: Meter oder Anteil der Straße, 'osterhaven': am Ort. v: Tempo in m/s. gruppe: großes Feld davor. nacht, wetter: sonst ist es heiter und Mittag */
 const KURZ=[{name:'Hafenstadt',id:'ring',d:0},{name:'Wald',id:'ring',d:.7},{name:'Osterhaven',id:'kueste',d:'osterhaven'},{name:'Nordland',id:'nord',d:.4}];
 const ORTE=[{name:'Hafenstadt',id:'ring',d:0},{name:'Osterhaven',id:'kueste',d:'osterhaven'},{name:'Riesenwald',id:'wald',d:22900},{name:'Pilzwald',id:'wald',d:7600},{name:'Kegelberge',id:'kegel',d:20100},{name:'Fjordküste',id:'kueste',d:34350},
- {name:'Unterwasser',id:'riffbogen',d:.5},{name:'Frankfurt',id:'mainring',d:1950},{name:'Große Gruppe',id:'ring',d:15250,gruppe:true},{name:'Schnelle Abfahrt',id:'kegel',d:8300,v:22,dauer:6},{name:'Frankfurt, Nacht und Regen',id:'mainring',d:700,nacht:true,wetter:'regen'}];
+ {name:'Unterwasser',id:'riffbogen',d:.5},{name:'Frankfurt',id:'mainring',d:1950},{name:'Große Gruppe',id:'ring',d:15250,gruppe:true},{name:'Schnelle Abfahrt',id:'kegel',d:8300,v:22,dauer:6},{name:'Frankfurt, Nacht und Regen',id:'mainring',d:700,nacht:true,wetter:'regen'},
+ {name:'Herbsthügel',id:'hirsch',d:200,neu:true},{name:'Hochpass',id:'stelvio',d:10800,neu:true}];
+/* neu: Diese Orte kamen mit Phase 2 dazu und stehen deshalb am Schluss. Der Schnitt im Bericht rechnet ohne sie, so bleibt er mit älteren Ergebnissen vergleichbar */
+const NEU=new Set(ORTE.filter(o=>o.neu).map(o=>o.name)),ALT=ORTE.length-NEU.size;
 /* [Name, [Detailtiefe, Sichtweite, Auflösung]], Nummern wie in leistung.js. Von unten nach oben: Kommt das Gerät nicht mehr mit, sind die unteren Stufen schon gemessen */
 const STUFEN=[['Gering',[0,0,0]],['Mittel',[1,2,2]],['Hoch',[2,3,3]],['Sehr hoch',[3,4,4]],['Ultra',[4,4,5]]];
 const RUHE=1.5,LADEN=9,MESSEN=4,ZU_LANGSAM=8; // Sekunden: mindestens einschwingen, höchstens auf die Gegend warten, messen. Unter so vielen Bildern je Sekunde endet der Test
@@ -35,7 +38,7 @@ const miss=async(o,aus)=>{for(;;){
  L.beginn();const a=performance.now();while(!stop()&&performance.now()-a<(o.dauer||MESSEN)*1000)await warte(100);
  const m=L.ende();if(aus())return null;if(weg)continue;return m&&{name:o.name,...m,laden:a-t,...api.zahlen()}}};
 let wach=null;const bleibWach=async()=>{try{wach=await navigator.wakeLock.request('screen')}catch{}},sichtbar=()=>{if(!document.hidden)bleibWach()};
-const lauf=async(gross,zeigen,abbruch)=>{const aus=()=>abbruch()||api.dunkel(),s={gross,version:await L.kennung(),stufen:[],laeuft:''},orte=gross?ORTE:KURZ,liste=gross?STUFEN:[['',null]],n=orte.length*liste.length;let i=0;
+const lauf=async(gross,zeigen,abbruch)=>{const aus=()=>abbruch()||api.dunkel(),s={gross,orte:gross?ORTE.length:KURZ.length,version:await L.kennung(),stufen:[],laeuft:''},orte=gross?ORTE:KURZ,liste=gross?STUFEN:[['',null]],n=orte.length*liste.length;let i=0;
  L.testet=true;api.anfang();await bleibWach();document.addEventListener('visibilitychange',sichtbar);
  try{for(const[name,werte]of liste){L.vorgabe=werte;const q={name,zeile:L.zeile(),bild:'',orte:[]};s.stufen.push(q);
    for(const o of orte){zeigen(++i,n,name,o.name);s.laeuft=[name,o.name].filter(Boolean).join(', ');if(gross)merke(s);
@@ -49,13 +52,13 @@ const lauf=async(gross,zeigen,abbruch)=>{const aus=()=>abbruch()||api.dunkel(),s
 /* ================= Auswerten ================= */
 const ENDE={langsam:'Beendet, weil es ab hier zu langsam wurde: ',grafik:'Das Gerät hat die Grafik abgeschaltet bei: ',abbruch:'Abgebrochen bei: '},
  schluss=s=>s.laeuft?(ENDE[s.ende]||'Die App wurde beendet bei: ')+s.laeuft+'.':'';
-const flott=q=>q.orte.every(m=>m.fps>=50),schnitt=q=>mittel(q.orte.map(m=>m.fps)),schwach=q=>q.orte.reduce((a,b)=>b.fps<a.fps?b:a);
+const flott=q=>q.orte.every(m=>m.fps>=50),schnitt=q=>{const l=q.orte.filter(m=>!NEU.has(m.name));return mittel((l.length?l:q.orte).map(m=>m.fps))},schwach=q=>q.orte.reduce((a,b)=>b.fps<a.fps?b:a);
 const satz=s=>{if(!s.gross){const f=schnitt(s.stufen[0]),ziel=L.jetzt.fps===30?27:50;return(f>=ziel?'Läuft flüssig':f>=ziel*.6?'Läuft brauchbar, aber nicht ganz flüssig':'Läuft zu langsam')+`, im Schnitt ${zahl(f)} Bilder pro Sekunde.`+(f<ziel&&L.selbst()?' Stell alles auf „Automatisch“, dann wird die Grafik angepasst.':'')}
- const fertig=s.stufen.filter(q=>q.orte.length===ORTE.length);let gut=null;for(const q of fertig){if(!flott(q))break;gut=q}
+ const fertig=s.stufen.filter(q=>q.orte.length===(s.orte||ALT));let gut=null;for(const q of fertig){if(!flott(q))break;gut=q}
  return gut?gut.name==='Ultra'?'Läuft überall flüssig, auch auf Ultra.':'Läuft überall flüssig'+(gut.name==='Gering'?', aber nur auf der Stufe':' bis zur Stufe')+' „'+gut.name+'“.':fertig.length?'Schon auf der Stufe „Gering“ gibt es Orte unter 50 Bildern pro Sekunde. Am langsamsten: '+schwach(fertig[0]).name+'.':'Der Test kam nicht über die erste Stufe hinaus.'};
 const zeile=m=>`${m.name}: ${zahl(m.fps)} Bilder/s, 95 % unter ${zahl(m.p95)} ms, längstes ${zahl(m.max)} ms, Rechnen ${zahl(m.js,1)} ms${m.gpu?', Zeichnen '+zahl(m.gpu,1)+' ms':''}, ${zahl(m.dreiecke/1000)} Tsd. Dreiecke, ${m.aufrufe} Aufrufe`;
 const text=s=>{const[kopf,fuss]=L.rahmen(s.version||'älterer Stand, ohne Kennung gemessen');return[...kopf,
- ...s.stufen.flatMap(q=>[...s.gross?['',`== ${q.name}: im Schnitt ${zahl(schnitt(q))} Bilder/s, am wenigsten ${zahl(schwach(q).fps)} (${schwach(q).name})`,q.zeile+', gezeichnet '+q.bild]:['Gezeichnet: '+q.bild],...q.orte.map(zeile)]),...s.gross?['']:[],...schluss(s)?[schluss(s)]:[],...fuss].join('\n')};
+ ...s.stufen.flatMap(q=>[...s.gross?['',`== ${q.name}: im Schnitt ${zahl(schnitt(q))} Bilder/s${q.orte.some(m=>NEU.has(m.name))?` (die ersten ${ALT} Orte, wie früher)`:''}, am wenigsten ${zahl(schwach(q).fps)} (${schwach(q).name})`,q.zeile+', gezeichnet '+q.bild]:['Gezeichnet: '+q.bild],...q.orte.map(zeile)]),...s.gross?['']:[],...schluss(s)?[schluss(s)]:[],...fuss].join('\n')};
 const tabelle=s=>{const art=f=>f>=50?'gut':f>=30?'geht':'lahm',kopf=el('tr',{},el('th',{textContent:'Ort',scope:'col'}),...s.stufen.map(q=>el('th',{textContent:q.name,scope:'col'})));
  return el('table',{},el('caption',{textContent:'Bilder pro Sekunde, 60 ist das Höchste'}),el('thead',{},kopf),el('tbody',{},...ORTE.filter(o=>s.stufen.some(q=>q.orte.some(m=>m.name===o.name))).map(o=>el('tr',{},el('th',{textContent:o.name,scope:'row'}),
   ...s.stufen.map(q=>{const m=q.orte.find(m=>m.name===o.name);return el('td',m?{textContent:zahl(m.fps),className:art(m.fps)}:{textContent:'–'})})))))};
@@ -70,7 +73,7 @@ return{einstellungen(box){
   if(s?.stufen.length)zeige(s);else msg.textContent='Der Test wurde abgebrochen.';(gross?lang:kurz).focus();msg.scrollIntoView({block:'nearest'})};
  kurz.onclick=()=>start(false);lang.onclick=()=>start(true);
  copy.onclick=async()=>{try{await navigator.clipboard.writeText(out.textContent);copy.textContent='Kopiert'}catch{mehr.open=true;getSelection().selectAllChildren(out);copy.textContent='Markiert, bitte selbst kopieren'}setTimeout(()=>copy.textContent='Ergebnis kopieren',2500)};
- box.append(el('p',{},el('b',{textContent:'Leistung testen'}),el('small',{textContent:'Der gründliche Test fährt elf Orte auf fünf Grafikstufen ab. Danach gelten wieder deine Einstellungen.'})),el('div',{className:'bar'},kurz,lang),msg,tab,el('div',{className:'bar'},copy),mehr);
+ box.append(el('p',{},el('b',{textContent:'Leistung testen'}),el('small',{textContent:'Der gründliche Test fährt dreizehn Orte auf fünf Grafikstufen ab. Danach gelten wieder deine Einstellungen.'})),el('div',{className:'bar'},kurz,lang),msg,tab,el('div',{className:'bar'},copy),mehr);
  const alt=lies();if(alt?.stufen.some(q=>q.orte.length)){alt.stufen=alt.stufen.filter(q=>q.orte.length);zeige(alt,'Dein letzter gründlicher Test:')}
 }}};
 }
