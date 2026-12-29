@@ -41,12 +41,13 @@ const erbe=alt=>{if(st)return;st={};if(alt==='spar'){wahl.takt=0;wahl.detail=2}e
 
 /* Blieb beim letzten Mal eine Marke stehen, ist der Tab mitten im Spiel abgestürzt, meist weil der Speicher nicht reichte. Dann geht es zwei Stufen tiefer weiter */
 let sturz=false,laeuft=false;const rest=lies(sessionStorage,MARKE);
-const mark=()=>{if(!document.hidden)leg(sessionStorage,MARKE,{q})},ab=()=>{try{sessionStorage.removeItem(MARKE)}catch{}};
+const mark=()=>{if(!document.hidden)leg(sessionStorage,MARKE,{q,test:testet})},ab=()=>{try{sessionStorage.removeItem(MARKE)}catch{}};
 addEventListener('pagehide',ab);document.addEventListener('visibilitychange',()=>document.hidden?ab():laeuft&&mark());
 
 /* ================= Gültige Werte ================= */
 const jetzt={detail:3,weite:4300,schaerfe:1,fps:60};let hoeren=()=>{};
-const rechne=()=>{const s=LEITER[q??6],w=k=>wahl[k]==='auto'?s[['detail','weite','schaerfe'].indexOf(k)]:wahl[k],fein=coarse?1.4:1; // Handys haben sehr feine Bildschirme, dort wirkt dieselbe Auflösung sonst unscharf
+let vorgabe=null,testet=false; // Der Leistungstest gibt Stufen vor, ohne die eigene Auswahl zu ändern. Solange er läuft, regelt die Automatik nicht
+const rechne=()=>{if(vorgabe)return{detail:vorgabe[0],weite:WEITE[vorgabe[1]][1],schaerfe:Math.min(devicePixelRatio||1,SCHARF[vorgabe[2]][1]*(coarse?1.4:1)),fps:60};const s=LEITER[q??6],w=k=>wahl[k]==='auto'?s[['detail','weite','schaerfe'].indexOf(k)]:wahl[k],fein=coarse?1.4:1; // Handys haben sehr feine Bildschirme, dort wirkt dieselbe Auflösung sonst unscharf
  return{detail:w('detail'),weite:WEITE[w('weite')][1],schaerfe:Math.min(devicePixelRatio||1,SCHARF[w('schaerfe')][1]*fein),fps:wahl.takt==='auto'?ruhig30?30:60:TAKT[wahl.takt][1]}};
 const setze=()=>{const n=rechne(),anders=Object.keys(n).some(k=>n[k]!==jetzt[k]);Object.assign(jetzt,n);if(anders){pause(2.5);hoeren(jetzt)}return anders};
 const stufe=n=>{q=clamp(n,0,TOP);merke();return setze()};
@@ -66,7 +67,7 @@ const tiefer=(n,m,p,j)=>{let i=q;for(let k=0;k<n;k++){let z=i-1;while(z>=0&&glei
   vor??={q,m,n:0};vor.n++;stufe(i)};
 const gleich=(a,b)=>['detail','weite','schaerfe'].every((k,i)=>wahl[k]!=='auto'||LEITER[a][i]===LEITER[b][i]);
 const bild=(dt,js,fps,faehrt)=>{ // dt: Abstand zum letzten Bild in s, js: Rechenzeit in ms, fps: gerade angestrebte Bildrate
- zaehl(dt,js);if(document.hidden||dt>.5||messung)return pause(1);if(still>0){still-=dt;return}
+ zaehl(dt,js);if(document.hidden||dt>.5||messung||testet)return pause(1);if(still>0){still-=dt;return}
  ab_.push(dt*1000);js_.push(js);if(ab_.length<30||ab_.length<fps*1.5&&dt*ab_.length<1.5)return;
  const m=med(ab_),p=anteil(ab_,.9),j=med(js_),ziel=Math.max(1000/fps,grenze),dauer=ab_.reduce((a,b)=>a+b,0)/1000;ab_=[];js_=[];
  if(q===null||fest()&&(wahl.takt!=='auto'||ruhig30))return;
@@ -151,7 +152,7 @@ let verlust=0;const schutz=(R,o)=>{const c=R.domElement;let t=0;
 /* Vor dem Renderer: Welche Karte ist es? Kantenglättung lässt sich nur beim Anlegen wählen. Beim allerersten Start verrät es ein kleiner Probe-Canvas */
 const vorab=alt=>{erbe(alt);if(q===null||!geraet.karte)try{const g=document.createElement('canvas').getContext('webgl2')||document.createElement('canvas').getContext('webgl');if(g){geraet.karte=karteVon(g);g.getExtension('WEBGL_lose_context')?.loseContext()}}catch(e){notiere('Erkennung',e)}
  const s=schaetze();if(q===null||alt_&&s<8)q=Math.min(q??s,s); // Stufen aus der Zeit vor den strengeren Startwerten gelten auf schwachen Geräten nicht mehr
- if(rest){sturz=true;q=clamp(Math.min(q,Number.isInteger(rest.q)?rest.q:q)-2,0,TOP)}laeuft=true;mark();merke();setze();return{glatt:jetzt.detail>0}};
+ if(rest?.test)leg(sessionStorage,MARKE,{q});else if(rest){sturz=true;q=clamp(Math.min(q,Number.isInteger(rest.q)?rest.q:q)-2,0,TOP)}laeuft=true;mark();merke();setze();return{glatt:jetzt.detail>0}};
 const an=(three,R)=>{T=three;G=R.getContext();const k=karteVon(G);if(k&&k!==geraet.karte){geraet.karte=k;q=schaetze();setze()}merke();ext=G.getExtension?.('EXT_disjoint_timer_query_webgl2')||null;if(ext&&typeof G.beginQuery!=='function')ext=null;pause(4)};
 
 /* ================= Anzeige und Test ================= */
@@ -168,27 +169,23 @@ const beginn=()=>{messung={d:[],j:[],gpu:[]}},sammle=(dt,js)=>{if(!messung)retur
 
 /* Satz für die Startseite, wenn etwas auffällt. Sonst leer */
 const hinweis=()=>geraet.software?'Dein Browser zeichnet ohne Grafikkarte. Schalte in seinen Einstellungen die Hardwarebeschleunigung ein, dann läuft es viel flüssiger.':sturz?'Die App wurde beim letzten Mal unerwartet beendet. Die Grafik startet deshalb sparsamer, soweit sie auf „Automatisch“ steht.':'';
-/* Bericht des Leistungstests zum Weiterschicken. Enthält nur Technisches, nichts über die Person oder ihre Fahrten */
-const bericht=l=>{const i=info(),ua=navigator.userAgent.replace(/^Mozilla\/5\.0 /,'').slice(0,130),fps=l.reduce((a,m)=>a+m.fps,0)/l.length;
- return{fps,text:['Leistungstest Rennrad-Sim','Gerät: '+kurz(),'Browser: '+ua,`Bildschirm: ${screen.width}×${screen.height}, Pixeldichte ${zahl(devicePixelRatio||1,2)}, gezeichnet ${i.breite}×${i.hoehe}`,'Einstellungen: '+zeile()+(Object.keys(NAMEN).every(k=>wahl[k]==='auto')?' (automatisch, Stufe '+q+' von '+TOP+')':' (teils selbst gewählt)'),
-  ...l.map(m=>`${m.name}: ${zahl(m.fps)} Bilder/s, 95 % unter ${zahl(m.p95)} ms, längstes ${zahl(m.max)} ms, Rechnen ${zahl(m.js,1)} ms${m.gpu?', Zeichnen '+zahl(m.gpu,1)+' ms':''}, ${zahl(m.dreiecke/1000)} Tsd. Dreiecke, ${m.aufrufe} Aufrufe`),
-  ...(startzeit?['Startzeit: '+zahl(startzeit/1000,1)+' s'+(startteile.grafik===undefined?'':' (Herunterladen '+zahl(startteile.laden/1000,1)+', Insel bauen '+zahl(startteile.bauen/1000,1)+', Grafikkarte vorbereiten '+zahl(startteile.grafik/1000,1)+')')]:[]),...(verlust?['Grafik verloren: '+verlust+'×']:[]),...(sturz?['Letzter Start: unerwartet beendet']:[]),...(fehler.length?['Fehler: '+fehler.map(f=>f.n+'× '+f.t).join('; ')]:[])].join('\n')}};
+/* Für den Leistungstest in leistungstest.js: Kopf und Fuß seines Berichts. Enthält nur Technisches, nichts über die Person oder ihre Fahrten */
+const wieGewaehlt=()=>zeile()+(Object.keys(NAMEN).every(k=>wahl[k]==='auto')?' (automatisch, Stufe '+q+' von '+TOP+')':' (teils selbst gewählt)');
+const rahmen=()=>{const ua=navigator.userAgent.replace(/^Mozilla\/5\.0 /,'').slice(0,130),heap=performance.memory?.usedJSHeapSize;
+ return[['Leistungstest Rennrad-Sim','Gerät: '+kurz(),'Browser: '+ua,`Bildschirm: ${screen.width}×${screen.height}, Pixeldichte ${zahl(devicePixelRatio||1,2)}`,'Deine Einstellungen: '+wieGewaehlt()],
+  [...(startzeit?['Startzeit: '+zahl(startzeit/1000,1)+' s'+(startteile.grafik===undefined?'':' (Herunterladen '+zahl(startteile.laden/1000,1)+', Insel bauen '+zahl(startteile.bauen/1000,1)+', Grafikkarte vorbereiten '+zahl(startteile.grafik/1000,1)+')')]:[]),...(heap?['Arbeitsspeicher: '+zahl(heap/1e6)+' MB']:[]),...(verlust?['Grafik verloren: '+verlust+'×']:[]),...(sturz?['Letzter Start: unerwartet beendet']:[]),...(fehler.length?['Fehler: '+fehler.map(f=>f.n+'× '+f.t).join('; ')]:[])]]};
 let startzeit=0;const startteile={}; // wie lange die Abschnitte des Starts gedauert haben, in ms: laden, bauen, grafik
 
 /* ================= Einstellungen ================= */
 const NAMEN={detail:['Detailtiefe','Schatten, Gras, Formen und Boden',DETAIL],weite:['Sichtweite','Wie weit du die Landschaft siehst',WEITE.map(w=>w[0])],schaerfe:['Auflösung','Wirkt am stärksten, wenn es ruckelt',SCHARF.map(w=>w[0])],takt:['Bilder pro Sekunde','30 hält das Gerät kühl und leise',TAKT.map(w=>w[0])]};
-const einstellungen=({box,el,test,dialog})=>{const p=el('p',{}),jetzt_=el('p',{className:'fine'}),teile={},det=el('details',{},el('summary',{textContent:'Selbst einstellen'}));
+const einstellungen=({box,el,dialog})=>{const p=el('p',{}),jetzt_=el('p',{className:'fine'}),teile={},det=el('details',{},el('summary',{textContent:'Selbst einstellen'}));
  for(const[k,[titel,text,namen]]of Object.entries(NAMEN)){const id='gfx-'+k,g=el('div',{className:'opts gfx',role:'group'});g.setAttribute('aria-labelledby',id);det.append(el('p',{id},el('b',{textContent:titel}),el('small',{textContent:text})),g);
   teile[k]=['auto',...namen.keys()].map(v=>{const b=el('button',{type:'button',textContent:v==='auto'?'Automatisch':namen[v],onclick(){api.waehle(k,v);zeige()}});g.append(b);return[v,b]})}
- const an_=el('input',{type:'checkbox',id:'gfxPerf',checked:wahl.anzeige,onchange(){api.waehle('anzeige',an_.checked)}}),go=el('button',{type:'button',textContent:'Leistung testen'}),out=el('div',{id:'gfxOut',hidden:true}),copy=el('button',{type:'button',textContent:'Ergebnis kopieren',hidden:true}),msg=el('p',{});msg.setAttribute('role','status');
+ const an_=el('input',{type:'checkbox',id:'gfxPerf',checked:wahl.anzeige,onchange(){api.waehle('anzeige',an_.checked)}});
  const zeige=()=>{const selbst=Object.keys(NAMEN).filter(k=>wahl[k]!=='auto').map(k=>NAMEN[k][0]);p.textContent=selbst.length?'Selbst eingestellt: '+selbst.join(', ')+'. Der Rest passt sich an dein Gerät an.':'Die Grafik passt sich an dein Gerät an und regelt beim Fahren nach.';jetzt_.textContent=`Erkannt: ${kurz()}. Gerade: ${zeile()}.`;
   for(const k in teile)for(const[v,b]of teile[k])b.setAttribute('aria-pressed',wahl[k]===v)};
- go.onclick=async()=>{let stop=false;const t=el('p',{}),x=el('button',{type:'button',textContent:'Abbrechen',onclick(){stop=true}}),leiste=el('div',{id:'probe'},t,x);dialog.append(leiste);x.focus();let l=null;
-  try{l=await test({zeigen:(i,n,name)=>{t.textContent=`Leistungstest ${i} von ${n}: ${name}`},abbruch:()=>stop})}catch(e){notiere('Test',e)}finally{leiste.remove()}
-  zeige();if(l?.length){const b=bericht(l);out.textContent=b.text;out.hidden=copy.hidden=false;const gut_=jetzt.fps===30?27:50;msg.textContent=(b.fps>=gut_?'Läuft flüssig':b.fps>=gut_*.6?'Läuft brauchbar, aber nicht ganz flüssig':'Läuft zu langsam')+`, im Schnitt ${zahl(b.fps)} Bilder pro Sekunde.`+(b.fps<gut_&&Object.keys(NAMEN).some(k=>wahl[k]!=='auto')?' Stell alles auf „Automatisch“, dann wird die Grafik angepasst.':'')}else msg.textContent='Der Test wurde abgebrochen.';go.scrollIntoView({block:'nearest'})};
- copy.onclick=async()=>{try{await navigator.clipboard.writeText(out.textContent);copy.textContent='Kopiert'}catch{getSelection().selectAllChildren(out);copy.textContent='Markiert, bitte selbst kopieren'}setTimeout(()=>copy.textContent='Ergebnis kopieren',2500)};
  const w=el('label',{className:'set'},el('span',{},el('b',{textContent:'Leistung anzeigen'}),el('small',{textContent:'Bilder pro Sekunde und Rechenzeit oben links'})),an_);
- box.replaceChildren(p,jetzt_,det,w,el('div',{className:'bar'},go,copy),msg,out);zeige();new MutationObserver(()=>dialog.open&&zeige()).observe(dialog,{attributes:true,attributeFilter:['open']})};
+ box.replaceChildren(p,jetzt_,det,w);zeige();new MutationObserver(()=>dialog.open&&zeige()).observe(dialog,{attributes:true,attributeFilter:['open']})};
 
 /* Eine Gruppe aus vielen festen Teilen (Kirche, Leuchtturm, Schiff) kostet je Teil einen Zeichenaufruf und damit Prozessorzeit. buendeln legt Teile zusammen, die gleich gezeichnet werden:
    dasselbe Material, oder einfarbige Materialien, die sich nur in der Farbe unterscheiden. Die Farbe steckt dann in den Punkten. los: Teile, die sich einzeln bewegen und so bleiben müssen */
@@ -205,7 +202,7 @@ const buendeln=(g,los=[])=>{const arten=new Map();
   neu.setIndex(new T.BufferAttribute(ix,1));let mat=erst.material;if(bunt&&!(mat=FARBIG.get(k))){mat=erst.material.clone();mat.color.set(0xffffff);mat.vertexColors=true;FARBIG.set(k,mat)}
   const o=new T.Mesh(neu,mat);o.castShadow=erst.castShadow;o.receiveShadow=erst.receiveShadow;g.add(o)}return g};
 
-const api={buendeln,einmal,jetzt,wahl,geraet,fehler,get stufe(){return q},get sturz(){return sturz},get gpu(){return gpu},get letzte(){return letzte},DETAIL,WEITE,SCHARF,TAKT,vorab,an,schutz,notiere,bild,messen,ablesen,pause,stufen,ordne,leute,leuteVorab,frei,frist:ms=>{frist=performance.now()+ms},beginn,sammle,ende,zeile,kurz,hinweis,einstellungen,set startzeit(v){startzeit=v},teile:startteile,
+const api={buendeln,einmal,jetzt,wahl,geraet,fehler,get stufe(){return q},get sturz(){return sturz},get gpu(){return gpu},get letzte(){return letzte},DETAIL,WEITE,SCHARF,TAKT,vorab,an,schutz,notiere,bild,messen,ablesen,pause,stufen,ordne,leute,leuteVorab,frei,frist:ms=>{frist=performance.now()+ms},beginn,sammle,ende,zeile,rahmen,groesse:()=>info(),selbst:()=>Object.keys(NAMEN).some(k=>wahl[k]!=='auto'),get testet(){return testet},set testet(v){testet=v;mark();pause(4)},set vorgabe(v){vorgabe=v;setze()},kurz,hinweis,einstellungen,set startzeit(v){startzeit=v},teile:startteile,
  set neu(f){hoeren=f},set info(f){info=f},
  waehle(k,v){if(k==='anzeige'){wahl.anzeige=!!v;merke();v?male():feld&&(feld.hidden=true);return}if(!gut(k,v))return;wahl[k]=v;if(k==='takt'&&v==='auto')ruhig30=false;ruhigSeit=0;grenze=0;vor=null;deckel=TOP;merke();setze()}};return api
 })();
