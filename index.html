@@ -508,16 +508,16 @@ body.garage #hud{visibility:hidden}
 <script src="frankfurt.js?v=20270103b"></script>
 <script src="meerestiere.js?v=20270102b"></script>
 <script src="riff.js?v=20270102b"></script>
-<script src="unterwasser.js?v=20270102b"></script>
+<script src="unterwasser.js?v=20270104c"></script>
 <script src="strecken.js?v=20270102b"></script>
 <script src="trikots.js?v=20270103a"></script>
 <script src="eastereggs.js?v=20270102b"></script>
 <script src="aufgaben.js?v=20270102b"></script>
 <script src="jochen.js?v=20270103a"></script>
-<script src="emotes.js?v=20270104b"></script>
-<script src="wetter.js?v=20270104b"></script>
+<script src="emotes.js?v=20270104c"></script>
+<script src="wetter.js?v=20270104c"></script>
 <script src="raeder.js?v=20270103a"></script>
-<script src="fahrer.js?v=20270104b"></script>
+<script src="fahrer.js?v=20270104c"></script>
 <script src="radladen.js?v=20270102b"></script>
 <script src="album.js?v=20270102b"></script>
 <script src="publikum.js?v=20270102b"></script>
@@ -539,7 +539,7 @@ body.garage #hud{visibility:hidden}
 <script src="leistungskurve.js?v=20270102b"></script>
 <script src="loeschen.js?v=20270102b"></script>
 <script src="karriere.js?v=20270103a"></script>
-<script src="ereignisse.js?v=20270104b"></script>
+<script src="ereignisse.js?v=20270104c"></script>
 <script src="treffen.js?v=20270102b"></script>
 <script src="freunde.js?v=20270103a"></script>
 <script src="workouts.js?v=20270102b"></script>
@@ -2104,7 +2104,7 @@ const freeKit=()=>{const l=KITS.filter(k=>!FUND.some(q=>q.kit===k&&q.on));return
 const shapeG=function*(woman,more){const kit=freeKit(),[muster,j,a]=kit,[skin,hairs]=any(FOLK),sporty=Math.random();
  const r=yield*rider.nachundnach(j,a,Math.random()<.5?a:any(PAINT),skin,any(hairs),{muster,...woman?{figur:'frau',hair:any(['zopf','flecht','zwei','dutt','bob','offen','kurz']),k:.88+Math.random()*.11,wide:.9+Math.random()*.17}:{beard:Math.random()<.3?'bart':'ohne',k:.95+Math.random()*.12,wide:.92+Math.random()*.24},fit:Math.random()*1.6-.6,
   helmet:sporty>.85?'aero':sporty>.3?'luft':'basis',kit:any(['eng','eng','eng','basis','weit']),lens:any(['ohne','ohne','dunkel','orange','blau']),pose:sporty>.8?'tief':sporty<.2?'hoch':'griff',frame:any(['allround','allround','berg','aero','stahl','basis']),wheel:sporty>.8?'hoch':any(['basis','flach','mittel']),
-  flasche:any(['ohne','eine','zwei']),socken:any(['mittel','kurz','hoch']),shoe:any(['#f4f2ec','#23272b','#f4f2ec']),...more});
+  flasche:any(['eine','eine','zwei']),socken:any(['mittel','kurz','hoch']),shoe:any(['#f4f2ec','#23272b','#f4f2ec']),...more});
  let shirt;r.g.traverse(q=>{if(q.isSkinnedMesh&&q.material.map&&!q.material.map.userData.own)shirt=q.material});r.g.visible=false;r.step(0,0,0);return{r,woman,kit,shirt,on:false,at:0}};
 const shape=(...a)=>{const g=shapeG(...a);for(;;){const q=g.next();if(q.done)return q.value}};
 const wearBody=(b,q)=>{q.on=true;b.body=q;b.r=q.r;b.woman=q.woman;S.add(q.r.g)};
@@ -2500,8 +2500,10 @@ const flakes=(()=>{const n=3600,p=new Float32Array(n*3);for(let i=0;i<n*3;i++)p[
   vertexShader:'uniform float t,k,px;varying float a;void main(){vec3 B=vec3(30.,16.,30.),q=(fract(position+vec3(t*.03+sin(t*.7+position.y*40.)*.012,-t*(.075+.05*position.x),t*.018+cos(t*.6+position.x*50.)*.012)-cameraPosition/B)-.5)*B;a=smoothstep(15.,8.,length(q.xz))*smoothstep(1.,2.6,length(q))*step(fract(position.z*91.7),k);gl_Position=projectionMatrix*viewMatrix*vec4(q+cameraPosition,1.);gl_PointSize=clamp(px*(.026+.03*fract(position.x*37.))/gl_Position.w,1.8,px*.014);}',
   fragmentShader:'uniform vec3 c;varying float a;void main(){float r=length(gl_PointCoord-.5);float o=a*smoothstep(.5,.12,r)*.9;if(o<.02)discard;gl_FragColor=vec4(c,o);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'});
  const l=new T.Points(g,m);l.frustumCulled=false;l.visible=false;S.add(l);return l})();
-let snowNow=0;const snowfall=e=>{const oben=snowy(e.x,e.z,e.y),falls=(airNow?.snow||0)*drops;snowNow=Math.max(oben,airNow?.snow||0);const k=Math.max(falls,oben*(airNow?.cover<.2?1:airNow?.grey>.4?.6:airNow?.grey>.2?.3:.12)),u=flakes.material.uniforms;flakes.visible=k>.02;u.k.value=k;u.px.value=R.domElement.height*1.2; // oben schneit es fast immer ein wenig, bei Regen kräftig. snowNow: so viel vom Niederschlag ist Schnee
- rain.visible=drops>.02&&snowNow<.98;rain.material.uniforms.k.value=drops*(1-snowNow)};
+/* dach: unter Wasser und in der Glasröhre ist es trocken, egal wie das Wetter darüber ist. fallend: was hier wirklich an Regen und Schnee ankommt */
+let dach=0,strasseNass=-1;const fallend=()=>drops*(1-dach),strasseTrocknen=()=>{const n=(airNow?.wet||0)*(1-dach);if(Math.abs(n-strasseNass)<.004)return;strasseNass=n;for(const m of tar){m.roughness=mix(.86,.3,n);m.color.setScalar(mix(1,.55,n));m.envMapIntensity=mix(.45,1.1,n)}};
+let snowNow=0;const snowfall=e=>{strasseTrocknen();const oben=snowy(e.x,e.z,e.y)*(1-dach),falls=(airNow?.snow||0)*fallend();snowNow=Math.max(oben,airNow?.snow||0);const k=Math.max(falls,oben*(airNow?.cover<.2?1:airNow?.grey>.4?.6:airNow?.grey>.2?.3:.12)),u=flakes.material.uniforms;flakes.visible=k>.02;u.k.value=k;u.px.value=R.domElement.height*1.2; // oben schneit es fast immer ein wenig, bei Regen kräftig. snowNow: so viel vom Niederschlag ist Schnee
+ rain.visible=fallend()>.02&&snowNow<.98;rain.material.uniforms.k.value=fallend()*(1-snowNow)};
 const tar=new Set();S.traverse(q=>{if(q.isMesh&&q.material.map===roadT)tar.add(q.material)});
 const lamp=new T.SpotLight(0xffefcf,0,70,.42,.55,1.1); // Frontlicht, kommt erst nachts in die Szene
 const blendOf=(a,b,k)=>{const o={};for(const n in a)o[n]=Array.isArray(a[n])?a[n].map((v,i)=>mix(v,b[n][i],k)):mix(a[n],b[n],k);return o};
@@ -2509,7 +2511,7 @@ const lum=c=>c[0]*.3+c[1]*.55+c[2]*.15;
 let airNow=null,timeNow='',drops=0,nightNow=0,heat=0; // airNow: das gerade sichtbare Wetter, auch mitten im Übergang
 /* Der Nebel endet spätestens an der eingestellten Sichtweite. Dahinter wird nichts gezeichnet */
 /* Unter Wasser: k zwischen 0 und 1 zieht Dunst und Sichtweite ins Blaugrüne, siehe unterwasser.js */
-const klar=new T.Color(),strahl=new T.Color(),kuehl=new T.Color();let tief=0;const tauchen=(dt,e)=>{const k=meer.frame(dt,e);meer.tor.forEach((p,i)=>sea.tor[i].copy(p));if(!k&&!tief)return;tief=k;fern();HAZE.copy(klar).lerp(meer.farbe,k);S.fog.color.copy(HAZE);sun.color.copy(strahl).lerp(kuehl.setRGB(strahl.r*.5,strahl.g*.88,strahl.b*1.1),k);const f=S.fog;f.near=mix(f.near,2,k);f.far=mix(f.far,meer.WEITE,k);U.fog.value.set(f.near,f.far);if(k>.99)sicht=meer.WEITE;sky.visible=k<.9;S.background=k<.9?null:HAZE};
+const klar=new T.Color(),strahl=new T.Color(),kuehl=new T.Color();let tief=0;const tauchen=(dt,e)=>{const k=meer.frame(dt,e);dach=e.y<-3?1:clamp(dach+(meer.dach?dt:-dt)*1.6,0,1);meer.tor.forEach((p,i)=>sea.tor[i].copy(p));if(!k&&!tief)return;tief=k;fern();HAZE.copy(klar).lerp(meer.farbe,k);S.fog.color.copy(HAZE);sun.color.copy(strahl).lerp(kuehl.setRGB(strahl.r*.5,strahl.g*.88,strahl.b*1.1),k);const f=S.fog;f.near=mix(f.near,2,k);f.far=mix(f.far,meer.WEITE,k);U.fog.value.set(f.near,f.far);if(k>.99)sicht=meer.WEITE;sky.visible=k<.9;S.background=k<.9?null:HAZE};
 let airFog=[140,4300];const fern=()=>{const[a,b]=airFog,W=Fein.weite,f=S.fog;f.far=sicht=Math.min(b,W);f.near=W<b?Math.max(a,W*.3):a;U.fog.value.set(f.near,f.far);U.dunst.value=clamp((3300-sicht)/1500,0,1)};
 const light=(t,w,mirror=true,sanft=false)=>{ // überträgt Tageszeit t und Wetter w auf Licht, Himmel, Meer und Materialien
  const grey=c=>{const l=lum(c)*w.dim;return c.map(v=>mix(v,l*1.02,w.grey)*mix(1,w.dim,.5))},set=(u,c)=>u.value.setRGB(...c),haze=grey(t.haze);if(t.stars)for(let i=0;i<3;i++)haze[i]+=.02*w.murk; // Regen und Nebel bleiben nachts etwas heller, sonst sieht man nichts
@@ -2525,9 +2527,8 @@ const light=(t,w,mirror=true,sanft=false)=>{ // überträgt Tageszeit t und Wett
  const n=nightNow=Math.max(t.night,w.dim<.6?.3:0);for(const m of glowM)m.emissiveIntensity=n*.95;bulbM.visible=poolM.visible=n>.2;poolM.opacity=.42*n;lampM.emissiveIntensity=.7+n*4;beamM.visible=n>.2;tailM.visible=n>.2;finest?.night(n);
  // Ein Licht mehr heißt, dass alle Materialien neu übersetzt werden. Das darf nur mit der Tageszeit passieren, nicht mitten im Wetterwechsel
  if(t.night>.2&&!lamp.parent)S.add(lamp,lamp.target);if(t.night<=.2&&lamp.parent)S.remove(lamp,lamp.target);lamp.intensity=95*n;
- for(const m of tar){m.roughness=mix(.86,.3,w.wet);m.color.setScalar(mix(1,.55,w.wet));m.envMapIntensity=mix(.45,1.1,w.wet)}
  for(const{q}of smoke)q.material.color.set(0xb9b2ae).multiplyScalar(Math.max(.04,lum(t.day)*w.dim));
- drops=w.rain;rain.visible=drops>.02;rain.material.uniforms.k.value=drops;rain.material.uniforms.c.value.setRGB(...haze).multiplyScalar(1.25).addScalar(.03);flakes.material.uniforms.c.value.setRGB(...t.day).multiplyScalar(mix(1,w.dim,.6)*1.1).addScalar(.03);
+ drops=w.rain;rain.material.uniforms.c.value.setRGB(...haze).multiplyScalar(1.25).addScalar(.03);flakes.material.uniforms.c.value.setRGB(...t.day).multiplyScalar(mix(1,w.dim,.6)*1.1).addScalar(.03);
  sanft?paintSky.sanft(mirror):paintSky(mirror)};
 const mix3=(c,k)=>{const l=lum(c);return c.map(v=>mix(v,l,k))};
 const showy=()=>{const f={...fit,...trial};return!!finest&&(finest.lit(f.frame)||finest.lit(f.wheel))}; // leuchtende Räder zeigt die Garage bei Nacht
@@ -2562,7 +2563,7 @@ self.skyChanged=applySky;self.neuerTag=neuerTagSanft;self.ownSky=()=>{forced=nul
 let hearT=9,coast=0,close=null;
 const hear=(dt,w,cad)=>{if((hearT+=dt)>.5){hearT=0;const p=me.g.position;let n=0;for(const r of[40,90,160])for(let i=0;i<8;i++)if(ground(p.x+Math.cos(i*PI/4)*r,p.z+Math.sin(i*PI/4)*r)<.2)n+=r<60?2:1;coast=Math.min(1,n/12);
   close=null;let m=80;for(const h of herd)if(h.kind==='kuh'||h.kind==='schaf'||h.kind==='schnucke'){const x=h.x-p.x,z=h.z-p.z,d=Math.hypot(x,z);if(d<m){m=d;close={kind:h.kind==='schnucke'?'schaf':h.kind,m:d,pan:clamp((x*-Rt.z+z*Rt.x)/(d+5),-1,1)}}}}
- sound.frame(dt,{v:ride.v,cad,w,sea:coast,rain:drops*(1-snowNow),wet:airNow?.wet||0,night:TIMES[timeNow]?.night||0,beast:close,still:paused||lobby})};
+ sound.frame(dt,{v:ride.v,cad,w,sea:coast,rain:fallend()*(1-snowNow),wet:(airNow?.wet||0)*(1-dach),night:TIMES[timeNow]?.night||0,beast:close,still:paused||lobby})};
 
 /* ================= Nordland rund um den Fahrer laden und wieder wegräumen ================= */
 let FINE=1300,WIDE=4500,BUSCH=3900,NIGH=5600; // so weit entstehen feines Gelände, grobes Gelände, Bäume und Straßen, siehe detailTo
@@ -2785,8 +2786,8 @@ const tick=dt=>{
   if(!lobby)faceMe(dt,p);if(paused&&me.busy)me.step(dt,jubel?.v||0,jubel?50:0);
   const e=first||cam===2?1:1-Math.exp(-dt*7);eye.lerp(want,e);look.lerp(wl,e);first=false;me.g.visible=lobby||cam!==2||!!me.zeigt;
   spook(dt);
-  hitze.frame(paused?0:dt,{d:ride.d,an:!lobby&&!garage,heat,nass:drops*(1-snowNow),night:nightNow,v:ride.v,hart:w/cfg.ftp,k:fit.cm/180,g:me.g,meiner:cam!==2});
-  if(!paused&&!jubel&&!lobby)durst.tick(dt,{hart:w/cfg.ftp,cad,grade,heat,kalt:snowNow});
+  hitze.frame(paused?0:dt,{d:ride.d,an:!lobby&&!garage,heat:heat*(1-dach),nass:fallend()*(1-snowNow),night:nightNow,v:ride.v,hart:w/cfg.ftp,k:fit.cm/180,g:me.g,meiner:cam!==2});
+  if(!paused&&!jubel&&!lobby)durst.tick(dt,{hart:w/cfg.ftp,cad,grade,heat:heat*(1-dach),kalt:snowNow});
   C.position.copy(eye);C.lookAt(look);sky.position.copy(eye);world(dt,eye,ride.d);hear(dt,w,cad);crowd?.frame(ride.d,p,paused||lobby,level,course?.id||way.id);shine(p);pack?.male(eye);fleck();
   if(powerups)try{powerups.frame(dt,eye,me.g)}catch(e){console.error('Power-ups:',e);powerups=null}
   if(eggs)try{eggs.tick(dt,w)}catch(e){console.error('Eastereggs:',e);eggs=null}
@@ -2799,7 +2800,7 @@ const tick=dt=>{
 let crowdCam=0; // 0 bis 1: wie weit die Kamera über dem Feld steht
 /* Shop und Garage: Die Insel steht still und wird nicht gezeichnet. Weiter laufen nur der Fahrer auf der Drehscheibe, der Trainer ohne Widerstand, der Ton und die Verbindung zu Freunden */
 const parade=dt=>{finest?.step(dt,9);erg=false;simulate(0);shownW-=shownW*Math.min(1,dt*4);pedal-=pedal*Math.min(1,dt);
-  sound.frame(dt,{v:0,cad:0,w:0,sea:coast,rain:drops*(1-snowNow),wet:airNow?.wet||0,night:TIMES[timeNow]?.night||0,beast:null,still:true});
+  sound.frame(dt,{v:0,cad:0,w:0,sea:coast,rain:fallend()*(1-snowNow),wet:(airNow?.wet||0)*(1-dach),night:TIMES[timeNow]?.night||0,beast:null,still:true});
   if(eggs)try{eggs.tick(dt,0)}catch(e){console.error('Eastereggs:',e);eggs=null}
   if(friends)try{friends.tick(dt)}catch(e){console.error('Freunde:',e);friends=null}
   if(!queued&&!me.busy&&want_?.startsWith('emote:'))me.emote(want_.slice(6),.35);me.step(dt,0,0);if(!drag&&!still)spin-=dt*.18;
@@ -2891,7 +2892,7 @@ const starts=[...TOURS.filter(q=>!q.late).map(q=>[q.P[0].x,q.P[0].z]),...(self.S
 powerups=self.powerups?.({T,S,std,size:()=>fit.cm/180,sign:t=>std(0xffffff,{roughness:.6,map:tex(paint(256,72,(g,w,h)=>{g.fillStyle='#16303a';g.fillRect(0,0,w,h);g.fillStyle='#fff6e6';g.font='700 60px "Saira Semi Condensed","Arial Narrow",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h/2+4)}))}),cfg,ride,live,konto,say,sound,at,dirAt,roads,gate,bots:BOTS,busy:()=>!!career&&(career.duel?.state==='run'||!!career.tour?.now||!!career.story?.run||!!career.races?.hunt)||!!friends?.busy,group:()=>pack?.nah?pack.feld.M:[],put,paused:()=>paused,lobby:()=>lobby||garage,timed:()=>!!course||way!==roam,
  blocked:(x,z,p)=>away(x,z)<4.5||atJoint(p,58)||built(x,z,1.5)||nearHouse(x,z,1.5)||treesAt(x,z)||p.y-ground(x,z)>1.6||PASS.some(([,d,,r=ring])=>on(r,()=>at(d,_b).distanceTo(p))<120)||starts.some(q=>Math.hypot(q[0]-p.x,q[1]-p.z)<120)})||null;
 /* Zufallsereignisse liegen in ereignisse.js. Fehlt die Datei, fährt man ohne */
-events=self.ereignisse?.({T,S,cfg,ride,live,sound,say,at,dirAt,slope,high,ground,push,std,dot,MAP,bots:BOTS,held,enter,clamp,clock,dec,konto,emote:n=>emote(n),nextBorder,cafes:CAFES,quiet,blow,umschwung:()=>{const k=klima(me.g.position),a=airNow?.rain>.2||airNow?.murk>.6;return a?'heiter':['regen','nebel','schnee'].filter(i=>k[i]).sort((x,y)=>Math.random()/k[x]-Math.random()/k[y])[0]||null},my:()=>my,answer:y=>answer(y),
+events=self.ereignisse?.({T,S,cfg,ride,live,sound,say,at,dirAt,slope,high,ground,push,std,dot,MAP,bots:BOTS,held,enter,clamp,clock,dec,konto,emote:n=>emote(n),nextBorder,cafes:CAFES,quiet,blow,trocken:()=>dach>.5,umschwung:()=>{const k=klima(me.g.position),a=airNow?.rain>.2||airNow?.murk>.6;return a?'heiter':['regen','nebel','schnee'].filter(i=>k[i]).sort((x,y)=>Math.random()/k[x]-Math.random()/k[y])[0]||null},my:()=>my,answer:y=>answer(y),
  end:()=>way===roam?pathEnd():1/0,get work(){return work},get course(){return course},get zoom(){return zoom},get cam(){return cam}})||null;
 /* Tempogruppen liegen in tempogruppe.js. Fehlt die Datei, läuft alles andere normal. Während einer Etappe oder eines Rennens zieht sich die Gruppe zurück */
 pack=self.tempogruppe?.({T,S,C,cfg,save,ride,live,konto,el:(...a)=>el(...a),$,rider,trikots,form,my:()=>my,at,dirAt,slope,push,bend,put,NAMES,Fein,stufen:leistung.stufen,eng:()=>eng,say,sound,dec,coin,tailM,dot,MAP,warteBots,lossBots,watt:w=>watt(w),neu:()=>showStart(),

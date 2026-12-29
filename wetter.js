@@ -3,7 +3,7 @@
    self.klima           an(land,schnee,zeit) liefert je Wetterlage ihre Häufigkeit an einem Ort: land ist die Kennung aus LANDS, schnee 0 bis 1, zeit die Tageszeit
                         wuerfeln(k,nicht) wählt eine davon aus, dauer(id) sagt, wie viele Sekunden sie bleibt, tag(jetzt) wählt die nächste Tageszeit
    self.hitze(api)      frame(dt,q): Flimmern über der Straße, Schweiß auf der Haut und Schweißtropfen am Kinn. Alles zusammen höchstens zwei Zeichenaufrufe, und nur bei Bedarf
-   self.durst(api)      tick(dt,q): lässt dich und Mitfahrer ab und zu trinken. Das ist reine Zierde und ändert nichts an der Fahrt */
+   self.durst(api)      tick(dt,q): lässt dich und Mitfahrer ab und zu trinken und seltener ein Gel oder einen Müsliriegel essen. Das ist reine Zierde und ändert nichts an der Fahrt */
 {
 const smooth=(v,a,b)=>{const t=Math.min(1,Math.max(0,(v-a)/(b-a)));return t*t*(3-2*t)},rand=(a,b)=>a+Math.random()*(b-a);
 
@@ -65,11 +65,15 @@ return{get nass(){return nass},set nass(v){nass=v},
 
 /* ================= Durst ================= */
 self.durst=({ride,ich,bots,seen,frei,bend})=>{
+const einer=kann=>{const l=bots.filter(b=>b.r&&kann(b)&&!b.r.busy&&seen(b)&&frei(b)&&b.d-ride.d>-6&&b.d-ride.d<45&&b.v>2&&b.v<14);return l[Math.random()*l.length|0]?.r}; // ein Mitfahrer, den du gerade siehst
 const pause=q=>q.heat>.5?rand(75,140):q.kalt>.5?rand(380,560):rand(200,340);
-let rest=rand(50,90),andere=rand(12,25),warm=false;
-return{get rest(){return rest},set rest(v){rest=v},set andere(v){andere=v},
+let rest=rand(50,90),andere=rand(12,25),hunger=rand(1000,1700),snack=rand(30,70),warm=false;
+return{get rest(){return rest},set rest(v){rest=v},set andere(v){andere=v},get hunger(){return hunger},set hunger(v){hunger=v},set snack(v){snack=v},
  tick(dt,q){if(q.heat>.5!==warm){warm=!warm;if(warm)rest=Math.min(rest,rand(15,45))} // es ist gerade heiß geworden
-  if(ride.v>2)rest-=dt;const me=ich();
-  if(rest<=0){if(!me.busy&&ride.v<14&&q.hart<1.05&&q.cad<105&&q.grade<9&&Math.abs(bend(ride.d+ride.v*2,ride.v))<.12){me.trinkt();rest=pause(q)}else rest=3} // nicht im Sprint, in der Abfahrt oder in der Kurve
-  if((andere-=dt)<=0){andere=q.heat>.5?rand(9,20):rand(20,45);const l=bots.filter(b=>b.r?.trinkt&&!b.r.busy&&seen(b)&&frei(b)&&b.d-ride.d>-6&&b.d-ride.d<45&&b.v>2&&b.v<14);l[Math.random()*l.length|0]?.r.trinkt()}}}};
+  if(ride.v>2){rest-=dt;hunger-=dt}const me=ich();
+  if(rest<=0||hunger<=0){const ruhig=!me.busy&&ride.v<14&&q.hart<1.05&&q.cad<105&&q.grade<9&&Math.abs(bend(ride.d+ride.v*2,ride.v))<.12; // nicht im Sprint, in der Abfahrt oder in der Kurve
+   if(hunger<=0){if(ruhig){me.isst();hunger=rand(1200,1900);rest=Math.max(rest,rand(12,20))}else hunger=3} // du selbst isst nur alle 20 bis 30 Minuten, danach ein Schluck
+   else if(ruhig){me.trinkt();rest=pause(q)}else rest=3}
+  if((andere-=dt)<=0){andere=q.heat>.5?rand(9,20):rand(20,45);einer(b=>b.r.flasche)?.trinkt()}
+  if((snack-=dt)<=0){snack=rand(35,80);einer(b=>b.r.isst)?.isst()}}}};
 }

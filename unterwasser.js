@@ -1,6 +1,6 @@
 /* Die Unterwasserwelt zwischen Hauptinsel und Lagune: Glastunnel und Korallenriff. Die Tiere stehen in meerestiere.js, Korallen und Pflanzen in riff.js.
    Der Meeresgrund steht in welt.js (TIEFE), die Straßen tunnel und riffbogen in werkzeug/welt/plan.mjs. Alles am Rand der Straße entsteht wie überall in der weiten Welt erst beim Näherkommen.
-     self.unterwasser(api)  liefert {bau(q),frame(dt,e),k,tor}
+     self.unterwasser(api)  liefert {bau(q),frame(dt,e),k,tor,dach}
    bau(q): Glasröhre und Riff für ein Straßenstück. frame: Wasserfläche und Tiere, liefert k, 0 über Wasser und 1 in der Tiefe. tor: Hier schneidet die Röhre die Wasserfläche, dort lässt index.html das Meer weg */
 /* Liegt ein Punkt der Wasserfläche in der Röhre? Gilt für das Meer von oben (index.html) und von unten, damit beide genau am Glas enden */
 self.IM_ROHR=`uniform vec3 tor[8];
@@ -46,10 +46,12 @@ const tiere=self.meerestiere?.({T,herde,strassen:[road,byId.riffbogen].filter(Bo
  const flaeche=new T.Mesh(new T.CircleGeometry(240,40).rotateX(PI/2),new T.ShaderMaterial({transparent:true,uniforms:{tor:{value:tor},tauch,t:clock,c:{value:HAZE},day:U.day},vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
   fragmentShader:'varying vec3 w;uniform float t,tauch;uniform vec3 c,day;\n'+self.IM_ROHR+'\nvoid main(){bool rohr=imRohr(w);float hell=smoothstep(.35,.9,tauch);if(rohr&&hell<=0.)discard;vec2 p=w.xz*.16;float a=0.;for(int i=0;i<4;i++){float f=float(i);p+=vec2(sin(p.y*1.3+t*.5+f*1.7),cos(p.x*1.2-t*.4+f*2.1))*.55;a+=1./abs(sin(p.x+p.y*.7+f)*7.+.6);}a=clamp(a*.42,0.,1.6);float d=length(w-cameraPosition),k=exp(-d*.013);gl_FragColor=vec4(mix(c,(vec3(.10,.50,.56)+vec3(.55,.75,.7)*a*a)*day,k),1.);if(rohr)gl_FragColor=vec4(vec3(.40,.72,.84)*day,hell);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'}));
  flaeche.position.y=-.02;flaeche.frustumCulled=false;flaeche.renderOrder=-1;herde.add(flaeche);
-const api={bau,k:0,farbe:new T.Color(),WEITE,tor};
+const api={bau,k:0,dach:0,farbe:new T.Color(),WEITE,tor};
 /* Wo die Röhre durch die Wasserfläche stößt, je Ende acht Punkte auf ihrer Achse, vom Ufer bis der Scheitel tief genug liegt */
 const tore=[1,-1].map(d=>{const i=d>0?road.P.findIndex(p=>p.y<.6):road.P.length-1-[...road.P].reverse().findIndex(p=>p.y<.6);let j=i;while(road.P[j].y>-7.5)j+=d;return tor.map((_,k)=>road.P[Math.round(i+(j-i)*k/7)])});
-api.frame=(dt,e)=>{let b=tore[0];if((tore[1][1].x-e.x)**2+(tore[1][1].z-e.z)**2<(b[1].x-e.x)**2+(b[1].z-e.z)**2)b=tore[1];b.forEach((p,i)=>api.tor[i].copy(p));
+/* dach: 1, wenn die Kamera in der Röhre oder unter Wasser ist. Dort regnet und schneit es nicht. An beiden Enden beginnt die Röhre schon über Wasser */
+const muendung=[];road.P.forEach(p=>{if(drin(p)&&p.y>-3)muendung.push(p)});
+api.frame=(dt,e)=>{api.dach=e.y<-.5||muendung.some(p=>(p.x-e.x)**2+(p.z-e.z)**2<R*R&&e.y<p.y+R)?1:0;let b=tore[0];if((tore[1][1].x-e.x)**2+(tore[1][1].z-e.z)**2<(b[1].x-e.x)**2+(b[1].z-e.z)**2)b=tore[1];b.forEach((p,i)=>api.tor[i].copy(p));
  const k=api.k=tauch.value=smooth(-e.y,.3,5);if(e.y>=0){herde.visible=false;return 0}
  herde.visible=true;const t=clock.value,d=U.day.value;api.farbe.setRGB(FARBE.r*d.r,FARBE.g*d.g,FARBE.b*d.b).multiplyScalar(mix(1.5,1,smooth(-e.y,4,26)));
  flaeche.position.x=e.x;flaeche.position.z=e.z;

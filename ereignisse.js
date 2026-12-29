@@ -93,7 +93,7 @@ function escape_(){
 /* ================= Wetterumschwung ================= */
 const SKY={regen:['Wetterumschwung! Ein Schauer zieht auf. Halte durch, bis er vorbei ist.','Der Schauer ist durch, gut durchgehalten!'],nebel:['Wetterumschwung! Nebel zieht über die Straße. Halte durch, bis er sich lichtet.','Der Nebel lichtet sich, gut durchgehalten!'],schnee:['Wetterumschwung! Es fängt an zu schneien. Halte durch, bis es aufhört.','Der Schneeschauer ist durch, gut durchgehalten!'],heiter:['Wetterumschwung! Die Sonne kommt heraus.','Die Sonne verschwindet wieder.']};
 function turnSky(id){
-  if(storm)return false;if(cfg.wetter==='wechsel'&&!id){id=api.umschwung();if(!id)return false}id??=['regen','nebel','schnee'].includes(cfg.wetter)?'heiter':Math.random()<.65?'regen':'nebel';
+  if(storm||api.trocken())return false;if(cfg.wetter==='wechsel'&&!id){id=api.umschwung();if(!id)return false}id??=['regen','nebel','schnee'].includes(cfg.wetter)?'heiter':Math.random()<.65?'regen':'nebel';
   storm={id,t:0,moved:0,len:rand(150,240)};api.blow(id);say(SKY[id][0],7000);
   if(id==='regen')for(let i=0;i<4;i++)sound.tone('sawtooth',rand(40,65),rand(24,32),1+i*.25,1.7,.12,rand(-.5,.5));else sound.ping('schritt');return true} // fernes Grollen
 const clear=()=>{if(storm){storm=null;api.blow(null)}};
