@@ -54,6 +54,12 @@ const crest=(g,x,y,s,c,foam)=>{g.save();g.translate(x,y);g.scale(s,s);g.fillStyl
 
 const RAINBOW=['#2b5fb4','#d1302a','#15181c','#f0b92c','#2f9e44'];
 const LIST={
+ crew_jochen:['Jochens Trikot',['#168fd4','#c8202e'],(g,w,h,J,A,p)=>{fill(g,J,0,0,w,h);const W_='#f4f3ee';
+   if(p==='arm'){fill(g,A,0,h-132,w,132);g.fillStyle=W_;for(let i=0;i<8;i++){const x=(i+.5)*w/8,y=h-88;fill(g,W_,x-7,y-20,14,40);fill(g,W_,x-20,y-7,40,14)}for(const x of[w*.25,w*.75]){g.save();g.translate(x,h*.3);g.scale(-1,1);word(g,'DT SWISS',0,0,62,W_,{weight:800});g.restore()}return} // Ärmel liegen gespiegelt auf der Leinwand
+   // Weißes Schulterteil, vorn mit den kleinen Schriftzügen, längs über den Bauch der große
+   poly(g,W_,[[-10,0],[150,0],[470,430],[-10,500]]);poly(g,W_,[[w+10,0],[w-150,0],[w-470,430],[w+10,500]]);poly(g,W_,[[w/2-230,0],[w/2+230,0],[w/2+120,170],[w/2-120,170]]);
+   for(const x of[0,w]){word(g,'DT SWISS',x-180,310,56,'#15181c',{weight:800});word(g,'FIT HITS',x-180,240,52,A,{weight:800});word(g,'huerzeler',x+185,320,62,'#15181c');word(g,'BICYCLE HOLIDAYS',x+185,368,26,'#4a4f55');word(g,'huerzeler',x+160,885,205,W_,{turn:Math.PI/2,weight:800})}
+   word(g,'huerzeler',w/2,560,210,W_,{weight:800});word(g,'DT SWISS',w/2,740,90,W_)}],
  uni:['Einfaches Shirt',null,(g,w,h,J)=>{fill(g,J,0,0,w,h)}],
  ring:['Klassiker',null,(g,w,h,J,A,p)=>{fill(g,J,0,0,w,h);const body=p==='body',y=body?430:215;fill(g,A,0,y,w,body?210:96);fill(g,dark(J,.35),0,y-34,w,16);fill(g,dark(J,.35),0,y+(body?228:114),w,16);if(body)both(g,w,'INSELRUNDE',y+106,y+106,132,dark(J,light(J)>.7?.8:.25),{space:10})}],
  streifen:['Hafenstreifen',null,(g,w,h,J,A,p)=>{fill(g,J,0,0,w,h);if(p==='body')for(let i=0;i<9;i++){const y=h-90-i*118;fill(g,A,0,y-(78-i*8),w,78-i*8)}else for(let i=0;i<4;i++)fill(g,A,0,90+i*96,w,22+i*8);
@@ -189,7 +195,7 @@ const LIST={
  gelb:['Gelbes Trikot',['#f7c62f','#16191b'],(g,w,h,J,A,p)=>{g.fillStyle=down(g,h,[0,'#ffd84d'],[1,'#f2b51e']);g.fillRect(0,0,w,h);const f=field(w,52);contours(g,w,h,f,[-3,-2.2,-1.4,-.6,.2,1,1.8,2.6],'#d99a12',6);if(p==='arm')return;
    for(const[x,s]of[[w/2,1],[0,.7],[w,.7]]){for(const k of[-1,1])for(let i=0;i<9;i++){const t=(.18+i*.082)*Math.PI,R=230*s,X=x+k*Math.sin(t)*R*1.05,Y=560+Math.cos(t)*R;g.fillStyle=A;blob(g,X,Y,42*s,17*s,k>0?-t+.35:t-.35)}word(g,'1',x,566,250*s,A)}word(g,'GESAMTSIEG',w/2,900,96,A,{space:14})}]};
 
-const EDGE={eroberer:'#f2dfb2',zitrone:'#1f5f9c',flamingo:'#e84f7f',memphis:'#17141f',kaffee:'#5b3422',kachel:'#1f4f9c',strick:'#1d3557',mohn:'#8f2320',koi:'#0a2f3c',tiger:'#17120f',dino:'#e8563c',lichter:'#0b1030',wal:'#0b2748',kosmos:'#0c0a24',neon:'#0d0628',moewe:'#fbf3e2',orkan:'#14181d',gelb:'#16191b',sprint:'#16191b',berg:'#d1302a',kuppe:'#2b5fb4',regenbogen:'#f8f5ec',pop:'#17141f',katze:'#123b45',lava:'#120d10',karte:'#8d4524',tropen:'#08252e',gipfel:'#171d3a',abendrot:'#0c3850',nordlicht:'#050b18'}; // Kragen und Bündchen
+const EDGE={crew_jochen:'#168fd4',eroberer:'#f2dfb2',zitrone:'#1f5f9c',flamingo:'#e84f7f',memphis:'#17141f',kaffee:'#5b3422',kachel:'#1f4f9c',strick:'#1d3557',mohn:'#8f2320',koi:'#0a2f3c',tiger:'#17120f',dino:'#e8563c',lichter:'#0b1030',wal:'#0b2748',kosmos:'#0c0a24',neon:'#0d0628',moewe:'#fbf3e2',orkan:'#14181d',gelb:'#16191b',sprint:'#16191b',berg:'#d1302a',kuppe:'#2b5fb4',regenbogen:'#f8f5ec',pop:'#17141f',katze:'#123b45',lava:'#120d10',karte:'#8d4524',tropen:'#08252e',gipfel:'#171d3a',abendrot:'#0c3850',nordlicht:'#050b18'}; // Kragen und Bündchen
 const edgeOf=(id,J,A)=>EDGE[id]||(id==='uni'?dark(J,.12):A);
 const STOCK={ring:['#e04a2a','#f6f1e4'],streifen:['#1d3f66','#f6f1e4'],halb:['#245fa8','#f6f1e4'],karo:['#2b7a4b','#f4e9c8'],wellen:['#2f8fb5','#f6f1e4'],verlauf:['#e0559a','#ffb84d'],retro:['#e04a2a','#f6f1e4']}; // Farben ab Werk, bis alle Farben freigeschaltet sind
 /* Schnitt des Trikots: Kragen, Reißverschluss, Nähte, Taschen, Bündchen und weiche Schatten. Das einfache Shirt hat nichts davon */
@@ -202,7 +208,7 @@ const sew=(g,id,J,A)=>{
  for(const o of[0,W]){g.strokeStyle='#00000066';g.lineWidth=9;g.beginPath();g.moveTo(o,20);g.lineTo(o,BODY);g.stroke();g.strokeStyle='#c9ced1';g.lineWidth=3;g.setLineDash([5,5]);g.stroke();g.setLineDash([]);fill(g,'#d8dcde',o-9,84,18,40)}
  g.strokeStyle='#00000055';g.lineWidth=6;g.beginPath();g.moveTo(690,1064);g.lineTo(1358,1064);for(const x of[690,912,1136,1358]){g.moveTo(x,1064);g.lineTo(x,1330)}g.stroke();fill(g,hi,690,1070,668,6);fill(g,'#e6ecee',1100,1340,72,12); // Taschen
  fill(g,edge,0,BODY-62,W,62);fill(g,'#00000030',0,BODY-66,W,5)};
-const cuff=(g,id,J,A,w,h)=>{const c=edgeOf(id,J,A);const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'#00000000');q.addColorStop(1,'#00000022');g.fillStyle=q;g.fillRect(0,0,w,h);fill(g,c,0,h-(id==='uni'?20:46),w,60);fill(g,'#0000002c',0,h-(id==='uni'?24:50),w,4)};
+const cuff=(g,id,J,A,w,h)=>{const c=id==='crew_jochen'?A:edgeOf(id,J,A);const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'#00000000');q.addColorStop(1,'#00000022');g.fillStyle=q;g.fillRect(0,0,w,h);fill(g,c,0,h-(id==='uni'?20:46),w,60);fill(g,'#0000002c',0,h-(id==='uni'?24:50),w,4)};
 
 const paint=(id,J,A,size)=>{const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d'),art=LIST[id][2],k=size/W;[J,A]=colours(id,J,A);
  g.save();g.scale(k,k);g.beginPath();g.rect(0,0,W,BODY);g.clip();g.save();art(g,W,BODY,J,A,'body');g.restore();sew(g,id,J,A);g.restore();

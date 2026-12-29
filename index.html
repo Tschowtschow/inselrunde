@@ -575,7 +575,7 @@ const PARTS={
 const trikots=self.trikots({T,ani:8,mobile:matchMedia('(pointer:coarse)').matches}); // Trikotgrafiken, siehe trikots.js
 /* Auswahl, die nur das Aussehen ändert */
 const LOOKS={
- muster:Object.fromEntries(Object.entries(trikots.LIST).map(([k,v])=>[k,v[0]])),
+ muster:Object.fromEntries(Object.entries(trikots.LIST).filter(([k])=>!k.startsWith('crew_')).map(([k,v])=>[k,v[0]])), // crew_…: Trikots fester Figuren, nicht zu haben
  figur:{mann:'Mann',frau:'Frau'},hair:{kurz:'Kurz',zopf:'Pferdeschwanz',flecht:'Flechtzopf',zwei:'Zwei Zöpfe',dutt:'Dutt',bob:'Bob',offen:'Lang, offen'},beard:{ohne:'Ohne Bart',bart:'Bart'},
  lens:{ohne:'Keine Brille',dunkel:'Dunkle Brille',orange:'Orange Brille',blau:'Blau verspiegelt',pink:'Pink verspiegelt'},
  hand:{ohne:'Keine Handschuhe',kurz:'Kurze Handschuhe',lang:'Lange Handschuhe'},socken:{ohne:'Keine Socken',kurz:'Kurze Socken',hoch:'Hohe Socken',ringel:'Ringelsocken'},schuh:{basis:'Turnschuhe',klick:'Rennradschuhe'},
