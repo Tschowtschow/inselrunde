@@ -1725,7 +1725,7 @@ const strip=(rows,m,per,{keep=()=>true,shadow=false,max=1/0,sink=.03,hue=null}={
     if(i<e&&keep(i,q))for(let k=0;k<w-1;k++){const a=v0+(i-s)*w+k,b=a+1,c=a+w,d=c+1;ix.push(a,b,c,b,d,c)}}});
    if(!ix.length)continue;
    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));if(hue)g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(ix);g.computeVertexNormals();g.computeBoundingSphere();dicht(g);
-   const q=new T.Mesh(g,m),b=g.boundingSphere;q.receiveShadow=true;q.castShadow=shadow;S.add(q);watch(q,b.center.x,b.center.z,b.radius,max)}};
+   const q=new T.Mesh(g,m),b=g.boundingSphere;q.receiveShadow=true;q.castShadow=shadow;if(m.userData.zuerst)q.renderOrder=-1;S.add(q);watch(q,b.center.x,b.center.z,b.radius,max)}};
 /* Beläge entstehen Bildpunkt für Bildpunkt: ruhige große Flächen, nur ein Hauch Korn, denn hartes Korn flimmert in Fahrt. Sie würfeln mit eigenem Zufall.
    weiter: überspringt so viele Würfe des gemeinsamen Zufalls, wie die früheren Texturen verbraucht haben, sonst stünden Bäume und Häuser woanders */
 const weiter=n=>{while(n--)rnd()},stufe=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)},
@@ -1740,7 +1740,10 @@ const roadT=tex(paint(512,1024,(g,w,h)=>{const gross=wolke(3,5,11),mittel=wolke(
    const p=x<w/4||x>w*3/4?strich(e,20,29.5):strich(x,w/2-5,w/2+5)*(strich(y,60,310)+strich(y,572,822));
    if(p>0){const t=p*(.9-.16*m)*(1-.62*stufe(.64,.86,k*.75+m*.3+n*.16));r=mix(r,226,t);q=mix(q,223,t);b=mix(b,212,t)} // Farbe ist abgefahren, stellenweise scheint der Asphalt durch
    c[0]=r;c[1]=q;c[2]=b});weiter(538123)}));
-const gravT=tex(paint(256,256,(g,w,h)=>{g.fillStyle='#93836a';g.fillRect(0,0,w,h);for(let i=0;i<2600;i++){const v=95+rnd()*110|0;g.fillStyle=`rgba(${v},${v*.92|0},${v*.78|0},.7)`;wrapDot(g,w,h,rnd()*w,rnd()*h,.8+rnd()*2.6)}grain(g,w,h,30)}));
+/* Bankett: u=1 liegt am Asphalt, u=0 im Gras. Dort wird der Kies erdig und läuft durchsichtig in den Boden aus, das passt zu jeder Landesfarbe */
+const gravT=tex(paint(256,256,(g,w,h)=>{const gross=wolke(2,3,21),mittel=wolke(9,12,22),klein=wolke(64,64,23);
+  belag(g,w,h,24,(x,y,n,c)=>{const u=x/w,v=y/h,m=mittel(u,v),k=klein(u,v),a=140+(gross(u,v)-.5)*16+(m-.5)*16+(k-.5)*30+n*18,erde=stufe(.72,.2,u+(m-.5)*.4);
+   c[0]=a*mix(1.02,.93,erde);c[1]=a*mix(.93,.85,erde);c[2]=a*mix(.8,.68,erde);c[3]=mix(12,255,stufe(.16,.72,u+(m-.5)*.34+(k-.5)*.12))});weiter(75936)}));gravT.wrapS=T.ClampToEdgeWrapping;
 /* Flicken, Risse und Helligkeit je Straßenabschnitt, damit sich die Straßentextur nicht sichtbar wiederholt. m: Meter quer und längs (Rauschfunktionen kommen aus frost) */
 const asphalt=s=>{s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
  {vec2 m=vec2(vMapUv.x*8.,mod(vMapUv.y*16.,4096.)),px=fwidth(vMapUv)*vec2(8.,16.);float far=1.-smoothstep(.08,.5,px.y),w=.03+px.y;
@@ -1756,8 +1759,8 @@ const stein=k=>{const t=steinM??={b:[],t:tex(paint(512,512,(g,w,h)=>{g.fillStyle
 /* In der weiten Welt nimmt der Asphalt die Farbe des Landes an: rötlich im Canyon, sandig in den Dünen. hues: eine Farbe je Punkt */
 const hues=P=>{const S=8,one=p=>{const c=[0,0,0];for(const[l,w]of lands(p.x,p.z)){const t=l.t??=l.strasse?new T.Color(l.strasse):new T.Color(1,1,1);c[0]+=t.r*w;c[1]+=t.g*w;c[2]+=t.b*w}return c}; // alle 35 m gerechnet, dazwischen gemischt
  const o=[];for(let i=0;i<P.length+S;i+=S)o.push(one(P[Math.min(i,P.length-1)]));return P.map((_,i)=>{const a=o[i/S|0],b=o[(i/S|0)+1],t=i%S/S;return[mix(a[0],b[0],t),mix(a[1],b[1],t),mix(a[2],b[2],t)]})},hued=m=>m.hued??=(()=>{const c=m.clone();c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;c.vertexColors=true;return c})();
-let tarmac;const tarO={map:roadT,roughness:.86,bumpMap:roadT,bumpScale:.22,onBeforeCompile:asphalt},under=k=>({polygonOffset:true,polygonOffsetFactor:0,polygonOffsetUnits:k-6}),grav=frost(std(0xffffff,{map:gravT,roughness:1}),'all');
-{const face=[[-4,0,0],[0,.05,.5],[4,0,1]],edges=[[[-5.6,-.5,0],[-4.5,-.08,.6],[-4,0,1]],[[4,0,0],[4.5,-.08,.4],[5.6,-.5,1]]],side=roads.map((_,k)=>frost(std(0xffffff,{...tarO,...under(2*k)}),'road')),low=frost(std(0xffffff,{map:gravT,roughness:1,...under(6)}),'all'), // an Kreuzungen liegt oben, wer den kleineren Rang hat
+let tarmac;const saum={transparent:true,depthWrite:false,userData:{zuerst:true}},tarO={map:roadT,roughness:.86,bumpMap:roadT,bumpScale:.22,onBeforeCompile:asphalt},under=k=>({polygonOffset:true,polygonOffsetFactor:0,polygonOffsetUnits:k-6}),grav=frost(std(0xffffff,{map:gravT,...saum,roughness:1}),'all');
+{const face=[[-4,0,0],[0,.05,.5],[4,0,1]],edges=[[[-5.6,-.5,0],[-4.5,-.08,.6],[-4,0,1]],[[4,0,1],[4.5,-.08,.6],[5.6,-.5,0]]],side=roads.map((_,k)=>frost(std(0xffffff,{...tarO,...under(2*k)}),'road')),low=frost(std(0xffffff,{map:gravT,...saum,roughness:1,...under(6)}),'all'), // an Kreuzungen liegt oben, wer den kleineren Rang hat
   plainT=tex(paint(256,256,(g,w,h)=>{const gross=wolke(3,3,31),mittel=wolke(15,13,32),klein=wolke(64,64,33); // Kreuzungen: derselbe Ton ohne Spuren und Striche
    belag(g,w,h,34,(x,y,n,c)=>{const u=x/w,v=y/h,a=102+(gross(u,v)-.5)*13+(mittel(u,v)-.5)*7+(klein(u,v)-.5)*5+n*9;c[0]=c[1]=a;c[2]=a+1});weiter(65776)})),plain=roads.map((_,k)=>std(0xffffff,{map:plainT,roughness:.86,...under(2*k+1)}));
  tarmac=r=>{const far=r.north?2600:r.closed?4700:r.bridge?3500:2200,hue=r.whole&&hues(r.P),tone=hue?hued:m=>m;const pf=(r.whole||r).pflaster;strip(face,tone(side[r.rank]),16,{max:far,sink:.03*r.rank,hue,...pf&&{keep:i=>!steinig(r,i)}},r);if(pf)strip(face,tone(stein(r.rank)),16,{max:far,sink:.03*r.rank,hue,keep:i=>steinig(r,i)},r);strip(edges,tone(r.closed||r.whole?.closed?grav:low),2,{max:1500,sink:.09,hue,keep:(i,k)=>!mouth(r.whole||r,(i+(r.first||0))*r.STEP,k?1:-1,13)},r); // vor einer Einmündung kein Bankett, sonst läge es quer über der Fahrbahn
