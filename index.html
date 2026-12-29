@@ -499,13 +499,13 @@ body.garage #hud{visibility:hidden}
 <script src="tiere-formen.js?v=20270102b" async></script>
 <script src="three.min.js?v=0.160.0"></script>
 <script src="sicht.js?v=20270102b"></script>
-<script src="leistung.js?v=20270102b"></script>
+<script src="leistung.js?v=20270103b"></script>
 <script src="beruehmt-daten.js?v=20270102b"></script>
 <script src="beruehmt.js?v=20270102b"></script>
 <script src="welt.js?v=20270102b"></script>
 <script src="welt-deko.js?v=20270102b"></script>
 <script src="welt-strassen.js?v=20270102b"></script>
-<script src="frankfurt.js?v=20270102b"></script>
+<script src="frankfurt.js?v=20270103b"></script>
 <script src="meerestiere.js?v=20270102b"></script>
 <script src="riff.js?v=20270102b"></script>
 <script src="unterwasser.js?v=20270102b"></script>
@@ -514,14 +514,14 @@ body.garage #hud{visibility:hidden}
 <script src="eastereggs.js?v=20270102b"></script>
 <script src="aufgaben.js?v=20270102b"></script>
 <script src="jochen.js?v=20270103a"></script>
-<script src="emotes.js?v=20270104a"></script>
-<script src="wetter.js?v=20270104a"></script>
+<script src="emotes.js?v=20270104b"></script>
+<script src="wetter.js?v=20270104b"></script>
 <script src="raeder.js?v=20270103a"></script>
-<script src="fahrer.js?v=20270104a"></script>
+<script src="fahrer.js?v=20270104b"></script>
 <script src="radladen.js?v=20270102b"></script>
 <script src="album.js?v=20270102b"></script>
 <script src="publikum.js?v=20270102b"></script>
-<script src="nordstadt.js?v=20270102b"></script>
+<script src="nordstadt.js?v=20270103b"></script>
 <script src="bergwertung.js?v=20270102b"></script>
 <script src="wertung.js?v=20270102b"></script>
 <script src="liga.js?v=20270102b"></script>
@@ -530,7 +530,7 @@ body.garage #hud{visibility:hidden}
 <script src="faehigkeiten.js?v=20270102b"></script>
 <script src="kampagne.js?v=20270103a"></script>
 <script src="rennen.js?v=20270102b"></script>
-<script src="insel.js?v=20270102b"></script>
+<script src="insel.js?v=20270103b"></script>
 <script src="geist.js?v=20270102b"></script>
 <script src="abschnittsgeist.js?v=20270102b"></script>
 <script src="stammfahrer.js?v=20270104a"></script>
@@ -539,7 +539,7 @@ body.garage #hud{visibility:hidden}
 <script src="leistungskurve.js?v=20270102b"></script>
 <script src="loeschen.js?v=20270102b"></script>
 <script src="karriere.js?v=20270103a"></script>
-<script src="ereignisse.js?v=20270104a"></script>
+<script src="ereignisse.js?v=20270104b"></script>
 <script src="treffen.js?v=20270102b"></script>
 <script src="freunde.js?v=20270103a"></script>
 <script src="workouts.js?v=20270102b"></script>
@@ -1160,12 +1160,16 @@ const tour=q=>{ // setzt eine Strecke aus Abschnitten und Abbiegebögen zusammen
 /* Strecken aus der Liste SPAET liegen ganz auf Straßen und Anstiegen anderer Strecken und bauen ihren Verlauf ebenfalls später */
 const spaet=self.SPAET||{};for(const q of TOURS)if(!spaet[q.id])tour(q);
 /* Die Strecken aus strecken.js bauen ihren Verlauf erst beim ersten Zugriff auf P, sonst dauert der Start länger. LEN und up stehen in der Datei. Nur die zuletzt gebauten bleiben im Speicher */
-const recent=[],late=s=>{let t=null;
+/* Der Verlauf der übrigen Strecken wird beim Start gebraucht, danach nur noch der von wenigen. entlaste() gibt ihn nach dem Start frei, beim nächsten Zugriff entsteht er neu */
+const recent=[],halten=(q,drop)=>{recent.push({q,drop});for(let i=0;recent.length>8&&i<recent.length-1;)recent[i].q===way?i++:recent.splice(i,1)[0].drop()},late=s=>{let t=null;
  const q={id:s.id,name:s.name,info:s.info,legs:s.legs,LEN:s.len,up:s.up,max:s.max,closed:true,late:true,get N(){return Math.round(s.len/4.35)},get STEP(){return s.len/this.N},
-  get P(){if(!t){t=tour({legs:s.legs,start:s.start}).P;recent.push({q,drop(){t=null}});for(let i=0;recent.length>8&&i<recent.length-1;)recent[i].q===way?i++:recent.splice(i,1)[0].drop()}return t}};return q};
+  get P(){if(!t){t=tour({legs:s.legs,start:s.start}).P;halten(q,()=>t=null)}return t}};return q};
 TOURS.forEach((q,i)=>{const l=spaet[q.id];if(l)TOURS[i]=Object.assign(late({...q,len:l[0],up:l[1],max:l[2]}),q.beruehmt&&{beruehmt:true})});
 for(const s of self.STRECKEN||[])if(s.legs.every(([r,a,b])=>byId[r]&&joints[a]&&joints[b]))TOURS.push(late(s));
 const eager=TOURS.filter(q=>!q.late); // jede Straße liegt auf mindestens einer dieser Strecken
+const entlaste=()=>{for(const q of eager){if(q.P===ring.P)continue;let t=q===way?q.P:null;if(t)halten(q,()=>t=null);
+  Object.defineProperty(q,'P',{configurable:true,enumerable:true,get(){if(!t){t=tour({legs:q.legs,start:q.start}).P;halten(q,()=>t=null)}return t}})}
+ quer_.frei()};
 const legsOf=q=>(q.legs||[]).map(([id,a,b,d=1])=>{const r=byId[id],pos=j=>!j?0:joints[j].host===r?joints[j].i:joints[j].end?r.N-1:0,i=pos(a),j=pos(b),dir=r.closed?d:j>i?1:-1;return{r,i,dir,n:r.closed?((j-i)*dir+r.N)%r.N||r.N:Math.abs(j-i)}}); // Abschnitte einer Strecke: Straße, erster Punkt, Richtung, Anzahl Punkte
 const trip=q=>{ // wo eine Strecke entlangführt: Meter je Straße, Orte und Pässe. Kommt ohne den Verlauf aus
  const roads={},names=[],spots=[];for(const{r,i,dir,n}of legsOf(q)){
@@ -1319,6 +1323,10 @@ const cut=(c,rgb)=>{const w=c.width,h=c.height,d=c.getContext('2d').getImageData
 const merge=gs=>{gs=gs.map(g=>g.index?g.toNonIndexed():g);const n=gs.reduce((a,g)=>a+g.attributes.position.count,0),r=new T.BufferGeometry();
  for(const k of['position','normal','uv','color']){const w=k==='uv'?2:3,o=new Float32Array(n*w);let i=0;for(const g of gs){const a=g.attributes[k],l=g.attributes.position.count*w;if(a)o.set(a.array,i);else if(k==='color')o.fill(1,i,i+l);i+=l}r.setAttribute(k,new T.BufferAttribute(o,w))}return r};
 const tint=(g,f)=>{const p=g.attributes.position,c=new Float32Array(p.count*3),k=new T.Color();for(let i=0;i<p.count;i++){k.set(typeof f==='function'?f(p.getX(i),p.getY(i),p.getZ(i),i):f);k.toArray(c,i*3)}g.setAttribute('color',new T.BufferAttribute(c,3));return g};
+/* Macht eine fertige Form kleiner, ohne dass sie anders aussieht: gleiche Punkte nur einmal, Richtungen mit 8 und Farben mit 16 Bit je Wert. Danach nicht mehr über .array verändern.
+   Je Punkt sind es immer Vielfache von 4 Byte, sonst rechnen manche Handys die Daten wieder um */
+const knapp=(a,A,max)=>{const n=a.count,o=new A(n*4),v=a.array;for(let i=0;i<n;i++)for(let k=0;k<3;k++){const w=v[i*3+k];if(w>1.00001||w<-1.00001)return a;o[i*4+k]=Math.round(w*max)}return new T.InterleavedBufferAttribute(new T.InterleavedBuffer(o,4),3,0,true)};
+const dicht=g=>{if(!g.index)leistung.einmal(g);const{normal:n,color:c}=g.attributes;if(n)g.setAttribute('normal',knapp(n,Int8Array,127));if(c)g.setAttribute('color',knapp(c,Uint16Array,65535));return g};
 const std=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.75,envMapIntensity:.45,...o});
 const clock_={value:0};
 
@@ -1397,7 +1405,11 @@ const detailG=function*(e){if(e.h)return;const h=new Float32Array(MC*MC);
 const lotAt=(x,z)=>lot(Math.floor(x/LOT),Math.floor(z/LOT));
 const ground=(x,z)=>{if(!draussen(x,z))return samp(H,x,z);const e=lotAt(x,z);if(!e.h)return rise(e,x,z);const u=(x-e.x0)/9+1,v=(z-e.z0)/9+1,a=u|0,b=v|0,n=b*MC+a,h=e.h;return mix(mix(h[n],h[n+1],u-a),mix(h[n+MC],h[n+MC+1],u-a),v-b)};
 const away=(x,z)=>{if(!draussen(x,z))return Math.abs(samp(D,x,z));const e=lotAt(x,z);if(e.dry)return 999;lean(e.near,x,z);const d=nD;rise(e,x,z,[]);return Math.min(d,Math.max(rD,60))}; // Abstand zur nächsten Straße, überall
-for(const r of roads)r.right=r.P.map((_,i)=>{const a=r.P[r.closed?(i+r.N-1)%r.N:Math.max(0,i-1)],b=r.P[r.closed?(i+1)%r.N:Math.min(r.N-1,i+1)];return new V3(-(b.z-a.z),0,b.x-a.x).normalize()});
+/* right zeigt an jedem Punkt einer Straße quer zur Fahrtrichtung. Beim Start bleibt alles liegen, danach nur für die zuletzt benutzten Straßen */
+const quer_={alle:true,liste:[],an(o,rechne){let t=null;const weg=()=>t=null;Object.defineProperty(o,'right',{configurable:true,enumerable:true,get(){if(!t){t=rechne();quer_.liste.push(weg);if(!quer_.alle&&quer_.liste.length>32)quer_.liste.shift()()}return t}})},
+ frei(){this.alle=false;for(const f of this.liste.splice(0))f()}},
+ querAn=(r,i)=>{const a=r.P[r.closed?(i+r.N-1)%r.N:Math.max(0,i-1)],b=r.P[r.closed?(i+1)%r.N:Math.min(r.N-1,i+1)];return new V3(-(b.z-a.z),0,b.x-a.x).normalize()};
+for(const r of roads)quer_.an(r,()=>r.P.map((_,i)=>querAn(r,i)));
 /* Das Land der weiten Welt reicht bis an die Hauptinsel heran: Wo im festen Raster Meer wäre, gilt das Gelände der weiten Welt, am Rand passen beide genau zusammen */
 if(!kept&&wide){const W=GX+1,R=10,t=new Float32Array(W*(G+1));
  for(let j=0;j<=G;j++)for(let i=0;i<=GX;i++){const n=j*W+i,x=-EXT+i*CELL,z=-EXT+j*CELL;if(D[n]>=0||!WELT.nah(x,z))continue;const o=rise(lotAt(x,z),x,z);if(o>-1&&o>H[n]-3)fremd[n]=1;H[n]=H[n]<=-15.9?o:Math.max(H[n],o)}
@@ -1484,9 +1496,9 @@ const dice=s=>()=>{s=s+0x6d2b79f5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(
 /* Bewuchs zuerst verteilen, damit der Boden darunter dunkler wird */
 const near0=TOWNS.filter(t=>t.x+t.r>-EXT&&t.x-t.r<EAST&&t.z+t.r>-EXT&&t.z-t.r<EXT),village=(x,z)=>(!draussen(x,z)?near0:TOWNS).some(t=>Math.hypot(x-t.x,z-t.z)<t.r); // near0: Orte der Hauptinsel, dort wird beim Start sehr oft gefragt
 const kinds={leaf:[],fir:[],cypress:[],palm:[],bunt:[],birch:[],pine:[],bush:[],dead:[]},stones=[],houses=[],shade=new Float32Array((GX+1)*(G+1));
-haven=self.nordstadt?.({T,S,byId,on,at,dirAt,off,mouth,ground,rnd:dice(4711),pond:POND,tree:(k,o)=>kinds[k].push(o),kit:()=>({std,tex,paint,grain,merge,tint,strip,place,watch,bow,glowM,bulbM,poolM,water:harbour,night:()=>nightNow})})||null;
+haven=self.nordstadt?.({T,S,byId,on,at,dirAt,off,mouth,ground,rnd:dice(4711),pond:POND,tree:(k,o)=>kinds[k].push(o),kit:()=>({std,tex,paint,grain,merge,dicht,tint,strip,place,watch,bow,glowM,bulbM,poolM,water:harbour,night:()=>nightNow})})||null;
 /* Frankfurt in der weiten Welt, siehe frankfurt.js: genauso, erst nur der Plan */
-if(byId.mainring)mainstadt=self.frankfurt?.({T,S,byId,ground,rnd:dice(6969),tree:(k,o)=>kinds[k].push(o),kit:()=>({std,tex,paint,merge,tint,strip,watch,place,bulbM,poolM,glowM,night:()=>nightNow,join:(x,z,o)=>strollers.join(x,z,[],o)})})||null;
+if(byId.mainring)mainstadt=self.frankfurt?.({T,S,byId,ground,rnd:dice(6969),tree:(k,o)=>kinds[k].push(o),kit:()=>({std,tex,paint,merge,dicht,tint,strip,watch,place,bulbM,poolM,glowM,night:()=>nightNow,join:(x,z,o)=>strollers.join(x,z,[],o)})})||null;
 for(const w of TOWNS)on(w.on,()=>{for(let i=0,tries=0;i<w.n&&tries<6000;tries++){const d=w.d-w.a+rnd()*(w.a+w.b),sd=rnd()<.6?-1:1,q=at(d),t=dirAt(d,new V3()),o=w.city?-36-rnd()*80:sd*(13.5+rnd()*(sd<0?75:14)),x=q.x-t.z*o,z=q.z+t.x*o,y=ground(x,z);
   if(y<2.2||wet(x,z,y)||Math.abs(ground(x+5,z)-y)+Math.abs(ground(x,z+5)-y)>2.6||away(x,z)<12.5||houses.some(h=>Math.hypot(h.x-x,h.z-z)<14.5)||built(x,z,8))continue;
   houses.push({x,y:y-.5,z,r:Math.atan2(t.x,t.z)+(rnd()<.5?0:PI)+(rnd()<.3?PI/2:0),k:.9+rnd()*.3,t:rnd()*3|0,c:['#fff4e2','#f4d9ae','#eab38f','#f7eede','#e2c9a6','#d9e0dc'][rnd()*6|0]});i++}});
@@ -1558,7 +1570,7 @@ const LOD=lods(50,[1,2,5]),LOW=lods(10,[1])[0];
   for(let j=0;j<W;j++){if(j%6===5)yield;for(let i=0;i<W;i++)put(j*W+i,i,j,0)}
   if(top<-2&&!(tief&&low<-16.5))return null; // nur Meeresgrund. In der Unterwasserwelt ist auch der zu sehen
   for(let k=0;k<W;k++)edge(n,k).forEach((q,e)=>put(W*W+e*W+k,q%W,q/W|0,skirt));
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('normal',new T.BufferAttribute(nor,3));g.setAttribute('color',new T.BufferAttribute(col,3));g.setAttribute('rk',new T.BufferAttribute(rkA,4,true));g.setIndex(n===50?LOD[2]:LOW);
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('normal',new T.BufferAttribute(nor,3));g.setAttribute('color',new T.BufferAttribute(col,3));g.setAttribute('rk',new T.BufferAttribute(rkA,4,true));g.setIndex(n===50?LOD[2]:LOW);dicht(g);
   const t=new T.Mesh(g,m);t.receiveShadow=true;S.add(ruht(t));return t};
  turf=(...a)=>{const g=turfG(...a);for(;;){const q=g.next();if(q.done)return q.value}};
  for(let J=0;J<G;J+=B)for(let I=0;I<GX;I+=B){
@@ -1639,7 +1651,7 @@ const strip=(rows,m,per,{keep=()=>true,shadow=false,max=1/0,sink=.03,hue=null}={
    for(let i=s;i<=e;i++){const p=P[i%N],n=right[i%N];for(const[o,y,u]of rows){const x=p.x+n.x*o,z=p.z+n.z*o;v.push(x,high(p,x,z,y,i),z);uv.push(u,(i+first)/whole.N*rep);if(hue)col.push(...hue[i%N])}
     if(i<e&&keep(i,q))for(let k=0;k<w-1;k++){const a=v0+(i-s)*w+k,b=a+1,c=a+w,d=c+1;ix.push(a,b,c,b,d,c)}}});
    if(!ix.length)continue;
-   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));if(hue)g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(ix);g.computeVertexNormals();g.computeBoundingSphere();
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));if(hue)g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(ix);g.computeVertexNormals();g.computeBoundingSphere();dicht(g);
    const q=new T.Mesh(g,m),b=g.boundingSphere;q.receiveShadow=true;q.castShadow=shadow;S.add(q);watch(q,b.center.x,b.center.z,b.radius,max)}};
 const roadT=tex(paint(512,1024,(g,w,h)=>{g.fillStyle='#6b6b6c';g.fillRect(0,0,w,h);
   for(let i=0;i<170;i++){const v=rnd()<.5?70:140;g.fillStyle=`rgba(${v},${v},${v},.05)`;wrapDot(g,w,h,rnd()*w,rnd()*h,20+rnd()*70)}
@@ -1704,8 +1716,8 @@ posts(home);
 const later=[],soon=(r,f,sofort=1500)=>later.push({r,f,sofort}),reach=(r,e)=>r.P.reduce((m,p,i)=>i%40?m:Math.min(m,Math.hypot(p.x-e.x,p.z-e.z)),1/0), // reach: Abstand eines Orts zur Straße
  within=(r,e,lim)=>{const k=r.box??=r.P.reduce((b,p)=>[Math.min(b[0],p.x),Math.max(b[1],p.x),Math.min(b[2],p.z),Math.max(b[3],p.z)],[1/0,-1/0,1/0,-1/0]);return Math.hypot(Math.max(0,k[0]-e.x,e.x-k[1]),Math.max(0,k[2]-e.z,e.z-k[3]))>lim?1/0:reach(r,e)}; // dasselbe, aber ohne lange Rechnung, wenn sie weiter weg ist als lim
 /* Lange Straßen der weiten Welt entstehen in Stücken von etwa 2,6 km (cuts) und verschwinden wieder, wenn sie weit hinter dem Fahrer liegen */
-const CUT=600;for(const r of north)if(r.far){const n=Math.max(1,Math.round((r.N-1)/CUT)),end=r.closed?r.N:r.N-1;r.cuts=Array.from({length:n},(_,k)=>{const i=Math.round(end*k/n),j=Math.round(end*(k+1)/n),P=[],right=[];for(let q=i;q<=j;q++){P.push(r.P[q%r.N]);right.push(r.right[q%r.N])}
- return{...r,whole:r,first:i,P,right,N:P.length,LEN:(P.length-1)*r.STEP,closed:false,cuts:null,a:!r.closed&&!k?r.a:null,b:!r.closed&&k===n-1?r.b:null}})}
+const CUT=600;for(const r of north)if(r.far){const n=Math.max(1,Math.round((r.N-1)/CUT)),end=r.closed?r.N:r.N-1;r.cuts=Array.from({length:n},(_,k)=>{const i=Math.round(end*k/n),j=Math.round(end*(k+1)/n),P=[];for(let q=i;q<=j;q++)P.push(r.P[q%r.N]);
+ const s={...r,whole:r,first:i,P,N:P.length,LEN:(P.length-1)*r.STEP,closed:false,cuts:null,a:!r.closed&&!k?r.a:null,b:!r.closed&&k===n-1?r.b:null};quer_.an(s,()=>P.map((_,q)=>querAn(r,(i+q)%r.N)));return s})}
 for(const r of north)for(const q of r.cuts||[r])soon(q,()=>[()=>tarmac(q),()=>fence(q),()=>posts([q]),()=>banks(q)]); // in Schritten, damit das Bild beim Fahren nicht stockt
 /* Schneewälle und Schneestangen an geräumten Passstraßen. bank: Höhe des Walls im Abstand o von der Straßenmitte */
 const WALL=[[5,0],[5.45,.5],[6.1,.78],[7.2,.6],[9.4,.0]],bank=(x,z,y,o)=>{const k=smooth(snowy(x,z,y),.25,.9);if(!k||o<5||o>9.4)return 0;let i=0;while(o>WALL[i+1][0])i++;const a=WALL[i],b=WALL[i+1];return k*(.65+.7*noise(x/9,z/9))*mix(a[1],b[1],(o-a[0])/(b[0]-a[0]))};
@@ -1976,7 +1988,7 @@ const seats=[],walks=[],CAFES=haven?[...haven.cafes]:[]; // Sitzplätze, Gehwege
    for(let i=0;i<26;i++){const a=pt(i/26),b=pt((i+1)/26);face(K,F,[a,b,[b[0],b[1]+.025,b[2]],[a[0],a[1]+.025,a[2]]],flat(1,1),'#5a5248');const q=pt((i+.5)/26);face(K,F,[[mix(a[0],b[0],.15),a[1],mix(a[2],b[2],.15)],[q[0],q[1]-.42,q[2]],[mix(a[0],b[0],.85),b[1],mix(a[2],b[2],.85)]],flat(1,1),['#d8453c','#f4ead2','#2f7d78','#e8b02e','#3f6ea8'][i%5])}}}
  const mats=[std(0xffffff,{map:wallT,vertexColors:true,roughness:.95}),std(0xffffff,{map:atlas,vertexColors:true,roughness:.6,emissiveMap:nightT,emissive:0xffffff,emissiveIntensity:0}),roofM,std(0xffffff,{vertexColors:true,roughness:.8,side:T.DoubleSide})];
  glowM.push(mats[1]);
- for(const h of heaps.values())h.forEach((b,i)=>{if(!b.p.length)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(b.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(b.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(b.u,2));g.setAttribute('color',new T.Float32BufferAttribute(b.c,3));g.computeBoundingSphere();
+ for(const h of heaps.values())h.forEach((b,i)=>{if(!b.p.length)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(b.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(b.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(b.u,2));g.setAttribute('color',new T.Float32BufferAttribute(b.c,3));g.computeBoundingSphere();dicht(g);
   const m=new T.Mesh(g,mats[i]),q=g.boundingSphere;m.castShadow=i!==1;m.receiveShadow=true;S.add(m);watch(m,q.center.x,q.center.z,q.radius,i===3?380:i===1?1500:3000)});
  for(let i=0;i<46;i++){const d=quarter[0].a+80+rnd()*(quarter[0].b-quarter[0].a-140),p=off(ring,d,20+rnd()*14),y=ground(p.x,p.z);if(y<.6||y>2.6)continue;shades.push({x:p.x,y:y-.35,z:p.z,r:rnd()*6,c:['#f4ead2','#c8402f','#2f7d78','#e0a02e','#3f6ea8'][rnd()*5|0]});if(rnd()<.6)seats.push({x:p.x+1.9,y,z:p.z,a:rnd()*6.28,stand:1})}
  /* Möbel und Laternen */
@@ -3050,7 +3062,7 @@ const satz=l=>({traverse:f=>l.forEach(f),traverseVisible(){}});
 await Promise.race([R.compileAsync(satz(jetzt_),C,S),new Promise(ok=>setTimeout(ok,6000))]).catch(e=>leistung.notiere('Material',e));
 for(const l=[...nachher.values()];l.length;){const t=performance.now();while(l.length&&performance.now()-t<12)R.compile(satz(l.splice(0,1)),C,S);await new Promise(ok=>setTimeout(ok))}
 await Promise.race([R.compileAsync(satz([...nachher.values()]),C,S),new Promise(ok=>setTimeout(ok,12000))]).catch(e=>leistung.notiere('Material',e));
-built_=true;leistung.startzeit=performance.now();Object.assign(leistung.teile,{laden:tA,bauen:tB-tA,grafik:performance.now()-tB});
+built_=true;entlaste();leistung.startzeit=performance.now();Object.assign(leistung.teile,{laden:tA,bauen:tB-tA,grafik:performance.now()-tB});
 $('load').remove();requestAnimationFrame(loop);
 };
 

@@ -15,14 +15,18 @@ const SEG=100,CELL=30,REACH=24,SHIRT=3,SPARE=.02; // Meter je Stück, Raster der
 const obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
 
 /* ================= Stücke ================= */
-const grid=new Map(),regions=Object.fromEntries(lands.map(l=>[l.id,{...l,all:0,len:0,x0:1/0,z0:1/0,x1:-1/0,z1:-1/0}])),nets=roads.map((r,k)=>{
+/* Raster aller Straßenpunkte: je Zelle der erste Punkt in grid, weiter mit next. ort packt Straße und Punktnummer in eine Zahl. Einzelne Listen je Zelle bräuchten rund 25 MB */
+const VIEL=1<<17,cellOf=(a,b)=>(a+4096)*8192+b+4096,grid=new Map();let ort=[],next=null;
+const regions=Object.fromEntries(lands.map(l=>[l.id,{...l,all:0,len:0,x0:1/0,z0:1/0,x1:-1/0,z1:-1/0}])),nets=roads.map((r,k)=>{
  const n=Math.max(1,Math.round(r.LEN/SEG)),step=Math.max(1,Math.round(10/r.STEP)),size=r.LEN/n;
- for(let i=0;i<r.P.length;i+=step){const p=r.P[i],key=Math.floor(p.x/CELL)+','+Math.floor(p.z/CELL),o=[k,Math.min(n-1,i*r.STEP/size|0),p.x,p.z];grid.has(key)?grid.get(key).push(o):grid.set(key,[o])}
+ for(let i=0;i<r.P.length;i+=step)ort.push(k*VIEL+i);
  const land=Array.from({length:n},(_,s)=>{const p=r.P[Math.min(r.P.length-1,Math.round((s+.5)*size/r.STEP))],l=landAt(p.x,p.z).id,q=regions[l];if(q){q.all++;q.len+=size;q.x0=Math.min(q.x0,p.x);q.x1=Math.max(q.x1,p.x);q.z0=Math.min(q.z0,p.z);q.z1=Math.max(q.z1,p.z)}return l});
  return{r,n,size,land}}),netOf=new Map(nets.map(o=>[o.r,o])),ALL=nets.reduce((a,o)=>a+o.r.LEN,0);
+ort=Int32Array.from(ort);next=new Int32Array(ort.length);for(let e=ort.length;e--;){const p=nets[ort[e]/VIEL|0].r.P[ort[e]%VIEL],key=cellOf(Math.floor(p.x/CELL),Math.floor(p.z/CELL));next[e]=grid.get(key)??-1;grid.set(key,e)}
 const NEAR=9; // An Kreuzungen gilt weiter die bisherige Straße (on), solange sie kaum weiter weg ist als die nächste. Sonst färben sich Stummel von Straßen, die du nur kreuzt
-const find=(x,z,on=-1)=>{let hit=null,m=REACH,same=null,s=REACH;const a=Math.floor(x/CELL),b=Math.floor(z/CELL);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const o of grid.get((a+i)+','+(b+j))||[]){const d=Math.hypot(o[2]-x,o[3]-z);if(d<m){m=d;hit=o}if(o[0]===on&&d<s){s=d;same=o}}
- return same&&s<m+NEAR?same:hit};
+const find=(x,z,on=-1)=>{let hit=-1,m=REACH,same=-1,s=REACH;const a=Math.floor(x/CELL),b=Math.floor(z/CELL);
+ for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(let e=grid.get(cellOf(a+i,b+j))??-1;e>=0;e=next[e]){const k=ort[e]/VIEL|0,p=nets[k].r.P[ort[e]%VIEL],d=Math.hypot(p.x-x,p.z-z);if(d<m){m=d;hit=e}if(k===on&&d<s){s=d;same=e}}
+ const e=same>=0&&s<m+NEAR?same:hit;if(e<0)return null;const k=ort[e]/VIEL|0,o=nets[k];return[k,Math.min(o.n-1,ort[e]%VIEL*o.r.STEP/o.size|0)]}; // Straße und Nummer des Stücks
 
 /* ================= Stand: road[id] = {Nummer des Stücks: 1}, won[id] = Zeitpunkt ================= */
 let st,version=0;const read=()=>{let q={};try{q=obj(JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){console.warn('Insel:',e.message)}st={road:obj(q.road),won:obj(q.won),past:q.past||0};count()};

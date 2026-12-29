@@ -101,6 +101,11 @@ const verschweissen=g=>{let w=VERT.get(g.attributes.position);if(w)return w;cons
  const at={};for(const[name,a]of L){const s=a.itemSize,A=new a.array.constructor(m*s);for(let i=0;i<n;i++)if(o[i]===i)for(let c=0;c<s;c++)A[neu[i]*s+c]=a.array[i*s+c];at[name]=new T.BufferAttribute(A,s,a.normalized)}
  const alt=g.index?.array,z=alt?alt.length:n,ix=m>65535?new Uint32Array(z):new Uint16Array(z);for(let i=0;i<z;i++)ix[i]=neu[alt?alt[i]:i];
  w={at,ix,n:m};VERT.set(g.attributes.position,w);return w};
+/* Legt genau gleiche Punkte einer Form zusammen. Anders als verschweissen ändert es keinen Wert, das Bild bleibt gleich */
+const einmal=g=>{const n=g.attributes.position.count,L=Object.entries(g.attributes);let B=0;for(const[,a]of L)B+=a.itemSize;const F=new Float32Array(B),bits=new Int32Array(F.buffer);
+ const o=tabelle(n,(i,K)=>{let k=0;for(const[,a]of L)for(let c=0;c<a.itemSize;c++)F[k++]=a.array[i*a.itemSize+c];K.set(bits)},B),neu=new Int32Array(n);let m=0;for(let i=0;i<n;i++)neu[i]=o[i]===i?m++:neu[o[i]];
+ for(const[name,a]of L){const s=a.itemSize,A=new a.array.constructor(m*s);for(let i=0;i<n;i++)if(o[i]===i)for(let c=0;c<s;c++)A[neu[i]*s+c]=a.array[i*s+c];g.setAttribute(name,new T.BufferAttribute(A,s,a.normalized))}
+ g.setIndex(new T.BufferAttribute(m>65535?new Uint32Array(neu):new Uint16Array(neu),1));return g};
 const vergroebern=(at,ix,cell)=>{const P=at.position.array,N=at.normal?.array,ns=at.normal?.itemSize,U=at.uv?.array,C=at.color?.array,cs=at.color?.itemSize,n=P.length/3;
  let orte=ORTE.get(at.position);if(!orte){const o=tabelle(n,(i,K)=>{for(let k=0;k<3;k++)K[k]=Math.round(P[i*3+k]*1e4)},3),l=new Int32Array(n).fill(-1);for(let i=n;i--;)if(o[i]!==i){l[i]=l[o[i]];l[o[i]]=i}ORTE.set(at.position,orte={o,l})} // o: erster Punkt am selben Ort, l: der nächste dort
  const z=tabelle(n,(i,K)=>{for(let k=0;k<3;k++)K[k]=Math.floor(P[i*3+k]/cell+.5)},3); // alle Punkte einer Zelle rücken an den Ort ihres ersten Punkts
@@ -196,7 +201,7 @@ const buendeln=(g,los=[])=>{const arten=new Map();
   neu.setIndex(new T.BufferAttribute(ix,1));let mat=erst.material;if(bunt&&!(mat=FARBIG.get(k))){mat=erst.material.clone();mat.color.set(0xffffff);mat.vertexColors=true;FARBIG.set(k,mat)}
   const o=new T.Mesh(neu,mat);o.castShadow=erst.castShadow;o.receiveShadow=erst.receiveShadow;g.add(o)}return g};
 
-const api={buendeln,jetzt,wahl,geraet,fehler,get stufe(){return q},get sturz(){return sturz},get gpu(){return gpu},get letzte(){return letzte},DETAIL,WEITE,SCHARF,TAKT,vorab,an,schutz,notiere,bild,messen,ablesen,pause,stufen,ordne,leute,frei,frist:ms=>{frist=performance.now()+ms},beginn,sammle,ende,zeile,kurz,hinweis,einstellungen,set startzeit(v){startzeit=v},teile:startteile,
+const api={buendeln,einmal,jetzt,wahl,geraet,fehler,get stufe(){return q},get sturz(){return sturz},get gpu(){return gpu},get letzte(){return letzte},DETAIL,WEITE,SCHARF,TAKT,vorab,an,schutz,notiere,bild,messen,ablesen,pause,stufen,ordne,leute,frei,frist:ms=>{frist=performance.now()+ms},beginn,sammle,ende,zeile,kurz,hinweis,einstellungen,set startzeit(v){startzeit=v},teile:startteile,
  set neu(f){hoeren=f},set info(f){info=f},
  waehle(k,v){if(k==='anzeige'){wahl.anzeige=!!v;merke();v?male():feld&&(feld.hidden=true);return}if(!gut(k,v))return;wahl[k]=v;if(k==='takt'&&v==='auto')ruhig30=false;ruhigSeit=0;grenze=0;vor=null;deckel=TOP;merke();setze()}};return api
 })();
