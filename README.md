@@ -52,6 +52,7 @@ Jede Datei beginnt mit einem Kommentar, der erklärt, was sie tut und wie `index
 | Grafikstufen und Leistung | `leistung.js` |
 | Leistungstest: Orte, Grafikstufen, Auswertung | `leistungstest.js` |
 | Weglassen, was hinter Hügeln liegt | `sicht.js` |
+| Schriften Saira Semi Condensed und Yesteryear, frei nach OFL-1.1 | `schriften/` |
 | Strava | [`strava-relay/`](strava-relay/README.md) |
 | Skripte, die Dateien erzeugen | `werkzeug/` |
 
