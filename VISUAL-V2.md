@@ -1,4 +1,8 @@
-# Visual Overhaul V2: Quick Wins
+# Visual Overhaul V2
+
+Phase 1 „Quick Wins“ steht zuerst, Phase 2 „Natur und Landschaft“ danach. Den laufenden Arbeitsstand führt `VISUAL-V2-PROGRESS.md`.
+
+# Phase 1: Quick Wins
 
 Stand auf dem Branch `visual-v2`. `main` und die veröffentlichte Version sind unverändert. Ausgangsstand ist der Commit `98929da`, auf GitHub auch als Branch `backup/vor-grafik-update-2026-12-29`.
 
@@ -85,3 +89,66 @@ Offen bleibt, ob V2 in der großen Gruppe ab Hoch langsamer ist und warum Ultra 
 - Schatten auf der Straße und Hochhäuser bei Nacht sind recht blau
 - Bei laufendem Training verdeckt die Trainingsanzeige auf sehr kleinen Handys (360×640) den Fahrer
 - Beim ersten Start wird das Gelände einmal neu berechnet, das dauert etwas länger
+
+# Phase 2: Natur und Landschaft
+
+Ausgangspunkt ist `4be8312` (`backup/visual-v2-quick-wins-2026-12-29`). Das Ergebnis ist als `backup/visual-v2-phase-2-2026-12-29` gesichert.
+
+## Was sich geändert hat
+
+- **Wälder:** Bäume stehen in Hainen mit Waldrand und Lichtungen, alte innen, junge außen. 31 Formen in neun Sorten. Dazu Unterholz mit Farnen, Büschen und Blumeninseln. Böen ziehen durch Laub und Gras.
+- **Boden und Fels:** Gras, Erde, Schotter und Fels greifen ineinander. Felsen haben Schichten, Klüfte und Rinnen, je Landschaft anders. Blockgruppen, Schuttkegel und ferne Bergketten.
+- **Landschaften:** Jede hat eine eigene Farbidee, eigene Luft und kleine Szenen am Weg. Das Palettenbuch steht im Kopf von `natur.js`.
+- **Leistungstest:** Der Bericht beginnt mit Version, Prüfsumme und Commit. Zwei Orte kamen dazu, die elf alten sind unverändert.
+- **Automatische Grafik:** Sie erholt sich nach einer langsamen Stelle wieder und erkennt Drosselung durch Wärme.
+- **Behobene Fehler:** Halbfertige Waldstücke blieben liegen, wenn man wegsprang. Nach einem Grafikverlust hatten ferne Bäume dünnere Kronen als vorher.
+
+## Technik
+
+| Verfahren | Umsetzung |
+| --- | --- |
+| Verteilung | Dichtefunktion `hain()` aus Rauschen, Mindestabstand über ein Raster |
+| Baumformen | alle Formen einer Sorte in einer Textur, der Vertex-Shader wählt je Instanz. Ein Zeichenaufruf je Sorte und Material |
+| Impostors | gemeinsamer Atlas für ferne Bäume, ein Aufruf je Waldstück |
+| Wind, Durchscheinen | Vertex-Shader mit wandernder Böenwelle, Gegenlicht je nach Stufe |
+| Boden | Mischung nach Neigung, Höhe und Rauschen in mehreren Maßstäben, triplanarer Fels |
+| Atmosphäre | Luftfarbe und Dichte je Landschaft, weicher Übergang beim Fahren |
+| Fahrerschatten | gröbere Form nur für die Schattenkarte |
+
+Bewusst weggelassen: SSAO, Tiefenunschärfe und andere Nachbearbeitung (teuer am Handy), Normal Maps als eigene Bilder, echtes Subsurface Scattering, Geländeverformung (Höhen und Steigungen bleiben gleich).
+
+## Messwerte gegen die Quick Wins
+
+Fahrerkamera, 1280×720, ohne Mitfahrer. Zeichenaufrufe und Dreiecke, vorher → nachher.
+
+| Ort | Minimal | Mittel | Sehr hoch |
+| --- | --- | --- | --- |
+| Herbst | 139 → 128, 202 Tsd. → 205 Tsd. | 212 → 203, 380 Tsd. → 400 Tsd. | 229 → 242, 561 Tsd. → 702 Tsd. |
+| Riesenwald | 147 → 129, 228 Tsd. → 181 Tsd. | 240 → 227, 508 Tsd. → 444 Tsd. | 274 → 275, 712 Tsd. → 805 Tsd. |
+| Pilzwald | 111 → 88, 250 Tsd. → 183 Tsd. | 194 → 170, 507 Tsd. → 524 Tsd. | 206 → 190, 804 Tsd. → 846 Tsd. |
+| Kegelberge | 122 → 106, 175 Tsd. → 160 Tsd. | 250 → 216, 378 Tsd. → 346 Tsd. | 282 → 259, 563 Tsd. → 554 Tsd. |
+| Fjordküste | 115 → 102, 161 Tsd. → 142 Tsd. | 173 → 155, 319 Tsd. → 312 Tsd. | 180 → 178, 488 Tsd. → 612 Tsd. |
+| Wiesen | 90 → 83, 167 Tsd. → 166 Tsd. | 179 → 164, 346 Tsd. → 379 Tsd. | 221 → 205, 536 Tsd. → 612 Tsd. |
+| Gebirgspass | 96 → 95, 173 Tsd. → 159 Tsd. | 134 → 142, 309 Tsd. → 311 Tsd. | 154 → 177, 471 Tsd. → 640 Tsd. |
+
+- Große Gruppe im Handyformat auf Mittel: 1.244.000 → 995.000 Dreiecke, 339 → 320 Aufrufe.
+- Drei Runden durch entfernte Regionen: Waldstücke, Herden und Programme wachsen nicht von Runde zu Runde.
+- Aufbau der Insel in der Testumgebung ohne Grafikkarte: rund 8,5 s kalt, 6,5 s mit gespeichertem Gelände.
+
+## Geprüft
+
+Strecken, Höhen, Fahrphysik, Spielstände alt → neu → alt und die Bedienwege sind gleich geblieben. Zwölf Orte aus vier Kameras auf Minimal, Mittel und Sehr hoch, dazu Morgen, Abend, Nacht, Regen, Nebel und Schneefall, ohne Shaderfehler. Grafikverlust und Rückkehr in Herbst und Riesenwald.
+
+Alles lief in einer Testumgebung ohne Grafikkarte. Bildraten auf echten Geräten gibt es für Phase 2 noch keine.
+
+## Noch auf echten Geräten zu testen
+
+- iPhone: Bildraten, große Gruppe, Ultra, lange Fahrt mit Wärme. Baumformen aus einer Textur im Vertex-Shader sind dort noch nicht gemessen
+- Bewegung: Wind, Flimmern und Übergänge kennen wir nur aus Standbildern
+- Android, Firefox, Safari
+
+## Bekannte Schwächen
+
+- Vom hohen Pass aus schweben die fernen Berge über einem Dunstband
+- Im Schatten und bei Regen wirken einzelne Herbstkronen sehr dunkel
+- Einzelne Bauschritte im Herbst dauern bis 95 ms, schon vor Phase 2
