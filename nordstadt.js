@@ -44,6 +44,7 @@ const built=(x,z,r)=>paved(x,z)>.35||x>3900&&x<4800&&z<-5440&&z>-5960&&(Math.hyp
 // Birken und Tannen zwischen den Häusern, Birken am Kirchhof
 {const put=(k,x,z,s)=>tree(k,{x,y:ground(x,z)-.1,z,r:rnd()*6,k:s,c:k==='birch'?new T.Color(any(['#9cc04a','#b4cc5a','#8fb84a'])):new T.Color().setHSL(.2+rnd()*.05,.25,.9)});
  for(let i=0;i<13;i++){const a=i/13*2*PI+.25;if(Math.abs(Math.sin(a/2-PI*.75))<.2)continue;put('birch',yard.x+Math.sin(a)*21,yard.z+Math.cos(a)*21,.75+rnd()*.3)}
+ for(const[x,z]of[[-19,-5543],[-19,-5528],[19,-5525],[20,-5544]])tree('birch',{x:plaza.x+x,y:Y,z,r:x+z,k:.62,c:new T.Color('#9cc04a')}); // auf den Baumscheiben am Rathausplatz
  for(let i=0,n=0;i<1400&&n<140;i++){const x=3990+rnd()*720,z=-5950+rnd()*480;if(!built(x,z,6)&&Math.hypot(x-yard.x,z-yard.z)>25){put(rnd()<.6?'birch':'fir',x,z,.6+rnd()*.45);n++}}}
 
 /* ================= Bauen ================= */
@@ -161,7 +162,19 @@ const build=function*(){
  for(const c of quarter)for(const s of[-1,1]){const r=c.r,q=rows.map(([a,y,u])=>[s*a,y,u]);strip(s>0?q:q.reverse(),cob,1.75,{keep:i=>{const d=i*r.STEP;return d>=c.a&&d<=c.b&&!mouth(r,d,s,21.5)},max:900,sink:0},r);
   for(let d=c.a+6;d<c.b-4;d+=27)if(!mouth(r,d,s,24)){const p=off(r,d,s*4.8),t=on(r,()=>dirAt(d,new V3()));lampAt.push({x:p.x,y:p.y+.1,z:p.z,r:Math.atan2(-t.x*s,-t.z*s)})}}
  for(const J of[lane.a,lane.b,korn.b])for(const e of[-1,1]){const P=bow(J,e),r={P,N:P.length,LEN:32,closed:false,J};r.right=P.map((_,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)];return new V3(-(b.z-a.z),0,b.x-a.x).normalize()});const m=P[7],s=(m.x-J.p.x)*r.right[7].x+(m.z-J.p.z)*r.right[7].z>0?1:-1,q=rows.slice(0,4).map(([a,y,u])=>[s*a,y,u]);strip(s>0?q:q.reverse(),cob,1.75,{max:900,sink:0},r)}
- {const g=new T.PlaneGeometry(48,17).rotateX(-PI/2),u=g.attributes.uv;for(let i=0;i<4;i++)u.setXY(i,u.getX(i)*28,u.getY(i)*10);const m=new T.Mesh(g,cob);m.position.set(plaza.x,Y,-5541.3);m.receiveShadow=true;S.add(m);watch(m,plaza.x,-5541,26,900)}
+ {const g=new T.PlaneGeometry(48,29).rotateX(-PI/2),u=g.attributes.uv;for(let i=0;i<4;i++)u.setXY(i,u.getX(i)*28,u.getY(i)*17);const m=new T.Mesh(g,cob);m.position.set(plaza.x,Y,-5535.3); /* reicht bis ans Rathaus */ m.receiveShadow=true;S.add(m);watch(m,plaza.x,-5535,29,900)}
+ // Rathausplatz möblieren. x von der Platzmitte aus, z in Weltmetern; Plauderecken und Gehweg bleiben frei
+ {const H=heap(plaza.x,plaza.z),K=H[3],F=Fr(plaza.x,Y,0,0),at_=(x,z,r=0)=>({x:plaza.x+x,y:Y,z,r});
+  for(const[x,z,r]of[[-19,-5536,PI/2],[19,-5540,-PI/2],[19,-5530,-PI/2],[-8,-5545.5,0],[8,-5537,PI]])bench.push(at_(x,z,r));
+  for(const[x,z]of[[-4.6,-5524],[4.6,-5524],[-11,-5522],[11,-5522],[-19,-5533],[19,-5535],[-21,-5546.5],[-14,-5546.5],[21,-5546.5],[14,-5546.5]])pots.push(at_(x,z,x));
+  lampAt.push(at_(-13,-5533,PI/2),at_(13,-5533,-PI/2));
+  // Baumscheiben mit Steinrand
+  for(const[x,z]of[[-19,-5543],[-19,-5528],[19,-5525],[20,-5544]]){box(H[4],F,x,-.3,z,2.1,.42,2.1,'#a9a59d');box(K,F,x,.1,z,1.7,.05,1.7,'#5a4a38')}
+  // Fahnenmast mit Wimpel
+  box(H[4],F,-9,-.3,-5529,1,.6,1,'#a9a59d');box(K,F,-9,.3,-5529,.12,9.2,.12,'#f1eee6');box(K,F,-9,9.5,-5529,.2,.2,.2,'#d9b45a');
+  face(K,F,[[-8.94,9.3,-5529],[-8.94,8.35,-5529],[-5.6,8.75,-5529]],[[0,0],[0,.2],[.8,.1]],'#2f6f8a');face(K,F,[[-8.94,9.02,-5528.99],[-8.94,8.66,-5528.99],[-6.4,8.79,-5528.99]],[[0,0],[0,.1],[.6,.05]],'#f4efe2');
+  // Fahrradständer mit fünf Bügeln
+  for(let i=0;i<5;i++){const x=10+i*.95;for(const z of[-5545.9,-5545.1])box(K,F,x,0,z,.07,.8,.07,'#3d4a52');box(K,F,x,.76,-5545.5,.07,.07,.87,'#3d4a52')}}
  yield;
  for(let k=0;k<4;k++){const F=Fr(cx,Y,cz,k*PI/2),l=k%2?w:d,b=k%2?d:w;for(let x=-b/2+9;x<b/2;x+=18){const q=turned(F,x,l/2+1.4);lampAt.push({x:q.x,y:q.y,z:q.z,r:0})}for(let x=-b/2+18;x<b/2-6;x+=36){const q=turned(F,x,l/2+2.2);bench.push({x:q.x,y:q.y,z:q.z,r:k*PI/2+PI})}}
  // Poller, Fässer und Kisten am Wasser
