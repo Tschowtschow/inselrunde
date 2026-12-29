@@ -33,7 +33,7 @@ Jede Datei beginnt mit einem Kommentar, der erklärt, was sie tut und wie `index
 | Bereich | Dateien |
 | --- | --- |
 | Oberfläche, Fahrphysik, Bluetooth, Hauptschleife | `index.html` |
-| Welt und Städte | `welt.js`, `welt-strassen.js`, `welt-deko.js`, `beruehmt.js`, `beruehmt-daten.js`, `nordstadt.js`, `frankfurt.js`, `unterwasser.js`, `meerestiere.js`, `riff.js`, `publikum.js` |
+| Welt und Städte | `welt.js`, `welt-strassen.js`, `welt-deko.js`, `natur.js`, `beruehmt.js`, `beruehmt-daten.js`, `nordstadt.js`, `frankfurt.js`, `unterwasser.js`, `meerestiere.js`, `riff.js`, `publikum.js` |
 | Tasten, Wischgesten, Karten zum Zoomen | `bedienung.js` |
 | Fahrer, Räder, Trikots, Emotes | `fahrer.js`, `raeder.js`, `trikots.js`, `emotes.js` |
 | Ladebildschirm, Shop-Kulisse | `ladebild.js`, `radladen.js` |
