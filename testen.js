@@ -57,9 +57,10 @@ function baue(){stand=lage();const oben=box.scrollTop;box.style.bottom=Math.max(
   ...MENU().flatMap(([titel,l])=>l.length?[el('h3',{textContent:titel}),el('div',{className:'reihe'},...l)]:[]));box.scrollTop=oben}
 
 /* ================= Jedes Bild ================= */
+/* Während der Losfahrszene gibt es den Knopf nicht, sonst kämen sich beide Abläufe in die Quere */
 let zeit=0;
 return{tick(){
  if(ride.t<zeit)ride.probe=false;zeit=ride.t; // neue Fahrt
- const darf=TESTER.includes(self.crew?.wer)&&!api.lobby();if(knopf.hidden===darf)knopf.hidden=!darf;
+ const darf=TESTER.includes(self.crew?.wer)&&!api.lobby()&&!api.anfahrt();if(knopf.hidden===darf)knopf.hidden=!darf;
  if(!box.hidden){if(!darf)zeige(false);else if(lage()!==stand)baue()}}}};
 }
