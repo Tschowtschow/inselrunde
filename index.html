@@ -2422,6 +2422,12 @@ const seats=[],walks=[],CAFES=haven?[...haven.cafes]:[]; // Sitzplätze, Gehwege
   flat=(w,h)=>[[0,0],[w/4,0],[w/4,h/4],[0,h/4]],
   box=(b,F,x,y,z,w,h,d,c)=>{const X=x+w/2,x0=x-w/2,Y=y+h,Z=z+d/2,z0=z-d/2;face(b,F,[[x0,y,Z],[X,y,Z],[X,Y,Z],[x0,Y,Z]],flat(w,h),c);face(b,F,[[X,y,z0],[x0,y,z0],[x0,Y,z0],[X,Y,z0]],flat(w,h),c);face(b,F,[[X,y,Z],[X,y,z0],[X,Y,z0],[X,Y,Z]],flat(d,h),c);face(b,F,[[x0,y,z0],[x0,y,Z],[x0,Y,Z],[x0,Y,z0]],flat(d,h),c);face(b,F,[[x0,Y,Z],[X,Y,Z],[X,Y,z0],[x0,Y,z0]],flat(w,d),c);if(y>1)face(b,F,[[x0,y,z0],[X,y,z0],[X,y,Z],[x0,y,Z]],flat(w,d),c)},
   pic=(b,F,x,y,z,w,h,k,c='#fff')=>{const[a,q,e,r]=at_[k];face(b,F,[[x-w/2,y,z],[x+w/2,y,z],[x+w/2,y+h,z],[x-w/2,y+h,z]],[[a,q],[e,q],[e,r],[a,r]],c)},
+  fenster=(b,F,x,y,k)=>{ // jedes dritte Fenster hat die Läden 15 bis 25° aufgestellt: Bild auf den Rahmen beschnitten, je Laden ein Quad mit eigener Rückseite
+   if(rnd()>.34)return pic(b,F,x,y,.03,2.05,1.75,k);const[a,q,e,r]=at_[k],U=t=>a+(e-a)*t/256,V=t=>q+(r-q)*t/256;
+   face(b,F,[[x-.48,y,.03],[x+.48,y,.03],[x+.48,y+1.75,.03],[x-.48,y+1.75,.03]],[[U(68),q],[U(188),q],[U(188),r],[U(68),r]],'#fff');
+   for(const s of[-1,1]){const w=(15+rnd()*10)*PI/180,h=x+s*.48,f=h+s*.5*Math.cos(w),z=.04+.5*Math.sin(w),P0=s<0?[f,z]:[h,.04],P1=s<0?[h,.04]:[f,z],[u0,u1]=s<0?[U(4),U(66)]:[U(190),U(252)],
+    ecken=[[P0[0],y+.04,P0[1]],[P1[0],y+.04,P1[1]],[P1[0],y+1.71,P1[1]],[P0[0],y+1.71,P0[1]]],uv=[[u0,V(6)],[u1,V(6)],[u1,V(250)],[u0,V(250)]],um=[1,0,3,2];
+    face(b,F,ecken,uv,'#fff');face(b,F,um.map(i=>ecken[i]),um.map(i=>uv[i]),'#a29b92')}},
   turned=(F,x,z,a)=>({x:F.x+x*F.c+z*F.s,y:F.y,z:F.z-x*F.s+z*F.c,s:Math.sin(Math.atan2(F.s,F.c)+a),c:Math.cos(Math.atan2(F.s,F.c)+a)}),
   frame=(x,y,z,a)=>({x,y,z,s:Math.sin(a),c:Math.cos(a)});
  const WALLS=['#f3dfb4','#e8bd85','#e6a184','#f2e7d2','#f0cdb8','#d9dfd2','#e9d08e','#cfdde0','#dd8f72'],tables=[],shades=[],pots=[],lampAt=[],bench=[];
@@ -2440,7 +2446,7 @@ const seats=[],walks=[],CAFES=haven?[...haven.cafes]:[]; // Sitzplätze, Gehwege
   const bal=rnd()<.4?(l.shop||l.cafe?2+(rnd()*(fl-1)|0):1+(rnd()*fl|0)):0; // über Ladenschildern kein Balkon
   for(let f=0;f<fl;f++)for(let i=0;i<n;i++){const x=(i-(n-1)/2)*bay,y=gh+f*sh+.62;
    if(f+1===bal&&(n<4||i%2)){pic(B_,F,x,y-.5,.03,1.7,2.45,'balk'+ws);box(W_,F,x,y-.66,.45,2.1,.14,.95,tr);for(const q of[.55,1.0])box(K_,F,x,y-.52+q-.04,.88,2.05,.05,.04,'#2b3436');for(let k=-4;k<=4;k++)box(K_,F,x+k*.25,y-.52,.88,.025,1,.025,'#2b3436');for(const s of[-1,1])box(K_,F,x+s*1.02,y-.52+.96,.45,.04,.05,.86,'#2b3436')}
-   else{pic(B_,F,x,y,.03,2.05,1.75,lit());box(W_,F,x,y-.09,.08,1.15,.1,.2,tr);box(W_,F,x,y+1.76,.05,1.2,.12,.14,tr);
+   else{fenster(B_,F,x,y,lit());box(W_,F,x,y-.09,.08,1.15,.1,.2,tr);box(W_,F,x,y+1.76,.05,1.2,.12,.14,tr);
     if(rnd()<.22){box(K_,F,x,y+.01,.2,1,.17,.2,'#9a5a3c');for(let k=0;k<7;k++)box(K_,F,x-.42+k*.14,y+.15,.2+rnd()*.06,.12,.1+rnd()*.1,.12,['#d8453c','#5f8a3a','#f08aa0','#4f7a30','#f4ead2'][rnd()*5|0])}}}
   for(const[i,s]of[[0,-1],[1,1]])if(l.open?.[i]){const S_=turned(F,s*w/2,-t/2,s*PI/2);for(let f=0;f<=fl;f++)for(const x of[-t/4,t/4])pic(B_,S_,x,f?gh+(f-1)*sh+.62:1.1,.09,2.05,1.75,lit())}
   {const S_=turned(F,0,-t,PI);for(let f=0;f<=fl;f++)for(let i=0;i<n;i++)pic(B_,S_,(i-(n-1)/2)*bay,f?gh+(f-1)*sh+.62:1.1,.09,2.05,1.75,'win'+ws)}
