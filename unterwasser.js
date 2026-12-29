@@ -1,6 +1,6 @@
 /* Die Unterwasserwelt zwischen Hauptinsel und Lagune: Glasröhren, Kuppeln über den Kreuzungen und je Straße ein eigenes Thema. Die Tiere stehen in meerestiere.js, Korallen und Pflanzen in riff.js.
    Der Meeresgrund steht in welt.js (TIEFE), dort auch, welche Straße welches Thema hat, die Straßen selbst in werkzeug/welt/plan.mjs. Alles am Rand der Straße entsteht wie überall in der weiten Welt erst beim Näherkommen.
-     self.unterwasser(api)  liefert {strassen,bau(q),frame(dt,e),k,farbe,hell,WEITE,tor}
+     self.unterwasser(api)  liefert {strassen,bau(q),frame(dt,e),k,farbe,hell,WEITE,tor,dach}
    bau(q): Glasröhre und Riff für ein Straßenstück. frame: Wasserfläche und Tiere, liefert k, 0 über Wasser und 1 in der Tiefe. farbe, hell und WEITE: Wasserfarbe, Tageslicht und Sicht an dieser Stelle. tor: Hier schneidet die Röhre die Wasserfläche, dort lässt index.html das Meer weg */
 /* Liegt ein Punkt der Wasserfläche in der Röhre? Gilt für das Meer von oben (index.html) und von unten, damit beide genau am Glas enden */
 self.IM_ROHR=`uniform vec3 tor[8];
@@ -68,12 +68,14 @@ const tiere=self.meerestiere?.({T,herde,nahe,amKnoten,ground,rnd,WEITE});
  const flaeche=new T.Mesh(new T.CircleGeometry(240,40).rotateX(PI/2),new T.ShaderMaterial({transparent:true,uniforms:{tor:{value:tor},tauch,hell:{value:1},t:clock,c:{value:HAZE},day:U.day},vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
   fragmentShader:'varying vec3 w;uniform float t,tauch,hell;uniform vec3 c,day;\n'+self.IM_ROHR+'\nvoid main(){bool rohr=imRohr(w);float tag=smoothstep(.35,.9,tauch);if(rohr&&tag<=0.)discard;vec2 p=w.xz*.16;float a=0.;for(int i=0;i<4;i++){float f=float(i);p+=vec2(sin(p.y*1.3+t*.5+f*1.7),cos(p.x*1.2-t*.4+f*2.1))*.55;a+=1./abs(sin(p.x+p.y*.7+f)*7.+.6);}a=clamp(a*.42,0.,1.6);float d=length(w-cameraPosition),k=exp(-d*.013);gl_FragColor=vec4(mix(c,(vec3(.10,.50,.56)+vec3(.55,.75,.7)*a*a)*day*hell,k),1.);if(rohr)gl_FragColor=vec4(vec3(.40,.72,.84)*day,tag);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'}));
  flaeche.position.y=-.02;flaeche.frustumCulled=false;flaeche.renderOrder=-1;herde.add(flaeche);
-const api={strassen,bau,k:0,farbe:new T.Color(),hell:1,WEITE,tor};
+const api={strassen,bau,k:0,dach:0,farbe:new T.Color(),hell:1,WEITE,tor};
 /* Thema an einer Stelle: Jede Straße zählt umso mehr, je näher sie liegt. So wechseln Farbe und Licht auf den ersten hundert Metern nach einer Kreuzung */
 const misch=e=>{let W=0,c=[0,0,0],weite=0,hell=0;for(const r of strassen){let d=1/0;for(let i=0;i<r.N;i+=12){const p=r.P[i];d=Math.min(d,(p.x-e.x)**2+(p.z-e.z)**2)}const w=(r.thema==='riff'?3:1)/(Math.sqrt(d)+55)**4,t=THEMA[r.thema];W+=w;t.farbe.forEach((v,i)=>c[i]+=v*w);weite+=t.weite*w;hell+=t.hell*w}return{farbe:c.map(v=>v/W),weite:weite/W,hell:hell/W}};
 /* Wo die Röhre durch die Wasserfläche stößt, je Ende acht Punkte auf ihrer Achse, vom Ufer bis der Scheitel tief genug liegt */
 const tore=[1,-1].map(d=>{const i=d>0?road.P.findIndex(p=>p.y<.6):road.P.length-1-[...road.P].reverse().findIndex(p=>p.y<.6);let j=i;while(road.P[j].y>-7.5)j+=d;return tor.map((_,k)=>road.P[Math.round(i+(j-i)*k/7)])});
-api.frame=(dt,e)=>{let b=tore[0];if((tore[1][1].x-e.x)**2+(tore[1][1].z-e.z)**2<(b[1].x-e.x)**2+(b[1].z-e.z)**2)b=tore[1];b.forEach((p,i)=>api.tor[i].copy(p));
+/* dach: 1, wenn die Kamera in der Röhre oder unter Wasser ist. Dort regnet und schneit es nicht. An beiden Enden beginnt die Röhre schon über Wasser */
+const muendung=[];road.P.forEach(p=>{if(drin(p)&&p.y>-3)muendung.push(p)});
+api.frame=(dt,e)=>{api.dach=e.y<-.5||muendung.some(p=>(p.x-e.x)**2+(p.z-e.z)**2<R*R&&e.y<p.y+R)?1:0;let b=tore[0];if((tore[1][1].x-e.x)**2+(tore[1][1].z-e.z)**2<(b[1].x-e.x)**2+(b[1].z-e.z)**2)b=tore[1];b.forEach((p,i)=>api.tor[i].copy(p));
  const k=api.k=tauch.value=smooth(-e.y,.3,5);if(e.y>=0){herde.visible=false;return 0}
  herde.visible=true;const t=clock.value,d=U.day.value;const q=misch(e);api.WEITE=q.weite;api.hell=flaeche.material.uniforms.hell.value=q.hell;api.farbe.setRGB(q.farbe[0]*d.r,q.farbe[1]*d.g,q.farbe[2]*d.b).multiplyScalar(mix(1.5,1,smooth(-e.y,4,26)));
  flaeche.position.x=e.x;flaeche.position.z=e.z;

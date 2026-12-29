@@ -67,6 +67,12 @@ const whistle=()=>{const G=new T.Group(),brass=std(0xeab42c,{roughness:.25,metal
  G.add(mesh(new T.BoxGeometry(.018,.011,.036).translate(0,.004,.016),brass),mesh(new T.CylinderGeometry(.0145,.0145,.02,20).rotateZ(PI/2).translate(0,-.005,.041),brass),mesh(new T.BoxGeometry(.012,.003,.007).translate(0,.0095,.026),dark),mesh(new T.TorusGeometry(.005,.0014,6,14).rotateY(PI/2).translate(0,-.005,.0595),brass));return G};
 const cord=pts=>mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)),false,'centripetal'),36,.0032,6),std(0x1d2126,{roughness:.8}));
 const hung=()=>{const G=new T.Group(),w=whistle();w.position.set(0,1.263,.335);w.rotation.x=-PI/2;G.add(w,cord([[0,1.325,.335],[-.03,1.37,.332],[-.062,1.425,.292],[-.058,1.468,.225],[0,1.488,.195],[.058,1.468,.225],[.062,1.425,.292],[.03,1.37,.332],[0,1.325,.335]]));return G};
+/* Gel und Müsliriegel aus der Rückentasche. n: Sorte, also die Farbe der Tüte. Beim Essen werden sie kleiner, die leere Tüte wandert zurück in die Tasche */
+const SORTE=[[0xe8502f,0xf7d23e],[0x1c8c96,0xf4f2ea],[0x7a3fa0,0xf7a8b8],[0x2b7a4b,0xf7d23e]],
+ gel=(n=0,voll=1)=>{const[c,d]=SORTE[n],m=std(c,{roughness:.3,metalness:.25});return held(mesh(turned([[0,-.05],[.02,-.048],[.024,-.02],[.022,.03],[.009,.062],[.0075,.09],[0,.09]],14).scale(1,1,.25+.35*voll),m),mesh(turned([[.0236,-.022],[.0248,-.018],[.0236,.014],[.0225,.016]],14).scale(1,1,.27+.35*voll),std(d,{roughness:.4})))},
+ riegel=(n=0,l=.072)=>{const[c,d]=SORTE[n],G=held(mesh(new T.BoxGeometry(.085,.034,.02).translate(-.018,0,0),std(c,{roughness:.3,metalness:.25})),mesh(new T.BoxGeometry(.03,.0345,.0205).translate(-.02,0,0),std(d,{roughness:.4})));
+  for(let i=0;i<4;i++){const a=i*PI/2+.4;G.add(mesh(new T.BoxGeometry(.022,.013,.0015).translate(.032,0,0).rotateZ((i%2?.35:-.35)).translate(0,Math.cos(a)*.012,Math.sin(a)*.012),std(c,{roughness:.3,metalness:.25})))} // aufgerissene Tüte
+  if(l){G.add(mesh(new T.BoxGeometry(l,.028,.017).translate(.024+l/2,0,0),std(0xb8803f,{roughness:.95})));for(let i=0;i<9;i++){const x=.03+(l-.008)*dice(i+3),s=i%2?1:-1;G.add(mesh(new T.SphereGeometry(.0042,6,5).translate(x,(dice(i+20)-.5)*.024,s*.0085),std(i%3?0xe6c48a:0x5a2f1c,{roughness:.9})))}}return G};
 const film=(o=.42)=>new T.MeshStandardMaterial({color:0xcfeef7,transparent:true,opacity:o,roughness:.05,metalness:.3,depthWrite:false});
 /* Setzt ein Teil an eine Stelle am Kopf, in m ab Kopfmitte, und dreht es mit */
 const onHead=(o,hd,x,y,z)=>{o.quaternion.copy(hd.quaternion);o.position.set(x,y,z).applyQuaternion(hd.quaternion).add(hd.position)};
@@ -121,14 +127,19 @@ const SWING=.72,jog=t=>clamp((t-.55)/SWING,0,8),beat=t=>.5-.5*Math.cos(jog(t)*2*
 /* Roboter: Ellbogen am Körper, beide Unterarme parallel nach vorn, ruckartig auf und ab. Beide Arme machen immer dasselbe */
 const PISTON=(y,z,up)=>[[.02,y,z],[.12,-1,-.45],[0,up,1],[-1,0,0]],ROBO=[PISTON(-.44,.48,0),PISTON(-.26,.42,.6),PISTON(-.44,.48,0),PISTON(-.6,.42,-.35)],ROBO_LOOK=[.45,0,-.45,0];
 const RIFF=[[0,82],[.3,82],[.45,98],[.75,110],[1.2,82],[1.5,82],[1.65,98],[1.95,117],[2.1,110],[2.7,82],[3,98],[3.3,82]].flatMap(([a,f])=>[['sawtooth',f*2,f*2,.3+a,.24,.06],['sawtooth',f*3,f*3,.3+a,.24,.045]]),BEEP=Array.from({length:7},(_,i)=>['square',[330,440,262,392][i%4],[350,420,280,392][i%4],.35+i*.62,.09,.035]);
-/* Trinken beim Fahren, ohne Knopf im Menü: siehe self.durst in wetter.js. Entweder greift die rechte Hand die Flasche im Halter am Unterrohr oder die in der Rückentasche */
+/* Trinken beim Fahren, ohne Knopf im Menü: siehe self.durst in wetter.js. Die rechte Hand greift die Flasche im Halter am Unterrohr. Wer keine am Rad hat, trinkt nicht */
 const CAGE=[[-.23,-1.2,.02],[.6,.1,-1],[0,-.62,.78],[-1,0,0]],LIFT=[[-.02,-.62,.5],[.8,-.7,-.4],[-.4,-.1,.9],[-.8,-.3,-.4]],SIP=[[-.02,-.2,.62],[.4,-1,0],[-1,0,0],[0,-.83,-.55]],
- AUS=[[.45,...CAGE],[.95,...CAGE],[1.35,...LIFT],[1.75,...SIP],[3.5,...SIP],[3.9,...LIFT],[4.3,...CAGE],[4.8,...CAGE]],TASCHE=[[.4,...SIDE],[.95,...BACK],[1.2,...BACK],[1.6,...SIDE],[2.1,...SIP],[3.8,...SIP],[4.3,...SIDE],[4.8,...BACK],[5.05,...BACK],[5.4,...SIDE]];
+ AUS=[[.45,...CAGE],[.95,...CAGE],[1.35,...LIFT],[1.75,...SIP],[3.5,...SIP],[3.9,...LIFT],[4.3,...CAGE],[4.8,...CAGE]];
+/* Essen beim Fahren, ebenfalls ohne Knopf: aus der Rückentasche und mit der leeren Tüte wieder dorthin */
+const RAUS=[[.4,...SIDE],[.95,...BACK],[1.2,...BACK],[1.6,...SIDE]],REIN=t=>[[t,...SIDE],[t+.45,...BACK],[t+.7,...BACK],[t+1.1,...SIDE]],
+ GEL=[...RAUS,[2.1,...CHEW],[2.5,...BITE],[3.9,...BITE],[4.3,...CHEW],...REIN(4.8)],BISSEN=[...LUNCH.slice(0,-2),...REIN(5.6)],saugt=t=>smooth(t,2.1,2.5)*(1-smooth(t,3.9,4.3));
+const iss=(K,nah,wann,o)=>({still:1,sit:.15,...o,arm:(s,t)=>{if(s>0)return null;const[to,elbow,dir,palm]=keys(K,t);return{to,elbow,dir,palm,at:[.074,-.141,.177],near:nah(t),fist:t<.9||t>1.05,prop:t>1.05&&t<o.len-.95&&wann.find(q=>t<q[0])[1]}}});
 const trink=(K,a,b,von,bis,o)=>{const am=t=>smooth(t,a-.35,a)*(1-smooth(t,b,b+.35)),kipp=t=>smooth(t,a,a+.35)*(1-smooth(t,b-.35,b)); // a bis b: Flasche am Mund
- return{still:1,...o,look:t=>[-.2*kipp(t)+(o.halter?.12*(1-am(t)):0),0],sit:t=>.12*am(t)-(o.tief||0)*(1-am(t)),arm:(s,t)=>{if(s>0)return null;const[to,elbow,dir,palm]=keys(K,t);return{to,elbow,dir,palm,at:[.074,-.09,.2+.003*Math.sin(t*9)],near:am(t),fist:1,prop:t>von&&t<bis&&'flasche'}}}};
+ return{still:1,...o,look:t=>[-.2*kipp(t)+.12*(1-am(t)),0],sit:t=>.12*am(t)-(o.tief||0)*(1-am(t)),arm:(s,t)=>{if(s>0)return null;const[to,elbow,dir,palm]=keys(K,t);return{to,elbow,dir,palm,at:[.074,-.09,.2+.003*Math.sin(t*9)],near:am(t),fist:1,prop:t>von&&t<bis&&'flasche'}}}};
 const EMOTES={
  trinken:trink(AUS,1.85,3.45,.8,4.5,{len:5.25,shot:2.4,halter:1,tief:.36}),
- trinkenTasche:trink(TASCHE,2.2,3.7,1.05,4.95,{len:5.85,shot:2.9}),
+ essenGel:iss(GEL,saugt,[[3.3,'gel'],[9,'gelleer']],{len:6.4,shot:3,look:t=>[-.13*saugt(t),0]}),
+ essenRiegel:iss(BISSEN,munch,[[2.65,'riegel'],[4.25,'riegelhalb'],[9,'riegelleer']],{len:7.2,shot:2.3,look:t=>[.1*bite(t),0]}),
  winken:{len:3,sit:.05,turn:.45,arm:(s,t)=>{const q=Math.sin(t*9.5);return s>0?{to:[.5+.1*q,.2,.3],elbow:[.5,-1,-.1],dir:[.45*q,1,0],palm:[0,0,1]}:null}},
  jubeln:{len:3.2,sit:.62,arm:(s,t)=>{const q=Math.abs(Math.sin(t*6));return{to:[.34,.74+.17*q,.12],elbow:[1,-.2,.25],dir:[-.1,1,0],palm:[0,0,1],fist:1}}},
  daumen:{len:2.6,sit:.03,turn:.3,arm:(s,t)=>s>0?{to:[.56,.26+.05*Math.sin(t*7)*smooth(t,.5,.8),.5],elbow:[.7,-1,0],dir:[-.15,.1,1],palm:[-1,0,-.1],fist:1,thumb:1}:null},
@@ -172,4 +183,4 @@ const REPLY={winken:[['winken','winkt zurück']],jubeln:[['jubeln','jubelt mit']
  jonglieren:[['applaus','staunt und klatscht'],['jonglieren','kann das auch']],ballons:[['winken','winkt den Ballons nach'],['ballons','hat auch welche dabei']],flasche:[['flasche','trinkt auch einen Schluck'],['daumen','sagt Prost']],
  schlafen:[['gaehnen','wird auch müde'],['facepalm','kann es nicht fassen']],fernglas:[['winken','winkt in dein Fernglas'],['fernglas','schaut zurück']],trompete:[['applaus','klatscht für dein Solo'],['trompete','spielt mit']],
  pfeife:[['salut','steht sofort stramm'],['facepalm','hört Jochen jetzt überall']]};
-return{EMOTES,REPLY,props:{handy:phone,banane:banana,eis:cone,flasche:bottle,ring:wand,stock:stick,pfeife:hung}}};
+return{EMOTES,REPLY,props:{handy:phone,banane:banana,eis:cone,flasche:bottle,ring:wand,stock:stick,pfeife:hung,gel:q=>gel(q.n),gelleer:q=>gel(q.n,0),riegel:q=>riegel(q.n),riegelhalb:q=>riegel(q.n,.048),riegelleer:q=>riegel(q.n,0)}}};

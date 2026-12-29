@@ -199,6 +199,7 @@ const schritte=function*(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})
   let ph=o.ph??rnd()*6;
   /* Emotes bewegen Rumpf, Kopf und Arme. Offene Hand, Faust und Daumen entstehen beim ersten Emote, sonst greift die Hand den Lenker */
   const koerper={hemd,haut,becken:hips,rumpf:torso,kopf:hd,arme:arms}; // für Emotes, die auch die Kleidung ändern
+  const sorte=Math.random()*4|0; // Gel und Riegel
   let mood='',next='',mt=0,free=false,fx=null; // fx: was sich bei einem Emote frei bewegt, etwa Konfetti
   const clear=()=>{if(!fx)return;B.remove(fx.o);drop(fx.o);fx.o.dispose?.();fx=null};
   const _hp=new V3(),_qh=new T.Quaternion(),_h=new V3(),_n=new V3(),_o=new V3(),_x=new V3(),_y=new V3(),_z=new V3(),_mm=new T.Matrix4(),_qa=new T.Quaternion(),_q0=new T.Quaternion(),
@@ -220,10 +221,11 @@ const schritte=function*(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})
       _o.addScaledVector(_n,-_o.dot(_n)).normalize();const be=Math.sqrt(Math.max(.0004,UA*UA-d*d/4)),ex=(a.sx+_h.x)/2+_o.x*be,ey=(sy+_h.y)/2+_o.y*be,ez=(sz+_h.z)/2+_o.z*be;
       lie(a.ua,a.sx,sy,sz,ex,ey,ez,_o);lie(a.la,ex,ey,ez,_h.x,_h.y,_h.z,_o);
       const off=!!p&&v>.02,flat=off&&v>.8&&!p.fist;a.grip.scale.setScalar(off?1e-4:1);if(off)a.grip.position.copy(_h);else a.grip.position.set(a.hx,hand[1],hand[2]);a.H.visible=off;a.H.position.copy(_h);a.H.quaternion.copy(_q0);
-      a.open.visible=flat;a.fist.visible=!flat;a.up.visible=!!p?.thumb&&v>.35;const n=p?.prop||'';if(n&&!a.held?.[n])a.H.add((a.held??={})[n]=props[n](n==='flasche'&&o.flasche&&o.flasche!=='ohne'?{c:o.flasche==='thermo'?0xb9c2c7:accent,cap:o.flasche==='thermo'?0x101214:jersey}:{}));for(const q in a.held)a.held[q].visible=q===n;if(E.halter&&a.s<0)bike.nimm?.(n==='flasche')}
+      a.open.visible=flat;a.fist.visible=!flat;a.up.visible=!!p?.thumb&&v>.35;const n=p?.prop||'';if(n&&!a.held?.[n])a.H.add((a.held??={})[n]=props[n](n==='flasche'&&o.flasche&&o.flasche!=='ohne'?{c:o.flasche==='thermo'?0xb9c2c7:accent,cap:o.flasche==='thermo'?0x101214:jersey}:{n:sorte}));for(const q in a.held)a.held[q].visible=q===n;if(E.halter&&a.s<0)bike.nimm?.(n==='flasche')}
     if(fx&&fx.of!==E.fx)clear();if(E.fx){if(!fx){fx={of:E.fx,o:E.fx.make(koerper)};B.add(fx.o)}E.fx.step(fx.o,mt,w,arms.map(a=>a.H.position),hd,koerper)}};
-  return{g,own:bike.own,hush,get busy(){return mood},get zeigt(){return!!mood&&!EMOTES[mood].still}, // zeigt: ein Emote, zu dem die Kamera schwenkt. Trinken gehört nicht dazu
-   trinkt(wait=0){if(!bare)this.emote(o.flasche&&o.flasche!=='ohne'?'trinken':'trinkenTasche',wait)}, // mit Flasche am Rad aus dem Halter, sonst aus der Rückentasche
+  return{g,own:bike.own,hush,get busy(){return mood},get zeigt(){return!!mood&&!EMOTES[mood].still}, // zeigt: ein Emote, zu dem die Kamera schwenkt. Trinken und Essen gehören nicht dazu
+   get flasche(){return!bare&&!!bike.nimm},trinkt(wait=0){if(this.flasche)this.emote('trinken',wait)}, // nur aus dem Halter am Rahmen
+   isst(wait=0,was=Math.random()<.5?'Gel':'Riegel'){if(!bare)this.emote('essen'+was,wait)}, // aus der Rückentasche
    emote(name,wait=0){if(!EMOTES[name])return;if(mood&&mt>0){next=name;mt=Math.max(mt,EMOTES[mood].len-.48)}else{mood=name;mt=-wait}}, // läuft schon eines, wird es zu Ende geführt und das neue schließt an
    step(dt,v,cad){if(mood)act(dt);ph+=cad/60*TAU*dt;for(const w of wheels)w.rotation.x+=v*dt/(AXLE*kw);b.rotation.z=Math.sin(ph)*.016;
     for(const l of legs){const a=ph+(l.s>0?PI:0),py=BB+Math.cos(a)*.17,pz=Math.sin(a)*.17,tip=.13+Math.sin(a+.6)*.18,c=Math.cos(tip),n=Math.sin(tip),fy=py+.04,fz=pz-.03,
