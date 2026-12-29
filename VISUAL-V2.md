@@ -43,7 +43,26 @@ Beide Stände liefen gleichzeitig und zeichneten abwechselnd dasselbe Bild bei 1
 
 Bei „Frankfurt, Nacht, Minimal“ stammen nur 2 der 13 zusätzlichen Aufrufe aus den Änderungen (Sterne und Kontaktschatten), der Rest sind zufällig nachgeladene Dinge.
 
-Die Rechenzeit je Bild lag ohne Grafikkarte auf Sehr hoch zwischen −10 und +10 %, auf Minimal und Niedrig zwischen +1 und +11 %. Derselbe Stand gegen sich selbst schwankte um 9 %. Ein kleiner Mehraufwand auf den niedrigen Stufen ist also möglich. **Bildraten auf echten Geräten sind mit V2 noch nicht gemessen.** Vergleichswerte vor V2 vom 29.12.2026: PC mit RTX 5070 überall 60, iPhone im Schnitt Gering 58, Mittel 60, Hoch 58, Sehr hoch 52, Ultra 35 Bilder/s.
+Die Rechenzeit je Bild lag ohne Grafikkarte auf Sehr hoch zwischen −10 und +10 %, auf Minimal und Niedrig zwischen +1 und +11 %. Derselbe Stand gegen sich selbst schwankte um 9 %. Ein kleiner Mehraufwand auf den niedrigen Stufen ist also möglich.
+
+### Auf echten Geräten, 29.12.2026
+
+Bilder pro Sekunde im Schnitt, gemessen mit dem „Gründlichen Test“. Die Tests vor V2 liefen in Chrome, die mit V2 in einer privaten Vorschau in der Claude-App. Die Bildgröße war dort anders, am iPhone 10 % größer, am PC kleiner.
+
+| Gerät und Stufe | vorher | V2 |
+| --- | --- | --- |
+| PC mit RTX 5070, alle Stufen (Grenze 60) | 60 | 60 |
+| iPhone, Gering | 58 | 60 |
+| iPhone, Mittel (wählt die Automatik) | 60 | 59 |
+| iPhone, Hoch | 58 | 55 |
+| iPhone, Sehr hoch | 52 | 46 |
+| iPhone, Ultra | 35 | App beendet |
+| iPhone, Große Gruppe, Hoch | 52 | 41 |
+| iPhone, Große Gruppe, Sehr hoch | 34 | 27 |
+
+Im direkten Wechsel am selben iPhone lagen beide Stände auf Mittel und Hoch bei 27 bis 30 Bildern/s. Dieser Lauf war auf 30 begrenzt, vermutlich durch die eingebettete Testseite, dazu war das Gerät sehr warm. Er zeigt also nur, dass beide Stände die 30 halten.
+
+Offen bleibt, ob V2 in der großen Gruppe ab Hoch langsamer ist und warum Ultra in der Claude-App endete. Im Vergleich ohne Grafikkarte war der Speicherbedarf gleich, und keine einzelne Änderung fiel als Bremse auf.
 
 ## Geprüft
 
@@ -55,7 +74,7 @@ Die Rechenzeit je Bild lag ohne Grafikkarte auf Sehr hoch zwischen −10 und +10
 
 ## Nicht geprüft
 
-- Echte Smartphones, Safari, echte Bildraten, Flimmern in Bewegung
+- Android, V2 direkt in Safari oder Chrome am iPhone, Flimmern in Bewegung
 - Echter Bluetooth-Trainer, echte Mehrspieler-Verbindung, GPX-Strecken, Windschatten im Physikvergleich
 - Wetterübergänge, liegender Schnee, Goldwald, Shop-Ansicht
 
