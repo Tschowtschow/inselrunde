@@ -1,7 +1,7 @@
 /* Zufallsereignisse: Alle paar Minuten passiert unterwegs etwas.
      kurier    Lieferauftrag: ein Paket rechtzeitig zu einem Ort oder Café auf dem Weg bringen
      flucht    Ausreißer: zwei oder drei Mitfahrer vor dir einholen, bevor sie weg sind
-     wetter    Wetterumschwung: ein paar Minuten anderes Wetter, danach gilt wieder die eigene Einstellung
+     wetter    Wetterumschwung: ein paar Minuten anderes Wetter, danach gilt wieder die eigene Einstellung. Bei wechselhaftem Wetter richtet er sich nach der Gegend
    Kurier und Flucht fragen vorher (annehmen oder ablehnen) und kommen nicht im Workout, nicht auf GPX-Strecken und nie zusammen mit einem Ortsschildsprint oder Rivalenduell.
    Wie schwer sie sind, richtet sich nach deiner Leistung der letzten Minuten. Das Wetter verlangt nichts und darf immer kommen.
    index.html ruft self.ereignisse(api) nach dem Aufbau der Welt auf und danach tick(dt, watt) in jedem Bild, in dem gefahren wird. */
@@ -91,9 +91,9 @@ function escape_(){
   return e}
 
 /* ================= Wetterumschwung ================= */
-const SKY={regen:['Wetterumschwung! Ein Schauer zieht auf. Halte durch, bis er vorbei ist.','Der Schauer ist durch, gut durchgehalten!'],nebel:['Wetterumschwung! Nebel zieht über die Straße. Halte durch, bis er sich lichtet.','Der Nebel lichtet sich, gut durchgehalten!'],heiter:['Wetterumschwung! Die Sonne kommt heraus.','Die Sonne verschwindet wieder.']};
+const SKY={regen:['Wetterumschwung! Ein Schauer zieht auf. Halte durch, bis er vorbei ist.','Der Schauer ist durch, gut durchgehalten!'],nebel:['Wetterumschwung! Nebel zieht über die Straße. Halte durch, bis er sich lichtet.','Der Nebel lichtet sich, gut durchgehalten!'],schnee:['Wetterumschwung! Es fängt an zu schneien. Halte durch, bis es aufhört.','Der Schneeschauer ist durch, gut durchgehalten!'],heiter:['Wetterumschwung! Die Sonne kommt heraus.','Die Sonne verschwindet wieder.']};
 function turnSky(id){
-  if(cfg.wetter==='wechsel'||storm)return false;id??=cfg.wetter==='regen'||cfg.wetter==='nebel'?'heiter':Math.random()<.65?'regen':'nebel';
+  if(storm)return false;if(cfg.wetter==='wechsel'&&!id){id=api.umschwung();if(!id)return false}id??=['regen','nebel','schnee'].includes(cfg.wetter)?'heiter':Math.random()<.65?'regen':'nebel';
   storm={id,t:0,moved:0,len:rand(150,240)};api.blow(id);say(SKY[id][0],7000);
   if(id==='regen')for(let i=0;i<4;i++)sound.tone('sawtooth',rand(40,65),rand(24,32),1+i*.25,1.7,.12,rand(-.5,.5));else sound.ping('schritt');return true} // fernes Grollen
 const clear=()=>{if(storm){storm=null;api.blow(null)}};
