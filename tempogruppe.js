@@ -147,7 +147,7 @@ const tafel=()=>{if(!an()||api.lobby){$('tempo').hidden=true;return}const ab=abs
  const q=Math.min(1,(mit-300*bonus)/300);$('teBar').style.left=(fern?0:q*100)+'%'};
 /* Karte und Rangliste */
 const karte=(p,k)=>{const da=an()&&!api.lobby;mitte.style.display=da?'':'none';if(da){const q=p(G.d-G.lang/2);mitte.setAttribute('cx',q.x*k);mitte.setAttribute('cy',q.z*k)}};
-const liste=()=>an()&&Math.abs(abstand())<400?G.M.map(m=>[m.i?m.name:m.name+' ★',m.d]):null;
+const liste=()=>an()&&Math.abs(abstand())<400?G.M.map(m=>[m.i?m.name:m.name+' ★',m.d,m.v,G.jetzt]):null;
 
 /* Bild: Wer außerhalb des Blicks fährt, wird nicht gezeichnet. Die Nächsten bekommen die feine Form, auf langsamen Geräten nur die Allernächsten */
 const male=(auge,dt)=>{for(const q of vorlagen)for(const l of q.netze||[])l.n=0;let z=0;punkte.length=0;

@@ -83,7 +83,7 @@ function unterwegs(q){
   const at=performance.now();try{do{const s=naht.g.next();if(s.done){naht.o.modelle[naht.n]=s.value;q.add(s.value.g);q.warm(s.value);naht=null;return}}while(performance.now()-at<1.5)}
   catch(e){console.error('Crew:',e);plan=plan.filter(o=>o!==naht.o);naht=null}}
  const leihe=(r,d,x,v)=>{const m=bots.filter(o=>!o.own&&!o.weg&&!q.seen(o)&&!q.held(o)).sort((a,z)=>a.d-z.d)[0];if(!m)return false;q.plain(m);
-  m.own={r:m.r,name:m.name};m.r.g.visible=false;if(m.r.busy)m.r.hush();m.r=r;m.name=f.name;m.rival=id();m.on=m.skip=null;m.kg=f.kg;m.d=d;m.x=x;m.v=v;b=m;return true};
+  m.own={r:m.r,name:m.name};m.r.g.visible=false;if(m.r.busy)m.r.hush();m.r=r;m.name=f.name;m.rival=id();m.on=m.skip=null;m.kg=f.kg;m.w=cp(f,0);m.d=d;m.x=x;m.v=v;b=m;return true};
  function start(){
   const o=plan.find(darf);if(!o)return void(pause=60);const r=o.modelle[radArt(o,berg())]||Object.values(o.modelle)[0];if(!r)return; // wird gerade gebaut
   f=o;tag=chance(.74,.9);t=0;kurz=false;kraft=f.ftp*60*f.form.sprint;dauer=chance(100,240)*f.form.ausdauer;ruf=chance(15,30);
