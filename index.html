@@ -433,7 +433,7 @@ body.garage #hud{visibility:hidden}
   <h3>Ton und Bild</h3>
   <label class="set"><span><b>Ton</b><small>Auch mit der Taste M</small></span><input id="ton" type="checkbox"></label>
   <label class="set"><span><b>Lautstärke</b></span><input id="laut" type="range" min="5" max="100" step="5"></label>
-  <label class="set"><span><b>Kamera bei Emotes</b><small>Schwenkt nach vorn, damit du dich siehst</small></span><input id="emoCam" type="checkbox"></label>
+  <label class="set"><span><b>Kamera bei Emotes</b><small>Schwenkt nach vorn, damit du dich und die Crew siehst</small></span><input id="emoCam" type="checkbox"></label>
   <h3>Grafik und Leistung</h3><div id="gfx"></div>
   <h3 id="tasten">Tasten und Lenker</h3>
   <table class="keys"><thead><tr><th scope="col">Aktion</th><th scope="col">Tastatur</th><th scope="col">Zwift Ride</th></tr></thead><tbody><tr><th scope="row">Pause und Menü</th><td>Leertaste oder Esc</td><td>A</td></tr><tr><th scope="row">Schalten</th><td>↑ und ↓</td><td>Schalttasten</td></tr><tr><th scope="row">Watt halten, wieder loslassen</th><td>H</td><td>Beide Schalttasten zugleich</td></tr><tr><th scope="row">Abbiegen in der freien Fahrt</th><td>← und →</td><td>Steuerkreuz ← →</td></tr><tr><th scope="row">Bremsen</th><td>S halten</td><td>Z oder Bremshebel</td></tr><tr><th scope="row">Frage annehmen, ablehnen</th><td>J, N</td><td>A, B</td></tr><tr><th scope="row">Kamera wechseln</th><td>C</td><td>B</td></tr><tr><th scope="row">Power-up einsetzen</th><td>P</td><td>Y</td></tr><tr><th scope="row">Emotes</th><td>E oder 1 bis 9 und 0</td><td>Y ohne Power-up, Steuerkreuz ↑ ↓</td></tr><tr><th scope="row">Karte</th><td>K</td><td>–</td></tr><tr><th scope="row">Ton</th><td>M</td><td>–</td></tr><tr><th scope="row">In Menüs bewegen und wählen</th><td>Pfeiltasten, Enter</td><td>Steuerkreuz, A</td></tr><tr><th scope="row">Fenster schließen</th><td>Esc oder Klick daneben</td><td>B</td></tr><tr><th scope="row">Menüpunkt direkt öffnen</th><td>Buchstabe am Knopf</td><td>–</td></tr><tr><th scope="row">Reiter wechseln</th><td>Q und E</td><td>–</td></tr><tr><th scope="row">Eine Ebene zurück</th><td>Rücktaste</td><td>–</td></tr><tr><th scope="row">Strecke oder Training suchen</th><td>F</td><td>–</td></tr><tr><th scope="row">Karten zoomen</th><td>Mausrad, + und −, 0 für alles</td><td>–</td></tr><tr><th scope="row">Diese Liste zeigen</th><td>?</td><td>–</td></tr></tbody></table>
@@ -559,7 +559,7 @@ body.garage #hud{visibility:hidden}
 <script src="auswahl.js?v=20270104c"></script>
 <script src="bedienung.js?v=20270104c"></script>
 <script src="tempogruppe.js?v=20270105a"></script>
-<script src="crew.js?v=20270105a"></script>
+<script src="crew.js?v=20270105b"></script>
 <script>
 {
 const $=i=>document.getElementById(i), T=self.THREE;
@@ -2321,13 +2321,17 @@ jubilate=saved=>new Promise(done=>{
   for(const n of L)addEventListener(n,on,true);document.addEventListener('visibilitychange',away);document.body.classList.add('jubel');me.hush();me.emote('ziel')});
 const rollOut=dt=>{if(!me.busy)return jubel.end();jubel.v*=Math.exp(-dt*.12);if(closed||(ride.d+(way.off||0))/STEP<N-4)ride.d+=jubel.v*dt; // die Aufzeichnung ist schon gespeichert
   for(const b of BOTS)if(seen(b)){b.d+=b.v*dt;b.r.step(dt,b.v,b.v<1?0:82)}};
-/* Während des eigenen Emotes schwenkt die Kamera um den Fahrer herum nach vorn */
-const faceMe=(dt,p)=>{const on=me.zeigt&&cfg.emoCam&&!self.turnOpen&&!still,cutTo=cam===2&&me.zeigt;faceCam=cutTo?+!!on:clamp(faceCam+(on?dt:-dt)/.8,0,cam===2?0:1);
+/* Während des eigenen Emotes schwenkt die Kamera um den Fahrer herum nach vorn. Zeigt jemand aus der Crew neben dir ein Emote, sind beide von vorn zu sehen */
+const paar={k:0,x:0,y:0,z:0}; // k: 0 nur du, 1 ihr beide im Bild. x, y, z: wo die andere Person ist, von dir aus
+const faceMe=(dt,p)=>{const mit=jubel?null:mannschaft?.schau,frei=cfg.emoCam&&!self.turnOpen&&!still,on=frei&&(me.zeigt||!!mit),cutTo=cam===2&&(me.zeigt||on);
+ if(mit){const o=mit.g.position;paar.x=o.x-p.x;paar.y=o.y-p.y;paar.z=o.z-p.z}if(!faceCam)paar.k=+!!(mit&&on);else if(on)paar.k=clamp(paar.k+(mit?dt:-dt)/.8,0,1);
+ faceCam=cutTo?+!!on:clamp(faceCam+(on?dt:-dt)/.8,0,cam===2?0:1);
  if(cutTo&&!on){at(ride.d-6.2,want);want.x-=Rt.z*2;want.z+=Rt.x*2;want.y+=2.35;wl.copy(p);wl.y+=1.2;return} // Ich-Sicht ohne Schwenk: kurz von hinten
- if(!faceCam)return;for(const b of BOTS)if(b.r.g.visible&&b.r.g.position.distanceTo(eye)<2.9)b.r.g.visible=false; // wer direkt vor der Kamera fährt, würde den Fahrer verdecken
+ if(!faceCam)return;for(const b of BOTS)if(b.r!==mit&&b.r.g.visible&&(b.r.g.position.distanceTo(eye)<2.9||paar.k>.5&&faceCam>.5&&b.d-ride.d>1.2&&b.d-ride.d<7))b.r.g.visible=false; // wer direkt vor der Kamera fährt, würde den Fahrer verdecken
+ const k=smooth(paar.k,0,1),mx=p.x+paar.x*k/2,my_=p.y+paar.y*k/2,mz=p.z+paar.z*k/2,fern=mix(3.1,Math.max(3.4,.6+1.25/(Math.tan(C.fov*PI/360)*C.aspect)),k); // Mitte zwischen beiden und so viel Abstand, dass auch im Hochformat beide ins Bild passen
  const q=smooth(faceCam,0,1),head=Math.atan2(Rt.x,Rt.z),dx=want.x-p.x,dz=want.z-p.z;let rel=(Math.atan2(dx,dz)-head+PI*4.75)%(2*PI)-PI*.75;if(cam===2)rel=.5;if(jubel&&rel>0)rel-=2*PI; // Zieljubel von rechts, dort schwingt die Faust; -135° bis 225°, damit der Weg nie durch den Fahrer führt
- const a=head+mix(rel,jubel?-.7:rel<0?-.5:.5,q),l=mix(Math.hypot(dx,dz),3.1,q),lag=jubel?jubel.v/7*q:cam===2||paused?0:ride.v/7*q;want.set(p.x+Math.sin(a)*l+Rt.x*lag,mix(want.y,p.y+1.55,q),p.z+Math.cos(a)*l+Rt.z*lag); // lag: die Kamera läuft dem Ziel sonst hinterher
- want.y=Math.max(want.y,ground(want.x,want.z)+.8);wl.lerp(_a2.copy(p).addScaledVector(Rt,lag).setY(p.y+1.02),q)};
+ const a=head+mix(rel,jubel?-.7:(rel<0?-.5:.5)*(1-k*.5),q),l=mix(Math.hypot(dx,dz),fern,q),lag=jubel?jubel.v/7*q:cam===2||paused?0:ride.v/7*q;want.set(mix(p.x,mx,q)+Math.sin(a)*l+Rt.x*lag,mix(want.y,my_+1.55,q),mix(p.z,mz,q)+Math.cos(a)*l+Rt.z*lag); // lag: die Kamera läuft dem Ziel sonst hinterher
+ want.y=Math.max(want.y,ground(want.x,want.z)+.8);wl.lerp(_a2.set(mx,0,mz).addScaledVector(Rt,lag).setY(my_+1.02+(C.aspect<1?.45*k:0)),q)};
 const put=(r,d,x,lean,gier=0)=>{at(d,r.g.position);dirAt(d,Rt);r.g.rotation.y=Math.atan2(Rt.x,Rt.z)-gier;r.g.rotation.x=-Math.asin(Rt.y);r.g.position.x-=Rt.z*x;r.g.position.z+=Rt.x*x;r.g.position.y+=.05*(1-Math.abs(x)/4);r.g.rotation.z=lean};
 /* Spurwechsel: Das Rad folgt der gewünschten Spur x weich, dreht sich dabei in die Fahrtrichtung (gier) und legt sich hinein (neig). o merkt sich den Verlauf.
    Springt ein Fahrer an eine andere Stelle, fängt er dort gerade an. Nach rechts sind x, gier und neig positiv */
@@ -2798,7 +2802,7 @@ const tick=dt=>{
   else{want.copy(p).addScaledVector(Rt,.45);want.y+=1.7;at(ride.d+16,wl);wl.y+=1}
   crowdCam+=((pack?.drin&&!lobby?1:0)-crowdCam)*(first?1:Math.min(1,dt*1.5));if(crowdCam>.01&&!lobby&&cam<2){want.y+=(cam?2.2:1.7)*crowdCam;if(!cam)wl.addScaledVector(Rt,-3*crowdCam)} // mitten im Feld schaut die Kamera über die Köpfe
   if(!lobby)faceMe(dt,p);if(paused&&me.busy)me.step(dt,jubel?.v||0,jubel?50:0);
-  const e=first||cam===2?1:1-Math.exp(-dt*7);eye.lerp(want,e);look.lerp(wl,e);first=false;me.g.visible=lobby||cam!==2||!!me.zeigt;
+  const e=first||cam===2?1:1-Math.exp(-dt*7);eye.lerp(want,e);look.lerp(wl,e);first=false;me.g.visible=lobby||cam!==2||!!me.zeigt||faceCam>0;
   spook(dt);
   hitze.frame(paused?0:dt,{d:ride.d,an:!lobby&&!garage,heat:heat*(1-dach),nass:fallend()*(1-snowNow),night:nightNow,v:ride.v,hart:w/cfg.ftp,k:fit.cm/180,g:me.g,meiner:cam!==2});
   if(!paused&&!jubel&&!lobby)durst.tick(dt,{hart:w/cfg.ftp,cad,grade,heat:heat*(1-dach),kalt:snowNow});
@@ -2927,7 +2931,7 @@ if(self.crew){
  mannschaft=self.crew.unterwegs({ride,bots:BOTS,slope,push,seen,held,say,plain:b=>friends?.plain(b),release:b=>career?career.release(b):0,
   runde:()=>!course&&way!==roam?LEN:0,ende:()=>course?course.len-30:way===roam?pathEnd()-60:1/0,
   frei:()=>!!career&&quiet()&&!work?.test&&!ride.test&&!lobby&&!career.beside?.b&&!document.querySelector('dialog[open]'),
-  gesperrt:()=>!!pack?.nah||!!career?.racing||!!friends?.busy,ruhig:()=>!duel,online:()=>friends?.crew()||[],
+  gesperrt:()=>!!pack?.nah||!!career?.racing||!!friends?.busy,ruhig:()=>!duel&&!self.turnOpen,online:()=>friends?.crew()||[],
   add:g=>S.add(g),warm:r=>{r.g.traverse(o=>{for(const m of[].concat(o.material||[]))if(m.map)R.initTexture(m.map)});R.compileAsync?.(r.g,C,S).catch(()=>{})}, // Texturen und Materialien vorbereiten, damit das erste Bild nicht stockt
   stelle:(r,d,x,dreh,v)=>{const s=Math.cos(dreh);put(r,d,x,bend(d,v)*s);r.g.rotation.y+=dreh;r.g.rotation.x*=s}});
  self.crew.lade({rider,trikots,finest,EMOTES,props:things,bau:{T,PI,clamp,mix,smooth,std,tex,paint},neu:()=>{mannschaft?.reset();friends?.hallo()}});
