@@ -1574,6 +1574,8 @@ const meadow=(x,z,y,c)=>{const a=smooth(fbm(x/120,z/120),.38,.62),b=smooth(noise
  for(const[l,w]of lands(x,z)){const[A,B,C]=l.g,k=l.fields?w*(1-smooth(y,60,120))*.92*sketch:0;let R=mix(mix(A.r,B.r,a),C.r,b),G=mix(mix(A.g,B.g,a),C.g,b),H=mix(mix(A.b,B.b,a),C.b,b);
   if(k){const u=x*.94+z*.34,v=z*.94-x*.34,j=Math.floor(v/110),f=FIELDS[hash(Math.floor((u+j*57)/170),j)*FIELDS.length|0];R=mix(R,f.r,k);G=mix(G,f.g,k);H=mix(H,f.b,k)}
   r+=R*w;g+=G*w;h+=H*w}
+ // Im Großen wechseln satte und trockene Lagen, sonst ist ein ganzer Hang eine einzige Fläche. Gras und Karte lesen dieselbe Farbe
+ const t=(noise(x/290+31,z/290+7)-.5)*1.2+(noise(x/88+3,z/88+51)-.5)*.8,d=1.04+t*.42;r*=d*(1+t*.34);g*=d;h*=d*(1-Math.max(0,t)*.3);
  c.setRGB(r,g,h);return east(x,z)?c.lerp(ash,smooth(y+noise(x/45,z/45)*70,95,190)*.9):c};
 const wet=(x,z,y=ground(x,z))=>y<LAKE.y+.6&&shore(x,z)<60;
 
@@ -1658,6 +1660,19 @@ const grassT=tex(paint(512,512,(g,w,h)=>{g.fillStyle='#808080';g.fillRect(0,0,w,
 const rockC=paint(512,512,(g,w,h)=>{const d=g.createImageData(w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const u=x/w,v=y/h,f=(a,b)=>fbm(a*7,b*11),bl=(k,t)=>k*t; // kachelbar überblendet
    const n=mix(mix(f(u,v),f(u-1,v),u),mix(f(u,v-1),f(u-1,v-1),u),v),r=Math.abs(n-.5)*2,c=40+n*170+Math.pow(r,.45)*48-8,i=(y*w+x)*4;d.data[i]=c*1.03;d.data[i+1]=c*.97;d.data[i+2]=c*.88;d.data[i+3]=255}g.putImageData(d,0,0);grain(g,w,h,26)});
 const rockT=tex(rockC);
+/* Drei nahtlose Zahlentexturen für den Boden, mit eigenem Zufall. Ein Zugriff liefert vier Werte, das ist viel billiger als Rauschen im Shader.
+   rauschT: weiches Rauschen in zwei Fassungen, Höhe von Kieseln, Adern. reliefT: Neigung von Grasnarbe und Kies für das Licht. bruchT: ebene Bruchflächen im Fels, je Fläche eine Neigung und eine Helligkeit, dazu die Klüfte */
+const[rauschT,reliefT,bruchT]=(()=>{const n=256,N=n*n,r=dice(777),netz=(k,a,o)=>{const F=new Float32Array(N);for(let q=0,s=.5,m=k;q<o;q++,s*=a,m*=2){const t=Float32Array.from({length:m*m},r),f=m/n;
+   for(let y=0;y<n;y++){let v=y*f;const j=v|0,l=(j+1)%m*m;v-=j;v*=v*(3-2*v);for(let x=0;x<n;x++){let u=x*f;const i=u|0,k=(i+1)%m;u-=i;u*=u*(3-2*u);const A=t[j*m+i],B=t[l+i];F[y*n+x]+=s*mix(A+(t[j*m+k]-A)*u,B+(t[l+k]-B)*u,v)}}}
+   let m=0,d=0;for(const v of F)m+=v;m/=N;for(const v of F)d+=(v-m)**2;d=Math.sqrt(d/N)*4.4;return F.map(v=>clamp(.5+(v-m)/d,0,1))}, // immer Mitte .5 und gleich starke Ausschläge
+  zellen=(m,warp,f)=>{const P=Float32Array.from({length:m*m*2},r);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const k=y*n+x,u=x/n*m+(warp?(warp[0][k]-.5)*.7:0),v=y/n*m+(warp?(warp[1][k]-.5)*.7:0),i=Math.floor(u),j=Math.floor(v);let a=9,b=9,c=0;
+   for(let q=-1;q<2;q++)for(let p=-1;p<2;p++){const e=((j+q)%m+m)%m*m+((i+p)%m+m)%m,X=i+p+P[e*2]-u,Y=j+q+P[e*2+1]-v,d=X*X+Y*Y;if(d<a){b=a;a=d;c=e}else if(d<b)b=d}f(k,Math.sqrt(a),Math.sqrt(b),c)}},
+  daten=f=>{const d=new Uint8Array(N*4),c=[0,0,0,0];for(let k=0;k<N;k++){f(k,c);for(let q=0;q<4;q++)d[k*4+q]=clamp(c[q],0,1)*255}const t=new T.DataTexture(d,n,n);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=ANI;t.needsUpdate=true;return t},
+  A=netz(4,.55,5),B=netz(6,.6,5),fein_=netz(16,.75,4),ader=netz(5,.5,4),kiesel=new Float32Array(N);
+ zellen(22,null,(k,a,b,c)=>{const g=.35+.65*((c*37%101)/101);kiesel[k]=clamp((b-a)*2.2,0,1)*g});
+ const F=new Float32Array(N*4);zellen(7,[B,fein_],(k,a,b,c)=>{const h=c*2.399;F[k*4]=.5+.5*Math.cos(h);F[k*4+1]=.5+.5*Math.sin(h*1.7);F[k*4+2]=(c*61%97)/97;F[k*4+3]=1-Math.min(1,(b-a)/.13)});
+ const neig=(H,s)=>k=>{const x=k%n,y=k/n|0;return[.5+(H[y*n+(x+n-1)%n]-H[y*n+(x+1)%n])*s,.5+(H[(y+n-1)%n*n+x]-H[(y+1)%n*n+x])*s]},g=neig(fein_,1.6),h=neig(kiesel,.9);
+ return[daten((k,c)=>{c[0]=A[k];c[1]=B[k];c[2]=kiesel[k];c[3]=1-Math.abs(ader[k]-.5)*2}),daten((k,c)=>{[c[0],c[1]]=g(k);[c[2],c[3]]=h(k)}),daten((k,c)=>{for(let q=0;q<4;q++)c[q]=F[k*4+q]})]})();
 /* Das Gelände besteht aus Kacheln. Ferne Kacheln werden gröber gezeichnet, Schürzen am Rand verdecken die Fugen */
 const views=[],tiles=[]; // views: Dinge, die ab einer Entfernung verschwinden
 const feinU={value:1}; // unter .5 rechnet der Boden mit weniger Texturen
@@ -1673,31 +1688,85 @@ const LOD=lods(50,[1,2,5]),LOW=lods(10,[1])[0];
 {const B=50;
  const soil=blend=>{const m=new T.MeshLambertMaterial({vertexColors:true});
  m.onBeforeCompile=s=>{if(blend){s.uniforms.ueber=blend;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float ueber;').replace('#include <map_fragment>',`if(ueber>0.?ueber<=${GRAIN}:-ueber>${GRAIN})discard;`)}
-  Object.assign(s.uniforms,snowU,{tG:{value:grassT},tR:{value:rockT},fein:feinU,zeit:clock_});
-  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW,vN;attribute vec4 rk;varying vec4 vR;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;vN=normal;vR=rk;');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vW,vN;varying vec4 vR;uniform sampler2D tG,tR;uniform float fein,zeit;'+GL.noise+GL.snow).replace('#include <color_fragment>',`
-   vec2 q=vW.xz;float g1=texture2D(tG,q/3.7).r,g2=texture2D(tG,q/23.).r,g3=texture2D(tG,q.yx/131.).r;
-   float dist=length(vW-cameraPosition),nearK=1.-smoothstep(30.,160.,dist);
-   vec3 gr=vColor*mix(1.,.45+1.1*g1,.35+.5*nearK)*(.55+.9*g2)*(.6+.8*g3);
-   vec3 an=abs(normalize(vN));float st=step(an.x,an.z),up=smoothstep(.75,.6,an.y);vec2 rq=mix(vW.xz,mix(vW.zy,vW.xy,st),step(.5,up));vec3 rk=fein>.5?mix(vec3(.5),texture2D(tR,rq/13.).rgb,nearK)*.45+texture2D(tR,rq.yx/47.+.3).rgb*.55+texture2D(tR,rq/171.).rgb*.7:texture2D(tR,rq/61.).rgb*1.7;rk=rk*rk*2.6*vec3(1.04,1.,.93)+.03;float lava=smoothstep(2600.,2700.,vW.x)*smoothstep(5300.,4950.,vW.x)*smoothstep(2500.,2200.,abs(vW.z)),alt=abs(vW.z)>2700.||vW.x<-2700.||vW.x>5400.?vW.y*.3:vW.y;for(int i=0;i<4;i++)if(schneeD[i]>0.)alt-=.3*min(schneeD[i],1200.)*(1.-smoothstep(.84,1.03,length((vW.xz-schneeA[i].xy)*schneeA[i].zw))); // wo der Schnee höher beginnt, beginnt auch der Fels höher
-   rk*=vR.rgb;
-   float rw=smoothstep(.80,.70,an.y+(g2-.5)*.35-(g3-.5)*.2)+smoothstep(225.,310.,alt+(g2-.5)*90.)*.8;rw=clamp(rw,0.,1.);
-   float sn=snowOf(vW,(g2-.5)*60.+(g3-.5)*50.)*smoothstep(.52,.72,an.y+(g1-.5)*.12*nearK);
+  Object.assign(s.uniforms,snowU,{tG:{value:grassT},nT:{value:rauschT},lT:{value:reliefT},bT:{value:bruchT},fein:feinU,zeit:clock_});
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW,vN;attribute vec4 rk,du,er,ki,ge;varying vec4 vR,vD,vE,vG,vP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;vN=normal;vR=rk;vD=du;vE=er;vG=ki;vP=ge;');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+varying vec3 vW,vN;varying vec4 vR,vD,vE,vG,vP;uniform sampler2D tG,nT,lT,bT;uniform float fein,zeit;${GL.noise+GL.snow}
+vec3 dX,dY;float h1(float n){n=fract(n*.1031+.17);n*=n+33.33;n*=n+n;return fract(n);}
+// Textur an einer Wand, von der Seite gesehen. Die Ableitungen kommen von außen, so gibt es weder an Kanten noch in Verzweigungen Säume
+vec4 wand(sampler2D t,vec2 m,float kz){vec4 a=vec4(0.),b=a;if(kz<.99)a=textureGrad(t,vW.zy*m,dX.zy*m,dY.zy*m);if(kz>.01)b=textureGrad(t,vW.xy*m+.31,dX.xy*m,dY.xy*m);return mix(a,b,kz);}
+vec4 rund(sampler2D t,vec2 m,float kz,float o){vec4 a=vec4(0.),b=a;if(o<.99)a=wand(t,m,kz);if(o>.01)b=textureGrad(t,vW.xz*m.x+.17,dX.xz*m.x,dY.xz*m.x);return mix(a,b,o);} // o: 1 von oben gesehen, für flache Felsen
+// Eine Folge ungleich dicker Bänke: Helligkeit, Neigung (Oberkante fängt Licht, Unterkante nicht), Schatten in der Fuge. fw: Bänke je Bildpunkt, in der Ferne läuft alles aus
+vec3 bank(float y,float fw){float L=y+.24*sin(y*1.7+.5)+.11*sin(y*4.3),i=floor(L),f=L-i,aa=clamp(1.35-fw*2.4,0.,1.),w=clamp(fw*1.5,.02,.5),k=smoothstep(.74,.97,f),u=1.-smoothstep(.0,.17+w*.3,f);
+ return vec3(mix(.5,mix(h1(i+40.),h1(i+41.),smoothstep(1.-w,1.,f)),aa),(k-u*.9)*aa,u*aa*(.35+.65*h1(i+90.)));}`).replace('#include <color_fragment>',`
+   vec2 q=vW.xz;float dist=length(vW-cameraPosition),nearK=1.-smoothstep(30.,160.,dist);dX=dFdx(vW);dY=dFdy(vW);vec3 kipp=vec3(0.);
+   float g1=texture2D(tG,q/3.7).r,g2=texture2D(tG,q/23.).r;vec4 n1=texture2D(nT,mat2(.8,.6,-.6,.8)*q/113.),n2=texture2D(nT,q.yx/437.+.37),n3=fein>.5?texture2D(nT,q/19.):vec4(n1.g,n2.g,n1.ba);
+   vec3 no=normalize(vN),an=abs(no),hell=vR.rgb*vR.rgb,dunkel=mix(vD.rgb*vD.rgb,hell,.12),erde=vE.rgb*vE.rgb,kies=vG.rgb*vG.rgb;
+   float lava=smoothstep(2600.,2700.,vW.x)*smoothstep(5300.,4950.,vW.x)*smoothstep(2500.,2200.,abs(vW.z)),alt=abs(vW.z)>2700.||vW.x<-2700.||vW.x>5400.?vW.y*.3:vW.y;for(int i=0;i<4;i++)if(schneeD[i]>0.)alt-=.3*min(schneeD[i],1200.)*(1.-smoothstep(.84,1.03,length((vW.xz-schneeA[i].xy)*schneeA[i].zw))); // wo der Schnee höher beginnt, beginnt auch der Fels höher
+   float schutt=vP.z,hohl=vP.w*2.-1.,steil=1.-an.y,kz=smoothstep(-.14,.14,an.z-an.x+(n1.g-.5)*.2);
+   // Rinnen laufen den Hang hinunter: in der Höhe weit gestreckt, quer dazu eng
+   float rinne=.5;if(fein>.5&&steil>.05)rinne=mix(.5,wand(nT,vec2(1./171.,1./900.),kz).g*.6+wand(nT,vec2(1./67.,1./410.),kz).r*(.25+.3*n1.g),smoothstep(.05,.14,steil));
+   float grob=n1.r*.5+n3.r*.3+n2.g*.2;
+
+   // Gras: im Mittel so hell wie die Halme darauf, dazu trockene und satte Flecken
+   vec3 gr=vColor*mix(1.,.45+1.1*g1,.35+.5*nearK)*(.55+.9*g2)*.76;
+   float trocken=smoothstep(.5,.78,n1.g*.55+n2.r*.35+n3.g*.2+steil*.7-hohl*.12);gr*=mix(vec3(.92,1.,.96),vec3(1.24,1.2,1.04),n1.r)*mix(mix(.86,.93,smoothstep(.3,.6,vE.a)),1.15,smoothstep(.3,.68,n3.g*.45+n1.g*.55));
+   gr=mix(gr,mix(gr*vec3(1.42,1.2,.8),erde*.6,.1),trocken*(.2+vE.a*.9)*(1.-lava));
+
+   // Was unter dem Gras liegt, kommt mit gezackten Kanten durch: Erde in Flecken und an Böschungen, Schotter unter Wänden, Fels an steilen Stellen
+   float zahn=(n3.g-.5)*.5+(g1-.2)*.9*nearK,rippe=smoothstep(.46,.66,n1.r*.55+n2.g*.35+n3.r*.1);
+   float F=an.y-(.735+schutt*.13*rippe-schutt*.02)-(rinne-.5)*.15-(n3.r-.5)*.09-(n1.g-.5)*.12+hohl*.05-smoothstep(225.,330.,alt+(n1.r-.5)*150.)*.22*(.35+rippe*.9); // unter 0 ist Fels
+   float br=mix(.012,.05,smoothstep(100.,1500.,dist)),rw=smoothstep(br,-br,F);
+   float sch=schutt*smoothstep(.02,.16,steil)*(smoothstep(.17,.0,F+zahn*.07)*.8+max(hohl,0.)*smoothstep(.05,.2,steil)*1.3-.15+(rinne-.5)*.75+(n1.r-.5)*.35),kw=smoothstep(.27,.28+br*2.,sch+zahn*.2+(n3.r-.5)*.22);
+   float ew=smoothstep(0.,.05+br*3.,vE.a*.55+min(steil,.3)*.7-hohl*.05+(n1.g-.5)*.6+(n3.r-.5)*.36+zahn*.16-.55)*step(.004,vE.a);
+   vec3 bo=mix(gr,erde*(.34+.75*g1+.55*g2)*(.75+.5*n3.g),ew*(.6+.3*smoothstep(.4,.7,n3.r)));
+   float stein=fein>.5?texture2D(nT,q/6.3).b:.5;vec3 ks=mix(kies,hell,.5)*(.34+.7*mix(.42,stein,1.-smoothstep(120.,420.,dist)))*(.45+1.1*n3.r)*(.8+.4*n1.a);bo=mix(bo,ks,kw*.92);
+
+   // Fels
+   vec3 fe=mix(dunkel,hell,.55);
+   if(rw>.003){float fw=length(vec2(dX.y,dY.y))+1e-4,sch_=vD.a,dick=smoothstep(.22,.6,vP.x),bieg=vP.y*(46.*sin(dot(q,vec2(.0137,.0083))+n2.r*2.)+22.*sin(dot(q,vec2(-.021,.029))))+(n1.r-.5)*5.;
+    vec3 b1=bank((vW.y+bieg)/19.,fw/19.),b2=bank((vW.y+bieg+(n3.r-.5)*1.1)/5.3+3.7,fw/5.3);
+    float s1=sch_*(.35+.65*dick),s2=sch_*(1.-.62*dick),ton=.5+(b1.x-.5)*1.1*s1+(b2.x-.5)*.95*s2,riss=vG.a;
+    if(fein>.5){float flach=smoothstep(.70,.80,an.y+(n3.r-.5)*.1);vec4 f1=rund(bT,vec2(1./47.,1./88.),kz,flach),f2=rund(bT,vec2(1./141.,1./230.),kz,flach);float weit=1.-smoothstep(500.,1600.,dist);
+     vec3 qu=mix(vec3(0.,0.,1.),vec3(1.,0.,0.),kz);vec2 k1=(f1.rg-.5)*(.3+.75*riss)*(.35+.65*weit),k2=(f2.rg-.5)*(.45+.9*riss)*(1.-.45*sch_);
+     kipp=qu*(k1.x+k2.x+(rinne-.5)*.9*riss)+vec3(0.,(k1.y+k2.y)*.42+b1.y*s1*.75+b2.y*s2*.34,0.);
+     ton+=((f1.b-.5)*.36+(f2.b-.5)*.3)*(1.-.45*sch_)+(rinne-.5)*(.45+.55*weit)*riss;
+     fe=mix(dunkel,hell,smoothstep(-.12,.78,ton))*(.86+.3*n3.g);
+     fe*=1.-.5*riss*f1.a*weit*smoothstep(.2,.55,steil+.2);fe*=1.-.42*riss*f2.a;
+     fe*=1.-.55*smoothstep(.40,.12,rinne)*riss*smoothstep(.3,.5,steil); // nasse Streifen und Schatten in den Rinnen
+    }else{fe=mix(dunkel,hell,clamp(ton+(n1.g-.5)*.6,0.,1.));kipp.y=b1.y*s1*.6;}
+    fe*=(1.-.58*b1.z*s1)*(1.-.45*b2.z*s2)*(1.+.26*max(b1.y,0.)*s1+.08*max(b2.y,0.)*s2)*1.22*vec3(1.05,1.,.93);
+    // Simse und Spalten sind bewachsen, solange es nicht zu steil ist
+    float sims=(max(b1.y,0.)*s1*.55+max(b2.y,0.)*s2*.3+(smoothstep(.5,.2,rinne)*.32+(n3.g-.5)*.8+(n1.r-.5)*.5)*(1.-.75*smoothstep(.7,1.,sch_)))*smoothstep(.78,.42,steil);sims=smoothstep(.30,.36+br,sims)*(1.-lava);fe=mix(fe,mix(gr*.92,mix(erde,hell,.4)*.9,smoothstep(.36,.52,vE.a)),sims*.9);kipp*=1.-sims*.7;}
+   kipp*=rw;
+   if(fein>.5&&nearK>.01){float nah=1.-smoothstep(14.,70.,dist);if(nah>0.){vec4 re=texture2D(lT,q/5.1)-.5,rf=texture2D(lT,q/6.3)-.5;vec2 e=mix(mix(re.rg*.4,re.rg*.8,ew),rf.ba*1.3,kw)*nah*(1.-rw);kipp.xz+=e;}} // Narbe, Krume und Kiesel heben sich ab
+
+   // Schnee bleibt auf Simsen und in Rinnen liegen, vom Steilen rutscht er ab
+   float sn=snowOf(vW,(n3.r-.5)*46.+(n1.g-.5)*60.+hohl*18.);if(sn>0.){float halt=an.y+kipp.y*.34+hohl*.07+(.5-rinne)*.42+(n3.g-.5)*.12*rw;sn*=smoothstep(.60-br,.66+br,halt);}
    vec3 sd=vec3(.72,.56,.35)*(.78+.42*g1)*(.8+.4*g2);sd*=mix(.55,1.,smoothstep(.2,1.5,vW.y));sd*=mix(vec3(1.),vec3(.34,.36,.42),lava);
    float sw=smoothstep(3.3,2.3,vW.y+(g2-.5)*2.4);if(vW.y<-1.){vec2 kp=q*.34;float ka=0.;for(int i=0;i<3;i++){float f=float(i);kp+=vec2(sin(kp.y*1.3+zeit*.6+f*1.7),cos(kp.x*1.2-zeit*.5+f*2.1))*.6;ka+=1./abs(sin(kp.x+kp.y*.7+f)*9.+.9);}sd*=mix(vec3(1.),vec3(.62,.86,.88),smoothstep(-1.,-6.,vW.y))*(.8+min(.75,ka*ka*.3)*smoothstep(-1.,-4.,vW.y)*smoothstep(-44.,-33.,vW.y)*(1.-smoothstep(40.,150.,dist)));} // Lichtnetze am Meeresgrund
-  
-   diffuseColor.rgb*=mix(mix(gr,rk,rw),sd,sw);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.85,.92)*(.93+.1*g2),sn);
-   if(vR.a>.02&&fein>.5){float cr=1.-abs(vn(q/7.)*2.-1.),big=smoothstep(.56,.74,vn(q/46.+9.));float gl=smoothstep(.9,.99,cr*(.94+.1*g1))*big*vR.a*(1.-smoothstep(250.,900.,dist));diffuseColor.rgb*=1.-.5*big*vR.a;totalEmissiveRadiance+=vec3(2.6,.42,.05)*gl;}`)};
+   sw*=1.-rw*smoothstep(-2.,1.,vW.y)*.85; // Klippen reichen bis ans Wasser
+   diffuseColor.rgb*=mix(mix(bo,fe,rw),sd,sw);kipp*=1.-sw;
+   if(sn>0.){vec3 we=vec3(.80,.85,.92)*(.95+.07*g2);if(fein>.5){vec2 wi=mat2(.86,.5,-.5,.86)*q;float w=texture2D(nT,wi/vec2(74.,17.)).r,v=texture2D(nT,wi/vec2(19.,4.6)+.4).g*nearK+.5*(1.-nearK);we*=mix(vec3(.80,.88,.985),vec3(1.05,1.035,1.01),smoothstep(.2,.8,w*.65+v*.35)); // vom Wind geformt: flache Wellen, bläulich im Windschatten
+     kipp=mix(kipp,vec3((w-.5)*.34+(v-.5)*.3*nearK,0.,(w-.5)*-.2),sn);}else kipp*=1.-sn;diffuseColor.rgb=mix(diffuseColor.rgb,we,sn);}
+   if(vR.a>.02&&fein>.5){float cr=1.-abs(vn(q/7.)*2.-1.),big=smoothstep(.56,.74,vn(q/46.+9.));float gl=smoothstep(.9,.99,cr*(.94+.1*g1))*big*vR.a*(1.-smoothstep(250.,900.,dist));diffuseColor.rgb*=1.-.5*big*vR.a;totalEmissiveRadiance+=vec3(2.6,.42,.05)*gl;}`).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(normal+(viewMatrix*vec4(kipp,0.)).xyz);')};
  m.customProgramCacheKey=()=>blend?'boden ueber':'boden';return m},m=soil();
  const c=new T.Color();
- turfG=function*(n,cell,x0,z0,h,dim,skirt,tief){let top=-99,low=0;const W=n+1,V=W*W+4*W,pos=new Float32Array(V*3),nor=new Float32Array(V*3),col=new Float32Array(V*3),rkA=new Uint8Array(V*4);
+ /* Was der Boden von einer Landschaft wissen muss, einmal je Landschaft ausgerechnet: heller und dunkler Fels, Erde, Kies, Moos und die Zahlen aus natur.js */
+ const M=new Float32Array(22),stoff=l=>{const{boden:b,fels:f}=l.natur,C=h=>new T.Color(h),x=(p,q)=>[p.r*q.r,p.g*q.g,p.b*q.b],A=h=>C(h).toArray(),m=A(b.moos);return[...x(l.r,C(f.hell)),...x(l.r,C(f.dunkel)),...A(b.erde),...A(b.kies),f.geroell,m[0],m[1],f.schicht,b.flecken,f.riss,clamp(f.band/32,0,1),f.neigung,m[2],.26*clamp(((l.dens??1)-.55)/.5,0,1)]};
+ turfG=function*(n,cell,x0,z0,h,dim,skirt,tief){let top=-99,low=0;const W=n+1,V=W*W+4*W,pos=new Float32Array(V*3),nor=new Float32Array(V*3),col=new Float32Array(V*3),rkA=new Uint8Array(V*4),duA=new Uint8Array(V*4),erA=new Uint8Array(V*4),kiA=new Uint8Array(V*4),geA=new Uint8Array(V*4);
   const put=(k,i,j,drop)=>{const x=x0+i*cell,z=z0+j*cell,y=h(i,j),nx=h(i-1,j)-h(i+1,j),nz=h(i,j-1)-h(i,j+1),l=Math.hypot(nx,2*cell,nz);if(y>top)top=y;if(y<low)low=y;
    pos[k*3]=x;pos[k*3+1]=y-drop;pos[k*3+2]=z;nor[k*3]=nx/l;nor[k*3+1]=2*cell/l;nor[k*3+2]=nz/l;if(y<-3)return;
-   meadow(x,z,y,c);{let r=0,g=0,b=0,a=0;for(const[q,w]of mixed){r+=q.r.r*w;g+=q.r.g*w;b+=q.r.b*w;if(q.lava)a+=w}rkA[k*4]=r*255;rkA[k*4+1]=g*255;rkA[k*4+2]=b*255;rkA[k*4+3]=a>.6?smooth(a,.6,1)*255*smooth(away(x,z),12,30):0}if(!draussen(x,z))c.lerp(PAVE,samp(pave,x,z));else if(haven||mainstadt)c.lerp(x>8000?PLATTEN:COBBLE,paved(x,z));c.multiplyScalar(1-.42*Math.min(1,dim(i,j,x,z,y))).toArray(col,k*3)};
+   meadow(x,z,y,c);M.fill(0);let a=0;for(const[q,w]of mixed){const l=q.stoff||=stoff(q);for(let e=0;e<22;e++)M[e]+=l[e]*w;if(q.lava)a+=w}
+   const dicht_=Math.min(1,dim(i,j,x,z,y)),e=k*4,k_=(h(i-1,j)+h(i+1,j)+h(i,j-1)+h(i,j+1)-4*y)/(cell*cell),fest=!draussen(x,z)?samp(pave,x,z):haven||mainstadt?paved(x,z):0; // k_: hohl oder gewölbt, unabhängig von der Rasterweite
+   for(let q=0;q<3;q++){rkA[e+q]=Math.sqrt(M[q])*255;duA[e+q]=Math.sqrt(M[3+q])*255;erA[e+q]=Math.sqrt(M[6+q])*255;kiA[e+q]=Math.sqrt(M[9+q])*255}
+   rkA[e+3]=a>.6?smooth(a,.6,1)*255*smooth(away(x,z),12,30):0;duA[e+3]=M[15]*255;erA[e+3]=M[16]*255*(1-fest);kiA[e+3]=M[17]*255;geA[e]=M[18]*255;geA[e+1]=clamp(M[19]*2,0,1)*255;geA[e+2]=M[12]*255*(1-fest);geA[e+3]=clamp(.5+k_*16,0,1)*255;
+   {const m=dicht_*M[21];c.r+=(M[13]-c.r)*m;c.g+=(M[14]-c.g)*m;c.b+=(M[20]-c.b)*m}
+   if(!draussen(x,z))c.lerp(PAVE,samp(pave,x,z));else if(haven||mainstadt)c.lerp(x>8000?PLATTEN:COBBLE,paved(x,z));c.multiplyScalar(1-.3*dicht_).toArray(col,k*3)};
   for(let j=0;j<W;j++){if(j%6===5)yield;for(let i=0;i<W;i++)put(j*W+i,i,j,0)}
   if(top<-2&&!(tief&&low<-16.5))return null; // nur Meeresgrund. In der Unterwasserwelt ist auch der zu sehen
   for(let k=0;k<W;k++)edge(n,k).forEach((q,e)=>put(W*W+e*W+k,q%W,q/W|0,skirt));
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('normal',new T.BufferAttribute(nor,3));g.setAttribute('color',new T.BufferAttribute(col,3));g.setAttribute('rk',new T.BufferAttribute(rkA,4,true));g.setIndex(n===50?LOD[2]:LOW);dicht(g);
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('normal',new T.BufferAttribute(nor,3));g.setAttribute('color',new T.BufferAttribute(col,3));for(const[k,A]of[['rk',rkA],['du',duA],['er',erA],['ki',kiA],['ge',geA]])g.setAttribute(k,new T.BufferAttribute(A,4,true));g.setIndex(n===50?LOD[2]:LOW);dicht(g);
   const t=new T.Mesh(g,m);t.receiveShadow=true;S.add(ruht(t));return t};
  turf=(...a)=>{const g=turfG(...a);for(;;){const q=g.next();if(q.done)return q.value}};
  for(let J=0;J<G;J+=B)for(let I=0;I<GX;I+=B){
