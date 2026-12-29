@@ -2465,11 +2465,14 @@ const seats=[],walks=[],CAFES=haven?[...haven.cafes]:[]; // Sitzplätze, Gehwege
    // Traufe mit zweitem Profil, Zinkrinne und Fallrohr
    const zink='#8f938f',px=(rnd()<.5?-1:1)*(w/2-.14);box(D_,F,0,h-.3,.08,w+.02,.18,.14,tr);box(D_,F,0,h-.38,.06,w,.08,.08,'#d8ccb8');box(D_,F,0,h+.07,z0+.04,w+.08,.11,.13,zink);box(D_,F,px,.1,.11,.09,h-.3,.09,zink);box(D_,F,px,h-.2,.27,.09,.3,.09,zink)}
   // Fenster und Balkone der oberen Stockwerke
+  const gitter=rnd()<.5,blumen=rnd()<.5?['#d8453c','#5f8a3a','#f08aa0','#4f7a30','#f4ead2']:['#8a5fb8','#5f8a3a','#e8b02e','#4f7a30','#b48ad8']; // je Haus eine Geländerform und eine Pflanzfarbe
   const bal=rnd()<.4?(l.shop||l.cafe?2+(rnd()*(fl-1)|0):1+(rnd()*fl|0)):0; // über Ladenschildern kein Balkon
   for(let f=0;f<fl;f++)for(let i=0;i<n;i++){const x=(i-(n-1)/2)*bay,y=gh+f*sh+.62;
-   if(f+1===bal&&(n<4||i%2)){pic(B_,F,x,y-.5,.03,1.7,2.45,'balk'+ws);box(W_,F,x,y-.66,.45,2.1,.14,.95,tr);for(const q of[.55,1.0])box(K_,F,x,y-.52+q-.04,.88,2.05,.05,.04,'#2b3436');for(let k=-4;k<=4;k++)box(K_,F,x+k*.25,y-.52,.88,.025,1,.025,'#2b3436');for(const s of[-1,1])box(K_,F,x+s*1.02,y-.52+.96,.45,.04,.05,.86,'#2b3436')}
+   if(f+1===bal&&(n<4||i%2)){pic(B_,F,x,y-.5,.03,1.7,2.45,'balk'+ws);box(W_,F,x,y-.66,.45,2.1,.14,.95,tr);for(const q of[-.8,.8])box(D_,F,x+q,y-.9,.22,.14,.26,.4,tr); // Konsolen
+    if(gitter){for(const q of[.55,1.0])box(K_,F,x,y-.52+q-.04,.88,2.05,.05,.04,'#2b3436');for(let k=-4;k<=4;k++)box(K_,F,x+k*.25,y-.52,.88,.025,1,.025,'#2b3436');for(const s of[-1,1])box(K_,F,x+s*1.02,y-.52+.96,.45,.04,.05,.86,'#2b3436')}
+    else{box(K_,F,x,y-.52+.86,.86,2.14,.12,.16,tr);for(let k=-3;k<=3;k++)box(K_,F,x+k*.33,y-.52,.86,.11,.86,.11,'#f3ebdd');for(const s of[-1,1]){box(K_,F,x+s*1.01,y-.52+.86,.44,.14,.12,.86,tr);for(const z of[.2,.55])box(K_,F,x+s*1.01,y-.52,z,.11,.86,.11,'#f3ebdd')}}}
    else{fenster(B_,F,x,y,lit());box(W_,F,x,y-.09,.08,1.15,.1,.2,tr);box(W_,F,x,y+1.76,.05,1.2,.12,.14,tr);
-    if(rnd()<.22){box(K_,F,x,y+.01,.2,1,.17,.2,'#9a5a3c');for(let k=0;k<7;k++)box(K_,F,x-.42+k*.14,y+.15,.2+rnd()*.06,.12,.1+rnd()*.1,.12,['#d8453c','#5f8a3a','#f08aa0','#4f7a30','#f4ead2'][rnd()*5|0])}}}
+    if(rnd()<.22){box(K_,F,x,y+.01,.2,1,.17,.2,'#9a5a3c');for(let k=0;k<7;k++)box(K_,F,x-.42+k*.14,y+.15,.2+rnd()*.06,.12,.1+rnd()*.1,.12,blumen[rnd()*5|0])}}}
   for(const[i,s]of[[0,-1],[1,1]])if(l.open?.[i]){const S_=turned(F,s*w/2,-t/2,s*PI/2);for(let f=0;f<=fl;f++)for(const x of[-t/4,t/4])pic(B_,S_,x,f?gh+(f-1)*sh+.62:1.1,.09,2.05,1.75,lit())}
   // Seitenwände: freie Obergeschosse bekommen Fenster, offene Seiten ein gemaltes Schild oder eine Kletterpflanze
   for(const s of[-1,1]){const E=turned(F,s*(w/2+.7),-t/2,0),nb=lots.find(o=>{const x=E.x-o.x,z=E.z-o.z,c_=Math.cos(o.a),s_=Math.sin(o.a),v=x*s_+z*c_;return o!==l&&Math.abs(x*c_-z*s_)<o.w/2&&v<.5&&v>-o.t}),frei=h-(nb?nb.h:0),offen=l.open?.[s<0?0:1],S_=turned(F,s*w/2,-t/2,s*PI/2);
@@ -2483,6 +2486,7 @@ const seats=[],walks=[],CAFES=haven?[...haven.cafes]:[]; // Sitzplätze, Gehwege
   // Erdgeschoss: Laden oder Café mit Markise und Schild, sonst Haustür und Fenster
   if(l.shop||l.cafe){const nm=l.cafe?rnd()*5|0:5+(rnd()*7|0),inn=l.cafe||nm===5,k='shop'+(inn?rnd()*5|0:5+(rnd()*3|0)),sw=Math.min(6,w-2.6),aw=AW.length*rnd()|0,sx=(w-sw)/2-.7;pic(B_,F,-sx*.55,.05,.1,sw,2.95,k);pic(B_,F,sw/2-sx*.55+.85+.1,.05,.09,1.35,2.6,'door'+ws);
    const ax=-sx*.55,ay=3.02,[u0,v0,u1,v1]=at_['aw'+aw],W2=sw/2+.15,reach=1.35;face(B_,F,[[ax-W2,ay-.55,reach],[ax+W2,ay-.55,reach],[ax+W2,ay,.1],[ax-W2,ay,.1]],[[u0,v0],[u1,v0],[u1,v1],[u0,v1]],'#fff');face(B_,F,[[ax-W2,ay-.02,.1],[ax+W2,ay-.02,.1],[ax+W2,ay-.57,reach],[ax-W2,ay-.57,reach]],[[u0,v0],[u1,v0],[u1,v1],[u0,v1]],'#b8b0a4');face(B_,F,[[ax-W2,ay-.78,reach],[ax+W2,ay-.78,reach],[ax+W2,ay-.55,reach],[ax-W2,ay-.55,reach]],[[u0,v0],[u1,v0],[u1,v0+.02],[u0,v0+.02]],'#fff');
+   for(const s of[-1,1]){const x=ax+s*W2,A=[x,ay,.1],B=[x,ay-.55,reach],C=[x,ay-.55,.1],um=u0+(u1-u0)*.25,uv=[[u0,v0],[um,v0],[u0,v1]],q=s<0?[C,B,A]:[B,C,A];face(B_,F,q,uv,'#e8e2d8');face(B_,F,[q[1],q[0],q[2]],uv,'#b8b0a4')} // Seitenwangen
    pic(B_,F,ax,3.33,.2,Math.min(4.2,sw),.62,'sign'+nm);if(l.cafe){cafe(F,Math.min(w,sw+2.4));if(l.lane)CAFES.push({x:F.x+F.s*2.05,z:F.z+F.c*2.05,name:NAMES[nm]})}else{const q=turned(F,ax,1.6,0);schein.push({x:q.x,y:q.y,z:q.z,k:.65})}
    if(!l.cafe)for(const s of[-1,1]){const q=turned(F,ax+s*(sw/2-.3),.55,0);pots.push({x:q.x,y:q.y,z:q.z,r:rnd()*6})}}
   else{const dx=(rnd()*n|0);for(let i=0;i<n;i++){const x=(i-(n-1)/2)*bay;i===dx?(pic(B_,F,x,.05,.09,1.45,2.7,'door'+ws),box(W_,F,x,-.2,.35,1.7,.27,.7,'#b8ad9a')):pic(B_,F,x,1,.09,2.05,1.75,lit())}}}
