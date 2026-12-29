@@ -135,7 +135,8 @@ const tick=(dt,w)=>{if(!an()){if(G&&!warZu){warZu=true;verbirg();lossBots()}retu
  schnitt+=(w-schnitt)*Math.min(1,dt/30);const v=vorn();if(Math.abs(v)>2500)return; // so weit weg wartet sie, bis du dich wieder anschließt
  const wo=clamp(ride.d,G.d-G.lang,G.d),g=slope(wo),lage=my();
  if(!cfg.gruppeN&&G.M.length>AUTO())G.schrumpfe(AUTO());
- const p=G.druck(dt,g,self.tempofeld.warten(v,G.lang,treu()));G.v=push(G.v,p*cfg.kg,lage.mass,g,lage.cda*self.tempofeld.WIND,dt,lage.crr);if(holt&&(v>10||v<-200))holt=false;G.d=Math.min(G.d+(G.v+(holt?1.3:0))*dt,ende()); // gerechnet mit deinem Gewicht und deinem Rad: Wer dieselben Watt je Kilogramm tritt, bleibt dran, egal wie schwer er ist
+ const p=G.druck(dt,g,self.tempofeld.warten(v,G.lang,treu()));G.v=push(G.v,p*cfg.kg,lage.mass,g,lage.cda*self.tempofeld.WIND,dt,lage.crr);if(holt&&(v>10||v<-200))holt=false;if(holt&&ride.t<60)G.v=Math.min(G.v,ride.v+1.2); // beim Losfahren rollt sie langsam heran, statt an dir vorbeizuziehen
+ G.d=Math.min(G.d+(G.v+(holt?1.3:0))*dt,ende()); // gerechnet mit deinem Gewicht und deinem Rad: Wer dieselben Watt je Kilogramm tritt, bleibt dran, egal wie schwer er ist
  G.ordne(dt,ride.d,ride.v);const roll=slope(ride.d)<-3;for(const m of G.M){if(!roll)m.ph=(m.ph+m.takt/60*dt)%1;m.roll%=m.v_.umfang}
  const ab=abstand();warteBots(Math.abs(ab)<400);
  if(ab>-8&&ab<12){mit+=dt;weg=0;laut=false;if(mit>=300*(bonus+1)){bonus++;const c=konto.earn(Math.min(25,5+bonus*5),'Tempogruppe '+art.name);sound.ping('schritt');say(bonus*5+' Minuten in der Gruppe!'+(c?' +'+coin(c)+'.':live.trainer?'':' Münzen gibt es nur mit Trainer.'),5000)}}
@@ -158,7 +159,7 @@ const liste=()=>an()&&Math.abs(abstand())<400?G.M.map(m=>[m.i?m.name:m.name+' �
 const male=(auge,dt)=>{for(const q of vorlagen)for(const l of q.netze||[])l.n=0;let z=0;punkte.length=0;
  if(!an()||api.garage||Math.abs(abstand())>330)return verbirg();
  P4.multiplyMatrices(C.projectionMatrix,M4.copy(C.matrixWorld).invert());sicht.setFromProjectionMatrix(P4);const e=[.003,.0022,.0018,.0015,.0012][Fein.detail],steht=!api.lobby&&ride.v>0?Math.min(1,ride.v/5):0,schluss=api.schluss();
- for(const m of G.M){const g=m.d-ride.d;if(g<-60||g>320||m.d<0&&schluss<1/0||m.d>schluss||api.lobby&&g>-2.5)continue; // auf der Startseite steht die Gruppe hinter dir
+ for(const m of G.M){const g=m.d-ride.d;if(g<-60||g>320||m.d<0&&schluss<1/0||m.d>schluss||api.fern||api.lobby&&g>-2.5)continue; // auf der Startseite steht die Gruppe hinter dir. fern: Du stehst am Straßenrand, sie kommt erst beim Losfahren
   at(m.d,K.center);K.center.y+=1.1;const d=K.center.distanceTo(auge);if(!sicht.intersectsSphere(K)||d<1.5||api.vorn&&(d<2.9||g>-.6&&g<5))continue; // wer direkt vor der Kamera fährt, würde alles verdecken. api.vorn: Sie steht bei einem Emote vor dir
   const w=seitlich(m,m.d,m.x,m.v,dt);put(O,m.d,w.x,d<70?bend(m.d,m.v)*steht+w.neig:0,w.gier);O.g.updateMatrix();const N=m.v_.netze;let s=3;while(s>0&&d<N[s].ab/e)s--;const l=N[s],i=l.n++;O.g.matrix.toArray(l.lage.array,i*16);const a=l.akt.array;a[i*3]=Math.min(BILDER-.001,m.ph*BILDER);a[i*3+1]=m.roll;a[i*3+2]=m.ton;
   punkte.push([O.g.position.x,O.g.position.y,O.g.position.z,O.g.rotation.x,O.g.rotation.y]);
@@ -182,7 +183,7 @@ if(cfg.gruppe)waehle(cfg.gruppe,true);
 return{werk:{vorlage,netze,BILDER},waehle,tick,male,tafel,karte,liste,oeffne,anschliessen,mitte,punkte,treu,stelle(){if(G&&frei())stelle(ride.d+15)},
  /* Ist schon jemand über den Punkt d hinaus, ist die Richtung an der Kreuzung entschieden */
  vorbei:d=>an()&&Math.abs(abstand())<330&&G.d>d,
- get gruppe(){return art},get feld(){return G},get nah(){return an()&&Math.abs(abstand())<400},get drin(){return an()&&Math.abs(abstand())<12},get vorlagen(){return vorlagen},
+ get gruppe(){return art},get feld(){return G},get aktiv(){return an()},get nah(){return an()&&Math.abs(abstand())<400},get drin(){return an()&&Math.abs(abstand())<12},get vorlagen(){return vorlagen},
  get sog(){if(!an())return 1;const v=vorn();return v>G.lang?v-G.lang<10?.7:1:self.tempofeld.sog(v)},
  kurz:()=>art?art.name+', '+dec(art.wkg)+' W/kg, '+groesse()+' Fahrer':'Ohne'}};
 }
