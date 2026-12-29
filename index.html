@@ -524,7 +524,7 @@ body.garage #hud{visibility:hidden}
 <script src="riff.js?v=20270104c"></script>
 <script src="unterwasser.js?v=20270105b"></script>
 <script src="strecken.js?v=20270104c"></script>
-<script src="trikots.js?v=20270104c"></script>
+<script src="trikots.js?v=20270106a"></script>
 <script src="eastereggs.js?v=20270105b"></script>
 <script src="aufgaben.js?v=20270104c"></script>
 <script src="jochen.js?v=20270104c"></script>
@@ -563,7 +563,8 @@ body.garage #hud{visibility:hidden}
 <script src="bonus.js?v=20270104c"></script>
 <script src="auswahl.js?v=20270104c"></script>
 <script src="bedienung.js?v=20270104c"></script>
-<script src="tempogruppe.js?v=20270105d"></script>
+<script src="tempogruppe.js?v=20270106a"></script>
+<script src="profis.js?v=20270106a"></script>
 <script src="crew.js?v=20270105d"></script>
 <script>
 {
@@ -593,7 +594,7 @@ const PARTS={
 const trikots=self.trikots({T,ani:8,mobile:matchMedia('(pointer:coarse)').matches}); // Trikotgrafiken, siehe trikots.js
 /* Auswahl, die nur das Aussehen ändert */
 const LOOKS={
- muster:Object.fromEntries(Object.entries(trikots.LIST).filter(([k])=>!k.startsWith('crew_')).map(([k,v])=>[k,v[0]])), // crew_…: Trikots fester Figuren, nicht zu haben
+ muster:Object.fromEntries(Object.entries(trikots.LIST).filter(([k])=>!/^(crew|profi)_/.test(k)).map(([k,v])=>[k,v[0]])), // crew_…, profi_…: Trikots fester Figuren und der Profis, nicht zu haben
  figur:{mann:'Mann',frau:'Frau'},hair:{kurz:'Kurz',zopf:'Pferdeschwanz',flecht:'Flechtzopf',zwei:'Zwei Zöpfe',dutt:'Dutt',bob:'Bob',offen:'Lang, offen'},beard:{ohne:'Ohne Bart',bart:'Bart'},
  lens:{ohne:'Keine Brille',dunkel:'Dunkle Brille',orange:'Orange Brille',blau:'Blau verspiegelt',pink:'Pink verspiegelt'},
  hand:{ohne:'Keine Handschuhe',kurz:'Kurze Handschuhe',lang:'Lange Handschuhe'},socken:{ohne:'Keine Socken',kurz:'Kurze Socken',hoch:'Hohe Socken',ringel:'Ringelsocken'},schuh:{basis:'Turnschuhe',klick:'Rennradschuhe'},
@@ -2187,7 +2188,7 @@ function enter(b,near=330){ // als neuer Fahrer auf die Straße kommen
     if(duo&&!pal)b.w=clamp(far.w*(b.kg+9)/(far.kg+9)*chance(.96,1.06),60,360);b.d=Math.min(farthest(),ride.d+800,duo?far.d+5:Math.max(ride.d+near,far?far.d:0)+chance(30,130));b.v=duo?far.v:pace(b.w,b.kg+9,.32,slope(b.d))}
   b.x=b.lane}
 function gather(){ // Aufstellung am Start: ein lockeres Feld, das sich nach und nach sortiert
-  wertung?.reset();career?.reset();mannschaft?.reset();dropDuel();events?.drop();clearCome();form.w=live.trainer?150:Math.max(80,cfg.watt);
+  wertung?.reset();career?.reset();mannschaft?.reset();profis?.reset();dropDuel();events?.drop();clearCome();form.w=live.trainer?150:Math.max(80,cfg.watt);
   const front=2+(Math.random()*3|0),near=front+1+(Math.random()*2|0);let ahead=0,back=-4; // zwei bis vier vor dir, einer oder zwei dahinter
   BOTS.forEach(b=>{friends?.plain(b);b.d=-1e9;shed(b)}); // erst alle zurück in den Fundus, dann neu verteilen
   BOTS.forEach((b,i)=>{if(i>=near)return enter(b,60);recast(b);christen(b);strength(b,form.w*chance(.7,1.3));if(i<2)friends?.join(b,.7)?.();b.d=ride.d+(i<front?ahead+=chance(4,6.5):back-=chance(4.5,6.5));b.x=i%2?b.lane:LEFT+.1;b.v=Math.max(5,ride.v)});
@@ -2203,7 +2204,7 @@ function nachruecken(){
   const b=(zurueck?vorn:hinten).filter(b=>!held(b)&&!b.own&&!b.pal&&!seen(b)&&Math.abs(b.d-ride.d)>60).sort((p,q)=>Math.abs(q.d-ride.d)-Math.abs(p.d-ride.d))[0];if(!b)return;
   enter(b);friends?.plain(b);strength(b,form.w*chance(.85,1.05));b.d=zurueck?ride.d-chance(160,300):Math.min(farthest(),ride.d+chance(250,400));b.v=zurueck?Math.max(ride.v+1,3):pace(b.w,b.kg+9,.32,slope(b.d));b.x=b.lane}
 const held=b=>b===duel?.b||!!career?.holds(b)||!!events?.holds(b)||!!mannschaft?.holds(b); // fährt gerade Sprint, Duell, Etappe oder Zufallsereignis und wird dort gesteuert
-const quiet=()=>!pack?.nah&&!duel&&!career?.busy&&!events?.busy&&!friends?.busy&&!mannschaft?.da; // weder Sprint noch Duell, Etappe oder Zufallsereignis fragt oder läuft
+const quiet=()=>!pack?.nah&&!duel&&!career?.busy&&!events?.busy&&!friends?.busy&&!mannschaft?.da&&!profis?.da; // weder Sprint noch Duell, Etappe oder Zufallsereignis fragt oder läuft
 /* Solange eine Tempogruppe in Sicht ist, gehört ihr die Straße. Die Mitfahrer warten außer Sicht, wer gerade zu sehen ist, fährt erst weg */
 const warteBots=(on,alle)=>{for(const b of BOTS)if(on&&!b.weg&&!b.own&&(alle||!seen(b)||Math.abs(b.d-ride.d)<60)){friends?.plain(b);b.weg=true;b.on=b.skip=null;b.d=-1e9;b.v=0;b.r.g.visible=false;b.dot.style.display='none'}else if(!on&&b.weg)lossBot(b)};
 const lossBot=b=>{b.weg=false;b.dot.style.display='';enter(b)},lossBots=()=>{for(const b of BOTS)if(b.weg)lossBot(b)};
@@ -2219,7 +2220,7 @@ function mates(dt,w){
     if(b.on){const lim=b.on.v+(b.on.d-b.d-4.6)*.3;b.itch=v-lim>.6&&b.on.v<3?b.itch+dt:0;v=Math.min(v,Math.max(0,lim,b.v-2.5*dt))} // am Hinterrad bleiben, aber nicht hinter einem Stehenden warten
     let x=b.on===mine_?jo?mine_.x:LEFT:b.on?b.on.x+.12*Math.sin(b.wave):b.lane; // Spur: hinter dem Vordermann, zum Überholen links vorbei, aber nur bis zur Mittellinie
     if(!b.on||b.on===mine_&&!jo)for(const q of[mine_,...BOTS])if(q!==b){const g=q.d-b.d;if(g>-3&&g<12&&(g<3||b.v>q.v)&&(q===mine_||q.x<=b.x+1.2&&q.x>b.x-.5||g>3)&&b.v>=q.v-.3)x=Math.min(x,q.x-1.1)}
-    x=Math.max(x,LEFT);
+    x=Math.max(x,LEFT);if(profis?.platz(b.d))x=Math.max(x,2.4); // die Profis kommen links vorbei
     for(const q of[mine_,...BOTS])if(q!==b&&q!==b.on){const g=q.d-b.d;if(g>0&&g<7&&v>q.v-.5&&Math.abs(q.x-b.x)<.7&&(g<3||Math.abs(q.x-x)<.7))v=Math.min(v,Math.max(0,q.v+(g-2.6)*.5,b.v-3*dt))} // kein Platz zum Überholen: dahinter warten
     b.v=v;b.d+=v*dt;b.x+=clamp(x-b.x,-.8*dt,.5*dt);
     if((b.look=(b.look||0)+dt)>1){b.look=0;const g=b.d-ride.d;if(g<-250||g>450){const e=faster(b),halten=g<0&&g>-900&&BOTS.filter(o=>o!==b&&!o.weg&&o.d<ride.d&&o.d>b.d).length<2; // die zwei Nächsten hinter dir bleiben, damit die Rangliste nicht bei dir endet
@@ -2234,7 +2235,7 @@ function reroute(d){ // Ab d führt der Weg jetzt woanders hin: wer schon weiter
   events?.reroute(d);
   if(duel&&duel.goal>d){dropDuel();say('Du bist abgebogen, der Sprint fällt aus.')}
   for(const b of COME)if(b.on&&b.d>d)leave(b);
-  career?.reroute(d);mannschaft?.reroute(d);
+  career?.reroute(d);mannschaft?.reroute(d);profis?.reroute(d);
   for(const b of BOTS)if(b.d>d&&!held(b)&&!b.weg)enter(b);
 }
 const seen=b=>{const g=b.d-ride.d;return !garage&&g>-30&&g<320&&(!lobby||Math.abs(g)>9)&&!(course&&(b.d<0||b.d>course.len))};
@@ -2245,7 +2246,7 @@ let comeT=3; // Sekunden bis zu den nächsten
 const clearCome=()=>{for(const b of COME)leave(b);comeT=chance(2,5)}, leave=b=>{b.on=false;if(!b.r)return;b.r.g.visible=false;if(b.r.busy)b.r.hush()};
 function oncoming(dt){
   const busy=COME.filter(b=>b.on);
-  if(!busy.length&&ride.v>1&&(comeT-=dt)<0){
+  if(!busy.length&&!profis?.da&&ride.v>1&&(comeT-=dt)<0){
     const p=Math.random(),n=level>2||p<.55?1:p<.8?2:p<.93?3:4,d=ride.d+chance(290,340),w=chance(2,3.3),end=course?course.len:way===roam?pathEnd():1/0;
     comeT=chance(5,16);
     for(const b of COME)if(b.body&&shed(b))b.r=null; // erst zurück in den Fundus, so reichen auch wenige Körper
@@ -2269,6 +2270,7 @@ await breathe();
    Der Sprint startet genau am Ortsschild. Ziel ist das Schild am Ortsausgang, wenn es passend nah liegt, sonst ein Bogen nach 300 m.
    Der Gegner hat dein Gewicht und deinen Luftwiderstand, es zählen also Watt und Windschatten. Seine Leistung richtet sich nach deinen letzten Sprints. */
 const ASK_S=12, SHIRT=5; // Sekunden zum Antworten; Siege bis zum Ortsschild-Trikot
+let profis=null; // Profi-Teams, siehe profis.js
 let mannschaft=null; // Begegnungen mit der Crew, siehe crew.js
 let pack=null; // Tempogruppe, siehe tempogruppe.js
 let events=null; // Zufallsereignisse, siehe ereignisse.js
@@ -2819,12 +2821,12 @@ const tick=dt=>{
   const goal=paused?null:workTick(dt,cad)??holdTick(dt,cad);if(!paused){const k=Math.min(1,dt/3);evenW+=(w-evenW)*k;evenK+=(1-evenK)*k}if(!live.trainer&&goal!==null)w=goal; // ohne Trainer fährt die Vorgabe mit
   if(!live.trainer&&w)w+=Math.sin(now/900)*4+Math.sin(now/370)*3;
   if(work&&!paused)tally(dt,w);
-  tailor(dt);mannschaft?.bau(lobby||paused);
+  tailor(dt);mannschaft?.bau(lobby||paused);profis?.bau(lobby||paused);
   if(!paused&&friends?.hold){ride.v=0;me.step(dt,0,0)} // an der Startlinie, siehe treffen.js
   else if(!paused){
     ride.t+=dt;ride.lapT+=dt;if(live.trainer)ride.lapReal+=dt;
     const draft=BOTS.some(o=>o.d-ride.d>1.5&&o.d-ride.d<7&&o!==career?.beside?.b&&o!==mannschaft?.neben)||friends?.draft()?.72:1;
-    const wind=Math.min(draft,pack?.sog??1);ride.skill=!!career?.skilled;if(ride.skill){ride.lapSkill=true;(ride.echt??={v:ride.v,d:ride.d,up:ride.up}).skill=true}
+    const wind=Math.min(draft,pack?.sog??1,profis?.sog??1);ride.skill=!!career?.skilled;if(ride.skill){ride.lapSkill=true;(ride.echt??={v:ride.v,d:ride.d,up:ride.up}).skill=true}
     const z=powerups?.tick(dt,w,grade);if(z){ride.lapKraft=true;(ride.echt??={v:ride.v,d:ride.d,up:ride.up}).kraft=true}
     const power=w*(ride.skill?career.boost(w,grade):1)*(z?.power||1)+(z?.pull||0);
     const stop=braking(brakes.btn);if(brakes.z+brakes.lever&&now-gear.keys.at>12000)brakes.z=brakes.lever=0; // falls das Loslassen nicht ankam
@@ -2837,7 +2839,7 @@ const tick=dt=>{
     if(course){if(ride.d>=course.len)finish('Strecke geschafft: '+course.name+' in '+lapDone())}
     else if(Math.floor(was/LEN)<Math.floor(ride.d/LEN))say('Runde in '+lapDone(),7000)
     if(!course)for(const[n,d]of way.marks)if(was%LEN<d&&ride.d%LEN>=d&&!berge?.busy)say(n+' geschafft. Jetzt rollen lassen!');
-    if(dt>0){pack?.tick(dt,w);mates(dt,w);oncoming(dt);duelTick(dt,w,was);career?.tick(dt,w,was);if(mannschaft)try{mannschaft.tick(dt)}catch(e){console.error('Crew:',e);mannschaft=null}if(events)try{events.tick(dt,w)}catch(e){console.error('Zufallsereignisse:',e);events=null;forced=null;$('event').hidden=true}}for(const b of BOTS)if(seen(b))b.r.step(dt,b.v,b.v<1||slope(b.d)<-3?0:82);else if(b.r.busy)b.r.hush();
+    if(dt>0){pack?.tick(dt,w);mates(dt,w);oncoming(dt);duelTick(dt,w,was);career?.tick(dt,w,was);if(mannschaft)try{mannschaft.tick(dt)}catch(e){console.error('Crew:',e);mannschaft=null}if(profis)try{profis.tick(dt)}catch(e){console.error('Profis:',e);profis=null}if(events)try{events.tick(dt,w)}catch(e){console.error('Zufallsereignisse:',e);events=null;forced=null;$('event').hidden=true}}for(const b of BOTS)if(seen(b))b.r.step(dt,b.v,b.v<1||slope(b.d)<-3?0:82);else if(b.r.busy)b.r.hush();
     me.step(dt,ride.v,cad);
     if(live.trainer&&!ride.test)ride.real+=dt;
     ziele?.tick(dt,cad);
@@ -2863,7 +2865,7 @@ const tick=dt=>{
   spook(dt);
   hitze.frame(paused?0:dt,{d:ride.d,an:!lobby&&!garage,heat:heat*(1-dach),nass:fallend()*(1-snowNow),night:nightNow,v:ride.v,hart:w/cfg.ftp,k:fit.cm/180,g:me.g,kopf:me.koerper.kopf,meiner:cam!==2});
   if(!paused&&!jubel&&!lobby)durst.tick(dt,{hart:w/cfg.ftp,cad,grade,heat:heat*(1-dach),kalt:snowNow});
-  C.position.copy(eye);C.lookAt(look);sky.position.copy(eye);world(dt,eye,ride.d);hear(dt,w,cad);crowd?.frame(ride.d,p,paused||lobby,level,course?.id||way.id);shine(p);pack?.male(eye,paused?0:dt);fleck();
+  C.position.copy(eye);C.lookAt(look);sky.position.copy(eye);world(dt,eye,ride.d);hear(dt,w,cad);crowd?.frame(ride.d,p,paused||lobby,level,course?.id||way.id);shine(p);pack?.male(eye,paused?0:dt);if(profis)try{profis.male(eye,paused?0:dt)}catch(e){console.error('Profis:',e);profis=null}fleck();
   if(powerups)try{powerups.frame(dt,eye,me)}catch(e){console.error('Power-ups:',e);powerups=null}
   if(eggs)try{eggs.tick(dt,w)}catch(e){console.error('Eastereggs:',e);eggs=null}
   if(insel)try{insel.tick()}catch(e){console.error('Insel:',e);insel=null}
@@ -2973,6 +2975,11 @@ events=self.ereignisse?.({T,S,cfg,ride,live,sound,say,at,dirAt,slope,high,ground
 pack=self.tempogruppe?.({T,S,C,cfg,save,ride,live,konto,el:(...a)=>el(...a),$,rider,trikots,form,my:()=>my,at,dirAt,slope,push,bend,put,seitlich,NAMES,Fein,stufen:leistung.stufen,say,sound,dec,coin,tailM,dot,MAP,warteBots,lossBots,watt:w=>watt(w),neu:()=>showStart(),
  frei:()=>!career?.busy&&!friends?.busy,ende:()=>course?course.len+400:way===roam?pathEnd()-20:1/0,schluss:()=>course?course.len:1/0,get lobby(){return lobby},get garage(){return garage},get vorn(){return faceCam>0}})||null;self.__sim.pack=pack;
 $('bTempo').hidden=$('bTempo2').hidden=!pack;$('bTempo').onclick=()=>pack.oeffne();$('bTempo2').onclick=fromMenu(()=>pack.oeffne());
+/* Profi-Teams liegen in profis.js, gezeichnet werden sie mit dem Werkzeug der Tempogruppe. Fehlt eine der Dateien, kommt niemand */
+profis=pack&&self.profis?.({T,S,C,cfg,ride,rider,werk:pack.werk,bots:BOTS,at,put,slope,push,bend,seitlich,say,Fein,tailM,farben:id=>trikots.stock(id),found:(id,o)=>album?.found(id,o),gegen:()=>COME.some(b=>b.on),
+ bereit:()=>!!career&&quiet()&&!work?.test&&!ride.test&&!lobby&&!career.beside?.b&&!document.querySelector('dialog[open]'),gesperrt:()=>!!pack?.nah||!!career?.racing||!!friends?.busy,
+ warm:l=>{for(const o of l)if(o.material.map)R.initTexture(o.material.map);R.compileAsync?.({traverse:f=>l.forEach(f),traverseVisible(){}},C,S).catch(()=>{})}, // Texturen und Materialien vorbereiten, damit das erste Bild nicht stockt
+ ende:()=>course?course.len-30:way===roam?pathEnd()-60:1/0,schluss:()=>course?course.len:1/0,get lobby(){return lobby},get garage(){return garage},get vorn(){return faceCam>0}})||null;self.__sim.profis=profis;
 /* Mit Freunden fahren liegt in freunde.js. Fehlt die Datei, fährt man allein */
 friends=self.freunde?.({bots:BOTS,clock,tours:()=>TOURS,table:(...a)=>charts.table(...a),cda:(f,kg)=>stats({...FIT,...f},kg).cda,best:()=>({...myBest(),z:wertung?.times()||{},n:stamm?.counts()||{}}),segment:(id,t)=>!!wertung?.known(id,t),section:id=>!!wertung?.byId.has(id),jagd:()=>jagd,T,S,C,ride,el,note,clamp,dec,at,dirAt,bend,dot,MAP,FIT,EMOTES,wearing,drop,colourOf,fromMenu,choices:{...PARTS,...LOOKS},fit:()=>({...fit,...worn}),kg:()=>cfg.kg,closed:()=>showStart(),
  say:(...a)=>say(...a),sound,emote:n=>emote(n),work:()=>work,startWork:p=>startWork(p),groups:()=>picker.groups(TOURS.map(q=>({id:q.id,name:q.name,len:q.LEN,up:q.up,trip:trip(q)}))),
