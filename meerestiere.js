@@ -1,4 +1,4 @@
-/* Tiere der Unterwasserwelt: vier Arten Fische in Schwärmen, Mantarochen, Buckelwale und Quallen.
+/* Tiere der Unterwasserwelt: fünf Arten Fische in Schwärmen, Mantarochen, Buckelwale und Quallen.
    Jeder Schwarm und jedes große Tier hat einen festen Platz neben der Röhre und schwimmt dort eine geschlossene Runde. Der Ort hängt nur von der Uhr ab, nie vom Fahrer, deshalb kann nichts springen.
    Fische und Quallen bewegt allein die Grafikkarte. Gezeichnet wird, was näher ist als die Sicht im Wasser.
      self.meerestiere(api)  liefert {bau(q),frame(e,t)}
@@ -16,7 +16,7 @@ const kurve=l=>t=>{let i=0;while(i<l.length-2&&t>l[i+1][0])i++;const a=l[Math.ma
  return b.slice(1).map((v,k)=>{k++;const m0=(c[k]-a[k])/(c[0]-a[0])*h,m1=(d[k]-b[k])/(d[0]-b[0])*h,u2=u*u,u3=u2*u;return(2*u3-3*u2+1)*v+(u3-2*u2+u)*m0+(3*u2-2*u3)*c[k]+(u3-u2)*m1})};
 return{netz,kurve,mix,clamp}};
 
-self.meerestiere=({T,herde,strassen,ground,rnd,WEITE})=>{
+self.meerestiere=({T,herde,nahe,amKnoten,ground,rnd,WEITE})=>{
 const PI=Math.PI,V3=T.Vector3,{netz,kurve,mix,clamp}=self.meerform(T),zeit={value:0};
 
 /* ================= Formen ================= */
@@ -54,7 +54,14 @@ const FISCHE=[
  {n:44,k:.8,A:26,B:11,v:2.6,hoch:[4,11],streu:[.5,.2,2],c:'#8fb4c4',bauch:'#eef6f8',fl:'#9fb4bc',auge:[.4,.012,.022],iris:'vec3(.85)',
   leib:[[-.39,.02,-.02,.01],[-.25,.045,-.05,.024],[0,.085,-.105,.045],[.2,.088,-.1,.052],[.36,.06,-.066,.042],[.46,.025,-.032,.022],[.5,-.002,-.008,.005]],
   saum:[[[0,.06,.08,.085,.05],[.35,.0,.082,.17,-.05],[1,-.12,.062,.075,-.13]],[[0,-.14,-.075,-.08,-.15],[.4,-.19,-.06,-.105,-.23],[1,-.3,-.038,-.045,-.31]]],schwanz:[-.38,.15,.17,.05],brust:[.045,-.035,.24],
-  bild:`c=mix(vec3(.035,.10,.16),c,1.-smoothstep(.01,.05,p.y));c=mix(c,vec3(.9,.72,.18),${tau('.0','.022','p.y')}*step(-.36,p.z));c*=.9+.16*sin(p.z*120.)*sin(p.y*170.);`}];
+  bild:`c=mix(vec3(.035,.10,.16),c,1.-smoothstep(.01,.05,p.y));c=mix(c,vec3(.9,.72,.18),${tau('.0','.022','p.y')}*step(-.36,p.z));c*=.9+.16*sin(p.z*120.)*sin(p.y*170.);`},
+ // Laternenfisch der Tiefsee: dunkel, mit leuchtenden Punkten am Bauch
+ {n:26,k:.62,A:13,B:7,v:.9,hoch:[1.6,5],streu:[.7,.35,1.8],c:'#1a2a3c',bauch:'#24405a',fl:'#20384c',auge:[.37,.03,.05],iris:'vec3(.2,.8,.9)',
+  leib:[[-.38,.025,-.025,.01],[-.25,.06,-.06,.026],[0,.13,-.13,.055],[.2,.145,-.14,.072],[.36,.12,-.12,.07],[.46,.06,-.075,.045],[.5,0,-.03,.01]],
+  saum:[[[0,.1,.13,.14,.08],[.4,-.02,.125,.23,-.07],[1,-.18,.085,.1,-.2]],[[0,-.04,-.115,-.12,-.05],[.4,-.12,-.1,-.17,-.17],[1,-.28,-.05,-.06,-.29]]],schwanz:[-.37,.14,.15,.06],brust:[.06,-.03,.2],
+  bild:'',ende:`{vec3 p=vO;float o=length(vec2((fract(p.z*9.)-.5)/9.,p.y+.085-.2*p.z*p.z));outgoingLight+=vec3(.15,1.,1.1)*(1.-smoothstep(.012,.024,o))*step(-.34,p.z)*step(p.z,.4)*1.6;outgoingLight+=vec3(.1,.7,.8)*(1.-smoothstep(.02,.05,length(p.zy-vec2(.37,.03))))*.7;}`}];
+/* Was in welchem Thema schwimmt. fische: Arten der Reihe nach, wal, rochen, quallen: jeder wievielte Platz */
+const THEMEN={riff:{fische:[0,1,2,3],wal:16,rochen:5,quallen:6},tang:{fische:[3,0,3,1],wal:0,rochen:6,quallen:0},stadt:{fische:[1,2,3],wal:0,rochen:4,quallen:9},graben:{fische:[4],wal:0,rochen:0,quallen:2},wrack:{fische:[3,2,3],wal:11,rochen:4,quallen:9}};
 
 const rochen=()=>{const g=netz(),dkl=farbe('#1d2f42'),hl=farbe('#eef3f2'),vk=kurve([[0,1.05],[.16,1.02],[.3,.78],[.6,.3],[.85,-.25],[1,-.75]]),hk=kurve([[0,-1.15],[.14,-1.05],[.35,-.72],[.65,-.62],[.9,-.78],[1,-.8]]),dk=kurve([[0,.27],[.14,.25],[.3,.15],[.6,.06],[1,.006]]);
  for(const s of[1,-1])g.gitter(26,9,(u,v)=>{const x=u*2-1,k=Math.abs(x),w=v**1.35,z=mix(vk(k)[0],hk(k)[0],w),d=dk(k)[0]*Math.sqrt(Math.max(0,Math.sin(v**.62*PI)));return[x*2.7,(s>0?1:.72)*d*s,z,s>0?dkl:mische(hl,dkl,(k-.72)*3+(w>.9?.5:0))]},s<0);
@@ -98,7 +105,7 @@ let M=null;const modelle=()=>M??=(()=>{const r={fische:[]};
     norm:`float th=t*${f(om)}+ph+w.x+sin(t*.21+eig.x)*.05;vec2 ra=vec2(${f(a.B)},${f(a.A)})*(1.+w.y+.03*sin(t*.37+eig.x*2.));vec2 he=normalize(vec2(-sin(th)*ra.x,cos(th)*ra.y));float ta=t*${f(4+2.2*a.v)}+eig.x,we=.035+.12*(.5-position.z)*(.5-position.z);vT=eig.y;
 objectNormal=vec3(objectNormal.x,objectNormal.y,objectNormal.z-objectNormal.x*cos(position.z*5.+ta)*we*4.);objectNormal=vec3(objectNormal.x*he.y+objectNormal.z*he.x,objectNormal.y,-objectNormal.x*he.x+objectNormal.z*he.y);`,
     ort:`transformed.x+=sin(position.z*5.+ta)*we;transformed*=w.w*${f(a.k)};transformed=vec3(transformed.x*he.y+transformed.z*he.x,transformed.y,-transformed.x*he.x+transformed.z*he.y)+vec3(cos(th)*ra.x,w.z+.25*sin(t*.6+eig.x),sin(th)*ra.y);`,
-    bild:a.bild+`float e=length(p.zy-vec2(${f(a.auge[0])},${f(a.auge[1])}));c=mix(c,${a.iris},1.-smoothstep(${f(a.auge[2])}-.003,${f(a.auge[2])}+.003,e));c=mix(c,vec3(.004),1.-smoothstep(${f(a.auge[2]*.62)}-.003,${f(a.auge[2]*.62)}+.003,e));c*=vT;`,vari:'varying float vT;'})}}),
+    bild:a.bild+`float e=length(p.zy-vec2(${f(a.auge[0])},${f(a.auge[1])}));c=mix(c,${a.iris},1.-smoothstep(${f(a.auge[2])}-.003,${f(a.auge[2])}+.003,e));c=mix(c,vec3(.004),1.-smoothstep(${f(a.auge[2]*.62)}-.003,${f(a.auge[2]*.62)}+.003,e));c*=vT;`,vari:'varying float vT;',ende:a.ende||''})}}),
   ()=>{r.rochen={g:rochen(),m:haut('rochen',{norm:'float ax=abs(position.x),fw=t*1.25-ax*.75+ph,am=.13*ax*ax,sy=sin(fw)+.25;{float d=(.26*ax*sy-am*.75*cos(fw))*sign(position.x);objectNormal=normalize(vec3(objectNormal.x-d*objectNormal.y,objectNormal.y,objectNormal.z));}',ort:'transformed.y+=am*sy;transformed.x*=1.-.02*ax*sy*sy;if(position.z<-1.1)transformed.x+=sin(t*1.1+position.z*1.3)*.09*(-1.1-position.z);',
    bild:NETZ+'float o=step(c.r,.1);float s=(1.-smoothstep(.0,.05,abs(p.z-.52+.42*abs(p.x)-.1*sin(abs(p.x)*5.))-.13+.07*abs(p.x)))*smoothstep(.16,.3,abs(p.x))*(1.-smoothstep(1.3,1.7,abs(p.x)));c=mix(c,vec3(.62,.72,.76),s*o*.8);c+=li*o*vec3(.05,.13,.14);float k=1.-smoothstep(.02,.05,abs(fract((p.z+.12*abs(p.x))*6.)-.5)*.17);k*=step(.22,abs(p.x))*step(abs(p.x),.5)*step(-.25,p.z)*step(p.z,.5);c=mix(c,vec3(.12,.16,.2),k*(1.-o)*.8);'})};r.rochen.g.boundingSphere=new T.Sphere(new V3(0,0,-.8),4)},
   ()=>{r.wal={g:wal(),m:haut('wal',{norm:'float hi=clamp((2.-position.z)/11.6,0.,1.),wl=t*1.05+position.z*.2,am=1.15*hi*hi,ar=max(0.,abs(position.x)-2.)*step(0.,position.z);objectNormal=normalize(vec3(objectNormal.x,objectNormal.y,objectNormal.z-objectNormal.y*(am*.2*cos(wl)-.2*hi*sin(wl))));',ort:'transformed.y+=am*sin(wl)+ar*ar*.045*sin(t*.55+ph);transformed.x+=.0055*position.z*position.z;',
@@ -113,15 +120,15 @@ objectNormal=vec3(objectNormal.x,objectNormal.y,objectNormal.z-objectNormal.x*co
 const gruppen=[];let wo=0; // wo: Meter seit dem ersten Platz, verteilt die Arten der Reihe nach
 /* Freier Platz für eine Runde neben Straßenstück q: Abstand zu allen Röhren und zum Grund */
 const platz=(q,i,s,ab,A,B,hoch,luft,rand)=>{const p=q.P[i],w=q.right[i],n=q.P[Math.min(q.N-1,i+1)],v=q.P[Math.max(0,i-1)],l=Math.hypot(n.x-v.x,n.z-v.z)||1,tx=(n.x-v.x)/l,tz=(n.z-v.z)/l,m=new V3(p.x+w.x*ab*s,p.y+hoch,p.z+w.z*ab*s);let g=-1e9;
- for(let k=0;k<8;k++){const a=k*PI/4,X=B*Math.cos(a),Z=A*Math.sin(a),x=m.x+tz*X+tx*Z,z=m.z-tx*X+tz*Z;g=Math.max(g,ground(x,z));for(const r of strassen)for(let j=0;j<r.N;j+=2){const o=r.P[j];if((o.x-x)**2+(o.z-z)**2<rand*rand)return null}}
+ for(let k=0;k<8;k++){const a=k*PI/4,X=B*Math.cos(a),Z=A*Math.sin(a),x=m.x+tz*X+tx*Z,z=m.z-tx*X+tz*Z;g=Math.max(g,ground(x,z));if(nahe(x,z,rand)||amKnoten(x,z,rand+11))return null}
  m.y=Math.max(m.y,g+luft);return m.y>-luft-1.5?null:{m,a:Math.atan2(tx,tz)}};
 const setze=(art,o,h)=>{gruppen.push({art,...o,...h,nr:gruppen.length})};
 const belegt=new WeakSet(); // Straßenstücke verschwinden hinter dem Fahrer und entstehen neu, die Plätze bleiben
-const belege=q=>{if(belegt.has(q))return;belegt.add(q);const schritt=Math.max(1,Math.round(36/(q.P[0].distanceTo(q.P[1])||4)));for(let i=schritt>>1;i<q.N-2;i+=schritt){if(q.P[i].y>-13)continue;const n=wo++,s=n%2?1:-1;
-  if(n%16===3){for(const d of[s,-s]){const o=platz(q,i,d,58,60,32,10,5.5,17);if(o){setze('wal',o,{A:60,B:32,v:2.3,rad:75});break}}}
-  if(n%5===2){const o=platz(q,i,s,24+rnd()*6,17,10,6.5+rnd()*4,4.8,11);if(o)setze('rochen',o,{A:17,B:10,v:1.7,rad:24})}
-  if(n%6===4){const o=platz(q,i,-s,19+rnd()*8,6,6,6+rnd()*3,6,10);if(o)setze('quallen',o,{rad:16})}
-  const f=n*7%4,a=FISCHE[f],o=platz(q,i,-s,a.B*1.25+8+rnd()*4,a.A*1.2,a.B*1.2,mix(...a.hoch,rnd()),2.4,7.6);if(o)setze('fische',o,{f,rad:a.A*1.3+4})}};
+const belege=q=>{if(belegt.has(q))return;belegt.add(q);const schritt=Math.max(1,Math.round(36/(q.P[0].distanceTo(q.P[1])||4)));for(let i=schritt>>1;i<q.N-2;i+=schritt){if(q.P[i].y>-13)continue;const n=wo++,s=n%2?1:-1,th=THEMEN[(q.whole||q).thema]||THEMEN.riff;
+  if(th.wal&&n%th.wal===3){for(const d of[s,-s]){const o=platz(q,i,d,58,60,32,10,5.5,17);if(o){setze('wal',o,{A:60,B:32,v:2.3,rad:75});break}}}
+  if(th.rochen&&n%th.rochen===2){const o=platz(q,i,s,24+rnd()*6,17,10,6.5+rnd()*4,4.8,11);if(o)setze('rochen',o,{A:17,B:10,v:1.7,rad:24})}
+  if(th.quallen&&n%th.quallen===(th.quallen>4?4:1)){const o=platz(q,i,-s,19+rnd()*8,6,6,6+rnd()*3,6,10);if(o)setze('quallen',o,{rad:16})}
+  const f=th.fische[n*7%th.fische.length],a=FISCHE[f],o=platz(q,i,-s,a.B*1.25+8+rnd()*4,a.A*1.2,a.B*1.2,mix(...a.hoch,rnd()),2.4,7.6);if(o)setze('fische',o,{f,rad:a.A*1.3+4})}};
 
 return{gruppen,
  bau:q=>[...(modelle().arbeit.splice(0)),()=>belege(q)],

@@ -28,7 +28,9 @@ const LAENDER=[
  ...[[-8300,-6300,520,420],[-8900,-4300,480,520],[-9700,-2300,560,460],[-10500,-600,620,480]].map(([x,z,a,b],i)=>({id:'perle'+(i+1),form:'feld',x,z,a,b,hoch:6,k:1.1}))];
 const SALZ={x:28300,z:-9900,r:1750,y:9}; // der Salzsee, eine vollkommen ebene Fläche im Osten der Wüste, an der alten Stelle
 /* Die Unterwasserwelt zwischen Hauptinsel und Lagune: Hier fällt der Meeresgrund ab, damit Riff und Glastunnel Platz haben */
-const TIEFE={x:-6000,z:1500,a:3900,b:3000,y:-46};
+const TIEFE={x:-6000,z:1500,a:3900,b:4000,y:-46,graben:[-7600,-1150,2100,1200,16],
+ /* Straßen am Meeresgrund und ihr Thema, siehe unterwasser.js */
+ strassen:{tunnel:'riff',riffbogen:'riff',tangwald:'tang',saeulen:'stadt',tiefsee:'graben',wrackweg:'wrack'}};
 /* Schneegrenze: Ellipsen, in denen sie um d Meter verschoben ist. Im Weißland reicht der Schnee bis ans Meer, in den warmen Ländern gibt es keinen */
 const SCHNEE=[{x:1200,z:-25200,a:9900,b:7900,d:-580},{x:500,z:-15300,a:8800,b:3600,d:-110},{x:-16400,z:-9500,a:9200,b:8000,d:-110},{x:15900,z:-20300,a:5800,b:6400,d:900},
  {x:19600,z:-1300,a:9000,b:7600,d:900},{x:20200,z:7100,a:9000,b:5400,d:900},{x:3500,z:10800,a:9000,b:5400,d:900},
@@ -72,7 +74,7 @@ const gelaende=({fbm,noise,hash})=>{
    const base=-16+20*smooth(M,-.04,.012);let s=0,h=0,w=smooth(m0-M,-.17,0);if(w){s=w;h=w*(h0-(m0<-.04?-16:-16+20*smooth(m0,-.04,.012)))}
    for(let i=0;i<L.length;i++){w=smooth(W[i]-M,-.17,0);if(w){const l=L[i],v=l.v;s+=w;h+=w*form[l.form||l.id](v?x-v[0]:x,v?z-v[1]:z,W[i],l)}}
    y=base+h/s;const f=fluss(x,z);if(f)y=mix(y,Math.min(y,-5),f)}}
-  if(t>0&&y<=-16)y=mix(-16,TIEFE.y+14*fbm(x/420,z/420)+7*fbm(x/90+5,z/90),smooth(t,0,.3));
+  if(t>0&&y<=-16)y=mix(-16,TIEFE.y+14*fbm(x/420,z/420)+7*fbm(x/90+5,z/90)-TIEFE.graben[4]*smooth(1-Math.hypot((x-TIEFE.graben[0])/TIEFE.graben[2],(z-TIEFE.graben[1])/TIEFE.graben[3]),0,.5),smooth(t,0,.3));
   return echt?echt(x,z,y):y}};
 /* Gibt es bei x, z überhaupt neues Land? Spart im festen Raster der Hauptinsel viel Rechnerei */
 const nah=(x,z)=>Math.hypot((x-TIEFE.x)/TIEFE.a,(z-TIEFE.z)/TIEFE.b)<1||LAENDER.some(l=>((x-l.x)/l.a)**2+((z-l.z)/l.b)**2<2.2);
@@ -168,7 +170,7 @@ const STRECKEN=[
 const stelle=(id,f)=>{const r=[...WELT.ringe,...WELT.strassen].find(r=>r.id===id),p=r.pts[Math.round(f*(r.pts.length-1))];return[p[0],p[1]]};
 const orte=()=>ORTE.map(([name,road,f,n,c,church,weit=120])=>{const[x,z]=stelle(road,f);return{name,road,x,z,a:weit+n*4,b:weit+n*4,n,r:130+n*5,c,church}}),strecken=()=>[...STRECKEN,...WELT.runden].map(q=>({...q,start:stelle(...q.start)}));
 const KARTE={x0:-31000,z0:-36000,x1:35500,z1:24800,bild:'welt-karte.webp?v=20261231x'}; // fertiges Kartenbild, siehe werkzeug/welt/karte.mjs
-const GEBIETE=[['Unterwasserwelt',{x0:-10500,z0:-2700,x1:-1500,z1:5200}],['Flachland',{x0:3500,z0:-4500,x1:14800,z1:5500}],['Lagune und Fjorde',{x0:-25500,z0:-16500,x1:-6000,z1:6500}],['Trollberge und Tauern',{x0:-21500,z0:-35500,x1:-6500,z1:-14500}],['Weißland',{x0:-7500,z0:-32000,x1:9500,z1:-16400}],['Kegelberge und Wuling',{x0:6500,z0:-28500,x1:30500,z1:-14000}],['Provence und Vulkan',{x0:15500,z0:-19000,x1:31000,z1:-7000}],['Canyon und Dünen',{x0:13000,z0:-9500,x1:35000,z1:12500}],['Riesenwald',{x0:-3500,z0:1800,x1:15500,z1:15200}],['Westalpen',{x0:-19300,z0:6500,x1:-500,z1:24500}],['Pyrenäen',{x0:-30800,z0:4500,x1:-17000,z1:18800}],['Südalpen',{x0:-4500,z0:13300,x1:28800,z1:23300}]];
+const GEBIETE=[['Unterwasserwelt',{x0:-10800,z0:-3200,x1:-1200,z1:6000}],['Flachland',{x0:3500,z0:-4500,x1:14800,z1:5500}],['Lagune und Fjorde',{x0:-25500,z0:-16500,x1:-6000,z1:6500}],['Trollberge und Tauern',{x0:-21500,z0:-35500,x1:-6500,z1:-14500}],['Weißland',{x0:-7500,z0:-32000,x1:9500,z1:-16400}],['Kegelberge und Wuling',{x0:6500,z0:-28500,x1:30500,z1:-14000}],['Provence und Vulkan',{x0:15500,z0:-19000,x1:31000,z1:-7000}],['Canyon und Dünen',{x0:13000,z0:-9500,x1:35000,z1:12500}],['Riesenwald',{x0:-3500,z0:1800,x1:15500,z1:15200}],['Westalpen',{x0:-19300,z0:6500,x1:-500,z1:24500}],['Pyrenäen',{x0:-30800,z0:4500,x1:-17000,z1:18800}],['Südalpen',{x0:-4500,z0:13300,x1:28800,z1:23300}]];
 const NAMEN=[['Lagune',-17500,1500],['Fjordland',-17500,-10000],['Trollberge',-17000,-21500],['Tauern',-11500,-29000],['Weißland',900,-24200],['Kegelberge',13500,-20500],['Wulingberge',24500,-22500],['Provence',19500,-14000],['Feuerberg',26500,-14000],['Canyonland',19700,-2500],['Lavaland',29800,-300],['Dünenmeer',20500,7000],['Nordland',200,-9500],['Pinienkap',12300,-10700],['Frankfurt',9700,-6300],['Hauptinsel',1000,300],['Flachland',9300,1500],['Unterwasserwelt',-6000,2000],['Surrey',-1500,4700],['Riesenwald',4000,11000],['Westalpen',-13000,12500],['Pyrenäen',-25500,8000],['Asturien',-25000,14000],['Riviera',-6500,15500],['Südalpen',7900,18800],['Dolomiten',17500,17800]].map(([name,x,z])=>({name,x,z})); // Beschriftung der ganzen Welt
 /* Für alles, was vor der Verschiebung gespeichert wurde: ein alter Punkt an seiner heutigen Stelle. Nordland, Kap und Hauptinsel liegen, wo sie immer lagen */
 const ALT=[...LAENDER.filter(l=>l.v||['eis','karst','main'].includes(l.id)).map(l=>[l.x-(l.v?.[0]||0),l.z-(l.v?.[1]||0),l.a,l.b,l.v]),[200,-10500,8800,5800],[12700,-10700,4700,3500],[1350,0,4100,2700]];
