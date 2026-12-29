@@ -1212,17 +1212,44 @@ const plan=()=>{ // bis zur nächsten Kreuzung weiterlegen, dort ohne Wahl gerad
  roam.nodes.push({J:hit.J,opts,sel,d:pathEnd(),n:roam.P.length,last:roam.last,rest:roam.rest,marks:roam.marks.length});go()};
 const go=()=>{const q=roam.nodes.at(-1),o=q.opts[q.sel];o.arc.forEach(emit);roam.at=o};
 const grow=()=>{let k=0;while(pathEnd()<ride.d+AHEAD&&k++<60)plan();roam.N=roam.P.length;if(way===roam)use(roam)};
-const freeAt=(r,i,dir)=>{ // stellt den Fahrer auf Punkt i der Straße r, die Kilometer der Fahrt laufen weiter
+const freeAt=(r,i,dir,mehr=0)=>{ // stellt den Fahrer auf Punkt i der Straße r, die Kilometer der Fahrt laufen weiter
  const t=turnN(r)+3;if(!r.closed)i=clamp(i,t,r.N-1-t);let k=Math.round(260/r.STEP);if(!r.closed)k=Math.min(k,dir>0?i:r.N-1-i);
  Object.assign(roam,{P:[],last:null,rest:0,off:0,marks:[],nodes:[],road:r,at:{r,i,dir,skip:1}});
- for(let c=k;c>=0;c--)emit(r.P[(i-c*dir+r.N*2)%r.N]);roam.off=pathEnd()-ride.d;grow()};
+ for(let c=k;c>=0;c--)emit(r.P[(i-c*dir+r.N*2)%r.N]);roam.off=pathEnd()-ride.d+mehr;grow()};
 const nearRoad=(p,t)=>{let m=1/0,o=null;for(const r of roads)r.P.forEach((q,i)=>{const d=(q.x-p.x)**2+(q.z-p.z)**2;if(d<m){m=d;o=[r,i]}});const[r,i]=o,a=r.P[r.closed?(i+r.N-1)%r.N:Math.max(0,i-1)],b=r.P[r.closed?(i+1)%r.N:Math.min(r.N-1,i+1)];return[r,i,(b.x-a.x)*t.x+(b.z-a.z)*t.z<0?-1:1]}; // Straße, Punkt und Richtung zu einem Ort
 const gate_=()=>{const q=roam.nodes[0];return q&&ride.d<q.d-LOCK?q:null}; // Kreuzung, an der noch gewählt werden kann
-const choose=k=>{const q=gate_();if(!q||k===q.sel||!q.opts[k])return;if(pack?.vorbei(q.d))return say('Die Gruppe ist schon abgebogen, bleib dran.',3000);q.sel=k;
+/* Auf einer gewählten Strecke darf man an jeder Einmündung abbiegen. Ohne Wahl geht es auf der Strecke weiter, mit Wahl wird daraus eine freie Fahrt.
+   forks: wo die Strecke an Einmündungen vorbeikommt, s in Metern der Runde. left: die gerade verlassene Strecke, für den Weg zurück vor der Kreuzung und für „Neu starten“ */
+let left=null;
+const forkList=new Map(),forks=q=>{let l=forkList.get(q.id);if(l)return l;forkList.set(q.id,l=[]);
+ for(const J of Object.values(joints)){let m=256,k=-1;for(let i=0;i<=q.N;i++){const p=q.P[i%q.N],d=i<q.N?(p.x-J.p.x)**2+(p.z-J.p.z)**2:1/0;if(d<256){if(d<m){m=d;k=i}}else if(k>=0){l.push({J,s:k*q.STEP,tour:true});m=256;k=-1}}}
+ return l};
+const roadGap=(n,r)=>r.closed?((n%r.N)+r.N*1.5)%r.N-r.N/2:n; // kürzester Weg zwischen zwei Punkten einer Straße
+const spot_=(r,J,p)=>{const j=J.host===r?J.i:J.end?r.N-1:0;let m=36,k=-1;for(let c=-120;c<=120;c++){const i=r.closed?(j+c+r.N)%r.N:j+c,q=r.P[i];if(!q)continue;const d=(q.x-p.x)**2+(q.z-p.z)**2;if(d<m){m=d;k=i}}return k<0?null:{i:k,n:roadGap(j-k,r)}}; // Punkt der Straße r am Ort p und wie viele Punkte es von dort bis zur Einmündung J sind
+const approach=f=>{const a=at(f.s-45,new V3()),b=at(f.s+60,new V3()); // von welcher Straße die Strecke kommt und welche Richtung sie an der Einmündung nimmt
+ for(const r of[f.J.host,f.J.road]){const h=spot_(r,f.J,a);if(!h||!h.n)continue;const dir=Math.sign(h.n),opts=options(f.J,r,dir),far=opts.map(o=>{let i=o.i+o.dir*Math.round(60/o.r.STEP);const q=o.r.P[o.r.closed?(i+o.r.N)%o.r.N:clamp(i,0,o.r.N-1)];return Math.hypot(q.x-b.x,q.z-b.z)}),sel=far.indexOf(Math.min(...far));
+  if(far[sel]<15)return Object.assign(f,{r,dir,opts,sel})}
+ return f};
+const tourGate=()=>{if(course||way===roam||career?.busy||friends?.busy)return null;const L=way.LEN,s=ride.d%L;let f=null,m=1/0;for(const q of forks(way)){const c=(q.s-s+L)%L;if(c<m){m=c;f=q}}
+ if(!f||m<=TURN+LOCK||m>Math.max(200,ride.v*20))return null;if(!('opts' in f))approach(f);if(!f.opts)return null;
+ const h=spot_(f.r,f.J,at(ride.d,_a));if(!h||h.n*f.dir<=turnN(f.r)+2||Math.abs(h.n*f.dir*f.r.STEP-m)>40)return null; // erst, wenn man auf der Straße vor dieser Einmündung ist
+ f.i=h.i;f.d=ride.d+m-TURN;return f};
+const turnGate=()=>way===roam?gate_():tourGate();
+const turnOff=(f,k)=>{const o=f.opts[k],r=f.r,a=r.P[f.i],b=r.P[r.closed?(f.i+f.dir+r.N)%r.N:clamp(f.i+f.dir,0,r.N-1)],p=at(ride.d,_a),mehr=((p.x-a.x)*(b.x-a.x)+(p.z-a.z)*(b.z-a.z))/(Math.hypot(b.x-a.x,b.z-a.z)||1),was={id:way.id,J:f.J,sel:f.sel,on:ride.on};
+ use(roam);freeAt(r,f.i,f.dir,mehr);const q=gate_(),j=q?.J===f.J?q.opts.findIndex(x=>x.r===o.r&&x.dir===o.dir):-1;
+ if(j<0){isle.use(was.id);return}
+ left=was;if(ride.log.length&&!ride.laps.length)ride.on={course:'',way:'frei'}; // die angebrochene Runde zählt nicht als diese Strecke
+ takeTurn(q,j);isle.fresh();say('Du verlässt die Strecke, ab hier ist es eine freie Fahrt.',4000)};
+const takeTurn=(q,k)=>{q.sel=k;
  roam.P.length=q.n;roam.last=q.last;roam.rest=q.rest;roam.marks.length=q.marks;roam.nodes.length=1;go();grow();
  for(const c of chunks)if((c.k+1)*CH>q.d)c.k=undefined; // Gras neu pflanzen
  reroute(q.d); // Mitfahrer, die schon weiter sind, führen sonst plötzlich auf der anderen Straße
  drawPath();showTurn()};
+const choose=k=>{const q=turnGate();if(!q||k===q.sel||!q.opts[k])return;if(pack?.vorbei(q.d))return say('Die Gruppe ist schon abgebogen, bleib dran.',3000);
+ if(q.tour)return turnOff(q,k);
+ if(left&&q.J===left.J){const o=q.opts[k],l=left,f=forks(TOURS.find(t=>t.id===l.id)).find(f=>f.J===l.J&&f.opts);const s=f?.opts[l.sel];
+  if(s&&s.r===o.r&&s.dir===o.dir){isle.use(l.id);ride.on=l.on;reroute(q.d);showTurn();return}} // doch auf der Strecke bleiben
+ takeTurn(q,k)};
 const freeTick=()=>{const q=roam.nodes[0];if(q&&ride.d>q.d+2*TURN){const o=q.opts[q.sel];roam.seen[o.key]=(roam.seen[o.key]|0)+1;roam.road=o.r;roam.nodes.shift()}if(pathEnd()<ride.d+AHEAD-200)grow()};
 for(const t of TOWNS){t.on=byId[t.road||'ring'];t.d=on(t.on,()=>near(t.x,t.z))}
 const crossing=new Map();for(const J of Object.values(joints)){const x=Math.floor(J.p.x/60),z=Math.floor(J.p.z/60);for(let a=x-1;a<=x+1;a++)for(let b=z-1;b<=z+1;b++){const k=a*1e4+b;crossing.has(k)?crossing.get(k).push(J.p):crossing.set(k,[J.p])}} // Kreuzungen in Kacheln von 60 m, jede steht auch in den Nachbarkacheln
@@ -2717,11 +2744,11 @@ const drawProf=()=>{const open=!course&&way===roam;from0=open?Math.max(0,Math.fl
   $('prof').innerHTML=`<defs><clipPath id="done"><rect id="doneR" width="0" height="100"/></clipPath></defs><path d="M0,100${shape}L1000,100Z" fill="#1c8c96"/><path clip-path="url(#done)" d="M0,100${shape}L1000,100Z" fill="#ff5a3c"/>`};
 /* Abbiegen: Knöpfe erscheinen vor der Kreuzung. Der hervorgehobene gilt, wenn nichts gewählt wird */
 let turnOf=null,peek=0;
-const showTurn=()=>{const q=!course&&way===roam&&!lobby?gate_():null,m=q?q.d+TURN-ride.d:0,on=q&&(m<Math.max(350,ride.v*35)||performance.now()<peek);$('turn').hidden=!on;self.turnOpen=!!on;if(!on)return; // solange turnOpen gilt, soll die Kamera nach vorn zeigen
+const showTurn=()=>{const q=!lobby?turnGate():null,m=q?q.d+TURN-ride.d:0,on=q&&(q.tour||m<Math.max(350,ride.v*35)||performance.now()<peek);$('turn').hidden=!on;self.turnOpen=!!on;if(!on)return; // solange turnOpen gilt, soll die Kamera nach vorn zeigen
   if(turnOf!==q){turnOf=q;$('turnGo').replaceChildren(...q.opts.map((o,i)=>{const b=document.createElement('button'),s=document.createElement('small'),a=document.createElement('i');a.textContent=['←','↑','→'][o.ang+1];a.setAttribute('aria-hidden','true');
     s.textContent=(o.to?o.to+' · ':'')+dec(o.len/1000)+' km, '+Math.round(o.up)+' m hoch';b.append(a,Object.assign(document.createElement('span'),{textContent:roadName(o.r)}),s);b.setAttribute('aria-label',['Links','Geradeaus','Rechts'][o.ang+1]+': '+roadName(o.r)+', '+s.textContent);b.onclick=()=>{choose(i);b.blur()};return b}))}
   $('turnIn').textContent='Kreuzung in '+(m<1000?Math.round(m/10)*10+' m':dec(m/1000)+' km');[...$('turnGo').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===q.sel))};
-self.steer=n=>{const q=!course&&way===roam&&!paused?gate_():null;if(!q)return;peek=performance.now()+4000;const k=clamp(q.sel+n,0,q.opts.length-1);if(k!==q.sel){choose(k);sound.ping('gang')}showTurn()}; // -1 weiter links, 1 weiter rechts
+self.steer=n=>{const q=!paused?turnGate():null;if(!q)return;peek=performance.now()+4000;const k=clamp(q.sel+n,0,q.opts.length-1);if(k!==q.sel){choose(k);sound.ping('gang')}showTurn()}; // -1 weiter links, 1 weiter rechts
 /* Bergwertung (bergwertung.js): kurz vor dem Anstieg die Zielzeit für Gold, danach die Medaille, die bei diesem Tempo herauskommt */
 const showBerg=()=>{const free=!lobby&&$('duel').hidden&&$('event')?.hidden!==false&&!self.turnOpen,z=free&&wertung?.now(),q=!z&&free&&berge?.now(),far=m=>m<1000?Math.round(m/10)*10+' m':dec(m/1000)+' km';$('berg').hidden=!q&&!z;const abs=z?!z.run&&z.s:q&&!q.run&&q.c;$('beN').hidden=!abs||!stamm;if(abs&&stamm)$('beN').textContent=stamm.label(abs);if(z)return showSprint(z,far);if(!q)return;const{c}=q,name=c.name+(q.run?'':' in '+far(q.left));
   if($('beT').textContent!==name)$('beT').textContent=name;$('beBar').style.left=q.part*100+'%';
@@ -2851,8 +2878,8 @@ const HOME=[ring,0,1];let depart=HOME; // Start der freien Fahrt: Straße, Punkt
 isle={chart,tours:TOURS,trip,bonus,open:roam,nearRoad,get now(){return way},
  get spot(){return at(ride.d,new V3())}, // Ort des Fahrers für die Karte auf der Startseite
  here(){return course||ride.d<1?HOME:nearRoad(at(ride.d),dirAt(ride.d,new V3()))}, // wo der Fahrer gerade ist
- free(r,i,dir){depart=[r,i,dir];use(roam);freeAt(r,i,dir);this.fresh();gather()},
- use(id){if(id==='frei')return this.free(...depart);use(TOURS.find(q=>q.id===id)||TOURS[0]);this.fresh()},
+ free(r,i,dir){left=null;depart=[r,i,dir];use(roam);freeAt(r,i,dir);this.fresh();gather()},
+ use(id){left=null;if(id==='frei')return this.free(...depart);use(TOURS.find(q=>q.id===id)||TOURS[0]);this.fresh()},
  fresh(){LAP.length=0;startGate.visible=way!==roam;startGate.put(0);for(const c of chunks)c.k=undefined;wT=9;first=true;drawCourse()}};
 berge=self.bergwertung?.({cfg,fit,stats:()=>stats({...FIT,cm:fit.cm}),ride,live,konto,push,clock,dec,say:tellBerg,sound,tours:eager,roads,joints,roam,passes:PASS.map(([name,d,,r=ring])=>({name,p:on(r,()=>at(d).clone())})),towns:TOWNS,roadName,
  at:d=>at(d,_b),way:()=>way,course:()=>course,key:accounts.key('inselrunde-berge'),still:()=>cfg.wettkampf===false,geist:(o,r)=>(jagd?.done(o,r)||'')+(stamm?.ride(o.c,r)||''),trikot:(r,c)=>wertung?.climb(r,c)||''});
@@ -2932,7 +2959,7 @@ if(self.crew){
   stelle:(r,d,x,dreh,v)=>{const s=Math.cos(dreh);put(r,d,x,bend(d,v)*s);r.g.rotation.y+=dreh;r.g.rotation.x*=s}});
  self.crew.lade({rider,trikots,finest,EMOTES,props:things,bau:{T,PI,clamp,mix,smooth,std,tex,paint},neu:()=>{mannschaft?.reset();friends?.hallo()}});
  self.__sim.crew=self.crew;self.__sim.mannschaft=mannschaft}
-restart=keepWork=>{const plan=keepWork===true&&work?.plan;stopWork();hold=null;evenW=evenK=0;keepRide();Object.assign(ride,{d:0,v:5,t:0,up:0,lapT:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[],climbs:[],trainings:[],test:false,echt:null,skill:false,lapSkill:false,kraft:false,lapKraft:false,zug:false});if(!course&&way===roam)isle.free(...depart);gather();neueFahrt();first=true;logT=0;if(plan)startWork(plan);setPause(false)};
+restart=keepWork=>{const plan=keepWork===true&&work?.plan;stopWork();hold=null;evenW=evenK=0;keepRide();Object.assign(ride,{d:0,v:5,t:0,up:0,lapT:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[],climbs:[],trainings:[],test:false,echt:null,skill:false,lapSkill:false,kraft:false,lapKraft:false,zug:false});if(left)isle.use(left.id);if(!course&&way===roam)isle.free(...depart);gather();neueFahrt();first=true;logT=0;if(plan)startWork(plan);setPause(false)};
 $('bCam').onclick=()=>{cam=(cam+1)%3;first=true};
 
 /* ================= Springen: Klick auf die Karte setzt den Fahrer dorthin ==========   Danach läuft eine Testfahrt (ride.test), bis neu gestartet oder eine Strecke gewählt wird. */
