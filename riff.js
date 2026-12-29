@@ -1,11 +1,11 @@
 /* Pflanzen und Korallen der Unterwasserwelt. Die Formen entstehen beim ersten Bedarf, jede in einer feinen und einer einfachen Fassung für die Ferne.
    Zwei Materialien reichen für alles: stein für Festes, weich für alles, was sich in der Strömung wiegt. Welche Zeichnung ein Teil trägt, steht je Punkt in uv.x (ART), uv.y sagt, wie hell die Spitze ist.
-     self.riff(api)  liefert {FORMEN,FARBEN,bauen(art),garten(q,von,bis,mitte,frei)}
+     self.riff(api)  liefert {FORMEN,FARBEN,SICHT,bauen(art),garten(q,von,bis,mitte,frei,thema)}
    bauen: Teile für place
    garten: Fundstellen für ein Stück Riff, {art:[{x,y,z,r,k,c}]} */
 self.riff=({T,noise,clock,ground,rnd})=>{
 const PI=Math.PI,{netz,kurve,mix,clamp}=self.meerform(T),V3=T.Vector3;
-const ART={fels:1,hirn:2,geweih:3,schwamm:4,teller:5,stern:6,tang:1,gras:2,anemone:3,faecher:10};
+const ART={fels:1,hirn:2,geweih:3,schwamm:4,teller:5,stern:6,mauer:7,holz:8,glut:9,tang:1,gras:2,anemone:3,faecher:10};
 /* Netz, das sich zu jedem Punkt Art und Spitze merkt. f liefert [x,y,z,Helligkeit,Spitze] */
 let grob=false; // baut gerade die einfache Fassung mit halb so feinen Gittern
 const form=()=>{const g=netz(),uv=[];let art=0;return{art(a){art=a;return this},gitter(n,m,f,zu){if(grob){n=Math.ceil(n/2);m=zu&&m<7?3:Math.ceil(m/2)}g.gitter(n,m,(u,v)=>{const[x,y,z,h,s=0,a=art]=f(u,v);uv.push(a,s);return[x,y,z,[h,h,h]]},zu);return this},
@@ -39,6 +39,9 @@ else if(a==3.){float w=sin(p.x*48.)*sin(p.y*42.+p.x*9.)*sin(p.z*48.),k=1.-smooth
 else if(a==4.){float w=sin(atan(p.z,p.x)*9.+p.y*2.)*.5+sin(p.y*11.+sin(p.x*9.))*.5,z=smoothstep(.55,.9,fleck(p*15.)),k=1.-smoothstep(.015,.05,px);hoehe=(w*.02-z*.03);scharf=k;c*=1.+(.16*w-.5*z)*k;}
 else if(a==5.){float r=atan(p.z,p.x),w=sin(r*46.+sin(length(p.xz)*7.)*1.5),z=sin(p.x*30.)*sin(p.z*30.),k=1.-smoothstep(.01,.04,px);hoehe=(w*.6+z*.5)*.012;scharf=k;c*=1.+(.13*w+.16*z)*k;c*=.93+.1*sin(length(p.xz)*14.);}
 else if(a==6.){float w=smoothstep(.35,.7,sin(p.x*40.)*sin(p.z*40.)),k=1.-smoothstep(.01,.04,px);hoehe=w*.02;scharf=k;c=mix(c,vec3(.95,.8,.55),w*k*.7);}
+else if(a==7.){float w=fleck(p*2.3+1.),v=fleck(p*9.),k=1.-smoothstep(.03,.1,px);hoehe=v*.03;scharf=k;c*=1.+.14*v*k;c=mix(c,vec3(.17,.24,.13)*(1.+.3*v),smoothstep(.1,.45,w)*.6);}
+else if(a==8.){float w=sin(p.y*34.+sin(p.x*3.+p.z*2.)*1.5)*sin(p.x*5.+p.z*5.),k=1.-smoothstep(.015,.05,px);hoehe=w*.012;scharf=k;c*=1.+.22*w*k;c=mix(c,vec3(.15,.2,.12),smoothstep(.2,.5,fleck(p*2.6))*.6);}
+else if(a==9.){totalEmissiveRadiance+=c*(1.1+.35*sin(t*1.3+p.y*3.+vW.x));sp=0.;}
 else{float w=fleck(p*3.1+2.),v=fleck(p*7.3),k=1.-smoothstep(.03,.1,px);hoehe=(v*.05+fleck(p*19.)*.02);scharf=k;vec3 b=vec3(.27,.245,.2);b=mix(b,vec3(.36,.17,.22),smoothstep(.22,.5,w)*.75);b=mix(b,vec3(.34,.29,.13),smoothstep(.22,.5,-w)*.7);b=mix(b,vec3(.15,.2,.11),smoothstep(.15,.5,v)*.6);c=b*vColor.r*(1.+.3*v*k);}`);
 const netzbild=()=>{const N=256,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),z=zufall(77);x.fillStyle='#000';x.fillRect(0,0,N,N);x.strokeStyle='#fff';x.lineCap='round';
  const ast=(a,b,w,l,d,n)=>{const e=a+Math.cos(w)*l,f=b-Math.sin(w)*l,r=Math.hypot(e-N/2,(f-N)*.98);if(r>N*.49||f>N-4)return;x.lineWidth=d;x.beginPath();x.moveTo(a,b);x.quadraticCurveTo((a+e)/2+(z()-.5)*l*.3,(b+f)/2+(z()-.5)*l*.3,e,f);x.stroke();if(!n)return;
@@ -81,22 +84,51 @@ const FORMEN={
    }return[g.fertig(),weich()]},
  gras(){const g=form().art(ART.gras),z=zufall(19);for(let i=0;i<20;i+=grob?2:1){const w=i*2.4,r=.42*Math.sqrt((i+.5)/20),x=Math.cos(w)*r,q=Math.sin(w)*r,h=.55+z()*.75,a=z()*6.3,c=Math.cos(a),s=Math.sin(a),n=.12+z()*.25;g.gitter(3,1,(u,v)=>{const b=(v-.5)*.075*(grob?1.6:1)*(1-u*.75),o=n*u*u*h;return[x+c*b+Math.cos(w)*o,-.05+h*u,q+s*b+Math.sin(w)*o,1,u]})}return[g.fertig(),weich()]}};
 
-const FARBEN={hirn:['#b9a05a','#8fa06a','#c98f5e','#a9785f','#7fa58a'],geweih:['#d9a066','#8f9be0','#e58aa4','#c8b06a','#a58ad6','#6fb3c9'],schwamm:['#e0b23c','#b765b0','#e07a48','#8d6fc4','#d9688a'],teller:['#b7925c','#7fa08a','#c98aa0','#8f86b8','#a8a05c'],salat:['#c2703f','#8c9c54','#b58aa8','#d0a35a'],
+/* Quader mit leicht unregelmäßigen Kanten, um y gedreht (a) und um z gekippt (b) */
+const quader=(g,w,h,l,x,y,z,a=0,b=0,hell=.8)=>{const e=[[1,0,0],[0,1,0],[0,0,1]],c=Math.cos(a),s=Math.sin(a),C=Math.cos(b),D=Math.sin(b);for(let k=0;k<3;k++)for(const q of[-1,1])g.gitter(1,1,(u,v)=>{const p=e[k].map(v=>v*q),i=(k+1)%3,j=(k+2)%3;p[i]=(u*2-1)*q;p[j]=v*2-1;const X=p[0]*w/2,Y=p[1]*h/2,Z=p[2]*l/2,x1=X*C-Y*D,y1=X*D+Y*C;return[x+x1*c+Z*s,y+y1,z-x1*s+Z*c,hell*(k===1?q>0?1.15:.6:.9)]})};
+const dreh=(g,l,m,hell,um=(x,y,z)=>[x,y,z])=>g.gitter(l.length-1,m,(u,v)=>{const[r,y]=l[Math.round(u*(l.length-1))],w=v*2*PI;return[...um(Math.cos(w)*r,y,Math.sin(w)*r),hell]},true);
+Object.assign(FORMEN,{
+ // versunkene Stadt
+ mauer(){const g=form().art(ART.mauer),z=zufall(12);for(let j=0;j<5;j++){let x=-4.2+(j%2)*.5;const bis=[4.4,4.2,2.6,1.1,-1.2][j];while(x<bis){const w=1.05+z()*.5,m=x+w/2;if(!(m>.4&&m<2.4&&j<3))quader(g,w-.05,.78,.95,m,.35+j*.8,(z()-.5)*.08,(z()-.5)*.06,0,.72+z()*.25);x+=w}}quader(g,3,.6,1.15,1.4,2.7,0,.02,.03,.85);for(let i=0;i<4;i++)quader(g,.9+z()*.4,.7,.8,-3+z()*7,.15,1.3+z()*1.8,z()*3,z()*.5-.2,.7+z()*.2);return[g.fertig(),stein]},
+ stumpf(){const g=form().art(ART.mauer),um=(x,y,z)=>[2.6+y*.94+x*.1,.42+x*.9,z+1.1+y*.34];quader(g,2,.5,2,0,.1,0,0,0,.8);dreh(g,[[.75,.3],[.72,.6],[.68,2.1],[.66,2.6],[.3,2.75],[.01,2.6]],14,.85);dreh(g,[[.01,-1.7],[.64,-1.7],[.64,-.6],[.62,.4],[.6,1.7],[.01,1.7]],14,.78,um);return[g.fertig(),stein]},
+ platte(){const g=form().art(ART.mauer),z=zufall(31);for(let i=-2;i<=2;i++)for(let j=-1;j<=1;j++)if(z()>.18)quader(g,1.5,.3,1.5,i*1.6,.02+z()*.1,j*1.6,(z()-.5)*.12,(z()-.5)*.1,.65+z()*.3);return[g.fertig(),stein]},
+ amphore(){const g=form().art(ART.mauer),um=(x,y,z)=>[y*.95-.4,.3+x*.98,z+y*.2];dreh(g,[[.02,-.1],[.14,0],[.34,.35],[.4,.7],[.3,1.05],[.13,1.25],[.12,1.45],[.19,1.52],[.12,1.5]],12,.95,um);for(const s of[-1,1])schlauch(g,[[.75,.3+s*.13,.28,.035],[.85,.3+s*.36,.29,.035],[.62,.3+s*.38,.25,.035]],5,()=>.9,()=>0);return[g.fertig(),stein]},
+ // Schiffsfriedhof
+ fass(){const g=form().art(ART.holz);for(const[x,z,a]of[[0,0,.3],[1.1,.8,1.7]]){const c=Math.cos(a),s=Math.sin(a);dreh(g,[[.01,-.6],[.34,-.6],[.42,-.25],[.44,0],[.42,.25],[.34,.6],[.01,.6]],12,.85,(X,Y,Z)=>[x+Y*c-Z*s,.34+X,z+Y*s+Z*c])}return[g.fertig(),stein]},
+ truhe(){const g=form().art(ART.holz);quader(g,1.5,.75,.95,0,.3,0,0,0,.8);for(const x of[-.5,.5])quader(g,.12,.8,1,x,.31,0,0,0,.35);quader(g,1.5,.16,.95,0,1.05,-.62,0,0,.75);g.art(ART.glut);for(let i=0;i<(grob?5:16);i++){const a=i*2.4,r=.09*Math.sqrt(i+.5);dreh(g,[[.09,0],[.07,.07],[.01,.08]],5,.5,(x,y,z)=>[x+Math.cos(a)*r*1.7,.68+y+.1*(1-r*2),z+Math.sin(a)*r])}return[g.fertig(),stein]},
+ anker(){const g=form().art(ART.holz),um=(x,y)=>[x*.94-y*.3,y*.86+x*.28+.35,y*.42];const l=(p,r)=>schlauch(g,p.map(([x,y])=>[...um(x,y),r]),6,()=>.5,()=>0,.4);l([[0,-.3],[0,1.5],[0,3.4]],.13);l([[-1.5,.75],[-1.1,.05],[0,-.35],[1.1,.05],[1.5,.75]],.15);l([[-.9,2.9],[.9,2.9]],.1);l([0,1,2,3,4,5,6,7,8].map(i=>[Math.cos(i*PI/4)*.3,3.7+Math.sin(i*PI/4)*.3]),.06);return[g.fertig(),stein]},
+ spanten(){const g=form().art(ART.holz);for(let i=0;i<7;i++)for(const s of[-1,1]){const h=2.6+1.5*Math.sin(i*2.1+s)-(i===3&&s>0?1.8:0),b=2.1*Math.sin((i+1.2)/8.4*PI)+.3;schlauch(g,[0,.35,.7,1].map(t=>[i*1.35-4,-.2+h*t,s*b*(.35+.75*Math.sin(t*1.5)),.15-.05*t]),5,()=>.75,()=>0,.3)}quader(g,10.5,.35,.4,0,.05,0,0,0,.7);for(let i=0;i<4;i++)quader(g,2.6,.1,.4,-3+i*2.1,.1,(i%2?1:-1)*(2.8+i*.3),i*.9,.05,.8);return[g.fertig(),stein]},
+ // Tiefsee: Schlote, Röhrenwürmer und leuchtende Korallen
+ schlot(){const g=form(),z=zufall(8);for(const[x,q,h,r]of[[0,0,6.2,.85],[1.5,.6,3.9,.6],[-1,1.2,2.7,.5]]){const f=z()*6;g.art(ART.fels).gitter(12,11,(u,v)=>{const w=v*2*PI,R=r*(1.5-u*.95+.22*Math.sin(u*13+f))*(1+.2*Math.sin(w*3+u*7+f));return[x+Math.cos(w)*R+Math.sin(u*4+f)*.25,-.3+h*u,q+Math.sin(w)*R,.55+.2*u]},true);
+   g.art(ART.glut).gitter(1,11,(u,v)=>{const w=v*2*PI,R=r*(.55+.22*Math.sin(13+f))*(1+.2*Math.sin(w*3+7+f))*(1-u*.98);return[x+Math.cos(w)*R+Math.sin(4+f)*.25,-.3+h-.03-.12*u,q+Math.sin(w)*R,1.2]},true)}return[g.fertig(),stein]},
+ wurm(){const g=form(),z=zufall(44);for(let i=0;i<(grob?9:16);i++){const w=i*2.4,r=.2*Math.sqrt(i+.4),h=.9+z()*1.3,x=Math.cos(w)*r,q=Math.sin(w)*r,a=x*.5,b=q*.5;g.art(ART.mauer);schlauch(g,[[x,-.1,q,.06],[x+a*.5,h*.6,q+b*.5,.055],[x+a,h,q+b,.06]],5,()=>1.1,()=>0);g.art(ART.glut);schlauch(g,[[x+a,h,q+b,.05],[x+a*1.15,h+.2,q+b*1.15,.1],[x+a*1.25,h+.42,q+b*1.25,.05]],5,()=>.7,()=>0,.6)}return[g.fertig(),stein]},
+ leucht(){const g=form(),z=zufall(17);for(let i=0;i<7;i++){const w=i*.9+z()*.3,n=.25+z()*.5,h=1.2+z()*1.1,p=[0,.33,.66,1].map(t=>[Math.cos(w)*n*h*t*(1-.3*t),-.1+h*t,Math.sin(w)*n*h*t*(1-.3*t),.1-.035*t]);g.art(ART.geweih);schlauch(g,p,6,()=>.35,()=>0);const e=p[3];g.art(ART.glut).gitter(4,6,(u,v)=>{const a=u*PI,b=v*2*PI;return[e[0]+Math.sin(a)*Math.cos(b)*.13,e[1]+.05+Math.cos(a)*.13,e[2]+Math.sin(a)*Math.sin(b)*.13,1]},true)}return[g.fertig(),stein]}});
+/* Ab dieser Entfernung in Metern wird eine Art nicht mehr gezeichnet, sonst 145 */
+const SICHT={tang:210,stern:85,gras:85,kiesel:85,mauer:210,stumpf:210,platte:100,amphore:80,fass:110,truhe:90,anker:150,spanten:210,schlot:210,leucht:120,wurm:110};
+
+const FARBEN={mauer:['#a89f86','#b5aa8c','#9d9a8a'],stumpf:['#b0a78e','#a39c88'],platte:['#a29a83','#948f7f'],amphore:['#b5694a','#a8583c','#c08a5a'],fass:['#7a5a3c','#6a4e36'],truhe:['#8a6238'],anker:['#5a5450','#6a4a3a'],spanten:['#6f5640','#7d6148'],schlot:['#ff7a3a'],wurm:['#ff5a4a','#ff7a5a','#f0506a'],leucht:['#38e8ff','#5affb8','#b070ff','#ff6ad0'],hirn:['#b9a05a','#8fa06a','#c98f5e','#a9785f','#7fa58a'],geweih:['#d9a066','#8f9be0','#e58aa4','#c8b06a','#a58ad6','#6fb3c9'],schwamm:['#e0b23c','#b765b0','#e07a48','#8d6fc4','#d9688a'],teller:['#b7925c','#7fa08a','#c98aa0','#8f86b8','#a8a05c'],salat:['#c2703f','#8c9c54','#b58aa8','#d0a35a'],
  faecher:['#b04a8c','#e0893a','#c2423e','#8656b4','#e3c04a'],anemone:['#d98ab0','#9fc07a','#e0c08a','#8fb6d9','#c98a5a'],stern:['#e0642e','#c43a3a','#4a78c8','#e0a030'],tang:['#a3a83c','#8c9a3a','#b0953a'],gras:['#7fae4a','#6a9a52','#94b24e'],fels:['#ffffff'],kiesel:['#ffffff']};
 const aus=l=>l[rnd()*l.length|0];
+/* Was je Thema wächst, als Häufigkeit je Straßenpunkt (alle 4,35 m). dicht: Tang steht überall und ist bis zu so viel größer. dazu: [Art, Häufigkeit, Abstand von der Röhre, Streuung, freier Umkreis, kleinste und größte Größe] */
+const THEMEN={riff:{block:.7,einzeln:.36,gras:3,tang:.62,rand:.36,stern:.12},
+ tang:{block:.2,einzeln:.06,gras:3,tang:3.4,dicht:1.3,rand:.1,stern:.16},
+ stadt:{block:.22,einzeln:.12,gras:2,tang:.16,rand:.14,stern:.08,dazu:[['mauer',.3,4,40,5.5,.8,1.25],['stumpf',.24,3,32,4.5,.8,1.3],['platte',.32,4,22,4.5,.8,1.1],['amphore',.2,1,16,1.2,.8,1.4]]},
+ graben:{block:.45,einzeln:.6,gras:0,tang:0,rand:.75,stern:0,arten:['leucht','wurm','leucht','anemone'],dazu:[['schlot',.14,6,45,3.5,.7,1.5]]},
+ wrack:{block:.16,einzeln:.1,gras:1,tang:.2,rand:.08,stern:.1,dazu:[['spanten',.1,6,38,7,.8,1.3],['fass',.26,2,26,2,.8,1.2],['truhe',.05,1,9,1.4,.9,1.2],['anker',.08,3,22,2.5,.8,1.3]]}};
 /* Ein Riffblock ist ein Fels, auf und neben dem Korallen sitzen. Zwischen den Blöcken wachsen Seegras und Tang. frei(x,z,r): Platz neben allen Röhren */
-const garten=(q,von,bis,mitte,frei)=>{const o={},P=q.P,setz=(art,x,z,y,k)=>{(o[art]??=[]).push({x,y,z,r:rnd()*6.28,k,c:aus(FARBEN[art])})},los=k=>{const r=rnd();return r<.18?'geweih':r<.35?'hirn':r<.49?'salat':r<.62?'schwamm':r<.77?'faecher':r<.91?'anemone':'teller'};
+const garten=(q,von,bis,mitte,frei,thema)=>{const W=THEMEN[thema]||THEMEN.riff,o={},P=q.P,setz=(art,x,z,y,k)=>{(o[art]??=[]).push({x,y,z,r:rnd()*6.28,k,c:aus(FARBEN[art])})},los=()=>{if(W.arten)return aus(W.arten);const r=rnd();return r<.18?'geweih':r<.35?'hirn':r<.49?'salat':r<.62?'schwamm':r<.77?'faecher':r<.91?'anemone':'teller'};
  for(let i=von;i<bis;i++){if(P[i].y>-12)continue;const p=P[i],w=q.right[i],wo=(eng,weit)=>{const s=rnd()<.5?-1:1,a=rnd(),d=eng+a**2.5*weit;return[p.x+w.x*d*s+(rnd()-.5)*4,p.z+w.z*d*s+(rnd()-.5)*4,d]};
   // Blöcke: dicht, wo das Rauschen hoch ist, dazwischen bleibt Sand
-  if(rnd()<.7){const[x,z,d]=wo(mitte+2.2,55),dicht=noise(x/38+3,z/38);if(dicht>.42||rnd()<.3){const k=(d<16?.8:1.1)+rnd()*(d<16?.6:1.3);if(frei(x,z,1.5*k)){const y=ground(x,z)-.12,a0=rnd()*6.28,n=2+(rnd()*2.6|0);setz('fels',x,z,y,k);
+  if(rnd()<W.block){const[x,z,d]=wo(mitte+2.2,55),dicht=noise(x/38+3,z/38);if(dicht>.42||rnd()<.3){const k=(d<16?.8:1.1)+rnd()*(d<16?.6:1.3);if(frei(x,z,1.5*k)){const y=ground(x,z)-.12,a0=rnd()*6.28,n=2+(rnd()*2.6|0);setz('fels',x,z,y,k);
     for(let j=0;j<n;j++){const a=a0+j*6.28/n+rnd()*.5,r=j?.55+rnd()*.3:.1,X=x+Math.cos(a)*r*1.25*k,Z=z+Math.sin(a)*r*1.25*k,art=los();if(art==='teller'&&j)continue;if(frei(X,Z,.8))setz(art,X,Z,y+.85*k*Math.sqrt(1-r*r)-.16*k,(.62+rnd()*.5)*(.65+.4*k)*(art==='anemone'?1.25:1))}
-    for(let j=0;j<2;j++){const a=rnd()*6.28,r=(1.5+rnd()*1.2)*k,X=x+Math.cos(a)*r,Z=z+Math.sin(a)*r;if(frei(X,Z,.9))setz(rnd()<.45?los():'gras',X,Z,ground(X,Z)-.1,.55+rnd()*.6)}}}}
-  if(rnd()<.36){const[x,z]=wo(mitte+2.2,65);if(noise(x/38+3,z/38)>.36&&frei(x,z,2))setz(rnd()<.2?'geweih':los(),x,z,ground(x,z)-.12,.95+rnd()*1.15)}
-  for(let j=0;j<3;j++){const[x,z]=wo(mitte+.3,38);if(noise(x/22+9,z/22)>.45&&frei(x,z,.4))setz('gras',x,z,ground(x,z)-.05,.9+rnd()*1.1)}
-  if(rnd()<.62){const[x,z]=wo(mitte+2,80);if(noise(x/30+21,z/30)>.44&&frei(x,z,1.5))setz('tang',x,z,ground(x,z)-.1,.8+rnd()*.8)}
+    for(let j=0;j<2;j++){const a=rnd()*6.28,r=(1.5+rnd()*1.2)*k,X=x+Math.cos(a)*r,Z=z+Math.sin(a)*r;if(frei(X,Z,.9))setz(rnd()<.45||!W.gras?los():'gras',X,Z,ground(X,Z)-.1,.55+rnd()*.6)}}}}
+  if(rnd()<W.einzeln){const[x,z]=wo(mitte+2.2,65);if(noise(x/38+3,z/38)>.36&&frei(x,z,2))setz(rnd()<.2&&!W.arten?'geweih':los(),x,z,ground(x,z)-.12,.95+rnd()*1.15)}
+  for(let j=0;j<W.gras;j++){const[x,z]=wo(mitte+.3,38);if(noise(x/22+9,z/22)>.45&&frei(x,z,.4))setz('gras',x,z,ground(x,z)-.05,.9+rnd()*1.1)}
+  for(let j=rnd()+W.tang;j>1;j--){const[x,z]=wo(mitte+2,80);if((W.dicht||noise(x/30+21,z/30)>.44)&&frei(x,z,1.5))setz('tang',x,z,ground(x,z)-.1,(W.dicht?1.1:.8)+rnd()*(W.dicht||.8))}
   if(rnd()<.5){const[x,z]=wo(mitte,30);if(frei(x,z,.5))setz('kiesel',x,z,ground(x,z)-.05,.15+rnd()*.3)}
-  if(rnd()<.36){const[x,z]=wo(mitte+.8,9),art=aus(['faecher','anemone','hirn','schwamm','salat','geweih']);if(frei(x,z,1.1))setz(art,x,z,ground(x,z)-.08,.6+rnd()*.6)}
-  if(rnd()<.12){const[x,z]=wo(mitte,22);if(frei(x,z,.5))setz('stern',x,z,ground(x,z)-.03,.7+rnd()*.7)}}
+  if(rnd()<W.rand){const[x,z]=wo(mitte+.8,9),art=aus(W.arten||['faecher','anemone','hirn','schwamm','salat','geweih']);if(frei(x,z,1.1))setz(art,x,z,ground(x,z)-.08,(W.arten?.9:.6)+rnd()*.7)}
+  if(rnd()<W.stern){const[x,z]=wo(mitte,22);if(frei(x,z,.5))setz('stern',x,z,ground(x,z)-.03,.7+rnd()*.7)}
+  for(const[art,wie,eng,weit,r,k0,k1]of W.dazu||[])if(rnd()<wie){const[x,z]=wo(mitte+eng,weit);if(frei(x,z,r))setz(art,x,z,ground(x,z)-.12,k0+rnd()*(k1-k0))}}
  return o};
 const bauen=k=>{const[g,m]=FORMEN[k]();grob=true;try{return[[g,m,FORMEN[k]()[0],k==='tang'?.06:k==='anemone'?.075:.04]]}finally{grob=false}};
-return{FORMEN,FARBEN,bauen,garten}};
+return{FORMEN,FARBEN,SICHT,bauen,garten}};
