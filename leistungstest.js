@@ -35,7 +35,7 @@ const miss=async(o,aus)=>{for(;;){
  L.beginn();const a=performance.now();while(!stop()&&performance.now()-a<(o.dauer||MESSEN)*1000)await warte(100);
  const m=L.ende();if(aus())return null;if(weg)continue;return m&&{name:o.name,...m,laden:a-t,...api.zahlen()}}};
 let wach=null;const bleibWach=async()=>{try{wach=await navigator.wakeLock.request('screen')}catch{}},sichtbar=()=>{if(!document.hidden)bleibWach()};
-const lauf=async(gross,zeigen,abbruch)=>{const aus=()=>abbruch()||api.dunkel(),s={gross,stufen:[],laeuft:''},orte=gross?ORTE:KURZ,liste=gross?STUFEN:[['',null]],n=orte.length*liste.length;let i=0;
+const lauf=async(gross,zeigen,abbruch)=>{const aus=()=>abbruch()||api.dunkel(),s={gross,version:await L.kennung(),stufen:[],laeuft:''},orte=gross?ORTE:KURZ,liste=gross?STUFEN:[['',null]],n=orte.length*liste.length;let i=0;
  L.testet=true;api.anfang();await bleibWach();document.addEventListener('visibilitychange',sichtbar);
  try{for(const[name,werte]of liste){L.vorgabe=werte;const q={name,zeile:L.zeile(),bild:'',orte:[]};s.stufen.push(q);
    for(const o of orte){zeigen(++i,n,name,o.name);s.laeuft=[name,o.name].filter(Boolean).join(', ');if(gross)merke(s);
@@ -54,7 +54,7 @@ const satz=s=>{if(!s.gross){const f=schnitt(s.stufen[0]),ziel=L.jetzt.fps===30?2
  const fertig=s.stufen.filter(q=>q.orte.length===ORTE.length);let gut=null;for(const q of fertig){if(!flott(q))break;gut=q}
  return gut?gut.name==='Ultra'?'Läuft überall flüssig, auch auf Ultra.':'Läuft überall flüssig'+(gut.name==='Gering'?', aber nur auf der Stufe':' bis zur Stufe')+' „'+gut.name+'“.':fertig.length?'Schon auf der Stufe „Gering“ gibt es Orte unter 50 Bildern pro Sekunde. Am langsamsten: '+schwach(fertig[0]).name+'.':'Der Test kam nicht über die erste Stufe hinaus.'};
 const zeile=m=>`${m.name}: ${zahl(m.fps)} Bilder/s, 95 % unter ${zahl(m.p95)} ms, längstes ${zahl(m.max)} ms, Rechnen ${zahl(m.js,1)} ms${m.gpu?', Zeichnen '+zahl(m.gpu,1)+' ms':''}, ${zahl(m.dreiecke/1000)} Tsd. Dreiecke, ${m.aufrufe} Aufrufe`;
-const text=s=>{const[kopf,fuss]=L.rahmen();return[...kopf,
+const text=s=>{const[kopf,fuss]=L.rahmen(s.version||'älterer Stand, ohne Kennung gemessen');return[...kopf,
  ...s.stufen.flatMap(q=>[...s.gross?['',`== ${q.name}: im Schnitt ${zahl(schnitt(q))} Bilder/s, am wenigsten ${zahl(schwach(q).fps)} (${schwach(q).name})`,q.zeile+', gezeichnet '+q.bild]:['Gezeichnet: '+q.bild],...q.orte.map(zeile)]),...s.gross?['']:[],...schluss(s)?[schluss(s)]:[],...fuss].join('\n')};
 const tabelle=s=>{const art=f=>f>=50?'gut':f>=30?'geht':'lahm',kopf=el('tr',{},el('th',{textContent:'Ort',scope:'col'}),...s.stufen.map(q=>el('th',{textContent:q.name,scope:'col'})));
  return el('table',{},el('caption',{textContent:'Bilder pro Sekunde, 60 ist das Höchste'}),el('thead',{},kopf),el('tbody',{},...ORTE.filter(o=>s.stufen.some(q=>q.orte.some(m=>m.name===o.name))).map(o=>el('tr',{},el('th',{textContent:o.name,scope:'row'}),
