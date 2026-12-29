@@ -2464,7 +2464,9 @@ const seats=[],walks=[],CAFES=haven?[...haven.cafes]:[]; // Sitzplätze, Gehwege
  /* Gehwege, Platz und Ufermauer */
  const slab=std(0xffffff,{map:slabT,roughness:.95,side:T.DoubleSide}),cob=std(0xffffff,{map:cobT,roughness:.95}),near_=(r,c,i)=>{let d=i*r.STEP;if(r.closed&&d>r.LEN/2)d-=r.LEN;return d>=c.a&&d<=c.b?d:null};
  for(const c of quarter)for(const s of[-1,1]){const r=c.r,sea=c.sea&&s>0,ok=i=>{const d=near_(r,c,i);return d!==null&&!mouth(r,d,s,21.5)},o=q=>q.map(([a,y,u])=>[s*a,y,u]),rows=o([[4.12,-.03,0],[4.12,.1,.04],[4.4,.12,.1],[sea?12.6:WALK+.3,.12,sea?3.4:2.5],...(sea?[]:[[WALK+.3,-.5,2.6]])]);
-  strip(s>0?rows:rows.reverse(),slab,2.6,{keep:ok,max:900,sink:0},r);
+  // hinter den Häusern geht das Pflaster weiter, damit in Durchgängen und Lücken keine Erde liegt. Am Platz übernimmt das Kopfsteinpflaster
+  const liste=s>0?rows:rows.reverse(),lücke=sea?null:o([[WALK+.3,.115,2.5],[WALK+3.6,.115,3.2]]);if(lücke&&s<0)lücke.reverse();
+  strip(lücke?[liste,lücke]:liste,slab,2.6,{keep:(i,k)=>ok(i)&&(!k||c!==quarter[0]||Math.abs(near_(r,c,i)-square.d)>square.half+1),max:900,sink:0},r);
   if(sea)strip([[12.5,.1,0],[12.5,.72,.25],[12.45,.74,.27],[12.45,.86,.3],[13.05,.86,.5],[13.05,.7,.55],[13,-3,1.9]],std(0xf0e6d2,{map:wallT,roughness:.95,side:T.DoubleSide}),4,{keep:i=>near_(r,c,i)!==null,shadow:true,max:1200,sink:0},r);
   // zusammenhängende Gehwegstücke für die Passanten, dazu Laternen und Bänke
   let a=null;for(let d=c.a;d<=c.b+3;d+=3){const good=d<=c.b&&!mouth(r,d,s,23);if(good)a??=d;else if(a!==null){if(d-a>40)walks.push({r,s,a:a+1,b:d-4,sea});a=null}}
@@ -2472,7 +2474,7 @@ const seats=[],walks=[],CAFES=haven?[...haven.cafes]:[]; // Sitzplätze, Gehwege
    if(sea){const q=off(r,d+9,11.6);bench.push({x:q.x,y:q.y+.12,z:q.z,r:Math.atan2(-t.z,t.x)});if(rnd()<.6)seats.push({x:q.x-t.x*.4,y:q.y+.12,z:q.z-t.z*.4,a:Math.atan2(-t.z,t.x),sit:1});if(rnd()<.4)seats.push({x:q.x+t.x*.4,y:q.y+.12,z:q.z+t.z*.4,a:Math.atan2(-t.z,t.x),sit:1})}}}
  for(const J of[joints.stadttor,joints.hafen,joints.markt])for(const e of[-1,1]){const P=bow(J,e),r={P,N:P.length,LEN:32,closed:false,J};r.right=P.map((_,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)];return new V3(-(b.z-a.z),0,b.x-a.x).normalize()});
   const m=P[7],s=(m.x-J.p.x)*r.right[7].x+(m.z-J.p.z)*r.right[7].z>0?1:-1,rows=[[4.12,-.03,0],[4.12,.1,.04],[4.4,.12,.1],[WALK+.3,.12,2.5]].map(([a,y,u])=>[s*a,y,u]);strip(s>0?rows:rows.reverse(),slab,2.6,{max:900,sink:0},r)}
- strip([[-square.deep-3,.1,12],[-WALK,.1,.2],[-WALK+.3,.09,0]],cob,5,{keep:i=>{const d=near_(ring,quarter[0],i);return d!==null&&Math.abs(d-square.d)<square.half+1},max:900,sink:0});
+ strip([[[-square.deep-3,.1,12],[-WALK,.1,.2],[-WALK+.3,.09,0]],[[-18.5,.1,2],[-WALK,.1,.2]]],cob,5,{keep:(i,k)=>{const d=near_(ring,quarter[0],i);if(d===null)return false;const e=Math.abs(d-square.d);return k?e>=square.half&&e<square.half+17&&!mouth(ring,d,-1,21.5):e<square.half+1},max:900,sink:0}); // zweite Liste: die Zwickel neben den Häusern am Platz
  /* Zebrastreifen und Wimpel über der Gasse */
  {const zb={p:[],n:[],u:[],c:[]},zeb=(r,d)=>{const t=on(r,()=>dirAt(d,new V3())),p=on(r,()=>at(d)),F=frame(p.x,p.y,p.z,Math.atan2(t.x,t.z));for(let k=-3;k<=3;k++)face(zb,F,[[k-.27,.075-Math.abs(k)*.0125,1.6],[k+.27,.075-Math.abs(k)*.0125,1.6],[k+.27,.075-Math.abs(k)*.0125,-1.6],[k-.27,.075-Math.abs(k)*.0125,-1.6]],[[0,0],[1,0],[1,1],[0,1]],'#eceae2')};
   zeb(ring,square.d-22);zeb(ring,square.d+22);zeb(ring,joints.hafen.i*ring.STEP-60);zeb(byId.stadt,byId.stadt.LEN*.3);zeb(byId.stadt,byId.stadt.LEN*.68);
