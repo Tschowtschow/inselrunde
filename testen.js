@@ -32,7 +32,7 @@ knopf.onclick=()=>{zeige(box.hidden);knopf.blur()};
 const warte=()=>api.paused()?'Kommt, sobald die Pause vorbei ist.':ride.v<2.5?'Kommt, sobald du fährst.':api.work()?'Im Training kommt manches erst danach.':!api.quiet()?'Kommt, sobald das Laufende vorbei ist.':'';
 /* Ein Knopf im Menü. tun liefert false oder einen Satz, wenn es nicht geklappt hat */
 const taste=(name,tun,spaeter,text=name)=>el('button',{textContent:text,title:name,ariaLabel:name,onclick(){ride.probe=true;let r;try{r=tun()}catch(e){console.error('Testen:',e);r='Das hat nicht geklappt.'}
- zeige(false);if(r===false||typeof r==='string')return say(r||'Geht gerade nicht.',7000);say('Ausgelöst: '+name+'. '+(spaeter?warte():''),3000)}});
+ zeige(false);if(r===false||typeof r==='string')return say(r||'Geht gerade nicht.',7000);say('Ausgelöst: '+name+'. '+(typeof spaeter==='function'?spaeter():spaeter?warte():''),3000)}});
 
 /* ================= Das Menü ================= */
 const ei=(k,...a)=>()=>{const e=api.eggs();if(!e)return false;e.test.set(k,...a)};
@@ -46,13 +46,15 @@ const teil=(titel,l,n=2)=>l.length?[el('h4',{textContent:titel}),el('div',{class
 const hinweis=t=>el('p',{textContent:t});
 
 function crew(){const m=api.mannschaft(),c=self.crew;if(!m)return[hinweis('Die Crew ist gerade nicht da.')];
- const neben=m.neben&&c.figuren.find(f=>'crew:'+f.platz===m.neben.rival),kopf=t=>el('h4',{textContent:t});
- const zeilen=c.figuren.map(f=>{const selbst=f.platz===c.wer,n=f.name+(selbst?' (du)':''),los=(gegen,t)=>taste(n+', '+t.toLowerCase(),()=>{m.jetzt(f.platz,{gegen,selbst})},true,'Los');
-  return el('div',{className:'wer'},el('span',{textContent:n}),los(false,'Mit dir'),los(true,'Entgegen'))});
- const emotes=neben?neben.emotes.concat(neben.gruss).map(id=>{const t=api.emoName(id)||'Eigenes Emote'+(neben.emotes.length>1?' '+(neben.emotes.indexOf(id)+1):'');
-  return taste(neben.name+': '+t,()=>{const r=m.neben?.r;if(!r||r.busy)return'Gerade läuft schon ein Emote.';r.emote(id)},false,t)}):[];
- return[el('div',{className:'wer'},kopf(''),kopf('Mit dir'),kopf('Entgegen')),...zeilen,
-  ...(neben?teil('Emote von '+neben.name,emotes):[hinweis('Fährt jemand neben dir, stehen hier auch die Emotes dazu.')]),
+ const kopf=t=>el('h4',{textContent:t}),hier=()=>api.paused()||ride.v<2.5?warte():'Dauert ein paar Sekunden.',alle=c.figuren.filter(f=>f.platz!==c.wer).map(f=>f.platz);
+ const ruf=(l,gegen,selbst)=>{const r=m.jetzt(l,{gegen,selbst});return r===true?undefined:r},zufall=n=>()=>ruf([...alle].sort(()=>Math.random()-.5).slice(0,n),false);
+ const zeile=(n,l,selbst)=>{const los=(gegen,t)=>taste(n+', '+t.toLowerCase(),()=>ruf(l,gegen,selbst),hier,'Los');return el('div',{className:'wer'},el('span',{textContent:n}),los(false,'Mit dir'),los(true,'Entgegen'))};
+ const zeilen=c.figuren.map(f=>{const selbst=f.platz===c.wer;return zeile(f.name+(selbst?' (du)':''),f.platz,selbst)});
+ const emotes=({f,b})=>teil('Emote von '+f.name,f.emotes.concat(f.gruss).map(id=>{const t=api.emoName(id)||'Eigenes Emote'+(f.emotes.length>1?' '+(f.emotes.indexOf(id)+1):'');
+  return taste(f.name+': '+t,()=>{const r=b.r;if(b.rival!=='crew:'+f.platz||r.busy)return'Gerade läuft schon ein Emote.';r.emote(id)},false,t)}));
+ return[el('div',{className:'wer'},kopf(''),kopf('Mit dir'),kopf('Entgegen')),...zeilen,zeile('Alle zusammen',alle),
+  ...teil('Gruppe',[taste('Zwei zufällige',zufall(2),hier,'Zwei'),taste('Drei zufällige',zufall(3),hier,'Drei'),taste('Alle wegschicken',()=>{m.leer()},false,'Alle weg')],3),
+  ...(m.mit.length?m.mit.flatMap(emotes):[hinweis('Fährt jemand mit dir, stehen hier auch die Emotes dazu.')]),
   ...teil('Trainer Jochen',[taste('Trainer Jochen fährt mit',()=>{const j=api.career()?.jochen;if(!j)return false;if(cfg.jochen===false)return'Schalte zuerst in den Einstellungen „Trainer Jochen“ ein.';j.jetzt()},true,'Er fährt mit')])]}
 
 /* Die Reiter: Name und was darunter steht */
@@ -69,7 +71,7 @@ const REITER=[
    ...teil('Power-up',p?[...Object.entries(p.KINDS).map(([k,v])=>taste(v.name,()=>{if(!cfg.powerups||cfg.wettkampf===false)return'Schalte zuerst in den Einstellungen „Power-ups“ ein.';p.have=k})),taste('Münzregen (nur Optik)',()=>p.rain(),false,'Münzregen')]:[])]}],
  ['Emotes',()=>[hinweis('Alle deine Emotes, auch die noch nicht gekauften.'),el('div',{className:'gitter',style:'--n:3;margin-top:8px'},...self.emoteList.map(([id,n])=>taste(n,()=>api.emote(id))))]]];
 let stand='',offen=0,inhalt=null;
-const lage=()=>(self.crew.wer||'')+'|'+(api.mannschaft()?.neben?.rival||'');
+const lage=()=>(self.crew.wer||'')+'|'+(api.mannschaft()?.mit||[]).map(q=>q.f.platz).join('');
 function baue(neu){stand=lage();const oben=neu?0:inhalt?.scrollTop||0,unten=Math.max(72,innerHeight-document.getElementById('bar').getBoundingClientRect().top+8); // die Leiste ist je nach Gerät verschieden hoch
  box.style.bottom=unten+'px';box.style.maxHeight='calc(100% - '+(unten+8)+'px - env(safe-area-inset-top,0px))';
  const reiter=REITER.map(([n],i)=>{const b=el('button',{textContent:n,onclick(){offen=i;baue(true)}});b.setAttribute('aria-pressed',i===offen);return b});
