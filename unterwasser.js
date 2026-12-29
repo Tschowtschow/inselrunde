@@ -63,10 +63,10 @@ const bau=q=>{const{P,right}=q,mitte=R+2.6,thema=(q.whole||q).thema;
 /* ================= Tiere und Wasserfläche ================= */
 const herde=new T.Group();herde.visible=false;S.add(herde);
 const tiere=self.meerestiere?.({T,herde,nahe,amKnoten,ground,rnd,WEITE});
-/* Wasserfläche von unten: helle Wellen, die im Dunst verschwinden. In der Röhre sieht man durch die Öffnung den Himmel, aus der Tiefe nur noch Tageslicht */
- const tor=Array.from({length:8},()=>new T.Vector3(1e6,0,1e6));
- const flaeche=new T.Mesh(new T.CircleGeometry(240,40).rotateX(PI/2),new T.ShaderMaterial({transparent:true,uniforms:{tor:{value:tor},tauch,hell:{value:1},t:clock,c:{value:HAZE},day:U.day},vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
-  fragmentShader:'varying vec3 w;uniform float t,tauch,hell;uniform vec3 c,day;\n'+self.IM_ROHR+'\nvoid main(){bool rohr=imRohr(w);float tag=smoothstep(.35,.9,tauch);if(rohr&&tag<=0.)discard;vec2 p=w.xz*.16;float a=0.;for(int i=0;i<4;i++){float f=float(i);p+=vec2(sin(p.y*1.3+t*.5+f*1.7),cos(p.x*1.2-t*.4+f*2.1))*.55;a+=1./abs(sin(p.x+p.y*.7+f)*7.+.6);}a=clamp(a*.42,0.,1.6);float d=length(w-cameraPosition),k=exp(-d*.013);gl_FragColor=vec4(mix(c,(vec3(.10,.50,.56)+vec3(.55,.75,.7)*a*a)*day*hell,k),1.);if(rohr)gl_FragColor=vec4(vec3(.40,.72,.84)*day,tag);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'}));
+/* Wasserfläche von unten: helle Wellen, die im Dunst verschwinden. Der Dunst kommt erst nach der Tonwertkurve dazu, wie bei three.js und dem Hintergrund, sonst sieht man den Rand der Fläche. In der Röhre sieht man durch die Öffnung den Himmel, aus der Tiefe nur noch Tageslicht */
+ const tagUnten=new T.Color();const tor=Array.from({length:8},()=>new T.Vector3(1e6,0,1e6));
+ const flaeche=new T.Mesh(new T.CircleGeometry(240,40).rotateX(PI/2),new T.ShaderMaterial({transparent:true,uniforms:{tor:{value:tor},tauch,hell:{value:1},weite:{value:WEITE},t:clock,c:{value:HAZE},day:{value:tagUnten}},vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
+  fragmentShader:'varying vec3 w;uniform float t,tauch,hell,weite;uniform vec3 c,day;\n'+self.IM_ROHR+'\nvoid main(){bool rohr=imRohr(w);float tag=smoothstep(.35,.9,tauch);if(rohr&&tag<=0.)discard;vec2 p=w.xz*.16;float a=0.;for(int i=0;i<4;i++){float f=float(i);p+=vec2(sin(p.y*1.3+t*.5+f*1.7),cos(p.x*1.2-t*.4+f*2.1))*.55;a+=1./abs(sin(p.x+p.y*.7+f)*7.+.6);}a=clamp(a*.42,0.,1.6);float d=length(w-cameraPosition),k=exp(-d*.013)*(1.-smoothstep(80.,min(weite*1.5,235.),d));gl_FragColor=vec4((vec3(.10,.50,.56)+vec3(.55,.75,.7)*a*a)*day*max(hell,.45),1.);if(rohr)gl_FragColor=vec4(vec3(.40,.72,.84)*day,tag);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n if(!rohr)gl_FragColor.rgb=mix(linearToOutputTexel(vec4(c,1.)).rgb,gl_FragColor.rgb,k);}'}));
  flaeche.position.y=-.02;flaeche.frustumCulled=false;flaeche.renderOrder=-1;herde.add(flaeche);
 const api={strassen,bau,k:0,dach:0,farbe:new T.Color(),hell:1,WEITE,tor};
 /* Thema an einer Stelle: Jede Straße zählt umso mehr, je näher sie liegt. So wechseln Farbe und Licht auf den ersten hundert Metern nach einer Kreuzung */
@@ -75,9 +75,11 @@ const misch=e=>{let W=0,c=[0,0,0],weite=0,hell=0;for(const r of strassen){let d=
 const tore=[1,-1].map(d=>{const i=d>0?road.P.findIndex(p=>p.y<.6):road.P.length-1-[...road.P].reverse().findIndex(p=>p.y<.6);let j=i;while(road.P[j].y>-7.5)j+=d;return tor.map((_,k)=>road.P[Math.round(i+(j-i)*k/7)])});
 /* dach: 1, wenn die Kamera in der Röhre oder unter Wasser ist. Dort regnet und schneit es nicht. An beiden Enden beginnt die Röhre schon über Wasser */
 const muendung=[];road.P.forEach(p=>{if(drin(p)&&p.y>-3)muendung.push(p)});
+/* Tageslicht im Wasser: Nachts bleibt ein blauer Schimmer, damit das Meer nicht schwarz wird */
+const nachts=d=>{const k=.6*(1-(d.r+d.g+d.b)/3);return tagUnten.setRGB(mix(d.r,.3,k),mix(d.g,.42,k),mix(d.b,.55,k))};
 api.frame=(dt,e)=>{api.dach=e.y<-.5||muendung.some(p=>(p.x-e.x)**2+(p.z-e.z)**2<R*R&&e.y<p.y+R)?1:0;let b=tore[0];if((tore[1][1].x-e.x)**2+(tore[1][1].z-e.z)**2<(b[1].x-e.x)**2+(b[1].z-e.z)**2)b=tore[1];b.forEach((p,i)=>api.tor[i].copy(p));
  const k=api.k=tauch.value=smooth(-e.y,.3,5);if(e.y>=0){herde.visible=false;return 0}
- herde.visible=true;const t=clock.value,d=U.day.value;const q=misch(e);api.WEITE=q.weite;api.hell=flaeche.material.uniforms.hell.value=q.hell;api.farbe.setRGB(q.farbe[0]*d.r,q.farbe[1]*d.g,q.farbe[2]*d.b).multiplyScalar(mix(1.5,1,smooth(-e.y,4,26)));
+ herde.visible=true;const t=clock.value,d=nachts(U.day.value);const q=misch(e);api.WEITE=q.weite;api.hell=flaeche.material.uniforms.hell.value=q.hell;flaeche.material.uniforms.weite.value=q.weite;api.farbe.setRGB(q.farbe[0]*d.r,q.farbe[1]*d.g,q.farbe[2]*d.b).multiplyScalar(mix(1.5,1,smooth(-e.y,4,26)));
  flaeche.position.x=e.x;flaeche.position.z=e.z;
  tiere?.frame(e,t);
  return k};
