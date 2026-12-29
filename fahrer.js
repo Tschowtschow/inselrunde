@@ -108,7 +108,7 @@ const tailM=new T.MeshBasicMaterial({color:0xff2a18,transparent:true,visible:fal
 const BB=.28,AXLE=.34,REAR=-.5,NOSE=.52;
 const resize=k=>{const kw=1+(k-1)*.5,kx=(k+kw)/2,lift=BB*(kw-k);return{kw,kx,lift,fit(g){if(Math.abs(k-1)<.004)return g;const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),r=Math.max(0,1-Math.hypot(y-AXLE,z-REAR)/.46),n=Math.max(0,1-Math.hypot(y-AXLE,z-NOSE)/.37),a=r>n?REAR:NOSE,w=Math.max(r,n);
    p.setXYZ(i,mix(x*k,x*kw,w),mix(lift+y*k,y*kw,w),mix(z*k,a*kx+(z-a)*kw,w))}p.needsUpdate=true;return g}}};
-const AUFSTIEG={bereit:2.1,ende:2.8}; // Sekunden, siehe auf() am Fahrer
+const AUFSTIEG={bereit:2.6,ende:3.4}; // Sekunden, siehe auf() am Fahrer
 const FRONT=new V3(0,0,1),TH=.435,UA=.256,HY=.985,HZ=-.235;
 /* Einen Fahrer zu bauen dauert ein paar Bilder lang. rider(...) macht es am Stück, rider.nachundnach(...) in kleinen Schritten, damit die Fahrt dabei nicht stockt */
 const schritte=function*(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={}){
@@ -206,7 +206,7 @@ const schritte=function*(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})
   const _hp=new V3(),_qh=new T.Quaternion(),_h=new V3(),_n=new V3(),_o=new V3(),_x=new V3(),_y=new V3(),_z=new V3(),_mm=new T.Matrix4(),_qa=new T.Quaternion(),_q0=new T.Quaternion(),
    facing=(q,y,z)=>{_y.set(...y).normalize();_z.set(...z).addScaledVector(_y,-_y.dot(_z.set(...z))).normalize();return q.setFromRotationMatrix(_mm.makeBasis(_x.crossVectors(_y,_z),_y,_z))};
   const wakeUp=()=>{const mat=paintM();for(const a of arms){const H=new T.Group();for(const[n,G]of Object.entries(freeHand(a.s,{skin,K,A,long,nude}))){const q=a[n]=new T.Mesh(G,mat);q.castShadow=true;H.add(q)}H.scale.setScalar(1.12*(W?.92:1));a.H=H;B.add(H)}};
-  const rest=()=>{free=false;clear();bike.nimm?.(false);if(pipe_)pipe_.visible=true;hips.rotation.x=lean*.4;nod(lean);hd.rotation.set(.1+lean*.15,0,0);hips.position.set(0,hy,hz);for(const a of arms){const[S,E,H]=a.rest;lie(a.ua,S.x,S.y,S.z,E.x,E.y,E.z,a.pole);lie(a.la,E.x,E.y,E.z,H.x,H.y,H.z,a.pole);a.grip.scale.setScalar(1);a.grip.position.set(a.hx,hand[1],hand[2]);if(a.H)a.H.visible=false}};
+  const rest=()=>{free=false;clear();bike.nimm?.(false);if(pipe_)pipe_.visible=true;hips.rotation.set(lean*.4,0,0);hips.scale.setScalar(1);torso.rotation.set(0,0,0);nod(lean);for(const l of legs)l.ft.rotation.set(0,0,0);hd.rotation.set(.1+lean*.15,0,0);hips.position.set(0,hy,hz);for(const a of arms){const[S,E,H]=a.rest;lie(a.ua,S.x,S.y,S.z,E.x,E.y,E.z,a.pole);lie(a.la,E.x,E.y,E.z,H.x,H.y,H.z,a.pole);a.grip.scale.setScalar(1);a.grip.position.set(a.hx,hand[1],hand[2]);if(a.H)a.H.visible=false}};
   const hush=()=>{mood=next='';if(free)rest()};
   const act=dt=>{const E=EMOTES[mood];mt+=dt;if(mt<0)return;
     if(mt>=E.len){mood=next;next='';mt=0;if(!mood)hush();return}
@@ -226,36 +226,49 @@ const schritte=function*(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})
     if(fx&&fx.of!==E.fx)clear();if(E.fx){if(!fx){fx={of:E.fx,o:E.fx.make(koerper)};B.add(fx.o)}E.fx.step(fx.o,mt,w,arms.map(a=>a.H.position),hd,koerper)}};
   hd.userData.k=HEAD;
   /* ================= Aufsteigen =================
-     Alle Punkte im Maß des Fahrers: x nach links, z nach vorn, das Rad steht in der Mitte. Die Kurbel steht still, das rechte Pedal vorn oben */
-  let auf=null,umher=0;const boden=-lift/k+.052,_f=new V3(),_k=new V3(),_w=new V3(),STAND=.9,
-   weg=(u,l,out)=>{let i=0;while(i<l.length-2&&u>l[i+1][0])i++;const a=l[i],q=l[i+1],t=smooth(u,a[0],q[0]);return out.set(mix(a[1],q[1],t),mix(a[2],q[2],t),mix(a[3],q[3],t))}, // Stationen [Sekunde, x, y, z]
-   HUEFTE=[[0,.31,.925,.24],[.5,.3,.905,.17],[1.35,.08,.91,.03],[1.7,0,.885,.0]],
-   RECHTS=[[.45,.235,0,.12],[.8,.2,.5,-.5],[1.1,.02,.98,-.74],[1.38,-.2,.72,-.4],[1.7,-.21,0,.02]],
-   LINKS=[[0,.4,0,.25],[.9,.4,0,.25],[1,.36,.0,.08],[1.25,.24,0,.04]];
-  const bein=(l,hx,y,z,fx,fy,fz,tip,px,py,pz)=>{const c=Math.cos(tip),n=Math.sin(tip),oy=.052*c+.076*n,oz=.052*n-.076*c;
-   _w.set(fx-hx,fy+oy-y,fz+oz-z);const L=_w.length(),q=Math.min(TH*1.996,L),h=Math.sqrt(Math.max(0,TH*TH-q*q/4));_w.divideScalar(L);_k.set(px,py,pz);_k.addScaledVector(_w,-_k.dot(_w)).normalize();
-   const ax=hx+_w.x*q,ay=y+_w.y*q,az=z+_w.z*q,kx=hx+_w.x*q/2+_k.x*h,ky=y+_w.y*q/2+_k.y*h,kz=z+_w.z*q/2+_k.z*h;
-   lie(l.th,hx,y,z,kx,ky,kz,_f.copy(_k));lie(l.sh,kx,ky,kz,ax,ay,az,_f);l.ft.position.set(ax,ay-oy,az-oz);l.ft.rotation.x=tip};
-  const steige=(dt,v,cad)=>{const u=auf,sitzt=smooth(u,2.1,2.8),tritt=smooth(u,1.75,2.1);umher+=dt;
-   if(u<=AUFSTIEG.bereit)ph=STAND;else ph+=cad/60*TAU*dt;for(const w of wheels)w.rotation.x+=v*dt/(AXLE*kw);b.rotation.z=Math.sin(ph)*.016*sitzt;
-   weg(u,HUEFTE,_n);const ruhe=1-smooth(u,.1,.6),wippe=.006*Math.sin(umher*1.7)*ruhe,X=mix(_n.x+.012*Math.sin(umher*.6)*ruhe,0,sitzt),Y=mix(_n.y,hy,sitzt),Z=mix(_n.z,hz,sitzt);
-   // Rumpf: im Stand aufrecht, beim Beinschwung über den Lenker gebeugt
-   const up=(.6-.2*smooth(u,.2,.7)+.14*smooth(u,1.2,1.8))*(1-sitzt)+wippe,L=lean-up,c=Math.cos(L),i=Math.sin(L);
-   hips.position.set(X,Y,Z);hips.rotation.x=lean*.4-up*.6;torso.rotation.x=L;torso.position.set(X,Y,Z);hd.position.set(X,Y+.563*c-.57*i,Z+.563*i+.57*c);
-   const um=ruhe*(.5+.5*Math.sin(umher*.45)); // schaut mal zur Kamera, mal den anderen hinterher
-   hd.rotation.set(.1+lean*.15-up*.42*(1-.2*ruhe),mix(-.5,.45,smooth(um,.3,.7))*ruhe,0);
-   for(const a of arms){const s=a.s,sx=X+a.sx,sy=Y+a.ry*c-a.rz*i,sz=Z+a.ry*i+a.rz*c;
-    const lose=s<0?1-smooth(u,.15,1.45):0; // die rechte Hand liegt erst an der Hüfte
-    _h.set(a.hx,a.wy,a.wz);_o.copy(a.pole);facing(_q0,[0,-.3,1],[0,-1,0]);
-    if(lose){_h.lerp(_f.set(X+s*.2,Y+.1,Z-.02),lose);_o.lerp(_f.set(s*1,-.1,-.75),lose);facing(_qa,[-s*.45,-.45,.6],[-s*1,0,-.3]);_q0.slerp(_qa,lose)}
-    _n.set(_h.x-sx,_h.y-sy,_h.z-sz);const d=_n.length(),e=Math.min(d,UA*1.99);_n.divideScalar(d);if(d>e)_h.set(sx,sy,sz).addScaledVector(_n,e);
+     Alle Punkte im Maß des Fahrers und aufrecht gedacht: x nach links, y ab dem Boden, z nach vorn, das Rad steht in der Mitte. Beim Aufsteigen kippt er das Rad zu sich (k), danach rechnet insRad alles ins gekippte Rad um.
+     Die Werte sind so gesucht, dass Schenkel, Wade, Schuh und Becken an Sattel, Rahmen, Lenker und Hinterrad vorbeikommen und die Arme reichen. Wer eine Station ändert, sieht sich den Schwung danach von hinten an */
+  let auf=null,umher=0;const boden=lift/k,_f=new V3(),_k=new V3(),_w=new V3(),_u=new V3(),_qb=new T.Quaternion(),_qt=new T.Quaternion(),_qk=new T.Quaternion(),_qf=new T.Quaternion(),_eu=new T.Euler(0,0,0,'YZX'),STAND=.9,um_=o.pose==='tief'||o.pose==='aero', // Unterlenker und Auflieger erreicht er im Stehen nicht, da fasst er erst an die Bremsgriffe und greift beim Hinsetzen um
+   ZEIT=[0,.6,1,1.3,1.6,1.9,2.2,2.6],WEG={ // je Station: Hüfte, Becken und Rumpf (Neigung, Drehung, Kippen), Kippen des Rads, rechter Fuß mit Neigung und Drehung, linker Fuß, Richtung des rechten Knies
+   hx:[.4,.42,.434,.481,.343,.211,.101,.057],hy:[.925,.927,.962,.992,1.02,.997,.962,.947],hz:[-.014,.017,.123,.108,.044,.039,.021,.003],
+   bp:[-.316,-.181,.068,.461,.301,.038,-.097,-.155],by:[-.101,-.055,-.078,-.41,-.155,.041,.017,0],br:[.142,.118,-.119,-.47,-.435,-.258,-.042,.034],
+   tp:[-.323,-.328,-.12,.257,.1,-.162,-.294,-.337],ty:[-.38,-.308,-.063,-.119,-.023,.028,.007,-.002],tr:[.206,.318,.066,-.263,-.232,-.075,.001,-.002],
+   k:[.034,.069,.136,.15,.239,.201,.128,.084],
+   fx:[.298,.319,.365,.216,-.028,-.213,-.229,-.057],fy:[0,0,.368,.927,1.034,.667,.385,.382],fz:[-.025,-.116,-.52,-.755,-.645,-.396,-.061,.103],
+   ft:[-.028,.208,.801,1.115,1.042,.488,.134,.05],fw:[-.203,-.097,.021,.178,.176,.02,-.006,-.002],
+   lx:[.46,.46,.46,.46,.42,.368,.34,.32],ly:[0,0,0,0,.022,.012,.003,0],lz:[.125,.125,.125,.125,.118,.1,.081,.06],
+   px:[.004,-.027,-.18,-.498,-.702,-.509,-.303,-.117],py:[.027,-.091,-.562,-.553,-.744,-.299,.111,.033],pz:[1.003,.998,.946,.828,.637,.917,1.013,1.007]},
+   spur=(l,u)=>{const n=ZEIT.length;if(u<=0)return l[0];if(u>=ZEIT[n-1])return l[n-1];let i=0;while(u>ZEIT[i+1])i++; // weich durch alle Stationen, ohne an jeder anzuhalten und ohne Überschwingen
+    const g=j=>(l[j+1]-l[j])/(ZEIT[j+1]-ZEIT[j]),m=j=>{if(j<=0||j>=n-1)return 0;const a=g(j-1),b=g(j);if(a*b<=0)return 0;const p=ZEIT[j]-ZEIT[j-1],q=ZEIT[j+1]-ZEIT[j];return 3*(p+q)/((2*q+p)/a+(q+2*p)/b)};
+    const h=ZEIT[i+1]-ZEIT[i],t=(u-ZEIT[i])/h,t2=t*t,t3=t2*t;return(2*t3-3*t2+1)*l[i]+(t3-2*t2+t)*m(i)*h+(3*t2-2*t3)*l[i+1]+(t3-t2)*m(i+1)*h},
+   insRad=v=>{v.y+=boden;v.applyQuaternion(_qk);v.y-=boden;return v},dreh=(q,x,y,z)=>q.setFromEuler(_eu.set(x,y,z)).premultiply(_qk);
+  const bein=(l,hx,y,z,fuss,px,py,pz)=>{const q=l.ft.quaternion;_o.set(0,.052,-.076).applyQuaternion(q);
+   _w.copy(fuss).add(_o);_w.x-=hx;_w.y-=y;_w.z-=z;const L=_w.length(),e=Math.min(TH*1.996,L),h=Math.sqrt(Math.max(0,TH*TH-e*e/4));_w.divideScalar(L);_k.set(px,py,pz);_k.addScaledVector(_w,-_k.dot(_w)).normalize();
+   const ax=hx+_w.x*e,ay=y+_w.y*e,az=z+_w.z*e,kx=hx+_w.x*e/2+_k.x*h,ky=y+_w.y*e/2+_k.y*h,kz=z+_w.z*e/2+_k.z*h;
+   lie(l.th,hx,y,z,kx,ky,kz,_f.copy(_k));lie(l.sh,kx,ky,kz,ax,ay,az,_f);l.ft.position.set(ax-_o.x,ay-_o.y,az-_o.z)};
+  const steige=(dt,v,cad)=>{const u=auf,w=n=>spur(WEG[n],u),sitzt=smooth(u,AUFSTIEG.bereit,AUFSTIEG.ende),frei=1-sitzt,tritt=smooth(u,2.35,2.6),ruhe=1-smooth(u,.05,.5);umher+=dt;
+   if(u<=AUFSTIEG.bereit)ph=STAND;else ph+=cad/60*TAU*dt;for(const w of wheels)w.rotation.x+=v*dt/(AXLE*kw);
+   const kipp=w('k')*frei+.006*Math.sin(umher*.9)*ruhe;b.rotation.z=Math.sin(ph)*.016*sitzt-kipp;_qk.setFromAxisAngle(FRONT,kipp);
+   // Becken und Rumpf. Im Stand atmet er und verlagert das Gewicht. Das Becken wird etwas schmaler, damit die Hose nicht durchs Trikot sticht, wenn sich beide gegeneinander drehen
+   const P=_u.set(w('hx')+.01*Math.sin(umher*.6)*ruhe,w('hy')-.004*(1+Math.sin(umher*1.2))*ruhe,w('hz'));P.y-=boden;insRad(P);const X=mix(P.x,0,sitzt),Y=mix(P.y,hy,sitzt),Z=mix(P.z,hz,sitzt),atem=.008*Math.sin(umher*1.7)*ruhe;
+   dreh(_qb,mix(w('bp'),lean*.4,sitzt),w('by')*frei,w('br')*frei);dreh(_qt,mix(w('tp')+atem,lean,sitzt),w('ty')*frei,w('tr')*frei);
+   hips.position.set(X,Y,Z);hips.quaternion.copy(_qb);hips.scale.set(1-.05*frei,1-.05*frei,1-.08*frei);torso.position.set(X,Y,Z);torso.quaternion.copy(_qt);hd.position.set(0,.563,.57).applyQuaternion(_qt).add(torso.position);
+   const um=.5+.5*Math.sin(umher*.45),zu=1-smooth(u,0,.45); // schaut mal zur Kamera, mal den anderen hinterher, beim Aufsteigen kurz auf das Rad
+   dreh(hd.quaternion,mix(-.1+.22*gauss(u,1.1,.5),.1+lean*.15,sitzt),mix(-.5,.45,smooth(um,.3,.7))*zu-.12*gauss(u,1.1,.4),w('tr')*.45*frei);
+   for(const a of arms){const s=a.s;_n.set(a.sx,a.ry,a.rz).applyQuaternion(_qt).add(torso.position);const sx=_n.x,sy=_n.y,sz=_n.z,
+     lose=s<0?1-smooth(u,.1,.6):0; // die rechte Hand liegt erst auf dem Sattel und greift dann an den Lenker
+    _h.set(a.hx,a.wy,a.wz);_o.copy(a.pole);facing(_q0,[0,-.3,1],[0,-1,0]);const griff=um_?1-smooth(u,3,3.36):0;if(griff){_h.lerp(_f.set(s*.216,1.026,.49),griff);_o.lerp(_f.set(s*.62,-.7,-.3),griff)}
+    if(lose){_h.lerp(_f.set(.088,.958,-.2),lose);_h.y+=.07*Math.sin(PI*lose);_o.lerp(_f.set(-.35,-.3,-1),lose);facing(_qa,[-1,-.12,-.12],[-.12,-1,0]);_q0.slerp(_qa,lose)}
+    _n.set(_h.x-sx,_h.y-sy,_h.z-sz);const d=_n.length(),e=Math.min(d,UA*1.99);_n.divideScalar(d);if(d>e&&lose)_h.set(sx,sy,sz).addScaledVector(_n,e);
     _o.addScaledVector(_n,-_o.dot(_n)).normalize();const be=Math.sqrt(Math.max(.0004,UA*UA-e*e/4)),ex=(sx+_h.x)/2+_o.x*be,ey=(sy+_h.y)/2+_o.y*be,ez=(sz+_h.z)/2+_o.z*be;
     lie(a.ua,sx,sy,sz,ex,ey,ez,_o);lie(a.la,ex,ey,ez,_h.x,_h.y,_h.z,_o);
-    const frei=lose>.01;a.grip.scale.setScalar(frei?1e-4:1);if(frei)a.grip.position.copy(_h);else a.grip.position.set(a.hx,hand[1],hand[2]);a.H.visible=frei;a.H.position.copy(_h);a.H.quaternion.copy(_q0);a.open.visible=frei;a.fist.visible=a.up.visible=false;for(const q in a.held)a.held[q].visible=false}
+    const los=lose>.01||griff>.01;a.grip.scale.setScalar(los?1e-4:1);if(los)a.grip.position.copy(_h);else a.grip.position.set(a.hx,hand[1],hand[2]);a.H.visible=los;a.H.position.copy(_h);a.H.quaternion.copy(_q0);a.open.visible=lose>.12;a.fist.visible=los&&lose<=.12;a.up.visible=false;for(const q in a.held)a.held[q].visible=false}
    for(const l of legs){const s=l.s,a=ph+(s>0?PI:0),k_=s>0?sitzt:tritt,tip=.13+Math.sin(a+.6)*.18;
-    if(s>0)weg(u,LINKS,_n);else weg(u,RECHTS,_n);const hoch=_n.y,dreh=s<0?smooth(hoch,.1,.6)*.95:0,schritt=s>0?.05*gauss(u,1.07,.1):0;
-    const fx=mix(_n.x,l.x,k_),fy=mix(boden+hoch+schritt,BB+Math.cos(a)*.17+.04,k_)+(k_*(1-k_))*.25,fz=mix(_n.z,Math.sin(a)*.17-.03,k_),off=smooth(hoch,.2,.7);
-    bein(l,X+l.hx,Y,Z,fx,fy,fz,mix(dreh,tip,k_),s*(.12+.6*off)*(1-k_),-1.1*off,1);l.cr.rotation.x=a}};
+    if(s>0){_n.set(w('lx'),w('ly'),w('lz'));dreh(_qf,0,.15,0)}else{_n.set(w('fx'),w('fy'),w('fz'));dreh(_qf,w('ft'),w('fw'),0)}
+    _n.y+=.052-boden;insRad(_n);_n.lerp(_f.set(l.x,BB+Math.cos(a)*.17+.04,Math.sin(a)*.17-.03),k_);_n.y+=k_*(1-k_)*(s>0?.25:0);
+    l.ft.quaternion.copy(_qf).slerp(_qa.setFromAxisAngle(_x.set(1,0,0),tip),k_);
+    if(s>0)_f.set(.12*frei,0,1);else _f.set(w('px'),w('py'),w('pz')).lerp(_k.set(-.03,0,1),sitzt);_f.applyQuaternion(_qk);const px=_f.x,py=_f.y,pz=_f.z;
+    _h.set(l.hx,0,0).applyQuaternion(_qb).add(hips.position);bein(l,_h.x,_h.y,_h.z,_n,px,py,pz);l.cr.rotation.x=a}};
   /* Für alles, was an der Figur hängt (Hut, Möwe, Flossen, Seil): koerper sind die Knochen, wiege schwankt im Tritt, k ist die Größe. hand legt in v ab, wo die Faust gerade ist, in der Welt */
   return{g,own:bike.own,hush,koerper,wiege:b,k,hand(s,v){const a=arms.find(a=>a.s===s),q=a.H?.visible?a.H:a.grip;q.updateWorldMatrix(true,false);return q===a.H?q.localToWorld(v.set(0,.066,.024)):v.setFromMatrixPosition(q.matrixWorld)},
    get busy(){return mood},get zeigt(){return!!mood&&!EMOTES[mood].still}, // zeigt: ein Emote, zu dem die Kamera schwenkt. Trinken und Essen gehören nicht dazu
