@@ -52,7 +52,7 @@ for(let i=0;i<420;i++){const x=8900+rnd()*430,z=-6830+rnd()*200;if(!blocks.some(
 
 /* ================= Bauen ================= */
 const build=function*(){
- const{std,tex,paint,merge,tint,watch,glowM,night,strip,place,bulbM,poolM,join}=kit();
+ const{std,tex,paint,merge,dicht,tint,watch,glowM,night,strip,place,bulbM,poolM,join}=kit();
  /* Vier Bilder: Glasfassade, Hausfassade, Fachwerk, dazu je ein Nachtbild mit erleuchteten Fenstern */
  const wand=(w,h,f)=>{const t=tex(paint(w,h,g=>f(g,0))),n=tex(paint(w/2,h/2,g=>{g.scale(.5,.5);g.fillStyle='#000';g.fillRect(0,0,w,h);f(g,1)}));return[t,n]};
  const wuerfel=(i,j,k=1)=>{const v=Math.sin(i*127.1+j*311.7+k*74.7)*43758.5;return v-Math.floor(v)};
@@ -187,6 +187,6 @@ const build=function*(){
  /* Ausflugsschiffe */
  for(const[x,o,k]of[[9420,-20,1],[9930,16,1.15],[10260,-24,.9]]){const z=MZ+o,p=[];for(let i=0;i<=8;i++){const t=i/8;p.push([-17+34*t,3*Math.sqrt(Math.min(1,(1-t)*4.5))])}const q=[...p,...p.slice(0,-1).reverse().map(a=>[a[0],-a[1]])];const g=[[prisma(q,2.3,0,-.5,0),'#f4f4f0'],[prisma(q,.25,0,1.8,0),'#3f7f9a'],[kiste(22,2.3,4.6,-3,2,0),'#ffffff'],[kiste(21,1.1,4.7,-3,2.7,0),'#3a4a54'],[kiste(23,.2,5,-3,4.3,0),'#e8e8e4'],[kiste(3.4,2.1,3.2,5,4.4,0),'#f4f4f0']];for(const[e,c]of g)put(3,tint(e.scale(k,k,k).translate(x,0,z),c))}yield;
 
- for(const[key,h]of heaps){for(let k=0;k<mats.length;k++){if(!h[k].length)continue;const g=merge(h[k]);g.computeBoundingSphere();const m=new T.Mesh(g,mats[k]),q=g.boundingSphere;m.castShadow=k<5&&(key!=='fern'||k===0);m.receiveShadow=true;S.add(m);watch(m,q.center.x,q.center.z,q.radius,key==='fern'?4300:k===5?900:k===6?430:k===3?1800:2300);yield}}};
+ for(const[key,h]of heaps){for(let k=0;k<mats.length;k++){if(!h[k].length)continue;const g=merge(h[k]);g.computeBoundingSphere();yield;dicht(g);const m=new T.Mesh(g,mats[k]),q=g.boundingSphere;m.castShadow=k<5&&(key!=='fern'||k===0);m.receiveShadow=true;S.add(m);watch(m,q.center.x,q.center.z,q.radius,key==='fern'?4300:k===5?900:k===6?430:k===3?1800:2300);yield}}};
 let begun=false;
 return{x:mid.x,z:mid.z,paved,built,lots,get begun(){return begun},build:()=>{begun=true;return build()}}};

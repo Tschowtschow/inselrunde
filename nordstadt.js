@@ -49,7 +49,7 @@ const built=(x,z,r)=>paved(x,z)>.35||x>3900&&x<4800&&z<-5440&&z>-5960&&(Math.hyp
 /* ================= Bauen ================= */
 const boats=[];
 const build=function*(){
- const{std,tex,paint,grain,merge,tint,strip,place,watch,bow,glowM,bulbM,poolM,water,night}=kit();
+ const{std,tex,paint,grain,merge,dicht,tint,strip,place,watch,bow,glowM,bulbM,poolM,water,night}=kit();
  const AT=2048,HT=1024,at_={},put=(k,x,y,w,h)=>at_[k]=[x/AT,1-(y+h)/HT,(x+w)/AT,1-y/HT];
  const atlas=tex(paint(AT,HT,(g,W,H)=>{const box=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)},glass=(x,y,w,h,a,b)=>{const q=g.createLinearGradient(x,y,x+w*.5,y+h);q.addColorStop(0,a);q.addColorStop(1,b);g.fillStyle=q;g.fillRect(x,y,w,h)};box('#e8e4da',0,0,W,H);
   // Sprossenfenster mit weißem Rahmen, 1,5 × 1,75 m
@@ -185,7 +185,7 @@ const build=function*(){
   place([[tint(new T.SphereGeometry(.075,7,5),'#ffedc0'),vc]],dots,false,260,200);place([[new T.SphereGeometry(.1,7,5),bulbM]],dots,false,420,200)}
  yield;
  const mat=map=>std(0xffffff,{map,vertexColors:true,roughness:.92}),mats=[mat(plankT),std(0xffffff,{map:atlas,vertexColors:true,roughness:.55,emissiveMap:nightT,emissive:0xffffff,emissiveIntensity:0}),std(0xffffff,{map:shingT,vertexColors:true,roughness:.85,side:T.DoubleSide}),std(0xffffff,{vertexColors:true,roughness:.8,side:T.DoubleSide}),mat(brickT)];glowM.push(mats[1]);mats[1].emissiveIntensity=night()*.95;
- for(const h of heaps.values()){yield;h.forEach((b,i)=>{if(!b.p.length)return;const g=new T.BufferGeometry();for(const[k,v,n]of[['position','p',3],['normal','n',3],['uv','u',2],['color','c',3]])g.setAttribute(k,new T.Float32BufferAttribute(b[v],n));g.computeBoundingSphere();const m=new T.Mesh(g,mats[i]),q=g.boundingSphere;m.castShadow=i!==1;m.receiveShadow=true;S.add(m);watch(m,q.center.x,q.center.z,q.radius,i===3?600:i===1?1500:3200)})}};
+ for(const h of heaps.values()){yield;h.forEach((b,i)=>{if(!b.p.length)return;const g=new T.BufferGeometry();for(const[k,v,n]of[['position','p',3],['normal','n',3],['uv','u',2],['color','c',3]])g.setAttribute(k,new T.Float32BufferAttribute(b[v],n));g.computeBoundingSphere();dicht(g);const m=new T.Mesh(g,mats[i]),q=g.boundingSphere;m.castShadow=i!==1;m.receiveShadow=true;S.add(m);watch(m,q.center.x,q.center.z,q.radius,i===3?600:i===1?1500:3200)})}};
 const tick=(now,e)=>{if(boats.length&&Math.hypot(e.x-mid.x,e.z-mid.z)<600)for(const{m,p}of boats){m.position.y=pond.y+Math.sin(now*.9+p)*.06;m.rotation.z=Math.sin(now*.75+p*2)*.022;m.rotation.x=Math.sin(now*.6+p)*.008}};
 let begun=false;
 return{x:mid.x,z:mid.z,quarter,paved,built,lots,walks,seats,chats,cafes,tick,get begun(){return begun},build:()=>{begun=true;return build()}}};
