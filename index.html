@@ -2092,11 +2092,13 @@ const recast=b=>{if(b.body&&!shed(b))return;const l=FUND.filter(q=>!q.on).sort((
  const kit=freeKit();q.shirt.map=trikots.texture(...kit);q.kit=kit;wearBody(b,q)};
 const bot=()=>{const q=shape(FUND.length%2>0);FUND.push(q);const b={name:'',d:0,x:0,v:6};wearBody(b,q);return b};
 const BOTS=Array.from({length:12},bot);
-const SPARE=12; // so viele Körper warten zusätzlich
+const SPARE=leistung.geraet.handy||leistung.geraet.tablet?12:20; // so viele Körper warten zusätzlich. Auf Handys weniger, jeder braucht gut 2 MB Speicher
+/* Füllt den Fundus schon auf dem Ladebildschirm, damit beim Fahren niemand gebaut werden muss */
+const fuelle=async()=>{while(FUND.length<BOTS.length+SPARE){const q=shape(FUND.length%2>0,{ph:Math.random()*6});FUND.push(q);R.initTexture(q.shirt.map);await new Promise(ok=>setTimeout(ok))}};
 let sewT=0,naht=null; // naht: der Körper, der gerade in kleinen Schritten entsteht
 const tailor=dt=>{ // Fundus auffüllen und in Ruhe erneuern, höchstens ein Körper je .6 Sekunden
  if(naht){const t=performance.now();do{const q=naht.next();if(q.done){naht=null;const neu=q.value;if(FUND.length<BOTS.length+COME.length+SPARE)FUND.push(neu);else{const i=FUND.findIndex(q=>!q.on&&q.at);if(i<0)drop(neu.r.g);else{const old=FUND[i];FUND[i]=neu;drop(old.r.g)}}return}}while(performance.now()-t<1.5);return}
- const calm=lobby||paused,full=FUND.length>=BOTS.length+COME.length+SPARE;if((sewT+=dt)<(calm?.6:20)||!calm&&(full||Fein.detail<3&&FUND.some(q=>!q.on)))return;sewT=0; // auf langsamen Geräten beim Fahren nur im Notfall, denn das Bauen ruckelt
+ const calm=lobby||paused,full=FUND.length>=BOTS.length+COME.length+SPARE;if((sewT+=dt)<(calm?.6:20)||!calm&&FUND.some(q=>!q.on))return;sewT=0; // beim Fahren nur im Notfall, denn das Bauen ruckelt
  if(calm&&cfg.jochen&&career?.bau())return;
  const more={ph:Math.random()*6}; // die Zufallszahlen der Welt nicht verbrauchen
  const old=full&&FUND.find(q=>!q.on&&q.at);if(!full||old)naht=shapeG(full?old.woman:FUND.length%2>0,more)};
@@ -2996,11 +2998,13 @@ for(const n of['pointerup','pointercancel'])box.addEventListener(n,()=>drag=0);
 $('bGarage').onclick=fromMenu(()=>openGarage());
 /* Alle Materialien vorab übersetzen. Die Grafikkarte macht das nebenher, beim ersten Bild würde sie alles auf einmal verlangen */
 detailTo();tick(0);
-/* Zuerst nur, was auf der Startseite zu sehen ist. Der Rest folgt in kleinen Stücken, während das Menü schon da ist */
+await fuelle();
+/* Zuerst, was auf der Startseite zu sehen ist, dann alles Übrige. So muss beim Fahren kaum noch etwas übersetzt werden */
 const tB=performance.now(),nachher=new Map(),jetzt_=[];S.traverseVisible(o=>{if(o.material)jetzt_.push(o)});{const da=new Set(jetzt_);S.traverse(o=>{if(!o.material||da.has(o))return;const k=[o.material].flat().map(m=>m.id)+(o.isInstancedMesh?'i'+!!o.instanceColor:o.isSkinnedMesh?'h':'');if(!nachher.has(k))nachher.set(k,o)})}
 const satz=l=>({traverse:f=>l.forEach(f),traverseVisible(){}});
 await Promise.race([R.compileAsync(satz(jetzt_),C,S),new Promise(ok=>setTimeout(ok,6000))]).catch(e=>leistung.notiere('Material',e));
-{const l=[...nachher.values()],weiter=()=>{const t=performance.now();while(l.length&&performance.now()-t<5)R.compile(satz(l.splice(0,1)),C,S);if(l.length)setTimeout(weiter,30)};setTimeout(weiter,300)}
+for(const l=[...nachher.values()];l.length;){const t=performance.now();while(l.length&&performance.now()-t<12)R.compile(satz(l.splice(0,1)),C,S);await new Promise(ok=>setTimeout(ok))}
+await Promise.race([R.compileAsync(satz([...nachher.values()]),C,S),new Promise(ok=>setTimeout(ok,12000))]).catch(e=>leistung.notiere('Material',e));
 built_=true;leistung.startzeit=performance.now();Object.assign(leistung.teile,{laden:tA,bauen:tB-tA,grafik:performance.now()-tB});
 $('load').remove();requestAnimationFrame(loop);
 };
