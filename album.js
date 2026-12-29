@@ -24,6 +24,7 @@ const has=id=>Object.hasOwn(st.found,id),picture=id=>{try{return JSON.parse(loca
 
 /* ================= Foto ================= */
 const cam=new T.PerspectiveCamera(42,1.5,.1,30000),view=new T.Vector4(),W=288,H=192,BIG=960;
+cam.layers.enable(1); // was für die Fahrt gerade hinter Hügeln liegt, kann auf dem Foto zu sehen sein, siehe sicht.js
 const press=async(pic,w,q)=>{const c=Object.assign(document.createElement('canvas'),{width:w,height:Math.round(w/1.5)});c.getContext('2d').drawImage(pic,0,0,c.width,c.height);
  const as=type=>new Promise(ok=>c.toBlob(ok,type,q));const b=await as('image/webp');return b?.type==='image/webp'?b:as('image/jpeg')}; // Safari kann kein WebP schreiben
 const pack=async pic=>{const b=await press(pic,W,.7),big=await press(pic,Math.min(BIG,pic.width),.82);pic.close();if(!b)return null;
