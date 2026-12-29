@@ -1988,13 +1988,13 @@ const lagern=function*(x0,z0,weite,n,r,innen,wege=[]){const viel=Fein.detail,L={
   frei=(x,z,k)=>innen(x,z)&&away(x,z)>7.5+k*1.7&&free(x,z,k*1.6+3)&&!signs.some(m=>Math.hypot(m.x-x,m.z-z)<m.r+k)&&!(mainstadt&&mainstadt.built(x,z,6)),
   leg=(art,x,z,k,c,tief)=>{if(!frei(x,z,k))return;const y=ground(x,z);if(y<3.2||wet(x,z,y))return;const t=Math.min(y,ground(x+k,z),ground(x-k,z),ground(x,z+k),ground(x,z-k));L[art].push({x,y:mix(y,t,.6)-k*tief,z,k,r:r()*6.28,c})};
  for(let i=0;i<n+wege.length;i++){if(i%6===5)yield;const e=wege[i-n],q=r(),q1=r(),w=r(),v=r()*(e?.8:1),d=e&&(q<.5?-1:1)*(13+q1*q1*60),b=e&&Math.sqrt(e.l),x=e?e.x-e.uz/b*d:x0+q*weite,z=e?e.z+e.ux/b*d:z0+q1*weite;if(!innen(x,z)||e&&e.y<3.4)continue;const y=ground(x,z);if(y<4)continue;const l=landAt(x,z,.5),g=l.natur.fels.geroell;alle++;if(FEUCHT.test(l.id))feucht++;if(w>g*1.25)continue;
-  const gx=(ground(x+8,z)-ground(x-8,z))/16,gz=(ground(x,z+8)-ground(x,z-8))/16,s=Math.hypot(gx,gz)||1e-6,ux=gx/s,uz=gz/s;if(s>1.25)continue; // zu steil, da hält nichts
+  const gx=(ground(x+8,z)-ground(x-8,z))/16,gz=(ground(x,z+8)-ground(x,z-8))/16,s=Math.hypot(gx,gz)||1e-6,ux=gx/s,uz=gz/s;if(s>1.25||v>.5&&snowy(x,z,y)>.6)continue; // zu steil, da hält nichts. Unter Schnee schaut nur noch die Hälfte heraus
   const wand=(ground(x+ux*42,z+uz*42)-y)/42,schutt=wand>.72&&s<.85,kopf=!schutt&&s>.24&&noise(x/130+7,z/130+3)>.42;if(!schutt&&!kopf&&v>.2&&(!e||v>.6))continue;
   const k=schutt?1+v*2.2:kopf?1.8+v*v*5.4:.8+v*4,c=farbe(x,z);leg(kopf&&r()<.7?'kopf':r()<.5?'platte':'block',x,z,k,c,.3);
   const um=(m,a,b,f)=>{for(let j=0;j<m;j++){const h=r()*6.28,d=k*(a+r()*b),ab=k*r()*f;leg(j<m*.4&&a<1.5?'platte':'block',x+Math.cos(h)*d-ux*ab,z+Math.sin(h)*d-uz*ab,k*(.22+r()*.3),c,.26)}};um(viel>2?2+r()*2.6|0:1,1.1,1.3,schutt?4:1.4);
   if(viel>1)for(let j=0,m=(viel>2?6:2)+(schutt&&viel>2?5:0);j<m;j++){const h=r()*6.28,d=k*(1.2+r()*2.4),ab=k*r()*(schutt?9:3.2),q=Math.min(.85,.12+k*(.05+r()*.12));leg('scherbe',x+Math.cos(h)*d-ux*ab,z+Math.sin(h)*d-uz*ab,q,c,.2)}}
  L.moos=feucht>alle*.5;return L},
- legen=(L,groesse)=>{const F=brocken[L.moos?'moos':'fels'],v=Fein.detail,w=[380,420,600,1300,1500][v],o=[],m=L.kopf.length%2?'block':'platte',a=m==='block'?'platte':'block';L[m].push(...L[a]);L[a]=[]; // je Waldstück nur eine mittlere Form, das spart Zeichenaufrufe
+ legen=(L,groesse)=>{const F=brocken[L.moos?'moos':'fels'],v=Fein.detail,w=[380,420,600,1200,1350][v],o=[],m=L.kopf.length%2?'block':'platte',a=m==='block'?'platte':'block';L[m].push(...L[a]);L[a]=[]; // je Waldstück nur eine mittlere Form, das spart Zeichenaufrufe
   for(const[f,s,weit,g]of[['kopf',v>1,w,groesse],['platte',v>1,w*.36,groesse],['block',v>1,w*.36,groesse],['scherbe',false,150,225],['kies',false,60,180]])if(L[f].length)o.push([F[f],L[f],s,weit,g]);return o};
 
 seed=526968603; // Naht
