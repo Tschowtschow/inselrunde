@@ -87,9 +87,11 @@ const begleiter=({cfg,ride,bots,work,slope,funk,leise,pfeifen,frei,stoert,leihen
  const any=l=>{let i;do i=Math.random()*l.length|0;while(l.length>1&&l[i]===last[l[0]]);last[l[0]]=l[i];return l[i]};
  const clamp=(v,a,z)=>Math.min(z,Math.max(a,v));
  const weg=()=>{if(b&&b.rival==='jochen')loslassen(b);b=null;phase=''};
- const reset=()=>{weg();plan=null;avg=hart=ruhe=0;pause=240};
+ let zwang=0; // jetzt(): so viele Sekunden fährt er mit, ohne dass es hart sein muss
+ const reset=()=>{weg();plan=null;avg=hart=ruhe=zwang=0;pause=240};
  /* Soll er jetzt da sein? */
  const wanted=dt=>{const w=work(),o=cfg.ftp;
+  if(zwang>0){if(b)zwang-=dt;return true}
   if(w){if(plan?.w!==w)plan={w,l:auswahl(bloecke(w))};let T=w.t;for(let i=0;i<w.i;i++)T+=w.plan.steps[i][0];
    return plan.l.some(([a,z])=>T>=a-6&&T<z-(b?0:25))}
   plan=null;const g=slope(ride.d);berg=g>=4;const hard=avg>=o*.95||g>=5&&avg>=o*.75;
@@ -99,7 +101,7 @@ const begleiter=({cfg,ride,bots,work,slope,funk,leise,pfeifen,frei,stoert,leihen
  function tick(dt,w){
   avg+=(w-avg)*Math.min(1,dt/15);
   if(b&&b.rival!=='jochen'){b=null;phase=''} // abgebogen oder neu gestartet: Der Platz ist wieder vergeben
-  if(cfg.jochen===false||ride.test||stoert())return weg();
+  if(cfg.jochen===false||ride.test&&!ride.probe||stoert())return weg();
   const da=wanted(dt);
   if(!b){if(!da||ride.v<3||!frei())return;b=leihen();if(!b)return;phase='kommt';t=ruhe=0;gruss=laut=false;b.d=ride.d-34;b.v=ride.v+1;b.x=.45;return}
   t+=dt;const gap=b.d+b.v*dt-ride.d;if(gap<-60)return weg(); // abgehängt. Du bist in diesem Schritt schon weitergerollt, er noch nicht
@@ -115,6 +117,6 @@ const begleiter=({cfg,ride,bots,work,slope,funk,leise,pfeifen,frei,stoert,leihen
    if(g>0&&g<5&&Math.abs(q.x-b.x)<.6)v=Math.min(v,Math.max(0,q.v+(g-2.6)*.5,b.v-3*dt))} // ist kein Platz, wartet er dahinter
   b.v=Math.max(0,v);b.d+=b.v*dt;b.x+=clamp(x-b.x,-.8*dt,.6*dt);
   if(fort&&((ende+=dt)>30||gap>9)){const q=b;b=null;phase='';loslassen(q,Math.max(avg*1.3,cfg.ftp*.9))}}
- return{tick,reset,get b(){return b},get phase(){return phase}}};
+ return{tick,reset,jetzt(){zwang=90},get b(){return b},get phase(){return phase}}};
 self.jochen={SPRUCH,cast,who,pfiff,coach,begleiter,bloecke,urteil};
 }

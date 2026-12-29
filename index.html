@@ -528,13 +528,13 @@ body.garage #hud{visibility:hidden}
 <script src="trikots.js?v=20270106a"></script>
 <script src="eastereggs.js?v=20270105b"></script>
 <script src="aufgaben.js?v=20270104c"></script>
-<script src="jochen.js?v=20270104c"></script>
+<script src="jochen.js?v=20270107a"></script>
 <script src="emotes.js?v=20270105b"></script>
 <script src="wetter.js?v=20270105b"></script>
 <script src="raeder.js?v=20270104c"></script>
 <script src="fahrer.js?v=20270107a"></script>
 <script src="radladen.js?v=20270104c"></script>
-<script src="album.js?v=20270104c"></script>
+<script src="album.js?v=20270107a"></script>
 <script src="publikum.js?v=20270104c"></script>
 <script src="nordstadt.js?v=20270104c"></script>
 <script src="bergwertung.js?v=20270104c"></script>
@@ -553,8 +553,8 @@ body.garage #hud{visibility:hidden}
 <script src="formkurve.js?v=20270104c"></script>
 <script src="leistungskurve.js?v=20270104c"></script>
 <script src="loeschen.js?v=20270104c"></script>
-<script src="karriere.js?v=20270107a"></script>
-<script src="ereignisse.js?v=20270104x"></script>
+<script src="karriere.js?v=20270108a"></script>
+<script src="ereignisse.js?v=20270107a"></script>
 <script src="treffen.js?v=20270104c"></script>
 <script src="freunde.js?v=20270104c"></script>
 <script src="workouts.js?v=20270104c"></script>
@@ -566,7 +566,8 @@ body.garage #hud{visibility:hidden}
 <script src="bedienung.js?v=20270104c"></script>
 <script src="tempogruppe.js?v=20270107a"></script>
 <script src="profis.js?v=20270106a"></script>
-<script src="crew.js?v=20270105d"></script>
+<script src="crew.js?v=20270107a"></script>
+<script src="testen.js?v=20270107a"></script>
 <script>
 {
 const $=i=>document.getElementById(i), T=self.THREE;
@@ -2331,11 +2332,11 @@ function duelTick(dt,w,was){ // was: deine Meter vor diesem Schritt
   if(q.state==='run'&&b.d>q.goal+120)return settleDuel(ride.d-b.d); // aufgegeben
   showDuel()}
 function settleDuel(lead){ // lead: Vorsprung in Metern im Ziel, negativ bei einer Niederlage
-  const{b,town,sum,secs}=duel,won=lead>=0,by=dec(Math.max(.1,Math.abs(lead)))+' m',k=track(),counts=live.trainer&&!ride.test;freed();chalkT=0;
+  const{b,town,sum,secs}=duel,won=lead>=0,by=dec(Math.max(.1,Math.abs(lead)))+' m',k=track(),counts=live.trainer&&!ride.test&&!ride.probe;freed();chalkT=0;
   if(secs>3){const old=wins.level[k]||cfg.ftp*1.5;wins.level[k]=Math.round(mix(old,clamp(sum/secs,100,k==='regler'?440:1500),.5))}
   if(!won){if(counts){wins.lost++;wins.row=0;save()}sound.ping('zweiter');b.r.emote('jubeln');return say(b.name+' gewinnt mit '+by+' Vorsprung. Beim nächsten Schild holst du dir die Revanche!',7000)}
   sound.ping('sieg');emote('jubeln');let t='Gewonnen! '+by+' vor '+b.name+' in '+town+'.';
-  if(!counts)t+=ride.test?' Testfahrt, zählt nicht.':' Belohnungen gibt es nur mit Trainer.';
+  if(!counts)t+=ride.test||ride.probe?' Testfahrt, zählt nicht.':' Belohnungen gibt es nur mit Trainer.';
   else{wins.won++;wins.row++;wins.top=Math.max(wins.top,wins.row);wins.towns[town]=(wins.towns[town]||0)+1;save();
     const c=konto.earn(50+Math.min(4,wins.row-1)*10,'Ortsschildsprint '+town);if(c)t+=' +'+c+' Münzen.';if(wins.row>1)t+=' '+wins.row+' Siege in Folge!';if(wins.won>=SHIRT&&konto.unlock('muster:sprint'))t+=' Fünf Siege, das Trikot „Ortsschild“ gehört dir!'}
   say(t,9000)}
@@ -2864,7 +2865,7 @@ const tick=dt=>{
   const goal=ruht?null:workTick(dt,cad)??holdTick(dt,cad);if(!ruht){const k=Math.min(1,dt/3);evenW+=(w-evenW)*k;evenK+=(1-evenK)*k}if(!live.trainer&&goal!==null)w=goal; // ohne Trainer fährt die Vorgabe mit
   if(!live.trainer&&w)w+=Math.sin(now/900)*4+Math.sin(now/370)*3;
   if(work&&!ruht)tally(dt,w);
-  tailor(dt);mannschaft?.bau(lobby||paused);profis?.bau(lobby||paused);
+  tailor(dt);tester?.tick();mannschaft?.bau(lobby||paused);profis?.bau(lobby||paused);
   if(!paused&&friends?.hold){ride.v=0;me.step(dt,0,0)} // an der Startlinie, siehe treffen.js
   else if(ruht&&(lobby?amRand:!paused)){ // am Straßenrand: Nur die anderen fahren
     if(los){los.t=Math.min(los.t+dt,AUFSTIEG.bereit);los.k=still?0:Math.min(.16,los.k+dt*.08);
@@ -2943,6 +2944,10 @@ const parade=dt=>{me.auf(null);finest?.step(dt,9);erg=false;simulate(0);shownW-=
   if(!queued&&!me.busy&&want_?.startsWith('emote:'))me.emote(want_.slice(6),.35);me.step(dt,0,0);if(!drag&&!still)spin-=dt*.18;
   const g=me.g;g.visible=true;g.position.set(0,0,0);g.rotation.set(0,spin,0)};
 const hitze=self.hitze({T,S,at,dirAt,clock:clock_,haze:HAZE,schweiss,meins:()=>R.domElement.height}),durst=self.durst({ride,ich:()=>me,bots:BOTS,seen,frei:b=>!held(b),bend});
+/* Testmenü für die Crew, liegt in testen.js. Fehlt die Datei, fehlt nur der Knopf */
+const tester=self.testen?.({ride,cfg,say,el:(...a)=>el(...a),events:()=>events,eggs:()=>eggs,profis:()=>profis,mannschaft:()=>mannschaft,powerups:()=>powerups,career:()=>career,durst,quiet:()=>quiet(),work:()=>work,paused:()=>paused,lobby:()=>lobby,anfahrt:()=>!!los,watt:()=>form.w,
+ emote:n=>emote(n),emoName:id=>self.emoteList.find(e=>e[0]===id)?.[1],sprint(){if(duel||course||work||!quiet())return'Passt gerade nicht: Es läuft schon etwas, oder du bist im Training.';
+  const n=nextBorder(ride.d+60,ride.d+8000),b=BOTS.filter(o=>Math.abs(o.d-ride.d)<60&&!o.r.busy&&!held(o))[0];if(!n)return'In den nächsten 8 km kommt kein Ortsschild.';if(!b)return'Gerade ist niemand in deiner Nähe.';challenge(b,n.d,n.town)}});
 let friends=null,eggs=null,garage=false,spin=-1.1,drag=0;
 /* Bildausschnitt: auf der Startseite Platz für die Knöpfe, beim Losfahren gleitet er in den der Fahrt */
 const blick=()=>{const w=innerWidth,h=innerHeight,wide=w>=700&&w>h||w>=900,s=lobby?1:los?1-smooth(los.t,0,1.6):0;if(garage)return;C.setViewOffset(w,h,w>=1080?-w*.015*s:0,h*mix(w<h?.13:.06,wide?0:.33,s),w,h);C.updateProjectionMatrix()};
@@ -3039,7 +3044,7 @@ pack=self.tempogruppe?.({T,S,C,cfg,save,ride,live,konto,el:(...a)=>el(...a),$,ri
 $('bTempo').hidden=$('bTempo2').hidden=!pack;$('bTempo').onclick=()=>pack.oeffne();$('bTempo2').onclick=fromMenu(()=>pack.oeffne());
 /* Profi-Teams liegen in profis.js, gezeichnet werden sie mit dem Werkzeug der Tempogruppe. Fehlt eine der Dateien, kommt niemand */
 profis=pack&&self.profis?.({T,S,C,cfg,ride,rider,werk:pack.werk,bots:BOTS,at,put,slope,push,bend,seitlich,say,Fein,tailM,farben:id=>trikots.stock(id),found:(id,o)=>album?.found(id,o),gegen:()=>COME.some(b=>b.on),
- bereit:()=>!!career&&quiet()&&!work?.test&&!ride.test&&!lobby&&!career.beside?.b&&!document.querySelector('dialog[open]'),gesperrt:()=>!!pack?.nah||!!career?.racing||!!friends?.busy,
+ bereit:()=>!!career&&quiet()&&!work?.test&&(!ride.test||ride.probe)&&!lobby&&!career.beside?.b&&!document.querySelector('dialog[open]'),gesperrt:()=>!!pack?.nah||!!career?.racing||!!friends?.busy,
  warm:l=>{for(const o of l)if(o.material.map)R.initTexture(o.material.map);R.compileAsync?.({traverse:f=>l.forEach(f),traverseVisible(){}},C,S).catch(()=>{})}, // Texturen und Materialien vorbereiten, damit das erste Bild nicht stockt
  ende:()=>course?course.len-30:way===roam?pathEnd()-60:1/0,schluss:()=>course?course.len:1/0,get lobby(){return lobby},get garage(){return garage},get vorn(){return faceCam>0}})||null;self.__sim.profis=profis;
 /* Mit Freunden fahren liegt in freunde.js. Fehlt die Datei, fährt man allein */
@@ -3056,7 +3061,7 @@ if(friends){const own=emote;emote=n=>{own(n);friends?.emote(n)}}self.__sim.frien
 if(self.crew){
  mannschaft=self.crew.unterwegs({ride,bots:BOTS,slope,push,seen,held,say,plain:b=>friends?.plain(b),release:b=>career?career.release(b):0,
   runde:()=>!course&&way!==roam?LEN:0,ende:()=>course?course.len-30:way===roam?pathEnd()-60:1/0,
-  frei:()=>!!career&&quiet()&&!work?.test&&!ride.test&&!lobby&&!career.beside?.b&&!document.querySelector('dialog[open]'),
+  frei:()=>!!career&&quiet()&&!work?.test&&(!ride.test||ride.probe)&&!lobby&&!career.beside?.b&&!document.querySelector('dialog[open]'),
   gesperrt:()=>!!pack?.nah||!!career?.racing||!!friends?.busy,ruhig:()=>!duel&&!self.turnOpen,online:()=>friends?.crew()||[],
   add:g=>S.add(g),warm:r=>{r.g.traverse(o=>{for(const m of[].concat(o.material||[]))if(m.map)R.initTexture(m.map)});R.compileAsync?.(r.g,C,S).catch(()=>{})}, // Texturen und Materialien vorbereiten, damit das erste Bild nicht stockt
   stelle:(r,d,x,dreh,v)=>{const s=Math.cos(dreh);put(r,d,x,bend(d,v)*s);r.g.rotation.y+=dreh;r.g.rotation.x*=s}});

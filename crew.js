@@ -72,14 +72,14 @@ function unterwegs(q){
  const braucht=(o,v,g)=>{const s=g/100,n=1/Math.hypot(1,s);return v*((o.kg+9)*9.81*(s*n+.004*n)+.6*o.cda*v*v)/.97};
  const tempo=(o,w,g)=>{let v=7;for(let i=0;i<40;i++)v=q.push(v,w,o.kg+9,g,o.cda,.6);return clamp(v,1.8,16)};
  const berg=()=>{let up=0;const h=Math.min(ride.d+3000,q.ende());for(let d=ride.d;d<h;d+=50)up+=Math.max(0,slope(d))*.5;return up>75?'berg':'flach'};
- const ruhe=()=>{phase='';b=p=f=null;pause=chance(300,660)};
+ const ruhe=()=>{phase='';b=p=f=null;zwang={};pause=chance(300,660)};
  const weg=()=>{if(b&&b.rival===id()){q.release(b);b.d=ride.d-999}if(p){p.r.g.visible=false;if(p.r.busy)p.r.hush()}ruhe()};
- const darf=o=>o.platz!==wer&&!getroffen.has(o.platz)&&!q.online().includes(o.platz)&&!bots.some(x=>x.name===o.name);
+ const darf=o=>(o.platz!==wer||zwang.selbst)&&!getroffen.has(o.platz)&&!q.online().includes(o.platz)&&!bots.some(x=>x.name===o.name);
  function reset(){if(phase)weg();for(const s of spaeter)s.r.g.visible=false;spaeter=[];getroffen=new Set();naht=null;pause=chance(150,330);
   plan=wer?figuren.filter(o=>Math.random()<.8).sort(()=>Math.random()-.5):[]}
  /* Modelle in kleinen Schritten bauen: auf der Startseite und in der Pause die nächsten beiden, unterwegs nur, wer gleich dran ist */
  function bau(ruhig){
-  if(!naht){const l=plan.filter(o=>o.platz!==wer&&!getroffen.has(o.platz)).slice(0,ruhig?2:pause<45?1:0),art=l.length&&berg(),o=l.find(o=>!o.modelle[radArt(o,art)]);if(!o)return;naht={o,n:radArt(o,art),g:bauer(o,art)}}
+  if(!naht){const l=plan.filter(o=>(o.platz!==wer||zwang.selbst)&&!getroffen.has(o.platz)).slice(0,ruhig?2:pause<45?1:0),art=l.length&&berg(),o=l.find(o=>!o.modelle[radArt(o,art)]);if(!o)return;naht={o,n:radArt(o,art),g:bauer(o,art)}}
   const at=performance.now();try{do{const s=naht.g.next();if(s.done){naht.o.modelle[naht.n]=s.value;q.add(s.value.g);q.warm(s.value);naht=null;return}}while(performance.now()-at<1.5)}
   catch(e){console.error('Crew:',e);plan=plan.filter(o=>o!==naht.o);naht=null}}
  const leihe=(r,d,x,v)=>{const m=bots.filter(o=>!o.own&&!o.weg&&!q.seen(o)&&!q.held(o)).sort((a,z)=>a.d-z.d)[0];if(!m)return false;q.plain(m);
@@ -141,6 +141,6 @@ function unterwegs(q){
  function male(dt,rock,zeigen){if(!p)return;const r=p.r,on=zeigen&&p.d-ride.d<SICHT&&p.d>0;r.g.visible=on;if(!on)return;q.stelle(r,p.d,p.x,p.dreh,p.v*rock);r.step(dt,p.v,p.dreh>2&&-slope(p.d)<-3?0:76)}
  return{tick,male,reset,bau,holds:x=>x===b&&phase!=='los'&&!!phase,get da(){return!!phase&&phase!=='los'},get schau(){return zeigt()?b.r:null},get neben(){return phase==='mit'||phase==='kommt'?b:null},
   reroute(d){if(p&&p.d>d||b&&b.d>d)weg();spaeter=[]},get stand(){return{phase,wer:f?.platz,b,p,t,kraft,pause,plan:plan.map(o=>o.platz),getroffen:[...getroffen],spaeter:spaeter.length}},
-  jetzt(platz,o={}){if(phase)weg();getroffen.delete(platz);zwang=o;const a=figuren.find(x=>x.platz===platz);plan=[a,...plan.filter(x=>x!==a)];pause=0;return!!a}}}; // für Tests, o: {gegen, wende, hinten}
+  jetzt(platz,o={}){if(phase)weg();getroffen.delete(platz);zwang=o;const a=figuren.find(x=>x.platz===platz);plan=[a,...plan.filter(x=>x!==a)];pause=0;return!!a}}}; // für Tests und testen.js, o: {gegen, wende, hinten, selbst}
 self.crew={stand:'2',PLATZ,auf,lade,kasten,waehle,unterwegs,figur,bauer,figuren,get bereit(){return laden},get offen(){return figuren.length>0},get wer(){return figuren.length?wer:''},get ich(){return figuren.find(f=>f.platz===wer)||null}};
 }
