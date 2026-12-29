@@ -1396,7 +1396,7 @@ let paintSky;{const q=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
   float zug=smoothstep(.34,.66,vn(k)*.75+vn(k*2.1+3.)*.25),grat=1.-abs(vn(k*3.1+f)*2.-1.),zack=1.-abs(vn(k*8.3+4.)*2.-1.);
   float h=.004+zug*(.022+.058*grat*(.8+.2*grat)+.017*(zack-.4)*grat+.006*vn(k*23.)+.0022*vn(k*61.))*(1.-.29*f);
   float da=smoothstep(h+w,h-w,n.y)*smoothstep(0.,.02,h-.004),fuss=smoothstep(-.004,h*.95+.006,n.y);
-  c=mix(c,mix(hz,far,(.30+.14*f)*(.3+.7*fuss)),da*mix(.0,1.,smoothstep(-.012,.012+.006*f,n.y)));}}
+  c=mix(c,mix(hz,far,(.30+.14*f)*(.3+.7*fuss)),da*smoothstep(-.004,.03,n.y));}}
  c=mix(c,hz,dunst*smoothstep(.36,.03,n.y)); // bei kurzer Sicht verschwinden Berge im Dunst statt vor blauem Himmel
  gl_FragColor=vec4(mix(c,hz,murk*smoothstep(1.3,.1,n.y)),max(0.,frei)*(1.-murk*.8));}` /* Alpha: wie klar der Himmel hier ist, das brauchen Mond und Sterne */}));
  const s=new T.Scene(),cam=new T.Camera(),g=new T.PMREMGenerator(R);let env=null;s.add(q);
@@ -1671,15 +1671,15 @@ const[rauschT,reliefT,bruchT]=(()=>{const n=256,N=n*n,r=dice(777),netz=(k,a,o)=>
    let m=0,d=0;for(const v of F)m+=v;m/=N;for(const v of F)d+=(v-m)**2;d=Math.sqrt(d/N)*4.4;return F.map(v=>clamp(.5+(v-m)/d,0,1))}, // immer Mitte .5 und gleich starke Ausschläge
   zellen=(m,warp,f)=>{const P=Float32Array.from({length:m*m*2},r);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const k=y*n+x,u=x/n*m+(warp?(warp[0][k]-.5)*.7:0),v=y/n*m+(warp?(warp[1][k]-.5)*.7:0),i=Math.floor(u),j=Math.floor(v);let a=9,b=9,c=0;
    for(let q=-1;q<2;q++)for(let p=-1;p<2;p++){const e=((j+q)%m+m)%m*m+((i+p)%m+m)%m,X=i+p+P[e*2]-u,Y=j+q+P[e*2+1]-v,d=X*X+Y*Y;if(d<a){b=a;a=d;c=e}else if(d<b)b=d}f(k,Math.sqrt(a),Math.sqrt(b),c)}},
-  daten=f=>{const d=new Uint8Array(N*4),c=[0,0,0,0];for(let k=0;k<N;k++){f(k,c);for(let q=0;q<4;q++)d[k*4+q]=clamp(c[q],0,1)*255}const t=new T.DataTexture(d,n,n);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=ANI;t.needsUpdate=true;return t},
+  daten=(f,an=1)=>{const d=new Uint8Array(N*4),c=[0,0,0,0];for(let k=0;k<N;k++){f(k,c);for(let q=0;q<4;q++)d[k*4+q]=clamp(c[q],0,1)*255}const t=new T.DataTexture(d,n,n);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=an;t.needsUpdate=true;return t},
   A=netz(4,.55,5),B=netz(6,.6,5),fein_=netz(16,.75,4),ader=netz(5,.5,4),kiesel=new Float32Array(N);
  zellen(22,null,(k,a,b,c)=>{const g=.35+.65*((c*37%101)/101);kiesel[k]=clamp((b-a)*2.2,0,1)*g});
  const F=new Float32Array(N*4);zellen(7,[B,fein_],(k,a,b,c)=>{const h=c*2.399;F[k*4]=.5+.5*Math.cos(h);F[k*4+1]=.5+.5*Math.sin(h*1.7);F[k*4+2]=(c*61%97)/97;F[k*4+3]=1-Math.min(1,(b-a)/.13)});
  const neig=(H,s)=>k=>{const x=k%n,y=k/n|0;return[.5+(H[y*n+(x+n-1)%n]-H[y*n+(x+1)%n])*s,.5+(H[(y+n-1)%n*n+x]-H[(y+1)%n*n+x])*s]},g=neig(fein_,1.6),h=neig(kiesel,.9);
- return[daten((k,c)=>{c[0]=A[k];c[1]=B[k];c[2]=kiesel[k];c[3]=1-Math.abs(ader[k]-.5)*2}),daten((k,c)=>{[c[0],c[1]]=g(k);[c[2],c[3]]=h(k)}),daten((k,c)=>{for(let q=0;q<4;q++)c[q]=F[k*4+q]})]})();
+ return[daten((k,c)=>{c[0]=A[k];c[1]=B[k];c[2]=kiesel[k];c[3]=1-Math.abs(ader[k]-.5)*2}),daten((k,c)=>{[c[0],c[1]]=g(k);[c[2],c[3]]=h(k)},Math.min(4,ANI)),daten((k,c)=>{for(let q=0;q<4;q++)c[q]=F[k*4+q]})]})();
 /* Das Gelände besteht aus Kacheln. Ferne Kacheln werden gröber gezeichnet, Schürzen am Rand verdecken die Fugen */
 const views=[],tiles=[]; // views: Dinge, die ab einer Entfernung verschwinden
-const feinU={value:1}; // unter .5 rechnet der Boden mit weniger Texturen
+const feinU={value:1}; // unter .5 rechnet der Boden mit weniger Texturen, unter .9 spart er am Fels
 let sicht=4300,eng=1e-3; // sicht: ab hier verdeckt der Nebel alles. eng: Meter je Meter Abstand, die auf dem Bildschirm kaum zu sehen sind, danach richtet sich die Einfachheit ferner Formen
 let bag=null;const watch=(o,x,z,r,max)=>{if(o.isGroup)leistung.buendeln(o);const v={o,x,z,r,max};views.push(v);bag?.push(v);return ruht(o)};
 const regt=(o,max,...los)=>{leistung.buendeln(o,los);views.push({o,x:o.position.x,z:o.position.z,r:20,max});return o}; // dasselbe für Dinge, an denen sich etwas bewegt // bag sammelt, was mit einem Waldstück wieder verschwindet
@@ -1709,7 +1709,7 @@ vec3 bank(float y,float fw){float L=y+.24*sin(y*1.7+.5)+.11*sin(y*4.3),i=floor(L
    float lava=smoothstep(2600.,2700.,vW.x)*smoothstep(5300.,4950.,vW.x)*smoothstep(2500.,2200.,abs(vW.z)),alt=abs(vW.z)>2700.||vW.x<-2700.||vW.x>5400.?vW.y*.3:vW.y;for(int i=0;i<4;i++)if(schneeD[i]>0.)alt-=.3*min(schneeD[i],1200.)*(1.-smoothstep(.84,1.03,length((vW.xz-schneeA[i].xy)*schneeA[i].zw))); // wo der Schnee höher beginnt, beginnt auch der Fels höher
    float schutt=vP.z,hohl=vP.w*2.-1.,steil=1.-an.y,kz=smoothstep(-.14,.14,an.z-an.x+(n1.g-.5)*.2);
    // Rinnen laufen den Hang hinunter: in der Höhe weit gestreckt, quer dazu eng
-   float rinne=.5;if(fein>.5&&steil>.05)rinne=mix(.5,wand(nT,vec2(1./171.,1./900.),kz).g*.6+wand(nT,vec2(1./67.,1./410.),kz).r*(.25+.3*n1.g),smoothstep(.05,.14,steil));
+   float rinne=.5;if(fein>.5&&steil>.05)rinne=mix(.5,wand(nT,vec2(1./171.,1./900.),kz).g*.6+(fein>.9?wand(nT,vec2(1./67.,1./410.),kz).r:n1.a)*(.25+.3*n1.g),smoothstep(.05,.14,steil));
    float grob=n1.r*.5+n3.r*.3+n2.g*.2;
 
    // Gras: im Mittel so hell wie die Halme darauf, dazu trockene und satte Flecken
@@ -1731,7 +1731,7 @@ vec3 bank(float y,float fw){float L=y+.24*sin(y*1.7+.5)+.11*sin(y*4.3),i=floor(L
    if(rw>.003){float fw=length(vec2(dX.y,dY.y))+1e-4,sch_=vD.a,dick=smoothstep(.22,.6,vP.x),bieg=vP.y*(46.*sin(dot(q,vec2(.0137,.0083))+n2.r*2.)+22.*sin(dot(q,vec2(-.021,.029))))+(n1.r-.5)*5.;
     vec3 b1=bank((vW.y+bieg)/19.,fw/19.),b2=bank((vW.y+bieg+(n3.r-.5)*1.1)/5.3+3.7,fw/5.3);
     float s1=sch_*(.35+.65*dick),s2=sch_*(1.-.62*dick),ton=.5+(b1.x-.5)*1.1*s1+(b2.x-.5)*.95*s2,riss=vG.a;
-    if(fein>.5){float flach=smoothstep(.70,.80,an.y+(n3.r-.5)*.1);vec4 f1=rund(bT,vec2(1./47.,1./88.),kz,flach),f2=rund(bT,vec2(1./141.,1./230.),kz,flach);float weit=1.-smoothstep(500.,1600.,dist);
+    if(fein>.5){float flach=smoothstep(.70,.80,an.y+(n3.r-.5)*.1);vec4 f1=rund(bT,vec2(1./47.,1./88.),kz,flach),f2=fein>.9?rund(bT,vec2(1./141.,1./230.),kz,flach):vec4(n1.b,n2.g,n2.r,0.);float weit=1.-smoothstep(500.,1600.,dist);
      vec3 qu=mix(vec3(0.,0.,1.),vec3(1.,0.,0.),kz);vec2 k1=(f1.rg-.5)*(.3+.75*riss)*(.35+.65*weit),k2=(f2.rg-.5)*(.45+.9*riss)*(1.-.45*sch_);
      kipp=qu*(k1.x+k2.x+(rinne-.5)*.9*riss)+vec3(0.,(k1.y+k2.y)*.42+b1.y*s1*.75+b2.y*s2*.34,0.);
      ton+=((f1.b-.5)*.36+(f2.b-.5)*.3)*(1.-.45*sch_)+(rinne-.5)*(.45+.55*weit)*riss;
@@ -1741,7 +1741,7 @@ vec3 bank(float y,float fw){float L=y+.24*sin(y*1.7+.5)+.11*sin(y*4.3),i=floor(L
     }else{fe=mix(dunkel,hell,clamp(ton+(n1.g-.5)*.6,0.,1.));kipp.y=b1.y*s1*.6;}
     fe*=(1.-.58*b1.z*s1)*(1.-.45*b2.z*s2)*(1.+.26*max(b1.y,0.)*s1+.08*max(b2.y,0.)*s2)*1.22*vec3(1.05,1.,.93);
     // Simse und Spalten sind bewachsen, solange es nicht zu steil ist
-    float sims=(max(b1.y,0.)*s1*.55+max(b2.y,0.)*s2*.3+(smoothstep(.5,.2,rinne)*.32+(n3.g-.5)*.8+(n1.r-.5)*.5)*(1.-.75*smoothstep(.7,1.,sch_)))*smoothstep(.78,.42,steil);sims=smoothstep(.30,.36+br,sims)*(1.-lava);fe=mix(fe,mix(gr*.92,mix(erde,hell,.4)*.9,smoothstep(.36,.52,vE.a)),sims*.9);kipp*=1.-sims*.7;}
+    float sims=(max(b1.y,0.)*s1*.55+max(b2.y,0.)*s2*.3+(smoothstep(.5,.2,rinne)*.32+(n3.g-.5)*.8+(n1.r-.5)*.5)*(1.-.75*smoothstep(.7,1.,sch_)))*smoothstep(.78,.42,steil);sims=smoothstep(.30,.36+br,sims)*(1.-lava);fe=mix(fe,mix(gr*vec3(.74,.86,.74),mix(erde,hell,.4)*.9,smoothstep(.36,.52,vE.a)),sims*.9);kipp*=1.-sims*.7;}
    kipp*=rw;
    if(fein>.5&&nearK>.01){float nah=1.-smoothstep(14.,70.,dist);if(nah>0.){vec4 re=texture2D(lT,q/5.1)-.5,rf=texture2D(lT,q/6.3)-.5;vec2 e=mix(mix(re.rg*.4,re.rg*.8,ew),rf.ba*1.3,kw)*nah*(1.-rw);kipp.xz+=e;}} // Narbe, Krume und Kiesel heben sich ab
 
@@ -1751,13 +1751,13 @@ vec3 bank(float y,float fw){float L=y+.24*sin(y*1.7+.5)+.11*sin(y*4.3),i=floor(L
    float sw=smoothstep(3.3,2.3,vW.y+(g2-.5)*2.4);if(vW.y<-1.){vec2 kp=q*.34;float ka=0.;for(int i=0;i<3;i++){float f=float(i);kp+=vec2(sin(kp.y*1.3+zeit*.6+f*1.7),cos(kp.x*1.2-zeit*.5+f*2.1))*.6;ka+=1./abs(sin(kp.x+kp.y*.7+f)*9.+.9);}sd*=mix(vec3(1.),vec3(.62,.86,.88),smoothstep(-1.,-6.,vW.y))*(.8+min(.75,ka*ka*.3)*smoothstep(-1.,-4.,vW.y)*smoothstep(-44.,-33.,vW.y)*(1.-smoothstep(40.,150.,dist)));} // Lichtnetze am Meeresgrund
    sw*=1.-rw*smoothstep(-2.,1.,vW.y)*.85; // Klippen reichen bis ans Wasser
    diffuseColor.rgb*=mix(mix(bo,fe,rw),sd,sw);kipp*=1.-sw;
-   if(sn>0.){vec3 we=vec3(.80,.85,.92)*(.95+.07*g2);if(fein>.5){vec2 wi=mat2(.86,.5,-.5,.86)*q;float w=texture2D(nT,wi/vec2(74.,17.)).r,v=texture2D(nT,wi/vec2(19.,4.6)+.4).g*nearK+.5*(1.-nearK);we*=mix(vec3(.80,.88,.985),vec3(1.05,1.035,1.01),smoothstep(.2,.8,w*.65+v*.35)); // vom Wind geformt: flache Wellen, bläulich im Windschatten
+   if(sn>0.){vec3 we=vec3(.80,.85,.92)*(.95+.07*g2);if(fein>.5){vec2 wi=mat2(.86,.5,-.5,.86)*q;float w=texture2D(nT,wi/vec2(74.,17.)).r,v=texture2D(nT,wi/vec2(19.,4.6)+.4).g*nearK+.5*(1.-nearK);w=mix(.25+n2.r*.5,w,1.-smoothstep(200.,900.,dist));we*=mix(vec3(.80,.88,.985),vec3(1.05,1.035,1.01),smoothstep(.2,.8,w*.65+v*.35)); // vom Wind geformt: flache Wellen, bläulich im Windschatten
      kipp=mix(kipp,vec3((w-.5)*.34+(v-.5)*.3*nearK,0.,(w-.5)*-.2),sn);}else kipp*=1.-sn;diffuseColor.rgb=mix(diffuseColor.rgb,we,sn);}
    if(vR.a>.02&&fein>.5){float cr=1.-abs(vn(q/7.)*2.-1.),big=smoothstep(.56,.74,vn(q/46.+9.));float gl=smoothstep(.9,.99,cr*(.94+.1*g1))*big*vR.a*(1.-smoothstep(250.,900.,dist));diffuseColor.rgb*=1.-.5*big*vR.a;totalEmissiveRadiance+=vec3(2.6,.42,.05)*gl;}`).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(normal+(viewMatrix*vec4(kipp,0.)).xyz);')};
  m.customProgramCacheKey=()=>blend?'boden ueber':'boden';return m},m=soil();
  const c=new T.Color();
  /* Was der Boden von einer Landschaft wissen muss, einmal je Landschaft ausgerechnet: heller und dunkler Fels, Erde, Kies, Moos und die Zahlen aus natur.js */
- const M=new Float32Array(22),stoff=l=>{const{boden:b,fels:f}=l.natur,C=h=>new T.Color(h),x=(p,q)=>[p.r*q.r,p.g*q.g,p.b*q.b],A=h=>C(h).toArray(),m=A(b.moos);return[...x(l.r,C(f.hell)),...x(l.r,C(f.dunkel)),...A(b.erde),...A(b.kies),f.geroell,m[0],m[1],f.schicht,b.flecken,f.riss,clamp(f.band/32,0,1),f.neigung,m[2],.26*clamp(((l.dens??1)-.55)/.5,0,1)]};
+ const M=new Float32Array(22),stoff=l=>{const{boden:b,fels:f}=l.natur,C=h=>new T.Color(h),x=(p,q)=>[p.r*q.r,p.g*q.g,p.b*q.b],A=h=>C(h).toArray(),m=A(b.moos);return[...x(l.r,C(f.hell)),...x(l.r,C(f.dunkel)),...A(b.erde),...A(b.kies),f.geroell,m[0],m[1],f.schicht,b.flecken,f.riss,clamp(f.band/32,0,1),f.neigung,m[2],.2*clamp(((l.dens??1)-.55)/.5,0,1)]};
  turfG=function*(n,cell,x0,z0,h,dim,skirt,tief){let top=-99,low=0;const W=n+1,V=W*W+4*W,pos=new Float32Array(V*3),nor=new Float32Array(V*3),col=new Float32Array(V*3),rkA=new Uint8Array(V*4),duA=new Uint8Array(V*4),erA=new Uint8Array(V*4),kiA=new Uint8Array(V*4),geA=new Uint8Array(V*4);
   const put=(k,i,j,drop)=>{const x=x0+i*cell,z=z0+j*cell,y=h(i,j),nx=h(i-1,j)-h(i+1,j),nz=h(i,j-1)-h(i,j+1),l=Math.hypot(nx,2*cell,nz);if(y>top)top=y;if(y<low)low=y;
    pos[k*3]=x;pos[k*3+1]=y-drop;pos[k*3+2]=z;nor[k*3]=nx/l;nor[k*3+1]=2*cell/l;nor[k*3+2]=nz/l;if(y<-3)return;
@@ -2950,7 +2950,7 @@ flecken.frustumCulled=false;flecken.visible=false;S.add(ruht(flecken));
 const fleck=()=>{flecken.visible=true;flecken.material.opacity=sun.castShadow?.8:1;let n=0;for(const r of[me,...BOTS.map(b=>b.r),...COME.map(b=>b.r),...mannschaft?.freie||[]])if(r?.g.visible&&n<20){r.g.updateMatrix();flecken.setMatrixAt(n++,r.g.matrix)}if(pack)for(const[x,y,z,a,b]of pack.punkte)if(n<110){O.position.set(x,y,z);O.rotation.set(a,b,0,'YXZ');O.scale.setScalar(1);O.updateMatrix();flecken.setMatrixAt(n++,O.matrix);O.rotation.order='XYZ'}flecken.count=n;flecken.instanceMatrix.needsUpdate=true};
 /* Überträgt die Werte aus leistung.js auf die Szene. Läuft beim Start und immer, wenn sich eine Einstellung ändert oder die Automatik nachregelt */
 const detailTo=()=>{const d=Fein.detail,h=sun.shadow,m=[1024,1024,1536,2048,2048][d],full=d>3?1:.55;level=[5,4,2,0,0][d];
-  feinU.value=d>1?1:0;lush=[[.35,.18,.3,.18],[.5,.28,.42,.3],[.8,.6,.84,.55],[1,1,1,.8],[1,1,1,1]][d];chunks.forEach(thin);wiesen.forEach(thin);sun.castShadow=d>0;shadowBox();nearR=[50,62,75,100,100][d];
+  feinU.value=[0,0,.7,1,1][d];lush=[[.35,.18,.3,.18],[.5,.28,.42,.3],[.8,.6,.84,.55],[1,1,1,.8],[1,1,1,1]][d];chunks.forEach(thin);wiesen.forEach(thin);sun.castShadow=d>0;shadowBox();nearR=[50,62,75,100,100][d];
   if(h.mapSize.x!==m){h.mapSize.set(m,m);h.map?.dispose();h.map=null}if(dense!==full){dense=full;for(const c of chunks)c.k=undefined}
   FINE=Math.min(1300,Fein.weite);WIDE=Math.min(4500,Fein.weite+300);BUSCH=Math.min(3900,Fein.weite+100);NIGH=WIDE+1100;
   fern();sharp();if(wT<.6)wT=.6};
