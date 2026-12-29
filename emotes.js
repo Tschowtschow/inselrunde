@@ -53,7 +53,7 @@ const cup=()=>{const G=new T.Group(),gold=std(0xe9b233,{roughness:.22,metalness:
 /* Eis, Flasche, Ring und Stock steckt man durch die Faust: ihre Achse x zeigt zum Daumen der rechten Hand. */
 const held=(...parts)=>{const G=new T.Group();G.add(...parts);G.position.set(0,.066,.024);G.visible=false;return G},turned=(pts,n=16)=>new T.LatheGeometry(pts.map(q=>new T.Vector2(...q)),n).rotateZ(-PI/2);
 const cone=()=>held(mesh(turned([[0,-.075],[.006,-.07],[.03,.055],[.031,.06],[0,.06]]),std(0xd99a4e,{roughness:.85})),mesh(new T.SphereGeometry(.034,16,12).translate(.075,0,0),std(0xf7a8b8,{roughness:.6})),mesh(new T.SphereGeometry(.029,16,12).translate(.112,0,0),std(0xfff1cf,{roughness:.6})));
-const bottle=()=>{const G=held(mesh(turned([[0,-.1],[.03,-.1],[.034,-.094],[.034,-.01],[.029,.0],[.029,.02],[.034,.03],[.034,.062],[.03,.068],[0,.068]]),std(0x2fa6b0,{roughness:.4})),mesh(turned([[.034,.06],[.034,.076],[.014,.09],[.011,.092],[.011,.112],[0,.114]]),std(0xf4f2ea,{roughness:.5})));G.position.x=-.03;return G};
+const bottle=({c=0x2fa6b0,cap=0xf4f2ea}={})=>{const G=held(mesh(turned([[0,-.1],[.03,-.1],[.034,-.094],[.034,-.01],[.029,.0],[.029,.02],[.034,.03],[.034,.062],[.03,.068],[0,.068]]),std(c,{roughness:.4})),mesh(turned([[.034,.06],[.034,.076],[.014,.09],[.011,.092],[.011,.112],[0,.114]]),std(cap,{roughness:.5})));G.position.x=-.03;return G};
 const wand=()=>held(mesh(new T.CylinderGeometry(.004,.004,.13,8).rotateZ(PI/2).translate(.03,0,0),std(0xe04a2a,{roughness:.4})),mesh(new T.TorusGeometry(.026,.004,8,24).translate(.12,0,0),std(0xe04a2a,{roughness:.4})));
 const stick=()=>{const m=std(0xe2bd84,{roughness:.6});return held(mesh(new T.CylinderGeometry(.005,.008,.3,10).translate(0,.1,0),m),mesh(new T.SphereGeometry(.011,10,8).translate(0,.252,0),m))};
 const drum=()=>{const G=new T.Group(),band=std(0xf4f2ea,{roughness:.5});G.add(mesh(new T.CylinderGeometry(.135,.135,.11,28).translate(0,-.06,0),std(0xc8362a,{roughness:.45})),mesh(new T.CylinderGeometry(.13,.13,.008,28),std(0xfbf8ee,{roughness:.8})));for(const y of[-.006,-.114])G.add(mesh(new T.TorusGeometry(.136,.007,8,32).rotateX(PI/2).translate(0,y,0),band));return G};
@@ -121,7 +121,14 @@ const SWING=.72,jog=t=>clamp((t-.55)/SWING,0,8),beat=t=>.5-.5*Math.cos(jog(t)*2*
 /* Roboter: Ellbogen am Körper, beide Unterarme parallel nach vorn, ruckartig auf und ab. Beide Arme machen immer dasselbe */
 const PISTON=(y,z,up)=>[[.02,y,z],[.12,-1,-.45],[0,up,1],[-1,0,0]],ROBO=[PISTON(-.44,.48,0),PISTON(-.26,.42,.6),PISTON(-.44,.48,0),PISTON(-.6,.42,-.35)],ROBO_LOOK=[.45,0,-.45,0];
 const RIFF=[[0,82],[.3,82],[.45,98],[.75,110],[1.2,82],[1.5,82],[1.65,98],[1.95,117],[2.1,110],[2.7,82],[3,98],[3.3,82]].flatMap(([a,f])=>[['sawtooth',f*2,f*2,.3+a,.24,.06],['sawtooth',f*3,f*3,.3+a,.24,.045]]),BEEP=Array.from({length:7},(_,i)=>['square',[330,440,262,392][i%4],[350,420,280,392][i%4],.35+i*.62,.09,.035]);
+/* Trinken beim Fahren, ohne Knopf im Menü: siehe self.durst in wetter.js. Entweder greift die rechte Hand die Flasche im Halter am Unterrohr oder die in der Rückentasche */
+const CAGE=[[-.23,-1.2,.02],[.6,.1,-1],[0,-.62,.78],[-1,0,0]],LIFT=[[-.02,-.62,.5],[.8,-.7,-.4],[-.4,-.1,.9],[-.8,-.3,-.4]],SIP=[[-.02,-.2,.62],[.4,-1,0],[-1,0,0],[0,-.83,-.55]],
+ AUS=[[.45,...CAGE],[.95,...CAGE],[1.35,...LIFT],[1.75,...SIP],[3.5,...SIP],[3.9,...LIFT],[4.3,...CAGE],[4.8,...CAGE]],TASCHE=[[.4,...SIDE],[.95,...BACK],[1.2,...BACK],[1.6,...SIDE],[2.1,...SIP],[3.8,...SIP],[4.3,...SIDE],[4.8,...BACK],[5.05,...BACK],[5.4,...SIDE]];
+const trink=(K,a,b,von,bis,o)=>{const am=t=>smooth(t,a-.35,a)*(1-smooth(t,b,b+.35)),kipp=t=>smooth(t,a,a+.35)*(1-smooth(t,b-.35,b)); // a bis b: Flasche am Mund
+ return{still:1,...o,look:t=>[-.2*kipp(t)+(o.halter?.12*(1-am(t)):0),0],sit:t=>.12*am(t)-(o.tief||0)*(1-am(t)),arm:(s,t)=>{if(s>0)return null;const[to,elbow,dir,palm]=keys(K,t);return{to,elbow,dir,palm,at:[.074,-.09,.2+.003*Math.sin(t*9)],near:am(t),fist:1,prop:t>von&&t<bis&&'flasche'}}}};
 const EMOTES={
+ trinken:trink(AUS,1.85,3.45,.8,4.5,{len:5.25,shot:2.4,halter:1,tief:.36}),
+ trinkenTasche:trink(TASCHE,2.2,3.7,1.05,4.95,{len:5.85,shot:2.9}),
  winken:{len:3,sit:.05,turn:.45,arm:(s,t)=>{const q=Math.sin(t*9.5);return s>0?{to:[.5+.1*q,.2,.3],elbow:[.5,-1,-.1],dir:[.45*q,1,0],palm:[0,0,1]}:null}},
  jubeln:{len:3.2,sit:.62,arm:(s,t)=>{const q=Math.abs(Math.sin(t*6));return{to:[.34,.74+.17*q,.12],elbow:[1,-.2,.25],dir:[-.1,1,0],palm:[0,0,1],fist:1}}},
  daumen:{len:2.6,sit:.03,turn:.3,arm:(s,t)=>s>0?{to:[.56,.26+.05*Math.sin(t*7)*smooth(t,.5,.8),.5],elbow:[.7,-1,0],dir:[-.15,.1,1],palm:[-1,0,-.1],fist:1,thumb:1}:null},

@@ -44,6 +44,7 @@ Jede Datei beginnt mit einem Kommentar, der erklärt, was sie tut und wie `index
 | Sammeln und Aufgaben | `album.js`, `aufgaben.js`, `stammfahrer.js`, `bergwertung.js`, `eastereggs.js`, `ereignisse.js`, `insel.js` |
 | Crew: Anmeldung, feste Figuren, Begegnungen | `crew.js`, verschlüsselte Figuren in `crew/`, Werkzeug und Vorschau in `werkzeug/crew/` |
 | Freunde und Geist | `freunde.js`, `geist.js`, `abschnittsgeist.js`, `trystero.js` |
+| Wetter je Gegend, Hitze, Trinken | `wetter.js` |
 | Power-ups an Torbögen | `powerups.js` |
 | Accounts und Fahrten löschen | `accounts.js`, `loeschen.js` |
 | Grafikstufen und Leistung | `leistung.js` |
