@@ -15,7 +15,7 @@ const trill=(at,len,vol)=>Array.from({length:Math.round(len/.034)},(_,i)=>['tria
 const pfiff=[...trill(0,.17,.07),...trill(.28,.5,.08)];
 
 const cast={id:'jochen',name:'Jochen',typ:'Trainer',info:'',kg:78,f:.96,cda:.31,berg:.5,art:'gleich',
- look:[0x168fd4,0xc8202e,'#b57a55','#85735e',{ph:2,hair:'kurz',helmet:'luft',helm:'#f4f3ee',helmAc:'#d9dcdc',brille:{klar:true},rahmen:'#ffffff',alter:1,pfeife:1,uhr:1,k:1,wide:1,fit:.7,frame:'stahl',muster:'crew_jochen',
+ look:[0x168fd4,0xc8202e,'#b57a55','#85735e',{ph:2,hair:'kurz',helmet:'luft',helm:'#f4f3ee',helmAc:'#d9dcdc',brille:{halb:true},lens:'#2c2b33',rahmen:'#ffffff',alter:1,pfeife:1,uhr:1,k:1,wide:1,fit:.7,frame:'stahl',muster:'crew_jochen',
    beine:['#168fd4','#c8202e'],seite:'#4a5058',socken:'doppel',shoe:'#c8202e'}],gruss:'pfeife',
  hallo:SPRUCH,sieg:'Fünfundsechzig! Ich bin FÜNFUNDSECHZIG!',pleite:'Hm. Das war ... ordentlich.',rache:SPRUCH,top:SPRUCH};
 const who={name:'Jochen',rolle:'Trainer, 65',skin:'#cf9a74',hair:'#806c56',brauen:'#6b5743',top:'#168fd4',line:'#f4f3ee',cut:'licht',alter:1,pfeife:1,brille:1,gestell:'#fbfaf5',back:'#c9d3c0'};

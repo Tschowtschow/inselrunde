@@ -138,7 +138,9 @@ const schritte=function*(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})
   yield;dense=dicht;
   // Hals, weich zwischen Rumpf und Kopf
   X.put(hull((t,p)=>p.set(0,mix(1.415,1.535,t),mix(.232,.318,t)),t=>{const r=((W?.0445:.054)+(1-t)**2*.004)*(1+(wide-1)*.3+.05*m);return[r,r*1.02,r*1.05]},range(6),18,FRONT,{bone:t=>[1,2,smooth(t,.25,.95)]}),{c:skin,f:SKIN,ao:()=>.92},mT);
-  if(!bare)buildHead(M,{W,beard,hair,skin,accent,jersey,o,mK,mN:mT});yield;dense=dicht;
+  const glas=[];if(!bare)buildHead(M,{W,beard,hair,skin,accent,jersey,o,mK,mN:mT,glas});
+  /* getönte Gläser folgen dem Kopf */for(const g of glas){const q=new T.Mesh(g,std(new T.Color(o.lens||'#2c2b33'),{transparent:true,opacity:.6,roughness:.15,metalness:.3,side:T.DoubleSide,depthWrite:false}));q.scale.setScalar(HEAD);hd.add(q)}
+  yield;dense=dicht;
   /* Arme und Beine: ein Schlauch je Glied, am Gelenk rund gebogen */
   const bent=(pts,r)=>{const len=[0];for(let i=1;i<pts.length;i++)len.push(len[i-1]+pts[i].distanceTo(pts[i-1]));const L=len.at(-1),on=(d,p)=>{d=clamp(d,0,L);let i=0;while(i<pts.length-2&&d>len[i+1])i++;return p.lerpVectors(pts[i],pts[i+1],(d-len[i])/(len[i+1]-len[i]))},q=new V3();
     return{len,L,at:(t,p)=>{const d=t*L,e=Math.min(r,d,L-d);p.set(0,0,0);for(let i=-3;i<=3;i++)p.add(on(d+e*i/3,q));return p.divideScalar(7)}}};
@@ -242,7 +244,7 @@ const fabric=({J,A,K,S,o,plain,baggy,top,long,W,skin,hair,beard})=>{
   return[[F_ARM,q('arm',arm)],...o.beine?o.beine.map((c,i)=>[[F_LEG[0]+i*64,0,64,256],q('bein',(u,v)=>leg(u,v,rgb(c)))]):[[F_LEG,q('bein',leg)]],[F_HEAD,q('kopf',headPaint(W,skin,hair,beard,o))]]};
 const ARM_E=.319/.575;
 /* Kopf mit Frisur, Brille und Helm. mK = Kopf, mN = Hals und Rücken in Neutralhaltung */
-const buildHead=(M,{W,beard,hair,skin,accent,jersey,o,mK,mN})=>{
+const buildHead=(M,{W,beard,hair,skin,accent,jersey,o,mK,mN,glas})=>{
   const on=(geo,c,f,x=0,y=0,z=0,m=mK)=>M.put(geo.translate(x,y,z),{c,f,b:2},m),HF=[.62,0,.5];
   const shape=headShape(W,beard),center=(y,p)=>p.set(0,y,SKULL(y)[1]);
   M.put(hull(center,y=>{const q=SKULL(y);return[q[0],q[2],q[3]]},HEADY,40,FRONT,{dir:UP,cap0:1,cap1:1,turn:faceTurn,v:headV,shape}),{map:F_HEAD,b:2,f:SKIN},mK);
@@ -274,13 +276,14 @@ const buildHead=(M,{W,beard,hair,skin,accent,jersey,o,mK,mN})=>{
   // Kinnriemen liegen auf der Haut
   if(o.helmet!=='ohne')for(const s of[-1,1]){const st=(...q)=>on(pipe(q.map(([a,y,u])=>surf(s*a,y,u)),.0023,14,5),0x15181c,PLUM);st([1.12,.035,.004],[1.24,-.01,.003],[1.32,-.05,.003],[1.05,-.085,.003],[.55,-.104,.004],[0,-.1105,.004]);st([2.05,.03,.012],[1.75,-.02,.012],[1.32,-.05,.004])}
   // Augen, nur ohne Brille zu sehen
-  const clear=!!o.brille?.klar,gw=o.brille?.breit||1,gh=o.brille?.hoch||1; // Brille: Breite, Höhe, durchsichtige Gläser
+  const halb=!!o.brille?.halb,clear=halb||!!o.brille?.klar,gw=o.brille?.breit||1,gh=o.brille?.hoch||1; // Brille: Breite, Höhe, durchsichtige Gläser
   if(o.lens==='ohne'||clear)for(const s of[-1,1]){const x=s*.031,y=.0025,z=.0598,R_=.0128,lid=(t,rot,c,r)=>on(new T.SphereGeometry(r,16,7,0,TAU,0,t).rotateX(rot).rotateY(s*.12),c,SKIN,x,y,z);on(ball(R_,R_,R_,16),0xf3efe8,[.25,0,.7],x,y,z);
    const disc=(r,c,d)=>on(new T.CircleGeometry(r,16).translate(0,0,d).rotateY(s*.03),c,[.2,0,.8],x,y,z);disc(.0058,0x5b3d26,.0131);disc(.0029,0x0c0a09,.0134);on(new T.CircleGeometry(.0011,8),0xffffff,[.2,0,1],x+.0018,y+.002,z+.0137);
    lid(1.12,.2,skin,.0141);lid(.98,-.18+PI,skin,.0139);on(new T.TorusGeometry(.0141*Math.sin(1.12),W?.0012:.0008,5,20).rotateX(PI/2).translate(0,.0141*Math.cos(1.12),0).rotateX(.2).rotateY(s*.12),0x1d1512,PLUM,x,y,z)}
   if(clear){const fr=o.rahmen||'#15181c'; // zwei Fassungen mit Steg und Bügeln, die Gläser selbst bleiben unsichtbar
    for(const s of[-1,1]){const p=[];for(let i=0;i<=18;i++){const a=i/18*TAU,c=Math.cos(a),n=Math.sin(a),e=.62,x=s*.033+Math.sign(c)*Math.abs(c)**e*.0265*gw,y=.003+Math.sign(n)*Math.abs(n)**e*.0185*gh-.002*(n<0?Math.abs(c):0);p.push([x,y,.0985-9*(Math.abs(x)-.012)**2])}
-    on(pipe(p,.0026,40,6),fr,GLOSS);const o_=s*(.033+.0265*gw);on(pipe([[o_,.01,.0985-9*(Math.abs(o_)-.012)**2],[s*.0765,.013,.05],[s*.0785,.013,.012],[s*.0775,.012,-.012],[s*.074,.004,-.034]],t=>.003-.001*t,10,6),fr,GLOSS)}
+    on(pipe(halb?p.slice(0,10):p,halb?.0038:.0026,halb?20:40,6),fr,GLOSS);
+    if(halb){const v=[s*.033,.003,.0985-9*.021**2];for(const q of p)v.push(q[0],q[1],q[2]-.0004);const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(p.slice(1).flatMap((_,i)=>[0,i+1,i+2]));g.computeVertexNormals();glas.push(g)}const o_=s*(.033+.0265*gw);on(pipe([[o_,.01,.0985-9*(Math.abs(o_)-.012)**2],[s*.0765,.013,.05],[s*.0785,.013,.012],[s*.0775,.012,-.012],[s*.074,.004,-.034]],t=>.003-.001*t,10,6),fr,GLOSS)}
    on(pipe([[-.0085,.007,.0985],[0,.0105,.1025],[.0085,.007,.0985]],.0024,8,6),fr,GLOSS)}
   else if(o.lens!=='ohne'){const own=o.lens?.[0]==='#',lens=own?o.lens:{orange:0xe8842a,blau:0x2a7fe0,pink:0xe0488f}[o.lens]||0x1b2128,lf=[.08,o.lens&&o.lens!=='dunkel'?.7:.55,1.25],v=[],ix=[],n=26,m=5,span=1.3,edge=[],pt=(i,h)=>{const a=(i/n-.5)*2*span*Math.min(1,gw),e=Math.abs(a)/(span*Math.min(1,gw)),top=.0355-.006*e*e,low=-.0165+.0185*gauss(a,0,.17)-.004*gauss(e,.45,.22)+.028*smooth(e,.62,1),y=mix(low,top,h),r=1-.35*(h-.6)**2*.25;return[Math.sin(a)*.0795*r*(1+(gw-1)*.35),.0095+(y-.0095)*gh,Math.cos(a)*.1045*r+.0015]};
    for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){v.push(...pt(i,j/m));if(j<m&&i<n){const q=j*(n+1)+i;ix.push(q,q+1,q+n+1,q+1,q+n+2,q+n+1)}}
