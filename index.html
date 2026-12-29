@@ -432,7 +432,7 @@ body.garage #hud{visibility:hidden}
   <label class="set"><span><b>Mitwachsende Workouts</b><small>Jochen fragt nach dem Training, wie hart es war, und passt das nächste an</small></span><input id="wachsen" type="checkbox"></label>
   <h3>Ton und Bild</h3>
   <label class="set"><span><b>Ton</b><small>Auch mit der Taste M</small></span><input id="ton" type="checkbox"></label>
-  <label class="set"><span><b>Lautstärke</b></span><input id="laut" type="range" min="5" max="100" step="5"></label>
+  <label class="set"><span><b>Lautstärke</b></span><input id="laut" type="range" min="0" max="100" step="5"></label>
   <label class="set"><span><b>Kamera bei Emotes</b><small>Schwenkt nach vorn, damit du dich und die Crew siehst</small></span><input id="emoCam" type="checkbox"></label>
   <h3>Grafik und Leistung</h3><div id="gfx"></div>
   <h3 id="tasten">Tasten und Lenker</h3>
@@ -739,10 +739,11 @@ self.__konto=konto;
 
 /* ================= Ton ==========   Alles wird live erzeugt, es gibt keine Audiodateien. Browser erlauben Ton erst nach dem ersten Tipp oder Tastendruck */
 const sound=(()=>{
- let A=null,out,L={},hiss,phase=0,birdAt=0,beastAt=0;
+ let A=null,out,vol,L={},hiss,phase=0,birdAt=0,beastAt=0;
  const to=(p,v,s=.12)=>p.setTargetAtTime(v,A.currentTime,s);
+ const level=()=>(cfg.laut/100)**2; // quadratisch, damit der Regler auch unten fein genug ist
  const build=()=>{
-  A=new(self.AudioContext||self.webkitAudioContext)();out=A.createGain();out.gain.value=0;const c=A.createDynamicsCompressor();out.connect(c).connect(A.destination);
+  A=new(self.AudioContext||self.webkitAudioContext)();out=A.createGain();out.gain.value=0;const c=A.createDynamicsCompressor();vol=A.createGain();vol.gain.value=level();out.connect(c).connect(vol).connect(A.destination); // Lautstärke erst hinter dem Kompressor: davor gleicht er leise Einstellungen wieder aus
   const n=A.sampleRate*5,noise=pink=>{const b=A.createBuffer(1,n,A.sampleRate),d=b.getChannelData(0);let l=0,m=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;if(pink){l=.985*l+.05*w;m=.85*m+.12*w;d[i]=(l+m*.5+w*.02)*2}else d[i]=w*.5}
     const f=A.sampleRate*.2|0;for(let i=0;i<f;i++){const k=i/f;d[n-f+i]=d[n-f+i]*Math.sqrt(1-k)+d[i]*Math.sqrt(k)}return b}, // Ende in den Anfang überblenden, damit die Schleife nicht knackt
    white=noise(false),pink=noise(true);hiss=white;
@@ -757,7 +758,7 @@ const sound=(()=>{
   schaf(v,p){for(let i=0;i<7;i++)note('sawtooth',430-i*8,400-i*8,i*.075,.08,v*.35,p)}};
  return{
   tone(...a){if(on())note(...a)}, // Einzelton: Wellenform, Frequenz am Anfang und Ende, Verzögerung, Länge, Lautstärke, links/rechts
-  wake(){if(!cfg.ton)return;try{if(!A)build();if(A.state!=='running')A.resume();to(out.gain,cfg.laut/100*1.4,.2)}catch(e){console.warn('Ton:',e.message)}},
+  wake(){if(!cfg.ton)return;try{if(!A)build();if(A.state!=='running')A.resume();to(out.gain,.84,.2);to(vol.gain,level(),.05)}catch(e){console.warn('Ton:',e.message)}},
   apply(){if(cfg.ton)this.wake();else if(A)A.suspend()},
   ping(kind){if(!on())return;
    if(kind==='gang')return note('square',1500,500,0,.03,.05),note('triangle',300,180,.015,.05,.12);
