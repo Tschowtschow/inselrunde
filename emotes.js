@@ -47,7 +47,9 @@ const banana=()=>{const G=new T.Group(),c=new T.CatmullRomCurve3([[-.075,-.012],
  G.add(part(0,.62,.01,.0185,yellow));const top=part(.6,.97,.0165,.012,flesh);G.add(top);
  for(let i=0;i<3;i++){const a=i*2.09+.4,q=mesh(new T.SphereGeometry(1,8,6).scale(.034,.004,.013),yellow);q.position.set(.03,Math.sin(a)*.026,Math.cos(a)*.026+.004);q.rotation.set(-a+PI/2,0,0);q.rotateZ(.75);G.add(q)}
  G.position.set(0,.066,.024);G.scale.setScalar(1.25);G.visible=false;return G};
-const cup=()=>{const G=new T.Group(),gold=std(0xe9b233,{roughness:.22,metalness:.95,envMapIntensity:1.6}),pts=[[0,.075],[.03,.078],[.014,.1],[.013,.135],[.03,.155],[.075,.2],[.094,.27],[.1,.335],[.106,.342],[.098,.345],[.088,.275],[.02,.18],[0,.175]].map(p=>new T.Vector2(...p));
+/* Gold glänzt auch auf Geräten ohne Spiegelbild der Umgebung. Reines Metall wäre dort schwarz */
+const GOLD={roughness:.26,metalness:.4,envMapIntensity:1.6,emissive:0x5c3a00};
+const cup=()=>{const G=new T.Group(),gold=std(0xe9b233,GOLD),pts=[[0,.075],[.03,.078],[.014,.1],[.013,.135],[.03,.155],[.075,.2],[.094,.27],[.1,.335],[.106,.342],[.098,.345],[.088,.275],[.02,.18],[0,.175]].map(p=>new T.Vector2(...p));
  G.add(mesh(new T.LatheGeometry(pts,24),gold),mesh(new T.CylinderGeometry(.05,.056,.075,20).translate(0,.0375,0),std(0x23272b,{roughness:.4})));
  for(const s of[-1,1])G.add(mesh(new T.TorusGeometry(.05,.0085,8,16,PI*1.25).rotateZ(s>0?-PI*.62:PI*.37).translate(s*.1,.262,0),gold));return G};
 /* Eis, Flasche, Ring und Stock steckt man durch die Faust: ihre Achse x zeigt zum Daumen der rechten Hand. */
@@ -58,12 +60,12 @@ const wand=()=>held(mesh(new T.CylinderGeometry(.004,.004,.13,8).rotateZ(PI/2).t
 const stick=()=>{const m=std(0xe2bd84,{roughness:.6});return held(mesh(new T.CylinderGeometry(.005,.008,.3,10).translate(0,.1,0),m),mesh(new T.SphereGeometry(.011,10,8).translate(0,.252,0),m))};
 const drum=()=>{const G=new T.Group(),band=std(0xf4f2ea,{roughness:.5});G.add(mesh(new T.CylinderGeometry(.135,.135,.11,28).translate(0,-.06,0),std(0xc8362a,{roughness:.45})),mesh(new T.CylinderGeometry(.13,.13,.008,28),std(0xfbf8ee,{roughness:.8})));for(const y of[-.006,-.114])G.add(mesh(new T.TorusGeometry(.136,.007,8,32).rotateX(PI/2).translate(0,y,0),band));return G};
 const glass=()=>{const G=new T.Group(),dark=std(0x23272b,{roughness:.5}),lens=std(0x5fb4d8,{roughness:.1,metalness:.4});for(const s of[-1,1])G.add(mesh(new T.CylinderGeometry(.03,.02,.1,18).rotateX(PI/2).translate(s*.034,0,.06),dark),mesh(new T.CircleGeometry(.025,18).translate(s*.034,0,.111),lens));G.add(mesh(new T.CylinderGeometry(.01,.01,.03,12).rotateX(PI/2).translate(0,.004,.05),dark));return G};
-const horn=()=>{const G=new T.Group(),gold=std(0xe9b233,{roughness:.22,metalness:.95,envMapIntensity:1.6}),tube=std(0xe9b233,{roughness:.25,metalness:.95,side:T.DoubleSide,envMapIntensity:1.6});
+const horn=()=>{const G=new T.Group(),gold=std(0xe9b233,GOLD),tube=std(0xe9b233,{...GOLD,side:T.DoubleSide});
  G.add(mesh(new T.LatheGeometry([[.013,0],[.006,.018],[.007,.03],[.008,.3],[.014,.38],[.03,.43],[.062,.46]].map(q=>new T.Vector2(...q)),20).rotateX(PI/2),tube));
  const loop=new T.CatmullRomCurve3([[.0,.1],[-.03,.085],[-.062,.1],[-.062,.27],[-.03,.29],[0,.27]].map(([y,z])=>new T.Vector3(0,y,z)));G.add(mesh(new T.TubeGeometry(loop,28,.0065,8),gold));
  for(const z of[.15,.175,.2])G.add(mesh(new T.CylinderGeometry(.0095,.0095,.085,12).translate(0,-.025,z),gold));return G};
 /* Trillerpfeife, etwas größer als in echt, damit man sie sieht: Mundstück vorn bei z 0, der runde Teil zeigt von einem weg. hung: am Band um den Hals, in Maßen des Rumpfs */
-const whistle=()=>{const G=new T.Group(),brass=std(0xeab42c,{roughness:.25,metalness:.75,envMapIntensity:1.5}),dark=std(0x1b1e22);
+const whistle=()=>{const G=new T.Group(),brass=std(0xeab42c,GOLD),dark=std(0x1b1e22);
  G.add(mesh(new T.BoxGeometry(.018,.011,.036).translate(0,.004,.016),brass),mesh(new T.CylinderGeometry(.0145,.0145,.02,20).rotateZ(PI/2).translate(0,-.005,.041),brass),mesh(new T.BoxGeometry(.012,.003,.007).translate(0,.0095,.026),dark),mesh(new T.TorusGeometry(.005,.0014,6,14).rotateY(PI/2).translate(0,-.005,.0595),brass));return G};
 const cord=pts=>mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)),false,'centripetal'),36,.0032,6),std(0x1d2126,{roughness:.8}));
 const hung=()=>{const G=new T.Group(),w=whistle();w.position.set(0,1.263,.335);w.rotation.x=-PI/2;G.add(w,cord([[0,1.325,.335],[-.03,1.37,.332],[-.062,1.425,.292],[-.058,1.468,.225],[0,1.488,.195],[.058,1.468,.225],[.062,1.425,.292],[.03,1.37,.332],[0,1.325,.335]]));return G};
@@ -136,7 +138,10 @@ const RAUS=[[.4,...SIDE],[.95,...BACK],[1.2,...BACK],[1.6,...SIDE]],REIN=t=>[[t,
 const iss=(K,nah,wann,o)=>({still:1,sit:.15,...o,arm:(s,t)=>{if(s>0)return null;const[to,elbow,dir,palm]=keys(K,t);return{to,elbow,dir,palm,at:[.074,-.141,.177],near:nah(t),fist:t<.9||t>1.05,prop:t>1.05&&t<o.len-.95&&wann.find(q=>t<q[0])[1]}}});
 const trink=(K,a,b,von,bis,o)=>{const am=t=>smooth(t,a-.35,a)*(1-smooth(t,b,b+.35)),kipp=t=>smooth(t,a,a+.35)*(1-smooth(t,b-.35,b)); // a bis b: Flasche am Mund
  return{still:1,...o,look:t=>[-.2*kipp(t)+.12*(1-am(t)),0],sit:t=>.12*am(t)-(o.tief||0)*(1-am(t)),arm:(s,t)=>{if(s>0)return null;const[to,elbow,dir,palm]=keys(K,t);return{to,elbow,dir,palm,at:[.074,-.09,.2+.003*Math.sin(t*9)],near:am(t),fist:1,prop:t>von&&t<bis&&'flasche'}}}};
+/* Lasso werfen, ebenfalls ohne Knopf: gehört zum Power-up in powerups.js. Die rechte Hand schwingt es über dem Kopf und wirft es nach vorn */
+const WURF=[[.65,[.1,.84,.1],[1,-.1,-.2],[0,1,.15],[0,-.15,1]],[.85,[.22,.76,-.3],[1,-.1,-.2],[0,1,-.5],[0,.5,1]],[1.08,[-.02,.3,.92],[.8,-.6,0],[0,.1,1],[0,-1,.1]],[1.4,[-.02,.24,.92],[.8,-.6,0],[0,.05,1],[0,-1,.1]]];
 const EMOTES={
+ lasso:{still:1,len:2,sit:.13,look:t=>[-.08*(1-smooth(t,.8,1.1)),0],arm:(s,t)=>{if(s>0)return null;const[to,elbow,dir,palm]=keys(WURF,t),q=.08*(1-smooth(t,.6,.8));to[0]-=q*Math.cos(t*11);to[2]+=q*Math.sin(t*11);return{to,elbow,dir,palm,fist:1}}},
  trinken:trink(AUS,1.85,3.45,.8,4.5,{len:5.25,shot:2.4,halter:1,tief:.36}),
  essenGel:iss(GEL,saugt,[[3.3,'gel'],[9,'gelleer']],{len:6.4,shot:3,look:t=>[-.13*saugt(t),0]}),
  essenRiegel:iss(BISSEN,munch,[[2.65,'riegel'],[4.25,'riegelhalb'],[9,'riegelleer']],{len:7.2,shot:2.3,look:t=>[.1*bite(t),0]}),
@@ -159,7 +164,7 @@ const EMOTES={
   :{to:[-.12,-.42+.13*Math.sin(t*21),.5],elbow:[1,.05,-.35],dir:[-1,-.25-.3*Math.sin(t*21),.1],palm:[0,.1,-1]}},
  roboter:{len:5,shot:1.2,sit:.68,klang:BEEP,look:t=>{const i=t/.62|0,q=smooth(t%.62,0,.13);return[0,mix(ROBO_LOOK[i%4],ROBO_LOOK[(i+1)%4],q)]},arm:(s,t)=>{const i=t/.62|0,q=smooth(t%.62,0,.13),A=ROBO[i%4],B=ROBO[(i+1)%4];return Object.fromEntries(['to','elbow','dir','palm'].map((n,j)=>[n,A[j].map((v,m)=>mix(v,B[j][m],q))]))}},
  konfetti:{len:4.2,shot:1.3,sit:.6,klang:[['square',220,60,.72,.12,.12],['triangle',900,1500,.8,.2,.05],['triangle',1200,2000,.95,.2,.04]],fx:FX.konfetti,look:t=>[-.25*smooth(t,.7,1.1),0],arm:(s,t)=>{const q=smooth(t,.5,.78);return{to:[mix(-.2,.42,q),mix(-.15,.82,q),mix(.55,.1,q)],elbow:[1,-.6,0],dir:[mix(-.3,.4,q),1,mix(.5,0,q)],palm:[mix(-.4,0,q),mix(.6,0,q),mix(-.6,1,q)],fist:t<.62}}},
- pokal:{len:5,shot:2.2,sit:.66,klang:[[523,0],[659,.16],[784,.32],[1047,.5]].map(([f,a],i)=>['triangle',f,f,.9+a,i>2?.7:.16,.09]),fx:FX.pokal,look:t=>[-.28*smooth(t,1.1,1.6),0],arm:(s,t)=>{const q=smooth(t,.8,1.4),h=.04*Math.sin(t*7)*smooth(t,1.6,1.9);return{to:[-.13,mix(-.3,.86+h,q),mix(.66,.2,q)+.3*Math.sin(PI*q)+.35*smooth(t,4.4,4.7)],elbow:[1,-.5,.1],dir:[-.1,1,.1],palm:[-1,0,0]}}},
+ pokal:{len:5,shot:2.2,sit:.66,klang:[[523,0],[659,.16],[784,.32],[1047,.5]].map(([f,a],i)=>['triangle',f,f,.9+a,i>2?.7:.16,.09]),fx:FX.pokal,look:t=>[-.28*smooth(t,1.1,1.6),0],arm:(s,t)=>{const q=smooth(t,.8,1.4),h=.04*Math.sin(t*7)*smooth(t,1.6,1.9);return{to:[-.2,mix(-.3,.86+h,q),mix(.66,.2,q)+.3*Math.sin(PI*q)+.35*smooth(t,4.4,4.7)],elbow:[1,-.5,.1],dir:[-.1,1,.1],palm:[-1,0,0]}}},
  ziel:{len:7,shot:.95,sit:t=>.1+.025*beat(t),look:t=>{const q=smooth(t,.4,.9)*(1-smooth(t,6.2,6.6));return[q*(.02-.08*beat(t)),-.1*q,.08*q*Math.sin(jog(t)*PI)]},
   arm:(s,t)=>{if(s>0)return null;const q=beat(t),v=(a,b)=>a.map((x,i)=>mix(x,b[i],q)),out=.12*Math.sin(q*PI);return{to:v([.24,-.6,-.24],[-.28,-.14,.58]).map((x,i)=>i?x-(i<2?out:0):x+out*.5),elbow:v([.35,.25,-1],[.75,-1,-.1]),dir:v([.05,-.75,.65],[-.85,.6,.35]),palm:v([-1,0,0],[-.35,.1,-1]),fist:1}}},
  schultern:{len:2.8,shot:1.2,sit:.5,look:t=>{const q=smooth(t,.4,.75)*(1-smooth(t,2,2.4));return[-.04,.1*Math.sin(t*3),.2*q]},arm:(s,t)=>{const q=smooth(t,.4,.7)*(1-smooth(t,1.9,2.3));return{to:[.3+.06*q,-.5+.12*q,.38],elbow:[.35,-1,-.4],dir:[.8,.12,.6],palm:[0,1,-.1]}}},

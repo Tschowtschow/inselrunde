@@ -59,7 +59,7 @@ return{get nass(){return nass},set nass(v){nass=v},
  frame(dt,q){const heiss=q.heat*(1-q.night);
   // Anstrengung, Hitze und Regen machen die Haut glänzend. Das baut sich über etwa eine Minute auf
   const ziel=Math.max(Math.min(1,heiss*.75+smooth(q.hart,.55,1.1)*.55),q.nass*.8);nass+=(ziel-nass)*Math.min(1,dt/(q.nass>ziel-.01?12:45));schweiss.value=nass;
-  const m=tropfen.material.uniforms,an=q.an&&q.meiner&&heiss>.3&&nass>.55;tropfen.visible=an;if(an){d.set(0,0,1).applyEuler(q.g.rotation);m.k.value=smooth(nass,.5,1);m.v.value=q.v;m.px.value=meins()*1.2;m.r.value.copy(d);m.o.value.copy(q.g.position).addScaledVector(d,.42*q.k);m.o.value.y+=1.43*q.k}
+  const m=tropfen.material.uniforms,an=q.an&&q.meiner&&heiss>.3&&nass>.55;tropfen.visible=an;if(an){d.set(0,0,1).applyEuler(q.g.rotation);m.k.value=smooth(nass,.5,1);m.v.value=q.v;m.px.value=meins()*1.2;m.r.value.copy(d);q.kopf.updateWorldMatrix(true,false);q.kopf.localToWorld(m.o.value.set(0,-.11,.06))}
   band.visible=q.an&&heiss>.02;if(!band.visible)return;band.material.uniforms.k.value=heiss;
   for(let i=0;i<N;i++){const s=q.d+VON+(BIS-VON)*Math.pow(i/(N-1),1.4);at(s,p);dirAt(s,d);const l=Math.hypot(d.x,d.z)||1,x=-d.z/l*3.1,z=d.x/l*3.1;pos.set([p.x+x,p.y+.07,p.z+z,p.x-x,p.y+.07,p.z-z],i*6)}g.attributes.position.needsUpdate=true}}};
 

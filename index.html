@@ -520,13 +520,13 @@ body.garage #hud{visibility:hidden}
 <script src="unterwasser.js?v=20270104x"></script>
 <script src="strecken.js?v=20270104c"></script>
 <script src="trikots.js?v=20270104c"></script>
-<script src="eastereggs.js?v=20270104c"></script>
+<script src="eastereggs.js?v=20270105b"></script>
 <script src="aufgaben.js?v=20270104c"></script>
 <script src="jochen.js?v=20270104c"></script>
-<script src="emotes.js?v=20270104x"></script>
-<script src="wetter.js?v=20270104x"></script>
+<script src="emotes.js?v=20270105b"></script>
+<script src="wetter.js?v=20270105b"></script>
 <script src="raeder.js?v=20270104c"></script>
-<script src="fahrer.js?v=20270104x"></script>
+<script src="fahrer.js?v=20270105b"></script>
 <script src="radladen.js?v=20270104c"></script>
 <script src="album.js?v=20270104c"></script>
 <script src="publikum.js?v=20270104c"></script>
@@ -543,7 +543,7 @@ body.garage #hud{visibility:hidden}
 <script src="geist.js?v=20270104c"></script>
 <script src="abschnittsgeist.js?v=20270104c"></script>
 <script src="stammfahrer.js?v=20270104c"></script>
-<script src="powerups.js?v=20270104c"></script>
+<script src="powerups.js?v=20270105b"></script>
 <script src="formkurve.js?v=20270104c"></script>
 <script src="leistungskurve.js?v=20270104c"></script>
 <script src="loeschen.js?v=20270104c"></script>
@@ -2288,13 +2288,17 @@ function settleDuel(lead){ // lead: Vorsprung in Metern im Ziel, negativ bei ein
   say(t,9000)}
 /* Der Geist: dein eigener Fahrer, durchscheinend und ohne Schatten */
 let spirit=null;
-const haunt=()=>{spirit=myRider();spirit.step(0,0,0);spirit.g.traverse(q=>{if(!q.isMesh)return;q.castShadow=false;const m=q.material;if(m.isShaderMaterial){if(m.blending===T.AdditiveBlending){q.visible=false;return}m.dispose();return void(q.material=std(0xbfe9ff,{transparent:true,opacity:.42,roughness:1,emissive:0x3f7f9c,emissiveIntensity:.55}))}if(m.transparent)return;
- Object.assign(m,{transparent:true,opacity:.42,roughness:1,metalness:0});m.color.lerp(new T.Color(0xbfe9ff),.65);m.emissive?.set(0x3f7f9c);m.emissiveIntensity=.55});S.add(spirit.g)};
+const haunt=()=>{spirit=myRider();spirit.step(0,0,0);spirit.g.traverse(q=>{if(!q.isMesh)return;q.castShadow=false;const m=q.material;if(m.isShaderMaterial){if(m.blending===T.AdditiveBlending){q.visible=false;return}m.dispose();return void(q.material=std(0xbfe9ff,{transparent:true,opacity:.56,roughness:1,emissive:0x3f7f9c,emissiveIntensity:.55}))}if(m.transparent)return void(q.visible=false);
+ Object.assign(m,{transparent:true,opacity:.56,roughness:1,metalness:0});m.color.lerp(new T.Color(0xbfe9ff),.65);m.emissive?.set(0x3f7f9c);m.emissiveIntensity=.55});einlagig(spirit.g);S.add(spirit.g)};
+/* Durchscheinende Figur ohne Innenleben: Zuerst kommt nur die Tiefe, danach zeigt jeder Bildpunkt die vorderste Fläche. Sonst sieht man Helm, Kopf und Rad durcheinander hindurch */
+const einlagig=g=>{const tief=new T.MeshBasicMaterial({colorWrite:false,transparent:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}),l=[];
+ g.traverse(q=>{if(q.isMesh&&q.visible&&q.material.visible&&q.material.transparent)l.push(q)});
+ for(const q of l){const v=q.clone(false);v.material=tief;v.castShadow=v.receiveShadow=false;v.visible=true;v.position.set(0,0,0);v.quaternion.identity();v.scale.set(1,1,1);v.renderOrder=1.1;q.renderOrder=1.2;q.add(v)}};
 /* Schild über dem Geist auf Abschnitten, damit klar ist, gegen wen du fährst. Neu gemalt wird es nur, wenn sich der Text ändert */
 let schild=null;
-const beschrifte=text=>{if(!schild){const c=document.createElement('canvas');c.width=256;c.height=64;const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;schild=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthWrite:false,fog:false,toneMapped:false}));schild.ink=c.getContext('2d');S.add(schild)}
+const beschrifte=text=>{if(!schild){const c=document.createElement('canvas');c.width=256;c.height=64;const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;schild=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthWrite:false,fog:false,toneMapped:false}));schild.renderOrder=1.3;schild.ink=c.getContext('2d');S.add(schild)}
  if(schild.text===text)return;schild.text=text;const g=schild.ink;g.clearRect(0,0,256,64);g.fillStyle='#dff4ff';g.strokeStyle='#3f7f9c';g.lineWidth=5;g.beginPath();g.roundRect(3,3,250,58,18);g.fill();g.stroke();g.fillStyle='#10303a';g.textAlign='center';g.font='700 34px "Saira Semi Condensed","Arial Narrow",sans-serif';g.fillText(text,128,44,232);schild.material.map.needsUpdate=true};
-const blass=k=>{if(spirit.blass===k)return;spirit.blass=k;spirit.g.traverse(q=>{if(q.isMesh&&q.material.emissiveIntensity===.55)q.material.opacity=.42*k})};
+const blass=k=>{if(spirit.blass===k)return;spirit.blass=k;spirit.g.traverse(q=>{if(q.isMesh&&q.material.emissiveIntensity===.55)q.material.opacity=.56*k})};
 const spook=dt=>{const j=!lobby&&!garage&&jagd?.now();if(schild)schild.visible=false;
  if(j){if(!spirit)haunt();const v=paused?0:j.v,da=j.d<ride.d+900&&(course?j.d<=course.len:way!==roam||j.d<pathEnd()-5);if(!da){spirit.g.visible=false;return}
   blass(j.fade);put(spirit,j.d,.1,v?bend(j.d,v):0);if(v)spirit.step(dt,v,slope(j.d)<-3?0:84);
@@ -2800,10 +2804,10 @@ const tick=dt=>{
   if(!lobby)faceMe(dt,p);if(paused&&me.busy)me.step(dt,jubel?.v||0,jubel?50:0);
   const e=first||cam===2?1:1-Math.exp(-dt*7);eye.lerp(want,e);look.lerp(wl,e);first=false;me.g.visible=lobby||cam!==2||!!me.zeigt;
   spook(dt);
-  hitze.frame(paused?0:dt,{d:ride.d,an:!lobby&&!garage,heat:heat*(1-dach),nass:fallend()*(1-snowNow),night:nightNow,v:ride.v,hart:w/cfg.ftp,k:fit.cm/180,g:me.g,meiner:cam!==2});
+  hitze.frame(paused?0:dt,{d:ride.d,an:!lobby&&!garage,heat:heat*(1-dach),nass:fallend()*(1-snowNow),night:nightNow,v:ride.v,hart:w/cfg.ftp,k:fit.cm/180,g:me.g,kopf:me.koerper.kopf,meiner:cam!==2});
   if(!paused&&!jubel&&!lobby)durst.tick(dt,{hart:w/cfg.ftp,cad,grade,heat:heat*(1-dach),kalt:snowNow});
   C.position.copy(eye);C.lookAt(look);sky.position.copy(eye);world(dt,eye,ride.d);hear(dt,w,cad);crowd?.frame(ride.d,p,paused||lobby,level,course?.id||way.id);shine(p);pack?.male(eye,paused?0:dt);fleck();
-  if(powerups)try{powerups.frame(dt,eye,me.g)}catch(e){console.error('Power-ups:',e);powerups=null}
+  if(powerups)try{powerups.frame(dt,eye,me)}catch(e){console.error('Power-ups:',e);powerups=null}
   if(eggs)try{eggs.tick(dt,w)}catch(e){console.error('Eastereggs:',e);eggs=null}
   if(insel)try{insel.tick()}catch(e){console.error('Insel:',e);insel=null}
   if(album)try{album.tick(dt)}catch(e){console.error('Album:',e);album=null}
@@ -2886,7 +2890,7 @@ insel=self.insel?.({el:(...a)=>el(...a),konto,ride,live,roads,landAt,coin,dec,no
  maps:AREAS.map(a=>a[0]),map:k=>{const b=AREAS[k]?.[1]||k,was=zoom;zoom=(b.x1-b.x0)/(HOMEMAP.x1-HOMEMAP.x0);const o={zoom,html:land(),view:[b.x0,b.z0,b.x1-b.x0,b.z1-b.z0].map(v=>(v*MAP).toFixed()).join(' ')};zoom=was;return o},
  get course(){return course},get paused(){return paused},get lobby(){return lobby}})||null;if(insel)drawCourse();
 /* Eastereggs liegen in eastereggs.js. Fehlt die Datei, läuft alles andere normal */
-eggs=self.eastereggs?.({T,S,C,renderer:R,cfg,ride,live,sound,say,at,dirAt,slope,ground,push,put,bend,rider,loft,lathe,tint,std,merge,tex,paint,beast,herd,pods,free,treesAt,LAKE,VOLCANO,TOWNS,byId,clock:clock_,bots:BOTS,sea:out,
+eggs=self.eastereggs?.({T,S,C,renderer:R,cfg,ride,live,sound,say,at,dirAt,slope,ground,push,put,bend,rider,loft,lathe,tint,std,merge,tex,paint,beast,herd,pods,einlagig,free,treesAt,LAKE,VOLCANO,TOWNS,byId,clock:clock_,bots:BOTS,sea:out,
  found:(id,o)=>album?.found(id,o),summit:on(ring,()=>at(TOP)),busyAt:atJoint,busy:d=>atJoint(at(d,new V3()),45),cafes:typeof CAFES==='undefined'?null:CAFES,
  get me(){return me},get way(){return way},get paused(){return paused},get lobby(){return lobby},get garage(){return garage},get night(){return timeNow==='nacht'?1:0},
  nextBorder,places:PLACES,get duel(){return duel}});
