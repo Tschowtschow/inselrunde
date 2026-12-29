@@ -2183,8 +2183,8 @@ function enter(b,near=330){ // als neuer Fahrer auf die Straße kommen
   const pal=friends?.join(b); // manchmal ein Freund, siehe freunde.js
   let e;for(let i=0;i<8;i++){strength(b);pal?.();e=faster(b);if(Math.abs(e)>.25)break}
   if(e>0){b.d=Math.max(ride.d-320,Math.min(ride.d-60,...BOTS.filter(o=>o!==b&&o.d<ride.d-40).map(o=>o.d))-chance(20,120));b.v=ride.v+Math.min(e,2)}
-  else{const far=BOTS.filter(o=>o!==b&&o.d>ride.d+near-60).sort((p,q)=>q.d-p.d)[0],duo=far&&Math.random()<.35; // manche kommen zu zweit oder zu dritt
-    if(duo&&!pal)b.w=clamp(far.w*(b.kg+9)/(far.kg+9)*chance(.96,1.06),60,360);b.d=Math.min(farthest(),duo?far.d+5:Math.max(ride.d+near,far?far.d:0)+chance(30,130));b.v=duo?far.v:pace(b.w,b.kg+9,.32,slope(b.d))}
+  else{const far=BOTS.filter(o=>o!==b&&o.d>ride.d+near-60&&o.d<ride.d+650).sort((p,q)=>q.d-p.d)[0],duo=far&&Math.random()<.35; // manche kommen zu zweit oder zu dritt
+    if(duo&&!pal)b.w=clamp(far.w*(b.kg+9)/(far.kg+9)*chance(.96,1.06),60,360);b.d=Math.min(farthest(),ride.d+800,duo?far.d+5:Math.max(ride.d+near,far?far.d:0)+chance(30,130));b.v=duo?far.v:pace(b.w,b.kg+9,.32,slope(b.d))}
   b.x=b.lane}
 function gather(){ // Aufstellung am Start: ein lockeres Feld, das sich nach und nach sortiert
   wertung?.reset();career?.reset();mannschaft?.reset();dropDuel();events?.drop();clearCome();form.w=live.trainer?150:Math.max(80,cfg.watt);
@@ -2201,7 +2201,7 @@ function nachruecken(){
   const l=BOTS.filter(b=>!b.weg&&b.d>-1e8),hinten=l.filter(b=>b.d<ride.d),vorn=l.filter(b=>b.d>=ride.d),zurueck=hinten.length<2;
   if(!zurueck&&vorn.length>=2||zurueck&&ride.d<300)return;
   const b=(zurueck?vorn:hinten).filter(b=>!held(b)&&!b.own&&!b.pal&&!seen(b)&&Math.abs(b.d-ride.d)>60).sort((p,q)=>Math.abs(q.d-ride.d)-Math.abs(p.d-ride.d))[0];if(!b)return;
-  enter(b);friends?.plain(b);strength(b,form.w*chance(.85,1.05));b.d=zurueck?ride.d-chance(60,220):Math.min(farthest(),ride.d+chance(200,320));b.v=Math.min(pace(b.w,b.kg+9,.32,slope(b.d)),zurueck?Math.max(ride.v,3):1/0);b.x=b.lane}
+  enter(b);friends?.plain(b);strength(b,form.w*chance(.85,1.05));b.d=zurueck?ride.d-chance(160,300):Math.min(farthest(),ride.d+chance(250,400));b.v=zurueck?Math.max(ride.v+1,3):pace(b.w,b.kg+9,.32,slope(b.d));b.x=b.lane}
 const held=b=>b===duel?.b||!!career?.holds(b)||!!events?.holds(b)||!!mannschaft?.holds(b); // fährt gerade Sprint, Duell, Etappe oder Zufallsereignis und wird dort gesteuert
 const quiet=()=>!pack?.nah&&!duel&&!career?.busy&&!events?.busy&&!friends?.busy&&!mannschaft?.da; // weder Sprint noch Duell, Etappe oder Zufallsereignis fragt oder läuft
 /* Solange eine Tempogruppe in Sicht ist, gehört ihr die Straße. Die Mitfahrer warten außer Sicht, wer gerade zu sehen ist, fährt erst weg */
@@ -2222,8 +2222,8 @@ function mates(dt,w){
     x=Math.max(x,LEFT);
     for(const q of[mine_,...BOTS])if(q!==b&&q!==b.on){const g=q.d-b.d;if(g>0&&g<7&&v>q.v-.5&&Math.abs(q.x-b.x)<.7&&(g<3||Math.abs(q.x-x)<.7))v=Math.min(v,Math.max(0,q.v+(g-2.6)*.5,b.v-3*dt))} // kein Platz zum Überholen: dahinter warten
     b.v=v;b.d+=v*dt;b.x+=clamp(x-b.x,-.8*dt,.5*dt);
-    if((b.look=(b.look||0)+dt)>1){b.look=0;const g=b.d-ride.d;if(g<-45||g>330){const e=faster(b),halten=g<0&&g>-900&&BOTS.filter(o=>o!==b&&!o.weg&&o.d<ride.d&&o.d>b.d).length<2; // die zwei Nächsten hinter dir bleiben, damit die Rangliste nicht bei dir endet
-      if(!halten&&(g<-45&&e<.15||g>330&&e>-.15||g<-400||g>1500))enter(b)}}
+    if((b.look=(b.look||0)+dt)>1){b.look=0;const g=b.d-ride.d;if(g<-250||g>450){const e=faster(b),halten=g<0&&g>-900&&BOTS.filter(o=>o!==b&&!o.weg&&o.d<ride.d&&o.d>b.d).length<2; // die zwei Nächsten hinter dir bleiben, damit die Rangliste nicht bei dir endet
+      if(!halten&&(g<-250&&e<.15||g>450&&e>-.15||g<-600||g>1500)||g>1500||g<-1500)enter(b)}}
   }
   if((fill+=dt)>3&&!pack?.nah){fill=0;nachruecken()}
   if(pack?.nah||BOTS.some(b=>b.d-ride.d>2&&b.d-ride.d<170))alone=0;
@@ -2786,7 +2786,7 @@ let shownW=0,hudT=0,logT=0,rankT=0;
 /* Fahrer um dich herum: je drei vor und hinter dir (auf niedrigen Bildschirmen zwei), mit Tempo, W/kg und hochgerechnetem Zeitabstand */
 const zeit=s=>s<60?Math.max(1,Math.round(s))+' s':Math.floor(Math.round(s)/60)+':'+String(Math.round(s)%60).padStart(2,'0')+' min';
 function rangliste(w,geist){
-  const l=[...(pack?.liste()||BOTS.filter(b=>!b.weg&&b.d>-1e8).map(b=>[b.name,b.d,b.v,(b.p||b.w)/b.kg])),...(geist?[geist]:[])].sort((a,b)=>b[1]-a[1]);
+  const l=[...(pack?.liste()||BOTS.filter(b=>!b.weg&&Math.abs(b.d-ride.d)<2000).map(b=>[b.name,b.d,b.v,(b.p||b.w)/b.kg])),...(geist?[geist]:[])].sort((a,b)=>b[1]-a[1]);
   const vorn=l.filter(o=>o[1]>ride.d),hinten=l.filter(o=>o[1]<=ride.d),n=innerHeight<820?2:3,
     nv=Math.min(vorn.length,n+Math.max(0,n-hinten.length)),nh=Math.min(hinten.length,n+Math.max(0,n-vorn.length));
   const zeile=([name,d,v,wkg],ich)=>{const m=d-ride.d; // Zeit: so lange braucht, wer hinten ist, für den Abstand
@@ -2801,6 +2801,8 @@ const hud=(w,cad,grade)=>{
   if(!course&&way===roam){if(ride.d-from0>500)drawPath();$('sL').textContent=(ride.test?'Testfahrt':'Freie Fahrt')+' · '+roadName(roam.road)}showTurn();showBerg();
   $('doneR').setAttribute('width',(ride.d%lap()-from0)/span0*1000);showWork();showShift();
   for(const[e,d]of[...BOTS.map(b=>[b.dot,b.d]),...(g?[[ghostDot,gd]]:[]),[myDot,ride.d]]){const p=course?course.map(d):at(d,_a);const k=course?1:MAP;e.setAttribute('cx',p.x*k);e.setAttribute('cy',p.z*k)}
+  for(const b of BOTS){ // wer versetzt wurde, taucht auf der Karte langsam auf statt plötzlich
+    if(!(Math.abs(b.d-b.kd)<40))b.neu=now;b.kd=b.d;const a=Math.min(1,(now-b.neu)/5000);b.dot.style.opacity=a<1?(a*a).toFixed(2):''}
   $('map').setAttribute('viewBox',frame());
   pack?.karte(course?course.map:d=>at(d,_a),course?1:MAP);pack?.tafel();
   if(race)$('rank').innerHTML=race.map(([n,g,m])=>`<li${m?' class="me"':''}><span>${n}</span><span>${g}</span></li>`).join('');
