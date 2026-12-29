@@ -7,7 +7,7 @@
 
    index.html ruft auf
      tick(dt, watt, steigung)  in jedem Schritt der Fahrt, vor der Physik. Liefert den laufenden Vorteil {power, kg, cda, pull} oder null
-     frame(dt, auge, fahrer)   in jedem Bild, stellt die Bögen und zeigt die Power-ups an den Rädern. Zuletzt aufrufen, weil es den Fahrer anhebt oder kippt
+     frame(dt, auge, fahrer)   in jedem Bild, fahrer kommt aus rider(), stellt die Bögen und zeigt die Power-ups an den Rädern. Zuletzt aufrufen, weil es den Fahrer anhebt oder kippt
      use()                     setzt ein, was du hast. Liefert false, wenn da nichts ist
    Andere Teile
      race(an)                  im Rennen: true an, false aus, null danach wieder wie eingestellt. Leert den Vorrat, damit alle gleich starten
@@ -100,7 +100,14 @@ const FAR=1000,NEAR=750,bow=gate(0,'POWER-UP','#6b3fc4'),bows=[bow,...Array.from
 const PI=Math.PI,std=(c,o={})=>api.std(c,{roughness:.45,...o}),mesh=(p,geo,m,x=0,y=0,z=0)=>{const q=new T.Mesh(geo,m);q.position.set(x,y,z);q.castShadow=true;p.add(q);return q};
 const ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t)},boing=t=>t<=0?0:t>=1?1:1-Math.exp(-6*t)*Math.cos(12*t),iron=()=>std(0x77838b,{metalness:.25,roughness:.42});
 const rod=(q,a,b,r)=>{q.position.copy(a).add(b).multiplyScalar(.5);_p.subVectors(b,a);const l=_p.length();q.quaternion.setFromUnitVectors(UP,_p.divideScalar(l||1));q.scale.set(r,l,r)},UP=new V3(0,1,0),_a=new V3(),_b=new V3(),_m=new T.Matrix4(),_q=new T.Object3D();
+/* Hängt ein Teil an einen Knochen, damit es jede Bewegung mitmacht. Ohne Knochen bleibt es am Rad */
+const an=(o,bone,p,y=0,z=0)=>{const h=bone||p;if(o.parent===h)return;h.add(o);o.position.set(0,bone?y:0,bone?z:0)};
 const swarm=(p,geo,m,n)=>{const q=new T.InstancedMesh(geo,m,n);q.frustumCulled=false;p.add(q);return q},setAt=(q,i)=>{_q.updateMatrix();q.setMatrixAt(i,_q.matrix)};
+/* Cowboyhut, sitzt über dem Helm: Krempe seitlich hochgebogen, Krone oben eingedrückt. Ursprung am unteren Rand der Krone */
+const hut=()=>{const G=new T.Group(),felt=std(0x8a5a30,{roughness:.85,side:T.DoubleSide}),turn=pts=>new T.LatheGeometry(pts.map(q=>new T.Vector2(...q)),36);
+ const g=turn([[.236,.004],[.24,0],[.2,-.004],[.15,-.004],[.121,0],[.119,.06],[.112,.13],[.1,.165],[.075,.182],[.04,.186],[.001,.186]]),a=g.attributes.position;
+ for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i),z=a.getZ(i),r=Math.hypot(x,z),out=clamp((r-.125)/.115,0,1),top=clamp((y-.11)/.07,0,1);a.setXYZ(i,x*(1-.16*top*clamp(z/.1,0,1)),y+out*out*(.085*(x/(r||1))**2-.022)-top*.045*Math.exp(-((x/.04)**2)),z*1.27)}g.computeVertexNormals();mesh(G,g,felt);
+ const b=mesh(G,turn([[.1215,.004],[.1235,.006],[.1225,.034],[.1205,.036]]),std(0x3a2416,{side:T.DoubleSide}));b.scale.z=1.27;b.castShadow=false;return G};
 const MAKE={
  /* Fünf Luftballons heben das Rad an, er tritt in der Luft weiter. Am Ende reißen sie sich los */
  feder(p){const cols=[0xe8483c,0xf7c62f,0x3f9e5a,0x2f7fc4,0xd43d6b],B=cols.map((c,i)=>{const g=new T.Group(),m=std(c,{roughness:.22});const b=mesh(g,new T.SphereGeometry(.24,20,14),m);b.scale.y=1.18;mesh(g,new T.ConeGeometry(.045,.07,10),m,0,-.3,0);p.add(g);
@@ -110,16 +117,17 @@ const MAKE={
    const h=ease(q.t/1.4)*(1-ease(q.out*2));return{up:h*(.42+.07*Math.sin(q.t*2.1)),pitch:h*.07*Math.sin(q.t*1.3),flat:0}}},
  /* Ein Amboss fällt auf den Gepäckträger, Kugelhanteln baumeln am Lenker, das Rad geht in die Knie */
  schwer(p){const m=iron(),A=new T.Group();mesh(A,new T.BoxGeometry(.3,.13,.62),m,0,.34,0);mesh(A,new T.BoxGeometry(.18,.18,.28),m,0,.2,0);mesh(A,new T.BoxGeometry(.34,.1,.46),m,0,.05,0);mesh(A,new T.ConeGeometry(.12,.34,14).rotateX(-PI/2).scale(1,.62,1),m,0,.36,-.46);p.add(A);
+  const T_=new T.Group();for(const s of[-1,1]){const h=mesh(T_,new T.CylinderGeometry(1,1,1,8),m);rod(h,_a.set(s*.06,.36,-.51),_b.set(s*.08,.965,-.74),.011)}mesh(T_,new T.BoxGeometry(.2,.018,.52),m,0,.968,-.8);p.add(T_); // Gepäckträger
   const face=api.sign?.('30 KG');if(face)for(const s of[-1,1]){const f=mesh(A,new T.PlaneGeometry(.5,.13),face,s*.152,.34,0);f.rotation.y=s*PI/2;f.castShadow=false}
   const red=std(0xc93a2c,{roughness:.35}),K=[-1,1].map(s=>{const g=new T.Group();mesh(g,new T.SphereGeometry(.15,18,12),red,0,-.36,0);const h=mesh(g,new T.TorusGeometry(.075,.022,8,18),m,0,-.2,0);h.scale.y=1.15;mesh(g,new T.CylinderGeometry(.008,.008,.14,6),m,0,-.06,0);g.position.set(s*.27,.94,.48);p.add(g);return g});let hit=false;
-  return q=>{if(q.t<.1)hit=false;const f=Math.min(1,(q.t/.42)**2),y=.98+(1-f)*3,o=q.out;if(f===1&&!hit&&q.t<1){hit=true;if(q.mine)CLANG()}A.position.set(o*o*1.1,Math.max(.02,y-o*o*3.2),-.62-o*o*1.5);A.rotation.z=-o*2.4;const b=q.t-.42;
+  return q=>{if(q.t<.1)hit=false;T_.visible=q.out<.5;T_.scale.setScalar(Math.max(.01,ease(q.t/.25)));const f=Math.min(1,(q.t/.42)**2),y=.98+(1-f)*3,o=q.out;if(f===1&&!hit&&q.t<1){hit=true;if(q.mine)CLANG()}A.position.set(o*o*1.1,Math.max(.02,y-o*o*3.2),-.82-o*o*1.5);A.rotation.z=-o*2.4;const b=q.t-.42;
    K.forEach((k,i)=>{k.scale.setScalar(Math.max(.01,q.u*(1-ease(o*2))));k.rotation.set(.2*Math.sin(q.t*4+i)+Math.min(.3,q.v*.012),0,(i?1:-1)*.1+.1*Math.sin(q.t*3.1+i*2))});
    const s=b>0?1-Math.exp(-5*b)*Math.cos(18*b):0,k=1-ease(o*2);return{up:0,pitch:s*k*.045,flat:s*k*.11}}},
  /* Haiflossen an Rücken und Seiten, Schwanzflosse am Sattel und Windstreifen, die vorbeiziehen */
  pfeil(p){const m=std(0x8fb0c4,{roughness:.35}),fin=(w,h,d,sweep)=>{const s=new T.Shape();s.moveTo(-w/2,0);s.quadraticCurveTo(-w*.1-sweep*.4,h*.75,-w/2-sweep,h);s.quadraticCurveTo(w*.35-sweep*.2,h*.7,w/2,0);const g=new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelThickness:.02,bevelSize:.02,bevelSegments:2,curveSegments:12});return g.translate(0,0,-d/2).rotateY(-PI/2)};
-  const F=mesh(p,fin(.5,.6,.06,.14),m,0,1.33,.02),H=new T.Group(),side=[-1,1].map(s=>{const f=mesh(p,fin(.34,.62,.05,.2),m,s*.15,1.12,.02);f.rotation.order='YXZ';f.userData.s=s;return f});F.rotation.x=-.5;for(const s of[1,-1]){const f=mesh(H,fin(.24,.46,.05,.16),m);f.rotation.x=s>0?-.35:PI+.35}H.position.set(0,.98,-.72);p.add(H);mesh(H,new T.ConeGeometry(.09,.5,12).rotateX(-PI/2),m,0,0,.2);
+  const R=new T.Group(),F=mesh(R,fin(.5,.6,.06,.14),m,0,1.33,.02),H=new T.Group(),side=[-1,1].map(s=>{const f=mesh(R,fin(.34,.62,.05,.2),m,s*.15,1.12,.02);f.rotation.order='YXZ';f.userData.s=s;return f});F.rotation.x=-.5;for(const s of[1,-1]){const f=mesh(H,fin(.24,.46,.05,.16),m);f.rotation.x=s>0?-.35:PI+.35}H.position.set(0,.98,-.72);p.add(H);p.userData.more=[R];mesh(H,new T.ConeGeometry(.09,.5,12).rotateX(-PI/2),m,0,0,.2);
   const W=swarm(p,new T.BoxGeometry(.012,.012,1),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.6,depthWrite:false}),16),S_=Array.from({length:16},(_,i)=>({a:i*2.4,r:.55+(i%4)*.16,z:i*.31}));
-  return q=>{const k=q.u*(1-ease(q.out*2));F.scale.setScalar(Math.max(.01,boing(q.t/.9)*(1-ease(q.out*2))));H.scale.setScalar(F.scale.x);side.forEach(f=>{f.scale.copy(F.scale);f.rotation.z=-f.userData.s*(1.75+.16*Math.sin(q.t*3.5))});H.rotation.y=.4*Math.sin(q.t*7);F.rotation.z=.05*Math.sin(q.t*7+1);
+  return q=>{an(R,q.r?.koerper?.rumpf,p,-.985,.235);const k=q.u*(1-ease(q.out*2));F.scale.setScalar(Math.max(.01,boing(q.t/.9)*(1-ease(q.out*2))));H.scale.setScalar(F.scale.x);side.forEach(f=>{f.scale.copy(F.scale);f.rotation.z=-f.userData.s*(1.75+.16*Math.sin(q.t*3.5))});H.rotation.y=.4*Math.sin(q.t*7);F.rotation.z=.05*Math.sin(q.t*7+1);
    S_.forEach((s,i)=>{s.z-=q.dt*(4+q.v*.9);if(s.z<-2.6)s.z+=5;_q.position.set(Math.cos(s.a)*s.r,.95+Math.sin(s.a)*s.r*.9,s.z);_q.rotation.set(0,0,0);_q.scale.set(1,1,Math.max(.01,k*(.4+(i%3)*.25)));setAt(W,i)});W.instanceMatrix.needsUpdate=true;return{up:0,pitch:-.02*k,flat:.02*k}}},
  /* Zwei Feuerwerksraketen am Sattel. Das Vorderrad steigt, hinten bleiben Rauchwölkchen zurück */
  turbo(p){const red=std(0xd8402b),cream=std(0xf7f3ea),fire=new T.MeshBasicMaterial({color:0xffb02e}),core=new T.MeshBasicMaterial({color:0xfff3b0}),R=new T.Group(),fl=[];
@@ -132,13 +140,20 @@ const MAKE={
    P.forEach((o,i)=>{o.a+=q.dt;_q.position.copy(o.p);_q.position.y+=o.a*.4;_q.rotation.set(0,0,0);_q.scale.setScalar(o.a<.5?Math.sin(o.a/.5*PI)*(.7+o.a)+.001:0);setAt(D,i)});D.instanceMatrix.needsUpdate=true;
    const w=q.u*on;return{up:0,pitch:w*(.13+.02*Math.sin(q.t*9)),flat:0}}},
  /* Das Lasso kreist über dem Kopf, fliegt nach vorn und legt sich um den Vordermann */
- lasso(p){const m=std(0xf0c060,{roughness:.8}),n=18,rope=swarm(S,new T.CylinderGeometry(.03,.03,1,6),m,n),L=mesh(S,new T.TorusGeometry(.42,.035,8,30).rotateX(PI/2),m),was=new V3();p.userData.more=[rope,L];let who=null,since=0;rope.castShadow=true;
-  const hat=mesh(p,new T.CylinderGeometry(.27,.29,.02,26),std(0x8a5a30,{roughness:.8}),0,1.66,.31),top=mesh(hat,new T.CylinderGeometry(.12,.145,.15,20),hat.material,0,.08,0);mesh(hat,new T.CylinderGeometry(.148,.15,.035,20),std(0x3a2416),0,.03,0);hat.scale.setScalar(.01);
-  return q=>{const b=q.mine?caught:q.prey;if(b&&b!==who){who=b;since=q.t}if(who?.m)api.put(who.r,who.m.d,who.m.x,0);const g=who?.r.g,t=q.t-since,fly=ease((t-.75)/.45),o=ease(q.out*2);hat.scale.setScalar(Math.max(.01,boing(q.t/.7)*(1-o)));hat.rotation.set(.12,0,.03*Math.sin(q.t*5));
-   _a.set(.22,.98,.5).applyMatrix4(p.matrixWorld);const a=q.t*11;_b.set(.25+Math.cos(a)*.25,2.05,.3+Math.sin(a)*.25).applyMatrix4(p.matrixWorld);
-   if(g&&fly){was.set(0,1.12,-.05);g.updateMatrix();was.applyMatrix4(g.matrix)}if(fly)_b.lerp(was,fly);_b.y+=Math.sin(fly*PI)*1.2;
-   L.position.copy(_b);L.rotation.set(fly<1?.25*Math.sin(a):.1,a*(1-fly),fly<1?.25*Math.cos(a):0);L.scale.setScalar(Math.max(.01,(1.25-.3*fly)*q.u*(1-o)));const far=_a.distanceTo(_b),sag=.05+far*.02*(1+Math.sin(q.t*3)*.4)+(1-fly)*.1;
-   const y0=_a.clone(),y1=_b.clone(),pt=(f,e)=>{e.lerpVectors(y0,y1,f*(1-o));e.y-=Math.sin(f*PI)*sag+o*f*.6;return e},A=new V3(),B=new V3();for(let i=0;i<n;i++){pt(i/n,A);pt((i+1)/n,B);rod(_q,A,B,q.u);setAt(rope,i)}rope.instanceMatrix.needsUpdate=true;
+ lasso(p){const m=std(0xe3b25a,{roughness:.8}),n=18,RAD=.34,rope=swarm(S,new T.CylinderGeometry(.017,.017,1,6),m,n),L=mesh(S,new T.TorusGeometry(RAD,.02,8,36).rotateX(PI/2),m),hat=hut();p.userData.more=[rope,L,hat];rope.castShadow=true;let who=null,since=0;
+  const was=new V3(),A=new V3(),B=new V3(),q0=new T.Quaternion(),q1=new T.Quaternion(),tilt=new T.Quaternion().setFromUnitVectors(UP,new V3(0,.68,.73)),e=new T.Euler();
+  return q=>{const b=q.mine?caught:q.prey,o=ease(q.out*2),bone=q.r?.koerper?.kopf;if(q.t<.1&&!q.out)who=null;if(b&&b!==who){who=b;since=q.t;if(q.r?.koerper&&!q.r.busy)q.r.emote('lasso')}if(who?.m)api.put(who.r,who.m.d,who.m.x,0);
+   const g=who?.r.g,t=q.t-since,fly=ease((t-.95)/.45),a=q.t*11,k=p.scale.x;
+   an(hat,bone,p);const up=Math.max(.01,boing(q.t/.7)*(1-o));hat.position.set(0,bone?.066:1.62,bone?-.01:.31);hat.scale.setScalar(up*(bone?.userData.k||1));if(bone)bone.userData.hut=.15*Math.min(1,up);
+   if(q.r?.hand)q.r.hand(-1,_a);else _a.set(-.22,.98,.5).applyMatrix4(p.matrixWorld);
+   // Schlinge: kreist über der Hand, fliegt und legt sich dann um den Oberkörper
+   _b.copy(_a);_b.y=Math.max(_a.y+.12,p.position.y+2.02*k);_b.x+=Math.cos(a)*.26;_b.z+=Math.sin(a)*.26;q0.setFromEuler(e.set(.22*Math.sin(a),0,-.22*Math.cos(a)));let size=1;
+   if(g&&fly){const r=who.r.koerper?.rumpf;if(r){r.updateWorldMatrix(true,false);r.localToWorld(was.set(0,.24,.2));r.getWorldQuaternion(q1).multiply(tilt)}else{g.updateMatrix();was.set(0,1.12,-.05).applyMatrix4(g.matrix);q1.copy(g.quaternion)}_b.lerp(was,fly);q0.slerp(q1,fly);size=1-(r?.32:0)*fly}
+   _b.y+=Math.sin(fly*PI)*1.1;size*=Math.max(.01,q.u*(1-o));L.position.copy(_b);L.quaternion.copy(q0);L.scale.setScalar(size);
+   // Das Seil endet am Rand der Schlinge, nicht in ihrer Mitte
+   B.subVectors(_a,_b);A.copy(UP).applyQuaternion(q0);B.addScaledVector(A,-B.dot(A));if(B.lengthSq()>1e-6)_b.addScaledVector(B.normalize(),RAD*size);
+   const far=_a.distanceTo(_b),sag=fly*(.05+far*.02*(1+Math.sin(q.t*3)*.4)),pt=(f,v)=>{v.lerpVectors(_a,_b,f*(1-o));v.y-=Math.sin(f*PI)*sag+o*f*.6;return v};
+   pt(0,A);for(let i=0;i<n;i++){pt((i+1)/n,B);rod(_q,A,B,Math.max(.01,q.u*(1-o)));setAt(rope,i);A.copy(B)}rope.instanceMatrix.needsUpdate=true;
    return{up:0,pitch:fly*(1-o)*-.03,flat:0}}}};
 /* Töne: [Wellenform, von Hz, bis Hz, ab Sekunde, Länge, Lautstärke] */
 const play=l=>l.forEach(q=>sound.tone(...q)),CLANG=()=>play([['triangle',190,60,0,.35,.3],['square',1250,1180,0,.7,.05],['sine',2130,2080,0,.9,.06]]);
@@ -146,14 +161,15 @@ const NOISE={feder:()=>play([0,.12,.24,.36,.48].map((t,i)=>['sine',300+i*90,620+
  lasso:()=>play([['sine',420,900,0,.2,.06],['sine',420,900,.25,.2,.06],['sine',420,900,.5,.2,.06],['triangle',900,240,.78,.35,.12]]),turbo:()=>play([['sawtooth',70,420,0,.9,.08],['triangle',200,1500,0,.9,.08]])};
 /* Ein Teil am Rad: für dich und für einen Mitfahrer. Beide laufen nach dem Ende noch OUT Sekunden weiter */
 const OUT=1.6,store={};let mine=null,theirs=null;
-const hide=r=>{if(!r)return;for(const q of[r.p,...(r.p.userData.more||[])])q.visible=false;if(r.host)r.host.scale.y=1};
+const hide=r=>{if(!r)return;for(const q of[r.p,...(r.p.userData.more||[])])q.visible=false;if(r.host)r.host.scale.y=1;const h=r.p.userData.more?.find(q=>q.parent?.userData.hut);if(h)h.parent.userData.hut=0};
 const rig=(old,kind,b=null)=>{hide(old);const key=kind+(b?'+':'');const r=store[key]??=(()=>{const p=new T.Group();S.add(p);return{kind,p,step:MAKE[kind](p)}})();return Object.assign(r,{t:0,out:0,b,host:null})};
 const auch=(name,kind)=>{const b=bots.find(b=>b.name===name&&b.r.g.visible);if(b&&KINDS[kind])theirs=Object.assign(rig(theirs,kind,b),{left:KINDS[kind].secs*.5})};
-function wear(r,dt,g,k,v,go){ // stellt ein Teil an den Fahrer g und bewegt ihn. go: wirkt es noch?
- r.t+=dt;if(!go)r.out+=dt/OUT;if(r.out>=1||!g){hide(r);return null}const see=g.visible;if(r.host&&r.host!==g)r.host.scale.y=1;r.host=g;
- r.p.visible=see;for(const q of r.p.userData.more||[])q.visible=true;r.p.position.copy(g.position);r.p.quaternion.copy(g.quaternion);r.p.scale.setScalar(k);r.p.updateMatrixWorld();
- const o=r.step({t:r.t,u:ease(r.t/.5),out:r.out,v,dt,mine:!r.b,prey:r.b&&bots.find(b=>b!==r.b&&b.d>r.b.d+2.5&&b.d<r.b.d+REACH&&b.r.g.visible)});
- g.position.y+=o.up+Math.max(0,o.pitch)*.5;g.rotation.x-=o.pitch;g.scale.y=1-o.flat;r.p.position.copy(g.position);r.p.quaternion.copy(g.quaternion);r.p.scale.y=k*(1-o.flat);return r}
+const legen=(p,f)=>{p.position.copy(f.g.position);p.quaternion.copy(f.g.quaternion);if(f.wiege)p.quaternion.multiply(f.wiege.quaternion)}; // schwankt mit dem Rad
+function wear(r,dt,f,k,v,go){ // stellt ein Teil an den Fahrer f und bewegt ihn. go: wirkt es noch?
+ const g=f?.g; r.t+=dt;if(!go)r.out+=dt/OUT;if(r.out>=1||!g){hide(r);return null}const see=g.visible;if(r.host&&r.host!==g)r.host.scale.y=1;r.host=g;
+ r.p.visible=see;for(const q of r.p.userData.more||[])q.visible=true;legen(r.p,f);r.p.scale.setScalar(k);r.p.updateMatrixWorld();
+ const o=r.step({t:r.t,u:ease(r.t/.5),out:r.out,v,dt,r:f,mine:!r.b,prey:r.b&&bots.find(b=>b!==r.b&&b.d>r.b.d+2.5&&b.d<r.b.d+REACH&&b.r.g.visible)});
+ g.position.y+=o.up+Math.max(0,o.pitch)*.5;g.rotation.x-=o.pitch;g.scale.y=1-o.flat;legen(r.p,f);r.p.scale.y=k*(1-o.flat);return r}
 /* Münzregen */
 let shower=0,gold=null;const rain=(dt,g)=>{if(shower<=0){if(gold)gold.visible=false;return}shower-=dt;const n=26,t=2.6-shower;gold??=swarm(S,new T.CylinderGeometry(.09,.09,.025,18).rotateX(PI/2),std(0xf7c62f,{metalness:.55,roughness:.3,emissive:0x6b4a00}),n);gold.visible=true;
  for(let i=0;i<n;i++){const s=t-i*.045,f=Math.max(0,s),y=3.4-4.9*f*f,b=f-.8;_q.position.set(Math.sin(i*2.4)*(.35+i%5*.2),b>0?Math.abs(Math.sin(b*6))*.45*Math.exp(-2.2*b)+.06:Math.max(.06,y),Math.cos(i*2.4)*(.35+i%5*.2)+.3).applyMatrix4(g.matrix);_q.rotation.set(f*7+i,f*5,0);_q.scale.setScalar(s<0||t>2.2&&i%2||t>2.45?0:1);setAt(gold,i)}gold.instanceMatrix.needsUpdate=true};
@@ -163,8 +179,8 @@ function frame(dt,eye,me){
  if((lookT+=dt)>.4){lookT=0;close=allowed()?sites.map(s=>[Math.hypot(s.x-eye.x,s.z-eye.z),s]).filter(q=>q[0]<FAR).sort((a,b)=>a[0]-b[0]).slice(0,bows.length).map(q=>q[1]):[];
   bows.forEach((b,i)=>{const s=close[i];if(!s)return;b.position.set(s.x,s.y,s.z);b.rotation.y=Math.atan2(s.dx,s.dz)})}
  bows.forEach((b,i)=>{const s=close[i];b.visible=!!s;if(s)b.scale.setScalar(clamp((FAR-Math.hypot(s.x-eye.x,s.z-eye.z))/(FAR-NEAR),.01,1))});
- g_t=api.paused()?0:dt;me.updateMatrix();rain(g_t,me);
+ g_t=api.paused()?0:dt;me.g.updateMatrix();rain(g_t,me.g);
  if(mine)mine=api.lobby()?(hide(mine),null):wear(mine,g_t,me,api.size(),ride.v,on===mine.kind);
- if(theirs)theirs=api.lobby()?(hide(theirs),null):wear(theirs,g_t,theirs.b.r.g.visible?theirs.b.r.g:null,1,theirs.b.v,(theirs.left-=g_t)>0);
+ if(theirs)theirs=api.lobby()?(hide(theirs),null):wear(theirs,g_t,theirs.b.r.g.visible?theirs.b.r:null,theirs.b.r.k||1,theirs.b.v,(theirs.left-=g_t)>0);
  if((showT+=dt)>.1){showT=0;show()}}
 return{KINDS,auch,rain(){shower=2.6},tick,frame,use,race,along,get have(){return have},set have(v){have=v},get on(){return on},get aktiv(){return!!on},get rest(){return left},get sites(){place();return sites},get power(){return on&&KINDS[on].power||1}}};
