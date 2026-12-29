@@ -2095,7 +2095,7 @@ const karteTeil=(c,F,i,n,gross)=>{const t=teil(4,KARTE,KARTE_UV);if(!c)return t;
  for(let k=0;k<4;k++){const v=V((k&1)-.5,(k>>1)-.5,0).multiplyScalar(a).applyMatrix4(O.matrix).add(m),e=V((v.x-c[0])/c[3]+(v.x-F.mx)*.14,(v.y-c[1])/c[4]+(v.y-F.my)*.12,(v.z-c[2])/c[3]+(v.z-F.mz)*.14).normalize();
   t.p.set([v.x,v.y,v.z],k*3);t.n.set([e.x,e.y,e.z],k*3);t.s[k]=licht(e.y,v.y,F)*(.94+rnd()*.1)*(c[5]||1);t.f[k]=1}O.rotation.set(0,0,0);return t};
 /* Ein Tannenzweig: vom Stamm nach außen hängend, in der Mitte geknickt, außen heller */
-const zweigTeil=(z,F)=>{const t=teil(6,[0,1,2,1,3,2,2,3,4,3,5,4],[0,1,1,1,0,.45,1,.45,0,0,1,0]);if(!z)return t;const[y,w,l,ab,b=.92,x0=0,z0=0]=z,c=Math.sin(w),s=Math.cos(w);
+const zweigTeil=(z,F)=>{const t=teil(6,[0,1,2,1,3,2,2,3,4,3,5,4],[0,0,1,0,0,.52,1,.52,0,1,1,1]);if(!z)return t;const[y,w,l,ab,b=.92,x0=0,z0=0]=z,c=Math.sin(w),s=Math.cos(w);
  for(let e=0;e<3;e++)for(let k=0;k<2;k++){const r=l*[.02,.55,1][e],q=(k-.5)*l*b,j=e*2+k,yy=y-l*ab*[0,.42,1.05][e]-Math.abs(q)*.12,x=x0+c*r+s*q,zz=z0+s*r-c*q;t.p.set([x,yy,zz],j*3);const n=V((x-x0)*.9,[.9,.75,.45][e]*l,(zz-z0)*.9).normalize();t.n.set([n.x,n.y,n.z],j*3);
   t.s[j]=[.62,1.08,1.34][e]*(.8+.32*clamp((y-F.von)/(F.h-F.von),0,1));t.f[j]=[0,.35,.8][e]}return t};
 /* Kronen aus Büscheln: ring verteilt n Büschel um die Mitte */
@@ -2152,21 +2152,22 @@ const baue=k=>{const F=FORMEN[k].map(f=>f()),H=Math.max(...F.map(f=>f.holz.lengt
   g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(q,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);
   return{g,x,mass:l.map(L=>{let r=0,h=0;for(const t of L)for(let i=0;i<t.N;i++){r=Math.max(r,Math.abs(t.p[i*3]),Math.abs(t.p[i*3+2]));h=Math.max(h,t.p[i*3+1])}return[r,h]})}};
  const h=fuege(holz),b=fuege(laub);return{holz:h,laub:b,B,mass:F.map((_,i)=>{const r=Math.max(h?.mass[i][0]||0,b?.mass[i][0]||0),y=Math.max(h?.mass[i][1]||0,b?.mass[i][1]||0);return[r*2.08,y*1.04]})}};
-/* Gibt einem Material die Formen aus baue. laub: mit Flirren, Durchscheinen und weichen Richtungen. tiefe: nur für die Schattenkarte */
+/* Gibt einem Material die Formen aus baue. laub: mit Flirren, Durchscheinen und weichen Richtungen, 2: dazu eigene Bildausschnitte und grüne Stängel je Form (Unterholz). tiefe: nur für die Schattenkarte */
 const geformt=(m,x,art,laub,tiefe)=>{const was=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{was.call(m,s,r);s.uniforms.formT={value:x};s.uniforms.t=clock_;s.uniforms.wehen=wehen;s.uniforms.fein=feinU;
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform highp sampler2D formT;'+GL.wind).replace('void main() {',`void main() {
   int fo_=0;
   #ifdef USE_INSTANCING
   fo_=int(floor(fract(instanceMatrix[3].x*4.)*8.));
   #endif
-  vec4 fA=texelFetch(formT,ivec2(gl_VertexID,fo_*2),0),fB=texelFetch(formT,ivec2(gl_VertexID,fo_*2+1),0);`)
+  vec4 fA=texelFetch(formT,ivec2(gl_VertexID,fo_*2),0),fB=texelFetch(formT,ivec2(gl_VertexID,fo_*2+1),0);`.replaceAll('fo_*2',laub===2?'fo_*3':'fo_*2')+(laub===2?'\nvec4 fC=texelFetch(formT,ivec2(gl_VertexID,fo_*3+2),0);':''))
+  .replace('#include <uv_vertex>','#include <uv_vertex>'+(laub===2?'\nvMapUv=fC.xy;':''))
   .replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nobjectNormal=fB.xyz;')
-  .replace('#include <color_vertex>','#include <color_vertex>\n#ifdef USE_INSTANCING_COLOR\nvColor*=fA.w'+(laub?'*mix(vec3(.88,.97,1.1),vec3(1.05,1.02,.92),clamp((fA.w-.55)*1.9,0.,1.))':'')+';\n#endif')
+  .replace('#include <color_vertex>','#include <color_vertex>\n#ifdef USE_INSTANCING_COLOR\nvColor*=fA.w'+(laub?'*mix(vec3(.88,.97,1.1),vec3(1.05,1.02,.92),clamp((fA.w-.55)*1.9,0.,1.))':'')+';\n'+(laub===2?'vColor=mix(vec3(.3,.42,.17)*fA.w,vColor,fC.z);\n':'')+'#endif')
   .replace('#include <begin_vertex>',`vec3 transformed=fA.xyz;
   #ifdef USE_INSTANCING
   {vec2 o=instanceMatrix[3].xz;transformed.xz+=wiegen(o,transformed.y);${laub?`float ph=float(gl_VertexID/4)*1.7+o.x;transformed+=fB.w*wehen*(.25+boe(o))*vec3(.026*sin(t*4.3+ph),.02*sin(t*3.7+ph*1.3),.026*cos(t*3.9+ph));`:''}}
   #endif`);
- if(tiefe||!laub)return;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float fein;').replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;').replace('#include <lights_fragment_end>',DURCH('.05','.3'))};m.customProgramCacheKey=()=>'form '+(laub?'laub':'holz')+(tiefe?' tief':'');return m};
+ if(tiefe||!laub)return;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float fein;').replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;').replace('#include <lights_fragment_end>',DURCH('.05','.3'))};m.customProgramCacheKey=()=>'form '+(laub===2?'unter':laub?'laub':'holz')+(tiefe?' tief':'');return m};
 const farM={},nearT={value:new V3(1e6,0,0)}; // Mitte und Radius, in dem statt der Bilder echte Bäume stehen
 /* Alle fernen Bilder liegen in einem gemeinsamen Atlas: je Sorte und Form vier Ansichten nebeneinander, 128 mal 256 Punkte. So ist ein ganzes Waldstück ein einziger Zeichenaufruf, egal wie viele Sorten darin stehen.
    Die Bilder entstehen mit Kantenglättung auf einer kleinen Staffelei, die danach wieder frei wird */
@@ -2231,23 +2232,67 @@ const kontakte=e=>{const W=Fein.detail>1?70:46,r=W*.85-6,A=kontaktA.array,q0=new
 /* Entsteht ein Waldstück erst, wenn es schon in Sichtweite ist, wächst es aus dem Boden */
 const jung=new Set(),wachsen=dt=>{for(const p of jung){const o=p.far.position;o.y=Math.min(0,o.y+dt*5);p.far.updateMatrixWorld(true);if(!o.y)jung.delete(p)}};
 
+/* ================= Unterholz: Farne, Büsche, Jungbäume, hohes Gras und Blumeninseln rund um den Fahrer ================= */
+/* Alles ist ein einziges Netz aus neun gebogenen Streifen, die Form wählt wie bei den Bäumen die x-Koordinate. Nur in Fahrernähe und ab Detail 2, deshalb darf es am Waldrand dicht stehen.
+   Das Feld ringsum ist in Beete von 24 m geteilt, die beim Fahren vorne entstehen und hinten vergessen werden */
+const unterT=cut(paint(512,512,(g,w,h)=>{const oval=(x,y,a,l,b,c)=>{g.save();g.translate(x,y);g.rotate(a);g.fillStyle=c;g.beginPath();g.ellipse(0,0,l,b,0,0,7);g.fill();g.restore()},H=['#8f8f7c','#b4b4a0','#d2d2c0','#f0f0e4'];
+ for(let i=0;i<150;i++){const a=rnd()*6.3,r=Math.sqrt(rnd())*(104-i*.2);oval(128+Math.cos(a)*r,128+Math.sin(a)*r,rnd()*6.3,17,9,H[Math.min(3,(i/150*3+rnd()*1.2)|0)])} // Blätter
+ g.lineCap='round';for(let i=0;i<24;i++){const y=250-i*10,l=(1-(i/25)**1.6)*108*Math.min(1,.45+i/6);for(const s of[-1,1])for(let k=0;k<5;k++){const t=(k+.6)/5;oval(384+s*l*t,y-l*t*.36,s*(-.35)+(s>0?0:0),l/7.5+3,5.2-t*2.4,H[1+((i+k)%3)])}}g.strokeStyle='#a0a08c';g.lineWidth=5;g.beginPath();g.moveTo(384,254);g.lineTo(384,14);g.stroke(); // Farnwedel
+ for(let i=0;i<34;i++){const x=20+rnd()*216,t=x+(rnd()-.5)*70,y=268+rnd()*110,b=4+rnd()*4;g.fillStyle=H[rnd()*4|0];g.beginPath();g.moveTo(x-b,511);g.quadraticCurveTo(x-b*.4,(511+y)/2,clamp(t,8,248),y);g.quadraticCurveTo(x+b,(511+y)/2,x+b,511);g.fill()} // Halme
+ for(let i=0;i<17;i++){const x=280+rnd()*206,y=286+rnd()*96,u=x+(rnd()-.5)*30;g.strokeStyle='#8f9a80';g.lineWidth=4;g.beginPath();g.moveTo(u,511);g.quadraticCurveTo(u,(511+y)/2,x,y);g.stroke();for(let k=0;k<3;k++)oval(u+(rnd()-.5)*26,430+rnd()*60,rnd()*6,13,4.5,'#a8b094');
+  for(let k=0;k<6;k++)oval(x+Math.cos(k*1.05)*9,y+Math.sin(k*1.05)*9,k*1.05,9.5,6.5,k%2?'#ffffff':'#e8e8e4');oval(x,y,0,5.5,5.5,'#c8b070')}}),[150,155,130]);
+const unter=(()=>{const FELDER={blatt:[0,0],wedel:[.5,0],halm:[0,.5],blume:[.5,.5]},n=9,streifen=(feld,P,b,hell=[.5,.9,1.15],spitze=1)=>{ // P: drei Punkte, b: Breite an ihnen
+  const t=teil(6,[0,1,2,1,3,2,2,3,4,3,5,4],[]);t.u=[];const[u0,v0]=FELDER[feld],d=P[2].clone().sub(P[0]),q=V(-d.z,0,d.x);if(q.length()<.05)q.set(Math.cos(P[0].x*9),0,Math.sin(P[0].x*9));q.normalize();
+  for(let e=0;e<3;e++)for(let k=0;k<2;k++){const j=e*2+k,p=P[e].clone().addScaledVector(q,(k-.5)*(b[e]??b));t.p.set([p.x,p.y,p.z],j*3);const m=V(p.x*.8,.75,p.z*.8).normalize();t.n.set([m.x,m.y,m.z],j*3);t.s[j]=hell[e];t.f[j]=[0,.5,1][e];t.u.push(u0+.004+k*.492,v0+.496-e*.246,feld==='blume'?e/2:1,0)}return t};
+ const kreis=(f)=>Array.from({length:n},(_,i)=>f(i,i*2.39996+rnd()*.4,.85+rnd()*.3)),
+  F=[kreis((i,a,k)=>{const l=(i<3?.55:.95)*k,h=(i<3?.85:.62)*k,c=Math.cos(a),s=Math.sin(a);return streifen('wedel',[V(c*.04,-.05,s*.04),V(c*l*.55,h,s*l*.55),V(c*l*1.15,h*.62,s*l*1.15)],[.42,.44,.4],[.45,.95,1.2])}), // Farn
+   kreis((i,a,k)=>{const r=i?.42:.05,y=i?.38+(i%3)*.2:.85,c=Math.cos(a),s=Math.sin(a),q=.52*k;return streifen('blatt',[V(c*r+s*.12,y-q*.8,s*r-c*.12),V(c*(r+.16),y,s*(r+.16)),V(c*r*.55-s*.1,y+q*.75,s*r*.55+c*.1)],1.05*k,[.5,.85,1.15])}), // Busch
+   kreis((i,a,k)=>{const r=.1+(i%3)*.1,c=Math.cos(a),s=Math.sin(a),h=(.75+(i%3)*.12)*k;return streifen('halm',[V(c*r,-.06,s*r),V(c*(r+.07),h*.55,s*(r+.07)),V(c*(r+.3),h,s*(r+.3))],.66,[.5,.9,1.25])}), // hohes Gras
+   kreis((i,a,k)=>{const r=.12+(i%3)*.26,c=Math.cos(a),s=Math.sin(a),h=(.5+(i%2)*.12)*k;return streifen('blume',[V(c*r,-.05,s*r),V(c*(r+.03),h*.5,s*(r+.03)),V(c*(r+.1),h,s*(r+.1))],.62,[.6,.85,1.1])}), // Blumen
+   kreis((i,a,k)=>{const y=.75+i*.17,r=.42*(1-i/14),c=Math.cos(a),s=Math.sin(a),q=.42*k;if(i===8)return streifen('wedel',[V(0,-.1,0),V(.02,.7,.02),V(.0,1.5,.05)],[.09,.07,.05],[.35,.35,.4]);return streifen('blatt',[V(c*r+s*.1,y-q*.7,s*r-c*.1),V(c*(r+.14),y,s*(r+.14)),V(c*r*.5,y+q*.7,s*r*.5)],.85*k,[.55,.88,1.15])}), // Jungbaum
+   kreis((i,a,k)=>{const y=.3+i*.17,l=(.8-i*.07)*k,c=Math.cos(a),s=Math.sin(a);if(i===8)return streifen('wedel',[V(.02,.9,0),V(0,1.35,0),V(0,2,.03)],[.5,.36,.2],[.7,1,1.25]);return streifen('wedel',[V(0,y+.12,0),V(c*l*.55,y,s*l*.55),V(c*l*1.1,y-l*.32,s*l*1.1)],[.62,.62,.5],[.5,.9,1.2])})]; // Jungtanne
+ const N=n*6,x=new T.DataTexture(new Float32Array(N*F.length*3*4),N,F.length*3,T.RGBAFormat,T.FloatType),d=x.image.data,ix=[],g=new T.BufferGeometry();
+ F.forEach((L,f)=>L.forEach((t,i)=>{if(!f)ix.push(...t.ix.map(q=>q+i*6));for(let j=0;j<6;j++)for(let e=0;e<4;e++){const o=(f*3*N+i*6+j)*4+e;d[o]=e<3?t.p[j*3+e]:t.s[j];d[o+N*4]=e<3?t.n[j*3+e]:t.f[j];d[o+N*8]=t.u[j*4+e]}}));x.needsUpdate=true;
+ g.setAttribute('position',new T.BufferAttribute(new Float32Array(N*3),3));g.setAttribute('normal',new T.BufferAttribute(new Float32Array(N*3),3));g.setAttribute('uv',new T.BufferAttribute(new Float32Array(N*2),2));g.setIndex(ix);
+ const CAP=1600,G=reaching(g,90),m=frost(geformt(new T.MeshLambertMaterial({map:unterT,alphaTest:.4,side:T.DoubleSide}),x,'unter',2),'leaf'),I=new T.InstancedMesh(G,m,CAP);I.setColorAt(0,new T.Color(1,1,1));I.frustumCulled=false;I.count=0;I.receiveShadow=true;
+ I.customDepthMaterial=geformt(new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:unterT,alphaTest:.4}),x,'unter',2,true);S.add(ruht(I));
+ const BEET=24,beete=new Map(),c=new T.Color();let W=0,luecke=true;
+ /* Ein Beet: Liste von [x, y, z, Matrix, Farbe]. Am Waldrand am dichtesten, im Wald Farn, auf der Wiese nur Inseln aus hohem Gras und Blumen */
+ const saeen=(i,j)=>{const r=dice(i*7351+j*9973),L=[],a=2.1;for(let v=0;v<BEET;v+=a)for(let u=0;u<BEET;u+=a){const X=i*BEET+u+r()*a,Z=j*BEET+v+r()*a,q=r(),l=landAt(X,Z,r()),U=l.natur.wald.unterholz,h=hain(X,Z,l,1),kern=kern_,rand=h>.15?4*h*(1-h)*.6+(1-kern)*h*.45:0,insel=smooth(noise(X/9+l.n,Z/9),.68,.8)*(1-h)*(l.halm??1);
+   if(q>=U*(rand+h*kern*.34)+insel*.5*(.4+U))continue;const y=ground(X,Z);if(y<3.4||snowy(X,Z,y)>.6||tilled.has(plot(X,Z))||wet(X,Z,y))continue;const w=away(X,Z);if(w<8.2||Math.hypot(ground(X+2,Z)-y,ground(X,Z+2)-y)>1.7||!free(X,Z,7)||paved(X,Z)>.1||baumgrenze(X,Z,y)<.4)continue;
+   const e=r(),gras=insel>.2&&h<.4||l.halm<.4&&e<.5;let f;if(gras)f=noise(X/26+3,Z/26)>l.bloom*.8&&e<.62?3:2;else{const S=l.sorten||(pflanze(l,X,Z,h,kern,r,{}),l.sorten),nadel=S.b.some(e=>e[0]==='fir'),feucht=l.natur.wald.unterholz>.45;f=kern>.35&&feucht?e<.62?0:e<.8?1:e<.9?2:nadel?5:4:e<.3?1:e<.5?2:e<.62&&feucht?0:e<.78?3:nadel&&e<.92?5:4}
+   if((f===4||f===5)&&w<11.5)f=2;
+   if(f===3)c.set(l.flowers[(noise(X/30+4,Z/30)*l.flowers.length+r()*.9)%l.flowers.length|0]);else if(f===2)meadow(X,Z,y,c).multiplyScalar(1.5+r()*.3);else{const s={k:1,c:null},k=pflanze(l,X,Z,h,.2,r,s);if(f===0)meadow(X,Z,y,c).lerp(farn,.45).multiplyScalar(1+r()*.3);else if(f===5)c.set(0x5f8a52).multiplyScalar(.8+r()*.35);else if(s.c&&(k==='bunt'||k==='bush'||k==='birch'||k==='pine'))c.copy(s.c).multiplyScalar(.9+r()*.2);else meadow(X,Z,y,c).lerp(strauch,.5).multiplyScalar(.9+r()*.35)}
+   const k=(f===2?.8:f===3?.75:f===4?.9:f===5?.7:.75)+r()*.55,b=r()*6.28;L.push({x:formX(X,f),y:y-.03,z:Z,c:Math.cos(b)*k,s:Math.sin(b)*k,k,r:c.r,g:c.g,b:c.b})}return L};
+ const farn=new T.Color(0x6f9a3c),strauch=new T.Color(0x7fa348),dist=(i,j,e)=>Math.hypot(Math.max(0,i*BEET-e.x,e.x-(i+1)*BEET),Math.max(0,j*BEET-e.z,e.z-(j+1)*BEET));
+ return{mesh:I,set weite(w){W=w;I.visible=w>0;G.attributes.weit.array[0]=w+12;G.attributes.weit.needsUpdate=true;if(!w)beete.clear();luecke=true},
+  /* Legt das nächste fehlende Beet an, je Bild höchstens eines, nach einem Sprung alle */
+  pflege(e,alle){if(!W||!luecke&&!alle)return;do{let m=W+26,B=null;for(let i=Math.floor((e.x-m)/BEET),i1=(e.x+m)/BEET;i<=i1;i++)for(let j=Math.floor((e.z-m)/BEET),j1=(e.z+m)/BEET;j<=j1;j++){const d=dist(i,j,e);if(d<m&&!beete.has(i+','+j)){m=d;B=[i,j]}}if(!B)return void(luecke=false);beete.set(B[0]+','+B[1],{i:B[0],j:B[1],L:saeen(...B)})}while(alle)},
+  /* Sammelt ein, was in Sichtweite ist */
+  sammle(e){if(!W)return;luecke=true;const v=C.getWorldDirection(_d),l=Math.hypot(v.x,v.z)||1,vx=v.x/l,vz=v.z/l,M=I.instanceMatrix.array,F=I.instanceColor.array;let n=0;for(const[k,b]of beete){const d=dist(b.i,b.j,e);if(d>W+70){beete.delete(k);continue}if(d>W)continue;for(const t of b.L){const dx=t.x-e.x,dz=t.z-e.z;if(n>=CAP||dx*dx+dz*dz>W*W||dx*vx+dz*vz<-10)continue;
+    const o=n*16;M[o]=t.c;M[o+2]=-t.s;M[o+5]=t.k;M[o+8]=t.s;M[o+10]=t.c;M[o+12]=t.x;M[o+13]=t.y;M[o+14]=t.z;M[o+15]=1;F[n*3]=t.r;F[n*3+1]=t.g;F[n*3+2]=t.b;n++}}
+   I.count=n;I.visible=n>0;if(n)for(const[b,s]of[[I.instanceMatrix,16],[I.instanceColor,3]]){b.clearUpdateRanges();b.addUpdateRange(0,n*s);b.needsUpdate=true}}}})();
+
 /* ================= Gras und Blumen am Straßenrand ================= */
 /* Drei Sorten je Wiesenstück: grobe Büschel aus wenigen Halmen, die weit zu sehen sind, feine nur in der Nähe und Blumen. Zum Rand hin werden sie immer seltener.
    Jedes Büschel hat eine eigene Sichtweite. Sie liegen danach sortiert im Speicher, so werden von fernen Stücken nur die gezeichnet, die dort noch zu sehen sind */
-const CH=40,STUECKE=9,BREIT=50,chunks=[],FELD=80,WIESE=1000,wiesen=[];let dense=1,neuesFeld;
+const CH=40,STUECKE=9,BREIT=50,chunks=[],FELD=80,WIESE=1000,wiesen=[];let dense=1,grasW=1,neuesFeld; // grasW: so viel weiter als in SICHT.gras steht das Gras auf den hohen Stufen
 {const bueschel=(N,R,W)=>{const blades=[],idx=[],col=[],nor=[];for(let b=0;b<N;b++){const a=rnd()*6.28,r=rnd()*R,x=Math.cos(a)*r,z=Math.sin(a)*r,h=.26+rnd()*.34,f=rnd()*6.28,w=W+rnd()*.014,l=.1+rnd()*.2,cx=Math.cos(f),cz=Math.sin(f),n=blades.length/3;
   blades.push(x-cx*w,-.05,z-cz*w,x+cx*w,-.05,z+cz*w,x-cx*w*.8-cz*l*.35,h*.6,z-cz*w*.8+cx*l*.35,x+cx*w*.8-cz*l*.35,h*.6,z+cz*w*.8+cx*l*.35,x-cz*l,h,z+cx*l);idx.push(n,n+1,n+2,n+1,n+3,n+2,n+2,n+3,n+4);
   for(const c of[.5,.5,.95,.95,1.35]){col.push(c,c,c*.9);nor.push(0,1,0)}}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(blades,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(idx);return g},grob=bueschel(4,.42,.032),fein=bueschel(8,.38,.022);
+ /* Höhe des Grases an einem Ort: Flecken aus hohem und niedrigem Gras, am Waldrand hoch, tief im Wald kurz und licht. 0: hier wächst keins */
+ const wuchs=(x,z,l,q)=>{const f=smooth(noise(x/16+3,z/16)*.7+noise(x/5.3,z/5.3+8)*.3,.3,.66),h=hain(x,z,l,1),k=kern_;if(q<(1-f)*.3||q<k*h*.42)return 0;return mix(.66,1.32,f)*(1+.3*h*(1-k)-.3*h*k)};
  const wiese=(o,w)=>{const m=windy(new T.MeshLambertMaterial({vertexColors:true,...o}),'.09*max(position.y,0.)');m.defines={WIESE:w};return m},m=wiese({side:T.DoubleSide},1);
  const fl=[];for(let i=0;i<5;i++){const x=rnd()*.6-.3,z=rnd()*.6-.3,h=.35+rnd()*.25;fl.push(tint(new T.SphereGeometry(.05,5,3).scale(1,.55,1).translate(x,h*.72,z),(a,b)=>b>h*.72+.012?'#ffffff':'#c9c9c9'))}
  const fg=merge(fl),fmat=wiese({},2),c=new T.Color();
  // Die Wiesenstücke wandern mit und werden vor dem Fahrer neu bepflanzt. saat: alle Büschel in zufälliger Folge, thin wählt daraus aus
  const mkI=(geo,mt,n,art)=>{const I=new T.InstancedMesh(reaching(geo,new Float32Array(n)),mt,n);I.setColorAt(0,c);I.boundingSphere=new T.Sphere();I.receiveShadow=true;I.visible=false;I.art=art;I.saat={n:0,lage:new Float32Array(n*16),farbe:new Float32Array(n*3),weit:new Float32Array(n)};S.add(ruht(I));return I};
- const plant=function*(I,k,n,art){const flower=art===2,s=I.saat,[w0,w1]=SICHT.gras[art];let q=0;for(let i=0;i<n;i++){if(i%60===59)yield;const d=(k+rnd())*CH,sd=rnd()<.5?-1:1,p=at(d),t=dirAt(d,new V3()),aus=art===1&&i%3===0?rnd()**1.7*.2:1-(1-rnd())**(art?.36:.45),o=sd*(4.75+aus*BREIT),x=p.x-t.z*o,z=p.z+t.x*o,y=ground(x,z);
+ const plant=function*(I,k,n,art){const flower=art===2,s=I.saat,[w0,w1]=SICHT.gras[art];let q=0,bd=0,ba=0,bs=1;for(let i=0;i<n;i++){if(i%60===59)yield;if(flower&&i%8===0){bd=rnd();ba=rnd();bs=rnd()<.5?-1:1} // Blumen stehen zu acht beisammen
+    const d=(k+(flower?clamp(bd+(rnd()-.5)*.075,0,.999):rnd()))*CH,sd=flower?bs:rnd()<.5?-1:1,p=at(d),t=dirAt(d,new V3()),aus=art===1&&i%3===0?rnd()**1.7*.2:flower?clamp(1-(1-ba)**.36+(rnd()-.5)*.07,.02,1):1-(1-rnd())**(art?.36:.45),o=sd*(4.75+aus*BREIT),x=p.x-t.z*o,z=p.z+t.x*o,y=ground(x,z);
     if(y<3.2+noise(x/9,z/9)*1.6||aus>.2&&noise(x/13+5,z/13)<aus*.75||wet(x,z,y)||!free(x,z,7.5)||atJoint(p,60)&&atJoint({x,z},34)||snowy(x,z,y)>.25+rnd()*.3)continue;
     if(away(x,z)<4.2||aus>.12&&Math.hypot(ground(x+2,z)-y,ground(x,z+2)-y)>1.7)continue; // in Kehren und neben anderen Straßen liegt dort Asphalt, weiter draußen manchmal ein Felshang
-    const l=landAt(x,z,rnd());if(!flower&&l.halm<1&&rnd()>l.halm)continue;if(flower&&noise(x/22,z/22)<l.bloom)continue;O.position.set(x,y,z);O.rotation.set(0,rnd()*6.28,0);O.scale.setScalar((.7+rnd()*.7)*(flower?1:l.high)*(1-.35*aus));O.updateMatrix();s.lage.set(O.matrix.elements,q*16);
+    const l=landAt(x,z,rnd());if(!flower&&l.halm<1&&rnd()>l.halm)continue;if(flower&&noise(x/22,z/22)<l.bloom)continue;const wu=flower?1:wuchs(x,z,l,rnd());if(!wu)continue;O.position.set(x,y,z);O.rotation.set(0,rnd()*6.28,0);O.scale.setScalar((.7+rnd()*.7)*(flower?1:l.high*wu)*(1-.35*aus));O.updateMatrix();s.lage.set(O.matrix.elements,q*16);
     if(flower)c.set(l.flowers[(noise(x/30+4,z/30)*l.flowers.length+rnd()*.9)%l.flowers.length|0]);else meadow(x,z,y,c).multiplyScalar(1.12+rnd()*.25);c.toArray(s.farbe,q*3);s.weit[q++]=mix(w0,w1,rnd())}
    s.n=q};
  for(let i=0;i<STUECKE;i++){const q=[mkI(grob,m,1100,0),mkI(fein,m,1000,1),mkI(fg,fmat,130,2)];q.fill=function*(k){for(const[i,n]of[1100*dense,1000*dense,130].entries())yield*plant(q[i],k,n|0,i);
@@ -2258,10 +2303,10 @@ const CH=40,STUECKE=9,BREIT=50,chunks=[],FELD=80,WIESE=1000,wiesen=[];let dense=
  locker.setAttribute('position',new T.Float32BufferAttribute(v,3));locker.setAttribute('normal',new T.Float32BufferAttribute(no,3));locker.setAttribute('color',new T.Float32BufferAttribute(cl,3));locker.setIndex(v.slice(0,27).map((_,i)=>i));
  neuesFeld=()=>{const I=mkI(locker,m,WIESE,3),q=[I];q.fill=function*(){const s=I.saat,[w0,w1]=SICHT.gras[3];let n=0,tief=1/0,hoch=-1/0;for(let i=0;i<WIESE;i++){if(i%60===59)yield;const x=(q.i+rnd())*FELD,z=(q.j+rnd())*FELD,y=ground(x,z);
     if(y<3.2+noise(x/9,z/9)*1.6||noise(x/13+5,z/13)<.18||wet(x,z,y)||tilled.has(plot(x,z))||rnd()>smooth(away(x,z),8,34)||!free(x,z,7.5)||snowy(x,z,y)>.25+rnd()*.3||Math.hypot(ground(x+2,z)-y,ground(x,z+2)-y)>1.7)continue;
-    const l=landAt(x,z,rnd());if(l.halm<1&&rnd()>l.halm)continue;O.position.set(x,y,z);O.rotation.set(0,rnd()*6.28,0);O.scale.setScalar((.8+rnd()*.7)*l.high*1.1);O.updateMatrix();s.lage.set(O.matrix.elements,n*16);meadow(x,z,y,c).multiplyScalar(1.12+rnd()*.25);c.toArray(s.farbe,n*3);s.weit[n++]=mix(w0,w1,rnd());if(y<tief)tief=y;if(y>hoch)hoch=y}
+    const l=landAt(x,z,rnd());if(l.halm<1&&rnd()>l.halm)continue;const wu=wuchs(x,z,l,rnd());if(!wu)continue;O.position.set(x,y,z);O.rotation.set(0,rnd()*6.28,0);O.scale.setScalar((.8+rnd()*.7)*l.high*wu*1.1);O.updateMatrix();s.lage.set(O.matrix.elements,n*16);meadow(x,z,y,c).multiplyScalar(1.12+rnd()*.25);c.toArray(s.farbe,n*3);s.weit[n++]=mix(w0,w1,rnd());if(y<tief)tief=y;if(y>hoch)hoch=y}
    s.n=n;const h=n?(hoch-tief)/2:0;I.boundingSphere.set(new V3((q.i+.5)*FELD,n?tief+h:0,(q.j+.5)*FELD),Math.hypot(FELD*.71,h)+4);yield;thin(q)};wiesen.push(q);return q}}
 let lush=[1,1,1,1];const thin=q=>q.forEach(I=>{const s=I.saat,n=I.full=s.n*lush[I.art]|0,w=I.geometry.attributes.weit,M=I.instanceMatrix,F=I.instanceColor,l=Array.from({length:n},(_,k)=>k).sort((a,b)=>s.weit[b]-s.weit[a]);
- l.forEach((k,j)=>{w.array[j]=s.weit[k];for(let e=0;e<16;e++)M.array[j*16+e]=s.lage[k*16+e];for(let e=0;e<3;e++)F.array[j*3+e]=s.farbe[k*3+e]});w.needsUpdate=M.needsUpdate=F.needsUpdate=true;I.count=Math.min(I.count,n)});
+ l.forEach((k,j)=>{w.array[j]=s.weit[k]*grasW;for(let e=0;e<16;e++)M.array[j*16+e]=s.lage[k*16+e];for(let e=0;e<3;e++)F.array[j*3+e]=s.farbe[k*3+e]});w.needsUpdate=M.needsUpdate=F.needsUpdate=true;I.count=Math.min(I.count,n)});
 /* Ein frisch bepflanztes Stück steigt aus dem Boden auf. Zu sehen ist das nur, wo die Straße in Kehren nah am Fahrer vorbeiführt, sonst ist es dafür zu weit weg */
 const tiefe=(q,t)=>{q.tief=t;for(const I of q){I.position.y=-t;I.updateMatrixWorld(true)}},steigen=dt=>{for(const l of[chunks,wiesen])for(const q of l)if(q.tief>0)tiefe(q,Math.max(0,q.tief-dt))};
 const reicht=(I,d)=>{const w=I.geometry.attributes.weit.array;let a=0,b=I.full;while(a<b){const m=a+b>>1;w[m]>d?a=m+1:b=m}return a}; // so viele Büschel sind aus der Entfernung d noch zu sehen
@@ -2272,9 +2317,9 @@ const tend=(ms,e)=>{const t=performance.now();while(sow){if(sow.q.k!==sow.k){sow
   if(sow.work.next().done){sow.q.ready=true;tiefe(sow.q,ms===1/0?0:1.5);zaehle(sow.q,true,e);sow=null}else if(performance.now()-t>=ms)return}
  if(ms<1/0)while(maht||naechstes(e)){if(performance.now()-t>=ms)return;maeh(e,1.5)}};
 /* Felder der Wiese rund um den Fahrer. maht: das Feld, das gerade bepflanzt wird. Neue Felder kommen dazu, solange noch keins ihrer Büschel zu sehen ist */
-let maht=null,offen=[];const naechstes=e=>{const f=offen.shift();if(!f)return false;const[,i,j]=f,q=wiesen.find(q=>q.i===undefined||abstand(q.i,q.j,e)>SICHT.gras[3][1]+60)||neuesFeld();q.i=i;q.j=j;q.ready=false;zaehle(q,false,e);maht={q,work:q.fill()};return true};
+let maht=null,offen=[];const naechstes=e=>{const f=offen.shift();if(!f)return false;const[,i,j]=f,q=wiesen.find(q=>q.i===undefined||abstand(q.i,q.j,e)>SICHT.gras[3][1]*grasW+60)||neuesFeld();q.i=i;q.j=j;q.ready=false;zaehle(q,false,e);maht={q,work:q.fill()};return true};
 const maeh=(e,t)=>{if(!maht.work.next().done)return false;const q=maht.q;maht=null;q.ready=true;tiefe(q,t);zaehle(q,true,e);return true};
-const showWiese=(e,all)=>{const W=SICHT.gras[3][1]+40,da=new Map();offen=[];for(const q of wiesen)if(q.i!==undefined)da.set(q.i+','+q.j,q);
+const showWiese=(e,all)=>{const W=SICHT.gras[3][1]*grasW+40,da=new Map();offen=[];for(const q of wiesen)if(q.i!==undefined)da.set(q.i+','+q.j,q);
  for(let i=Math.floor((e.x-W)/FELD);i<=(e.x+W)/FELD;i++)for(let j=Math.floor((e.z-W)/FELD);j<=(e.z+W)/FELD;j++){const d=abstand(i,j,e);if(d<W&&!da.has(i+','+j))offen.push([d,i,j])}
  offen.sort((a,b)=>a[0]-b[0]);
  if(all){while(maht)maeh(e,0);while(offen[0]?.[0]<110&&naechstes(e))while(maht)maeh(e,0)} // nach einem Sprung sofort nur, was nah ist
@@ -3113,14 +3158,14 @@ const shine=p=>{const c=sun.target.position;C.getWorldDirection(c).setY(0).norma
 let wT=9,level=0,cap=60; // level: 0 ist volle Pracht, 5 am sparsamsten. cap: Bilder pro Sekunde, die gerade höchstens gezeichnet werden
 let baumT=0; // Die Bäume um den Fahrer werden öfter sortiert als der Rest, damit der weiche Wechsel vom Bild zum Baum mitkommt
 let wild_=0; // so viele Sekunden lang darf nach einem Sprung mehr nachgebaut werden
-const world=(dt,e,d)=>{clock_.value+=dt;fallT.offset.y=-clock_.value*.55%1;fauna(dt,e);alley.step(dt);strollers(dt,e);haven?.tick(clock_.value,e);weather(dt,e);if(meer)tauchen(dt,e);sea.position.set(e.x,0,e.z);for(const r of rotors)r.r.rotation.z-=dt*r.s;drift();let sprung=false;if((wT+=dt)>.5){const jump=sprung=wT>5;wT=0;tiles.still=jump;if(jump)wild_=2;stream(e,jump);sortTrees(e);kontakte(e);showGrass(d,jump,e);showWiese(e,jump);leistung.frist(jump?60:3);tiles.update(e);raeumeTafeln(e);for(const b of[...BOTS,...COME])if(b.r?.g.visible)leistung.leute(b.r.g,b.r.g.position.distanceTo(e));if(lobby&&!jump&&!jobs.length)raise(e);fold(e)}nearT.value.set(e.x,e.z,nearR);tiles.blend(dt);tend(wild_>0?3:1,e);steigen(dt);wachsen(dt);if((baumT+=dt)>.1){baumT=0;sortTrees(e)}toil(lobby||wild_>0?9:clamp((1000/cap-last_)*.35,1.5,4));if(wild_>0)wild_-=dt;verdeckung?.frame(e,d,ride.v,.6,sprung)};
+const world=(dt,e,d)=>{clock_.value+=dt;fallT.offset.y=-clock_.value*.55%1;fauna(dt,e);alley.step(dt);strollers(dt,e);haven?.tick(clock_.value,e);weather(dt,e);if(meer)tauchen(dt,e);sea.position.set(e.x,0,e.z);for(const r of rotors)r.r.rotation.z-=dt*r.s;drift();let sprung=false;if((wT+=dt)>.5){const jump=sprung=wT>5;wT=0;tiles.still=jump;if(jump)wild_=2;stream(e,jump);sortTrees(e);kontakte(e);showGrass(d,jump,e);showWiese(e,jump);leistung.frist(jump?60:3);tiles.update(e);raeumeTafeln(e);for(const b of[...BOTS,...COME])if(b.r?.g.visible)leistung.leute(b.r.g,b.r.g.position.distanceTo(e));if(lobby&&!jump&&!jobs.length)raise(e);fold(e)}nearT.value.set(e.x,e.z,nearR);tiles.blend(dt);unter.pflege(e,sprung);tend(wild_>0?3:1,e);steigen(dt);wachsen(dt);if((baumT+=dt)>.1){baumT=0;sortTrees(e);unter.sammle(e)}toil(lobby||wild_>0?9:clamp((1000/cap-last_)*.35,1.5,4));if(wild_>0)wild_-=dt;verdeckung?.frame(e,d,ride.v,.6,sprung)};
 /* Damit die Fahrer nicht schweben, liegt unter jedem ein weicher Fleck, am dunkelsten unter den beiden Rädern. Mit Schattenkarte ist er zurückhaltend, auf der untersten Stufe ersetzt er sie */
 const flecken=new T.InstancedMesh(new T.PlaneGeometry(1.1,2.3).rotateX(-PI/2).translate(0,.035,0),new T.MeshBasicMaterial({map:tex(paint(64,64,(g,w)=>{const q=g.createRadialGradient(32,32,2,32,32,31);q.addColorStop(0,'rgba(0,0,0,.62)');q.addColorStop(.5,'rgba(0,0,0,.3)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(0,0,w,w);for(const y of[18,46]){g.save();g.translate(32,y);g.scale(.75,1);const e=g.createRadialGradient(0,0,0,0,0,11);e.addColorStop(0,'rgba(0,0,0,.6)');e.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=e;g.fillRect(-16,-16,32,32);g.restore()}})),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-20}),110);
 flecken.frustumCulled=false;flecken.visible=false;S.add(ruht(flecken));
 const fleck=()=>{flecken.visible=true;flecken.material.opacity=sun.castShadow?.8:1;let n=0;for(const r of[me,...BOTS.map(b=>b.r),...COME.map(b=>b.r),...mannschaft?.freie||[]])if(r?.g.visible&&n<20){r.g.updateMatrix();flecken.setMatrixAt(n++,r.g.matrix)}if(pack)for(const[x,y,z,a,b]of pack.punkte)if(n<110){O.position.set(x,y,z);O.rotation.set(a,b,0,'YXZ');O.scale.setScalar(1);O.updateMatrix();flecken.setMatrixAt(n++,O.matrix);O.rotation.order='XYZ'}flecken.count=n;flecken.instanceMatrix.needsUpdate=true};
 /* Überträgt die Werte aus leistung.js auf die Szene. Läuft beim Start und immer, wenn sich eine Einstellung ändert oder die Automatik nachregelt */
 const detailTo=()=>{const d=Fein.detail,h=sun.shadow,m=[1024,1024,1536,2048,2048][d],full=d>3?1:.55;level=[5,4,2,0,0][d];
-  feinU.value=[0,0,.7,1,1][d];lush=[[.35,.18,.3,.18],[.5,.28,.42,.3],[.8,.6,.84,.55],[1,1,1,.8],[1,1,1,1]][d];chunks.forEach(thin);wiesen.forEach(thin);sun.castShadow=d>0;shadowBox();nearR=[42,52,66,95,100][d];sparsam([.25,.4,.5,.85,1][d]);
+  feinU.value=[0,0,.7,1,1][d];grasW=[1,1,1,1.06,1.12][d];lush=[[.35,.18,.3,.18],[.5,.28,.42,.3],[.8,.6,.84,.55],[1,1,1,.8],[1,1,1,1]][d];chunks.forEach(thin);wiesen.forEach(thin);sun.castShadow=d>0;shadowBox();nearR=[36,46,66,95,100][d];sparsam([.25,.4,.5,.85,1][d]);unter.weite=[0,0,50,78,90][d];unter.mesh.castShadow=d>3;
   if(h.mapSize.x!==m){h.mapSize.set(m,m);h.map?.dispose();h.map=null}if(dense!==full){dense=full;for(const c of chunks)c.k=undefined}
   FINE=Math.min(1300,Fein.weite);WIDE=Math.min(4500,Fein.weite+300);BUSCH=Math.min(3900,Fein.weite+100);NIGH=WIDE+1100;
   fern();sharp();if(wT<.6)wT=.6};
