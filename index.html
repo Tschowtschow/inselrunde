@@ -566,8 +566,8 @@ body.garage #hud{visibility:hidden}
 <script src="bedienung.js?v=20270104c"></script>
 <script src="tempogruppe.js?v=20270107a"></script>
 <script src="profis.js?v=20270106a"></script>
-<script src="crew.js?v=20270107a"></script>
-<script src="testen.js?v=20270107a"></script>
+<script src="crew.js?v=20270107b"></script>
+<script src="testen.js?v=20270107b"></script>
 <script>
 {
 const $=i=>document.getElementById(i), T=self.THREE;
@@ -2380,16 +2380,20 @@ jubilate=saved=>new Promise(done=>{
 const rollOut=dt=>{if(!me.busy)return jubel.end();jubel.v*=Math.exp(-dt*.12);if(closed||(ride.d+(way.off||0))/STEP<N-4)ride.d+=jubel.v*dt; // die Aufzeichnung ist schon gespeichert
   for(const b of BOTS)if(seen(b)){b.d+=b.v*dt;b.r.step(dt,b.v,b.v<1?0:82)}};
 /* Während des eigenen Emotes schwenkt die Kamera um den Fahrer herum nach vorn. Zeigt jemand aus der Crew neben dir ein Emote, sind beide von vorn zu sehen */
-const paar={k:0,x:0,y:0,z:0}; // k: 0 nur du, 1 ihr beide im Bild. x, y, z: wo die andere Person ist, von dir aus
+const paar={k:0,x:0,y:0,z:0,breit:.55,tief:0,viele:0}; // k: 0 nur du, 1 ihr alle im Bild. x, y, z: Mitte der Gruppe, von dir aus. breit, tief: halbe Größe aus Sicht der Kamera. viele: 0 zu zweit, 1 mehr
+/* Mitte und Größe der Gruppe für die Kamera. Mit mehreren schaut sie schräger, dann verdeckt niemand die anderen */
+const rahme=(l,p,e)=>{const viele=+(l.length>1),links=(faceMe.seite||1)*mix(.25,.6,viele),c=Math.cos(links),s=Math.sin(links);let a0=0,a1=0,b0=0,b1=0,y=0;
+ for(const r of l){const o=r.g.position,x=o.x-p.x,z=o.z-p.z,v=x*Rt.x+z*Rt.z,q=-x*Rt.z+z*Rt.x,a=q*c+v*s,b=v*c-q*s;a0=Math.min(a0,a);a1=Math.max(a1,a);b0=Math.min(b0,b);b1=Math.max(b1,b);y+=(o.y-p.y)/(l.length+1)}
+ const a=(a0+a1)/2,b=(b0+b1)/2,v=a*s+b*c,q=a*c-b*s,zu=(n,w)=>paar[n]+=(w-paar[n])*e;zu('x',v*Rt.x-q*Rt.z);zu('z',v*Rt.z+q*Rt.x);zu('y',y);zu('breit',(a1-a0)/2);zu('tief',Math.max(0,(b1-b0)/2-.3));zu('viele',viele)};
 const faceMe=(dt,p)=>{const mit=jubel?null:mannschaft?.schau,frei=cfg.emoCam&&!self.turnOpen&&!still,on=frei&&(me.zeigt||!!mit),cutTo=cam===2&&(me.zeigt||on);
- if(mit){const o=mit.g.position;paar.x=o.x-p.x;paar.y=o.y-p.y;paar.z=o.z-p.z}if(!faceCam)paar.k=+!!(mit&&on);else if(on)paar.k=clamp(paar.k+(mit?dt:-dt)/.8,0,1);
+ const alle=mit?mannschaft.gruppe:[];if(mit)rahme(alle,p,faceCam?Math.min(1,dt*3):1);if(!faceCam)paar.k=+!!(mit&&on);else if(on)paar.k=clamp(paar.k+(mit?dt:-dt)/.8,0,1);
  faceCam=cutTo?+!!on:clamp(faceCam+(on?dt:-dt)/.8,0,cam===2?0:1);
  if(cutTo&&!on){at(ride.d-6.2,want);want.x-=Rt.z*2;want.z+=Rt.x*2;want.y+=2.35;wl.copy(p);wl.y+=1.2;return} // Ich-Sicht ohne Schwenk: kurz von hinten
- if(!faceCam)return;for(const b of BOTS)if(b.r!==mit&&b.r.g.visible&&(b.r.g.position.distanceTo(eye)<2.9||paar.k>.5&&faceCam>.5&&b.d-ride.d>1.2&&b.d-ride.d<7))b.r.g.visible=false; // wer direkt vor der Kamera fährt, würde den Fahrer verdecken
- const k=smooth(paar.k,0,1),mx=p.x+paar.x*k/2,my_=p.y+paar.y*k/2,mz=p.z+paar.z*k/2,fern=mix(3.1,Math.max(3.4,.6+1.25/(Math.tan(C.fov*PI/360)*C.aspect)),k); // Mitte zwischen beiden und so viel Abstand, dass auch im Hochformat beide ins Bild passen
- const q=smooth(faceCam,0,1),head=Math.atan2(Rt.x,Rt.z),dx=want.x-p.x,dz=want.z-p.z;let rel=(Math.atan2(dx,dz)-head+PI*4.75)%(2*PI)-PI*.75;if(cam===2)rel=.5;if(jubel&&rel>0)rel-=2*PI; // Zieljubel von rechts, dort schwingt die Faust; -135° bis 225°, damit der Weg nie durch den Fahrer führt
- const a=head+mix(rel,jubel?-.7:(rel<0?-.5:.5)*(1-k*.5),q),l=mix(Math.hypot(dx,dz),fern,q),lag=jubel?jubel.v/7*q:cam===2||paused?0:ride.v/7*q;want.set(mix(p.x,mx,q)+Math.sin(a)*l+Rt.x*lag,mix(want.y,my_+1.55,q),mix(p.z,mz,q)+Math.cos(a)*l+Rt.z*lag); // lag: die Kamera läuft dem Ziel sonst hinterher
- want.y=Math.max(want.y,ground(want.x,want.z)+.8);wl.lerp(_a2.set(mx,0,mz).addScaledVector(Rt,lag).setY(my_+1.02+(C.aspect<1?.45*k:0)),q)};
+ if(!faceCam)return;for(const b of BOTS)if(!alle.includes(b.r)&&b.r.g.visible&&(b.r.g.position.distanceTo(eye)<2.9||paar.k>.5&&faceCam>.5&&b.d-ride.d>1.2&&b.d-ride.d<7))b.r.g.visible=false; // wer direkt vor der Kamera fährt, würde den Fahrer verdecken
+ const k=smooth(paar.k,0,1),mx=p.x+paar.x*k,my_=p.y+paar.y*k,mz=p.z+paar.z*k,fern=mix(3.1,Math.max(3.4,.6+(paar.breit+.72)/(Math.tan(C.fov*PI/360)*C.aspect))+paar.tief,k); // so viel Abstand, dass auch im Hochformat alle ins Bild passen
+ const q=smooth(faceCam,0,1),head=Math.atan2(Rt.x,Rt.z),dx=want.x-p.x,dz=want.z-p.z;let rel=(Math.atan2(dx,dz)-head+PI*4.75)%(2*PI)-PI*.75;if(cam===2)rel=.5;faceMe.seite=rel<0?-1:1;if(jubel&&rel>0)rel-=2*PI; // Zieljubel von rechts, dort schwingt die Faust; -135° bis 225°, damit der Weg nie durch den Fahrer führt
+ const a=head+mix(rel,jubel?-.7:(rel<0?-1:1)*mix(.5,mix(.25,.6,paar.viele),k),q),l=mix(Math.hypot(dx,dz),fern,q),lag=jubel?jubel.v/7*q:cam===2||paused?0:ride.v/7*q;want.set(mix(p.x,mx,q)+Math.sin(a)*l+Rt.x*lag,mix(want.y,my_+1.55+.6*paar.viele*k,q),mix(p.z,mz,q)+Math.cos(a)*l+Rt.z*lag); // lag: die Kamera läuft dem Ziel sonst hinterher
+ want.y=Math.max(want.y,ground(want.x,want.z)+.8);wl.lerp(_a2.set(mx,0,mz).addScaledVector(Rt,lag).setY(my_+1.02+(C.aspect<1?(.45+1.1*paar.viele)*k:0)),q)};
 const put=(r,d,x,lean,gier=0)=>{at(d,r.g.position);dirAt(d,Rt);r.g.rotation.y=Math.atan2(Rt.x,Rt.z)-gier;r.g.rotation.x=-Math.asin(Rt.y);r.g.position.x-=Rt.z*x;r.g.position.z+=Rt.x*x;r.g.position.y+=.05*(1-Math.abs(x)/4);r.g.rotation.z=lean};
 /* Spurwechsel: Das Rad folgt der gewünschten Spur x weich, dreht sich dabei in die Fahrtrichtung (gier) und legt sich hinein (neig). o merkt sich den Verlauf.
    Springt ein Fahrer an eine andere Stelle, fängt er dort gerade an. Nach rechts sind x, gier und neig positiv */
@@ -2703,7 +2707,7 @@ const world=(dt,e,d)=>{clock_.value+=dt;fallT.offset.y=-clock_.value*.55%1;fauna
 /* Auf der untersten Stufe gibt es keine Schattenkarte. Damit die Fahrer nicht schweben, liegt unter jedem ein weicher dunkler Fleck */
 const flecken=new T.InstancedMesh(new T.PlaneGeometry(1.1,2.3).rotateX(-PI/2).translate(0,.035,0),new T.MeshBasicMaterial({map:tex(paint(64,64,(g,w)=>{const q=g.createRadialGradient(32,32,2,32,32,31);q.addColorStop(0,'rgba(0,0,0,.62)');q.addColorStop(.5,'rgba(0,0,0,.3)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(0,0,w,w)})),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-20}),110);
 flecken.frustumCulled=false;flecken.visible=false;S.add(ruht(flecken));
-const fleck=()=>{if(flecken.visible=!sun.castShadow){let n=0;for(const r of[me,...BOTS.map(b=>b.r),...COME.map(b=>b.r)])if(r?.g.visible&&n<20){r.g.updateMatrix();flecken.setMatrixAt(n++,r.g.matrix)}if(pack)for(const[x,y,z,a,b]of pack.punkte)if(n<110){O.position.set(x,y,z);O.rotation.set(a,b,0,'YXZ');O.scale.setScalar(1);O.updateMatrix();flecken.setMatrixAt(n++,O.matrix);O.rotation.order='XYZ'}flecken.count=n;flecken.instanceMatrix.needsUpdate=true}};
+const fleck=()=>{if(flecken.visible=!sun.castShadow){let n=0;for(const r of[me,...BOTS.map(b=>b.r),...COME.map(b=>b.r),...mannschaft?.freie||[]])if(r?.g.visible&&n<20){r.g.updateMatrix();flecken.setMatrixAt(n++,r.g.matrix)}if(pack)for(const[x,y,z,a,b]of pack.punkte)if(n<110){O.position.set(x,y,z);O.rotation.set(a,b,0,'YXZ');O.scale.setScalar(1);O.updateMatrix();flecken.setMatrixAt(n++,O.matrix);O.rotation.order='XYZ'}flecken.count=n;flecken.instanceMatrix.needsUpdate=true}};
 /* Überträgt die Werte aus leistung.js auf die Szene. Läuft beim Start und immer, wenn sich eine Einstellung ändert oder die Automatik nachregelt */
 const detailTo=()=>{const d=Fein.detail,h=sun.shadow,m=[1024,1024,1536,2048,2048][d],full=d>3?1500:820;level=[5,4,2,0,0][d];
   feinU.value=d>1?1:0;lush=[.2,.3,.6,1,1][d];chunks.forEach(thin);sun.castShadow=d>0;shadowBox();nearR=[45,50,65,95,95][d];
@@ -2877,7 +2881,7 @@ const tick=dt=>{
     /* Früher begann jede Fahrt mit 5 m/s. Damit Bestzeiten vergleichbar bleiben, zählt die Rundenzeit beim Anrollen so, als wärst du die ersten Meter mit 5 m/s gerollt */
     if(ride.anlauf&&(ride.v>=5||!los&&ride.d>60))ride.anlauf=false;const zaehlt=ride.anlauf?Math.min(1,ride.v/5):1;
     ride.t+=dt;ride.lapT+=dt*zaehlt;if(live.trainer)ride.lapReal+=dt*zaehlt;
-    const draft=BOTS.some(o=>o.d-ride.d>1.5&&o.d-ride.d<7&&o!==career?.beside?.b&&o!==mannschaft?.neben)||friends?.draft()?.72:1;
+    const draft=BOTS.some(o=>o.d-ride.d>1.5&&o.d-ride.d<7&&o!==career?.beside?.b&&!(o.x<1&&mannschaft?.holds(o)))||friends?.draft()?.72:1;
     const wind=Math.min(draft,pack?.sog??1,profis?.sog??1);ride.skill=!!career?.skilled;if(ride.skill){ride.lapSkill=true;(ride.echt??={v:ride.v,d:ride.d,up:ride.up}).skill=true}
     const z=powerups?.tick(dt,w,grade);if(z){ride.lapKraft=true;(ride.echt??={v:ride.v,d:ride.d,up:ride.up}).kraft=true}
     const power=w*(ride.skill?career.boost(w,grade):1)*(z?.power||1)+(z?.pull||0);
@@ -3064,7 +3068,7 @@ if(self.crew){
   frei:()=>!!career&&quiet()&&!work?.test&&(!ride.test||ride.probe)&&!lobby&&!career.beside?.b&&!document.querySelector('dialog[open]'),
   gesperrt:()=>!!pack?.nah||!!career?.racing||!!friends?.busy,ruhig:()=>!duel&&!self.turnOpen,online:()=>friends?.crew()||[],
   add:g=>S.add(g),warm:r=>{r.g.traverse(o=>{for(const m of[].concat(o.material||[]))if(m.map)R.initTexture(m.map)});R.compileAsync?.(r.g,C,S).catch(()=>{})}, // Texturen und Materialien vorbereiten, damit das erste Bild nicht stockt
-  stelle:(r,d,x,dreh,v)=>{const s=Math.cos(dreh);put(r,d,x,bend(d,v)*s);r.g.rotation.y+=dreh;r.g.rotation.x*=s}});
+  besetzt:()=>!!career?.beside?.b,stelle:(r,d,x,dreh,v,neig)=>{const s=Math.cos(dreh);put(r,d,x,bend(d,v)*s+neig);r.g.rotation.y+=dreh;r.g.rotation.x*=s}});
  self.crew.lade({rider,trikots,finest,EMOTES,props:things,bau:{T,PI,clamp,mix,smooth,std,tex,paint},neu:()=>{mannschaft?.reset();friends?.hallo()}});
  self.__sim.crew=self.crew;self.__sim.mannschaft=mannschaft}
 restart=keepWork=>{const plan=keepWork===true&&work?.plan;stopWork();hold=null;evenW=evenK=0;keepRide();Object.assign(ride,{d:0,v:5,t:0,up:0,lapT:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[],climbs:[],trainings:[],test:false,echt:null,skill:false,lapSkill:false,kraft:false,lapKraft:false,zug:false,anlauf:false});if(left)isle.use(left.id);if(!course&&way===roam)isle.free(...depart);gather();neueFahrt();first=true;logT=0;if(plan)startWork(plan);if(lobby)los=null;else abfahrt();setPause(false)};

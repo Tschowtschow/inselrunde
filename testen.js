@@ -25,13 +25,15 @@ knopf.onclick=()=>{zeige(box.hidden);knopf.blur()};
 const warte=()=>api.paused()?'Kommt, sobald die Pause vorbei ist.':ride.v<2.5?'Kommt, sobald du fährst.':api.work()?'Im Training kommt manches erst danach.':!api.quiet()?'Kommt, sobald das Laufende vorbei ist.':'';
 /* Ein Knopf im Menü. tun liefert false oder einen Satz, wenn es nicht geklappt hat */
 const taste=(name,tun,spaeter)=>el('button',{textContent:name,onclick(){ride.probe=true;let r;try{r=tun()}catch(e){console.error('Testen:',e);r='Das hat nicht geklappt.'}
- zeige(false);if(r===false||typeof r==='string')return say(r||'Geht gerade nicht.',7000);say('Ausgelöst: '+name+'. '+(spaeter?warte():''),3000)}});
+ zeige(false);if(r===false||typeof r==='string')return say(r||'Geht gerade nicht.',7000);say('Ausgelöst: '+name+'. '+(typeof spaeter==='function'?spaeter():spaeter?warte():''),3000)}});
 
 /* ================= Das Menü ================= */
-const crew=()=>{const m=api.mannschaft(),c=self.crew;if(!m)return[];const neben=m.neben&&c.figuren.find(f=>'crew:'+f.platz===m.neben.rival);
- return[['Crew begegnen',c.figuren.map(f=>{const selbst=f.platz===c.wer,n=f.name+(selbst?' (du selbst)':''),los=gegen=>()=>{m.jetzt(f.platz,{gegen,selbst})};
-   return[taste(n+': gleiche Richtung',los(false),true),taste(n+': entgegen',los(true),true)]}).flat()],
-  ['Emote neben dir',neben?neben.emotes.concat(neben.gruss).map(id=>taste(neben.name+': '+(api.emoName(id)||'eigenes Emote'+(neben.emotes.length>1?' '+(neben.emotes.indexOf(id)+1):'')),()=>{const r=m.neben?.r;if(!r||r.busy)return'Gerade läuft schon ein Emote.';r.emote(id)})):[el('p',{textContent:'Erst wenn jemand aus der Crew neben dir fährt.'})]]]};
+const crew=()=>{const m=api.mannschaft(),c=self.crew;if(!m)return[];
+ const ruf=(l,gegen,selbst)=>()=>{const r=m.jetzt(l,{gegen,selbst});return r===true?undefined:r},hier=()=>api.paused()?warte():ride.v<2.5?warte():'Dauert ein paar Sekunden.';
+ const alle=c.figuren.filter(f=>f.platz!==c.wer).map(f=>f.platz),wuerfel=n=>()=>ruf([...alle].sort(()=>Math.random()-.5).slice(0,n),false)();
+ return[['Crew begegnen',[taste('Alle zusammen: gleiche Richtung',ruf(alle,false),hier),taste('Alle zusammen: entgegen',ruf(alle,true),hier),taste('Zwei zufällige',wuerfel(2),hier),taste('Drei zufällige',wuerfel(3),hier),
+   ...c.figuren.map(f=>{const selbst=f.platz===c.wer,n=f.name+(selbst?' (du selbst)':'');return[taste(n+': gleiche Richtung',ruf(f.platz,false,selbst),hier),taste(n+': entgegen',ruf(f.platz,true,selbst),hier)]}).flat(),taste('Alle wegschicken',()=>{m.leer()})]],
+  ['Emote neben dir',m.mit.length?m.mit.flatMap(({f,b})=>f.emotes.concat(f.gruss).map(id=>taste(f.name+': '+(api.emoName(id)||'eigenes Emote'+(f.emotes.length>1?' '+(f.emotes.indexOf(id)+1):'')),()=>{const r=b.r;if(b.rival!=='crew:'+f.platz||r.busy)return'Gerade läuft schon ein Emote.';r.emote(id)}))):[el('p',{textContent:'Erst wenn jemand aus der Crew neben dir fährt.'})]]]};
 const ei=(k,...a)=>()=>{const e=api.eggs();if(!e)return false;e.test.set(k,...a)};
 const egg=f=>()=>{const e=api.eggs();if(!e)return false;f(e.test)};
 const profi=(n,gegen)=>()=>{const p=api.profis();if(!p)return false;p.jetzt({n,gegen})};
@@ -49,7 +51,7 @@ const MENU=()=>[...crew(),
  ['Power-up',(()=>{const p=api.powerups();return p?[...Object.entries(p.KINDS).map(([k,v])=>taste(v.name,()=>{if(!cfg.powerups||cfg.wettkampf===false)return'Schalte zuerst in den Einstellungen „Power-ups“ ein.';p.have=k})),taste('Münzregen (nur Optik)',()=>p.rain())]:[]})()],
  ['Deine Emotes (auch nicht gekaufte)',self.emoteList.map(([id,n])=>taste(n,()=>api.emote(id)))]];
 let stand='';
-const lage=()=>(self.crew.wer||'')+'|'+(api.mannschaft()?.neben?.rival||'');
+const lage=()=>(self.crew.wer||'')+'|'+(api.mannschaft()?.mit||[]).map(q=>q.f.platz).join('');
 function baue(){stand=lage();const oben=box.scrollTop;box.style.bottom=Math.max(72,innerHeight-document.getElementById('bar').getBoundingClientRect().top+8)+'px'; // die Leiste ist je nach Gerät verschieden hoch
 
  box.replaceChildren(el('header',{},el('h3',{textContent:'Testmenü',style:'margin:0'}),el('button',{textContent:'Schließen',onclick:()=>zeige(false)})),
