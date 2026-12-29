@@ -61,13 +61,13 @@ const waehle=p=>{wer=PLATZ.includes(p)?p:'';try{set(WER,wer)}catch{}api?.neu?.()
 /* ================= Begegnungen =================
    Jede Figur kommt je Fahrt höchstens einmal, nie zwei gleichzeitig, dazwischen liegen Minuten. Zwei Arten:
    gleiche Richtung: Wer langsamer ist, taucht vor dir auf, wer schneller ist, kommt von hinten. Dann geht es ein Stück gemeinsam (phase 'mit'), bis die Kraft ausgeht, die Person davonzieht oder beide ihr eigenes Tempo fahren ('los').
-   Gegenrichtung: Gruß im Vorbeifahren. Manche drehen um, fahren ein Stück mit und kehren dann wieder um. Auf kurzen Runden trifft man sich noch einmal, genau dann, wenn beide wieder am selben Ort sind.
+   Gegenrichtung: Gruß, dann dreht die Person hinter dir um, holt auf, fährt ein bis drei Minuten mit und kehrt wieder um. Auf kurzen Runden trifft man sich noch einmal, genau dann, wenn beide wieder am selben Ort sind.
    In deiner Richtung leiht sich die Figur den Platz eines Mitfahrers (b), so gelten Windschatten, Rangliste und Karte von selbst. In der Gegenrichtung und beim Wenden fährt sie frei (p).
 
    api: {ride, bots, rider, slope, push, runde, ende, frei, gesperrt, ruhig, watt, seen, say, stelle, plain, release, warm, add, online} */
 const LINKS=.45,DRUEBEN=-2.7,NAH=2.2,SICHT=300;
 function unterwegs(q){
- const{ride,bots,slope}=q;let plan=[],pause=0,b=null,p=null,f=null,phase='',t=0,dauer=0,kraft=0,tag=1,ruf=0,naht=null,getroffen=new Set(),spaeter=[],kurz=false,zwang={};
+ const{ride,bots,slope}=q;let plan=[],pause=0,b=null,p=null,f=null,phase='',t=0,dauer=0,kraft=0,tag=1,ruf=0,naht=null,getroffen=new Set(),spaeter=[],kurz=false,runden=null,zwang={};
  const id=()=>'crew:'+f.platz,cp=(o,g)=>o.ftp*tag*mix(o.form.flach,o.form.berg,clamp((g-1)/4,0,1)); // was die Person heute auf Dauer tritt, je nach Steigung
  const braucht=(o,v,g)=>{const s=g/100,n=1/Math.hypot(1,s);return v*((o.kg+9)*9.81*(s*n+.004*n)+.6*o.cda*v*v)/.97};
  const tempo=(o,w,g)=>{let v=7;for(let i=0;i<40;i++)v=q.push(v,w,o.kg+9,g,o.cda,.6);return clamp(v,1.8,16)};
@@ -86,9 +86,9 @@ function unterwegs(q){
   m.own={r:m.r,name:m.name};m.r.g.visible=false;if(m.r.busy)m.r.hush();m.r=r;m.name=f.name;m.rival=id();m.on=m.skip=null;m.kg=f.kg;m.w=cp(f,0);m.d=d;m.x=x;m.v=v;b=m;return true};
  function start(){
   const o=plan.find(darf);if(!o)return void(pause=60);const r=o.modelle[radArt(o,berg())]||Object.values(o.modelle)[0];if(!r)return; // wird gerade gebaut
-  f=o;tag=chance(.74,.9);t=0;kurz=false;kraft=f.ftp*60*f.form.sprint;dauer=chance(100,240)*f.form.ausdauer;ruf=chance(15,30);
+  f=o;tag=chance(.74,.9);t=0;kurz=false;runden=null;kraft=f.ftp*60*f.form.sprint;dauer=chance(100,240)*f.form.ausdauer;ruf=chance(15,30);
   const L=q.runde(),v=tempo(f,cp(f,slope(ride.d)),slope(ride.d));
-  if((zwang.gegen??Math.random()<.4)&&ride.d+SICHT+40<q.ende()){getroffen.add(f.platz);phase='entgegen';p={r,d:ride.d+SICHT+20,x:DRUEBEN,v:6,dreh:Math.PI,wende:(zwang.wende??Math.random()<.45)&&ride.v<tempo(f,cp(f,slope(ride.d))*1.25,slope(ride.d)),gruss:false,rest:L&&L<9000?2:0,L};return}
+  if((zwang.gegen??Math.random()<.4)&&ride.d+SICHT+40<q.ende()){getroffen.add(f.platz);phase='entgegen';p={r,d:ride.d+SICHT+20,x:DRUEBEN,v:6,dreh:Math.PI,wende:zwang.wende??true,gruss:false,rest:L&&L<9000?2:0,L};return}
   const hinten=zwang.hinten??v>ride.v+.2,d=hinten?ride.d-45:ride.d+SICHT+30;if(!hinten&&d>q.ende()||!leihe(r,d,hinten?LINKS:2.4,hinten?ride.v+1.5:v))return ruhe();
   getroffen.add(f.platz);phase='kommt'}
  const los=(text,w)=>{if(text)q.say(f.name+text,5000);b.lane=2.4;b.cool=60;b.on=b.skip=null;b.w=clamp(w,50,380);phase='los';t=0};
@@ -109,14 +109,14 @@ function unterwegs(q){
   if(phase==='kommt'){
    const vorn=b.d>ride.d+12;
    if(vorn){const g=slope(b.d);b.v=q.push(b.v,cp(f,g)*.85,f.kg+9,g,f.cda,dt);b.d+=b.v*dt;b.x+=clamp(2.4-b.x,-.5*dt,.5*dt);if(b.d-ride.d>SICHT+60){getroffen.delete(f.platz);plan.push(...plan.splice(plan.indexOf(f),1));return weg()}if(t>300)return los('',cp(f,g)*.85)} // nie eingeholt, dann vielleicht später
-   else{const gap=neben(dt,NAH,kurz?3.5:2.8);if(gap<-90)return weg();if(t>240)return los('',cp(f,slope(b.d))*.8);if(gap>-2){phase='mit';t=0;b.r.emote(f.gruss);q.say(f.name+(kurz?' hat gewendet und fährt ein Stück mit.':' fährt ein Stück mit.'),5000)}}
+   else{const gap=neben(dt,NAH,kurz?3.5:2.8);if(gap<(kurz?-220:-90))return weg();if(t>240)return los('',cp(f,slope(b.d))*.8);if(gap>-2){phase='mit';t=0;if(kurz)kraft=Math.max(kraft,f.ftp*110);b.r.emote(f.gruss);q.say(f.name+(kurz?' hat gewendet und fährt ein Stück mit.':' fährt ein Stück mit.'),5000)}}
    return}
   if(phase==='mit'){
    const g=slope(b.d),gap=neben(dt,NAH,2.8);
    if((ruf-=dt)<0&&!b.r.busy&&b.v<12){ruf=chance(30,70);const l=f.emotes;if(l.length&&q.ruhig())b.r.emote(l[Math.random()*l.length|0])}
    if(gap<-70)return weg();
-   if(kurz&&t>dauer*.6){b.r.emote(f.gruss);q.say(f.name+' dreht wieder um. Bis bald!',5000);p=huelle(b.r);const m=b;b=null;m.r=m.own.r;q.release(m);m.d=ride.d-999;p.r.g.visible=true;phase='zurueck';t=0;return}
-   if(kraft<0)return los(g>2.5?' muss am Berg abreißen lassen.':' muss abreißen lassen.',cp(f,g)*.8);
+   if(kurz&&t>dauer){b.r.emote(f.gruss);q.say(f.name+' dreht wieder um. Bis bald!',5000);p=huelle(b.r);const m=b;b=null;m.r=m.own.r;q.release(m);m.d=ride.d-999;p.r.g.visible=true;phase='zurueck';t=0;return}
+   if(kraft<0&&(!kurz||t>60))return los(g>2.5?' muss am Berg abreißen lassen.':' muss abreißen lassen.',cp(f,g)*.8);
    if(!kurz&&t>dauer){const v=tempo(f,cp(f,g)*1.05,g);if(v>ride.v+.4)return los(' zieht davon.',cp(f,g)*1.12);b.r.emote(f.gruss);return los(' fährt jetzt im eigenen Tempo weiter.',cp(f,g)*.8)}
    return}
   if(phase==='los'){ // rollt mit den anderen Mitfahrern weiter, mit der eigenen Stärke
@@ -125,18 +125,18 @@ function unterwegs(q){
   if(phase==='entgegen'){
    const gap=p.d-ride.d;if(!p.gruss&&gap<16+(p.v+ride.v)*1.1){p.gruss=true;p.r.emote(f.gruss);q.say(f.name+(p.wieder?' kommt dir schon wieder entgegen.':' kommt dir entgegen.'),4500)}
    const g=-slope(p.d),ziel=p.wende&&gap<34?2.2:tempo(f,cp(f,g),g);p.v+=clamp(ziel-p.v,-3.5*dt,1.5*dt);p.d-=Math.max(1.5,p.v)*dt;
-   if(p.wende&&gap<4){phase='wende';t=0}
+   if(p.wende&&gap<-3){phase='wende';t=0;runden={rest:p.rest,L:p.L}}
    else if(gap<-32){p.r.g.visible=false;if(p.r.busy)p.r.hush();if(p.rest>0&&p.L)spaeter.push({f,r:p.r,d:p.d+p.L,rest:p.rest,L:p.L});return ruhe()}
    else if(p.d<2)return weg();
    return}
   if(phase==='wende'){ // in drei Sekunden auf deine Spur
-   const u=Math.min(1,t/3),s=u*u*(3-2*u);p.dreh=Math.PI*(1-s);p.x=mix(DRUEBEN,LINKS+.3,s);p.v=2.2;p.d-=Math.cos(Math.PI*s)*p.v*dt;
-   if(u<1)return;const r=p.r;p=null;if(!leihe(r,q.von(r),LINKS+.3,2.5)){r.g.visible=false;return ruhe()}r.g.visible=true;kurz=true;phase='kommt';t=0;kraft=f.ftp*110;return}
+   const u=Math.min(1,t/3),s=u*u*(3-2*u);p.dreh=Math.PI*(1-s);p.x=mix(DRUEBEN,LINKS+.3,s);if(u<1)p.v=2.2;p.d-=Math.cos(Math.PI*s)*p.v*dt;
+   if(u<1)return;if(!leihe(p.r,p.d,p.x,Math.max(2.5,p.v))){if(p.d-ride.d<-120||t>40)return weg();p.v=Math.min(p.v+2.5*dt,ride.v);return} // gerade kein Platz frei: hinter dir herfahren, bis einer frei wird
+   p.r.g.visible=true;p=null;kurz=true;phase='kommt';t=0;dauer=chance(75,150)*f.form.ausdauer;return}
   if(phase==='zurueck'){
-   const u=clamp((t-1.2)/3,0,1),s=u*u*(3-2*u);p.dreh=Math.PI*s;p.x=mix(p.x0??=p.x,DRUEBEN,s);const ziel=u<1?2.2:7;p.v+=clamp(ziel-p.v,-3.5*dt,1.5*dt);p.d+=Math.cos(Math.PI*s)*p.v*dt;if(p.d-ride.d<-70||p.d<2)weg()}}
+   const u=clamp((t-1.2)/3,0,1),s=u*u*(3-2*u);p.dreh=Math.PI*s;p.x=mix(p.x0??=p.x,DRUEBEN,s);const ziel=u<1?2.2:7;p.v+=clamp(ziel-p.v,-3.5*dt,1.5*dt);p.d+=Math.cos(Math.PI*s)*p.v*dt;if(p.d-ride.d<-70||p.d<2){const s=runden?.rest>0&&runden.L&&p.d>2&&{f,r:p.r,d:p.d+runden.L,...runden};weg();if(s)spaeter.push(s)}}}
  /* Lage der frei fahrenden Figur, einmal je Bild */
- function male(dt,rock,zeigen){if(!p)return;const r=p.r,on=zeigen&&p.d-ride.d<SICHT&&p.d>0;r.g.visible=on;if(!on)return;letzte=p.d;q.stelle(r,p.d,p.x,p.dreh,p.v*rock);r.step(dt,p.v,p.dreh>2&&-slope(p.d)<-3?0:76)}
- let letzte=0;q.von=()=>letzte;
+ function male(dt,rock,zeigen){if(!p)return;const r=p.r,on=zeigen&&p.d-ride.d<SICHT&&p.d>0;r.g.visible=on;if(!on)return;q.stelle(r,p.d,p.x,p.dreh,p.v*rock);r.step(dt,p.v,p.dreh>2&&-slope(p.d)<-3?0:76)}
  return{tick,male,reset,bau,holds:x=>x===b&&phase!=='los'&&!!phase,get da(){return!!phase&&phase!=='los'},get neben(){return phase==='mit'||phase==='kommt'?b:null},
   reroute(d){if(p&&p.d>d||b&&b.d>d)weg();spaeter=[]},get stand(){return{phase,wer:f?.platz,b,p,t,kraft,pause,plan:plan.map(o=>o.platz),getroffen:[...getroffen],spaeter:spaeter.length}},
   jetzt(platz,o={}){if(phase)weg();getroffen.delete(platz);zwang=o;const a=figuren.find(x=>x.platz===platz);plan=[a,...plan.filter(x=>x!==a)];pause=0;return!!a}}}; // für Tests, o: {gegen, wende, hinten}
