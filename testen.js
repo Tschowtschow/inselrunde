@@ -1,12 +1,12 @@
 /* Testmenü: löst auf Knopfdruck aus, was sonst nur zufällig passiert. Den Knopf „Test“ in der Fahrt sieht nur,
-   wer bei der Crew als die Figur angemeldet ist, die testen darf (PLATZ). Für alle anderen ändert sich nichts.
+   wer bei der Crew als eine der Figuren angemeldet ist, die testen dürfen (TESTER). Für alle anderen ändert sich nichts.
 
    Was hier ausgelöst wird, gibt in dieser Fahrt keine Münzen und kommt nicht ins Album: ride.probe, bis zur nächsten Fahrt.
    Ein neues Zufallsereignis bekommt unten in MENU eine Zeile, dann ist es auch von Hand zu haben.
 
    In index.html heißt das Objekt tester: tester.tick() einmal je Bild. */
 {
-const PLATZ='d';
+const TESTER=['b','d'];
 self.testen=api=>{
 const{ride,cfg,say,el}=api;
 document.head.append(el('style',{textContent:`#bTest[hidden]{display:none}
@@ -60,6 +60,6 @@ function baue(){stand=lage();const oben=box.scrollTop;box.style.bottom=Math.max(
 let zeit=0;
 return{tick(){
  if(ride.t<zeit)ride.probe=false;zeit=ride.t; // neue Fahrt
- const darf=self.crew?.wer===PLATZ&&!api.lobby();if(knopf.hidden===darf)knopf.hidden=!darf;
+ const darf=TESTER.includes(self.crew?.wer)&&!api.lobby();if(knopf.hidden===darf)knopf.hidden=!darf;
  if(!box.hidden){if(!darf)zeige(false);else if(lage()!==stand)baue()}}}};
 }
