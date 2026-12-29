@@ -23,9 +23,10 @@ button.go{background:var(--hot);color:#2a0a02}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none!important;flex:0 1 auto;min-height:0;overflow:hidden}/* wird es unten voll, gibt die Rangliste nach, nicht die Knöpfe */
 .nums{display:grid;grid-template-columns:auto auto auto;gap:0 18px;background:var(--paper);border-radius:14px;padding:8px 16px 10px}
 .nums b{display:block;font-size:clamp(28px,5vw,50px);line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
-.nums span{font-size:16px}
+.nums span{font-size:16px;white-space:nowrap}
+.nums>div:not(.w){min-width:4.8em}.nums>div:not(.w) b{min-width:2.3em} /* feste Breiten, damit die Anzeige beim Fahren nicht zappelt */
 .nums .w b{font-size:clamp(46px,9vw,88px)}
-.nums .w{grid-row:span 2;align-self:center;min-width:2.1em}
+.nums .w{grid-row:span 2;align-self:center}.nums .w b{min-width:2em}
 .side{width:clamp(112px,22vw,210px);display:grid;gap:8px}
 #map{pointer-events:auto;width:100%;aspect-ratio:1;background:var(--sea);border-radius:14px;display:block;cursor:pointer}
 #dJump{width:min(1200px,calc(100vw - 32px),calc((100dvh - 310px)*1.5))}
@@ -333,8 +334,16 @@ body.garage #hud{visibility:hidden}
 @media(orientation:portrait){.gp.shop{width:auto;height:64%}.gp.shop header::before{border-radius:18px 18px 0 0}.gh h2{font-size:24px}}
 @media(max-width:560px){.gh{gap:8px}.gh button{padding-inline:12px;font-size:16px}#gPurse{font-size:15px;padding-inline:10px}#gPurse span{display:none}.wares{grid-template-columns:repeat(auto-fill,minmax(136px,1fr))}.own .wares{grid-template-columns:repeat(3,1fr)}#gStats dt{font-size:12px}}
 @media(max-height:480px){.gp.shop header{padding-top:32px}.gh h2{font-size:22px}.tabs{margin-top:6px}.gp header{padding:8px 12px 6px}#gStats{margin-top:6px}#gStats dd{font-size:16px}}
-@media(max-width:560px){#rank{display:none}.nums{gap:0 12px;padding:8px 12px}.wo .bar button{font-size:14px}}
+@media(max-width:560px){#rank{display:none}.nums{grid-template-columns:5.2rem 4.1rem 4.3rem;gap:0 8px;padding:8px 10px}.nums>div:not(.w){min-width:0}.nums>div:not(.w) b{min-width:0}.nums span{font-size:14px}.nums .w b{font-size:44px}.wo .bar button{font-size:14px}}
 @media(max-height:480px){#rank{display:none}#prof{height:34px}#woBars{height:16px}.wo .bar button{min-height:36px}.wo:not([hidden])+.prof{display:none}.wo{padding:4px 12px 6px}.nums b{font-size:26px}.nums .w b{font-size:40px}.side{width:112px}.low{gap:6px}#hud{padding:8px}}
+/* Handy quer: Werte in einer Zeile, Höhenprofil klein darunter am linken Rand, alle Knöpfe in einer Reihe. So bleibt die Straße frei */
+@media(max-height:480px) and (orientation:landscape){
+.nums{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:max-content;align-items:end;gap:0 10px;padding:5px 10px 6px}.nums .w{grid-row:auto}.nums b{font-size:24px}.nums .w b{font-size:36px}.nums span{font-size:13px}.nums>div:not(.w){min-width:4.3em}
+.side{width:96px}
+.prof{position:fixed;left:8px;top:76px;width:232px;padding:4px 8px 3px}#prof{height:26px}.prof .stats{font-size:13px;gap:0 8px}
+#bar{flex-wrap:nowrap;gap:6px}#bar button{min-height:44px;font-size:15px;padding:0 10px}#bar .pow{flex:1 1 180px;min-height:44px;padding:0 4px 0 6px}#bar .pow button{min-height:40px;width:40px;padding:0}#acts{gap:6px}#bPause{min-width:76px}#bar #shift{flex:0 1 auto}#bar #bHold{width:auto;padding:0 8px}
+#turnGo button{min-height:56px}#turnGo small{display:none}#turnGo i{font-size:22px}
+#wo{position:fixed;left:8px;top:76px;width:300px;padding:4px 8px 6px}#wo .stats{font-size:13px;gap:0 8px}#wo .stats b{font-size:16px}#wo .bar{gap:4px;margin:0}#wo .bar button{padding:0 2px;font-size:13px}}
 @media(max-width:699px){#sNav #bFreunde{order:-1;grid-column:1/-1;flex-direction:row;justify-content:center;gap:12px;min-height:50px;padding:6px 14px}#sNav #bFreunde svg{width:28px;height:28px}#sNav #bFreunde b{font-size:18px}.rpic{height:118px}}
 </style>
 </head>
@@ -499,7 +508,7 @@ body.garage #hud{visibility:hidden}
 <script src="tiere-formen.js?v=20270104c" async></script>
 <script src="three.min.js?v=0.160.0"></script>
 <script src="sicht.js?v=20270104c"></script>
-<script src="leistung.js?v=20270104c"></script>
+<script src="leistung.js?v=20270105a"></script>
 <script src="beruehmt-daten.js?v=20270104c"></script>
 <script src="beruehmt.js?v=20270104c"></script>
 <script src="welt.js?v=20270104c"></script>
@@ -508,16 +517,16 @@ body.garage #hud{visibility:hidden}
 <script src="frankfurt.js?v=20270104c"></script>
 <script src="meerestiere.js?v=20270104c"></script>
 <script src="riff.js?v=20270104c"></script>
-<script src="unterwasser.js?v=20270104w"></script>
+<script src="unterwasser.js?v=20270104x"></script>
 <script src="strecken.js?v=20270104c"></script>
 <script src="trikots.js?v=20270104c"></script>
 <script src="eastereggs.js?v=20270104c"></script>
 <script src="aufgaben.js?v=20270104c"></script>
 <script src="jochen.js?v=20270104c"></script>
-<script src="emotes.js?v=20270104w"></script>
-<script src="wetter.js?v=20270104w"></script>
+<script src="emotes.js?v=20270104x"></script>
+<script src="wetter.js?v=20270104x"></script>
 <script src="raeder.js?v=20270104c"></script>
-<script src="fahrer.js?v=20270104w"></script>
+<script src="fahrer.js?v=20270104x"></script>
 <script src="radladen.js?v=20270104c"></script>
 <script src="album.js?v=20270104c"></script>
 <script src="publikum.js?v=20270104c"></script>
@@ -539,7 +548,7 @@ body.garage #hud{visibility:hidden}
 <script src="leistungskurve.js?v=20270104c"></script>
 <script src="loeschen.js?v=20270104c"></script>
 <script src="karriere.js?v=20270104c"></script>
-<script src="ereignisse.js?v=20270104w"></script>
+<script src="ereignisse.js?v=20270104x"></script>
 <script src="treffen.js?v=20270104c"></script>
 <script src="freunde.js?v=20270104c"></script>
 <script src="workouts.js?v=20270104c"></script>
@@ -549,7 +558,7 @@ body.garage #hud{visibility:hidden}
 <script src="bonus.js?v=20270104c"></script>
 <script src="auswahl.js?v=20270104c"></script>
 <script src="bedienung.js?v=20270104c"></script>
-<script src="tempogruppe.js?v=20270104c"></script>
+<script src="tempogruppe.js?v=20270105a"></script>
 <script src="crew.js?v=20270104c"></script>
 <script>
 {
@@ -2106,7 +2115,7 @@ const shapeG=function*(woman,more){const kit=freeKit(),[muster,j,a]=kit,[skin,ha
  const r=yield*rider.nachundnach(j,a,Math.random()<.5?a:any(PAINT),skin,any(hairs),{muster,...woman?{figur:'frau',hair:any(['zopf','flecht','zwei','dutt','bob','offen','kurz']),k:.88+Math.random()*.11,wide:.9+Math.random()*.17}:{beard:Math.random()<.3?'bart':'ohne',k:.95+Math.random()*.12,wide:.92+Math.random()*.24},fit:Math.random()*1.6-.6,
   helmet:sporty>.85?'aero':sporty>.3?'luft':'basis',kit:any(['eng','eng','eng','basis','weit']),lens:any(['ohne','ohne','dunkel','orange','blau']),pose:sporty>.8?'tief':sporty<.2?'hoch':'griff',frame:any(['allround','allround','berg','aero','stahl','basis']),wheel:sporty>.8?'hoch':any(['basis','flach','mittel']),
   flasche:any(['eine','eine','zwei']),socken:any(['mittel','kurz','hoch']),shoe:any(['#f4f2ec','#23272b','#f4f2ec']),...more});
- let shirt;r.g.traverse(q=>{if(q.isSkinnedMesh&&q.material.map&&!q.material.map.userData.own)shirt=q.material});r.g.visible=false;r.step(0,0,0);return{r,woman,kit,shirt,on:false,at:0}};
+ let shirt;r.g.traverse(q=>{if(q.isSkinnedMesh&&q.material.map&&!q.material.map.userData.own)shirt=q.material});yield*leistung.leuteVorab(r.g);r.g.visible=false;r.step(0,0,0);return{r,woman,kit,shirt,on:false,at:0}};
 const shape=(...a)=>{const g=shapeG(...a);for(;;){const q=g.next();if(q.done)return q.value}};
 const wearBody=(b,q)=>{q.on=true;b.body=q;b.r=q.r;b.woman=q.woman;S.add(q.r.g)};
 /* Anderer Körper und anderes Trikot für b. Wer gerade als Rivale oder Freund fährt, behält seinen */
@@ -2319,7 +2328,11 @@ const faceMe=(dt,p)=>{const on=me.zeigt&&cfg.emoCam&&!self.turnOpen&&!still,cutT
  const q=smooth(faceCam,0,1),head=Math.atan2(Rt.x,Rt.z),dx=want.x-p.x,dz=want.z-p.z;let rel=(Math.atan2(dx,dz)-head+PI*4.75)%(2*PI)-PI*.75;if(cam===2)rel=.5;if(jubel&&rel>0)rel-=2*PI; // Zieljubel von rechts, dort schwingt die Faust; -135° bis 225°, damit der Weg nie durch den Fahrer führt
  const a=head+mix(rel,jubel?-.7:rel<0?-.5:.5,q),l=mix(Math.hypot(dx,dz),3.1,q),lag=jubel?jubel.v/7*q:cam===2||paused?0:ride.v/7*q;want.set(p.x+Math.sin(a)*l+Rt.x*lag,mix(want.y,p.y+1.55,q),p.z+Math.cos(a)*l+Rt.z*lag); // lag: die Kamera läuft dem Ziel sonst hinterher
  want.y=Math.max(want.y,ground(want.x,want.z)+.8);wl.lerp(_a2.copy(p).addScaledVector(Rt,lag).setY(p.y+1.02),q)};
-const put=(r,d,x,lean)=>{at(d,r.g.position);dirAt(d,Rt);r.g.rotation.y=Math.atan2(Rt.x,Rt.z);r.g.rotation.x=-Math.asin(Rt.y);r.g.position.x-=Rt.z*x;r.g.position.z+=Rt.x*x;r.g.position.y+=.05*(1-Math.abs(x)/4);r.g.rotation.z=lean};
+const put=(r,d,x,lean,gier=0)=>{at(d,r.g.position);dirAt(d,Rt);r.g.rotation.y=Math.atan2(Rt.x,Rt.z)-gier;r.g.rotation.x=-Math.asin(Rt.y);r.g.position.x-=Rt.z*x;r.g.position.z+=Rt.x*x;r.g.position.y+=.05*(1-Math.abs(x)/4);r.g.rotation.z=lean};
+/* Spurwechsel: Das Rad folgt der gewünschten Spur x weich, dreht sich dabei in die Fahrtrichtung (gier) und legt sich hinein (neig). o merkt sich den Verlauf.
+   Springt ein Fahrer an eine andere Stelle, fängt er dort gerade an. Nach rechts sind x, gier und neig positiv */
+const seitlich=(o,d,x,v,dt)=>{let q=o.quer;if(!q||Math.abs(d-q.d)>v*dt*2+3||Math.abs(x-q.x)>2.5)q=o.quer={x,d,s:0,gier:0,neig:0};q.d=d;if(dt<=0)return q; // in der Pause bleibt alles, wie es ist
+ const a=25*(x-q.x)-10*q.s;q.s=clamp(q.s+a*dt,-1.5,1.5);q.x+=q.s*dt;const k=Math.min(1,dt*8);q.gier+=(clamp(1.3*Math.atan2(q.s,Math.max(v,3)),-.3,.3)*Math.min(1,v/2)-q.gier)*k;q.neig+=(clamp(q.s*.08+a*.04,-.14,.14)*Math.min(1,v/5)-q.neig)*k;return q};
 const bend=(d,v)=>{dirAt(d-8,_a2);dirAt(d+8,_b2);const c=(_a2.z*_b2.x-_a2.x*_b2.z)/16;return clamp(-v*v*c/9.81*.8,-.35,.35)},_a2=new V3(),_b2=new V3();
 
 /* ================= Tiere ================= */
@@ -2624,7 +2637,7 @@ const shine=p=>{const c=sun.target.position;C.getWorldDirection(c).setY(0).norma
  sun.position.copy(c).addScaledVector(SUN,120)};
 let wT=9,level=0,cap=60; // level: 0 ist volle Pracht, 5 am sparsamsten. cap: Bilder pro Sekunde, die gerade höchstens gezeichnet werden
 let wild_=0; // so viele Sekunden lang darf nach einem Sprung mehr nachgebaut werden
-const world=(dt,e,d)=>{clock_.value+=dt;fallT.offset.y=-clock_.value*.55%1;fauna(dt,e);alley.step(dt);strollers(dt,e);haven?.tick(clock_.value,e);weather(dt,e);if(meer)tauchen(dt,e);sea.position.set(e.x,0,e.z);for(const r of rotors)r.r.rotation.z-=dt*r.s;drift();let sprung=false;if((wT+=dt)>.5){const jump=sprung=wT>5;wT=0;tiles.still=jump;if(jump)wild_=2;stream(e,jump);sortTrees(e);showGrass(d,jump);leistung.frist(jump?60:3);tiles.update(e);raeumeTafeln(e);for(const b of[...BOTS,...COME])if(b.r?.g.visible)leistung.leute(b.r.g,b.r.g.position.distanceTo(e),eng);if(lobby&&!jump&&!jobs.length)raise(e);fold(e)}nearT.value.set(e.x,e.z,nearR);tiles.blend(dt);tend(wild_>0?3:1);toil(lobby||wild_>0?9:clamp((1000/cap-last_)*.35,1.5,4));if(wild_>0)wild_-=dt;verdeckung?.frame(e,d,ride.v,.6,sprung)};
+const world=(dt,e,d)=>{clock_.value+=dt;fallT.offset.y=-clock_.value*.55%1;fauna(dt,e);alley.step(dt);strollers(dt,e);haven?.tick(clock_.value,e);weather(dt,e);if(meer)tauchen(dt,e);sea.position.set(e.x,0,e.z);for(const r of rotors)r.r.rotation.z-=dt*r.s;drift();let sprung=false;if((wT+=dt)>.5){const jump=sprung=wT>5;wT=0;tiles.still=jump;if(jump)wild_=2;stream(e,jump);sortTrees(e);showGrass(d,jump);leistung.frist(jump?60:3);tiles.update(e);raeumeTafeln(e);for(const b of[...BOTS,...COME])if(b.r?.g.visible)leistung.leute(b.r.g,b.r.g.position.distanceTo(e));if(lobby&&!jump&&!jobs.length)raise(e);fold(e)}nearT.value.set(e.x,e.z,nearR);tiles.blend(dt);tend(wild_>0?3:1);toil(lobby||wild_>0?9:clamp((1000/cap-last_)*.35,1.5,4));if(wild_>0)wild_-=dt;verdeckung?.frame(e,d,ride.v,.6,sprung)};
 /* Auf der untersten Stufe gibt es keine Schattenkarte. Damit die Fahrer nicht schweben, liegt unter jedem ein weicher dunkler Fleck */
 const flecken=new T.InstancedMesh(new T.PlaneGeometry(1.1,2.3).rotateX(-PI/2).translate(0,.035,0),new T.MeshBasicMaterial({map:tex(paint(64,64,(g,w)=>{const q=g.createRadialGradient(32,32,2,32,32,31);q.addColorStop(0,'rgba(0,0,0,.62)');q.addColorStop(.5,'rgba(0,0,0,.3)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(0,0,w,w)})),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-20}),110);
 flecken.frustumCulled=false;flecken.visible=false;S.add(ruht(flecken));
@@ -2683,24 +2696,23 @@ const lapDone=()=>{ // Runde oder GPX-Strecke zu Ende: mit der Bestzeit vergleic
 const NS='http://www.w3.org/2000/svg',dot=(r,c)=>{const e=document.createElementNS(NS,'circle');e.setAttribute('r',r);e.setAttribute('fill',c);e.setAttribute('stroke','#10303a');e.setAttribute('stroke-width',14);return e};
 for(const b of BOTS)b.dot=dot(34,'#ffd24a');const myDot=dot(66,'#ff5a3c'),ghostDot=dot(50,'#bfe9ff');
 let zoom=1; // auf großen Ausschnitten werden Linien und Punkte dicker gezeichnet
-const northern=r=>r.P.some((p,i)=>i%20===0&&!daheim(p));
 const land=(all=true)=>sheets.slice(all?0:1).map(b=>`<image href="${b.relief}" x="${b.x0*MAP}" y="${b.z0*MAP}" width="${(b.x1-b.x0)*MAP}" height="${(b.z1-b.z0)*MAP}" preserveAspectRatio="none"/>`).join('')+roads.map(r=>`<poly${r.closed?'gon':'line'} points="${xy(r)}" fill="none" stroke="#10303a" stroke-opacity=".45" stroke-width="${Math.round(20*zoom)}" stroke-linejoin="round"/>`).join('');
 const chart={...HOMEMAP,relief:sheets[1].relief,sheets,world:{...WORLD,relief:world_},roads,towns:TOWNS}; // alles für die Karte der Streckenauswahl, in Metern
 const line=()=>roam.P.slice(Math.max(0,Math.round((ride.d+roam.off)/roam.STEP)-60)).filter((_,i)=>i%4===0).map(p=>(p.x*MAP).toFixed()+','+(p.z*MAP).toFixed()).join(' ');
 const mine=()=>way===roam?['stroke="#10303a" stroke-opacity=".35" stroke-width="44"','stroke="#fff6e6" stroke-width="26"'].map(a=>`<polyline class="mine" points="${line()}" fill="none" ${a} stroke-linejoin="round"/>`).join(''):`<polygon points="${xy(way)}" fill="none" stroke="#10303a" stroke-opacity=".35" stroke-width="${Math.round(66*zoom)}" stroke-linejoin="round"/><polygon points="${xy(way)}" fill="none" stroke="#fff6e6" stroke-width="${Math.round(40*zoom)}" stroke-linejoin="round"/>`;
-const frame=()=>{ // Ausschnitt der Karte: die Hauptinsel oder so viel, wie die Strecke braucht
-  zoom=1;if(course)return'-1080 -1080 2160 2160';if(way===roam){const p=at(ride.d,_a),w=3400*MAP;return[p.x*MAP-w/2,p.z*MAP-w/2,w,w].map(v=>v.toFixed(1)).join(' ')}let a=1/0,b=-1/0,c=1/0,d=-1/0;for(const p of way.P){a=Math.min(a,p.x);b=Math.max(b,p.x);c=Math.min(c,p.z);d=Math.max(d,p.z)}
-  if(b<EXT&&c>-EXT)return'-1080 -1080 2160 2160';const w=(Math.max(b-a,d-c)+700)*MAP;zoom=Math.max(1,w/2600);return[(a+b)/2*MAP-w/2,(c+d)/2*MAP-w/2,w,w].map(v=>v.toFixed()).join(' ')};
+const frame=()=>{ // Ausschnitt der Karte: Du bist immer in der Mitte, die Karte wandert unter dir durch. Norden bleibt oben
+  const p=course?course.map(ride.d):at(ride.d,_a),k=course?1:MAP,w=course?1400:3400*MAP;return[p.x*k-w/2,p.z*k-w/2,w,w].map(v=>v.toFixed(1)).join(' ')};
 const scaleDots=()=>{for(const[e,q]of[...BOTS.map(b=>[b.dot,34]),...(pack?[[pack.mitte,52]]:[]),[ghostDot,50],[myDot,66],[spot,44],[hereDot,44]]){e.setAttribute('r',q*zoom);e.setAttribute('stroke-width',14*zoom)}};
 const spot=dot(44,'#ff5a3c'),hereDot=dot(44,'#ffd24a');
 drawCourse=()=>{
   $('map').setAttribute('viewBox',frame());
-  $('map').innerHTML=(course?`<rect x="-1080" y="-1080" width="2160" height="2160" fill="#86b04e"/><polyline points="${course.line}" fill="none" stroke="#fff6e6" stroke-width="44" stroke-linejoin="round"/>`:land(way===roam||northern(way))+mine()+(insel?insel.line(zoom*1.1):''))+'<g id="dots"></g>';scaleDots();
+  $('map').innerHTML=(course?`<rect x="-1080" y="-1080" width="2160" height="2160" fill="#86b04e"/><polyline points="${course.line}" fill="none" stroke="#fff6e6" stroke-width="44" stroke-linejoin="round"/>`:land()+mine()+(insel?insel.line(zoom*1.1):''))+'<g id="dots"></g>';scaleDots();
   $('dots').append(...(pack?[pack.mitte]:[]),...BOTS.map(b=>b.dot),ghostDot,myDot);drawProf()};
 let from0=0,span0=1; // Ausschnitt im Höhenprofil: die ganze Runde, in der freien Fahrt die nächsten Kilometer
 const drawPath=()=>{for(const e of document.querySelectorAll('#map .mine'))e.setAttribute('points',line());drawProf()};
 const drawProf=()=>{const open=!course&&way===roam;from0=open?Math.max(0,Math.floor(ride.d/100)*100-400):0;span0=open?3600:lap();
-  let shape='';const lo=course?course.min:0,span=course?Math.max(60,course.max-course.min):Math.max(60,(open?Math.max(...roam.P.slice(-1000).map(p=>p.y)):way.max)*1.03);
+  const ys=course?null:(open?roam.P.slice(-1000):way.P).map(p=>p.y); // unter Wasser liegt die Straße unter null, das Profil muss mit nach unten
+  let shape='';const lo=course?course.min:Math.min(...ys)<0?Math.min(...ys)-15:0,span=course?Math.max(60,course.max-course.min):Math.max(60,((open?Math.max(...ys):way.max)-lo)*1.03);
   for(let i=0;i<=250;i++){const y=high(from0+i/250*span0-(i===250?.01:0));shape+=`L${i*4},${(94-(y-lo)/span*84).toFixed(1)}`}
   $('prof').innerHTML=`<defs><clipPath id="done"><rect id="doneR" width="0" height="100"/></clipPath></defs><path d="M0,100${shape}L1000,100Z" fill="#1c8c96"/><path clip-path="url(#done)" d="M0,100${shape}L1000,100Z" fill="#ff5a3c"/>`};
 /* Abbiegen: Knöpfe erscheinen vor der Kreuzung. Der hervorgehobene gilt, wenn nichts gewählt wird */
@@ -2723,14 +2735,15 @@ const showSprint=(z,far)=>{const l=z.lead,name=l.me?'deiner Bestzeit':l.name;$('
 const tellBerg=(t,ms)=>career?.tour?.now?setTimeout(()=>lobby||say(t,ms),6000):say(t,ms); // auf einer Etappe steht oben zuerst die Platzierung
 let shownW=0,hudT=0,logT=0;
 const hud=(w,cad,grade)=>{
-  const now=performance.now();$('nW').textContent=Math.round(w);const f=(ride.skill?career.boost(w,grade):1)*(powerups?.power||1),mehr=f!==1&&w>0?'Watt, im Spiel '+Math.round(w*f):'Watt';if($('nWl').textContent!==mehr)$('nWl').textContent=mehr;$('nV').textContent=dec(ride.v*3.6);$('nG').textContent=dec(grade).replace('-','−');$('nC').textContent=Math.round(cad);$('nC').parentNode.hidden=!cad;const hr=now-live.hrAt<5000&&live.hr;$('nH').textContent=hr||'';$('nH').parentNode.hidden=!hr;
+  const now=performance.now();$('nW').textContent=Math.round(w);const f=(ride.skill?career.boost(w,grade):1)*(powerups?.power||1),mehr=f!==1&&w>0?'Im Spiel '+Math.round(w*f):'Watt';if($('nWl').textContent!==mehr)$('nWl').textContent=mehr;$('nV').textContent=dec(ride.v*3.6);$('nG').textContent=dec(grade).replace('-','−');$('nC').textContent=Math.round(cad);$('nC').parentNode.hidden=!cad;const hr=now-live.hrAt<5000&&live.hr;$('nH').textContent=hr||'';$('nH').parentNode.hidden=!hr;
   $('sD').textContent=(ride.test?'bei ':'')+dec(ride.d/1000,2)+(course?' von '+dec(course.len/1000):'')+' km';$('sT').textContent=clock(ride.t);$('sU').textContent=Math.round(ride.up)+' Höhenmeter';
   $('sL').textContent=ride.test?'Testfahrt · '+way.name:(course?course.name:'Runde '+(Math.floor(ride.d/LEN)+1))+(best()?' · Bestzeit '+clock(best()):'');const race=friends?.board()||career?.board(),mit=friends?.status();if(mit||race)$('sL').textContent=mit||career.status();
   const j=jagd?.now(),g=j?.run?j:rival(),from=ride.d-ride.d%lap(),gd=g&&(j?.run?j.d:from+ghostAt(g,ride.lapT)),gap=g&&(j?.run?j.gap:ride.lapT-ghostTime(g,ride.d-from));
   ghostDot.style.display=g?'':'none';$('sG').hidden=!g;if(g)$('sG').textContent=Math.abs(gap)<.5?'Gleichauf mit '+(g.name||'dem Geist'):dec(Math.abs(gap),Math.abs(gap)<10?1:0)+' s '+(gap<0?'vor ':'hinter ')+(g.name||'dem Geist');
-  if(!course&&way===roam){if(ride.d-from0>500)drawPath();$('map').setAttribute('viewBox',frame());$('sL').textContent=(ride.test?'Testfahrt':'Freie Fahrt')+' · '+roadName(roam.road)}showTurn();showBerg();
+  if(!course&&way===roam){if(ride.d-from0>500)drawPath();$('sL').textContent=(ride.test?'Testfahrt':'Freie Fahrt')+' · '+roadName(roam.road)}showTurn();showBerg();
   $('doneR').setAttribute('width',(ride.d%lap()-from0)/span0*1000);showWork();showShift();
   for(const[e,d]of[...BOTS.map(b=>[b.dot,b.d]),...(g?[[ghostDot,gd]]:[]),[myDot,ride.d]]){const p=course?course.map(d):at(d,_a);const k=course?1:MAP;e.setAttribute('cx',p.x*k);e.setAttribute('cy',p.z*k)}
+  $('map').setAttribute('viewBox',frame());
   pack?.karte(course?course.map:d=>at(d,_a),course?1:MAP);pack?.tafel();
   $('rank').innerHTML=race?race.map(([n,g,m])=>`<li${m?' class="me"':''}><span>${n}</span><span>${g}</span></li>`).join(''):[...(pack?.liste()||BOTS.filter(b=>!b.weg).map(b=>[b.name,b.d])),...(g?[[g.name||'Geist',gd]]:[]),['Du',ride.d,1]].sort((a,b)=>Math.abs(a[1]-ride.d)-Math.abs(b[1]-ride.d)).slice(0,5).sort((a,b)=>b[1]-a[1]).map(([n,d,m])=>`<li${m?' class="me"':''}><span>${n}</span><span>${m?'':(d>ride.d?'+':'−')+Math.abs(Math.round(d-ride.d))+' m'}</span></li>`).join('');
 };
@@ -2775,7 +2788,7 @@ const tick=dt=>{
   erg=goal!==null&&!noErg&&!!control;pedal+=(cad-pedal)*Math.min(1,dt);
   if(goal!==null&&!noErg&&!paused)target(goal);else simulate(paused||work?.test?0:grade); // im 20-Minuten-Test bleibt der Trainer flach, damit sich die Kraft einteilen lässt
   const rock=paused?0:Math.min(1,ride.v/5);
-  put(me,ride.d,1.5,bend(ride.d,ride.v)*rock);for(const b of BOTS)if(b.r.g.visible=seen(b)){put(b.r,b.d,b.x,bend(b.d,b.v)*rock);b.body.at=now}
+  put(me,ride.d,1.5,bend(ride.d,ride.v)*rock);for(const b of BOTS)if(b.r.g.visible=seen(b)){const q=seitlich(b.r,b.d,b.x,b.v,paused?0:dt);put(b.r,b.d,q.x,bend(b.d,b.v)*rock+q.neig,q.gier);b.body.at=now}
   for(const b of COME)if(b.r)if(b.r.g.visible=b.on&&!lobby&&b.d-ride.d<300){face(b);b.body.at=now}
   mannschaft?.male(paused?0:dt,rock,!lobby&&!garage);
   const p=me.g.position;dirAt(ride.d,Rt);
@@ -2789,7 +2802,7 @@ const tick=dt=>{
   spook(dt);
   hitze.frame(paused?0:dt,{d:ride.d,an:!lobby&&!garage,heat:heat*(1-dach),nass:fallend()*(1-snowNow),night:nightNow,v:ride.v,hart:w/cfg.ftp,k:fit.cm/180,g:me.g,meiner:cam!==2});
   if(!paused&&!jubel&&!lobby)durst.tick(dt,{hart:w/cfg.ftp,cad,grade,heat:heat*(1-dach),kalt:snowNow});
-  C.position.copy(eye);C.lookAt(look);sky.position.copy(eye);world(dt,eye,ride.d);hear(dt,w,cad);crowd?.frame(ride.d,p,paused||lobby,level,course?.id||way.id);shine(p);pack?.male(eye);fleck();
+  C.position.copy(eye);C.lookAt(look);sky.position.copy(eye);world(dt,eye,ride.d);hear(dt,w,cad);crowd?.frame(ride.d,p,paused||lobby,level,course?.id||way.id);shine(p);pack?.male(eye,paused?0:dt);fleck();
   if(powerups)try{powerups.frame(dt,eye,me.g)}catch(e){console.error('Power-ups:',e);powerups=null}
   if(eggs)try{eggs.tick(dt,w)}catch(e){console.error('Eastereggs:',e);eggs=null}
   if(insel)try{insel.tick()}catch(e){console.error('Insel:',e);insel=null}
@@ -2896,7 +2909,7 @@ powerups=self.powerups?.({T,S,std,size:()=>fit.cm/180,sign:t=>std(0xffffff,{roug
 events=self.ereignisse?.({T,S,cfg,ride,live,sound,say,at,dirAt,slope,high,ground,push,std,dot,MAP,bots:BOTS,held,enter,clamp,clock,dec,konto,emote:n=>emote(n),nextBorder,cafes:CAFES,quiet,blow,trocken:()=>dach>.5,umschwung:()=>{const k=klima(me.g.position),a=airNow?.rain>.2||airNow?.murk>.6;return a?'heiter':['regen','nebel','schnee'].filter(i=>k[i]).sort((x,y)=>Math.random()/k[x]-Math.random()/k[y])[0]||null},my:()=>my,answer:y=>answer(y),
  end:()=>way===roam?pathEnd():1/0,get work(){return work},get course(){return course},get zoom(){return zoom},get cam(){return cam}})||null;
 /* Tempogruppen liegen in tempogruppe.js. Fehlt die Datei, läuft alles andere normal. Während einer Etappe oder eines Rennens zieht sich die Gruppe zurück */
-pack=self.tempogruppe?.({T,S,C,cfg,save,ride,live,konto,el:(...a)=>el(...a),$,rider,trikots,form,my:()=>my,at,dirAt,slope,push,bend,put,NAMES,Fein,stufen:leistung.stufen,eng:()=>eng,say,sound,dec,coin,tailM,dot,MAP,warteBots,lossBots,watt:w=>watt(w),neu:()=>showStart(),
+pack=self.tempogruppe?.({T,S,C,cfg,save,ride,live,konto,el:(...a)=>el(...a),$,rider,trikots,form,my:()=>my,at,dirAt,slope,push,bend,put,seitlich,NAMES,Fein,stufen:leistung.stufen,say,sound,dec,coin,tailM,dot,MAP,warteBots,lossBots,watt:w=>watt(w),neu:()=>showStart(),
  frei:()=>!career?.busy&&!friends?.busy,ende:()=>course?course.len+400:way===roam?pathEnd()-20:1/0,schluss:()=>course?course.len:1/0,get lobby(){return lobby},get garage(){return garage},get vorn(){return faceCam>0}})||null;self.__sim.pack=pack;
 $('bTempo').hidden=$('bTempo2').hidden=!pack;$('bTempo').onclick=()=>pack.oeffne();$('bTempo2').onclick=fromMenu(()=>pack.oeffne());
 /* Mit Freunden fahren liegt in freunde.js. Fehlt die Datei, fährt man allein */
