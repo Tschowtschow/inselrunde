@@ -6,6 +6,7 @@
      pack.tick(dt)       in jedem Schritt der Fahrt, nachdem ride.d weitergezählt wurde
      pack.male(auge)     in jedem Bild: Lage und Haltung aller Fahrer auf die Grafikkarte
      pack.sog            Anteil des Luftwiderstands, der dir im Feld bleibt, 1 ohne Windschatten
+     pack.werk           {vorlage, netze}: Fahrer für die Grafikkarte vorbereiten, benutzt auch profis.js
      pack.nah            Die Gruppe ist in Sicht. Dann gehört ihr die Straße, andere Mitfahrer, Sprints und Zufallsereignisse pausieren */
 {
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,TAU=Math.PI*2;
@@ -75,11 +76,15 @@ const wahl=(l,i)=>l[i%l.length];
 const vorlagen=[];
 const backe=i=>{const frau=i%2>0,[muster,j,a]=HEMD[i],[haut,haar]=wahl(HAUT,i*3),r=rider(j,a,wahl(LACK,i*5),haut,haar,{ph:0,muster,...frau?{figur:'frau',hair:wahl(['zopf','flecht','dutt','bob','kurz','zwei'],i>>1),k:.9+i%3*.035,wide:.94+i%4*.04}:{beard:i%6===4?'bart':'ohne',k:.96+i%5*.026,wide:.95+i%4*.06},fit:(i*7%10)/6-.5,
   helmet:wahl(['luft','aero','luft','basis'],i),kit:wahl(['eng','eng','basis','eng','weit'],i),lens:wahl(['dunkel','ohne','orange','blau','dunkel'],i),pose:wahl(['griff','griff','tief','griff','hoch'],i),frame:wahl(['allround','berg','aero','stahl'],i),wheel:wahl(['mittel','flach','hoch','basis'],i),flasche:wahl(['eine','zwei','ohne'],i),socken:wahl(['mittel','hoch','kurz'],i),shoe:i%3?'#f4f2ec':'#23272b'});
+ return{frau,...am_stueck(vorlage(r))}};
+/* Aus einem fertigen Fahrer eine Vorlage machen, in kleinen Schritten. Auch profis.js baut damit */
+const am_stueck=g=>{for(;;){const q=g.next();if(q.done)return q.value}};
+const vorlage=function*(r){
  const b=r.g.children[0],haeute=[],stuecke=[];r.g.updateMatrixWorld(true);const heim=new T.Matrix4().copy(b.matrixWorld).invert(),lampe=new T.Vector3();
  r.g.traverse(o=>{if(o.isSkinnedMesh)haeute.push(o);else if(o.material===tailM)o.getWorldPosition(lampe);else if(o.isMesh)stuecke.push(o)});
  const hemd=haeute.find(o=>!o.material.map?.userData.own),mensch=haeute.find(o=>o!==hemd),{bones,boneInverses}=mensch.skeleton;
  const F=new Float32Array(BILDER*KNOCHEN*12);
- for(let f=0;f<BILDER;f++){if(f)r.step(1,0,60/BILDER);r.g.updateMatrixWorld(true);for(let k=0;k<KNOCHEN;k++){if(k<17)M4.multiplyMatrices(bones[k].matrixWorld,boneInverses[k]);else M4.copy(b.matrixWorld);const e=M4.elements,q=(f*KNOCHEN+k)*12;for(let z=0;z<3;z++)for(let s=0;s<4;s++)F[q+z*4+s]=e[s*4+z]}}
+ for(let f=0;f<BILDER;f++){if(f%6===5)yield;if(f)r.step(1,0,60/BILDER);r.g.updateMatrixWorld(true);for(let k=0;k<KNOCHEN;k++){if(k<17)M4.multiplyMatrices(bones[k].matrixWorld,boneInverses[k]);else M4.copy(b.matrixWorld);const e=M4.elements,q=(f*KNOCHEN+k)*12;for(let z=0;z<3;z++)for(let s=0;s<4;s++)F[q+z*4+s]=e[s*4+z]}}
  const tex=new T.DataTexture(F,KNOCHEN*3,BILDER,T.RGBAFormat,T.FloatType);tex.needsUpdate=true;
  const sammle=teile=>{let n=0,m=0;for(const[g]of teile){n+=g.attributes.position.count;m+=g.index.count}
   const A={position:new Float32Array(n*3),normal:new Float32Array(n*3),color:new Float32Array(n*3),finish:new Float32Array(n*3),uv:new Float32Array(n*2),kn:new Float32Array(n*3),rad:new Float32Array(n*3)},ix=new Uint32Array(m);let v0=0,i0=0;
@@ -89,14 +94,14 @@ const backe=i=>{const frau=i%2>0,[muster,j,a]=HEMD[i],[haut,haar]=wahl(HAUT,i*3)
     if(mat){A.uv[w*2]=504/512;A.uv[w*2+1]=.5;A.kn[w*3]=17;if(wheel)A.rad.set(wheel,w*3)}else{A.uv[w*2]=a.uv.getX(v);A.uv[w*2+1]=a.uv.getY(v);A.kn[w*3]=a.skinIndex.getX(v);A.kn[w*3+1]=a.skinIndex.getY(v);A.kn[w*3+2]=a.skinWeight.getY(v)}}
    for(let k=0;k<g.index.count;k++)ix[i0+k]=g.index.array[k]+v0;v0+=c;i0+=g.index.count}
   const g=new T.BufferGeometry();for(const k in A)g.setAttribute(k,new T.BufferAttribute(A[k],k==='uv'?2:3));g.setIndex(new T.BufferAttribute(ix,1));g.boundingSphere=new T.Sphere(new T.Vector3(0,1,0),1.6);return g};
- r.g.updateMatrixWorld(true);heim.copy(b.matrixWorld).invert();let umfang=2;
+ yield;r.g.updateMatrixWorld(true);heim.copy(b.matrixWorld).invert();let umfang=2;
  const koerper=sammle([[mensch.geometry],...stuecke.map(o=>{const m=new T.Matrix4().multiplyMatrices(heim,o.matrixWorld),G=o.parent;if(G===b)return[o.geometry,m];const kw=G.scale.x,R=.34*kw;umfang=R*TAU;m.multiplyMatrices(new T.Matrix4().compose(G.position,new T.Quaternion(),G.scale),o.matrix);return[o.geometry,m,[G.position.y,G.position.z,1/R]]})]);
- const stoff=sammle([[hemd.geometry]]);stoff.deleteAttribute('color');stoff.deleteAttribute('finish');
+ yield;const stoff=sammle([[hemd.geometry]]);stoff.deleteAttribute('color');stoff.deleteAttribute('finish');
  einbau(mensch.material,tex,false);einbau(hemd.material,tex,true);
  const tief=einbau(new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking}),tex,false,true);
  /* Je Entfernung eine gröbere Form, früher als bei den anderen Fahrern, weil hier viele ganz nah sind */
- const formen=[[koerper,mensch.material],[stoff,hemd.material]].map(([g,m])=>({m,S:stufen(g,[.013,.028,.055],true)}));
- return{frau,umfang,lampe,formen,tief,netze:null,platz:0}};
+ const formen=[];for(const[g,m]of[[koerper,mensch.material],[stoff,hemd.material]]){yield;formen.push({m,S:stufen(g,[.013,.028,.055],true)})}
+ return{umfang,lampe,formen,tief,netze:null,platz:0}};
 /* Netze für bis zu n Fahrer je Vorlage */
 const netze=(q,n)=>{if(q.platz>=n)return;if(q.netze)for(const l of q.netze)for(const o of l.o){S.remove(o);o.dispose()}q.platz=n;
  q.netze=[0,1,2,3].map(s=>{const akt=new T.InstancedBufferAttribute(new Float32Array(n*3),3);akt.setUsage(T.DynamicDrawUsage);let lage=null;
@@ -174,7 +179,7 @@ const zeige=()=>{const passt=self.tempofeld.GRUPPEN.reduce((a,b)=>Math.abs(b.wkg
  $('teFein').textContent='Gerechnet mit '+dec(cfg.kg,cfg.kg%1?1:0)+' kg und '+cfg.ftp+' Watt Schwellenleistung. Alle 5 Minuten in der Gruppe gibt es Münzen, von Mal zu Mal mehr.'};
 const oeffne=()=>{zeige();$('dTempo').showModal()};
 if(cfg.gruppe)waehle(cfg.gruppe,true);
-return{waehle,tick,male,tafel,karte,liste,oeffne,anschliessen,mitte,punkte,treu,stelle(){if(G&&frei())stelle(ride.d+15)},
+return{werk:{vorlage,netze,BILDER},waehle,tick,male,tafel,karte,liste,oeffne,anschliessen,mitte,punkte,treu,stelle(){if(G&&frei())stelle(ride.d+15)},
  /* Ist schon jemand über den Punkt d hinaus, ist die Richtung an der Kreuzung entschieden */
  vorbei:d=>an()&&Math.abs(abstand())<330&&G.d>d,
  get gruppe(){return art},get feld(){return G},get nah(){return an()&&Math.abs(abstand())<400},get drin(){return an()&&Math.abs(abstand())<12},get vorlagen(){return vorlagen},

@@ -10,7 +10,7 @@
 
    Aufteilung der Leinwand (2048 × 2048 Einheiten): oben der Rumpf mit 1408 Höhe, einmal ringsum, Rücken in der Mitte, Brust am linken und rechten Rand.
    Darunter die beiden Ärmel nebeneinander, oben die Schulter, unten das Bündchen.
-   Neues Trikot = ein Eintrag in LIST. art(g,w,h,J,A,p) malt in ein Feld w × h, das sich links und rechts nahtlos wiederholen muss. p: 'body' oder 'arm' */
+   Neues Trikot = ein Eintrag in LIST. art(g,w,h,J,A,p,seite) malt in ein Feld w × h, das sich links und rechts nahtlos wiederholen muss. p: 'body' oder 'arm', seite beim Ärmel 0 oder 1 */
 self.trikots=({T,ani=4,mobile=false})=>{
 const TAU=Math.PI*2,W=2048,BODY=1408,ARM=W-BODY,FONT='"Saira Semi Condensed","Arial Narrow",sans-serif',SCRIPT='Yesteryear,"Brush Script MT",cursive';
 const hex=c=>'#'+new T.Color(c).getHexString(),rgb=c=>{const n=parseInt(c.slice(1),16);return[n>>16,n>>8&255,n&255]};
@@ -60,6 +60,31 @@ const LIST={
    poly(g,W_,[[-10,0],[150,0],[470,430],[-10,500]]);poly(g,W_,[[w+10,0],[w-150,0],[w-470,430],[w+10,500]]);poly(g,W_,[[w/2-230,0],[w/2+230,0],[w/2+120,170],[w/2-120,170]]);
    for(const x of[0,w]){word(g,'DT SWISS',x-180,310,56,'#15181c',{weight:800});word(g,'FIT HITS',x-180,240,52,A,{weight:800});word(g,'huerzeler',x+185,320,62,'#15181c');word(g,'BICYCLE HOLIDAYS',x+185,368,26,'#4a4f55');word(g,'huerzeler',x+160,885,205,W_,{turn:Math.PI/2,weight:800})}
    word(g,'huerzeler',w/2,560,210,W_,{weight:800});word(g,'DT SWISS',w/2,740,90,W_)}],
+ /* Profi-Teams, siehe profis.js. Alle erfunden, Namen und Muster gibt es so nirgends. Zu haben sind sie nicht */
+ profi_wind:['Wüstenwind',['#f7f6f2','#d3222c'],(g,w,h,J,A,p)=>{const K='#15171b',G='#c9ccd1';fill(g,J,0,0,w,h);
+   if(p==='arm'){fill(g,K,0,0,w,h);for(let i=0;i<6;i++){const x=i*w/6;poly(g,i%2?A:J,[[x,h],[x+w/12,h*(i%2?.52:.38)],[x+w/6,h]])}return} // schwarze Ärmel, unten Splitter
+   for(let i=0;i<8;i++){const x=i*w/8;poly(g,G,[[x,520],[x+w/8,300],[x+w/8,560],[x+30,760]]);poly(g,'#e6e7ea',[[x,760],[x+w/8,560],[x+w/10,900]])}
+   for(let i=0;i<8;i++){const x=i*w/8;poly(g,K,[[x-2,0],[x+w/8+2,0],[x+w/8+2,190+(i%2)*90],[x+w/16,330-(i%3)*60],[x-2,190+((i+1)%2)*90]]);poly(g,i%2?A:K,[[x-2,h],[x+w/16,h-330+(i%2)*130],[x+w/8+2,h]])}
+   both(g,w,'WÜSTENWIND',620,560,142,K,{weight:800,edge:J,line:22});both(g,w,'PRO CYCLING',750,660,80,A,{weight:800,space:6})}],
+ profi_wespe:['Wespennest',['#ffd21c','#15171b'],(g,w,h,J,A,p)=>{const r=dice(77);fill(g,J,0,0,w,h);
+   const haare=(n,y0,y1)=>{g.strokeStyle=A;g.lineCap='round';for(let i=0;i<n;i++){const x=r()*w,y=y0+r()*(y1-y0),l=40+r()*70,k=(r()-.5)*26;g.lineWidth=4+r()*7;for(const o of[-w,0,w]){g.beginPath();g.moveTo(x+o,y);g.lineTo(x+o+k,y+l);g.stroke()}}};
+   if(p==='arm'){fill(g,A,0,h*.6,w,h*.4);haare(70,h*.42,h*.58);return}
+   fill(g,A,0,0,w,150);haare(150,90,200);for(const x of[512,1536]){poly(g,A,[[x-95,330],[x+95,330],[x+190,h],[x-190,h]]);g.strokeStyle=J;g.lineWidth=16;for(let y=560;y<h;y+=120){g.beginPath();g.moveTo(x-200,y+40);g.lineTo(x,y);g.lineTo(x+200,y+40);g.stroke()}} // schwarze Flanken
+   haare(120,1120,1300);both(g,w,'WESPEN',580,520,200,A,{weight:800});both(g,w,'NEST RACING',745,640,84,A,{weight:800,space:8})}],
+ profi_gletscher:['Gletscherblau',['#1f5fd0','#f5f8fc'],(g,w,h,J,A,p)=>{const D='#0c1f4d',H='#58b4f0';g.fillStyle=p==='arm'?down(g,h,[0,J],[1,D]):down(g,h,[0,H],[.42,J],[1,D]);g.fillRect(0,0,w,h);
+   if(p==='arm'){fill(g,A,0,h*.66,w,34);return}
+   g.globalAlpha=.32;ridge(g,w,h,A,960,90,12,1);g.globalAlpha=1;ridge(g,w,h,D,1080,80,31,1);
+   both(g,w,'GLETSCHER',570,520,158,A,{weight:800});both(g,w,'BLAU · TEAM',710,630,92,A,{weight:800,space:8})}],
+ profi_sturm:['Sturmflug',['#f6f7f9','#1d3f9c'],(g,w,h,J,A,p)=>{const R='#e02339',N='#0e1b46';fill(g,J,0,0,w,h);
+   if(p==='arm'){for(let i=0;i<3;i++){const y=h*.3+i*78;for(const o of[0,w/2])poly(g,i===1?R:A,[[o,y+50],[o+w/4,y],[o+w/2,y+50],[o+w/2,y+96],[o+w/4,y+46],[o,y+96]])}return}
+   for(const m of[0,w/2,w])for(let i=0;i<4;i++){const y=760+i*165,b=100-i*8;poly(g,i===3?R:i%2?'#3d74d6':A,[[m-w/4,y+230],[m,y],[m+w/4,y+230],[m+w/4,y+230+b],[m,y+b],[m-w/4,y+230+b]])} // Winkel wie auf Flugzeugrümpfen
+   poly(g,N,[[w/2-300,0],[w/2+300,0],[w/2,210]]);for(const m of[0,w])poly(g,N,[[m-300,0],[m+300,0],[m,210]]);
+   both(g,w,'STURMFLUG',480,440,158,N,{weight:800});both(g,w,'AERO SQUAD',620,550,88,R,{weight:800,space:8})}],
+ profi_raute:['Rautenexpress',['#18306e','#3f86de'],(g,w,h,J,A,p,seite)=>{const Y='#ffd21c',R='#e2202c';
+   if(p==='arm'){fill(g,seite?R:Y,0,0,w,h);fill(g,J,0,h*.74,w,h*.26);return} // ein Ärmel rot, einer gelb
+   fill(g,J,0,0,w,h);const n=8,q=w/n,H=q*1.5,f=['#122454','#23489c','#2f66bd',A];for(let j=0;(j-1)*H/2<h;j++)for(let i=-1;i<=n;i++){const x=(i+(j&1)*.5)*q+q/2,y=j*H/2;poly(g,f[((i+n)%n*3+j*2)%4],[[x,y-H/2],[x+q/2,y],[x,y+H/2],[x-q/2,y]])}
+   const v=down(g,h,[0,'#0e1c4600'],[.3,'#0e1c46d0'],[.62,'#0e1c46d0'],[.85,'#0e1c4600']);g.fillStyle=v;g.fillRect(0,0,w,h);
+   both(g,w,'RAUTEN',520,490,215,'#ffffff',{weight:800});both(g,w,'EXPRESS',700,630,150,Y,{weight:800,space:8})}],
  uni:['Einfaches Shirt',null,(g,w,h,J)=>{fill(g,J,0,0,w,h)}],
  ring:['Klassiker',null,(g,w,h,J,A,p)=>{fill(g,J,0,0,w,h);const body=p==='body',y=body?430:215;fill(g,A,0,y,w,body?210:96);fill(g,dark(J,.35),0,y-34,w,16);fill(g,dark(J,.35),0,y+(body?228:114),w,16);if(body)both(g,w,'INSELRUNDE',y+106,y+106,132,dark(J,light(J)>.7?.8:.25),{space:10})}],
  streifen:['Hafenstreifen',null,(g,w,h,J,A,p)=>{fill(g,J,0,0,w,h);if(p==='body')for(let i=0;i<9;i++){const y=h-90-i*118;fill(g,A,0,y-(78-i*8),w,78-i*8)}else for(let i=0;i<4;i++)fill(g,A,0,90+i*96,w,22+i*8);
@@ -195,7 +220,7 @@ const LIST={
  gelb:['Gelbes Trikot',['#f7c62f','#16191b'],(g,w,h,J,A,p)=>{g.fillStyle=down(g,h,[0,'#ffd84d'],[1,'#f2b51e']);g.fillRect(0,0,w,h);const f=field(w,52);contours(g,w,h,f,[-3,-2.2,-1.4,-.6,.2,1,1.8,2.6],'#d99a12',6);if(p==='arm')return;
    for(const[x,s]of[[w/2,1],[0,.7],[w,.7]]){for(const k of[-1,1])for(let i=0;i<9;i++){const t=(.18+i*.082)*Math.PI,R=230*s,X=x+k*Math.sin(t)*R*1.05,Y=560+Math.cos(t)*R;g.fillStyle=A;blob(g,X,Y,42*s,17*s,k>0?-t+.35:t-.35)}word(g,'1',x,566,250*s,A)}word(g,'GESAMTSIEG',w/2,900,96,A,{space:14})}]};
 
-const EDGE={crew_jochen:'#168fd4',eroberer:'#f2dfb2',zitrone:'#1f5f9c',flamingo:'#e84f7f',memphis:'#17141f',kaffee:'#5b3422',kachel:'#1f4f9c',strick:'#1d3557',mohn:'#8f2320',koi:'#0a2f3c',tiger:'#17120f',dino:'#e8563c',lichter:'#0b1030',wal:'#0b2748',kosmos:'#0c0a24',neon:'#0d0628',moewe:'#fbf3e2',orkan:'#14181d',gelb:'#16191b',sprint:'#16191b',berg:'#d1302a',kuppe:'#2b5fb4',regenbogen:'#f8f5ec',pop:'#17141f',katze:'#123b45',lava:'#120d10',karte:'#8d4524',tropen:'#08252e',gipfel:'#171d3a',abendrot:'#0c3850',nordlicht:'#050b18'}; // Kragen und Bündchen
+const EDGE={profi_wind:'#15171b',profi_wespe:'#15171b',profi_gletscher:'#0c1f4d',profi_sturm:'#0e1b46',profi_raute:'#0e1c46',crew_jochen:'#168fd4',eroberer:'#f2dfb2',zitrone:'#1f5f9c',flamingo:'#e84f7f',memphis:'#17141f',kaffee:'#5b3422',kachel:'#1f4f9c',strick:'#1d3557',mohn:'#8f2320',koi:'#0a2f3c',tiger:'#17120f',dino:'#e8563c',lichter:'#0b1030',wal:'#0b2748',kosmos:'#0c0a24',neon:'#0d0628',moewe:'#fbf3e2',orkan:'#14181d',gelb:'#16191b',sprint:'#16191b',berg:'#d1302a',kuppe:'#2b5fb4',regenbogen:'#f8f5ec',pop:'#17141f',katze:'#123b45',lava:'#120d10',karte:'#8d4524',tropen:'#08252e',gipfel:'#171d3a',abendrot:'#0c3850',nordlicht:'#050b18'}; // Kragen und Bündchen
 const edgeOf=(id,J,A)=>EDGE[id]||(id==='uni'?dark(J,.12):A);
 const STOCK={ring:['#e04a2a','#f6f1e4'],streifen:['#1d3f66','#f6f1e4'],halb:['#245fa8','#f6f1e4'],karo:['#2b7a4b','#f4e9c8'],wellen:['#2f8fb5','#f6f1e4'],verlauf:['#e0559a','#ffb84d'],retro:['#e04a2a','#f6f1e4']}; // Farben ab Werk, bis alle Farben freigeschaltet sind
 /* Schnitt des Trikots: Kragen, Reißverschluss, Nähte, Taschen, Bündchen und weiche Schatten. Das einfache Shirt hat nichts davon */
@@ -212,7 +237,7 @@ const cuff=(g,id,J,A,w,h)=>{const c=id==='crew_jochen'?A:edgeOf(id,J,A);const q=
 
 const paint=(id,J,A,size)=>{const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d'),art=LIST[id][2],k=size/W;[J,A]=colours(id,J,A);
  g.save();g.scale(k,k);g.beginPath();g.rect(0,0,W,BODY);g.clip();g.save();art(g,W,BODY,J,A,'body');g.restore();sew(g,id,J,A);g.restore();
- const q=1.37,w=1024/q,h=ARM/q;for(let i=0;i<2;i++){g.save();g.scale(k,k);g.translate(i*1024,BODY);g.beginPath();g.rect(0,0,1024,ARM);g.clip();g.scale(q,q);g.save();art(g,w,h,J,A,'arm');g.restore();cuff(g,id,J,A,w,h);g.restore()}
+ const q=1.37,w=1024/q,h=ARM/q;for(let i=0;i<2;i++){g.save();g.scale(k,k);g.translate(i*1024,BODY);g.beginPath();g.rect(0,0,1024,ARM);g.clip();g.scale(q,q);g.save();art(g,w,h,J,A,'arm',i);g.restore();cuff(g,id,J,A,w,h);g.restore()}
  return c};
 const colours=(id,J,A)=>(LIST[id]?.[1]||[J,A]).map(hex);
 const cache=new Map();let big_=[];
