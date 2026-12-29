@@ -1329,6 +1329,17 @@ const SICHT={schatten:[[42,32,74],[34,24,56],[26,16,40]],gras:[[70,225],[22,105]
  }
  #endif
  `+Q.project_vertex}
+/* Farbstimmung: eine sanfte Korrektur gleich hinter dem Tonemapping, ohne eigenen Durchgang. Tiefen etwas heller und leicht kühl, Lichter leicht warm, grelles Rot und Orange zahmer.
+   Alles wird malgenommen statt addiert: Schwarz bleibt schwarz, die Nacht wird nicht milchig und Lichtflecke mit additiver Mischung bekommen keinen Rand.
+   Zum Vergleichen: ?farbe=aus an die Adresse hängen */
+const FARBSTIMMUNG=!/[?&]farbe=aus\b/.test(location.search);
+if(FARBSTIMMUNG){const Q=T.ShaderChunk,k='tonemapping_pars_fragment',a='vec3 ACESFilmicToneMapping( vec3 color ) {',b='color = ACESOutputMat * color;\n\treturn saturate( color );';if(!Q[k].includes(a)||!Q[k].includes(b))console.warn('three.js hat sich geändert: '+k);
+ Q[k]=Q[k].replace(a,`vec3 farbstimmung(vec3 c){float l=dot(c,vec3(.2126,.7152,.0722)),tief=1.-min(l*6.,1.),rot=smoothstep(.35,.95,(c.r-max(c.g,c.b))/(c.r+.02));
+  c+=vec3(-.07,.06,.026)*(c.r*rot);
+  c*=1.+vec3(.17,.19,.22)*(tief*tief);
+  c*=mix(vec3(1.),vec3(1.01,1.,.965),smoothstep(.25,.9,l))*(1.+.2*l*(1.-l));
+  return saturate(c);}
+ `+a).replace(b,'return farbstimmung(saturate(ACESOutputMat*color));')}
 const reaching=(g,far)=>{const q=new T.BufferGeometry();q.index=g.index;Object.assign(q.attributes,g.attributes);q.setAttribute('weit',far.length?new T.InstancedBufferAttribute(far,1):new T.InstancedBufferAttribute(new Float32Array([far]),1,false,1e6));return q}; // dieselbe Form, mit einer Sichtweite für alle oder je Instanz
 /* Weicher Wechsel mit einem feinen Punktmuster: u ist Mitte (x, z) und Radius, ab 26 m davor löst sich die Instanz auf, 3 m davor ist sie weg */
 const GRAIN='fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))',NAHT='smoothstep(nearT.z-26.,nearT.z-3.,distance(ort.xz,nearT.xy))';
