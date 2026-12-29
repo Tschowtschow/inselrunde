@@ -23,9 +23,10 @@ button.go{background:var(--hot);color:#2a0a02}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none!important;flex:0 1 auto;min-height:0;overflow:hidden}/* wird es unten voll, gibt die Rangliste nach, nicht die Knöpfe */
 .nums{display:grid;grid-template-columns:auto auto auto;gap:0 18px;background:var(--paper);border-radius:14px;padding:8px 16px 10px}
 .nums b{display:block;font-size:clamp(28px,5vw,50px);line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
-.nums span{font-size:16px}
+.nums span{font-size:16px;white-space:nowrap}
+.nums>div:not(.w){min-width:4.8em}.nums>div:not(.w) b{min-width:2.3em} /* feste Breiten, damit die Anzeige beim Fahren nicht zappelt */
 .nums .w b{font-size:clamp(46px,9vw,88px)}
-.nums .w{grid-row:span 2;align-self:center;min-width:2.1em}
+.nums .w{grid-row:span 2;align-self:center}.nums .w b{min-width:2em}
 .side{width:clamp(112px,22vw,210px);display:grid;gap:8px}
 #map{pointer-events:auto;width:100%;aspect-ratio:1;background:var(--sea);border-radius:14px;display:block;cursor:pointer}
 #dJump{width:min(1200px,calc(100vw - 32px),calc((100dvh - 310px)*1.5))}
@@ -333,8 +334,16 @@ body.garage #hud{visibility:hidden}
 @media(orientation:portrait){.gp.shop{width:auto;height:64%}.gp.shop header::before{border-radius:18px 18px 0 0}.gh h2{font-size:24px}}
 @media(max-width:560px){.gh{gap:8px}.gh button{padding-inline:12px;font-size:16px}#gPurse{font-size:15px;padding-inline:10px}#gPurse span{display:none}.wares{grid-template-columns:repeat(auto-fill,minmax(136px,1fr))}.own .wares{grid-template-columns:repeat(3,1fr)}#gStats dt{font-size:12px}}
 @media(max-height:480px){.gp.shop header{padding-top:32px}.gh h2{font-size:22px}.tabs{margin-top:6px}.gp header{padding:8px 12px 6px}#gStats{margin-top:6px}#gStats dd{font-size:16px}}
-@media(max-width:560px){#rank{display:none}.nums{gap:0 12px;padding:8px 12px}.wo .bar button{font-size:14px}}
+@media(max-width:560px){#rank{display:none}.nums{grid-template-columns:5.2rem 4.1rem 4.3rem;gap:0 8px;padding:8px 10px}.nums>div:not(.w){min-width:0}.nums>div:not(.w) b{min-width:0}.nums span{font-size:14px}.nums .w b{font-size:44px}.wo .bar button{font-size:14px}}
 @media(max-height:480px){#rank{display:none}#prof{height:34px}#woBars{height:16px}.wo .bar button{min-height:36px}.wo:not([hidden])+.prof{display:none}.wo{padding:4px 12px 6px}.nums b{font-size:26px}.nums .w b{font-size:40px}.side{width:112px}.low{gap:6px}#hud{padding:8px}}
+/* Handy quer: Werte in einer Zeile, Höhenprofil klein darunter am linken Rand, alle Knöpfe in einer Reihe. So bleibt die Straße frei */
+@media(max-height:480px) and (orientation:landscape){
+.nums{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:max-content;align-items:end;gap:0 10px;padding:5px 10px 6px}.nums .w{grid-row:auto}.nums b{font-size:24px}.nums .w b{font-size:36px}.nums span{font-size:13px}.nums>div:not(.w){min-width:4.3em}
+.side{width:96px}
+.prof{position:fixed;left:8px;top:76px;width:232px;padding:4px 8px 3px}#prof{height:26px}.prof .stats{font-size:13px;gap:0 8px}
+#bar{flex-wrap:nowrap;gap:6px}#bar button{min-height:44px;font-size:15px;padding:0 10px}#bar .pow{flex:1 1 180px;min-height:44px;padding:0 4px 0 6px}#bar .pow button{min-height:40px;width:40px;padding:0}#acts{gap:6px}#bPause{min-width:76px}#bar #shift{flex:0 1 auto}#bar #bHold{width:auto;padding:0 8px}
+#turnGo button{min-height:56px}#turnGo small{display:none}#turnGo i{font-size:22px}
+#wo{position:fixed;left:8px;top:76px;width:300px;padding:4px 8px 6px}#wo .stats{font-size:13px;gap:0 8px}#wo .stats b{font-size:16px}#wo .bar{gap:4px;margin:0}#wo .bar button{padding:0 2px;font-size:13px}}
 @media(max-width:699px){#sNav #bFreunde{order:-1;grid-column:1/-1;flex-direction:row;justify-content:center;gap:12px;min-height:50px;padding:6px 14px}#sNav #bFreunde svg{width:28px;height:28px}#sNav #bFreunde b{font-size:18px}.rpic{height:118px}}
 </style>
 </head>
@@ -2686,24 +2695,23 @@ const lapDone=()=>{ // Runde oder GPX-Strecke zu Ende: mit der Bestzeit vergleic
 const NS='http://www.w3.org/2000/svg',dot=(r,c)=>{const e=document.createElementNS(NS,'circle');e.setAttribute('r',r);e.setAttribute('fill',c);e.setAttribute('stroke','#10303a');e.setAttribute('stroke-width',14);return e};
 for(const b of BOTS)b.dot=dot(34,'#ffd24a');const myDot=dot(66,'#ff5a3c'),ghostDot=dot(50,'#bfe9ff');
 let zoom=1; // auf großen Ausschnitten werden Linien und Punkte dicker gezeichnet
-const northern=r=>r.P.some((p,i)=>i%20===0&&!daheim(p));
 const land=(all=true)=>sheets.slice(all?0:1).map(b=>`<image href="${b.relief}" x="${b.x0*MAP}" y="${b.z0*MAP}" width="${(b.x1-b.x0)*MAP}" height="${(b.z1-b.z0)*MAP}" preserveAspectRatio="none"/>`).join('')+roads.map(r=>`<poly${r.closed?'gon':'line'} points="${xy(r)}" fill="none" stroke="#10303a" stroke-opacity=".45" stroke-width="${Math.round(20*zoom)}" stroke-linejoin="round"/>`).join('');
 const chart={...HOMEMAP,relief:sheets[1].relief,sheets,world:{...WORLD,relief:world_},roads,towns:TOWNS}; // alles für die Karte der Streckenauswahl, in Metern
 const line=()=>roam.P.slice(Math.max(0,Math.round((ride.d+roam.off)/roam.STEP)-60)).filter((_,i)=>i%4===0).map(p=>(p.x*MAP).toFixed()+','+(p.z*MAP).toFixed()).join(' ');
 const mine=()=>way===roam?['stroke="#10303a" stroke-opacity=".35" stroke-width="44"','stroke="#fff6e6" stroke-width="26"'].map(a=>`<polyline class="mine" points="${line()}" fill="none" ${a} stroke-linejoin="round"/>`).join(''):`<polygon points="${xy(way)}" fill="none" stroke="#10303a" stroke-opacity=".35" stroke-width="${Math.round(66*zoom)}" stroke-linejoin="round"/><polygon points="${xy(way)}" fill="none" stroke="#fff6e6" stroke-width="${Math.round(40*zoom)}" stroke-linejoin="round"/>`;
-const frame=()=>{ // Ausschnitt der Karte: die Hauptinsel oder so viel, wie die Strecke braucht
-  zoom=1;if(course)return'-1080 -1080 2160 2160';if(way===roam){const p=at(ride.d,_a),w=3400*MAP;return[p.x*MAP-w/2,p.z*MAP-w/2,w,w].map(v=>v.toFixed(1)).join(' ')}let a=1/0,b=-1/0,c=1/0,d=-1/0;for(const p of way.P){a=Math.min(a,p.x);b=Math.max(b,p.x);c=Math.min(c,p.z);d=Math.max(d,p.z)}
-  if(b<EXT&&c>-EXT)return'-1080 -1080 2160 2160';const w=(Math.max(b-a,d-c)+700)*MAP;zoom=Math.max(1,w/2600);return[(a+b)/2*MAP-w/2,(c+d)/2*MAP-w/2,w,w].map(v=>v.toFixed()).join(' ')};
+const frame=()=>{ // Ausschnitt der Karte: Du bist immer in der Mitte, die Karte wandert unter dir durch. Norden bleibt oben
+  const p=course?course.map(ride.d):at(ride.d,_a),k=course?1:MAP,w=course?1400:3400*MAP;return[p.x*k-w/2,p.z*k-w/2,w,w].map(v=>v.toFixed(1)).join(' ')};
 const scaleDots=()=>{for(const[e,q]of[...BOTS.map(b=>[b.dot,34]),...(pack?[[pack.mitte,52]]:[]),[ghostDot,50],[myDot,66],[spot,44],[hereDot,44]]){e.setAttribute('r',q*zoom);e.setAttribute('stroke-width',14*zoom)}};
 const spot=dot(44,'#ff5a3c'),hereDot=dot(44,'#ffd24a');
 drawCourse=()=>{
   $('map').setAttribute('viewBox',frame());
-  $('map').innerHTML=(course?`<rect x="-1080" y="-1080" width="2160" height="2160" fill="#86b04e"/><polyline points="${course.line}" fill="none" stroke="#fff6e6" stroke-width="44" stroke-linejoin="round"/>`:land(way===roam||northern(way))+mine()+(insel?insel.line(zoom*1.1):''))+'<g id="dots"></g>';scaleDots();
+  $('map').innerHTML=(course?`<rect x="-1080" y="-1080" width="2160" height="2160" fill="#86b04e"/><polyline points="${course.line}" fill="none" stroke="#fff6e6" stroke-width="44" stroke-linejoin="round"/>`:land()+mine()+(insel?insel.line(zoom*1.1):''))+'<g id="dots"></g>';scaleDots();
   $('dots').append(...(pack?[pack.mitte]:[]),...BOTS.map(b=>b.dot),ghostDot,myDot);drawProf()};
 let from0=0,span0=1; // Ausschnitt im Höhenprofil: die ganze Runde, in der freien Fahrt die nächsten Kilometer
 const drawPath=()=>{for(const e of document.querySelectorAll('#map .mine'))e.setAttribute('points',line());drawProf()};
 const drawProf=()=>{const open=!course&&way===roam;from0=open?Math.max(0,Math.floor(ride.d/100)*100-400):0;span0=open?3600:lap();
-  let shape='';const lo=course?course.min:0,span=course?Math.max(60,course.max-course.min):Math.max(60,(open?Math.max(...roam.P.slice(-1000).map(p=>p.y)):way.max)*1.03);
+  const ys=course?null:(open?roam.P.slice(-1000):way.P).map(p=>p.y); // unter Wasser liegt die Straße unter null, das Profil muss mit nach unten
+  let shape='';const lo=course?course.min:Math.min(...ys)<0?Math.min(...ys)-15:0,span=course?Math.max(60,course.max-course.min):Math.max(60,((open?Math.max(...ys):way.max)-lo)*1.03);
   for(let i=0;i<=250;i++){const y=high(from0+i/250*span0-(i===250?.01:0));shape+=`L${i*4},${(94-(y-lo)/span*84).toFixed(1)}`}
   $('prof').innerHTML=`<defs><clipPath id="done"><rect id="doneR" width="0" height="100"/></clipPath></defs><path d="M0,100${shape}L1000,100Z" fill="#1c8c96"/><path clip-path="url(#done)" d="M0,100${shape}L1000,100Z" fill="#ff5a3c"/>`};
 /* Abbiegen: Knöpfe erscheinen vor der Kreuzung. Der hervorgehobene gilt, wenn nichts gewählt wird */
@@ -2726,14 +2734,15 @@ const showSprint=(z,far)=>{const l=z.lead,name=l.me?'deiner Bestzeit':l.name;$('
 const tellBerg=(t,ms)=>career?.tour?.now?setTimeout(()=>lobby||say(t,ms),6000):say(t,ms); // auf einer Etappe steht oben zuerst die Platzierung
 let shownW=0,hudT=0,logT=0;
 const hud=(w,cad,grade)=>{
-  const now=performance.now();$('nW').textContent=Math.round(w);const f=(ride.skill?career.boost(w,grade):1)*(powerups?.power||1),mehr=f!==1&&w>0?'Watt, im Spiel '+Math.round(w*f):'Watt';if($('nWl').textContent!==mehr)$('nWl').textContent=mehr;$('nV').textContent=dec(ride.v*3.6);$('nG').textContent=dec(grade).replace('-','−');$('nC').textContent=Math.round(cad);$('nC').parentNode.hidden=!cad;const hr=now-live.hrAt<5000&&live.hr;$('nH').textContent=hr||'';$('nH').parentNode.hidden=!hr;
+  const now=performance.now();$('nW').textContent=Math.round(w);const f=(ride.skill?career.boost(w,grade):1)*(powerups?.power||1),mehr=f!==1&&w>0?'Im Spiel '+Math.round(w*f):'Watt';if($('nWl').textContent!==mehr)$('nWl').textContent=mehr;$('nV').textContent=dec(ride.v*3.6);$('nG').textContent=dec(grade).replace('-','−');$('nC').textContent=Math.round(cad);$('nC').parentNode.hidden=!cad;const hr=now-live.hrAt<5000&&live.hr;$('nH').textContent=hr||'';$('nH').parentNode.hidden=!hr;
   $('sD').textContent=(ride.test?'bei ':'')+dec(ride.d/1000,2)+(course?' von '+dec(course.len/1000):'')+' km';$('sT').textContent=clock(ride.t);$('sU').textContent=Math.round(ride.up)+' Höhenmeter';
   $('sL').textContent=ride.test?'Testfahrt · '+way.name:(course?course.name:'Runde '+(Math.floor(ride.d/LEN)+1))+(best()?' · Bestzeit '+clock(best()):'');const race=friends?.board()||career?.board(),mit=friends?.status();if(mit||race)$('sL').textContent=mit||career.status();
   const j=jagd?.now(),g=j?.run?j:rival(),from=ride.d-ride.d%lap(),gd=g&&(j?.run?j.d:from+ghostAt(g,ride.lapT)),gap=g&&(j?.run?j.gap:ride.lapT-ghostTime(g,ride.d-from));
   ghostDot.style.display=g?'':'none';$('sG').hidden=!g;if(g)$('sG').textContent=Math.abs(gap)<.5?'Gleichauf mit '+(g.name||'dem Geist'):dec(Math.abs(gap),Math.abs(gap)<10?1:0)+' s '+(gap<0?'vor ':'hinter ')+(g.name||'dem Geist');
-  if(!course&&way===roam){if(ride.d-from0>500)drawPath();$('map').setAttribute('viewBox',frame());$('sL').textContent=(ride.test?'Testfahrt':'Freie Fahrt')+' · '+roadName(roam.road)}showTurn();showBerg();
+  if(!course&&way===roam){if(ride.d-from0>500)drawPath();$('sL').textContent=(ride.test?'Testfahrt':'Freie Fahrt')+' · '+roadName(roam.road)}showTurn();showBerg();
   $('doneR').setAttribute('width',(ride.d%lap()-from0)/span0*1000);showWork();showShift();
   for(const[e,d]of[...BOTS.map(b=>[b.dot,b.d]),...(g?[[ghostDot,gd]]:[]),[myDot,ride.d]]){const p=course?course.map(d):at(d,_a);const k=course?1:MAP;e.setAttribute('cx',p.x*k);e.setAttribute('cy',p.z*k)}
+  $('map').setAttribute('viewBox',frame());
   pack?.karte(course?course.map:d=>at(d,_a),course?1:MAP);pack?.tafel();
   $('rank').innerHTML=race?race.map(([n,g,m])=>`<li${m?' class="me"':''}><span>${n}</span><span>${g}</span></li>`).join(''):[...(pack?.liste()||BOTS.filter(b=>!b.weg).map(b=>[b.name,b.d])),...(g?[[g.name||'Geist',gd]]:[]),['Du',ride.d,1]].sort((a,b)=>Math.abs(a[1]-ride.d)-Math.abs(b[1]-ride.d)).slice(0,5).sort((a,b)=>b[1]-a[1]).map(([n,d,m])=>`<li${m?' class="me"':''}><span>${n}</span><span>${m?'':(d>ride.d?'+':'−')+Math.abs(Math.round(d-ride.d))+' m'}</span></li>`).join('');
 };
