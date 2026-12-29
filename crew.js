@@ -67,7 +67,7 @@ const waehle=p=>{wer=PLATZ.includes(p)?p:'';try{set(WER,wer)}catch{}api?.neu?.()
    api: {ride, bots, rider, slope, push, runde, ende, frei, gesperrt, ruhig, watt, seen, say, stelle, plain, release, warm, add, online} */
 const LINKS=.45,DRUEBEN=-2.7,NAH=2.2,SICHT=300;
 function unterwegs(q){
- const{ride,bots,slope}=q;let plan=[],pause=0,b=null,p=null,f=null,phase='',t=0,dauer=0,kraft=0,tag=1,ruf=0,naht=null,getroffen=new Set(),spaeter=[],kurz=false,gast=0;
+ const{ride,bots,slope}=q;let plan=[],pause=0,b=null,p=null,f=null,phase='',t=0,dauer=0,kraft=0,tag=1,ruf=0,naht=null,getroffen=new Set(),spaeter=[],kurz=false,zwang={};
  const id=()=>'crew:'+f.platz,cp=(o,g)=>o.ftp*tag*mix(o.form.flach,o.form.berg,clamp((g-1)/4,0,1)); // was die Person heute auf Dauer tritt, je nach Steigung
  const braucht=(o,v,g)=>{const s=g/100,n=1/Math.hypot(1,s);return v*((o.kg+9)*9.81*(s*n+.004*n)+.6*o.cda*v*v)/.97};
  const tempo=(o,w,g)=>{let v=7;for(let i=0;i<40;i++)v=q.push(v,w,o.kg+9,g,o.cda,.6);return clamp(v,1.8,16)};
@@ -88,8 +88,8 @@ function unterwegs(q){
   const o=plan.find(darf);if(!o)return void(pause=60);const r=o.modelle[radArt(o,berg())]||Object.values(o.modelle)[0];if(!r)return; // wird gerade gebaut
   f=o;tag=chance(.74,.9);t=0;kurz=false;kraft=f.ftp*60*f.form.sprint;dauer=chance(100,240)*f.form.ausdauer;ruf=chance(15,30);
   const L=q.runde(),v=tempo(f,cp(f,slope(ride.d)),slope(ride.d));
-  if(Math.random()<.4&&ride.d+SICHT+40<q.ende()){getroffen.add(f.platz);phase='entgegen';p={r,d:ride.d+SICHT+20,x:DRUEBEN,v:6,dreh:Math.PI,wende:Math.random()<.45&&ride.v<tempo(f,cp(f,slope(ride.d))*1.25,slope(ride.d)),gruss:false,rest:L&&L<9000?2:0,L};return}
-  const hinten=v>ride.v+.2,d=hinten?ride.d-45:ride.d+SICHT+30;if(!hinten&&d>q.ende()||!leihe(r,d,hinten?LINKS:2.4,hinten?ride.v+1.5:v))return ruhe();
+  if((zwang.gegen??Math.random()<.4)&&ride.d+SICHT+40<q.ende()){getroffen.add(f.platz);phase='entgegen';p={r,d:ride.d+SICHT+20,x:DRUEBEN,v:6,dreh:Math.PI,wende:(zwang.wende??Math.random()<.45)&&ride.v<tempo(f,cp(f,slope(ride.d))*1.25,slope(ride.d)),gruss:false,rest:L&&L<9000?2:0,L};return}
+  const hinten=zwang.hinten??v>ride.v+.2,d=hinten?ride.d-45:ride.d+SICHT+30;if(!hinten&&d>q.ende()||!leihe(r,d,hinten?LINKS:2.4,hinten?ride.v+1.5:v))return ruhe();
   getroffen.add(f.platz);phase='kommt'}
  const los=(text,w)=>{if(text)q.say(f.name+text,5000);b.lane=2.4;b.cool=60;b.on=b.skip=null;b.w=clamp(w,50,380);phase='los';t=0};
  /* Neben dir herfahren. ziel: Meter vor dir */
@@ -108,8 +108,8 @@ function unterwegs(q){
   if(b&&b.rival!==id())return ruhe(); // der Platz ist wieder vergeben
   if(phase==='kommt'){
    const vorn=b.d>ride.d+12;
-   if(vorn){const g=slope(b.d);b.v=q.push(b.v,cp(f,g)*.85,f.kg+9,g,f.cda,dt);b.d+=b.v*dt;b.x+=clamp(2.4-b.x,-.5*dt,.5*dt);if(b.d-ride.d>SICHT+60||t>240)return weg()}
-   else{const gap=neben(dt,NAH,kurz?3.5:2.8);if(gap<-90||t>240)return weg();if(gap>-2){phase='mit';t=0;b.r.emote(f.gruss);q.say(f.name+(kurz?' hat gewendet und fährt ein Stück mit.':' fährt ein Stück mit.'),5000)}}
+   if(vorn){const g=slope(b.d);b.v=q.push(b.v,cp(f,g)*.85,f.kg+9,g,f.cda,dt);b.d+=b.v*dt;b.x+=clamp(2.4-b.x,-.5*dt,.5*dt);if(b.d-ride.d>SICHT+60){getroffen.delete(f.platz);plan.push(...plan.splice(plan.indexOf(f),1));return weg()}if(t>300)return los('',cp(f,g)*.85)} // nie eingeholt, dann vielleicht später
+   else{const gap=neben(dt,NAH,kurz?3.5:2.8);if(gap<-90)return weg();if(t>240)return los('',cp(f,slope(b.d))*.8);if(gap>-2){phase='mit';t=0;b.r.emote(f.gruss);q.say(f.name+(kurz?' hat gewendet und fährt ein Stück mit.':' fährt ein Stück mit.'),5000)}}
    return}
   if(phase==='mit'){
    const g=slope(b.d),gap=neben(dt,NAH,2.8);
@@ -139,6 +139,6 @@ function unterwegs(q){
  let letzte=0;q.von=()=>letzte;
  return{tick,male,reset,bau,holds:x=>x===b&&phase!=='los'&&!!phase,get da(){return!!phase&&phase!=='los'},get neben(){return phase==='mit'||phase==='kommt'?b:null},
   reroute(d){if(p&&p.d>d||b&&b.d>d)weg();spaeter=[]},get stand(){return{phase,wer:f?.platz,b,p,t,kraft,pause,plan:plan.map(o=>o.platz),getroffen:[...getroffen],spaeter:spaeter.length}},
-  jetzt(platz,o={}){if(phase)weg();getroffen.delete(platz);const a=figuren.find(x=>x.platz===platz);plan=[a,...plan.filter(x=>x!==a)];pause=0;return!!a}}}; // für Tests
+  jetzt(platz,o={}){if(phase)weg();getroffen.delete(platz);zwang=o;const a=figuren.find(x=>x.platz===platz);plan=[a,...plan.filter(x=>x!==a)];pause=0;return!!a}}}; // für Tests, o: {gegen, wende, hinten}
 self.crew={stand:'1',PLATZ,auf,lade,kasten,waehle,unterwegs,figur,bauer,figuren,get bereit(){return laden},get offen(){return figuren.length>0},get wer(){return figuren.length?wer:''},get ich(){return figuren.find(f=>f.platz===wer)||null}};
 }

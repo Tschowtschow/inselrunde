@@ -131,7 +131,7 @@ function lookout(dt){
  const s=stretch();if(s&&challenge(pickRival(s.g),s))next=PAUSE}
 function tick(dt,w,was){
  tour?.tick(dt);story?.tick(dt);races?.tick(dt);beside?.tick(dt,w);
- for(const b of BOTS)if(b.own&&!b.race&&b!==duel?.b&&b!==beside?.b&&(b.d<ride.d-60||b.d>ride.d+320))release(b);
+ for(const b of BOTS)if(b.own&&!b.race&&b!==duel?.b&&b!==beside?.b&&!String(b.rival).startsWith('crew:')&&(b.d<ride.d-60||b.d>ride.d+320))release(b);
  if(!duel)return lookout(dt);
  const q=duel,{b,c}=q;if(api.work())return drop();
  q.t+=dt;q.halt=ride.v<.8?(q.halt||0)+dt:0;if(q.halt>10&&q.state!=='run')return drop('Du hältst an, das Duell fällt aus.');

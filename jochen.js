@@ -7,7 +7,7 @@
    self.jochen.begleiter(api)  In harten Phasen kommt er ab und zu selbst aufs Rad, fährt links neben dir und pfeift. karriere.js ruft tick(dt,w) auf und leiht ihm den Platz eines Mitfahrers.
    self.jochen.urteil(neu,alt)  sein Kommentar zum Ergebnis eines FTP-Tests
    In FTP-Tests (ftptest.js) redet er mehr: auf der Rampe jede Minute, im 20-Minuten-Test nach festem Fahrplan.
-   Was er in der Kampagne sagt, steht in kapitel.js. Wie er aussieht, bauen fahrer.js (hair 'licht', alter, pfeife) und emotes.js (Emote pfeife). */
+   Was er in der Kampagne sagt, steht in kapitel.js. Wie er aussieht, bauen trikots.js (crew_jochen), fahrer.js (klare Brille, alter, uhr, beine) und emotes.js (Emote pfeife). */
 {
 const SPRUCH='Quäl dich du faules Stück Fleisch!';
 /* Trillern: zwei Töne im schnellen Wechsel, erst ein kurzer, dann ein langer Pfiff */
@@ -15,9 +15,10 @@ const trill=(at,len,vol)=>Array.from({length:Math.round(len/.034)},(_,i)=>['tria
 const pfiff=[...trill(0,.17,.07),...trill(.28,.5,.08)];
 
 const cast={id:'jochen',name:'Jochen',typ:'Trainer',info:'',kg:78,f:.96,cda:.31,berg:.5,art:'gleich',
- look:[0x9c2430,0xf4ecd8,'#b57a55','#85735e',{ph:2,hair:'licht',helmet:'ohne',lens:'ohne',alter:1,pfeife:1,k:1.03,wide:1.04,frame:'stahl',muster:'ring'}],gruss:'pfeife',
+ look:[0x168fd4,0xc8202e,'#b57a55','#85735e',{ph:2,hair:'kurz',helmet:'luft',helm:'#f4f3ee',helmAc:'#d9dcdc',brille:{klar:true},rahmen:'#ffffff',alter:1,pfeife:1,uhr:1,k:1,wide:1,fit:.7,frame:'stahl',muster:'crew_jochen',
+   beine:['#168fd4','#c8202e'],seite:'#4a5058',socken:'doppel',shoe:'#c8202e'}],gruss:'pfeife',
  hallo:SPRUCH,sieg:'Fünfundsechzig! Ich bin FÜNFUNDSECHZIG!',pleite:'Hm. Das war ... ordentlich.',rache:SPRUCH,top:SPRUCH};
-const who={name:'Jochen',rolle:'Trainer, 65',skin:'#cf9a74',hair:'#806c56',brauen:'#6b5743',top:'#9c2430',line:'#f4ecd8',cut:'licht',alter:1,pfeife:1,back:'#c9d3c0'};
+const who={name:'Jochen',rolle:'Trainer, 65',skin:'#cf9a74',hair:'#806c56',brauen:'#6b5743',top:'#168fd4',line:'#f4f3ee',cut:'licht',alter:1,pfeife:1,brille:1,gestell:'#fbfaf5',back:'#c9d3c0'};
 
 const START=['Jochen am Funk. Ich habe die Pfeife dabei. Und Zeit.','Aha, Training. Dann wollen wir mal sehen, was du unter Training verstehst.','Rauf aufs Rad, Rücken lang, Klappe zu. Es geht los.','Warmfahren heißt warm. Nicht lauwarm.'],
  HART=['Und jetzt drücken! Das Pedal hat dir nichts getan, aber das ist egal.','Das hier ist der Teil, für den du gekommen bist!','Nicht auf die Uhr schauen. Die Uhr kann dir nicht helfen.','Atmen! Durch die Nase, durch den Mund, durch die Ohren, mir egal!','Zu meiner Zeit war das der lockere Teil!','Ich bin fünfundsechzig und könnte das im Sitzen. Du SITZT!'],
