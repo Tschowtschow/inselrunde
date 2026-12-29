@@ -156,16 +156,20 @@ const karte=(p,k)=>{const da=an()&&!api.lobby;mitte.style.display=da?'':'none';i
 const liste=()=>an()&&Math.abs(abstand())<400?G.M.map(m=>[m.i?m.name:m.name+' ★',m.d,m.v,G.jetzt]):null;
 
 /* Bild: Wer außerhalb des Blicks fährt, wird nicht gezeichnet. Die Nächsten bekommen die feine Form, auf langsamen Geräten nur die Allernächsten */
-const male=(auge,dt)=>{for(const q of vorlagen)for(const l of q.netze||[])l.n=0;let z=0;punkte.length=0;
- if(!an()||api.garage||Math.abs(abstand())>330)return verbirg();
- P4.multiplyMatrices(C.projectionMatrix,M4.copy(C.matrixWorld).invert());sicht.setFromProjectionMatrix(P4);const e=[.003,.0022,.0018,.0015,.0012][Fein.detail],steht=!api.lobby&&ride.v>0?Math.min(1,ride.v/5):0,schluss=api.schluss();
- for(const m of G.M){const g=m.d-ride.d;if(g<-60||g>320||m.d<0&&schluss<1/0||m.d>schluss||api.fern||api.lobby&&g>-2.5)continue; // auf der Startseite steht die Gruppe hinter dir. fern: Du stehst am Straßenrand, sie kommt erst beim Losfahren
-  at(m.d,K.center);K.center.y+=1.1;const d=K.center.distanceTo(auge);if(!sicht.intersectsSphere(K)||d<1.5||api.vorn&&(d<2.9||g>-.6&&g<5))continue; // wer direkt vor der Kamera fährt, würde alles verdecken. api.vorn: Sie steht bei einem Emote vor dir
+const male=(auge,dt,du=ride.d,tempo=ride.v,schau=false)=>{for(const q of vorlagen)for(const l of q.netze||[])l.n=0;let z=0;punkte.length=0;
+ if(!schau&&(!an()||api.garage||Math.abs(abstand())>330))return verbirg();
+ P4.multiplyMatrices(C.projectionMatrix,M4.copy(C.matrixWorld).invert());sicht.setFromProjectionMatrix(P4);const e=[.003,.0022,.0018,.0015,.0012][Fein.detail],steht=(schau||!api.lobby)&&tempo>0?Math.min(1,tempo/5):0,schluss=schau?1/0:api.schluss();
+ for(const m of G.M){const g=m.d-du;if(g<-60||g>320||m.d<0&&schluss<1/0||m.d>schluss||!schau&&(api.fern||api.lobby&&g>-2.5))continue; // auf der Startseite steht die Gruppe hinter dir. fern: Du stehst am Straßenrand, sie kommt erst beim Losfahren
+  at(m.d,K.center);K.center.y+=1.1;const d=K.center.distanceTo(auge);if(!sicht.intersectsSphere(K)||d<1.5||!schau&&api.vorn&&(d<2.9||g>-.6&&g<5))continue; // wer direkt vor der Kamera fährt, würde alles verdecken. api.vorn: Sie steht bei einem Emote vor dir
   const w=seitlich(m,m.d,m.x,m.v,dt);put(O,m.d,w.x,d<70?bend(m.d,m.v)*steht+w.neig:0,w.gier);O.g.updateMatrix();const N=m.v_.netze;let s=3;while(s>0&&d<N[s].ab/e)s--;const l=N[s],i=l.n++;O.g.matrix.toArray(l.lage.array,i*16);const a=l.akt.array;a[i*3]=Math.min(BILDER-.001,m.ph*BILDER);a[i*3+1]=m.roll;a[i*3+2]=m.ton;
   punkte.push([O.g.position.x,O.g.position.y,O.g.position.z,O.g.rotation.x,O.g.rotation.y]);
   if(tailM.visible){lichter??=licht();if(z<lichter.instanceMatrix.count)lichter.setMatrixAt(z++,P4.copy(O.g.matrix).multiply(M4.makeTranslation(m.v_.lampe.x,m.v_.lampe.y,m.v_.lampe.z)))}}
  for(const q of vorlagen)for(const l of q.netze||[]){for(const o of l.o){o.count=l.n;o.visible=l.n>0}if(l.n){l.lage.needsUpdate=l.akt.needsUpdate=true}}
  if(lichter){lichter.count=z;lichter.visible=z>0;lichter.instanceMatrix.needsUpdate=true}};
+/* Für den Leistungstest: ein eigenes Feld in voller Größe vor dem Meter du, ohne die Gruppe der Fahrt anzufassen. auge null räumt es weg */
+let probe=null;const vorfuehren=(auge,dt,du,v)=>{if(!auge){if(probe)verbirg();probe=null;return}const alt=G;
+ try{if(probe)G=probe;else{G=probe=self.tempofeld.feld(AUTO(),2.4);while(!fertig())vorlagen.push(backe(vorlagen.length));const k=kapitaen;verteile();kapitaen=k;G.stelle(du+16,v,du)}
+  G.d+=v*dt;G.v=v;G.ordne(dt,du,v);for(const m of G.M){m.ph=(m.ph+m.takt/60*dt)%1;m.roll%=m.v_.umfang}male(auge,dt,du,v,true)}finally{G=alt}};
 const licht=()=>{const l=new T.InstancedMesh(new T.SphereGeometry(.028,6,5),tailM,120);l.frustumCulled=false;S.add(l);return l};
 
 /* ================= Auswahl ================= */
@@ -180,7 +184,7 @@ const zeige=()=>{const passt=self.tempofeld.GRUPPEN.reduce((a,b)=>Math.abs(b.wkg
  $('teFein').textContent='Gerechnet mit '+dec(cfg.kg,cfg.kg%1?1:0)+' kg und '+cfg.ftp+' Watt Schwellenleistung. Alle 5 Minuten in der Gruppe gibt es Münzen, von Mal zu Mal mehr.'};
 const oeffne=()=>{zeige();$('dTempo').showModal()};
 if(cfg.gruppe)waehle(cfg.gruppe,true);
-return{werk:{vorlage,netze,BILDER},waehle,tick,male,tafel,karte,liste,oeffne,anschliessen,mitte,punkte,treu,stelle(){if(G&&frei())stelle(ride.d+15)},
+return{werk:{vorlage,netze,BILDER},waehle,tick,male,vorfuehren,tafel,karte,liste,oeffne,anschliessen,mitte,punkte,treu,stelle(){if(G&&frei())stelle(ride.d+15)},
  /* Ist schon jemand über den Punkt d hinaus, ist die Richtung an der Kreuzung entschieden */
  vorbei:d=>an()&&Math.abs(abstand())<330&&G.d>d,
  get gruppe(){return art},get feld(){return G},get aktiv(){return an()},get nah(){return an()&&Math.abs(abstand())<400},get drin(){return an()&&Math.abs(abstand())<12},get vorlagen(){return vorlagen},
