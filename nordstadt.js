@@ -79,13 +79,15 @@ const build=function*(){
   brickT=lines(256,256,(g,w,h)=>{g.fillStyle='#c9c2b6';g.fillRect(0,0,w,h);for(let y=0;y<16;y++)for(let x=0;x<4;x++){g.fillStyle=shade(190+rnd()*60);const X=x*64+y%2*32;for(const a of[0,-w])g.fillRect(X+a+1.5,y*16+1.5,61,13)}}),
   cobT=tex(paint(256,256,(g,w,h)=>{g.fillStyle='#77756d';g.fillRect(0,0,w,h);const Z=Array.from({length:64},()=>rnd()),k=25.6; /* 64 Würfe wie bisher, sonst sähen die Häuser anders aus */
    for(let y=0;y<10;y++)for(let x=0;x<10;x++){const v=146+Z[(y*10+x*7)%64]*24|0,X=x*k+y%2*k/2;g.fillStyle=`rgb(${v},${v*.975|0},${v*.93|0})`;for(const a of[0,-w]){g.beginPath();g.roundRect(X+a+1.4,y*k+1.4,k-2.6,k-2.6,7);g.fill()}}grain(g,w,h,14)}));yield;
- const heaps=new Map(),heap=(x,z)=>{const k=Math.floor(x/200)+','+Math.floor(z/200);if(!heaps.has(k))heaps.set(k,['wood','pic','roof','bits','brick'].map(()=>({p:[],n:[],u:[],c:[]})));return heaps.get(k)};
+ const heaps=new Map(),heap=(x,z)=>{const k=Math.floor(x/200)+','+Math.floor(z/200);if(!heaps.has(k))heaps.set(k,['wood','pic','roof','bits','brick','trim'].map(()=>({p:[],n:[],u:[],c:[]})));return heaps.get(k)};
  const col=new T.Color(),n_=new V3(),e1=new V3(),e2=new V3(),
   face=(b,F,q,uv,c)=>{col.set(c);const w=q.map(([x,y,z])=>[F.x+x*F.c+z*F.s,F.y+y,F.z-x*F.s+z*F.c]);e1.set(w[1][0]-w[0][0],w[1][1]-w[0][1],w[1][2]-w[0][2]);e2.set(w.at(-1)[0]-w[0][0],w.at(-1)[1]-w[0][1],w.at(-1)[2]-w[0][2]);n_.crossVectors(e1,e2).normalize();for(const i of q.length>3?[0,1,2,0,2,3]:[0,1,2]){b.p.push(...w[i]);b.n.push(n_.x,n_.y,n_.z);b.u.push(...uv[i]);b.c.push(col.r,col.g,col.b)}},
   flat=(w,h)=>[[0,0],[w/4,0],[w/4,h/4],[0,h/4]],
   box=(b,F,x,y,z,w,h,d,c)=>{const X=x+w/2,x0=x-w/2,Y=y+h,Z=z+d/2,z0=z-d/2;face(b,F,[[x0,y,Z],[X,y,Z],[X,Y,Z],[x0,Y,Z]],flat(w,h),c);face(b,F,[[X,y,z0],[x0,y,z0],[x0,Y,z0],[X,Y,z0]],flat(w,h),c);face(b,F,[[X,y,Z],[X,y,z0],[X,Y,z0],[X,Y,Z]],flat(d,h),c);face(b,F,[[x0,y,z0],[x0,y,Z],[x0,Y,Z],[x0,Y,z0]],flat(d,h),c);face(b,F,[[x0,Y,Z],[X,Y,Z],[X,Y,z0],[x0,Y,z0]],flat(w,d),c);if(y>1)face(b,F,[[x0,y,z0],[X,y,z0],[X,y,Z],[x0,y,Z]],flat(w,d),c)},
   pic=(b,F,x,y,z,w,h,k,c='#fff')=>{const[a,q,e,r]=at_[k];face(b,F,[[x-w/2,y,z],[x+w/2,y,z],[x+w/2,y+h,z],[x-w/2,y+h,z]],[[a,q],[e,q],[e,r],[a,r]],c)},
   slope=(R,F,q,c)=>{const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]),h=d(q[0],q.at(-1)),w=d(q[0],q[1]),v=q.length>3?d(q[3],q[2]):0;face(R,F,q,[[0,0],[w/2.2,0],[(w+v)/4.4,h/2.2],[(w-v)/4.4,h/2.2]],c)};
+  ledge=(b,F,x,y,w,h,d,c)=>{const a=x-w/2,e=x+w/2,Y=y+h;for(const q of[[[a,y,d],[e,y,d],[e,Y,d],[a,Y,d]],[[a,Y,d],[e,Y,d],[e,Y,0],[a,Y,0]],[[a,y,0],[e,y,0],[e,y,d],[a,y,d]],[[e,y,d],[e,y,0],[e,Y,0],[e,Y,d]],[[a,y,0],[a,y,d],[a,Y,d],[a,Y,0]]])face(b,F,q,flat(1,1),c)}, // Leiste vor der Wand, ohne Rückseite
+  fen=(H,F,x,y,w,h,c)=>{ledge(H[5],F,x,y-.08,w+.18,.1,.17,c);ledge(H[5],F,x,y+h-.01,w+.24,.12,.14,c)}; // Sims und Verdachung an den Straßenfronten
  /* Satteldach mit First in Blickrichtung über einem Baukörper w × t, dazu Giebelfelder und weiße Windbretter */
  const gabled=(H,F,w,t,h,rh,wall,roof,trim,{e=.5,o=.55,W=0}={})=>{const X=w/2+e,k=rh/(w/2),y0=h-e*k+.12,y1=h+rh+.12;
   for(const z of[0,-t])face(H[W],F,z?[[w/2,h,z],[-w/2,h,z],[0,h+rh,z]]:[[-w/2,h,z],[w/2,h,z],[0,h+rh,z]],[[0,0],[w/4,0],[w/8,rh/4]],wall);
@@ -101,18 +103,18 @@ const build=function*(){
   for(const s of[-1,1])for(const z of[.02,-t-.02])box(K_,F,s*(w/2-.07),.45,z,.2,h-.45,.1,tr);
   if(l.gable){const rh=w/2*(1.02+rnd()*.22);gabled(H,F,w,t,h,rh,c,rc,tr);
    if(l.store){pic(B_,F,0,h+.35,.06,1.25,1.9,'hatch'+(l.fl&1));for(let f=1;f<l.fl;f++)pic(B_,F,0,gh+(f-1)*sh+.3,.06,1.25,1.9,'hatch'+(l.fl&1));box(K_,F,0,h+rh*.8,.75,.18,.2,1.7,'#4a3a2c');box(K_,F,0,h+rh*.8-1.5,1.5,.03,1.5,.03,'#2b2a28');box(K_,F,0,h+rh*.8-1.7,1.5,.16,.2,.1,'#3a3a3a')}
-   else if(rh>3.4)pic(B_,F,0,h+.55,.06,1.3,1.5,wn());
-   for(let f=0;f<l.fl;f++){const y=gh+f*sh+.45;if(y+1.65>h+.3){continue}for(let i=0;i<n;i++)if(!(l.store&&Math.abs(X(i))<.9))pic(B_,F,X(i),y,.05,1.42,1.62,wn())}
+   else if(rh>3.4){pic(B_,F,0,h+.55,.06,1.3,1.5,wn());fen(H,F,0,h+.55,1.3,1.5,tr)}
+   for(let f=0;f<l.fl;f++){const y=gh+f*sh+.45;if(y+1.65>h+.3){continue}for(let i=0;i<n;i++)if(!(l.store&&Math.abs(X(i))<.9)){pic(B_,F,X(i),y,.05,1.42,1.62,wn());fen(H,F,X(i),y,1.42,1.62,tr)}}
    if(rnd()<.8)box(H[4],F,w*.2*(rnd()<.5?1:-1),h+rh*.45,-t*.65,.75,rh*.55+.9,.75,'#a5604a')}
-  else{const rh=t*(.36+rnd()*.1),S_=turned(F,w/2,-t/2,PI/2);gabled(H,S_,t,w,h,rh,c,rc,tr);for(let f=0;f<l.fl;f++){const y=gh+f*sh+.35;if(y+1.6<h+.3)for(let i=0;i<n;i++)pic(B_,F,X(i),y,.05,1.42,1.55,wn())}
-   {const G=turned(F,0,.35),q=Math.min(3.6,w*.36);box(W_,G,0,h-.15,-1.5,q,2.15,3,c);gabled(H,G,q,3.4,h+2,q*.52,c,rc,tr,{e:.3,o:.3});pic(B_,G,0,h+.25,.05,1.4,1.55,wn())} // Zwerchgiebel
+  else{const rh=t*(.36+rnd()*.1),S_=turned(F,w/2,-t/2,PI/2);gabled(H,S_,t,w,h,rh,c,rc,tr);for(let f=0;f<l.fl;f++){const y=gh+f*sh+.35;if(y+1.6<h+.3)for(let i=0;i<n;i++){pic(B_,F,X(i),y,.05,1.42,1.55,wn());fen(H,F,X(i),y,1.42,1.55,tr)}}
+   {const G=turned(F,0,.35),q=Math.min(3.6,w*.36);box(W_,G,0,h-.15,-1.5,q,2.15,3,c);gabled(H,G,q,3.4,h+2,q*.52,c,rc,tr,{e:.3,o:.3});pic(B_,G,0,h+.25,.05,1.4,1.55,wn());fen(H,G,0,h+.25,1.4,1.55,tr)} // Zwerchgiebel
    box(H[4],F,w*.3,h+rh*.55,-t/2,.75,rh*.45+1,.75,'#a5604a')}
   // Seiten und Rückseite
   for(const s of[-1,1]){const S_=turned(F,s*w/2,-t/2,s*PI/2);if(!l.quay)for(const x of[-t/4,t/4])for(let f=0;f<=(l.gable?l.fl-1:0);f++)pic(B_,S_,x,f?gh+(f-1)*sh+.45:1.15,.08,1.42,1.62,wn())}
   {const S_=turned(F,0,-t,PI);for(let i=0;i<n;i++)pic(B_,S_,X(i),1.15,.08,1.42,1.62,wn())}
   if(l.shop||l.cafe){const nm=l.cafe?l.name:5+(rnd()*3|0),sw=Math.min(5.4,w-1.2);pic(B_,F,0,.02,.1,sw,2.75,'shop'+(l.cafe?rnd()*2|0:2+(rnd()*2|0)));box(K_,F,0,2.8,.14,sw+.3,.12,.3,tr);pic(B_,F,0,2.95,.16,Math.min(4,sw),.52,'sign'+nm);for(const s of[-1,1]){const q=turned(F,s*(w/2-.45),.6);pots.push({x:q.x,y:q.y,z:q.z,r:rnd()*6})}}
   else{const dx=rnd()*n|0;for(let i=0;i<n;i++)if(i===dx){const x=X(i);pic(B_,F,x,.28,.08,1.3,2.45,'door'+(rnd()*4|0));box(H[4],F,x,-.3,.55,1.9,.56,1.1,'#a09c96');
-     if(!l.quay&&rnd()<.6){for(const s of[-1,1])box(K_,F,x+s*.85,.2,1.05,.12,2.6,.12,tr);const G=turned(F,x,1.25);gabled(H,G,2,1.25,2.75,.85,c,rc,tr,{e:.18,o:.12})}}else pic(B_,F,X(i),1.1,.08,1.42,1.62,wn());
+     if(!l.quay&&rnd()<.6){for(const s of[-1,1])box(K_,F,x+s*.85,.2,1.05,.12,2.6,.12,tr);const G=turned(F,x,1.25);gabled(H,G,2,1.25,2.75,.85,c,rc,tr,{e:.18,o:.12})}}else{pic(B_,F,X(i),1.1,.08,1.42,1.62,wn());fen(H,F,X(i),1.1,1.42,1.62,tr)}
    if(!l.quay&&rnd()<.3){const S_=turned(F,w/2,-t*.5,PI/2);for(let i=0;i<5;i++)for(let k=0;k<8;k++)box(K_,S_,-1+k*.27,.05+i*.24,.32,.23,.21,.5,any(['#b98a58','#a5743f','#c79a68']))}}} // Brennholz am Haus
  yield;
  /* Stabkirche: drei Stufen steiler Dächer, Dachreiter, Drachenköpfe */
@@ -200,9 +202,9 @@ const build=function*(){
   for(let x=-w/2+9;x+18<w/2;x+=18)for(const s of[-1,1]){string({x:cx+x,y:Y+4.2,z:cz+s*(d/2+1.4)},{x:cx+x+18,y:Y+4.2,z:cz+s*(d/2+1.4)},.7,14)}
   place([[tint(new T.SphereGeometry(.075,7,5),'#ffedc0'),vc]],dots,false,260,200);place([[new T.SphereGeometry(.1,7,5),bulbM]],dots,false,420,200)}
  yield;
- const mat=map=>std(0xffffff,{map,vertexColors:true,roughness:.92}),mats=[mat(plankT),std(0xffffff,{map:atlas,vertexColors:true,roughness:.55,emissiveMap:nightT,emissive:0xffffff,emissiveIntensity:0}),std(0xffffff,{map:shingT,vertexColors:true,roughness:.85,side:T.DoubleSide}),std(0xffffff,{vertexColors:true,roughness:.8,side:T.DoubleSide}),mat(brickT)];glowM.push(mats[1]);mats[1].emissiveIntensity=night()*.95;
+ const mat=map=>std(0xffffff,{map,vertexColors:true,roughness:.92}),mats=[mat(plankT),std(0xffffff,{map:atlas,vertexColors:true,roughness:.55,emissiveMap:nightT,emissive:0xffffff,emissiveIntensity:0}),std(0xffffff,{map:shingT,vertexColors:true,roughness:.85,side:T.DoubleSide}),std(0xffffff,{vertexColors:true,roughness:.8,side:T.DoubleSide}),mat(brickT),null];mats[5]=mats[3];glowM.push(mats[1]);mats[1].emissiveIntensity=night()*.95;
  for(const h of heaps.values()){yield;h.forEach((b,i)=>{if(!b.p.length)return;if(i===4)b.u=b.u.map(v=>v*3); // Ziegel sonst 1 m lang
-  const g=new T.BufferGeometry();for(const[k,v,n]of[['position','p',3],['normal','n',3],['uv','u',2],['color','c',3]])g.setAttribute(k,new T.Float32BufferAttribute(b[v],n));g.computeBoundingSphere();dicht(g);const m=new T.Mesh(g,mats[i]),q=g.boundingSphere;m.castShadow=i!==1;m.receiveShadow=true;S.add(m);watch(m,q.center.x,q.center.z,q.radius,i===3?600:i===1?1500:3200)})}};
+  const g=new T.BufferGeometry();for(const[k,v,n]of[['position','p',3],['normal','n',3],['uv','u',2],['color','c',3]])g.setAttribute(k,new T.Float32BufferAttribute(b[v],n));g.computeBoundingSphere();dicht(g);const m=new T.Mesh(g,mats[i]),q=g.boundingSphere;m.castShadow=i!==1&&i!==5;m.receiveShadow=true;S.add(m);watch(m,q.center.x,q.center.z,q.radius,[3200,1500,3200,600,3200,180][i],i===5?2:0)})}};
 const tick=(now,e)=>{if(boats.length&&Math.hypot(e.x-mid.x,e.z-mid.z)<600)for(const{m,p}of boats){m.position.y=pond.y+Math.sin(now*.9+p)*.06;m.rotation.z=Math.sin(now*.75+p*2)*.022;m.rotation.x=Math.sin(now*.6+p)*.008}};
 let begun=false;
 return{x:mid.x,z:mid.z,quarter,paved,built,lots,walks,seats,chats,cafes,tick,get begun(){return begun},build:()=>{begun=true;return build()}}};
