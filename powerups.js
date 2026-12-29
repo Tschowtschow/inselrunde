@@ -19,7 +19,7 @@ const{T,S,cfg,ride,live,konto,say,sound,at,dirAt,roads,gate,blocked,bots}=api;
 const $=id=>document.getElementById(id),V3=T.Vector3,_p=new V3(),_d=new V3(),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 /* power: Faktor auf die Kraft, kg: Änderung des Gewichts, cda: Faktor auf den Luftwiderstand, pull: Watt, die jemand anders beisteuert. gut(watt, steigung): lohnt es sich gerade? */
 const KINDS={
- feder:{name:'Federleicht',info:'10 kg leichter',secs:30,kg:-10,col:'#3f9e5a',gut:(w,g)=>g>3,icon:'M12 3a5 5.500 0 0 1 0 11a5 5.500 0 0 1 0-11M12 14l-1 2h2zM12 16c-2 2 2 3 0 5'},
+ feder:{name:'Federleicht',info:'10 kg leichter, stark bergauf',secs:30,kg:-10,col:'#3f9e5a',gut:(w,g)=>g>3,icon:'M12 3a5 5.500 0 0 1 0 11a5 5.500 0 0 1 0-11M12 14l-1 2h2zM12 16c-2 2 2 3 0 5'},
  schwer:{name:'Schwergewicht',info:'30 kg schwerer, stark bergab',secs:30,kg:30,col:'#59636a',gut:(w,g)=>g<-2,icon:'M9 8a3 3 0 1 1 6 0M7 8h10l3 12H4z'},
  pfeil:{name:'Haifisch',info:'ein Viertel weniger Luftwiderstand',secs:30,cda:.75,col:'#2f7fc4',gut:(w,g)=>g<1&&ride.v>7,icon:'M5 17c1-7 5-12 13-13-3 4-3 9 0 13M2 20c2-2 4-2 6 0s4 2 6 0 4-2 6 0'},
  lasso:{name:'Lasso',info:'zieht dich an den Vordermann',secs:25,col:'#c4552f',gut:()=>!!prey(),icon:'M12 3c5 0 8 2 8 4.500S17 12 12 12 4 10 4 7.500 7 3 12 3M8 11.500c0 4 6 3 6 6s-3 3.500-5 3.500'},
@@ -31,7 +31,8 @@ const prey=()=>{let o=null,best=1e9;const test=(b,d)=>{const g=d-ride.d,far=Math
  for(const b of bots)if(b.r.g.visible)test(b,b.d);for(const m of api.group())test(m,m.d);return o&&!o.r?inGroup(o):o};
 const COINS=15,LUCK=.15,ROLL=1.1; // Münzen statt Power-up, wie oft, Sekunden Auslosung
 const any=a=>a[Math.random()*a.length|0];
-const downhill=()=>{for(let d=ride.d+100;d<ride.d+3000;d+=100){const a=at(d,_p).y;if(at(d+400,_p).y<a-10)return true}return false}; // Schwergewicht gibt es nur, wenn bald eine Abfahrt kommt
+/* Federleicht und Schwergewicht gibt es nur, wenn sie sich bald lohnen: Steigt oder fällt die Straße in den nächsten 3 km irgendwo auf 400 m um m Meter? */
+const ahead=m=>{for(let d=ride.d;d<ride.d+3000;d+=100){const a=at(d,_p).y,h=at(d+400,_p).y-a;if(m>0?h>m:h<m)return true}return false},NEED={feder:16,schwer:-10};
 
 /* ================= Wo die Bögen stehen ==========   Fest in der Welt, etwa alle GAP Meter je Straße und nie an Kreuzungen, anderen Bögen, Häusern oder Brücken */
 const GAP=2600,SHORT=1400,TILE=100;
@@ -56,7 +57,7 @@ const race=v=>{forced=v;clear();show()};
 function pick(){
  if(have||rolling)return; // wer noch eins hat, fährt einfach durch
  if(live.trainer&&!ride.test&&Math.random()<LUCK){const n=konto.earn(COINS,'Torbogen');if(n){sound.ping('rekord');shower=2.6;say('Münzregen am Torbogen: +'+n+' Münzen.',3500);return}}
- rolling={t:ROLL,kind:any(Object.keys(KINDS).filter(k=>k!=='schwer'||downhill()))};sound.ping('schritt')}
+ rolling={t:ROLL,kind:any(Object.keys(KINDS).filter(k=>!NEED[k]||ahead(NEED[k])))};sound.ping('schritt')}
 function use(){
  if(!have||on||api.paused()||api.lobby()||!allowed())return false;
  if(have==='lasso'&&!(caught=prey())){say('Niemand in Wurfweite. Das Lasso reicht '+REACH+' Meter nach vorn.',3500);return true}
