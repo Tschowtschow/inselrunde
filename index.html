@@ -1285,8 +1285,8 @@ const lights=s=>{const h=new T.HemisphereLight(0xbfdcff,0x6d6a3c,1.5),d=new T.Di
 const sun=lights(S);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
 Object.assign(sun.shadow.camera,{near:1,far:300});sun.shadow.bias=-.0004;
 /* Entfernungen in Metern, in denen etwas erscheint. schatten je Sparstufe: halbe Kantenlänge der Karte, Vorsprung vor der Kamera, Reichweite.
-   gras: weite und nahe Halme, passend zu den Wiesenstücken in showGrass. tiere: ab hier zu sehen, ab hier in voller Größe */
-const SICHT={schatten:[[42,32,74],[34,24,56],[26,16,40]],gras:[172,98],tiere:[230,195],boden:[650,1500]};
+   gras: Hier verschwinden die Büschel am Straßenrand, je Büschel irgendwo zwischen den beiden Werten: grobe, feine, Blumen. tiere: ab hier zu sehen, ab hier in voller Größe */
+const SICHT={schatten:[[42,32,74],[34,24,56],[26,16,40]],gras:[[70,225],[22,105],[60,160]],tiere:[230,195],boden:[650,1500]};
 /* Nichts soll beim Fahren plötzlich erscheinen. Dafür zwei Eingriffe in die Bausteine von three.js:
    Schatten laufen in der Ferne und am Rand der Schattenkarte weich aus. shadow.radius wird von PCFSoft nicht gebraucht und trägt hier die Reichweite in Metern.
    Instanzen mit dem Attribut weit wachsen kurz vor dieser Entfernung aus dem Boden. Werte bis 2 heißen: kein Attribut gesetzt */
@@ -1299,7 +1299,17 @@ const SICHT={schatten:[[42,32,74],[34,24,56],[26,16,40]],gras:[172,98],tiere:[23
  Q.project_plain=Q.project_vertex;T.ShaderLib.depth.vertexShader=T.ShaderLib.depth.vertexShader.replace('#include <project_vertex>','#include <project_plain>'); // in der Schattenkarte zählt der Abstand zur Sonne nicht
  Q.clipping_planes_pars_vertex+='\n#ifdef USE_INSTANCING\nattribute float weit;\n#endif\n';
  Q.project_vertex=`#ifdef USE_INSTANCING
- if(weit>2.)transformed*=1.-smoothstep(weit*.85-12.,weit-12.,distance(instanceMatrix[3].xz,cameraPosition.xz));
+ {float da=distance(instanceMatrix[3].xz,cameraPosition.xz);
+ #ifdef WIESE
+ // Gras wächst auf einer langen Strecke heran. In der Ferne sind die Halme breiter und haben den Farbton des Bodens, so taucht nichts an einer Kante auf
+ transformed*=1.-smoothstep(weit*.55,weit,da);transformed.xz*=1.+.9*smoothstep(25.,130.,da);
+ #if WIESE==1
+ vColor.xyz=mix(vColor.xyz,instanceColor*.84,smoothstep(20.,150.,da));
+ #endif
+ #else
+ if(weit>2.)transformed*=1.-smoothstep(weit*.85-12.,weit-12.,da);
+ #endif
+ }
  #endif
  `+Q.project_vertex}
 const reaching=(g,far)=>{const q=new T.BufferGeometry();q.index=g.index;Object.assign(q.attributes,g.attributes);q.setAttribute('weit',far.length?new T.InstancedBufferAttribute(far,1):new T.InstancedBufferAttribute(new Float32Array([far]),1,false,1e6));return q}; // dieselbe Form, mit einer Sichtweite für alle oder je Instanz
@@ -1880,28 +1890,38 @@ const sortTrees=e=>{
   f.nW.count=f.nL.count=a;f.nW.instanceMatrix.needsUpdate=f.nL.instanceMatrix.needsUpdate=f.nL.instanceColor.needsUpdate=true}};
 
 /* ================= Gras und Blumen am Straßenrand ================= */
-const CH=40,chunks=[];let dense=820;
-{const blades=[],idx=[],col=[],nor=[];for(let b=0;b<8;b++){const a=rnd()*6.28,r=rnd()*.38,x=Math.cos(a)*r,z=Math.sin(a)*r,h=.26+rnd()*.34,f=rnd()*6.28,w=.022+rnd()*.014,l=.1+rnd()*.2,cx=Math.cos(f),cz=Math.sin(f),n=blades.length/3;
+/* Drei Sorten je Wiesenstück: grobe Büschel aus wenigen Halmen, die weit zu sehen sind, feine nur in der Nähe und Blumen. Zum Rand hin werden sie immer seltener.
+   Jedes Büschel hat eine eigene Sichtweite. Sie liegen danach sortiert im Speicher, so werden von fernen Stücken nur die gezeichnet, die dort noch zu sehen sind */
+const CH=40,STUECKE=9,BREIT=50,chunks=[];let dense=1;
+{const bueschel=(N,R,W)=>{const blades=[],idx=[],col=[],nor=[];for(let b=0;b<N;b++){const a=rnd()*6.28,r=rnd()*R,x=Math.cos(a)*r,z=Math.sin(a)*r,h=.26+rnd()*.34,f=rnd()*6.28,w=W+rnd()*.014,l=.1+rnd()*.2,cx=Math.cos(f),cz=Math.sin(f),n=blades.length/3;
   blades.push(x-cx*w,-.05,z-cz*w,x+cx*w,-.05,z+cz*w,x-cx*w*.8-cz*l*.35,h*.6,z-cz*w*.8+cx*l*.35,x+cx*w*.8-cz*l*.35,h*.6,z+cz*w*.8+cx*l*.35,x-cz*l,h,z+cx*l);idx.push(n,n+1,n+2,n+1,n+3,n+2,n+2,n+3,n+4);
   for(const c of[.5,.5,.95,.95,1.35]){col.push(c,c,c*.9);nor.push(0,1,0)}}
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(blades,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(idx);
- const m=windy(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),'.09*max(position.y,0.)');
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(blades,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(idx);return g},grob=bueschel(4,.42,.032),fein=bueschel(8,.38,.022);
+ const wiese=(o,w)=>{const m=windy(new T.MeshLambertMaterial({vertexColors:true,...o}),'.09*max(position.y,0.)');m.defines={WIESE:w};return m},m=wiese({side:T.DoubleSide},1);
  const fl=[];for(let i=0;i<5;i++){const x=rnd()*.6-.3,z=rnd()*.6-.3,h=.35+rnd()*.25;fl.push(tint(new T.SphereGeometry(.05,5,3).scale(1,.55,1).translate(x,h*.72,z),(a,b)=>b>h*.72+.012?'#ffffff':'#c9c9c9'))}
- const fg=merge(fl),fmat=windy(new T.MeshLambertMaterial({vertexColors:true}),'.09*max(position.y,0.)'),c=new T.Color();
- // Sieben Wiesenstücke wandern mit und werden vor dem Fahrer neu bepflanzt
- const mkI=(geo,mt,n)=>{const I=new T.InstancedMesh(reaching(geo,new Float32Array(n).fill(SICHT.gras[0])),mt,n);I.setColorAt(0,c);I.frustumCulled=false;I.receiveShadow=true;I.visible=false;S.add(ruht(I));return I};
- const plant=function*(I,k,n,flower){let q=0;for(let i=0;i<n;i++){if(i%60===59)yield;const d=(k+rnd())*CH,sd=rnd()<.5?-1:1,p=at(d),t=dirAt(d,new V3()),o=sd*(4.75+Math.pow(rnd(),1.7)*14),x=p.x-t.z*o,z=p.z+t.x*o,y=ground(x,z);
-    if(y<3.2+noise(x/9,z/9)*1.6||wet(x,z,y)||!free(x,z,7.5)||atJoint(p,60)&&atJoint({x,z},34)||snowy(x,z,y)>.25+rnd()*.3)continue;const l=landAt(x,z,rnd());if(!flower&&l.halm<1&&rnd()>l.halm)continue;if(flower&&noise(x/22,z/22)<l.bloom)continue;O.position.set(x,y,z);O.rotation.set(0,rnd()*6.28,0);O.scale.setScalar((.7+rnd()*.7)*(flower?1:l.high));O.updateMatrix();I.setMatrixAt(q,O.matrix);
-    if(flower)c.set(l.flowers[(noise(x/30+4,z/30)*l.flowers.length+rnd()*.9)%l.flowers.length|0]);else meadow(x,z,y,c).multiplyScalar(1.12+rnd()*.25);I.setColorAt(q++,c)}
-   I.count=I.full=q;I.instanceMatrix.needsUpdate=I.instanceColor.needsUpdate=true};
- for(let i=0;i<7;i++){const q=[mkI(g,m,1500),mkI(fg,fmat,90)];q.fill=function*(k){yield*plant(q[0],k,dense);thin(q);yield*plant(q[1],k,90,true)};chunks.push(q)}}
-let lush=1;const thin=([I])=>{const a=I.geometry.attributes.weit;a.array.fill(SICHT.gras[0]);a.array.fill(SICHT.gras[1],Math.floor((I.full||0)*lush*.55));a.needsUpdate=true}; // ein gutes Drittel der Halme wächst erst in der Nähe, siehe showGrass
+ const fg=merge(fl),fmat=wiese({},2),c=new T.Color();
+ // Die Wiesenstücke wandern mit und werden vor dem Fahrer neu bepflanzt. saat: alle Büschel in zufälliger Folge, thin wählt daraus aus
+ const mkI=(geo,mt,n)=>{const I=new T.InstancedMesh(reaching(geo,new Float32Array(n)),mt,n);I.setColorAt(0,c);I.boundingSphere=new T.Sphere();I.receiveShadow=true;I.visible=false;I.saat={n:0,lage:new Float32Array(n*16),farbe:new Float32Array(n*3),weit:new Float32Array(n)};S.add(ruht(I));return I};
+ const plant=function*(I,k,n,art){const flower=art===2,s=I.saat,[w0,w1]=SICHT.gras[art];let q=0;for(let i=0;i<n;i++){if(i%60===59)yield;const d=(k+rnd())*CH,sd=rnd()<.5?-1:1,p=at(d),t=dirAt(d,new V3()),aus=art===1&&i%3===0?rnd()**1.7*.2:1-(1-rnd())**(art?.36:.45),o=sd*(4.75+aus*BREIT),x=p.x-t.z*o,z=p.z+t.x*o,y=ground(x,z);
+    if(y<3.2+noise(x/9,z/9)*1.6||aus>.2&&noise(x/13+5,z/13)<aus*.75||wet(x,z,y)||!free(x,z,7.5)||atJoint(p,60)&&atJoint({x,z},34)||snowy(x,z,y)>.25+rnd()*.3)continue;
+    if(away(x,z)<4.2||aus>.12&&Math.hypot(ground(x+2,z)-y,ground(x,z+2)-y)>1.7)continue; // in Kehren und neben anderen Straßen liegt dort Asphalt, weiter draußen manchmal ein Felshang
+    const l=landAt(x,z,rnd());if(!flower&&l.halm<1&&rnd()>l.halm)continue;if(flower&&noise(x/22,z/22)<l.bloom)continue;O.position.set(x,y,z);O.rotation.set(0,rnd()*6.28,0);O.scale.setScalar((.7+rnd()*.7)*(flower?1:l.high)*(1-.35*aus));O.updateMatrix();s.lage.set(O.matrix.elements,q*16);
+    if(flower)c.set(l.flowers[(noise(x/30+4,z/30)*l.flowers.length+rnd()*.9)%l.flowers.length|0]);else meadow(x,z,y,c).multiplyScalar(1.12+rnd()*.25);c.toArray(s.farbe,q*3);s.weit[q++]=mix(w0,w1,rnd())}
+   s.n=q};
+ for(let i=0;i<STUECKE;i++){const q=[mkI(grob,m,1100),mkI(fein,m,1000),mkI(fg,fmat,130)];q.fill=function*(k){for(const[i,n]of[1100*dense,1000*dense,130].entries())yield*plant(q[i],k,n|0,i);
+   q.weg=[0,.25,.5,.75,1].flatMap(f=>{const d=(k+f)*CH,p=at(d),t=dirAt(d,new V3());return[-1,-.45,0,.45,1].map(b=>[p.x-t.z*b*BREIT,p.z+t.x*b*BREIT])});const p=at((k+.5)*CH);for(const I of q)I.boundingSphere.set(new V3(p.x,p.y,p.z),CH/2+BREIT+20);thin(q)};chunks.push(q)}}
+let lush=[1,1,1];const thin=q=>q.forEach((I,i)=>{const s=I.saat,n=I.full=s.n*lush[i]|0,w=I.geometry.attributes.weit,M=I.instanceMatrix,F=I.instanceColor,l=Array.from({length:n},(_,k)=>k).sort((a,b)=>s.weit[b]-s.weit[a]);
+ l.forEach((k,j)=>{w.array[j]=s.weit[k];for(let e=0;e<16;e++)M.array[j*16+e]=s.lage[k*16+e];for(let e=0;e<3;e++)F.array[j*3+e]=s.farbe[k*3+e]});w.needsUpdate=M.needsUpdate=F.needsUpdate=true;I.count=Math.min(I.count,n)});
+/* Ein frisch bepflanztes Stück steigt aus dem Boden auf. Zu sehen ist das nur, wo die Straße in Kehren nah am Fahrer vorbeiführt, sonst ist es dafür zu weit weg */
+const tiefe=(q,t)=>{q.tief=t;for(const I of q){I.position.y=-t;I.updateMatrixWorld(true)}},steigen=dt=>{for(const q of chunks)if(q.tief>0)tiefe(q,Math.max(0,q.tief-dt))};
+const reicht=(I,d)=>{const w=I.geometry.attributes.weit.array;let a=0,b=I.full;while(a<b){const m=a+b>>1;w[m]>d?a=m+1:b=m}return a}; // so viele Büschel sind aus der Entfernung d noch zu sehen
+const zaehle=(q,v,e)=>{const w=v?Math.min(...q.weg.map(([x,z])=>Math.hypot(x-e.x,z-e.z)))-22:0;for(const I of q)I.visible=(I.count=v?reicht(I,w):0)>0};
 let sow=null; // sow: das Wiesenstück, das gerade über mehrere Bilder verteilt bepflanzt wird
-const tend=ms=>{const t=performance.now();while(sow){if(sow.q.k!==sow.k){sow=null;return} // die Strecke hat sich inzwischen geändert
-  if(sow.work.next().done){sow.q.ready=true;sow=null}else if(performance.now()-t>=ms)return}};
-const showGrass=(d,all)=>{const K=closed?Math.floor(LEN/CH):1e9,c=Math.floor(closed?((d%LEN)+LEN)%LEN/CH:Math.max(0,d)/CH),off=q=>{let e=((q.k-c)%K+K)%K;return e>K/2?e-K:e};
- for(let e=-1;e<6;e++){const k=(c+e+K)%K;if(chunks.some(q=>q.k===k))continue;if(all)tend(1/0);else if(sow&&sow.q.k===sow.k)break;const q=chunks.find(q=>q.k===undefined||off(q)<-1||off(q)>5);q.k=k;q.ready=false;sow={q,k,work:q.fill(k)};if(!all||e>1)break;tend(1/0)} // nach einem Sprung sofort nur das, was gleich zu sehen ist
- for(const q of chunks){const e=q.k===undefined?99:off(q),v=q.ready&&e>=-1&&e<=4;q[0].visible=q[1].visible=v&&lush>0;q[0].count=q[0].full*lush*(e>2?.55:1)|0;q[1].count=q[1].full*Math.min(1,lush*1.4)|0}};
+const tend=(ms,e)=>{const t=performance.now();while(sow){if(sow.q.k!==sow.k){sow=null;return} // die Strecke hat sich inzwischen geändert
+  if(sow.work.next().done){sow.q.ready=true;tiefe(sow.q,ms===1/0?0:1.5);zaehle(sow.q,true,e);sow=null}else if(performance.now()-t>=ms)return}};
+const showGrass=(d,all,e_)=>{const K=closed?Math.floor(LEN/CH):1e9,c=Math.floor(closed?((d%LEN)+LEN)%LEN/CH:Math.max(0,d)/CH),off=q=>{let e=((q.k-c)%K+K)%K;return e>K/2?e-K:e};
+ for(let e=-1;e<STUECKE-2;e++){const k=(c+e+K)%K;if(chunks.some(q=>q.k===k))continue;if(all)tend(1/0,e_);else if(sow&&sow.q.k===sow.k)break;const q=chunks.find(q=>q.k===undefined||off(q)<-1||off(q)>STUECKE-3);q.k=k;q.ready=false;sow={q,k,work:q.fill(k)};if(!all||e>1)break;tend(1/0,e_)} // nach einem Sprung sofort nur das, was gleich zu sehen ist
+ for(const q of chunks)zaehle(q,q.k!==undefined&&q.ready&&Math.abs(off(q))<STUECKE,e_)};
 
 await breathe();
 /* ================= Häuser, Kirche, Hafen ================= */
@@ -2699,14 +2719,14 @@ const shine=p=>{const c=sun.target.position;C.getWorldDirection(c).setY(0).norma
  sun.position.copy(c).addScaledVector(SUN,120)};
 let wT=9,level=0,cap=60; // level: 0 ist volle Pracht, 5 am sparsamsten. cap: Bilder pro Sekunde, die gerade höchstens gezeichnet werden
 let wild_=0; // so viele Sekunden lang darf nach einem Sprung mehr nachgebaut werden
-const world=(dt,e,d)=>{clock_.value+=dt;fallT.offset.y=-clock_.value*.55%1;fauna(dt,e);alley.step(dt);strollers(dt,e);haven?.tick(clock_.value,e);weather(dt,e);if(meer)tauchen(dt,e);sea.position.set(e.x,0,e.z);for(const r of rotors)r.r.rotation.z-=dt*r.s;drift();let sprung=false;if((wT+=dt)>.5){const jump=sprung=wT>5;wT=0;tiles.still=jump;if(jump)wild_=2;stream(e,jump);sortTrees(e);showGrass(d,jump);leistung.frist(jump?60:3);tiles.update(e);raeumeTafeln(e);for(const b of[...BOTS,...COME])if(b.r?.g.visible)leistung.leute(b.r.g,b.r.g.position.distanceTo(e));if(lobby&&!jump&&!jobs.length)raise(e);fold(e)}nearT.value.set(e.x,e.z,nearR);tiles.blend(dt);tend(wild_>0?3:1);toil(lobby||wild_>0?9:clamp((1000/cap-last_)*.35,1.5,4));if(wild_>0)wild_-=dt;verdeckung?.frame(e,d,ride.v,.6,sprung)};
+const world=(dt,e,d)=>{clock_.value+=dt;fallT.offset.y=-clock_.value*.55%1;fauna(dt,e);alley.step(dt);strollers(dt,e);haven?.tick(clock_.value,e);weather(dt,e);if(meer)tauchen(dt,e);sea.position.set(e.x,0,e.z);for(const r of rotors)r.r.rotation.z-=dt*r.s;drift();let sprung=false;if((wT+=dt)>.5){const jump=sprung=wT>5;wT=0;tiles.still=jump;if(jump)wild_=2;stream(e,jump);sortTrees(e);showGrass(d,jump,e);leistung.frist(jump?60:3);tiles.update(e);raeumeTafeln(e);for(const b of[...BOTS,...COME])if(b.r?.g.visible)leistung.leute(b.r.g,b.r.g.position.distanceTo(e));if(lobby&&!jump&&!jobs.length)raise(e);fold(e)}nearT.value.set(e.x,e.z,nearR);tiles.blend(dt);tend(wild_>0?3:1,e);steigen(dt);toil(lobby||wild_>0?9:clamp((1000/cap-last_)*.35,1.5,4));if(wild_>0)wild_-=dt;verdeckung?.frame(e,d,ride.v,.6,sprung)};
 /* Auf der untersten Stufe gibt es keine Schattenkarte. Damit die Fahrer nicht schweben, liegt unter jedem ein weicher dunkler Fleck */
 const flecken=new T.InstancedMesh(new T.PlaneGeometry(1.1,2.3).rotateX(-PI/2).translate(0,.035,0),new T.MeshBasicMaterial({map:tex(paint(64,64,(g,w)=>{const q=g.createRadialGradient(32,32,2,32,32,31);q.addColorStop(0,'rgba(0,0,0,.62)');q.addColorStop(.5,'rgba(0,0,0,.3)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(0,0,w,w)})),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-20}),110);
 flecken.frustumCulled=false;flecken.visible=false;S.add(ruht(flecken));
 const fleck=()=>{if(flecken.visible=!sun.castShadow){let n=0;for(const r of[me,...BOTS.map(b=>b.r),...COME.map(b=>b.r)])if(r?.g.visible&&n<20){r.g.updateMatrix();flecken.setMatrixAt(n++,r.g.matrix)}if(pack)for(const[x,y,z,a,b]of pack.punkte)if(n<110){O.position.set(x,y,z);O.rotation.set(a,b,0,'YXZ');O.scale.setScalar(1);O.updateMatrix();flecken.setMatrixAt(n++,O.matrix);O.rotation.order='XYZ'}flecken.count=n;flecken.instanceMatrix.needsUpdate=true}};
 /* Überträgt die Werte aus leistung.js auf die Szene. Läuft beim Start und immer, wenn sich eine Einstellung ändert oder die Automatik nachregelt */
-const detailTo=()=>{const d=Fein.detail,h=sun.shadow,m=[1024,1024,1536,2048,2048][d],full=d>3?1500:820;level=[5,4,2,0,0][d];
-  feinU.value=d>1?1:0;lush=[.2,.3,.6,1,1][d];chunks.forEach(thin);sun.castShadow=d>0;shadowBox();nearR=[45,50,65,95,95][d];
+const detailTo=()=>{const d=Fein.detail,h=sun.shadow,m=[1024,1024,1536,2048,2048][d],full=d>3?1:.55;level=[5,4,2,0,0][d];
+  feinU.value=d>1?1:0;lush=[[.35,.18,.3],[.5,.28,.42],[.8,.6,.84],[1,1,1],[1,1,1]][d];chunks.forEach(thin);sun.castShadow=d>0;shadowBox();nearR=[45,50,65,95,95][d];
   if(h.mapSize.x!==m){h.mapSize.set(m,m);h.map?.dispose();h.map=null}if(dense!==full){dense=full;for(const c of chunks)c.k=undefined}
   FINE=Math.min(1300,Fein.weite);WIDE=Math.min(4500,Fein.weite+300);BUSCH=Math.min(3900,Fein.weite+100);NIGH=WIDE+1100;
   fern();sharp();if(wT<.6)wT=.6};
