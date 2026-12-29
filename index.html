@@ -1638,8 +1638,22 @@ const homes=new Map();let homed=0;
 const nearHouse=(x,z,r)=>{for(;homed<houses.length;homed++){const h=houses[homed],k=Math.floor(h.x/20)*1e4+Math.floor(h.z/20);homes.has(k)?homes.get(k).push(h):homes.set(k,[h])}
  const i=Math.floor(x/20),j=Math.floor(z/20);for(let a=i-1;a<=i+1;a++)for(let b=j-1;b<=j+1;b++){const L=homes.get(a*1e4+b);if(L)for(const h of L)if(Math.hypot(h.x-x,h.z-z)<r)return true}return false};
 const free=(x,z,r)=>!built(x,z,r)&&!nearHouse(x,z,r);
-/* Baum nach Landschaft: q wählt die Sorte, n die Farbe, beide zwischen 0 und 1 */
-const pick=(l,q,n,s)=>{let t=l.trees[0];for(const e of l.trees){t=e;if((q-=e[1])<0)break}const k=t[0];if(t[2]){const f=n*t[2].length|0;s.c=t[2][f].clone();if(l.misch)s.c.lerp(t[2][(f+1)%t[2].length],n*113%1*l.misch);s.c.multiplyScalar(.85+(n*37%1)*.3)}if(k==='bush')s.k*=.8+(n*53%1)*.7;return k};
+/* Haine statt Streuung. hain sagt, wie sehr ein Ort im Wald liegt: 0 Lichtung, 1 im Hain. Werte je Landschaft stehen in natur.js. Danach richten sich Bäume, Unterholz, Gras und die Farbe des Bodens,
+   deshalb nichts davon einzeln ändern. kern_ ist danach die Tiefe im Hain: 0 am Waldrand, 1 weit innen. nah hebt den Wald neben der Straße etwas an, dort ist er am meisten wert */
+let kern_=0;const hain=(x,z,l,nah=0)=>{const w=l.natur.wald,q=w.weite,f=noise(x/q+l.n,z/q)*.62+noise(x/q*2.3+7,z/q*2.3+l.n)*.25+noise(x/19,z/19+31)*.13+nah*(.03+.08*w.rand),a=.53-.06*(Math.min(l.dens,2)-1)-.14*Math.max(0,.75-w.klumpen);
+ kern_=smooth(f,a+.02,a+.2);const h=smooth(f,a-.025,a+.035);return h+(1-h)*.24*(1-w.klumpen)};
+/* Waldrand an der Straße: er schwingt vor und zurück, bei rand 1 steht der Wald direkt am Bankett */
+const waldsaum=(x,z,d,w)=>smooth(d,-4,5+(1-w.rand)*64*noise(x/37+3,z/37)+12);
+/* Abstand halten: jeder Baum belegt einen Kreis, b.r ist sein Radius. So steht kein Stamm im anderen, und große Bäume bekommen mehr Platz */
+const platz=()=>{const m=new Map(),K=10;return{frei(x,z,r){const n=r>6?2:1,i=Math.floor(x/K),j=Math.floor(z/K);for(let a=i-n;a<=i+n;a++)for(let b=j-n;b<=j+n;b++){const L=m.get(a*65536+b);if(L)for(const t of L)if((t.x-x)**2+(t.z-z)**2<(t.r+r)**2)return false}return true},
+ belege(x,z,r){const k=Math.floor(x/K)*65536+Math.floor(z/K),t={x,z,r};m.has(k)?m.get(k).push(t):m.set(k,[t])}}};
+/* Ein Baum für diesen Ort. h: Wert von hain, kern: Tiefe im Hain, r: Zufall. Sorte und Farbe kommen aus weichem Rauschen, so stehen gleiche Bäume beisammen. Büsche mögen den Waldrand. Innen stehen die alten, außen die jungen,
+   einzeln auf der Wiese die breiten. s.alter: 0 jung bis 1 alt, s.solo: steht frei. Liefert die Sorte */
+const pflanze=(l,x,z,h,kern,r,s)=>{const S=l.sorten??=(()=>{const b=l.trees.filter(e=>e[0]!=='bush'),u=l.trees.find(e=>e[0]==='bush'),n=b.reduce((a,e)=>a+e[1],0);return{b,u,n,q:u?u[1]/(u[1]+n):0}})(),W=l.natur.wald.wuchs,solo=h<.3;
+ let t=S.u;if(!S.u||S.b.length&&r()>S.q*(solo?.7:kern>.35?.45:1.35)){let q=(noise(x/80+l.n,z/80+9)*3+(r()-.5)*.22+1)%1*S.n;for(const e of S.b){t=e;if((q-=e[1])<0)break}}
+ if(t[2]){const n=(noise(x/58,z/58+l.n)*2.7+r()*.34)%1,f=n*t[2].length|0;s.c=t[2][f].clone();const e=r();if(l.misch)s.c.lerp(t[2][(f+1)%t[2].length],e*l.misch);s.c.multiplyScalar(.87+r()*.26)}
+ s.solo=solo;s.alter=solo?.5+.5*r():clamp(kern*.75+(r()-.35)*.5,0,1);
+ if(t===S.u)s.k=(.75+r()*.65)*(.85+r()*.7);else s.k=(solo?1.05:mix(1.02,.62,W)+mix(.2,.72,W)*s.alter)*(.88+r()*.3);return t[0]};
 const stoneTint=(x,z)=>{const c=new T.Color(0,0,0);for(const[l,w]of lands(x,z)){c.r+=l.r.r*w;c.g+=l.r.g*w;c.b+=l.r.b*w}return c};
 /* Felder: Lavendel und Reben in Reihen neben der Straße. Seite -1 ist innen */
 const crops={lavender:[],vine:[]},tilled=new Set(),plot=(x,z)=>(Math.round(x/7))+','+(Math.round(z/7));
@@ -1647,13 +1661,16 @@ for(const[kind,a,b,s,rows,gap,every]of[['lavender',980,1290,-1,16,2.1,1.1],['lav
  for(let r=0;r<rows;r++)for(let d=a;d<b;d+=every){const p=at(d),t=dirAt(d,_a),o=s*(12.5+r*gap),x=p.x-t.z*o+(rnd()-.5)*.2,z=p.z+t.x*o+(rnd()-.5)*.2,y=ground(x,z);if(y<3.4||!free(x,z,10)||away(x,z)<11.5)continue;
   crops[kind].push({x,y:y-.05,z,r:kind==='vine'?Math.atan2(t.x,t.z):rnd()*6,k:.85+rnd()*.35});tilled.add(plot(x,z))}
 greens();
-for(let i=0;i<171000;i++){const far=i>=143000,x=far?2750+rnd()*2230:(rnd()*2-1)*2580,z=far?rnd()*2300-350:(rnd()*2-1)*2580,d=Math.abs(samp(D,x,z)),y=ground(x,z);if(y<4.2||d<11.5||tilled.has(plot(x,z))||wet(x,z,y))continue;
-  const sl=Math.hypot(ground(x+6,z)-y,ground(x,z+6)-y)/6,den=fbm(x/130,z/130),v=village(x,z),s={x,y:y-.25,z,r:rnd()*6,k:.75+rnd()*.65,c:new T.Color().setHSL(.2+rnd()*.07,.25,.82+rnd()*.16)};
-  if(sl>.8||y>250||y>165&&rnd()<(y-165)/85||far&&y>90&&rnd()<(y-90)/70||v&&!free(x,z,9))continue;
-  if(samp(fremd,x,z)>.5)continue; // dort wächst der Wald der weiten Welt
-  const l=landAt(x,z,rnd());if(rnd()>(v?(z>1600&&x<800&&x>-620?.3:.10):(smooth(den,.36,.6)*.75+(d<60?.22:.03))*l.dens))continue;
-  if(rnd()<.05)stones.push({...s,k:.4+rnd()*1.6,c:stoneTint(x,z)});else kinds[far&&v?(rnd()<.72?'palm':'leaf'):v?(rnd()<.4?'cypress':pick(l,rnd(),rnd(),s)):pick(l,rnd(),rnd(),s)].push(s);
-  const gi=Math.round((x+EXT)/CELL),gj=Math.round((z+EXT)/CELL);shade[gj*(GX+1)+gi]=1}
+/* Raster mit versetzten Reihen und Zittern statt freier Würfe: gleiche Abstände fallen nicht auf und niemand muss alle Paare vergleichen. Fern der Straße reichen weniger Bäume */
+const RASTER=7.4,dichte=l=>Math.min(1,l.dens*.82+l.natur.wald.rand*.25),fernab=d=>mix(.9,.085,smooth(d,36,125)),stehen=platz();for(const k in kinds)for(const t of kinds[k])stehen.belege(t.x,t.z,1.5);
+for(const[X0,X1,Z0,Z1]of[[-2580,2580,-2580,2580],[2750,4980,-350,1950]])for(let zz=Z0,reihe=0;zz<Z1;zz+=RASTER*.87,reihe++)for(let xx=X0+(reihe&1)*RASTER/2;xx<X1;xx+=RASTER){
+  const x=xx+(rnd()-.5)*RASTER*.8,z=zz+(rnd()-.5)*RASTER*.8,d=Math.abs(samp(D,x,z));if(d<12.5||rnd()>fernab(d)-.035)continue;const v=village(x,z),far=X0>0,l=landAt(x,z,rnd()),nah=1-smooth(d,50,120),h=v?0:hain(x,z,l,nah),kern=v?.4:kern_;
+  if(rnd()>(v?(z>1600&&x<800&&x>-620?.11:.04):h*waldsaum(x,z,d,l.natur.wald)*dichte(l)))continue;
+  const y=ground(x,z);if(y<4.2||tilled.has(plot(x,z))||wet(x,z,y)||samp(fremd,x,z)>.5)continue; // fremd: dort wächst der Wald der weiten Welt
+  const sl=Math.hypot(ground(x+6,z)-y,ground(x,z+6)-y)/6;if(sl>.8||y>250||y>165&&rnd()<(y-165)/85||far&&y>90&&rnd()<(y-90)/70||v&&!free(x,z,9))continue;
+  const s={x,y:y-.25,z,r:rnd()*6,k:.75+rnd()*.65,c:new T.Color().setHSL(.2+rnd()*.07,.25,.82+rnd()*.16)};if(rnd()<.045){stones.push({...s,k:.4+rnd()*1.6,c:stoneTint(x,z)});continue}
+  const ort=far&&v?(rnd()<.72?'palm':'leaf'):v&&rnd()<.4?'cypress':pflanze(l,x,z,v?.6:h,kern,rnd,s),b=ort==='bush'?.9:ort==='cypress'?1.3:2*s.k;if(!stehen.frei(x,z,b))continue;stehen.belege(x,z,b);
+  kinds[ort].push(s);const gi=Math.round((x+EXT)/CELL),gj=Math.round((z+EXT)/CELL);if(ort!=='bush')shade[gj*(GX+1)+gi]=1}
 const amTunnel=(x,z)=>Math.sqrt((byId.tunnel?.P||[]).reduce((m,p)=>Math.min(m,(p.x-x)**2+(p.z-z)**2),1e12)); // Am Glastunnel liegen Ufersteine auf dem Grund, in der Röhre keine
 for(let i=0;i<13500;i++){const x=rnd()*(EAST+EXT)-EXT,z=(rnd()*2-1)*EXT,y=ground(x,z);if(y>-5&&y<1.5){const s={x,y:Math.max(y,-1),z,r:rnd()*6,k:1.5+rnd()*3.5,c:stoneTint(x,z)},d=amTunnel(x,z);if(d<250)s.y=y;if(d>9+s.k*1.5)stones.push(s)}}
 
@@ -2928,7 +2945,8 @@ const hear=(dt,w,cad)=>{if((hearT+=dt)>.5){hearT=0;const p=me.g.position;let n=0
 /* ================= Nordland rund um den Fahrer laden und wieder wegräumen ================= */
 let FINE=1300,WIDE=4500,BUSCH=3900,NIGH=5600; // so weit entstehen feines Gelände, grobes Gelände, Bäume und Straßen, siehe detailTo
 const GROVE=900,groves=new Map(),welt9=new Set();for(let n=0;n<fremd.length;n+=7)if(fremd[n]>.5)welt9.add(Math.floor((-EXT+n%(GX+1)*CELL)/GROVE)+','+Math.floor((-EXT+(n/(GX+1)|0)*CELL)/GROVE)); // welt9: Waldstücke im festen Raster, die zur weiten Welt gehören
-const wooded=(x,z,y)=>y<4.2?0:(smooth(fbm(x/150,z/150+50),.36,.58)*.82+.03)*(1-smooth(y-(self.BERUEHMT?.wald(x,z)||0)+noise(x/60,z/60)*90,570,730)); // Baumdichte, wird noch mit der Landschaft malgenommen
+const baumgrenze=(x,z,y)=>y<4.2?0:1-smooth(y-(self.BERUEHMT?.wald(x,z)||0)+noise(x/60,z/60)*90,570,730);
+const wooded=(x,z,y)=>{const g=baumgrenze(x,z,y);if(g<=0)return 0;let s=0;for(const[l,w]of mixed)s+=w*(l.dicht?Math.max(l.dicht,hain(x,z,l)):hain(x,z,l))*dichte(l);return s*g}; // wie dunkel der Boden unter Bäumen ist. Liest mixed, darf also erst nach meadow für denselben Punkt laufen
 const bare=t=>{if(t){S.remove(t);t.geometry.dispose();if(t.ghost){S.remove(t.ghost);t.ghost.geometry.dispose()}}return null};
 const rough=e=>{const h=new Float32Array(169);for(let b=0;b<13;b++)for(let a=0;a<13;a++)h[b*13+a]=rise(e,e.x0+(a-1)*45,e.z0+(b-1)*45);e.grob=h;e.far=turf(10,45,e.x0,e.z0,(i,j)=>h[(clamp(j,-1,11)+1)*13+clamp(i,-1,11)+1],(i,j,x,z,y)=>wooded(x,z,y),60,true);e.sea=!e.far;e.on=true};
 const depth=(e,on)=>{const d=nd.image.data,a=((e.i%10)+10)%10*50,b=((e.j%10)+10)%10*50;for(let j=0;j<50;j++)for(let i=0;i<50;i++)d[(b+j)*500+a+i]=on?clamp((e.h[(j+1)*MC+i+1]+16)*12,0,255):0;nd.needsUpdate=true};
@@ -2940,9 +2958,20 @@ const geroell=function*(g,r){const x0=g.gi*GROVE,z0=g.gj*GROVE,innen=(x,z)=>drau
    const y=ground(x,z);if(y<3.4||Math.abs(y-s.y)>14||snowy(x,z,y)>.6||!free(x,z,4)||paved(x,z)>.1)continue;L.kies.push({x,y:y-.05,z,k:.7+q*1.3,r:t*6.28,c:stoneTint(x,z).multiplyScalar(1.3)})}}}
  return legen(L,GROVE)};
 const plantGrove=function*(gi,gj){const r=dice(gi*7919+gj*104729),x0=gi*GROVE,z0=gj*GROVE,list=Object.fromEntries(Object.keys(kinds).map(k=>[k,[]])),rocks=[],extra={tower:[],bale:[]},g={gi,gj,x:x0+GROVE/2,z:z0+GROVE/2,patches:[],views:[]},marks=signs.filter(m=>Math.hypot(m.x-g.x,m.z-g.z)<m.r+GROVE);groves.set(gi+','+gj,g);
- for(let i=0;i<4000;i++){if(i%150===149)yield;const x=x0+r()*GROVE,z=z0+r()*GROVE,q=r(),k=r(),a=r();if(!draussen(x,z)&&samp(fremd,x,z)<=.5)continue;const y=ground(x,z);if(y<3.4||marks.length&&marks.some(m=>Math.hypot(m.x-x,m.z-z)<m.r))continue;const v=village(x,z),l=landAt(x,z,r());if(mainstadt&&mainstadt.built(x,z,6))continue;if(q>(v?.09:l.dicht&&y<730?l.dicht:wooded(x,z,y)*l.dens)){if(k<.012&&away(x,z)>12&&(!v||free(x,z,6)))rocks.push({x,y:y-.25,z,r:a*6,k:.5+a*2.4,c:stoneTint(x,z)});else if(!v)decor(l,x,z,y,k,a,extra);continue}
-  const w=away(x,z);if(w<12.5||Math.abs(ground(x+6,z)-y)>4.6||v&&!free(x,z,9))continue;if(herd.some(h=>Math.abs(h.hx-x)<4&&Math.abs(h.hz-z)<4))continue;
-  const s={x,y:y-.25,z,r:a*6,k:.75+k*.65,c:new T.Color().setHSL(.2+r()*.07,.25,.82+r()*.16)};const kind=pick(l,r(),r(),s);if(l.riesig&&(kind==='fir'||kind==='leaf'))s.k*=clamp((w-5)/2.7,1,1+(l.riesig-1)*(.35+.65*r()));list[kind].push(s)}
+const steht=platz(),B=60,N=GROVE/B,block=[];for(let j=0;j<N;j++){yield;for(let i=0;i<N;i++){const x=x0+(i+.5)*B,z=z0+(j+.5)*B;block.push({l:lands(x,z).map(e=>e.slice()),d:away(x,z),da:draussen(x,z)||samp(fremd,x,z)>0})}} // Landschaft und Straßenabstand grob vorab, das spart die meiste Rechnung
+ const riesen=block.some(b=>b.l.some(([l])=>l.riesig));let n=0,m=0;
+ for(let gang=riesen?0:1;gang<2;gang++){const a=gang?RASTER:15;for(let zz=z0,reihe=0;zz<z0+GROVE;zz+=a*.87,reihe++)for(let xx=x0+(reihe&1)*a/2;xx<x0+GROVE;xx+=a){if(++m%900===0)yield;
+  const x=clamp(xx+(r()-.5)*a*.8,x0,x0+GROVE-.01),z=clamp(zz+(r()-.5)*a*.8,z0,z0+GROVE-.01),b=block[Math.floor((z-z0)/B)*N+Math.floor((x-x0)/B)];if(!b.da||r()>fernab(b.d-B*.5))continue;
+  let q=r(),l=b.l[0][0];for(const[e,w]of b.l){l=e;if((q-=w)<0)break}if(!gang&&!l.riesig)continue;
+  const h=Math.max(hain(x,z,l,1-smooth(b.d,50,120)),l.dicht||0),kern=kern_,v=village(x,z);if(!gang&&kern<.12&&r()>.2||r()>(v?.03:h*dichte(l)))continue;if(++n%50===0)yield;
+  if(!draussen(x,z)&&samp(fremd,x,z)<=.5)continue;const y=ground(x,z);if(y<3.4||!l.dicht&&r()>baumgrenze(x,z,y)||l.dicht&&y>=730||marks.some(m=>Math.hypot(m.x-x,m.z-z)<m.r)||mainstadt&&mainstadt.built(x,z,6))continue;
+  const w=away(x,z);if(w<12.5||r()>waldsaum(x,z,w,l.natur.wald)||Math.abs(ground(x+6,z)-y)>4.6||v&&!free(x,z,9)||herd.some(h=>Math.abs(h.hx-x)<4&&Math.abs(h.hz-z)<4))continue;
+  const s={x,y:y-.25,z,r:r()*6,k:1,c:new T.Color().setHSL(.2+r()*.07,.25,.82+r()*.16)},kind=pflanze(l,x,z,v?.6:h,kern,r,s);
+  if(!gang){if(kind!=='fir'&&kind!=='leaf')continue;s.k=clamp((w-5)/2.7,1,(1+(l.riesig-1)*(.45+.55*r()))*(.8+.35*s.alter));s.alter=1;s.riese=true}
+  const p=kind==='bush'?.9:kind==='cypress'?1.3:2*s.k;if(!steht.frei(x,z,p))continue;steht.belege(x,z,p);list[kind].push(s)}}
+ for(let i=0;i<2600;i++){if(i%150===149)yield;const x=x0+r()*GROVE,z=z0+r()*GROVE,k=r(),a=r(),b=block[Math.floor((z-z0)/B)*N+Math.floor((x-x0)/B)];if(!b.da||k>=.012&&k<.96&&k>=Math.max(...b.l.map(([l])=>(self.WELT?.DEKO?.[l.id]||[]).reduce((s,e)=>s+e[1],0))))continue; // hier fällt nichts
+  if(!draussen(x,z)&&samp(fremd,x,z)<=.5)continue;const y=ground(x,z);if(y<3.4||marks.some(m=>Math.hypot(m.x-x,m.z-z)<m.r)||mainstadt&&mainstadt.built(x,z,6)||!steht.frei(x,z,1.5))continue;const v=village(x,z),l=landAt(x,z,r());
+  if(k<.012&&away(x,z)>12&&(!v||free(x,z,6)))rocks.push({x,y:y-.25,z,r:a*6,k:.5+a*2.4,c:stoneTint(x,z)});else if(!v)decor(l,x,z,y,k,a,extra)}
  for(const f of forests)if(list[f.kind]?.length){yield;const p=f.grow(list[f.kind],true);p.north=true;if(!tiles.still&&wild_<=0){p.far.position.y=-18;p.far.updateMatrixWorld(true);jung.add(p)}p.trees=list[f.kind];p.trees.forEach(root);f.patches.push(p);g.patches.push([f,p])}
  const schutt=yield*geroell(g,dice(gi*6151+gj*98317));bag=g.views;for(const a of schutt)place(...a);if(rocks.length)place(rocks.length%3?brocken.fels.block:boulder,rocks,true,1100,900);for(const n in extra)if(extra[n].length)!props[n]?place(deko().teile[n],extra[n],true,deko().sicht[n],300):place(props[n],extra[n],true,n==='tower'?3200:700,900);bag=null};
 const uproot=g=>{for(const[f,p]of g.patches){f.patches.splice(f.patches.indexOf(p),1);S.remove(p.far);jung.delete(p);leistung.frei(p.far.geometry);p.far.dispose();for(const t of p.trees)woods.delete(woodKey(t))}for(const v of g.views){views.splice(views.indexOf(v),1);S.remove(v.o);v.o.dispose()}};
