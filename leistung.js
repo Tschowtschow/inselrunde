@@ -117,10 +117,15 @@ const form=(at,ix,vorbild)=>{const g=new T.BufferGeometry();for(const k in at)g.
 /* Stufen einer Form: [{g, zelle, n Dreiecke}], die erste ist die volle. Bei Instanzen (place) teilen sich viele Formen dieselben Punkte, deshalb werden sie nur einmal gerechnet und nie von der Karte gelöscht.
    frei() löst nur, was einer einzelnen Form gehört. Bei Fahrern gehören die Punkte allein ihnen, wer dort eine Stufe freigibt, gibt alle frei */
 const stufen=(g,zellen,eigen=false)=>{const f=g.userData;if(f.stufen)return f.stufen;if(!g.boundingSphere)g.computeBoundingSphere();
- if(eigen){const l=[{g,zelle:0,n:g.index.count/3}],at=g.attributes;for(const z of zellen){const{ix,fehl}=vergroebern(at,g.index.array,z);if(ix.length>=9&&ix.length/3<l.at(-1).n*.72)l.push({g:form(at,new T.BufferAttribute(ix,1),g),zelle:fehl,n:ix.length/3})}
+ if(eigen){const l=[{g,zelle:0,n:g.index.count/3}],at=g.attributes;let wurf=null;for(const z of zellen){const{ix,fehl}=vergroebern(at,g.index.array,z);if(ix.length>=9&&ix.length/3<l.at(-1).n*.72){l.push({g:form(at,new T.BufferAttribute(ix,1),g),zelle:fehl,n:ix.length/3});if(z<.03)wurf=l.at(-1)}}
+  if(wurf)for(const s of l){if(s===wurf)break;werfe(s.g,wurf.g.index)}
   let weg=false;for(const s of l)s.g.addEventListener('dispose',()=>{if(weg)return;weg=true;for(const o of l)o.g.dispose()});return f.stufen=l}
  const w=verschweissen(g);if(!w.l){w.l=[{ix:new T.BufferAttribute(w.ix,1),zelle:0}];for(const z of zellen){const{ix,fehl}=vergroebern(w.at,w.ix,z);if(ix.length>=9&&ix.length<w.l.at(-1).ix.count*.72)w.l.push({ix:new T.BufferAttribute(ix,1),zelle:fehl})}}
  return f.stufen=w.l.map(({ix,zelle})=>({g:form(w.at,ix,g),zelle,n:ix.count/3}))};
+/* Schatten von Fahrern: Ein Punkt der Schattenkarte ist 4 bis 5 cm groß, feiner als etwa 3 cm muss die Form dort nicht sein. Für die Karte gilt deshalb die gröbere Liste von Dreiecken, das Bild selbst bleibt wie es ist.
+   Alle Fahrer teilen sich ihre Punkte, getauscht wird nur der Index und gleich danach wieder zurück. In der großen Gruppe war vorher jedes zweite gezeichnete Dreieck eines für den Schatten */
+const WURF=new WeakMap(),werfe=(g,ix)=>{WURF.set(g.index,ix);const weg=g.dispose;g.dispose=()=>{g.attributes.wurf=ix;weg.call(g);delete g.attributes.wurf}}; // so gibt three.js auch diesen Puffer frei, wenn der Fahrer verschwindet
+const schattenform=()=>{const M=T.Mesh.prototype;let voll=null;M.onBeforeShadow=(R,o,k,l,g)=>{const ix=g.index&&WURF.get(g.index);if(ix){voll=g.index;g.index=ix}};M.onAfterShadow=(R,o,k,l,g)=>{if(voll){g.index=voll;voll=null}}};
 const frei=g=>{for(const s of[{g},...g.userData.stufen||[]]){const o=s.g;for(const k in o.attributes)if(!o.attributes[k].isInstancedBufferAttribute)delete o.attributes[k];o.index=null;o.dispose()}g.userData.stufen=null};
 /* Instanzen einer Kachel: nahe bekommen die volle Form, ferne eine einfachere. v ist der Eintrag aus views, e die Kamera, eng: wie viele Meter je Meter Abstand als ein Bildpunkt gelten */
 let frist=0;
@@ -153,7 +158,7 @@ let verlust=0;const schutz=(R,o)=>{const c=R.domElement;let t=0;
 const vorab=alt=>{erbe(alt);if(q===null||!geraet.karte)try{const g=document.createElement('canvas').getContext('webgl2')||document.createElement('canvas').getContext('webgl');if(g){geraet.karte=karteVon(g);g.getExtension('WEBGL_lose_context')?.loseContext()}}catch(e){notiere('Erkennung',e)}
  const s=schaetze();if(q===null||alt_&&s<8)q=Math.min(q??s,s); // Stufen aus der Zeit vor den strengeren Startwerten gelten auf schwachen Geräten nicht mehr
  if(rest?.test)leg(sessionStorage,MARKE,{q});else if(rest){sturz=true;q=clamp(Math.min(q,Number.isInteger(rest.q)?rest.q:q)-2,0,TOP)}laeuft=true;mark();merke();setze();return{glatt:jetzt.detail>0}};
-const an=(three,R)=>{T=three;G=R.getContext();const k=karteVon(G);if(k&&k!==geraet.karte){geraet.karte=k;q=schaetze();setze()}merke();ext=G.getExtension?.('EXT_disjoint_timer_query_webgl2')||null;if(ext&&typeof G.beginQuery!=='function')ext=null;pause(4)};
+const an=(three,R)=>{T=three;schattenform();G=R.getContext();const k=karteVon(G);if(k&&k!==geraet.karte){geraet.karte=k;q=schaetze();setze()}merke();ext=G.getExtension?.('EXT_disjoint_timer_query_webgl2')||null;if(ext&&typeof G.beginQuery!=='function')ext=null;pause(4)};
 
 /* ================= Anzeige und Test ================= */
 let feld=null,fenster=[],jsF=[],zT=0,messung=null,letzte={fps:0,schlecht:0,js:0};
