@@ -3027,8 +3027,19 @@ let airNow=null,timeNow='',drops=0,nightNow=0,heat=0; // airNow: das gerade sich
 /* Der Nebel endet spätestens an der eingestellten Sichtweite. Dahinter wird nichts gezeichnet */
 /* Unter Wasser: k zwischen 0 und 1 zieht Dunst und Sichtweite ins Blaugrüne, siehe unterwasser.js */
 const klar=new T.Color(),strahl=new T.Color(),kuehl=new T.Color();let tief=0,himmel=1.5;const tauchen=(dt,e)=>{const k=meer.frame(dt,e);dach=e.y<-3?1:clamp(dach+(meer.dach?dt:-dt)*1.6,0,1);meer.tor.forEach((p,i)=>sea.tor[i].copy(p));if(!k&&!tief)return;tief=k;fern();HAZE.copy(klar).lerp(meer.farbe,k);S.fog.color.copy(HAZE);sun.color.copy(strahl).lerp(kuehl.setRGB(strahl.r*.5,strahl.g*.88,strahl.b*1.1).multiplyScalar(meer.hell),k);sun.sky.intensity=himmel*mix(1,.25+.75*meer.hell,k);const f=S.fog;f.near=mix(f.near,2,k);f.far=mix(f.far,meer.WEITE,k);U.fog.value.set(f.near,f.far);luften(airFog[1]);if(k>.99)sicht=meer.WEITE;sky.visible=k<.35;S.background=k<.35?null:HAZE};
+/* Jede Landschaft hat ihre eigene Luft (natur.dunst): grüngold im Riesenwald, violett im Pilzwald, blau in den Fjorden. Sie färbt nur den Dunst der Tageszeit um, bei gleicher Helligkeit, nachts und im Nebel viel schwächer.
+   luftHier: Farbe mal Stärke in drei Werten, Stärke, Dichte, so wie die Luft gerade ist. luftZiel: wie sie hier sein soll. roh: der Dunst ohne diese Tönung */
+const roh=new T.Color(),gemalt=new T.Color(),luftHier=[0,0,0,0,1],luftZiel=[0,0,0,0,1];let luftKraft=1,luftT=9,luftX=1e9,luftZ=0,gemaltT=0;
+for(const l of Object.values(LANDS).flat()){const d=l.natur.dunst,c=new T.Color(d.farbe),k=d.staerke/(c.r*.3+c.g*.55+c.b*.15);l.luft=[c.r*k,c.g*k,c.b*k,d.staerke,d.tiefe]}
+const toenen=()=>{const l=(roh.r*.3+roh.g*.55+roh.b*.15)*luftKraft,k=1-luftHier[3]*luftKraft;klar.setRGB(roh.r*k+luftHier[0]*l,roh.g*k+luftHier[1]*l,roh.b*k+luftHier[2]*l)};
+/* Beim Fahren wechselt die Luft über etwa eine halbe Minute, nach einem Sprung sofort. Der Himmel bekommt seinen neuen Horizont in Streifen, aber erst, wenn der Unterschied sichtbar würde */
+const luftzug=(dt,e)=>{if((luftT+=dt)>.5){luftT=0;const weg=Math.hypot(e.x-luftX,e.z-luftZ)>400;luftX=e.x;luftZ=e.z;luftZiel.fill(0);for(const[l,w]of lands(e.x,e.z))for(let i=0;i<5;i++)luftZiel[i]+=l.luft[i]*w;
+  if(weg){for(let i=0;i<5;i++)luftHier[i]=luftZiel[i];toenen();if(!tief){HAZE.copy(klar);S.fog.color.copy(HAZE);paintSky(false)}gemalt.copy(klar);return luften(airFog[1])}}
+ let d=0;const k=1-Math.exp(-dt/9);for(let i=0;i<5;i++){const q=luftZiel[i]-luftHier[i];d=Math.max(d,Math.abs(q));luftHier[i]+=q*k}if(d<.002)return;
+ toenen();if(tief)return;HAZE.copy(klar);S.fog.color.copy(HAZE);luften(airFog[1]); // unter Wasser macht das tauchen
+ const h=clock_.value;if(!paintSky.offen&&Math.abs(h-gemaltT)>1.2&&Math.max(Math.abs(klar.r-gemalt.r),Math.abs(klar.g-gemalt.g),Math.abs(klar.b-gemalt.b))>.012*(klar.r+klar.g+klar.b)/(Fein.detail>1?3:2)){gemaltT=h;gemalt.copy(klar);paintSky.sanft(false)}};
 /* Schreibt LUFT neu. b: Sichtweite des Wetters, nicht der Einstellung, damit die Mitteldistanz auf allen Grafikstufen gleich aussieht. Nebel und Schnee sind schon dicht, da kommt kaum etwas dazu. Nachts ist der Dunst dünner, sonst schluckt er die Lichter der Stadt */
-const luften=b=>{const klar_=(1-U.dunst.value)*(1-U.murk.value),g=U.glow.value;LUFT[0]=HAZE.r;LUFT[1]=HAZE.g;LUFT[2]=HAZE.b;LUFT[3]=.72*smooth(b,300,3000)*(1-tief)*mix(.4,1,clamp(U.day.value.r*3,0,1));LUFT[4]=g.r*klar_;LUFT[5]=g.g*klar_;LUFT[6]=g.b*klar_;LUFT[7]=5/b;LUFT[8]=SUN.x;LUFT[9]=SUN.y;LUFT[10]=SUN.z;LUFT[11]=1-smooth(tief,0,.35)};
+const luften=b=>{const klar_=(1-U.dunst.value)*(1-U.murk.value),g=U.glow.value;LUFT[0]=HAZE.r;LUFT[1]=HAZE.g;LUFT[2]=HAZE.b;LUFT[3]=.72*smooth(b,300,3000)*(1-tief)*mix(.4,1,clamp(U.day.value.r*3,0,1))*(1+(luftHier[4]-1)*.35);LUFT[4]=g.r*klar_;LUFT[5]=g.g*klar_;LUFT[6]=g.b*klar_;LUFT[7]=5/b*luftHier[4];LUFT[8]=SUN.x;LUFT[9]=SUN.y;LUFT[10]=SUN.z;LUFT[11]=1-smooth(tief,0,.35)};
 poolM.defines={STRAHLT:1};
 let airFog=[140,4300];const fern=()=>{const[a,b]=airFog,W=Fein.weite,f=S.fog;f.far=sicht=Math.min(b,W);f.near=W<b?Math.max(a,W*.3):a;U.fog.value.set(f.near,f.far);U.dunst.value=clamp((3300-sicht)/1500,0,1);luften(b)};
 const light=(t,w,mirror=true,sanft=false)=>{ // überträgt Tageszeit t und Wetter w auf Licht, Himmel, Meer und Materialien
@@ -3036,7 +3047,7 @@ const light=(t,w,mirror=true,sanft=false)=>{ // überträgt Tageszeit t und Wett
  const heiss=heat=w.heat*(1-t.night);if(heiss){const k=[1.24,1.05,.74];for(let i=0;i<3;i++)haze[i]*=mix(1,k[i],heiss)} // Hitze: Der Dunst wird gelblich, der Himmel blasser, das Licht greller
  const blass=c=>c.map((v,i)=>mix(v,haze[i],.3*heiss));
 
- SUN.set(...t.sun).normalize();HAZE.setRGB(...haze);klar.copy(HAZE);S.fog.color.copy(HAZE);airFog=w.fog;fern();
+ SUN.set(...t.sun).normalize();roh.setRGB(...haze);luftKraft=(1-.85*Math.sqrt(t.night))*(1-.4*w.murk);toenen();HAZE.copy(klar);gemalt.copy(klar);S.fog.color.copy(HAZE);airFog=w.fog;fern();
  set(U.mid,blass(grey(t.mid)));set(U.zen,blass(grey(t.zen)));set(U.lit,grey(t.lit).map(v=>v*mix(1,.62,w.grey)));set(U.dark,grey(t.dark));set(U.far,grey(t.far));set(U.glow,t.glow.map(v=>v*w.sun));set(U.ray,t.ray.map(v=>v*w.sun*Math.min(1,t.power/3)));set(U.day,t.day.map(v=>v*mix(1,w.dim,.7)));
  U.cover.value=w.cover;U.murk.value=w.murk;luften(w.fog[1]);U.disc.value=t.disc*Math.max(0,w.sun*1.2-.2);U.stars.value=t.stars*Math.max(0,1-w.grey*1.6);U.mond.value=t.stars*clamp(w.sun*1.2-.2,0,1);sky.sterne.visible=U.stars.value>.01;
  sun.color.setRGB(...t.ray);strahl.copy(sun.color);sun.intensity=t.power*w.sun;sun.sky.color.setRGB(...mix3(t.sky,w.grey*.7));sun.sky.groundColor.setRGB(...t.soil);himmel=sun.sky.intensity=t.fill*w.fill;R.toneMappingExposure=t.expo*(1+.16*heiss);
@@ -3068,7 +3079,7 @@ let tagLaeuft=false;const neuerTagSanft=async()=>{if(tagLaeuft||cfg.zeit!=='wech
  tagLaeuft=false;if(!lobby||!cfg.tagAlt||cfg.zeit!=='wechsel')return;cfg.tagJetzt=z;cfg.tagAlt=false;save();frisch=true;applySky();dispatchEvent(new Event('neuestageslicht'))};
 const neueFahrt=()=>{neuerTag();frisch=true;applySky()};
 const weather=(dt,e)=>{
- snowfall(e);paintSky.weiter();
+ snowfall(e);luftzug(dt,e);paintSky.weiter();
  if(beamM.visible)beam.rotation.y+=dt*.55;
  if(lamp.parent){lamp.position.copy(me.g.position).addScaledVector(Rt,.7);lamp.position.y+=.95;lamp.target.position.copy(me.g.position).addScaledVector(Rt,17)}
  if(timeId()!==timeNow)return applySky();
