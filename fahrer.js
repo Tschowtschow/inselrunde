@@ -3,7 +3,7 @@
    für Haut und Gesicht), sein Trikot (Grafik aus trikots.js), das Rad ohne Laufräder und die beiden Laufräder. Farbe und Glanz stecken in den Punkten.
    Mensch und Rad sind immer für 180 cm beschrieben. Auf die eigene Größe bringt sie eine einzige Stelle: resize() */
 {
-self.fahrer=({finest,T,V3,PI,clamp,mix,smooth,rnd,std,ANI,EMOTES,props,trikots,tex,paint,wrapDot})=>{
+self.fahrer=({schweiss={value:0},finest,T,V3,PI,clamp,mix,smooth,rnd,std,ANI,EMOTES,props,trikots,tex,paint,wrapDot})=>{
 const UP=new V3(0,1,0),TAU=2*PI,gauss=(x,m,s)=>Math.exp(-(((x-m)/s)**2));
 
 /* ================= Werkzeug ================= */
@@ -29,19 +29,21 @@ const range=(n,a=0,b=1)=>Array.from({length:n+1},(_,i)=>a+(b-a)*i/n);
 /* Rohr durch Punkte. r = Halbmesser oder Funktion */
 const pipe=(pts,r,n=12,seg=8,o={})=>{const c=new T.CatmullRomCurve3(pts.map(p=>new V3(...p)),false,'centripetal'),R=typeof r==='function'?r:()=>r;let f=new V3(.31,.2,.93);const d=c.getTangent(0);if(Math.abs(f.normalize().dot(d))>.9)f.set(1,0,0);return hull((t,p)=>c.getPoint(clamp(t,0,1),p),t=>[R(t),R(t),R(t)],range(n),seg,f,{cap0:1,cap1:1,...o})};
 const ball=(a,b,c,n=12)=>new T.SphereGeometry(1,n,Math.ceil(n*.7)).scale(a,b,c);
-/* Sammelt Teile zu einem Stück. o.c = Farbe, o.f = [Rauheit, Metall, Spiegelung], o.b = Knochen, o.map = Feld der Textur, o.ao = Abdunkelung je Punkt */
-const MATT=[.8,0,.45],SKIN=[.58,0,.5],PLUM=[.9,0,.35],GLOSS=[.3,0,.75],CARBON=[.35,.2,.8],CHROME=[.25,.9,1];
+/* Sammelt Teile zu einem Stück. o.c = Farbe, o.f = [Rauheit, Metall, Spiegelung], o.b = Knochen, o.map = Feld der Textur, o.haut = [v0, v1] Bereich nackter Haut darin, o.ao = Abdunkelung je Punkt */
+const MATT=[.8,0,.45],SKIN=[.58,0,.5],ARME=[.79,0,.45], // an diesen beiden Rauheiten erkennt das Material Haut, die schwitzen kann
+ PLUM=[.9,0,.35],GLOSS=[.3,0,.75],CARBON=[.35,.2,.8],CHROME=[.25,.9,1];
 const kit=()=>{let plain=false;const P=[],N=[],C=[],U=[],F=[],B=[],G=[],I=[],k=new T.Color(),v=new V3();return{
-  put(g,o={},m){if(m)g.applyMatrix4(m);const p=g.attributes.position,n=g.attributes.normal,u=g.attributes.uv,c=g.attributes.color,s=P.length/3,{bo,bw}=g.userData,f=o.f||MATT;if(o.c!==undefined)k.set(o.c);else k.set(0xffffff);
+  put(g,o={},m){if(m)g.applyMatrix4(m);const p=g.attributes.position,n=g.attributes.normal,u=g.attributes.uv,c=g.attributes.color,s=P.length/3,{bo,bw}=g.userData,f=o.f||MATT,u_=o.haut;if(o.c!==undefined)k.set(o.c);else k.set(0xffffff);
     for(let i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i));let q=o.ao?o.ao(v.fromBufferAttribute(p,i),i):1;if(c)C.push(c.getX(i)*k.r*q,c.getY(i)*k.g*q,c.getZ(i)*k.b*q);else C.push(k.r*q,k.g*q,k.b*q);
       if(o.map){const[x,y,w,h]=o.map;U.push((x+EDGE+u.getX(i)*(w-2*EDGE))/ATLAS,1-(y+EDGE+u.getY(i)*(h-2*EDGE))/ATLAS*2)}else if(o.uv){plain=true;o.uv<0?U.push(u.getY(i),u.getX(i)):U.push(u.getX(i),u.getY(i))}else U.push(WHITE[0],WHITE[1]); // o.uv: eigene Lage auf der Textur, -1 = u und v vertauscht
-      F.push(f[0],f[1],f[2]);if(bo){B.push(bo[i*2],bo[i*2+1],0,0);G.push(bw[i*2],bw[i*2+1],0,0)}else{B.push(o.b||0,0,0,0);G.push(1,0,0,0)}}
-    if(g.index)for(const i of g.index.array)I.push(s+i);else for(let i=0;i<p.count;i++)I.push(s+i);return g},get empty(){return!P.length},
+      const fi=u_&&u.getY(i)>u_[0]&&u.getY(i)<u_[1]?ARME:f;F.push(fi[0],fi[1],fi[2]);if(bo){B.push(bo[i*2],bo[i*2+1],0,0);G.push(bw[i*2],bw[i*2+1],0,0)}else{B.push(o.b||0,0,0,0);G.push(1,0,0,0)}}
+    if(g.index)for(const i of g.index.array)I.push(s+i);else for(let i=0;i<p.count;i++)I.push(s+i);return g},get empty(){return!P.length},get punkte(){return P.length/3},
   done(skin){const g=new T.BufferGeometry(),A=(n,a,q)=>g.setAttribute(n,new T.Float32BufferAttribute(a,q));A('position',P,3);A('normal',N,3);A('color',C,3);A('finish',F,3);if(skin||plain)A('uv',U,2);if(skin){g.setAttribute('skinIndex',new T.Uint8BufferAttribute(B,4));A('skinWeight',G,4)}g.setIndex(I);g.computeBoundingSphere();return g}}};
-/* Ein Material für alles: der Glanz kommt aus den Punkten */
-const shine=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 finish;varying vec3 vFinish;').replace('#include <begin_vertex>','#include <begin_vertex>\nvFinish=finish;');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vFinish;').replace('#include <envmap_physical_pars_fragment>','#define envMapIntensity vFinish.z\n#include <envmap_physical_pars_fragment>')
-   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor*=vFinish.x;').replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor*=vFinish.y;')};
+/* Ein Material für alles: der Glanz kommt aus den Punkten. nass: Schweiß oder Regen macht die Haut glänzend */
+const nass=schweiss;
+const shine=s=>{s.uniforms.nass=nass;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 finish;varying vec3 vFinish;').replace('#include <begin_vertex>','#include <begin_vertex>\nvFinish=finish;');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vFinish;uniform float nass;').replace('#include <envmap_physical_pars_fragment>','#define envMapIntensity vFinish.z\n#include <envmap_physical_pars_fragment>')
+   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor*=vFinish.x*(1.-.62*nass*max(step(abs(vFinish.x-.58),.003),step(abs(vFinish.x-.79),.003))*step(vFinish.y,.01));').replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor*=vFinish.y;')};
 const paintM=(o={})=>{const m=std(0xffffff,{vertexColors:true,roughness:1,metalness:1,side:T.DoubleSide,...o});m.onBeforeCompile=shine;return m};
 
 /* ================= Textur ================= */
@@ -167,7 +169,7 @@ const schritte=function*(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})
     for(let i=0,q=tube.attributes.uv;i<q.count;i++)q.setX(i,(s>0?0:.5)+.5*q.getX(i));
     const dir=new V3().subVectors(E,Sh).normalize(),toArm=(p,n)=>{const d=clamp(_p.subVectors(p,Sh).dot(dir),-.02,UA*sleeve),z=size((dS+Math.max(0,d))/way.L);n.copy(p).sub(Sh).addScaledVector(dir,-d);const l=n.length();n.divideScalar(l||1);return l-(z[0]+z[1]+z[2])/3},share=(p,e)=>smooth(_p.subVectors(p,Sh).dot(dir),-.04,.09)*smooth(e,.2,1)*.6;share.bone=i0;
     if(!bare){weld(tube,toBody);weld(shell,toArm,share);S.put(tube,{uv:1});
-     X.put(hull(way.at,size,[...range(3,cuff-.05,Math.max(cuff-.03,tE-.05)),...range(5,tE-.02,tE+.07),...range(7,tE+.11,.985)],16,pole,{bone}),{map:F_ARM});
+     X.put(hull(way.at,size,[...range(3,cuff-.05,Math.max(cuff-.03,tE-.05)),...range(5,tE-.02,tE+.07),...range(7,tE+.11,.985)],16,pole,{bone}),{map:F_ARM,haut:[0,1]});
      grips(M,{s,b:i0+2,skin,A,K,at:grip.position,Wr,tops:o.pose==='hoch',drops:o.pose==='tief',slim:arm,long,nude})}
     arms.push({s,sx,ry,rz,hx,wy,wz,ua,la,grip,rest:[Sh,E,Wr],pole});
     yield;dense=dicht;
@@ -176,9 +178,9 @@ const schritte=function*(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})
     lie(th,Hp.x,Hp.y,Hp.z,Kn.x,Kn.y,Kn.z,_n0.set(0,1,.5));lie(sh,Kn.x,Kn.y,Kn.z,An.x,An.y,An.z,FRONT);ft.position.set(An.x,An.y-.052,An.z+.076);
     const lw=leg*(1+.08*m),lm=Math.sqrt(leg)*(1+.03*m),calf=lm*(1+.13*m),quad=lw*(1+.06*m),up=new V3(Hp.x*.92,Hp.y-.012,Hp.z-.052),run=bent([up,Hp,Kn,An,new V3(An.x,An.y-.03,An.z+.004)],.06),L=run.L,tH=run.len[1]/L,tK=run.len[2]/L,tA=run.len[3]/L,T1=q=>mix(tH,tK,q),T2=q=>mix(tK,tA,q),hem=T1(baggy||plain?.72:.66),sock=T2(Math.min(top,1.2)),
      girth=curve([[0,.05*lw,.056*lw,.07*lw],[tH,.0905*lw,.095*lw,.1*lw],[T1(.22),.092*lw,.096*quad,.0985*lw],[T1(.5),.0845*lw,.091*quad,.086*lw],[T1(.8),.0685*lm,.0715*quad,.0665*lm],[T1(.93),.0615*lm,.0635*lm,.0585*lm],[tK,.0585*lm,.0615*lm,.0535*lm],[T2(.09),.0565*lm,.054*lm,.0545*lm],[T2(.28),.0605*calf,.0465*lm,.0775*calf],[T2(.5),.0535*calf,.0415*lm,.0665*calf],[T2(.72),.04*lm,.036*lm,.046*lm],[T2(.9),.0345*lm,.0345*lm,.039*lm],[tA,.036*lm,.039*lm,.041*lm],[1,.034*lm,.039*lm,.037*lm]]),
-     puff=t=>t<hem?(baggy||plain?1.06:1.03):t>sock?1.04:1;
+     LV=(a,b)=>o.beine?null:[a,b].map(t=>t<tK?.5*(t-tH)/(tK-tH)*.9+.05:.5+.5*(t-tK)/(tA-tK)*.95),puff=t=>t<hem?(baggy||plain?1.06:1.03):t>sock?1.04:1;
     X.put(hull(run.at,t=>girth(t).map(q=>q*puff(t)),[...range(8,0,hem-.0015),hem+.0005,...range(3,hem+.02,T1(.88)),...range(6,T1(.93),T2(.1)),...(sock<1?[...range(6,T2(.16),sock-.002),sock,...range(5,sock+.02,1)]:range(12,T2(.16),1))],20,_n0.set(0,.35,1).clone(),{v:t=>t<tK?.5*(t-tH)/(tK-tH)*.9+.05:.5+.5*(t-tK)/(tA-tK)*.95,
-      bone:t=>{const d=t*L;return d<(run.len[1]+run.len[2])/2?[0,i0+3,smooth(d,run.len[1]-.06,run.len[1]+.06)]:d<(run.len[2]+run.len[3])/2?[i0+3,i0+4,smooth(d,run.len[2]-.07,run.len[2]+.07)]:[i0+4,i0+5,smooth(d,run.len[3]-.035,run.len[3]+.02)]}}),{map:o.beine?[F_LEG[0]+(s>0?0:64),0,64,256]:F_LEG});
+      bone:t=>{const d=t*L;return d<(run.len[1]+run.len[2])/2?[0,i0+3,smooth(d,run.len[1]-.06,run.len[1]+.06)]:d<(run.len[2]+run.len[3])/2?[i0+3,i0+4,smooth(d,run.len[2]-.07,run.len[2]+.07)]:[i0+4,i0+5,smooth(d,run.len[3]-.035,run.len[3]+.02)]}}),{map:o.beine?[F_LEG[0]+(s>0?0:64),0,64,256]:F_LEG,haut:LV(hem,sock)});
     if(!bare)shoe(M,i0+5,s,shoeC,A,K,ft.position,o.schuh==='basis');
     // Kurbel mit Pedal, liegt im Ursprung ihres Knochens
     cr.position.set(s*.066,BB,0);const cm=new T.Matrix4().makeTranslation(s*.066,BB,0);M.put(pipe([[0,0,0],[s*.004,.17,0]],t=>.0125-.003*t,1,8),{c:0x2a2e33,f:[.3,.6,1],b:i0+6},cm);M.put(new T.CylinderGeometry(.006,.006,.05,8).rotateZ(PI/2).translate(s*.024,.17,0),{c:0xc9ced1,f:CHROME,b:i0+6},cm);
@@ -200,7 +202,7 @@ const schritte=function*(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})
   const _hp=new V3(),_qh=new T.Quaternion(),_h=new V3(),_n=new V3(),_o=new V3(),_x=new V3(),_y=new V3(),_z=new V3(),_mm=new T.Matrix4(),_qa=new T.Quaternion(),_q0=new T.Quaternion(),
    facing=(q,y,z)=>{_y.set(...y).normalize();_z.set(...z).addScaledVector(_y,-_y.dot(_z.set(...z))).normalize();return q.setFromRotationMatrix(_mm.makeBasis(_x.crossVectors(_y,_z),_y,_z))};
   const wakeUp=()=>{const mat=paintM();for(const a of arms){const H=new T.Group();for(const[n,G]of Object.entries(freeHand(a.s,{skin,K,A,long,nude}))){const q=a[n]=new T.Mesh(G,mat);q.castShadow=true;H.add(q)}H.scale.setScalar(1.12*(W?.92:1));a.H=H;B.add(H)}};
-  const rest=()=>{free=false;clear();if(pipe_)pipe_.visible=true;hips.rotation.x=lean*.4;nod(lean);hd.rotation.set(.1+lean*.15,0,0);for(const a of arms){const[S,E,H]=a.rest;lie(a.ua,S.x,S.y,S.z,E.x,E.y,E.z,a.pole);lie(a.la,E.x,E.y,E.z,H.x,H.y,H.z,a.pole);a.grip.scale.setScalar(1);a.grip.position.set(a.hx,hand[1],hand[2]);if(a.H)a.H.visible=false}};
+  const rest=()=>{free=false;clear();bike.nimm?.(false);if(pipe_)pipe_.visible=true;hips.rotation.x=lean*.4;nod(lean);hd.rotation.set(.1+lean*.15,0,0);for(const a of arms){const[S,E,H]=a.rest;lie(a.ua,S.x,S.y,S.z,E.x,E.y,E.z,a.pole);lie(a.la,E.x,E.y,E.z,H.x,H.y,H.z,a.pole);a.grip.scale.setScalar(1);a.grip.position.set(a.hx,hand[1],hand[2]);if(a.H)a.H.visible=false}};
   const hush=()=>{mood=next='';if(free)rest()};
   const act=dt=>{const E=EMOTES[mood];mt+=dt;if(mt<0)return;
     if(mt>=E.len){mood=next;next='';mt=0;if(!mood)hush();return}
@@ -216,9 +218,10 @@ const schritte=function*(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})
       _o.addScaledVector(_n,-_o.dot(_n)).normalize();const be=Math.sqrt(Math.max(.0004,UA*UA-d*d/4)),ex=(a.sx+_h.x)/2+_o.x*be,ey=(sy+_h.y)/2+_o.y*be,ez=(sz+_h.z)/2+_o.z*be;
       lie(a.ua,a.sx,sy,sz,ex,ey,ez,_o);lie(a.la,ex,ey,ez,_h.x,_h.y,_h.z,_o);
       const off=!!p&&v>.02,flat=off&&v>.8&&!p.fist;a.grip.scale.setScalar(off?1e-4:1);if(off)a.grip.position.copy(_h);else a.grip.position.set(a.hx,hand[1],hand[2]);a.H.visible=off;a.H.position.copy(_h);a.H.quaternion.copy(_q0);
-      a.open.visible=flat;a.fist.visible=!flat;a.up.visible=!!p?.thumb&&v>.35;const n=p?.prop||'';if(n&&!a.held?.[n])a.H.add((a.held??={})[n]=props[n]());for(const q in a.held)a.held[q].visible=q===n}
+      a.open.visible=flat;a.fist.visible=!flat;a.up.visible=!!p?.thumb&&v>.35;const n=p?.prop||'';if(n&&!a.held?.[n])a.H.add((a.held??={})[n]=props[n](n==='flasche'&&o.flasche&&o.flasche!=='ohne'?{c:o.flasche==='thermo'?0xb9c2c7:accent,cap:o.flasche==='thermo'?0x101214:jersey}:{}));for(const q in a.held)a.held[q].visible=q===n;if(E.halter&&a.s<0)bike.nimm?.(n==='flasche')}
     if(fx&&fx.of!==E.fx)clear();if(E.fx){if(!fx){fx={of:E.fx,o:E.fx.make(koerper)};B.add(fx.o)}E.fx.step(fx.o,mt,w,arms.map(a=>a.H.position),hd,koerper)}};
-  return{g,own:bike.own,hush,get busy(){return mood},
+  return{g,own:bike.own,hush,get busy(){return mood},get zeigt(){return!!mood&&!EMOTES[mood].still}, // zeigt: ein Emote, zu dem die Kamera schwenkt. Trinken gehört nicht dazu
+   trinkt(wait=0){if(!bare)this.emote(o.flasche&&o.flasche!=='ohne'?'trinken':'trinkenTasche',wait)}, // mit Flasche am Rad aus dem Halter, sonst aus der Rückentasche
    emote(name,wait=0){if(!EMOTES[name])return;if(mood&&mt>0){next=name;mt=Math.max(mt,EMOTES[mood].len-.48)}else{mood=name;mt=-wait}}, // läuft schon eines, wird es zu Ende geführt und das neue schließt an
    step(dt,v,cad){if(mood)act(dt);ph+=cad/60*TAU*dt;for(const w of wheels)w.rotation.x+=v*dt/(AXLE*kw);b.rotation.z=Math.sin(ph)*.016;
     for(const l of legs){const a=ph+(l.s>0?PI:0),py=BB+Math.cos(a)*.17,pz=Math.sin(a)*.17,tip=.13+Math.sin(a+.6)*.18,c=Math.cos(tip),n=Math.sin(tip),fy=py+.04,fz=pz-.03,
@@ -375,14 +378,16 @@ const buildBike=(b,{accent,jersey,frame,hy,k,o,J,A})=>{ // alles in den Maßen f
   put(new T.TorusGeometry(.085,.006,6,36).rotateY(ax),chr,.045,.28,0);put(new T.TorusGeometry(.066,.004,5,30).rotateY(ax),chr,.04,.28,0);for(let i=0;i<4;i++)put(new T.CylinderGeometry(.005,.008,.075,6).translate(0,.042,0).rotateX(i*ax+.4),{c:0x2a2e33,f:[.3,.6,1]},.045,.28,0);
   for(const[r,x]of[[.05,.034],[.04,.042],[.03,.05]])put(new T.CylinderGeometry(r,r,.005,22).rotateZ(ax),{c:0x8d9498,f:[.4,.85,.9]},x,.34,-.5);tube(.004,rub,.047,.365,0,.045,.382,-.5);tube(.004,rub,.047,.195,0,.047,.24,-.48);put(pipe([[.055,.33,-.5],[.056,.285,-.505],[.05,.235,-.48]],.007,6,6),car);
   // Flaschen im Halter
-  if(o.flasche!=='ohne'){const th=o.flasche==='thermo',bottle=(c,cap,y,z,rot)=>{const m=new T.Matrix4().makeRotationX(rot).setPosition(0,y,z),L=(p,q)=>X.put(new T.LatheGeometry(p.map(p=>new T.Vector2(...p)),16),q,m);L([[0,-.088],[.033,-.088],[.0355,-.082],[.0355,.0],[.032,.008],[.032,.022],[.0355,.03],[.0355,.05],[.03,.064]],c);L([[.031,.062],[.024,.074],[.011,.08],[.011,.098],[0,.1]],cap);for(const y of[-.05,.015])X.put(new T.TorusGeometry(.0365,.0035,5,18).rotateX(ax).translate(0,y,0),car,m)};
+  let flasche=null,flascheG=null; // Punkte der vorderen Flasche, damit sie beim Trinken aus dem Halter verschwinden kann
+  if(o.flasche!=='ohne'){const th=o.flasche==='thermo',bottle=(c,cap,y,z,rot)=>{const m=new T.Matrix4().makeRotationX(rot).setPosition(0,y,z),L=(p,q)=>X.put(new T.LatheGeometry(p.map(p=>new T.Vector2(...p)),16),q,m);const n0=X.punkte;L([[0,-.088],[.033,-.088],[.0355,-.082],[.0355,.0],[.032,.008],[.032,.022],[.0355,.03],[.0355,.05],[.03,.064]],c);L([[.031,.062],[.024,.074],[.011,.08],[.011,.098],[0,.1]],cap);flasche??=[n0,X.punkte];for(const y of[-.05,.015])X.put(new T.TorusGeometry(.0365,.0035,5,18).rotateX(ax).translate(0,y,0),car,m)};
    bottle(th?{c:0xb9c2c7,f:[.28,.9,1]}:{c:accent,f:[.4,0,.5]},th?rub:{c:jersey,f:[.5,0,.5]},.5,.217,.673);if(o.flasche==='zwei'&&(!own||own.bottle))bottle({c:jersey,f:[.4,0,.5]},{c:accent,f:[.5,0,.5]},.565,-.052,-.3)}
   // Anhängsel am Rad
   if(o.deko==='tasche'){X.put(new T.CapsuleGeometry(.042,.075,6,14),{c:0x23272b},new T.Matrix4().makeRotationX(1.15).multiply(new T.Matrix4().makeScale(.8,1,1)).setPosition(0,hy-.115,-.31));tube(.006,{c:accent},-.034,hy-.09,-.33,.034,hy-.09,-.33)}
   if(o.deko==='wimpel'){tube(.004,{c:0xe8e8e4},.03,.36,-.52,.06,1.32,-.66);const q=new T.Shape();q.moveTo(0,0);q.lineTo(0,.17);q.lineTo(-.27,.085);put(new T.ShapeGeometry(q).rotateY(-ax),{c:accent},.058,1.14,-.65)}
   if(o.deko==='ente'){const y={c:0xffd12e,f:[.35,0,.45]},m=new T.Matrix4().makeScale(1.25,1.25,1.25).setPosition(0,.983,.462),d=(g,c,x,Y,z)=>X.put(g.translate(x,Y,z),c,m);d(ball(.036,.028,.045,16),y,0,.026,0);d(new T.SphereGeometry(.024,14,10),y,0,.066,.02);d(new T.ConeGeometry(.012,.026,10).rotateX(ax).scale(1.3,.6,1),{c:0xf08020},0,.062,.05);d(new T.ConeGeometry(.013,.03,8).rotateX(-.9),y,0,.042,-.045);for(const s of[-1,1])d(new T.SphereGeometry(.0038,6,5),{c:0x101010},s*.011,.074,.04)}
-  const hang=(K,m)=>{const q=new T.Mesh(fit(K.done()),m);q.castShadow=true;b.add(q)};hang(X,paintM());if(Xl&&!Xl.empty)hang(Xl,std(o.lack==='carbon'?new T.Color(0xffffff).lerp(new T.Color(frame),.25):frame,{roughness:.24,metalness:.25,envMapIntensity:1,...LACQUER[o.lack]}));if(Xb)hang(Xb,std(0xffffff,{roughness:o.band==='gel'?.7:.9,...TAPE[o.band](css(o.tape||0x101214),A)}));
-  return{wheels,fit,own}};
+  const hang=(K,m)=>{const q=new T.Mesh(fit(K.done()),m);q.castShadow=true;b.add(q);return q};flascheG=hang(X,paintM()).geometry;if(Xl&&!Xl.empty)hang(Xl,std(o.lack==='carbon'?new T.Color(0xffffff).lerp(new T.Color(frame),.25):frame,{roughness:.24,metalness:.25,envMapIntensity:1,...LACQUER[o.lack]}));if(Xb)hang(Xb,std(0xffffff,{roughness:o.band==='gel'?.7:.9,...TAPE[o.band](css(o.tape||0x101214),A)}));
+  let weg=null;const nimm=flasche&&(an=>{if(an===!!weg)return;const p=flascheG.attributes.position,a=p.array,[i,j]=[flasche[0]*3,flasche[1]*3];if(an){weg=a.slice(i,j);for(let n=i;n<j;n++)a[n]=weg[n%3]}else{a.set(weg,i);weg=null}p.needsUpdate=true});
+  return{wheels,fit,own,nimm}};
 /* Gibt alles frei, was ein Fahrer auf der Grafikkarte belegt. Trikotgrafiken, Band- und Lackmuster gehören allen und bleiben */
 const drop=g=>g.traverse(q=>{if(!q.isMesh||q.material===tailM)return;q.geometry.dispose();if(q.material.map?.userData.own)q.material.map.dispose();q.material.dispose();q.skeleton?.dispose()});
 return{rider,tailM,drop}};

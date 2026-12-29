@@ -514,9 +514,10 @@ body.garage #hud{visibility:hidden}
 <script src="eastereggs.js?v=20270102b"></script>
 <script src="aufgaben.js?v=20270102b"></script>
 <script src="jochen.js?v=20270103a"></script>
-<script src="emotes.js?v=20270102b"></script>
+<script src="emotes.js?v=20270104a"></script>
+<script src="wetter.js?v=20270104a"></script>
 <script src="raeder.js?v=20270103a"></script>
-<script src="fahrer.js?v=20270103a"></script>
+<script src="fahrer.js?v=20270104a"></script>
 <script src="radladen.js?v=20270102b"></script>
 <script src="album.js?v=20270102b"></script>
 <script src="publikum.js?v=20270102b"></script>
@@ -532,13 +533,13 @@ body.garage #hud{visibility:hidden}
 <script src="insel.js?v=20270102b"></script>
 <script src="geist.js?v=20270102b"></script>
 <script src="abschnittsgeist.js?v=20270102b"></script>
-<script src="stammfahrer.js?v=20270102b"></script>
+<script src="stammfahrer.js?v=20270104a"></script>
 <script src="powerups.js?v=20270102b"></script>
 <script src="formkurve.js?v=20270102b"></script>
 <script src="leistungskurve.js?v=20270102b"></script>
 <script src="loeschen.js?v=20270102b"></script>
 <script src="karriere.js?v=20270103a"></script>
-<script src="ereignisse.js?v=20270102b"></script>
+<script src="ereignisse.js?v=20270104a"></script>
 <script src="treffen.js?v=20270102b"></script>
 <script src="freunde.js?v=20270103a"></script>
 <script src="workouts.js?v=20270102b"></script>
@@ -561,8 +562,9 @@ const smooth=(v,a,b)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
 let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
 
 /* ================= Einstellungen und Fahrzustand ================= */
-const cfg={kg:75,bike:9,real:50,watt:180,best:0,bests:{},tour:'ring',ftp:200,geist:true,geistWahl:'auto',geister:{},zeit:'tag',wetter:'heiter',ton:true,laut:60,emoCam:true,sprints:true,wettkampf:true,trikots:true,events:true,powerups:true,kraftzeiten:{},jochen:true,wachsen:true,gruppe:'',gruppeN:0,grafik:'mittel'};
+const cfg={kg:75,bike:9,real:50,watt:180,best:0,bests:{},tour:'ring',ftp:200,geist:true,geistWahl:'auto',geister:{},zeit:'wechsel',wetter:'wechsel',tagJetzt:'tag',tagAlt:false,ton:true,laut:60,emoCam:true,sprints:true,wettkampf:true,trikots:true,events:true,powerups:true,kraftzeiten:{},jochen:true,wachsen:true,gruppe:'',gruppeN:0,grafik:'mittel'};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem(accounts.key('inselrunde'))||'{}'))}catch{}
+if(cfg.himmel!==2){if(cfg.zeit==='tag')cfg.zeit='wechsel';if(cfg.wetter==='heiter')cfg.wetter='wechsel';cfg.himmel=2} // früher war immer heiterer Mittag voreingestellt, jetzt wechselt beides
 /* Fahrer und Rad. Jede Auswahl: [Name, kg, Änderung der Luftwiderstandsfläche cdA in m², Rollwiderstand (nur Reifen)].
    Alle Werte sind Richtwerte für einen Fahrer mit 180 cm und 75 kg. „basis“ ist die Grundausstattung: Damit fängt jeder an, alles andere kostet etwas */
 const PARTS={
@@ -1284,7 +1286,12 @@ let paintSky;{const q=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
  c=mix(c,hz,dunst*smoothstep(.36,.03,n.y)); // bei kurzer Sicht verschwinden Berge im Dunst statt vor blauem Himmel
  gl_FragColor=vec4(mix(c,hz,murk*smoothstep(1.3,.1,n.y)),1.);}`}));
  const s=new T.Scene(),cam=new T.Camera(),g=new T.PMREMGenerator(R);let env=null;s.add(q);
- paintSky=mirror=>{R.setRenderTarget(skyRT);R.render(s,cam);R.setRenderTarget(null);if(mirror&&Fein.detail){env=g.fromEquirectangular(skyRT.texture,env);S.environment=env.texture}else if(!Fein.detail)S.environment=null};paintSky(true)}
+ paintSky=mirror=>{R.setRenderTarget(skyRT);R.render(s,cam);R.setRenderTarget(null);if(mirror&&Fein.detail){env=g.fromEquirectangular(skyRT.texture,env);S.environment=env.texture}else if(!Fein.detail)S.environment=null};
+ // Beim Wetterwechsel wird der Himmel in acht Streifen gemalt, je Bild einer. Das Spiegelbild folgt nach dem letzten
+ const TEILE=8;let offen=0,spiegel=false;paintSky.sanft=m=>{offen=TEILE;spiegel=m};
+ paintSky.weiter=()=>{if(!offen)return;const h=skyRT.height/TEILE,c=skyRT.scissor.clone();skyRT.scissor.set(0,--offen*h,skyRT.width,h);skyRT.scissorTest=true;R.setRenderTarget(skyRT);R.render(s,cam);R.setRenderTarget(null);skyRT.scissorTest=false;skyRT.scissor.copy(c);
+  if(!offen&&spiegel&&Fein.detail){env=g.fromEquirectangular(skyRT.texture,env);S.environment=env.texture}};
+ Object.defineProperty(paintSky,'offen',{get:()=>offen});paintSky(true)}
 const EQ='vec3 skyAt(vec3 n){return texture2D(sk,vec2(atan(n.z,n.x)/6.2831853+.5,asin(clamp(n.y,-1.,1.))/3.14159265+.5)).rgb;}';
 const sky=new T.Mesh(new T.SphereGeometry(5000,48,24),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{sk:{value:skyRT.texture}},
  vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -2057,7 +2064,8 @@ const loft=(sec,f,seg=22,R_=18)=>{ // Querschnitte entlang der Wirbelsäule: [y,
 const{EMOTES,REPLY,props:things}=self.emotes({T,PI,clamp,mix,smooth,std,tex,paint});
 /* Fahrer und Räder liegen in fahrer.js */
 const finest=self.raeder?.({T,std,canvas:paint}); // besondere Räder
-const{rider,tailM,drop}=self.fahrer({finest,T,V3,PI,clamp,mix,smooth,rnd,std,ANI,EMOTES,props:things,trikots,tex,paint,wrapDot});
+const schweiss={value:0}; // wie nass die Haut aller Fahrer glänzt, siehe wetter.js
+const{rider,tailM,drop}=self.fahrer({schweiss,finest,T,V3,PI,clamp,mix,smooth,rnd,std,ANI,EMOTES,props:things,trikots,tex,paint,wrapDot});
 let worn={},changing=false; // worn: Trikot, das du gerade in der Rundfahrt oder nach einer Wertung trägst; changing: in Garage und Shop trägst du dein eigenes
 let trial={}; // was im Shop gerade nur anprobiert wird
 const colourOf=f=>!konto.owns('farbe:kleidung')&&trikots.stock(f.muster)||[f.cJersey,f.cAccent]; // Trikots kommen in ihren Farben ab Werk, bis dir alle Farben gehören
@@ -2292,7 +2300,7 @@ jubilate=saved=>new Promise(done=>{
 const rollOut=dt=>{if(!me.busy)return jubel.end();jubel.v*=Math.exp(-dt*.12);if(closed||(ride.d+(way.off||0))/STEP<N-4)ride.d+=jubel.v*dt; // die Aufzeichnung ist schon gespeichert
   for(const b of BOTS)if(seen(b)){b.d+=b.v*dt;b.r.step(dt,b.v,b.v<1?0:82)}};
 /* Während des eigenen Emotes schwenkt die Kamera um den Fahrer herum nach vorn */
-const faceMe=(dt,p)=>{const on=me.busy&&cfg.emoCam&&!self.turnOpen&&!still,cutTo=cam===2&&me.busy;faceCam=cutTo?+!!on:clamp(faceCam+(on?dt:-dt)/.8,0,cam===2?0:1);
+const faceMe=(dt,p)=>{const on=me.zeigt&&cfg.emoCam&&!self.turnOpen&&!still,cutTo=cam===2&&me.zeigt;faceCam=cutTo?+!!on:clamp(faceCam+(on?dt:-dt)/.8,0,cam===2?0:1);
  if(cutTo&&!on){at(ride.d-6.2,want);want.x-=Rt.z*2;want.z+=Rt.x*2;want.y+=2.35;wl.copy(p);wl.y+=1.2;return} // Ich-Sicht ohne Schwenk: kurz von hinten
  if(!faceCam)return;for(const b of BOTS)if(b.r.g.visible&&b.r.g.position.distanceTo(eye)<2.9)b.r.g.visible=false; // wer direkt vor der Kamera fährt, würde den Fahrer verdecken
  const q=smooth(faceCam,0,1),head=Math.atan2(Rt.x,Rt.z),dx=want.x-p.x,dz=want.z-p.z;let rel=(Math.atan2(dx,dz)-head+PI*4.75)%(2*PI)-PI*.75;if(cam===2)rel=.5;if(jubel&&rel>0)rel-=2*PI; // Zieljubel von rechts, dort schwingt die Faust; -135° bis 225°, damit der Weg nie durch den Fahrer führt
@@ -2458,41 +2466,48 @@ const TIMES={
  tag:{sun:[-.6,.62,.5],ray:[1,.79,.51],power:3.6,sky:[.52,.72,1],soil:[.153,.144,.045],fill:1.5,haze:[HAZE.r,HAZE.g,HAZE.b],mid:[.22,.47,.82],zen:[.07,.21,.55],lit:[1.25,1.2,1.12],dark:[.5,.58,.7],far:[.3,.44,.58],glow:[1,.78,.5],disc:14,stars:0,day:[1,1,1],night:0,expo:.92},
  abend:{sun:[-.88,.15,-.36],ray:[1,.42,.16],power:3.6,sky:[.72,.60,.80],soil:[.36,.26,.2],fill:1.5,haze:[.86,.36,.16],mid:[.40,.30,.46],zen:[.08,.11,.32],lit:[1.35,.62,.36],dark:[.32,.24,.36],far:[.26,.18,.28],glow:[1.5,.55,.16],disc:12,stars:0,day:[.58,.44,.42],night:.35,expo:1},
  nacht:{sun:[.42,.5,-.62],ray:[.42,.55,1],power:.85,sky:[.24,.34,.66],soil:[.06,.07,.1],fill:1,haze:[.022,.036,.072],mid:[.012,.024,.062],zen:[.004,.008,.026],lit:[.085,.105,.16],dark:[.014,.02,.04],far:[.008,.013,.026],glow:[.10,.13,.2],disc:4,stars:1,day:[.055,.075,.12],night:1,expo:1.12}};
-/* Wetter: Anteil der direkten Sonne, Streulicht, Bewölkung (kleiner heißt mehr), Grauwert, Sichtweite */
+/* Wetter: Anteil der direkten Sonne, Streulicht, Bewölkung (kleiner heißt mehr), Grauwert, Sichtweite. snow: Was fällt, fällt als Schnee, auch unterhalb der Schneegrenze. heat: flirrende Hitze.
+   Welche Lage wo vorkommt, steht in wetter.js */
 const SKIES={
- heiter:{sun:1,fill:1,cover:.5,grey:0,murk:0,fog:[140,4300],rain:0,wet:0,dim:1},
- wolken:{sun:.34,fill:1.18,cover:.3,grey:.55,murk:.12,fog:[110,3300],rain:0,wet:0,dim:.84},
- regen:{sun:.1,fill:1.0,cover:.14,grey:.85,murk:.5,fog:[30,1500],rain:1,wet:1,dim:.58},
- nebel:{sun:.16,fill:1.1,cover:.3,grey:.8,murk:1,fog:[8,340],rain:0,wet:.35,dim:.86}};
+ heiter:{sun:1,fill:1,cover:.5,grey:0,murk:0,fog:[140,4300],rain:0,wet:0,dim:1,snow:0,heat:0},
+ wolken:{sun:.34,fill:1.18,cover:.3,grey:.55,murk:.12,fog:[110,3300],rain:0,wet:0,dim:.84,snow:0,heat:0},
+ regen:{sun:.1,fill:1.0,cover:.14,grey:.85,murk:.5,fog:[30,1500],rain:1,wet:1,dim:.58,snow:0,heat:0},
+ niesel:{sun:.22,fill:1.12,cover:.2,grey:.72,murk:.38,fog:[50,2100],rain:.38,wet:.6,dim:.74,snow:0,heat:0},
+ nebel:{sun:.16,fill:1.1,cover:.3,grey:.8,murk:1,fog:[8,340],rain:0,wet:.35,dim:.86,snow:0,heat:0},
+ dunst:{sun:.6,fill:1.12,cover:.42,grey:.38,murk:.9,fog:[15,620],rain:0,wet:.15,dim:.95,snow:0,heat:0},
+ schnee:{sun:.2,fill:1.2,cover:.14,grey:.82,murk:.8,fog:[18,900],rain:1,wet:.12,dim:.84,snow:1,heat:0},
+ hitze:{sun:1.5,fill:1.2,cover:.74,grey:0,murk:.1,fog:[110,3600],rain:0,wet:0,dim:1,snow:0,heat:1}};
 const rain=(()=>{const n=2600,p=new Float32Array(n*6),e=new Float32Array(n*2);for(let i=0;i<n;i++){const a=[Math.random(),Math.random(),Math.random()];p.set(a,i*6);p.set(a,i*6+3);e[i*2+1]=1}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('e',new T.BufferAttribute(e,1));
  const m=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:clock_,k:{value:0},c:{value:new T.Color()}},
   vertexShader:'attribute float e;uniform float t;varying float a;void main(){vec3 B=vec3(26.,15.,26.),q=(fract(position+vec3(t*.06,-t*.75,t*.03)-cameraPosition/B)-.5)*B;a=smoothstep(13.,5.,length(q.xz))*smoothstep(.6,2.2,length(q));q+=e*vec3(-.045,.5,-.022);gl_Position=projectionMatrix*viewMatrix*vec4(q+cameraPosition,1.);}',
   fragmentShader:'uniform float k;uniform vec3 c;varying float a;void main(){gl_FragColor=vec4(c,a*k*.5);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'});
  const l=new T.LineSegments(g,m);l.frustumCulled=false;l.visible=false;S.add(l);return l})();
-const flakes=(()=>{const n=2200,p=new Float32Array(n*3);for(let i=0;i<n*3;i++)p[i]=Math.random();const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));
+const flakes=(()=>{const n=3600,p=new Float32Array(n*3);for(let i=0;i<n*3;i++)p[i]=Math.random();const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));
  const m=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:clock_,k:{value:0},px:{value:1},c:{value:new T.Color(1,1,1)}},
-  vertexShader:'uniform float t,k,px;varying float a;void main(){vec3 B=vec3(30.,16.,30.),q=(fract(position+vec3(t*.03+sin(t*.7+position.y*40.)*.012,-t*(.075+.05*position.x),t*.018+cos(t*.6+position.x*50.)*.012)-cameraPosition/B)-.5)*B;a=smoothstep(15.,8.,length(q.xz))*smoothstep(1.,2.6,length(q))*step(fract(position.z*91.7),k);gl_Position=projectionMatrix*viewMatrix*vec4(q+cameraPosition,1.);gl_PointSize=clamp(px*(.022+.025*fract(position.x*37.))/gl_Position.w,1.5,px*.012);}',
+  vertexShader:'uniform float t,k,px;varying float a;void main(){vec3 B=vec3(30.,16.,30.),q=(fract(position+vec3(t*.03+sin(t*.7+position.y*40.)*.012,-t*(.075+.05*position.x),t*.018+cos(t*.6+position.x*50.)*.012)-cameraPosition/B)-.5)*B;a=smoothstep(15.,8.,length(q.xz))*smoothstep(1.,2.6,length(q))*step(fract(position.z*91.7),k);gl_Position=projectionMatrix*viewMatrix*vec4(q+cameraPosition,1.);gl_PointSize=clamp(px*(.026+.03*fract(position.x*37.))/gl_Position.w,1.8,px*.014);}',
   fragmentShader:'uniform vec3 c;varying float a;void main(){float r=length(gl_PointCoord-.5);float o=a*smoothstep(.5,.12,r)*.9;if(o<.02)discard;gl_FragColor=vec4(c,o);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'});
  const l=new T.Points(g,m);l.frustumCulled=false;l.visible=false;S.add(l);return l})();
-let snowNow=0;const snowfall=e=>{snowNow=snowy(e.x,e.z,e.y);const k=snowNow*(airNow?.cover<.2?1:airNow?.grey>.4?.7:.4),u=flakes.material.uniforms;flakes.visible=k>.02;u.k.value=k;u.px.value=R.domElement.height*1.2; // oben schneit es immer ein wenig, bei Regen kräftig
+let snowNow=0;const snowfall=e=>{const oben=snowy(e.x,e.z,e.y),falls=(airNow?.snow||0)*drops;snowNow=Math.max(oben,airNow?.snow||0);const k=Math.max(falls,oben*(airNow?.cover<.2?1:airNow?.grey>.4?.6:airNow?.grey>.2?.3:.12)),u=flakes.material.uniforms;flakes.visible=k>.02;u.k.value=k;u.px.value=R.domElement.height*1.2; // oben schneit es fast immer ein wenig, bei Regen kräftig. snowNow: so viel vom Niederschlag ist Schnee
  rain.visible=drops>.02&&snowNow<.98;rain.material.uniforms.k.value=drops*(1-snowNow)};
 const tar=new Set();S.traverse(q=>{if(q.isMesh&&q.material.map===roadT)tar.add(q.material)});
 const lamp=new T.SpotLight(0xffefcf,0,70,.42,.55,1.1); // Frontlicht, kommt erst nachts in die Szene
 const blendOf=(a,b,k)=>{const o={};for(const n in a)o[n]=Array.isArray(a[n])?a[n].map((v,i)=>mix(v,b[n][i],k)):mix(a[n],b[n],k);return o};
 const lum=c=>c[0]*.3+c[1]*.55+c[2]*.15;
-let airNow=null,timeNow='',drops=0,nightNow=0; // airNow: das gerade sichtbare Wetter, auch mitten im Übergang
+let airNow=null,timeNow='',drops=0,nightNow=0,heat=0; // airNow: das gerade sichtbare Wetter, auch mitten im Übergang
 /* Der Nebel endet spätestens an der eingestellten Sichtweite. Dahinter wird nichts gezeichnet */
 /* Unter Wasser: k zwischen 0 und 1 zieht Dunst und Sichtweite ins Blaugrüne, siehe unterwasser.js */
 const klar=new T.Color(),strahl=new T.Color(),kuehl=new T.Color();let tief=0;const tauchen=(dt,e)=>{const k=meer.frame(dt,e);meer.tor.forEach((p,i)=>sea.tor[i].copy(p));if(!k&&!tief)return;tief=k;fern();HAZE.copy(klar).lerp(meer.farbe,k);S.fog.color.copy(HAZE);sun.color.copy(strahl).lerp(kuehl.setRGB(strahl.r*.5,strahl.g*.88,strahl.b*1.1),k);const f=S.fog;f.near=mix(f.near,2,k);f.far=mix(f.far,meer.WEITE,k);U.fog.value.set(f.near,f.far);if(k>.99)sicht=meer.WEITE;sky.visible=k<.9;S.background=k<.9?null:HAZE};
 let airFog=[140,4300];const fern=()=>{const[a,b]=airFog,W=Fein.weite,f=S.fog;f.far=sicht=Math.min(b,W);f.near=W<b?Math.max(a,W*.3):a;U.fog.value.set(f.near,f.far);U.dunst.value=clamp((3300-sicht)/1500,0,1)};
-const light=(t,w,mirror=true)=>{ // überträgt Tageszeit t und Wetter w auf Licht, Himmel, Meer und Materialien
+const light=(t,w,mirror=true,sanft=false)=>{ // überträgt Tageszeit t und Wetter w auf Licht, Himmel, Meer und Materialien
  const grey=c=>{const l=lum(c)*w.dim;return c.map(v=>mix(v,l*1.02,w.grey)*mix(1,w.dim,.5))},set=(u,c)=>u.value.setRGB(...c),haze=grey(t.haze);if(t.stars)for(let i=0;i<3;i++)haze[i]+=.02*w.murk; // Regen und Nebel bleiben nachts etwas heller, sonst sieht man nichts
+ const heiss=heat=w.heat*(1-t.night);if(heiss){const k=[1.24,1.05,.74];for(let i=0;i<3;i++)haze[i]*=mix(1,k[i],heiss)} // Hitze: Der Dunst wird gelblich, der Himmel blasser, das Licht greller
+ const blass=c=>c.map((v,i)=>mix(v,haze[i],.3*heiss));
 
  SUN.set(...t.sun).normalize();HAZE.setRGB(...haze);klar.copy(HAZE);S.fog.color.copy(HAZE);airFog=w.fog;fern();
- set(U.mid,grey(t.mid));set(U.zen,grey(t.zen));set(U.lit,grey(t.lit).map(v=>v*mix(1,.62,w.grey)));set(U.dark,grey(t.dark));set(U.far,grey(t.far));set(U.glow,t.glow.map(v=>v*w.sun));set(U.ray,t.ray.map(v=>v*w.sun*Math.min(1,t.power/3)));set(U.day,t.day.map(v=>v*mix(1,w.dim,.7)));
+ set(U.mid,blass(grey(t.mid)));set(U.zen,blass(grey(t.zen)));set(U.lit,grey(t.lit).map(v=>v*mix(1,.62,w.grey)));set(U.dark,grey(t.dark));set(U.far,grey(t.far));set(U.glow,t.glow.map(v=>v*w.sun));set(U.ray,t.ray.map(v=>v*w.sun*Math.min(1,t.power/3)));set(U.day,t.day.map(v=>v*mix(1,w.dim,.7)));
  U.cover.value=w.cover;U.murk.value=w.murk;U.disc.value=t.disc*Math.max(0,w.sun*1.2-.2);U.stars.value=t.stars*Math.max(0,1-w.grey*1.6);
- sun.color.setRGB(...t.ray);strahl.copy(sun.color);sun.intensity=t.power*w.sun;sun.sky.color.setRGB(...mix3(t.sky,w.grey*.7));sun.sky.groundColor.setRGB(...t.soil);sun.sky.intensity=t.fill*w.fill;R.toneMappingExposure=t.expo;
+ sun.color.setRGB(...t.ray);strahl.copy(sun.color);sun.intensity=t.power*w.sun;sun.sky.color.setRGB(...mix3(t.sky,w.grey*.7));sun.sky.groundColor.setRGB(...t.soil);sun.sky.intensity=t.fill*w.fill;R.toneMappingExposure=t.expo*(1+.16*heiss);
  // Die Bilder der fernen Bäume sind bei Mittagslicht gemalt und werden passend abgetönt
  const D=TIMES.tag,li=(q,s,f)=>q.ray.map((v,i)=>v*q.power*s*.45+q.sky[i]*q.fill*f*.55),base=li(D,1,1),here=li(t,w.sun,w.fill);for(const k in farM)farM[k].color.setRGB(...here.map((v,i)=>v/base[i]));
  const n=nightNow=Math.max(t.night,w.dim<.6?.3:0);for(const m of glowM)m.emissiveIntensity=n*.95;bulbM.visible=poolM.visible=n>.2;poolM.opacity=.42*n;lampM.emissiveIntensity=.7+n*4;beamM.visible=n>.2;tailM.visible=n>.2;finest?.night(n);
@@ -2501,23 +2516,36 @@ const light=(t,w,mirror=true)=>{ // überträgt Tageszeit t und Wetter w auf Lic
  for(const m of tar){m.roughness=mix(.86,.3,w.wet);m.color.setScalar(mix(1,.55,w.wet));m.envMapIntensity=mix(.45,1.1,w.wet)}
  for(const{q}of smoke)q.material.color.set(0xb9b2ae).multiplyScalar(Math.max(.04,lum(t.day)*w.dim));
  drops=w.rain;rain.visible=drops>.02;rain.material.uniforms.k.value=drops;rain.material.uniforms.c.value.setRGB(...haze).multiplyScalar(1.25).addScalar(.03);flakes.material.uniforms.c.value.setRGB(...t.day).multiplyScalar(mix(1,w.dim,.6)*1.1).addScalar(.03);
- paintSky(mirror)};
+ sanft?paintSky.sanft(mirror):paintSky(mirror)};
 const mix3=(c,k)=>{const l=lum(c);return c.map(v=>mix(v,l,k))};
 const showy=()=>{const f={...fit,...trial};return!!finest&&(finest.lit(f.frame)||finest.lit(f.wheel))}; // leuchtende Räder zeigt die Garage bei Nacht
-const timeId=()=>{if(cfg.zeit!=='uhr')return TIMES[cfg.zeit]?cfg.zeit:'tag';const h=new Date().getHours();return h<6||h>=21?'nacht':h<10?'morgen':h<17?'tag':'abend'};
-let turnAt=0,from=null,goalAir='heiter',step_=0; // Wechselhaft: alle paar Minuten neues Wetter mit Übergang
+const timeId=()=>{if(cfg.zeit==='wechsel')return TIMES[cfg.tagJetzt]?cfg.tagJetzt:'tag';if(cfg.zeit!=='uhr')return TIMES[cfg.zeit]?cfg.zeit:'tag';const h=new Date().getHours();return h<6||h>=21?'nacht':h<10?'morgen':h<17?'tag':'abend'};
+let turnAt=0,from=null,goalAir='heiter',step_=0,klimaT=0,fremdT=0; // Wechselhaft: alle paar Minuten neues Wetter mit Übergang, passend zur Gegend
 let forced=null; // Wetter eines Zufallsereignisses, geht vor der eigenen Einstellung
 const blow=id=>{forced=id;from=airNow;turnAt=clock_.value;step_=0};
 const airId=()=>forced?forced:cfg.wetter==='wechsel'?goalAir:SKIES[cfg.wetter]?cfg.wetter:'heiter';
-const applySky=()=>{from=null;turnAt=clock_.value+240+Math.random()*240;timeNow=timeId();airNow=SKIES[airId()];light(TIMES[timeNow],airNow)};
+const klima=p=>self.klima.an(landAt(p.x,p.z).id,snowy(p.x,p.z,p.y),timeId()); // welches Wetter hier wie oft vorkommt
+const applySky=()=>{from=null;if(cfg.wetter==='wechsel'){const k=klima(at(ride.d,new V3()));if(!k[goalAir]||frisch)goalAir=self.klima.wuerfeln(k)}frisch=false;turnAt=clock_.value+self.klima.dauer(airId());timeNow=timeId();airNow=SKIES[airId()];light(TIMES[timeNow],airNow)};
+let frisch=cfg.tagAlt; // die allererste Fahrt beginnt heiter
+/* Die Tageszeit bleibt während einer Fahrt, wie sie ist, und wechselt erst zur nächsten. tagAlt: In diesem Licht bist du schon gefahren */
+const neuerTag=()=>{if(cfg.zeit!=='wechsel'||!cfg.tagAlt)return;cfg.tagJetzt=self.klima.tag(cfg.tagJetzt);cfg.tagAlt=false;save()};
+/* Auf der Startseite: Das Frontlicht gibt es nur nachts, mit ihm brauchen alle Materialien ein anderes Programm. Die werden erst in kleinen Schritten nebenher übersetzt, dann wechselt das Licht ohne Hänger */
+let tagLaeuft=false;const neuerTagSanft=async()=>{if(tagLaeuft||cfg.zeit!=='wechsel'||!cfg.tagAlt)return;tagLaeuft=true;const z=self.klima.tag(cfg.tagJetzt),nacht=TIMES[z].night>.2;
+ if(nacht!==!!lamp.parent&&built_){const l=new Map(),an=j=>j?S.add(lamp,lamp.target):S.remove(lamp,lamp.target);S.traverse(o=>{if(!o.material)return;const k=[o.material].flat().map(m=>m.id)+(o.isInstancedMesh?'i'+!!o.instanceColor:o.isSkinnedMesh?'h':'');if(!l.has(k))l.set(k,o)});
+  const q=[...l.values()];try{while(q.length&&lobby){const t=performance.now();an(nacht);while(q.length&&performance.now()-t<8){const o=q.pop();R.compile({traverse:f=>f(o),traverseVisible(){}},C,S)}an(!nacht);await new Promise(ok=>setTimeout(ok,16))}
+   for(let i=0;i<20&&lobby;i++)await new Promise(ok=>setTimeout(ok,100))}catch(e){leistung.notiere('Material',e)}} // die Grafikkarte übersetzt noch kurz im Hintergrund weiter
+ tagLaeuft=false;if(!lobby||!cfg.tagAlt||cfg.zeit!=='wechsel')return;cfg.tagJetzt=z;cfg.tagAlt=false;save();frisch=true;applySky();dispatchEvent(new Event('neuestageslicht'))};
+const neueFahrt=()=>{neuerTag();frisch=true;applySky()};
 const weather=(dt,e)=>{
- snowfall(e);
+ snowfall(e);paintSky.weiter();
  if(beamM.visible)beam.rotation.y+=dt*.55;
  if(lamp.parent){lamp.position.copy(me.g.position).addScaledVector(Rt,.7);lamp.position.y+=.95;lamp.target.position.copy(me.g.position).addScaledVector(Rt,17)}
  if(timeId()!==timeNow)return applySky();
- if(cfg.wetter==='wechsel'&&!forced&&!from&&clock_.value>turnAt&&!paused){const o=['heiter','wolken','regen','nebel','heiter','wolken'].filter(k=>k!==goalAir);goalAir=o[Math.random()*o.length|0];from=airNow;turnAt=clock_.value;step_=0}
- if(from){const k=smooth(clock_.value,turnAt,turnAt+(cfg.wetter==='wechsel'?30:15)),to=SKIES[airId()],last=k>=1;if(last||clock_.value>turnAt+step_*1.2){step_++;airNow=last?to:blendOf(from,to,k);light(TIMES[timeNow],airNow,last||step_%5===0);if(last){from=null;turnAt=clock_.value+240+Math.random()*240}}}};
-self.skyChanged=applySky;self.ownSky=()=>{forced=null;events?.calm()};
+ if(!cfg.tagAlt&&ride.t>120&&cfg.zeit==='wechsel'){cfg.tagAlt=true;save()}
+ if(cfg.wetter==='wechsel'&&!forced&&!from&&(klimaT+=dt)>2){const k=klima(me.g.position),passt=!!k[goalAir];fremdT=passt?0:fremdT+klimaT;klimaT=0;
+  if(lobby){if(!passt)applySky()}else if(!paused&&(clock_.value>turnAt||fremdT>8)){goalAir=self.klima.wuerfeln(k,goalAir);from=airNow;turnAt=clock_.value;step_=0;fremdT=0}} // in einer anderen Gegend zieht nach ein paar Sekunden deren Wetter auf
+ if(from&&!paintSky.offen){const k=smooth(clock_.value,turnAt,turnAt+(cfg.wetter==='wechsel'&&!forced?30:15)),to=SKIES[airId()],last=k>=1;if(last||clock_.value>turnAt+step_*1.2){step_++;airNow=last?to:blendOf(from,to,k);light(TIMES[timeNow],airNow,last||Fein.detail>1&&step_%8===0,true);if(last){from=null;turnAt=clock_.value+self.klima.dauer(airId())}}}};
+self.skyChanged=applySky;self.neuerTag=neuerTagSanft;self.ownSky=()=>{forced=null;events?.calm()};
 /* Was es an dieser Stelle zu hören gibt: Meeresnähe und das nächste Tier */
 let hearT=9,coast=0,close=null;
 const hear=(dt,w,cad)=>{if((hearT+=dt)>.5){hearT=0;const p=me.g.position;let n=0;for(const r of[40,90,160])for(let i=0;i<8;i++)if(ground(p.x+Math.cos(i*PI/4)*r,p.z+Math.sin(i*PI/4)*r)<.2)n+=r<60?2:1;coast=Math.min(1,n/12);
@@ -2743,8 +2771,10 @@ const tick=dt=>{
   else{want.copy(p).addScaledVector(Rt,.45);want.y+=1.7;at(ride.d+16,wl);wl.y+=1}
   crowdCam+=((pack?.drin&&!lobby?1:0)-crowdCam)*(first?1:Math.min(1,dt*1.5));if(crowdCam>.01&&!lobby&&cam<2){want.y+=(cam?2.2:1.7)*crowdCam;if(!cam)wl.addScaledVector(Rt,-3*crowdCam)} // mitten im Feld schaut die Kamera über die Köpfe
   if(!lobby)faceMe(dt,p);if(paused&&me.busy)me.step(dt,jubel?.v||0,jubel?50:0);
-  const e=first||cam===2?1:1-Math.exp(-dt*7);eye.lerp(want,e);look.lerp(wl,e);first=false;me.g.visible=lobby||cam!==2||!!me.busy;
+  const e=first||cam===2?1:1-Math.exp(-dt*7);eye.lerp(want,e);look.lerp(wl,e);first=false;me.g.visible=lobby||cam!==2||!!me.zeigt;
   spook(dt);
+  hitze.frame(paused?0:dt,{d:ride.d,an:!lobby&&!garage,heat,nass:drops*(1-snowNow),night:nightNow,v:ride.v,hart:w/cfg.ftp,k:fit.cm/180,g:me.g,meiner:cam!==2});
+  if(!paused&&!jubel&&!lobby)durst.tick(dt,{hart:w/cfg.ftp,cad,grade,heat,kalt:snowNow});
   C.position.copy(eye);C.lookAt(look);sky.position.copy(eye);world(dt,eye,ride.d);hear(dt,w,cad);crowd?.frame(ride.d,p,paused||lobby,level,course?.id||way.id);shine(p);pack?.male(eye);fleck();
   if(powerups)try{powerups.frame(dt,eye,me.g)}catch(e){console.error('Power-ups:',e);powerups=null}
   if(eggs)try{eggs.tick(dt,w)}catch(e){console.error('Eastereggs:',e);eggs=null}
@@ -2762,6 +2792,7 @@ const parade=dt=>{finest?.step(dt,9);erg=false;simulate(0);shownW-=shownW*Math.m
   if(friends)try{friends.tick(dt)}catch(e){console.error('Freunde:',e);friends=null}
   if(!queued&&!me.busy&&want_?.startsWith('emote:'))me.emote(want_.slice(6),.35);me.step(dt,0,0);if(!drag&&!still)spin-=dt*.18;
   const g=me.g;g.visible=true;g.position.set(0,0,0);g.rotation.set(0,spin,0)};
+const hitze=self.hitze({T,S,at,dirAt,clock:clock_,haze:HAZE,schweiss,meins:()=>R.domElement.height}),durst=self.durst({ride,ich:()=>me,bots:BOTS,seen,frei:b=>!held(b),bend});
 let friends=null,eggs=null,garage=false,spin=-1.1,drag=0;
 const size=()=>{const w=innerWidth,h=innerHeight;R.setSize(w,h,false);C.aspect=w/h;
   if(garage){const r=document.querySelector('.gp').getBoundingClientRect(),tall=h>=w;return laden.groesse(w,h,tall?w:r.left,tall?r.top:h)} // freie Fläche neben dem Fenster
@@ -2848,7 +2879,7 @@ const starts=[...TOURS.filter(q=>!q.late).map(q=>[q.P[0].x,q.P[0].z]),...(self.S
 powerups=self.powerups?.({T,S,std,size:()=>fit.cm/180,sign:t=>std(0xffffff,{roughness:.6,map:tex(paint(256,72,(g,w,h)=>{g.fillStyle='#16303a';g.fillRect(0,0,w,h);g.fillStyle='#fff6e6';g.font='700 60px "Saira Semi Condensed","Arial Narrow",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h/2+4)}))}),cfg,ride,live,konto,say,sound,at,dirAt,roads,gate,bots:BOTS,busy:()=>!!career&&(career.duel?.state==='run'||!!career.tour?.now||!!career.story?.run||!!career.races?.hunt)||!!friends?.busy,group:()=>pack?.nah?pack.feld.M:[],put,paused:()=>paused,lobby:()=>lobby||garage,timed:()=>!!course||way!==roam,
  blocked:(x,z,p)=>away(x,z)<4.5||atJoint(p,58)||built(x,z,1.5)||nearHouse(x,z,1.5)||treesAt(x,z)||p.y-ground(x,z)>1.6||PASS.some(([,d,,r=ring])=>on(r,()=>at(d,_b).distanceTo(p))<120)||starts.some(q=>Math.hypot(q[0]-p.x,q[1]-p.z)<120)})||null;
 /* Zufallsereignisse liegen in ereignisse.js. Fehlt die Datei, fährt man ohne */
-events=self.ereignisse?.({T,S,cfg,ride,live,sound,say,at,dirAt,slope,high,ground,push,std,dot,MAP,bots:BOTS,held,enter,clamp,clock,dec,konto,emote:n=>emote(n),nextBorder,cafes:CAFES,quiet,blow,my:()=>my,answer:y=>answer(y),
+events=self.ereignisse?.({T,S,cfg,ride,live,sound,say,at,dirAt,slope,high,ground,push,std,dot,MAP,bots:BOTS,held,enter,clamp,clock,dec,konto,emote:n=>emote(n),nextBorder,cafes:CAFES,quiet,blow,umschwung:()=>{const k=klima(me.g.position),a=airNow?.rain>.2||airNow?.murk>.6;return a?'heiter':['regen','nebel','schnee'].filter(i=>k[i]).sort((x,y)=>Math.random()/k[x]-Math.random()/k[y])[0]||null},my:()=>my,answer:y=>answer(y),
  end:()=>way===roam?pathEnd():1/0,get work(){return work},get course(){return course},get zoom(){return zoom},get cam(){return cam}})||null;
 /* Tempogruppen liegen in tempogruppe.js. Fehlt die Datei, läuft alles andere normal. Während einer Etappe oder eines Rennens zieht sich die Gruppe zurück */
 pack=self.tempogruppe?.({T,S,C,cfg,save,ride,live,konto,el:(...a)=>el(...a),$,rider,trikots,form,my:()=>my,at,dirAt,slope,push,bend,put,NAMES,Fein,stufen:leistung.stufen,eng:()=>eng,say,sound,dec,coin,tailM,dot,MAP,warteBots,lossBots,watt:w=>watt(w),neu:()=>showStart(),
@@ -2874,7 +2905,7 @@ if(self.crew){
   stelle:(r,d,x,dreh,v)=>{const s=Math.cos(dreh);put(r,d,x,bend(d,v)*s);r.g.rotation.y+=dreh;r.g.rotation.x*=s}});
  self.crew.lade({rider,trikots,finest,EMOTES,props:things,bau:{T,PI,clamp,mix,smooth,std,tex,paint},neu:()=>{mannschaft?.reset();friends?.hallo()}});
  self.__sim.crew=self.crew;self.__sim.mannschaft=mannschaft}
-restart=keepWork=>{const plan=keepWork===true&&work?.plan;stopWork();hold=null;evenW=evenK=0;keepRide();Object.assign(ride,{d:0,v:5,t:0,up:0,lapT:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[],climbs:[],trainings:[],test:false,echt:null,skill:false,lapSkill:false,kraft:false,lapKraft:false,zug:false});if(!course&&way===roam)isle.free(...depart);gather();first=true;logT=0;if(plan)startWork(plan);setPause(false)};
+restart=keepWork=>{const plan=keepWork===true&&work?.plan;stopWork();hold=null;evenW=evenK=0;keepRide();Object.assign(ride,{d:0,v:5,t:0,up:0,lapT:0,log:[],real:0,done:false,trace:[0],lapReal:0,laps:[],climbs:[],trainings:[],test:false,echt:null,skill:false,lapSkill:false,kraft:false,lapKraft:false,zug:false});if(!course&&way===roam)isle.free(...depart);gather();neueFahrt();first=true;logT=0;if(plan)startWork(plan);setPause(false)};
 $('bCam').onclick=()=>{cam=(cam+1)%3;first=true};
 
 /* ================= Springen: Klick auf die Karte setzt den Fahrer dorthin ==========   Danach läuft eine Testfahrt (ride.test), bis neu gestartet oder eine Strecke gewählt wird. */
@@ -3659,10 +3690,10 @@ $('accNew').onsubmit=e=>{e.preventDefault();accTry(()=>{const id=accounts.create
 addEventListener('storage',()=>{if(!accounts.list.some(a=>a.id===accounts.id))location.reload();else if(lobby)showStart()}); // in einem anderen Tab gelöscht oder umbenannt
 
 /* ================= Auswahl von Tageszeit und Wetter ================= */
-const DAYTIME={morgen:'Morgen',tag:'Mittag',abend:'Abend',nacht:'Nacht',uhr:'Wie bei dir'},AIR={heiter:'Heiter',wolken:'Bewölkt',regen:'Regen',nebel:'Nebel',wechsel:'Wechselhaft'};
-if(!Object.hasOwn(DAYTIME,cfg.zeit))cfg.zeit='tag';if(!Object.hasOwn(AIR,cfg.wetter))cfg.wetter='heiter';
+const DAYTIME={wechsel:'Wechselnd',morgen:'Morgen',tag:'Mittag',abend:'Abend',nacht:'Nacht',uhr:'Wie bei dir'},AIR={wechsel:'Wechselhaft',heiter:'Heiter',hitze:'Pralle Sonne',wolken:'Bewölkt',regen:'Regen',nebel:'Nebel',schnee:'Schnee'};
+if(!Object.hasOwn(DAYTIME,cfg.zeit))cfg.zeit='wechsel';if(!Object.hasOwn(AIR,cfg.wetter))cfg.wetter='wechsel';
 function showSky(){for(const[id,key,o]of[['skyTime','zeit',DAYTIME],['skyAir','wetter',AIR]])$(id).replaceChildren(...Object.entries(o).map(([k,name])=>{
-  const b=el('button',{onclick:()=>{cfg[key]=k;save();if(key==='wetter')self.ownSky?.();self.skyChanged?.();showSky();$(id).children[Object.keys(o).indexOf(k)].focus()}},name,...(k==='uhr'?[el('small',{textContent:'nach deiner Uhr'})]:k==='wechsel'?[el('small',{textContent:'alle paar Minuten anders'})]:[]));b.setAttribute('aria-pressed',cfg[key]===k);return b}))}
+  const b=el('button',{onclick:()=>{cfg[key]=k;save();if(key==='wetter')self.ownSky?.();self.skyChanged?.();showSky();$(id).children[Object.keys(o).indexOf(k)].focus()}},name,...(k==='uhr'?[el('small',{textContent:'nach deiner Uhr'})]:k==='wechsel'?[el('small',{textContent:key==='zeit'?'jede Fahrt anders':'passend zur Gegend'})]:[]));b.setAttribute('aria-pressed',cfg[key]===k);return b}))}
 leistung.einstellungen({box:$('gfx'),el,test:o=>self.leistungstest(o),dialog:$('dSet')});
 const openSky=()=>{showSky();$('dSky').showModal()};$('bSky').onclick=openSky;$('bSky2').onclick=fromMenu(openSky);
 
@@ -3703,7 +3734,7 @@ function showStart(){
   $('bRoute').disabled=!ready;if(ready)showPick();
   $('oWork').textContent=work?work.plan.name+', '+Math.round(total(work.plan.steps)/60)+' min':plan?.brief()||'Ohne, einfach fahren';$('bNoPlan').hidden=!work;
   {const g=self.tempofeld?.GRUPPEN.find(g=>g.id===cfg.gruppe);$('oTempo').textContent=self.__sim?.pack?.kurz()||(g?g.name+', '+dec(g.wkg)+' W/kg':'Ohne');$('bTempo').hidden=!self.__sim?.pack}
-  $('oSky').textContent=DAYTIME[cfg.zeit]+', '+AIR[cfg.wetter].toLowerCase();$('bGarageStart').hidden=$('bShopStart').hidden=!self.openGarage;$('bFreunde').hidden=!self.__sim?.friends;$('oGarage').textContent='Was dir gehört';$('oShop').textContent=coin(konto.coins)+' zum Ausgeben';
+  $('oSky').textContent=(cfg.zeit==='wechsel'?DAYTIME[cfg.tagJetzt]||'Mittag':DAYTIME[cfg.zeit])+', '+AIR[cfg.wetter].toLowerCase();$('bGarageStart').hidden=$('bShopStart').hidden=!self.openGarage;$('bFreunde').hidden=!self.__sim?.friends;$('oGarage').textContent='Was dir gehört';$('oShop').textContent=coin(konto.coins)+' zum Ausgeben';
   $('bCareer').hidden=!career;$('oCareer').textContent=career?.brief()||'';$('oZiel').textContent=ziele?.brief().text||'Fahrten und Statistik';
   $('oName').textContent=accounts.name;$('oFace').textContent=face(accounts.name);$('oLevel').textContent='Level '+konto.level;
   const G=gear.trainer.state==='off'&&hasMeter()?gear.meter:gear.trainer,more=['meter','hr','keys'].filter(k=>gear[k].state==='on'&&gear[k]!==G).map(k=>gear[k].title);
@@ -3717,7 +3748,7 @@ function showStart(){
   $('sGo').textContent=stuck?'Neue Fahrt ohne Trainer':underway()?'Weiterfahren':live.trainer?'Losfahren':'Ohne Trainer losfahren';
 }
 function openStart(){
-  if(lobby)return;setPause(true);keepRide();lobby=true;dropped=false;$('sMsg').textContent='';$('msg').hidden=true;
+  if(lobby)return;setPause(true);keepRide();lobby=true;dropped=false;$('sMsg').textContent='';$('msg').hidden=true;if(!underway())self.neuerTag?.(); // das neue Licht ist schon auf der Startseite zu sehen
   back=false;$('dMenu').close();$('dSet').close();$('dTrain').close();document.body.classList.add('lobby');$('start').hidden=false;$('start').scrollTop=0;dispatchEvent(new Event('resize'));showGear();
 }
 $('sGo').onclick=()=>{
@@ -3729,6 +3760,7 @@ $('sGo').onclick=()=>{
 $('bCareer').onclick=()=>career?.open();$('bHome').onclick=openStart;$('bGarageStart').onclick=()=>self.openGarage();$('bShopStart').onclick=()=>self.openGarage('Shop');$('bPairGo').onclick=()=>gear.trainer.dev?link('trainer',true):pair('trainer');
 $('bPlan').onclick=openWork;$('bRoute').onclick=()=>openRoutes();$('bNoPlan').onclick=()=>{stopWork();showStart()};
 for(const d of document.querySelectorAll('dialog'))d.addEventListener('close',showStart);
+addEventListener('neuestageslicht',()=>{if(lobby)showStart()});
 showGear();setInterval(()=>{if(lobby||$('dTrain').open)showGear()},500);
 
 /* ================= Neue Version: Pages liefert jede Datei mit dem Zeitpunkt der Veröffentlichung aus. Angeboten wird sie nur auf der Startseite, wenn keine Fahrt wartet ================= */
