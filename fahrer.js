@@ -108,6 +108,7 @@ const tailM=new T.MeshBasicMaterial({color:0xff2a18,transparent:true,visible:fal
 const BB=.28,AXLE=.34,REAR=-.5,NOSE=.52;
 const resize=k=>{const kw=1+(k-1)*.5,kx=(k+kw)/2,lift=BB*(kw-k);return{kw,kx,lift,fit(g){if(Math.abs(k-1)<.004)return g;const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),r=Math.max(0,1-Math.hypot(y-AXLE,z-REAR)/.46),n=Math.max(0,1-Math.hypot(y-AXLE,z-NOSE)/.37),a=r>n?REAR:NOSE,w=Math.max(r,n);
    p.setXYZ(i,mix(x*k,x*kw,w),mix(lift+y*k,y*kw,w),mix(z*k,a*kx+(z-a)*kw,w))}p.needsUpdate=true;return g}}};
+const AUFSTIEG={bereit:2.1,ende:2.8}; // Sekunden, siehe auf() am Fahrer
 const FRONT=new V3(0,0,1),TH=.435,UA=.256,HY=.985,HZ=-.235;
 /* Einen Fahrer zu bauen dauert ein paar Bilder lang. rider(...) macht es am Stück, rider.nachundnach(...) in kleinen Schritten, damit die Fahrt dabei nicht stockt */
 const schritte=function*(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={}){
@@ -205,7 +206,7 @@ const schritte=function*(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})
   const _hp=new V3(),_qh=new T.Quaternion(),_h=new V3(),_n=new V3(),_o=new V3(),_x=new V3(),_y=new V3(),_z=new V3(),_mm=new T.Matrix4(),_qa=new T.Quaternion(),_q0=new T.Quaternion(),
    facing=(q,y,z)=>{_y.set(...y).normalize();_z.set(...z).addScaledVector(_y,-_y.dot(_z.set(...z))).normalize();return q.setFromRotationMatrix(_mm.makeBasis(_x.crossVectors(_y,_z),_y,_z))};
   const wakeUp=()=>{const mat=paintM();for(const a of arms){const H=new T.Group();for(const[n,G]of Object.entries(freeHand(a.s,{skin,K,A,long,nude}))){const q=a[n]=new T.Mesh(G,mat);q.castShadow=true;H.add(q)}H.scale.setScalar(1.12*(W?.92:1));a.H=H;B.add(H)}};
-  const rest=()=>{free=false;clear();bike.nimm?.(false);if(pipe_)pipe_.visible=true;hips.rotation.x=lean*.4;nod(lean);hd.rotation.set(.1+lean*.15,0,0);for(const a of arms){const[S,E,H]=a.rest;lie(a.ua,S.x,S.y,S.z,E.x,E.y,E.z,a.pole);lie(a.la,E.x,E.y,E.z,H.x,H.y,H.z,a.pole);a.grip.scale.setScalar(1);a.grip.position.set(a.hx,hand[1],hand[2]);if(a.H)a.H.visible=false}};
+  const rest=()=>{free=false;clear();bike.nimm?.(false);if(pipe_)pipe_.visible=true;hips.rotation.x=lean*.4;nod(lean);hd.rotation.set(.1+lean*.15,0,0);hips.position.set(0,hy,hz);for(const a of arms){const[S,E,H]=a.rest;lie(a.ua,S.x,S.y,S.z,E.x,E.y,E.z,a.pole);lie(a.la,E.x,E.y,E.z,H.x,H.y,H.z,a.pole);a.grip.scale.setScalar(1);a.grip.position.set(a.hx,hand[1],hand[2]);if(a.H)a.H.visible=false}};
   const hush=()=>{mood=next='';if(free)rest()};
   const act=dt=>{const E=EMOTES[mood];mt+=dt;if(mt<0)return;
     if(mt>=E.len){mood=next;next='';mt=0;if(!mood)hush();return}
@@ -224,13 +225,46 @@ const schritte=function*(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})
       a.open.visible=flat;a.fist.visible=!flat;a.up.visible=!!p?.thumb&&v>.35;const n=p?.prop||'';if(n&&!a.held?.[n])a.H.add((a.held??={})[n]=props[n](n==='flasche'&&o.flasche&&o.flasche!=='ohne'?{c:o.flasche==='thermo'?0xb9c2c7:accent,cap:o.flasche==='thermo'?0x101214:jersey}:{n:sorte}));for(const q in a.held)a.held[q].visible=q===n;if(E.halter&&a.s<0)bike.nimm?.(n==='flasche')}
     if(fx&&fx.of!==E.fx)clear();if(E.fx){if(!fx){fx={of:E.fx,o:E.fx.make(koerper)};B.add(fx.o)}E.fx.step(fx.o,mt,w,arms.map(a=>a.H.position),hd,koerper)}};
   hd.userData.k=HEAD;
+  /* ================= Aufsteigen =================
+     Alle Punkte im Maß des Fahrers: x nach links, z nach vorn, das Rad steht in der Mitte. Die Kurbel steht still, das rechte Pedal vorn oben */
+  let auf=null,umher=0;const boden=-lift/k+.052,_f=new V3(),_k=new V3(),_w=new V3(),STAND=.9,
+   weg=(u,l,out)=>{let i=0;while(i<l.length-2&&u>l[i+1][0])i++;const a=l[i],q=l[i+1],t=smooth(u,a[0],q[0]);return out.set(mix(a[1],q[1],t),mix(a[2],q[2],t),mix(a[3],q[3],t))}, // Stationen [Sekunde, x, y, z]
+   HUEFTE=[[0,.31,.925,.24],[.5,.3,.905,.17],[1.35,.08,.91,.03],[1.7,0,.885,.0]],
+   RECHTS=[[.45,.235,0,.12],[.8,.2,.5,-.5],[1.1,.02,.98,-.74],[1.38,-.2,.72,-.4],[1.7,-.21,0,.02]],
+   LINKS=[[0,.4,0,.25],[.9,.4,0,.25],[1,.36,.0,.08],[1.25,.24,0,.04]];
+  const bein=(l,hx,y,z,fx,fy,fz,tip,px,py,pz)=>{const c=Math.cos(tip),n=Math.sin(tip),oy=.052*c+.076*n,oz=.052*n-.076*c;
+   _w.set(fx-hx,fy+oy-y,fz+oz-z);const L=_w.length(),q=Math.min(TH*1.996,L),h=Math.sqrt(Math.max(0,TH*TH-q*q/4));_w.divideScalar(L);_k.set(px,py,pz);_k.addScaledVector(_w,-_k.dot(_w)).normalize();
+   const ax=hx+_w.x*q,ay=y+_w.y*q,az=z+_w.z*q,kx=hx+_w.x*q/2+_k.x*h,ky=y+_w.y*q/2+_k.y*h,kz=z+_w.z*q/2+_k.z*h;
+   lie(l.th,hx,y,z,kx,ky,kz,_f.copy(_k));lie(l.sh,kx,ky,kz,ax,ay,az,_f);l.ft.position.set(ax,ay-oy,az-oz);l.ft.rotation.x=tip};
+  const steige=(dt,v,cad)=>{const u=auf,sitzt=smooth(u,2.1,2.8),tritt=smooth(u,1.75,2.1);umher+=dt;
+   if(u<=AUFSTIEG.bereit)ph=STAND;else ph+=cad/60*TAU*dt;for(const w of wheels)w.rotation.x+=v*dt/(AXLE*kw);b.rotation.z=Math.sin(ph)*.016*sitzt;
+   weg(u,HUEFTE,_n);const ruhe=1-smooth(u,.1,.6),wippe=.006*Math.sin(umher*1.7)*ruhe,X=mix(_n.x+.012*Math.sin(umher*.6)*ruhe,0,sitzt),Y=mix(_n.y,hy,sitzt),Z=mix(_n.z,hz,sitzt);
+   // Rumpf: im Stand aufrecht, beim Beinschwung über den Lenker gebeugt
+   const up=(.6-.2*smooth(u,.2,.7)+.14*smooth(u,1.2,1.8))*(1-sitzt)+wippe,L=lean-up,c=Math.cos(L),i=Math.sin(L);
+   hips.position.set(X,Y,Z);hips.rotation.x=lean*.4-up*.6;torso.rotation.x=L;torso.position.set(X,Y,Z);hd.position.set(X,Y+.563*c-.57*i,Z+.563*i+.57*c);
+   const um=ruhe*(.5+.5*Math.sin(umher*.45)); // schaut mal zur Kamera, mal den anderen hinterher
+   hd.rotation.set(.1+lean*.15-up*.42*(1-.2*ruhe),mix(-.5,.45,smooth(um,.3,.7))*ruhe,0);
+   for(const a of arms){const s=a.s,sx=X+a.sx,sy=Y+a.ry*c-a.rz*i,sz=Z+a.ry*i+a.rz*c;
+    const lose=s<0?1-smooth(u,.15,1.45):0; // die rechte Hand liegt erst an der Hüfte
+    _h.set(a.hx,a.wy,a.wz);_o.copy(a.pole);facing(_q0,[0,-.3,1],[0,-1,0]);
+    if(lose){_h.lerp(_f.set(X+s*.2,Y+.1,Z-.02),lose);_o.lerp(_f.set(s*1,-.1,-.75),lose);facing(_qa,[-s*.45,-.45,.6],[-s*1,0,-.3]);_q0.slerp(_qa,lose)}
+    _n.set(_h.x-sx,_h.y-sy,_h.z-sz);const d=_n.length(),e=Math.min(d,UA*1.99);_n.divideScalar(d);if(d>e)_h.set(sx,sy,sz).addScaledVector(_n,e);
+    _o.addScaledVector(_n,-_o.dot(_n)).normalize();const be=Math.sqrt(Math.max(.0004,UA*UA-e*e/4)),ex=(sx+_h.x)/2+_o.x*be,ey=(sy+_h.y)/2+_o.y*be,ez=(sz+_h.z)/2+_o.z*be;
+    lie(a.ua,sx,sy,sz,ex,ey,ez,_o);lie(a.la,ex,ey,ez,_h.x,_h.y,_h.z,_o);
+    const frei=lose>.01;a.grip.scale.setScalar(frei?1e-4:1);if(frei)a.grip.position.copy(_h);else a.grip.position.set(a.hx,hand[1],hand[2]);a.H.visible=frei;a.H.position.copy(_h);a.H.quaternion.copy(_q0);a.open.visible=frei;a.fist.visible=a.up.visible=false;for(const q in a.held)a.held[q].visible=false}
+   for(const l of legs){const s=l.s,a=ph+(s>0?PI:0),k_=s>0?sitzt:tritt,tip=.13+Math.sin(a+.6)*.18;
+    if(s>0)weg(u,LINKS,_n);else weg(u,RECHTS,_n);const hoch=_n.y,dreh=s<0?smooth(hoch,.1,.6)*.95:0,schritt=s>0?.05*gauss(u,1.07,.1):0;
+    const fx=mix(_n.x,l.x,k_),fy=mix(boden+hoch+schritt,BB+Math.cos(a)*.17+.04,k_)+(k_*(1-k_))*.25,fz=mix(_n.z,Math.sin(a)*.17-.03,k_),off=smooth(hoch,.2,.7);
+    bein(l,X+l.hx,Y,Z,fx,fy,fz,mix(dreh,tip,k_),s*(.12+.6*off)*(1-k_),-1.1*off,1);l.cr.rotation.x=a}};
   /* Für alles, was an der Figur hängt (Hut, Möwe, Flossen, Seil): koerper sind die Knochen, wiege schwankt im Tritt, k ist die Größe. hand legt in v ab, wo die Faust gerade ist, in der Welt */
   return{g,own:bike.own,hush,koerper,wiege:b,k,hand(s,v){const a=arms.find(a=>a.s===s),q=a.H?.visible?a.H:a.grip;q.updateWorldMatrix(true,false);return q===a.H?q.localToWorld(v.set(0,.066,.024)):v.setFromMatrixPosition(q.matrixWorld)},
    get busy(){return mood},get zeigt(){return!!mood&&!EMOTES[mood].still}, // zeigt: ein Emote, zu dem die Kamera schwenkt. Trinken und Essen gehören nicht dazu
    get flasche(){return!bare&&!!bike.nimm},trinkt(wait=0){if(this.flasche)this.emote('trinken',wait)}, // nur aus dem Halter am Rahmen
    isst(wait=0,was=Math.random()<.5?'Gel':'Riegel'){if(!bare)this.emote('essen'+was,wait)}, // aus der Rückentasche
    emote(name,wait=0){if(!EMOTES[name])return;if(mood&&mt>0){next=name;mt=Math.max(mt,EMOTES[mood].len-.48)}else{mood=name;mt=-wait}}, // läuft schon eines, wird es zu Ende geführt und das neue schließt an
-   step(dt,v,cad){if(mood)act(dt);ph+=cad/60*TAU*dt;for(const w of wheels)w.rotation.x+=v*dt/(AXLE*kw);b.rotation.z=Math.sin(ph)*.016;
+   /* Neben dem Rad stehen und aufsteigen. u: Sekunden im Ablauf, 0 steht er links daneben, ab AUFSTIEG.bereit wartet er mit einem Fuß am Boden, bis AUFSTIEG.ende sitzt er. null: normal fahren */
+   auf(u){if(u===null){if(auf!==null){auf=null;rest()}return}if(bare)return;if(auf===null){hush();if(!arms[0].H)wakeUp()}auf=u},
+   step(dt,v,cad){if(auf!==null)return steige(dt,v,cad);if(mood)act(dt);ph+=cad/60*TAU*dt;for(const w of wheels)w.rotation.x+=v*dt/(AXLE*kw);b.rotation.z=Math.sin(ph)*.016;
     for(const l of legs){const a=ph+(l.s>0?PI:0),py=BB+Math.cos(a)*.17,pz=Math.sin(a)*.17,tip=.13+Math.sin(a+.6)*.18,c=Math.cos(tip),n=Math.sin(tip),fy=py+.04,fz=pz-.03,
        ay=fy+.052*c+.076*n,az=fz+.052*n-.076*c,dy=ay-hy,dz=az-hz,q=Math.min(TH*1.996,Math.hypot(dy,dz)),h=Math.sqrt(Math.max(0,TH*TH-q*q/4)),ky=hy+dy/2+h*(dz/q),kz=hz+dz/2-h*(dy/q),kx=l.x+l.s*.012*h/TH;
       lie(l.th,l.hx,hy,hz,kx,ky,kz,_n0.set(0,1,.5));lie(l.sh,kx,ky,kz,l.x,ay,az,FRONT);l.ft.position.set(l.x,fy,fz);l.ft.rotation.x=tip;l.cr.rotation.x=a}}}};
@@ -398,5 +432,5 @@ const buildBike=(b,{accent,jersey,frame,hy,k,o,J,A})=>{ // alles in den Maßen f
   return{wheels,fit,own,nimm}};
 /* Gibt alles frei, was ein Fahrer auf der Grafikkarte belegt. Trikotgrafiken, Band- und Lackmuster gehören allen und bleiben */
 const drop=g=>g.traverse(q=>{if(!q.isMesh||q.material===tailM)return;q.geometry.dispose();if(q.material.map?.userData.own)q.material.map.dispose();q.material.dispose();q.skeleton?.dispose()});
-return{rider,tailM,drop}};
+return{rider,tailM,drop,AUFSTIEG}};
 }
