@@ -46,6 +46,7 @@ Jede Datei beginnt mit einem Kommentar, der erklärt, was sie tut und wie `index
 | Power-ups an Torbögen | `powerups.js` |
 | Accounts und Fahrten löschen | `accounts.js`, `loeschen.js` |
 | Grafikstufen und Leistung | `leistung.js` |
+| Weglassen, was hinter Hügeln liegt | `sicht.js` |
 | Strava | [`strava-relay/`](strava-relay/README.md) |
 | Skripte, die Dateien erzeugen | `werkzeug/` |
 
