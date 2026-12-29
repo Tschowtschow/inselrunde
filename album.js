@@ -53,7 +53,7 @@ const add=(id,name,o,old)=>{read();if(has(id))return;const shot=old?null:shoot(o
  if(!old)shot.then(pic=>{const url=pic?.url;if(pic?.big&&has(id))store('readwrite',s=>s.put(pic.big,id));if(url&&has(id))try{localStorage.setItem(accounts.key(PIC+id),JSON.stringify(url))}catch(e){console.warn('Foto:',e.message)}
   note({img:url,title:'Neu im Album: '+(item?.name||name),text:n?'+'+coin(n):''})})};
 /* Meldung aus eastereggs.js. o: {name, x,y,z,size,far,front,up, old}; far: Abstand, front: von vorn, up: Höhe der Kamera; name nur bei geheimen Funden, old: früher gefunden, ohne Foto und Meldung */
-const found=(id,o={})=>{id='ei:'+id;if(has(id)||!o.old&&(ride.test||api.lobby))return;if(o.old)add(id,o.name,null,true);else wait.push({id,name:o.name,o})};
+const found=(id,o={})=>{id='ei:'+id;if(has(id)||!o.old&&(ride.test||ride.probe||api.lobby))return;if(o.old)add(id,o.name,null,true);else wait.push({id,name:o.name,o})};
 const wait=[],_f=new T.Vector3();let t=0,land='',stay=0,was='';
 const seen=(x,y,z,max,wide=.86)=>{const p=api.me.g.position;if(Math.hypot(x-p.x,z-p.z)>max)return false;const a=x-C.position.x,b=y-C.position.y,c=z-C.position.z;return(a*_f.x+b*_f.y+c*_f.z)>wide*Math.hypot(a,b,c)}; // nah genug und im Bild
 const tick=dt=>{if(api.lobby||api.garage||ride.test)return void(wait.length=0);

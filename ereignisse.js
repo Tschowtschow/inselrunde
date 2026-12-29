@@ -31,7 +31,7 @@ const hill=len=>(api.high(ride.d+len)-api.high(ride.d))/len*100;
 /* ================= Ablauf ================= */
 const stop=()=>{const e=now;now=null;box.hidden=true;e?.free();wait=rand(...PAUSE)};
 const pay=(n,what)=>{ // zählt wie alle Belohnungen nur mit Trainer und nicht auf Testfahrten
-  if(ride.test)return' Testfahrt, zählt nicht.';if(!live.trainer)return' Belohnungen gibt es nur mit Trainer.';
+  if(ride.test||ride.probe)return' Testfahrt, zählt nicht.';if(!live.trainer)return' Belohnungen gibt es nur mit Trainer.';
   konto.count('ereignis');const c=konto.earn(n,what);return c?' +'+c+' Münzen.':''};
 const win=(t,n,what)=>{stop();sound.ping('sieg');emote('jubeln');say(t+pay(n,what),9000)};
 const lose=t=>{stop();sound.ping('zweiter');say(t,7000)};
