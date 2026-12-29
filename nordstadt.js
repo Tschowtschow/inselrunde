@@ -81,13 +81,16 @@ const build=function*(){
    for(let y=0;y<10;y++)for(let x=0;x<10;x++){const v=146+Z[(y*10+x*7)%64]*24|0,X=x*k+y%2*k/2;g.fillStyle=`rgb(${v},${v*.975|0},${v*.93|0})`;for(const a of[0,-w]){g.beginPath();g.roundRect(X+a+1.4,y*k+1.4,k-2.6,k-2.6,7);g.fill()}}grain(g,w,h,14)}));yield;
  const heaps=new Map(),heap=(x,z)=>{const k=Math.floor(x/200)+','+Math.floor(z/200);if(!heaps.has(k))heaps.set(k,['wood','pic','roof','bits','brick','trim'].map(()=>({p:[],n:[],u:[],c:[]})));return heaps.get(k)};
  const col=new T.Color(),n_=new V3(),e1=new V3(),e2=new V3(),
-  face=(b,F,q,uv,c)=>{col.set(c);const w=q.map(([x,y,z])=>[F.x+x*F.c+z*F.s,F.y+y,F.z-x*F.s+z*F.c]);e1.set(w[1][0]-w[0][0],w[1][1]-w[0][1],w[1][2]-w[0][2]);e2.set(w.at(-1)[0]-w[0][0],w.at(-1)[1]-w[0][1],w.at(-1)[2]-w[0][2]);n_.crossVectors(e1,e2).normalize();for(const i of q.length>3?[0,1,2,0,2,3]:[0,1,2]){b.p.push(...w[i]);b.n.push(n_.x,n_.y,n_.z);b.u.push(...uv[i]);b.c.push(col.r,col.g,col.b)}},
+  face=(b,F,q,uv,c)=>{const je=Array.isArray(c);if(!je)col.set(c);const w=q.map(([x,y,z])=>[F.x+x*F.c+z*F.s,F.y+y,F.z-x*F.s+z*F.c]);e1.set(w[1][0]-w[0][0],w[1][1]-w[0][1],w[1][2]-w[0][2]);e2.set(w.at(-1)[0]-w[0][0],w.at(-1)[1]-w[0][1],w.at(-1)[2]-w[0][2]);n_.crossVectors(e1,e2).normalize();for(const i of q.length>3?[0,1,2,0,2,3]:[0,1,2]){if(je)col.set(c[i]);b.p.push(...w[i]);b.n.push(n_.x,n_.y,n_.z);b.u.push(...uv[i]);b.c.push(col.r,col.g,col.b)}},
   flat=(w,h)=>[[0,0],[w/4,0],[w/4,h/4],[0,h/4]],
   box=(b,F,x,y,z,w,h,d,c)=>{const X=x+w/2,x0=x-w/2,Y=y+h,Z=z+d/2,z0=z-d/2;face(b,F,[[x0,y,Z],[X,y,Z],[X,Y,Z],[x0,Y,Z]],flat(w,h),c);face(b,F,[[X,y,z0],[x0,y,z0],[x0,Y,z0],[X,Y,z0]],flat(w,h),c);face(b,F,[[X,y,Z],[X,y,z0],[X,Y,z0],[X,Y,Z]],flat(d,h),c);face(b,F,[[x0,y,z0],[x0,y,Z],[x0,Y,Z],[x0,Y,z0]],flat(d,h),c);face(b,F,[[x0,Y,Z],[X,Y,Z],[X,Y,z0],[x0,Y,z0]],flat(w,d),c);if(y>1)face(b,F,[[x0,y,z0],[X,y,z0],[X,y,Z],[x0,y,Z]],flat(w,d),c)},
   pic=(b,F,x,y,z,w,h,k,c='#fff')=>{const[a,q,e,r]=at_[k];face(b,F,[[x-w/2,y,z],[x+w/2,y,z],[x+w/2,y+h,z],[x-w/2,y+h,z]],[[a,q],[e,q],[e,r],[a,r]],c)},
   slope=(R,F,q,c)=>{const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]),h=d(q[0],q.at(-1)),w=d(q[0],q[1]),v=q.length>3?d(q[3],q[2]):0;face(R,F,q,[[0,0],[w/2.2,0],[(w+v)/4.4,h/2.2],[(w-v)/4.4,h/2.2]],c)};
   ledge=(b,F,x,y,w,h,d,c)=>{const a=x-w/2,e=x+w/2,Y=y+h;for(const q of[[[a,y,d],[e,y,d],[e,Y,d],[a,Y,d]],[[a,Y,d],[e,Y,d],[e,Y,0],[a,Y,0]],[[a,y,0],[e,y,0],[e,y,d],[a,y,d]],[[e,y,d],[e,y,0],[e,Y,0],[e,Y,d]],[[a,y,0],[a,y,d],[a,Y,d],[a,Y,0]]])face(b,F,q,flat(1,1),c)}, // Leiste vor der Wand, ohne Rückseite
   fen=(H,F,x,y,w,h,c)=>{ledge(H[5],F,x,y-.08,w+.18,.1,.17,c);ledge(H[5],F,x,y+h-.01,w+.24,.12,.14,c)}; // Sims und Verdachung an den Straßenfronten
+ // unten verwitterte Bretter und Sockelschatten: 1 m Streifen, unten dunkel, oben Wandfarbe
+  wetter=(b,F,w,y,c,z=.025)=>{const d=new T.Color(c).multiplyScalar(.6).lerp(new T.Color('#6d6a55'),.12);face(b,F,[[-w/2,y,z],[w/2,y,z],[w/2,y+1,z],[-w/2,y+1,z]],flat(w,1),[d,d,c,c])},
+  wuerfle=(l,k)=>{const v=Math.sin(l.x*12.9898+l.z*78.233+k*37.719)*43758.5453;return v-Math.floor(v)}; // fester Zufall je Haus, ohne die Würfe zu verschieben
  /* Satteldach mit First in Blickrichtung über einem Baukörper w × t, dazu Giebelfelder und weiße Windbretter */
  const gabled=(H,F,w,t,h,rh,wall,roof,trim,{e=.5,o=.55,W=0}={})=>{const X=w/2+e,k=rh/(w/2),y0=h-e*k+.12,y1=h+rh+.12;
   for(const z of[0,-t])face(H[W],F,z?[[w/2,h,z],[-w/2,h,z],[0,h+rh,z]]:[[-w/2,h,z],[w/2,h,z],[0,h+rh,z]],[[0,0],[w/4,0],[w/8,rh/4]],wall);
@@ -98,15 +101,20 @@ const build=function*(){
  const skirt=(R,F,w,t,y,u,v,Y1,z,c)=>{const a=w/2,b=t/2,p=u/2,q=v/2;slope(R,F,[[-a,y,z+b],[a,y,z+b],[p,Y1,z+q],[-p,Y1,z+q]],c);slope(R,F,[[a,y,z-b],[-a,y,z-b],[-p,Y1,z-q],[p,Y1,z-q]],c);slope(R,F,[[a,y,z+b],[a,y,z-b],[p,Y1,z-q],[p,Y1,z+q]],c);slope(R,F,[[-a,y,z-b],[-a,y,z+b],[-p,Y1,z+q],[-p,Y1,z-q]],c)};
  const PAINT=['#a8382b','#e0ad4c','#f0ebdf','#8f2f26','#6f8f7c','#b8492f','#4f7391','#e9d9b4','#c98a3c','#7f9fae','#a8382b','#d8c9b0'],ROOF=['#4d545d','#5f3a30','#3f444b','#6a6f74','#8a5040'];let was=0;const next=()=>was=(was+1+(rnd()*(PAINT.length-2)|0))%PAINT.length;
  let done=0;
- for(const l of lots){if(++done%5===0)yield;const H=heap(l.x,l.z),[W_,B_,R_,K_]=H,F=Fr(l.x,l.y,l.z,l.a),{w,t}=l,gh=3.35,sh=2.75,h=gh+l.fl*sh-(l.gable?1.1:.5),c=PAINT[next()],white=/f0eb|e9d9/.test(c),tr=white?'#7d8f96':'#f6f3ec',turf=!l.quay&&!l.shop&&rnd()<.16,rc=turf?'#7f9a4a':any(ROOF),wn=()=>'win'+((rnd()*4|0)+(rnd()<.4?4:0)),n=Math.max(2,Math.round(w/2.7)),bay=(w-.7)/n,X=i=>(i-(n-1)/2)*bay;
-  box(W_,F,0,-4,-t/2,w,h+4,t,c);box(H[4],F,0,-4,-t/2,w+.12,4.45,t+.12,'#8f8c88');
-  for(const s of[-1,1])for(const z of[.02,-t-.02])box(K_,F,s*(w/2-.07),.45,z,.2,h-.45,.1,tr);
-  if(l.gable){const rh=w/2*(1.02+rnd()*.22);gabled(H,F,w,t,h,rh,c,rc,tr);
+ for(const l of lots){if(++done%5===0)yield;const H=heap(l.x,l.z),[W_,B_,R_,K_]=H,F=Fr(l.x,l.y,l.z,l.a),{w,t}=l,gh=3.35,sh=2.6+wuerfle(l,1)*.4,bs=.4+wuerfle(l,2)*.36,h=gh+l.fl*sh-(l.gable?1.1:.5),c=PAINT[next()],white=/f0eb|e9d9/.test(c),tr=white?'#7d8f96':'#f6f3ec',turf=!l.quay&&!l.shop&&rnd()<.16,rc=turf?'#7f9a4a':any(ROOF),wn=()=>'win'+((rnd()*4|0)+(rnd()<.4?4:0)),n=Math.max(2,Math.round(w/2.7)),bay=(w-.7)/n,X=i=>(i-(n-1)/2)*bay;
+  box(W_,F,0,-4,-t/2,w,h+4,t,c);box(H[4],F,0,-4,-t/2,w+.12,4+bs,t+.12,'#8f8c88');
+  wetter(W_,F,w,bs,c);wetter(W_,turned(F,0,-t,PI),w,bs,c);for(const s of[-1,1])wetter(W_,turned(F,s*w/2,-t/2,s*PI/2),t,bs,c);
+  const erker=!l.quay&&!l.store&&l.fl>1&&wuerfle(l,3)<.45&&(n%2===1||bay>3.8),frei=(f,i)=>!erker||f||Math.abs(X(i))>1.9;
+  if(erker){const y=gh+.3,H1=sh-.45,y1=y+H1,G=turned(F,0,.6);box(W_,F,0,y,.3,2.3,H1,.6,c);box(K_,F,0,y-.1,.32,2.44,.12,.66,tr);for(const s of[-1.12,1.12])box(K_,F,s,y,.58,.11,H1,.08,tr);slope(R_,F,[[-1.32,y1-.04,.8],[1.32,y1-.04,.8],[1.32,y1+.42,0],[-1.32,y1+.42,0]],rc);
+   for(const s of[-1,1]){const q=[[s*1.15,y1,.6],[s*1.15,y1,0],[s*1.15,y1+.36,0]];face(W_,F,s>0?q:[q[1],q[0],q[2]],[[0,0],[.15,0],[.15,.09]],c)}
+   pic(B_,G,0,y+.38,.04,1.42,1.5,'win'+(wuerfle(l,4)*4|0));fen(H,G,0,y+.38,1.42,1.5,tr)}
+  for(const s of[-1,1])for(const z of[.02,-t-.02])box(K_,F,s*(w/2-.07),bs,z,.2,h-bs,.1,tr);
+  if(l.gable){const rh=w/2*(1.02+rnd()*.22);gabled(H,F,w,t,h,rh,c,rc,tr,l.quay?{}:{e:.35+wuerfle(l,5)*.35,o:.35+wuerfle(l,6)*.4});
    if(l.store){pic(B_,F,0,h+.35,.06,1.25,1.9,'hatch'+(l.fl&1));for(let f=1;f<l.fl;f++)pic(B_,F,0,gh+(f-1)*sh+.3,.06,1.25,1.9,'hatch'+(l.fl&1));box(K_,F,0,h+rh*.8,.75,.18,.2,1.7,'#4a3a2c');box(K_,F,0,h+rh*.8-1.5,1.5,.03,1.5,.03,'#2b2a28');box(K_,F,0,h+rh*.8-1.7,1.5,.16,.2,.1,'#3a3a3a')}
    else if(rh>3.4){pic(B_,F,0,h+.55,.06,1.3,1.5,wn());fen(H,F,0,h+.55,1.3,1.5,tr)}
-   for(let f=0;f<l.fl;f++){const y=gh+f*sh+.45;if(y+1.65>h+.3){continue}for(let i=0;i<n;i++)if(!(l.store&&Math.abs(X(i))<.9)){pic(B_,F,X(i),y,.05,1.42,1.62,wn());fen(H,F,X(i),y,1.42,1.62,tr)}}
+   for(let f=0;f<l.fl;f++){const y=gh+f*sh+.45;if(f>=l.fl-1)continue;for(let i=0;i<n;i++)if(!(l.store&&Math.abs(X(i))<.9)){const k=wn();if(frei(f,i)){pic(B_,F,X(i),y,.05,1.42,1.62,k);fen(H,F,X(i),y,1.42,1.62,tr)}}}
    if(rnd()<.8)box(H[4],F,w*.2*(rnd()<.5?1:-1),h+rh*.45,-t*.65,.75,rh*.55+.9,.75,'#a5604a')}
-  else{const rh=t*(.36+rnd()*.1),S_=turned(F,w/2,-t/2,PI/2);gabled(H,S_,t,w,h,rh,c,rc,tr);for(let f=0;f<l.fl;f++){const y=gh+f*sh+.35;if(y+1.6<h+.3)for(let i=0;i<n;i++){pic(B_,F,X(i),y,.05,1.42,1.55,wn());fen(H,F,X(i),y,1.42,1.55,tr)}}
+  else{const rh=t*(.36+rnd()*.1),S_=turned(F,w/2,-t/2,PI/2);gabled(H,S_,t,w,h,rh,c,rc,tr);for(let f=0;f<l.fl;f++){const y=gh+f*sh+.35;if(y+1.6<h+.3)for(let i=0;i<n;i++){const k=wn();if(frei(f,i)){pic(B_,F,X(i),y,.05,1.42,1.55,k);fen(H,F,X(i),y,1.42,1.55,tr)}}}
    {const G=turned(F,0,.35),q=Math.min(3.6,w*.36);box(W_,G,0,h-.15,-1.5,q,2.15,3,c);gabled(H,G,q,3.4,h+2,q*.52,c,rc,tr,{e:.3,o:.3});pic(B_,G,0,h+.25,.05,1.4,1.55,wn());fen(H,G,0,h+.25,1.4,1.55,tr)} // Zwerchgiebel
    box(H[4],F,w*.3,h+rh*.55,-t/2,.75,rh*.45+1,.75,'#a5604a')}
   // Seiten und Rückseite
@@ -114,7 +122,8 @@ const build=function*(){
   {const S_=turned(F,0,-t,PI);for(let i=0;i<n;i++)pic(B_,S_,X(i),1.15,.08,1.42,1.62,wn())}
   if(l.shop||l.cafe){const nm=l.cafe?l.name:5+(rnd()*3|0),sw=Math.min(5.4,w-1.2);pic(B_,F,0,.02,.1,sw,2.75,'shop'+(l.cafe?rnd()*2|0:2+(rnd()*2|0)));box(K_,F,0,2.8,.14,sw+.3,.12,.3,tr);pic(B_,F,0,2.95,.16,Math.min(4,sw),.52,'sign'+nm);for(const s of[-1,1]){const q=turned(F,s*(w/2-.45),.6);pots.push({x:q.x,y:q.y,z:q.z,r:rnd()*6})}}
   else{const dx=rnd()*n|0;for(let i=0;i<n;i++)if(i===dx){const x=X(i);pic(B_,F,x,.28,.08,1.3,2.45,'door'+(rnd()*4|0));box(H[4],F,x,-.3,.55,1.9,.56,1.1,'#a09c96');
-     if(!l.quay&&rnd()<.6){for(const s of[-1,1])box(K_,F,x+s*.85,.2,1.05,.12,2.6,.12,tr);const G=turned(F,x,1.25);gabled(H,G,2,1.25,2.75,.85,c,rc,tr,{e:.18,o:.12})}}else{pic(B_,F,X(i),1.1,.08,1.42,1.62,wn());fen(H,F,X(i),1.1,1.42,1.62,tr)}
+     const vor=!l.quay&&rnd()<.6;if(!vor&&wuerfle(l,7)<.7)slope(R_,F,[[x-.95,2.78,.85],[x+.95,2.78,.85],[x+.95,3.12,0],[x-.95,3.12,0]],rc); // Vordach
+     if(vor){for(const s of[-1,1])box(K_,F,x+s*.85,.2,1.05,.12,2.6,.12,tr);const G=turned(F,x,1.25);gabled(H,G,2,1.25,2.75,.85,c,rc,tr,{e:.18,o:.12})}}else{pic(B_,F,X(i),1.1,.08,1.42,1.62,wn());fen(H,F,X(i),1.1,1.42,1.62,tr)}
    if(!l.quay&&rnd()<.3){const S_=turned(F,w/2,-t*.5,PI/2);for(let i=0;i<5;i++)for(let k=0;k<8;k++)box(K_,S_,-1+k*.27,.05+i*.24,.32,.23,.21,.5,any(['#b98a58','#a5743f','#c79a68']))}}} // Brennholz am Haus
  yield;
  /* Stabkirche: drei Stufen steiler Dächer, Dachreiter, Drachenköpfe */
