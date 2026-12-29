@@ -2049,16 +2049,26 @@ const leafT=cut(leafC(['#5d7f2c','#6f9236','#4b6d25','#86a544','#3f5f20','#7b9a3
 const firT=cut(leafC(['#35552f','#446b38','#28452a','#557d43'],(g,w,h,c)=>{g.lineCap='round';g.strokeStyle='#4a3a28';g.lineWidth=5;g.beginPath();g.moveTo(w/2,4);g.lineTo(w/2,h-20);g.stroke();
   for(let i=0;i<30;i++){const y=8+i*7.4,l=(1-i/34)*112*(.55+.45*Math.min(1,i/5));for(const s of[-1,1]){const ex=w/2+s*l,ey=y+l*.55;g.lineWidth=2;g.strokeStyle='#4a3a28';g.beginPath();g.moveTo(w/2,y);g.lineTo(ex,ey);g.stroke();for(let k=0;k<l/2.6;k++){const t=k*2.6/l,x=mix(w/2,ex,t),yy=mix(y,ey,t);g.strokeStyle=c();g.lineWidth=2.6;g.beginPath();g.moveTo(x,yy);g.lineTo(x+(rnd()-.5)*12+s*5,yy+9+rnd()*7);g.moveTo(x,yy);g.lineTo(x+s*9,yy-5-rnd()*5);g.stroke()}}}}),[60,92,50]);
 const barkT=tex(paint(128,256,(g,w,h)=>{g.fillStyle='#6a5743';g.fillRect(0,0,w,h);for(let i=0;i<500;i++){const v=45+rnd()*95|0;g.strokeStyle=`rgba(${v},${v*.84|0},${v*.68|0},.5)`;g.lineWidth=1+rnd()*2.5;const x=rnd()*w,y=rnd()*h;g.beginPath();g.moveTo(x,y);g.lineTo(x+(rnd()-.5)*8,y+12+rnd()*40);g.stroke()}}));
-// durch: so viel Sonne scheint durch das Laub. Ohne sie sind Kronen auf der Schattenseite fast schwarz. Steht auch in den fernen Bildern, weil sie mit demselben Material gemalt werden
-const windy=(m,amp,durch=0)=>{m.onBeforeCompile=s=>{s.uniforms.t=clock_;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float t;').replace('#include <begin_vertex>',`#include <begin_vertex>
-  #ifdef USE_INSTANCING
-  {vec3 o=instanceMatrix[3].xyz+position*3.;float k=${amp};transformed.x+=sin(t*1.7+o.x*.35+o.z*.2)*k;transformed.z+=cos(t*2.1+o.z*.4)*k*.7;}
-  #endif`);
-  s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;');
-  if(durch)s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+/* Wind in drei Schichten: Der Stamm steht unten fest, die Krone wiegt langsam, die Blätter flirren leicht. Böen ziehen als Welle über Wald und Wiese. wehen: 0 hält alles still, solange die Bilder für die Ferne entstehen */
+const wehen={value:1};GL.wind=`uniform float t,wehen;float boe(vec2 p){float a=sin(dot(p,vec2(.034,.021))-t*.62),b=sin(dot(p,vec2(-.011,.043))-t*.41+1.7);return .5+.28*a+.22*b*a+.12*b;}
+ vec2 wiegen(vec2 p,float h){float b=boe(p),k=min(h*h*.012,1.4);return vec2(.85,.4)*wehen*k*(.05+.2*b)*(.55+.45*sin(t*1.05+dot(p,vec2(.21,.17))));}`;
+/* Gegen die Sonne leuchtet Laub und Gras, das kostet nur ab Detail 2 etwas. Der feste Anteil hellt die Schattenseite auf, sonst ist sie fast schwarz */
+const DURCH=(fest,viel)=>`#include <lights_fragment_end>
   #if NUM_DIR_LIGHTS>0
-  reflectedLight.indirectDiffuse+=directionalLights[0].color*diffuseColor.rgb*${durch};
-  #endif`)};m.customProgramCacheKey=()=>'windy '+amp+(durch?' '+durch:'');return m};
+  {float durch=${fest};
+  if(fein>.5){float g=max(dot(geometryViewDir,-directionalLights[0].direction),0.);durch+=g*g*(${viel}*(.35+.65*clamp(.6-dot(normal,directionalLights[0].direction),0.,1.)));}
+  reflectedLight.indirectDiffuse+=directionalLights[0].color*diffuseColor.rgb*durch;}
+  #endif`;
+/* Wiese und Felder: amp sagt je Punkt, wie weit er ausschlägt. In einer Böe legen sich die Halme und schimmern heller */
+const windy=(m,amp)=>{m.onBeforeCompile=s=>{s.uniforms.t=clock_;s.uniforms.wehen=wehen;s.uniforms.fein=feinU;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+GL.wind).replace('#include <begin_vertex>',`#include <begin_vertex>
+  #ifdef USE_INSTANCING
+  {vec2 o=instanceMatrix[3].xz;float k=${amp},b=boe(o);transformed.xz+=k*(vec2(.85,.4)*(b*2.4-.3)+vec2(sin(t*2.3+o.x*.9+position.x*3.),cos(t*1.9+o.y*.8+position.z*3.))*(.3+.5*b));
+  #ifdef WIESE
+  vColor*=.93+.15*b;
+  #endif
+  }
+  #endif`);
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float fein;').replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;').replace('#include <lights_fragment_end>',DURCH('0.','.16'))};m.customProgramCacheKey=()=>'windy '+amp;return m};
 const card=(c,n,rx,ry,rz,w,h,sh,ay=.5)=>{const g=new T.PlaneGeometry(w,h).translate(0,h*(.5-ay),0);O.position.set(0,0,0);O.scale.set(1,1,1);O.rotation.set(rx,ry,rz,'YXZ');O.updateMatrix();g.applyMatrix4(O.matrix).translate(c.x,c.y,c.z);O.rotation.order='XYZ';
   const q=g.attributes.normal,p=g.attributes.position,v=new V3();for(let i=0;i<4;i++){v.set(p.getX(i),p.getY(i),p.getZ(i)).sub(n).normalize();q.setXYZ(i,v.x,v.y,v.z)}return tint(g,()=>new T.Color(sh,sh,sh))};
 const branch=(a,b,r0,r1)=>{const l=a.distanceTo(b),g=new T.CylinderGeometry(r1,r0,l,7,1).translate(0,l/2,0);g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new V3(0,1,0),b.clone().sub(a).normalize()));return g.translate(a.x,a.y,a.z)};
@@ -2142,9 +2152,6 @@ const baue=k=>{const F=FORMEN[k].map(f=>f()),H=Math.max(...F.map(f=>f.holz.lengt
   g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(q,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);
   return{g,x,mass:l.map(L=>{let r=0,h=0;for(const t of L)for(let i=0;i<t.N;i++){r=Math.max(r,Math.abs(t.p[i*3]),Math.abs(t.p[i*3+2]));h=Math.max(h,t.p[i*3+1])}return[r,h]})}};
  const h=fuege(holz),b=fuege(laub);return{holz:h,laub:b,B,mass:F.map((_,i)=>{const r=Math.max(h?.mass[i][0]||0,b?.mass[i][0]||0),y=Math.max(h?.mass[i][1]||0,b?.mass[i][1]||0);return[r*2.08,y*1.04]})}};
-/* Wind in drei Schichten: Der Stamm steht unten fest, die Krone wiegt langsam, die Blätter flirren leicht. Böen ziehen als Welle über Wald und Wiese. wehen: 0 hält alles still, solange die Bilder für die Ferne entstehen */
-const wehen={value:1};GL.wind=`uniform float t,wehen;float boe(vec2 p){float a=sin(dot(p,vec2(.034,.021))-t*.62),b=sin(dot(p,vec2(-.011,.043))-t*.41+1.7);return .5+.28*a+.22*b*a+.12*b;}
- vec2 wiegen(vec2 p,float h){float b=boe(p),k=min(h*h*.012,1.4);return vec2(.85,.4)*wehen*k*(.05+.2*b)*(.55+.45*sin(t*1.05+dot(p,vec2(.21,.17))));}`;
 /* Gibt einem Material die Formen aus baue. laub: mit Flirren, Durchscheinen und weichen Richtungen. tiefe: nur für die Schattenkarte */
 const geformt=(m,x,art,laub,tiefe)=>{const was=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{was.call(m,s,r);s.uniforms.formT={value:x};s.uniforms.t=clock_;s.uniforms.wehen=wehen;s.uniforms.fein=feinU;
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform highp sampler2D formT;'+GL.wind).replace('void main() {',`void main() {
@@ -2159,12 +2166,7 @@ const geformt=(m,x,art,laub,tiefe)=>{const was=m.onBeforeCompile;m.onBeforeCompi
   #ifdef USE_INSTANCING
   {vec2 o=instanceMatrix[3].xz;transformed.xz+=wiegen(o,transformed.y);${laub?`float ph=float(gl_VertexID/4)*1.7+o.x;transformed+=fB.w*wehen*(.25+boe(o))*vec3(.026*sin(t*4.3+ph),.02*sin(t*3.7+ph*1.3),.026*cos(t*3.9+ph));`:''}}
   #endif`);
- if(tiefe||!laub)return;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float fein;').replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;').replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
-  #if NUM_DIR_LIGHTS>0
-  {float durch=.05;
-  if(fein>.5){float g=max(dot(geometryViewDir,-directionalLights[0].direction),0.);durch+=g*g*(.1+.2*clamp(.6-dot(normal,directionalLights[0].direction),0.,1.));} // gegen die Sonne leuchtet das Laub
-  reflectedLight.indirectDiffuse+=directionalLights[0].color*diffuseColor.rgb*durch;}
-  #endif`)};m.customProgramCacheKey=()=>'form '+(laub?'laub':'holz')+(tiefe?' tief':'');return m};
+ if(tiefe||!laub)return;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float fein;').replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;').replace('#include <lights_fragment_end>',DURCH('.05','.3'))};m.customProgramCacheKey=()=>'form '+(laub?'laub':'holz')+(tiefe?' tief':'');return m};
 const farM={},nearT={value:new V3(1e6,0,0)}; // Mitte und Radius, in dem statt der Bilder echte Bäume stehen
 /* Alle fernen Bilder liegen in einem gemeinsamen Atlas: je Sorte und Form vier Ansichten nebeneinander, 128 mal 256 Punkte. So ist ein ganzes Waldstück ein einziger Zeichenaufruf, egal wie viele Sorten darin stehen.
    Die Bilder entstehen mit Kantenglättung auf einer kleinen Staffelei, die danach wieder frei wird */
