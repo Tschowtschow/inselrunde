@@ -2410,9 +2410,10 @@ const seats=[],walks=[],CAFES=haven?[...haven.cafes]:[]; // Sitzplätze, Gehwege
   // Auf die Hauswand gemalte Schilder, etwas abgewittert, ohne Marken
   ['Gelato','Pane e Vino','Olio & Sale','Zimmer frei'].forEach((n,i)=>{const x=i*512,y=1640,b=['#efe3c6','#e6d3b0','#d9e0d4','#f0e6d0'][i],f=['#2f5d6e','#7a2f28','#4a5a32','#7a4a28'][i];box(b,x,y,512,200);g.strokeStyle=f;g.lineWidth=8;g.strokeRect(x+14,y+14,484,172);g.lineWidth=3;g.strokeRect(x+28,y+28,456,144);g.fillStyle=f;g.textAlign='center';g.textBaseline='middle';g.font='italic 700 78px Georgia,"Times New Roman",serif';g.fillText(n,x+256,y+104,420);
    for(let k=0;k<260;k++){g.fillStyle=rnd()<.7?b:'rgba(120,90,60,.3)';g.globalAlpha=.55;g.beginPath();g.arc(x+rnd()*512,y+rnd()*200,1+rnd()*5,0,7);g.fill()}g.globalAlpha=1;put('wand'+i,x,y,512,200)})}));
- const nightT=tex(paint(AT/2,AT/2,(g,W)=>{g.scale(.5,.5);g.fillStyle='#000';g.fillRect(0,0,AT,AT);const warm=(x,y,w,h,k=1)=>{const q=g.createLinearGradient(0,y,0,y+h);q.addColorStop(0,'#ffdf9e');q.addColorStop(1,'#e08a34');g.globalAlpha=k;g.fillStyle=q;g.fillRect(x,y,w,h);g.globalAlpha=1},bar=(x,y,w,h)=>{g.fillStyle='#2a1c10';g.fillRect(x,y,w,h)};
-  for(let i=4;i<8;i++){const x=i*256;warm(x+76,14,104,228);bar(x+125,14,6,228);bar(x+76,88,104,6)}
-  for(let i=0;i<8;i++){const x=(i%4)*512,y=264+(i>>2)*308,k=i<5?1:.45;for(const X of[16,318]){warm(x+X,y+34,178,206,k);for(let r=0;r<2;r++){bar(x+X,y+118+r*62,178,6);for(let q=0;q<9;q++)bar(x+X+8+q*19,y+100+r*62,12,18)}}warm(x+214,y+40,84,190,k);bar(x+252,y+40,8,190)}
+ const nightT=tex(paint(AT/2,AT/2,(g,W)=>{g.scale(.5,.5);g.fillStyle='#000';g.fillRect(0,0,AT,AT);const warm=(x,y,w,h,k=1,[o,u]=['#ffdf9e','#e08a34'])=>{const q=g.createLinearGradient(0,y,0,y+h);q.addColorStop(0,o);q.addColorStop(1,u);g.globalAlpha=k;g.fillStyle=q;g.fillRect(x,y,w,h);g.globalAlpha=1},bar=(x,y,w,h)=>{g.fillStyle='#2a1c10';g.fillRect(x,y,w,h)};
+  for(let i=4;i<8;i++){const x=i*256;warm(x+76,14,104,228,1,[['#ffdf9e','#e08a34'],['#fff2cc','#e9bb66'],['#ffc47e','#c2621f'],['#f6e4bc','#bb9058']][i-4]);bar(x+125,14,6,228);bar(x+76,88,104,6)}
+  for(let i=0;i<8;i++){const x=(i%4)*512,y=264+(i>>2)*308,k=i<5?1:.82,t=i<5?['#ffe2a0','#e8903a']:['#ffe8ae','#cf9446'];for(const X of[16,318]){warm(x+X,y+34,178,206,k,t);for(let r=0;r<2;r++){bar(x+X,y+118+r*62,178,6);for(let q=0;q<9;q++)bar(x+X+8+q*19,y+100+r*62,12,18)}}warm(x+214,y+40,84,190,k,t);bar(x+252,y+40,8,190)}
+  for(let i=0;i<4;i++)warm(i*168+30,914,100,44,.8); // Oberlicht der Haustüren
   for(let i=0;i<4;i+=2){const x=700+i*216,y=886;warm(x+54,y+12,100,288);bar(x+101,y+12,6,288)}}));
  const wallT=tex(paint(256,256,(g,w,h)=>{g.fillStyle='#ececec';g.fillRect(0,0,w,h);for(let i=0;i<90;i++){g.fillStyle=rnd()<.5?'rgba(255,255,255,.06)':'rgba(110,90,70,.022)';wrapDot(g,w,h,rnd()*w,rnd()*h,10+rnd()*40)}grain(g,w,h,12)})),
   slabT=tex(paint(256,256,(g,w,h)=>{g.fillStyle='#8d8578';g.fillRect(0,0,w,h);for(let y=0;y<4;y++)for(let x=0;x<4;x++){const v=186+rnd()*34|0;g.fillStyle=`rgb(${v},${v*.96|0},${v*.88|0})`;const X=x*64+(y%2)*32;for(const a of[0,-w])g.fillRect(X+a+1.5,y*64+1.5,61,61)}grain(g,w,h,20)})),
@@ -2433,14 +2434,15 @@ const seats=[],walks=[],CAFES=haven?[...haven.cafes]:[]; // Sitzplätze, Gehwege
     face(b,F,ecken,uv,'#fff');face(b,F,um.map(i=>ecken[i]),um.map(i=>uv[i]),'#a29b92')}},
   turned=(F,x,z,a)=>({x:F.x+x*F.c+z*F.s,y:F.y,z:F.z-x*F.s+z*F.c,s:Math.sin(Math.atan2(F.s,F.c)+a),c:Math.cos(Math.atan2(F.s,F.c)+a)}),
   frame=(x,y,z,a)=>({x,y,z,s:Math.sin(a),c:Math.cos(a)});
- const WALLS=['#f3dfb4','#e8bd85','#e6a184','#f2e7d2','#f0cdb8','#d9dfd2','#e9d08e','#cfdde0','#dd8f72'],tables=[],shades=[],pots=[],lampAt=[],bench=[];
+ const WALLS=['#f3dfb4','#e8bd85','#e6a184','#f2e7d2','#f0cdb8','#d9dfd2','#e9d08e','#cfdde0','#dd8f72'],tables=[],shades=[],pots=[],lampAt=[],bench=[],schein=[]; // schein: warme Lichtflecken vor Cafés und Läden, nur nachts sichtbar
  let was=0;const paintNo=()=>WALLS[was=(was+1+(rnd()*(WALLS.length-1)|0))%WALLS.length];
  const cafe=(F,w)=>{const n=Math.max(1,Math.floor((w-1.6)/2.7)),tone=['#f4ead2','#c8402f','#2f7d78','#e0a02e','#f4ead2'][rnd()*5|0];for(let i=0;i<n;i++){const x=(i-(n-1)/2)*2.7,q=turned(F,x,2.05,0),a=Math.atan2(F.s,F.c);if(Math.abs(x)<.8&&n>2)continue;tables.push({x:q.x,y:q.y,z:q.z,r:a});shades.push({x:q.x,y:q.y,z:q.z,r:a,c:tone});
    for(const s of[-1,1])if(rnd()<.62){const e=turned(q,s*.68,0,0);seats.push({x:e.x,y:q.y,z:e.z,a:a-s*PI/2,sit:1})}}
+  {const q=turned(F,0,2.1,0);schein.push({x:q.x,y:q.y,z:q.z,k:Math.min(1,.5+n*.17)})}
   for(const s of[-1,1]){const e=turned(F,s*(w/2-.5),.6,0);pots.push({x:e.x,y:e.y,z:e.z,r:rnd()*6})}};
  // Höhe und Dachform stehen vorab fest, damit jedes Haus seine Nachbarn kennt
  const gh=3.5;for(const l of lots){l.sh=2.85+rnd()*.4;l.h=gh+l.fl*l.sh-.25;const q=rnd();l.dach=q<.15?'walm':q<.26?'terrasse':'sattel'}
- for(const l of lots){const[W_,B_,R_,K_,D_]=heap(l.x,l.z),F=frame(l.x,l.y,l.z,l.a),{w,t,fl,sh,h,dach}=l,c=paintNo(),tr='#efe6d6',rh=t*(.15+rnd()*.17),n=Math.max(2,Math.round(w/3.1)),bay=w/n,ws=rnd()*4|0,lit=()=>'win'+(ws+(rnd()<.35?4:0));
+ for(const l of lots){const[W_,B_,R_,K_,D_]=heap(l.x,l.z),F=frame(l.x,l.y,l.z,l.a),{w,t,fl,sh,h,dach}=l,c=paintNo(),tr='#efe6d6',rh=t*(.15+rnd()*.17),n=Math.max(2,Math.round(w/3.1)),bay=w/n,ws=rnd()*4|0,lit=()=>'win'+(ws+(rnd()<.5?4:0));
   // Baukörper mit Sockel, Gesims und Satteldach, First längs der Straße
   box(W_,F,0,-4,-t/2,w,h+4,t,c);box(W_,F,0,-4,-t/2,w+.06,4.55,t+.12,'#a79a88');box(W_,F,0,gh-.18,.05,w,.2,.22,tr);box(W_,F,0,h-.12,.12,w+.05,.34,.5,tr);
   const e=.45,z0=e,y0=h+.2,y1=y0+rh,m=-t/2,len=Math.hypot(t/2+e,rh),X=w/2+.02,dy=y0+rh*1.95/(t/2+e)-.25; // dy: Fuß der Gauben auf der Dachfläche
@@ -2475,7 +2477,8 @@ const seats=[],walks=[],CAFES=haven?[...haven.cafes]:[]; // Sitzplätze, Gehwege
   // Erdgeschoss: Laden oder Café mit Markise und Schild, sonst Haustür und Fenster
   if(l.shop||l.cafe){const nm=l.cafe?rnd()*5|0:5+(rnd()*7|0),inn=l.cafe||nm===5,k='shop'+(inn?rnd()*5|0:5+(rnd()*3|0)),sw=Math.min(6,w-2.6),aw=AW.length*rnd()|0,sx=(w-sw)/2-.7;pic(B_,F,-sx*.55,.05,.1,sw,2.95,k);pic(B_,F,sw/2-sx*.55+.85+.1,.05,.09,1.35,2.6,'door'+ws);
    const ax=-sx*.55,ay=3.02,[u0,v0,u1,v1]=at_['aw'+aw],W2=sw/2+.15,reach=1.35;face(B_,F,[[ax-W2,ay-.55,reach],[ax+W2,ay-.55,reach],[ax+W2,ay,.1],[ax-W2,ay,.1]],[[u0,v0],[u1,v0],[u1,v1],[u0,v1]],'#fff');face(B_,F,[[ax-W2,ay-.02,.1],[ax+W2,ay-.02,.1],[ax+W2,ay-.57,reach],[ax-W2,ay-.57,reach]],[[u0,v0],[u1,v0],[u1,v1],[u0,v1]],'#b8b0a4');face(B_,F,[[ax-W2,ay-.78,reach],[ax+W2,ay-.78,reach],[ax+W2,ay-.55,reach],[ax-W2,ay-.55,reach]],[[u0,v0],[u1,v0],[u1,v0+.02],[u0,v0+.02]],'#fff');
-   pic(B_,F,ax,3.33,.2,Math.min(4.2,sw),.62,'sign'+nm);if(l.cafe){cafe(F,Math.min(w,sw+2.4));if(l.lane)CAFES.push({x:F.x+F.s*2.05,z:F.z+F.c*2.05,name:NAMES[nm]})}else for(const s of[-1,1]){const q=turned(F,ax+s*(sw/2-.3),.55,0);pots.push({x:q.x,y:q.y,z:q.z,r:rnd()*6})}}
+   pic(B_,F,ax,3.33,.2,Math.min(4.2,sw),.62,'sign'+nm);if(l.cafe){cafe(F,Math.min(w,sw+2.4));if(l.lane)CAFES.push({x:F.x+F.s*2.05,z:F.z+F.c*2.05,name:NAMES[nm]})}else{const q=turned(F,ax,1.6,0);schein.push({x:q.x,y:q.y,z:q.z,k:.65})}
+   if(!l.cafe)for(const s of[-1,1]){const q=turned(F,ax+s*(sw/2-.3),.55,0);pots.push({x:q.x,y:q.y,z:q.z,r:rnd()*6})}}
   else{const dx=(rnd()*n|0);for(let i=0;i<n;i++){const x=(i-(n-1)/2)*bay;i===dx?(pic(B_,F,x,.05,.09,1.45,2.7,'door'+ws),box(W_,F,x,-.2,.35,1.7,.27,.7,'#b8ad9a')):pic(B_,F,x,1,.09,2.05,1.75,lit())}}}
  /* Kirche, Brunnen und Marktstände auf dem Platz */
  {const Q=square,y=Q.y+.1,A=new T.Group(),add=(g,m)=>{const e=new T.Mesh(g,m);e.castShadow=e.receiveShadow=true;A.add(e);return e},pl=std(0xf2e4c8,{roughness:.95}),st=std(0xcfc3ac,{roughness:.9}),dark=std(0x33444a),face_=Q.a,c=Q.at(0,Q.deep+7);
@@ -2521,7 +2524,8 @@ const seats=[],walks=[],CAFES=haven?[...haven.cafes]:[]; // Sitzplätze, Gehwege
  {const pt=[cyl(.27,.2,.42,0,.21,0,'#b5694a',12)];for(let i=0;i<26;i++){const a=i*2.4,q=.05+.24*Math.sqrt(i/26);pt.push(tint(new T.IcosahedronGeometry(.1+rnd()*.05,1).translate(Math.cos(a)*q,.52+(.26-q)*.9+rnd()*.08,Math.sin(a)*q),i%4?['#4f7a30','#5f8a3a','#3f6a2a'][i%3]:['#d8453c','#f08aa0','#f4ead2'][i%3]))}place([[merge(pt),vc]],pots,true,220,200)}
  place([[merge([...[0,.13,.26].map(z=>tint(new T.BoxGeometry(1.7,.035,.11).translate(0,.45,z-.13),'#a87b4c')),...[.62,.78].map(y=>tint(new T.BoxGeometry(1.7,.11,.03).translate(0,y,-.24),'#a87b4c')),...[-.7,.7].flatMap(x=>[tint(new T.BoxGeometry(.05,.84,.05).translate(x,.42,-.26),'#2b3436'),tint(new T.BoxGeometry(.05,.44,.05).translate(x,.22,.14),'#2b3436')])]),vc]],bench,true,260,250);
  place([[merge([cyl(.045,.075,3.7,0,1.85,0,'#26383d'),cyl(.13,.16,.3,0,.15,0,'#26383d',10),cyl(.2,.04,.12,0,3.75,0,'#26383d'),cyl(.17,.12,.42,0,4.02,0,'#fff1cc',6),cyl(.03,.23,.2,0,4.33,0,'#26383d',6)]),vc]],lampAt.map(({r,...o})=>o),true,500,250);
- place([[new T.CylinderGeometry(.19,.14,.44,6).translate(0,4.02,0),bulbM],[new T.CircleGeometry(5.5,24).rotateX(-PI/2).translate(0,.05,0),poolM]],lampAt.map(({r,...o})=>o),false,500,250)}
+ place([[new T.CylinderGeometry(.19,.14,.44,6).translate(0,4.02,0),bulbM]],lampAt.map(({r,...o})=>o),false,500,250);
+ place([[new T.CircleGeometry(5.5,24).rotateX(-PI/2).translate(0,.05,0),poolM]],[...lampAt.map(({r,...o})=>o),...schein],false,500,250)}
 
 /* Pässe: die höchsten Punkte der beiden Anstiege. Der Leuchtturm steht am Ostkap */
 const crest=(x,z)=>{const m=Math.round(near(x,z)/STEP);let b=m;for(let i=m-120;i<m+120;i++)if(P[(i+N)%N].y>P[(b+N)%N].y)b=i;return b*STEP};
