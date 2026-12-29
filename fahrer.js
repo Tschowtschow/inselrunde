@@ -215,7 +215,7 @@ const schritte=function*(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})
     hips.rotation.x=lean*.4-up*.35;nod(L);const eyes=E.look?.(mt)||[0,E.turn||0];hd.rotation.set(.1+lean*.15-up*.15+eyes[0]*w,eyes[1]*w,(eyes[2]||0)*w);
     for(const a of arms){const s=a.s,sy=hy+a.ry*c-a.rz*i,sz=hz+a.ry*i+a.rz*c,p=E.arm(s,mt),v=p?w:0;
       _h.set(a.hx,a.wy,a.wz);_o.copy(a.pole);facing(_q0,[0,-.3,1],[0,-1,0]);
-      if(p){_n.set(a.sx+s*p.to[0]*R_,sy+p.to[1]*R_,sz+p.to[2]*R_);const near=p.at?p.near??1:0;if(near)_n.lerp(_hp.set(s*p.at[0],p.at[1],p.at[2]).applyQuaternion(hd.quaternion).add(hd.position),near); // am Kopf zählt der Abstand zum Kopf, nicht zur Schulter
+      if(p){_n.set(a.sx+s*p.to[0]*R_,sy+p.to[1]*R_,sz+p.to[2]*R_);const near=p.at?p.near??1:0;if(near)_n.lerp(_hp.set(s*p.at[0],p.at[1]+(p.at[1]>.15?hd.userData.hut||0:0),p.at[2]).applyQuaternion(hd.quaternion).add(hd.position),near); // am Kopf zählt der Abstand zum Kopf, nicht zur Schulter
         _h.lerp(_n,v);_o.lerp(_n.set(s*p.elbow[0],p.elbow[1],p.elbow[2]),v);facing(_qa,[s*p.dir[0],p.dir[1],p.dir[2]],[s*p.palm[0],p.palm[1],p.palm[2]]);if(near)_qa.premultiply(_qh.identity().slerp(hd.quaternion,near));_q0.slerp(_qa,v)}
       _n.set(_h.x-a.sx,_h.y-sy,_h.z-sz);let d=_n.length();_n.divideScalar(d);if(p&&d>R_*.985){d=mix(d,R_*.985,v);_h.set(a.sx,sy,sz).addScaledVector(_n,d)}
       _o.addScaledVector(_n,-_o.dot(_n)).normalize();const be=Math.sqrt(Math.max(.0004,UA*UA-d*d/4)),ex=(a.sx+_h.x)/2+_o.x*be,ey=(sy+_h.y)/2+_o.y*be,ez=(sz+_h.z)/2+_o.z*be;
@@ -223,7 +223,10 @@ const schritte=function*(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})
       const off=!!p&&v>.02,flat=off&&v>.8&&!p.fist;a.grip.scale.setScalar(off?1e-4:1);if(off)a.grip.position.copy(_h);else a.grip.position.set(a.hx,hand[1],hand[2]);a.H.visible=off;a.H.position.copy(_h);a.H.quaternion.copy(_q0);
       a.open.visible=flat;a.fist.visible=!flat;a.up.visible=!!p?.thumb&&v>.35;const n=p?.prop||'';if(n&&!a.held?.[n])a.H.add((a.held??={})[n]=props[n](n==='flasche'&&o.flasche&&o.flasche!=='ohne'?{c:o.flasche==='thermo'?0xb9c2c7:accent,cap:o.flasche==='thermo'?0x101214:jersey}:{n:sorte}));for(const q in a.held)a.held[q].visible=q===n;if(E.halter&&a.s<0)bike.nimm?.(n==='flasche')}
     if(fx&&fx.of!==E.fx)clear();if(E.fx){if(!fx){fx={of:E.fx,o:E.fx.make(koerper)};B.add(fx.o)}E.fx.step(fx.o,mt,w,arms.map(a=>a.H.position),hd,koerper)}};
-  return{g,own:bike.own,hush,get busy(){return mood},get zeigt(){return!!mood&&!EMOTES[mood].still}, // zeigt: ein Emote, zu dem die Kamera schwenkt. Trinken und Essen gehören nicht dazu
+  hd.userData.k=HEAD;
+  /* Für alles, was an der Figur hängt (Hut, Möwe, Flossen, Seil): koerper sind die Knochen, wiege schwankt im Tritt, k ist die Größe. hand legt in v ab, wo die Faust gerade ist, in der Welt */
+  return{g,own:bike.own,hush,koerper,wiege:b,k,hand(s,v){const a=arms.find(a=>a.s===s),q=a.H?.visible?a.H:a.grip;q.updateWorldMatrix(true,false);return q===a.H?q.localToWorld(v.set(0,.066,.024)):v.setFromMatrixPosition(q.matrixWorld)},
+   get busy(){return mood},get zeigt(){return!!mood&&!EMOTES[mood].still}, // zeigt: ein Emote, zu dem die Kamera schwenkt. Trinken und Essen gehören nicht dazu
    get flasche(){return!bare&&!!bike.nimm},trinkt(wait=0){if(this.flasche)this.emote('trinken',wait)}, // nur aus dem Halter am Rahmen
    isst(wait=0,was=Math.random()<.5?'Gel':'Riegel'){if(!bare)this.emote('essen'+was,wait)}, // aus der Rückentasche
    emote(name,wait=0){if(!EMOTES[name])return;if(mood&&mt>0){next=name;mt=Math.max(mt,EMOTES[mood].len-.48)}else{mood=name;mt=-wait}}, // läuft schon eines, wird es zu Ende geführt und das neue schließt an
