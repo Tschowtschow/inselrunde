@@ -57,6 +57,9 @@ const stufe=n=>{q=clamp(n,0,TOP);merke();return setze()};
    Nach unten geht es schnell, nach oben langsam und nur auf Probe. Hilft Sparen gar nicht, bremst der Bildschirm oder der Energiesparmodus, dann kommt die alte Stufe zurück */
 const med=l=>{const a=[...l].sort((x,y)=>x-y);return a[a.length>>1]||0},anteil=(l,p)=>{const a=[...l].sort((x,y)=>x-y);return a[Math.min(a.length-1,a.length*p|0)]||0};
 let ab_=[],js_=[],still=3,gutZeit=0,lahm=0,probe=0,deckel=TOP,grenze=0,vor=null,gpu=0;
+/* deckel: höher geht es nicht mehr, weil es dort zu langsam war. Das kann an der Stelle gelegen haben, einer großen Gruppe oder der Stadt, oder an der Wärme. Darum darf nach zehn ruhigen Minuten eine Stufe mehr versucht werden.
+   Wird es dabei in den nächsten fünf Minuten wieder zu langsam, denn ein Handy braucht so lange, bis es warm ist, verdoppelt sich die Wartezeit */
+const WARTEN=600;let ruhe=0,warten=WARTEN,versuch=0;
 const pause=s=>{still=Math.max(still,s);ab_=[];js_=[]};
 const fest=()=>wahl.detail!=='auto'&&wahl.weite!=='auto'&&wahl.schaerfe!=='auto';
 /* Drosselt der Bildschirm oder der Stromsparmodus, kommen die Bilder gleichmäßig, das Rechnen ist kurz und Sparen hat nichts gebracht. Dann gilt sein Takt als Ziel, und die Stufe von vorher kommt zurück */
@@ -73,11 +76,12 @@ const bild=(dt,js,fps,faehrt)=>{ // dt: Abstand zum letzten Bild in s, js: Reche
  if(q===null||fest()&&(wahl.takt!=='auto'||ruhig30))return;
  if(grenze&&m<grenze*.75){grenze=0;vor=null;return} // die Drosselung ist vorbei
  if(m>ziel*1.25||p>ziel*1.9){gutZeit=0;if(++lahm<2&&m<ziel*1.5)return;lahm=0;
-  if(probe>0){deckel=q-1;probe=0} // die höhere Stufe war zu viel
+  const zuviel=probe>0||versuch>0;if(zuviel){if(versuch>0)warten=Math.min(warten*2,3600);deckel=q-1;probe=versuch=0}ruhe=0; // die höhere Stufe war zu viel, zurück auf die davor
   if(vor&&vor.n>=3&&gedrosselt(m,p,j))return nimmTakt(m); // drei Stufen tiefer und kein Bild schneller: Der Bildschirm gibt den Takt vor
-  tiefer(m>ziel*2.2?3:m>ziel*1.5?2:1,m,p,j);return} // je langsamer, desto größer der Schritt
- lahm=0;if(vor&&m<vor.m*.92)vor=null;if(probe>0)probe-=dauer;if(!faehrt||m>ziel*1.12||p>ziel*1.5){gutZeit=0;return}
- gutZeit+=dauer;const luft=j<ziel*.45&&(gpu?gpu<ziel*.5:true);
+  tiefer(zuviel?1:m>ziel*2.2?3:m>ziel*1.5?2:1,m,p,j);return} // je langsamer, desto größer der Schritt
+ lahm=0;if(vor&&(m<vor.m*.92||m<ziel*1.12&&p<ziel*1.5))vor=null; // Sparen hat geholfen. Bliebe vor stehen, gälte die nächste langsame Stelle, vielleicht erst in einer Stunde, als Bremse des Bildschirms
+ if(probe>0)probe-=dauer;if(versuch>0&&(versuch-=dauer)<=0)warten=WARTEN;if(!faehrt||m>ziel*1.12||p>ziel*1.5){gutZeit=0;return}
+ gutZeit+=dauer;if(deckel<TOP&&!(versuch>0)&&(ruhe+=dauer)>warten){ruhe=0;deckel++;versuch=300}const luft=j<ziel*.45&&(gpu?gpu<ziel*.5:true);
  if(!luft||gutZeit<(gpu?15:30)||grenze>20)return;gutZeit=0; // gibt der Bildschirm höchstens 50 Bilder her, will das Gerät meist Strom sparen
  if(ruhig30&&wahl.takt==='auto'&&gpu&&gpu+j<9){ruhig30=false;ruhigSeit=0;merke();setze();return}
  const oben=Math.min(deckel,TOP-(gpu?0:1));let i=q+1;while(i<oben&&gleich(i,q))i++;if(i<=oben&&!gleich(i,q)){probe=12;stufe(i)}};
