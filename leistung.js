@@ -131,9 +131,13 @@ const ordne=(v,e,eng)=>{const I=v.o,L=v.fern;if(!L)return;if(!L.s){if(performanc
  L.teil.visible=true;I.geometry=S[0].g;if(sig===L.sig)return;L.sig=sig;const F=L.teil,A=I.instanceMatrix.array,B=F.instanceMatrix.array;
  for(let k=0;k<L.n;k++){const n=nah(k),z=n?a++:b++;(n?A:B).set(M.subarray(k*16,k*16+16),z*16);if(L.c)(n?I:F).instanceColor.array.set(L.c.subarray(k*3,k*3+3),z*3)}
  I.count=a;F.count=b;for(const o of[I,F]){o.instanceMatrix.needsUpdate=true;if(o.instanceColor)o.instanceColor.needsUpdate=true}};
-/* Fahrer und Räder: gleiche Punkte, weniger Dreiecke, je nach Abstand d */
-const leute=(g,d,eng)=>{g.traverse(o=>{if(!o.isMesh||!o.geometry.index)return;const voll=o.userData.voll||o.geometry;if(voll.index.count<900)return;if(!voll.userData.stufen){if(d<8||performance.now()>frist)return;o.userData.voll=voll}
- const S=stufen(voll,[.028,.055],true);let i=S.length-1;while(i>0&&d<S[i].zelle/eng)i--;if(o.geometry!==S[i].g)o.geometry=S[i].g})};
+/* Fahrer und Räder: gleiche Punkte, weniger Dreiecke, je nach Abstand d zur Kamera. Auf Menschen achtet man, Helm und Trikot dürfen beim Näherkommen nicht umspringen.
+   Deshalb gilt hier ein fester, strenger Wert je Detailtiefe statt der Bildpunkte: volle Form bis etwa 14 m, die gröbste erst ab etwa 60 m. Zurück auf eine gröbere Form geht es etwas später, damit nichts hin und her springt */
+const ZELLEN=[.014,.028,.055],SCHAU=[.001,.0007,.00065,.0006,.0005];
+const leute=(g,d)=>{const e=SCHAU[jetzt.detail];g.traverse(o=>{if(!o.isMesh||!o.geometry.index)return;const voll=o.userData.voll||o.geometry;if(voll.index.count<900)return;if(!voll.userData.stufen){if(d<14||performance.now()>frist)return}o.userData.voll=voll;
+ const S=stufen(voll,ZELLEN,true),da=S.findIndex(s=>s.g===o.geometry);let i=S.length-1;while(i>0&&d<S[i].zelle/e*(i>da?1.1:1))i--;if(i!==da)o.geometry=S[i].g})};
+/* Dieselben Formen schon beim Bauen rechnen, Stück für Stück, damit es beim Fahren nicht stockt */
+const leuteVorab=function*(g){const l=[];g.traverse(o=>{if(o.isMesh&&o.geometry.index?.count>=900)l.push(o.geometry)});for(const q of l){yield;stufen(q,ZELLEN,true)}};
 
 /* ================= Schutz ================= */
 const fehler=[];const notiere=(wo,e)=>{const t=(wo+': '+(e?.message||e)).slice(0,160);const f=fehler.find(q=>q.t===t);if(f)f.n++;else if(fehler.length<12)fehler.push({t,n:1,wo:String(e?.stack||'').split('\n')[1]?.trim().slice(0,120)})};
@@ -201,7 +205,7 @@ const buendeln=(g,los=[])=>{const arten=new Map();
   neu.setIndex(new T.BufferAttribute(ix,1));let mat=erst.material;if(bunt&&!(mat=FARBIG.get(k))){mat=erst.material.clone();mat.color.set(0xffffff);mat.vertexColors=true;FARBIG.set(k,mat)}
   const o=new T.Mesh(neu,mat);o.castShadow=erst.castShadow;o.receiveShadow=erst.receiveShadow;g.add(o)}return g};
 
-const api={buendeln,einmal,jetzt,wahl,geraet,fehler,get stufe(){return q},get sturz(){return sturz},get gpu(){return gpu},get letzte(){return letzte},DETAIL,WEITE,SCHARF,TAKT,vorab,an,schutz,notiere,bild,messen,ablesen,pause,stufen,ordne,leute,frei,frist:ms=>{frist=performance.now()+ms},beginn,sammle,ende,zeile,kurz,hinweis,einstellungen,set startzeit(v){startzeit=v},teile:startteile,
+const api={buendeln,einmal,jetzt,wahl,geraet,fehler,get stufe(){return q},get sturz(){return sturz},get gpu(){return gpu},get letzte(){return letzte},DETAIL,WEITE,SCHARF,TAKT,vorab,an,schutz,notiere,bild,messen,ablesen,pause,stufen,ordne,leute,leuteVorab,frei,frist:ms=>{frist=performance.now()+ms},beginn,sammle,ende,zeile,kurz,hinweis,einstellungen,set startzeit(v){startzeit=v},teile:startteile,
  set neu(f){hoeren=f},set info(f){info=f},
  waehle(k,v){if(k==='anzeige'){wahl.anzeige=!!v;merke();v?male():feld&&(feld.hidden=true);return}if(!gut(k,v))return;wahl[k]=v;if(k==='takt'&&v==='auto')ruhig30=false;ruhigSeit=0;grenze=0;vor=null;deckel=TOP;merke();setze()}};return api
 })();

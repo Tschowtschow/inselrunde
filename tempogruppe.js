@@ -64,7 +64,7 @@ const einbau=(m,tex,hemd,tiefe)=>{const vor=m.onBeforeCompile;m.onBeforeCompile=
  m.customProgramCacheKey=()=>'tempo'+(hemd?1:0)+(tiefe?1:0);return m};
 
 self.tempogruppe=api=>{
-const{T,S,C,cfg,save,ride,live,konto,el,$,rider,trikots,form,my,at,dirAt,slope,push,bend,put,NAMES,Fein,stufen,eng,say,sound,dec,coin,frei,warteBots,lossBots,dot,MAP,ende,tailM}=api;
+const{T,S,C,cfg,save,ride,live,konto,el,$,rider,trikots,form,my,at,dirAt,slope,push,bend,put,seitlich,NAMES,Fein,stufen,say,sound,dec,coin,frei,warteBots,lossBots,dot,MAP,ende,tailM}=api;
 const M4=new T.Matrix4(),O={g:new T.Object3D()},V=new T.Vector3(),K=new T.Sphere(new T.Vector3(),2.6),sicht=new T.Frustum(),P4=new T.Matrix4();O.g.rotation.order='YXZ';
 
 /* Vorlagen: jede ist ein vollständiger Fahrer mit eigenem Gesicht, Trikot und Rad. Die erste trägt der Kapitän */
@@ -94,7 +94,7 @@ const backe=i=>{const frau=i%2>0,[muster,j,a]=HEMD[i],[haut,haar]=wahl(HAUT,i*3)
  const stoff=sammle([[hemd.geometry]]);stoff.deleteAttribute('color');stoff.deleteAttribute('finish');
  einbau(mensch.material,tex,false);einbau(hemd.material,tex,true);
  const tief=einbau(new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking}),tex,false,true);
- /* Je Entfernung eine gröbere Form, eine Stufe mehr als bei den anderen Fahrern, weil hier viele ganz nah sind */
+ /* Je Entfernung eine gröbere Form, früher als bei den anderen Fahrern, weil hier viele ganz nah sind */
  const formen=[[koerper,mensch.material],[stoff,hemd.material]].map(([g,m])=>({m,S:stufen(g,[.013,.028,.055],true)}));
  return{frau,umfang,lampe,formen,tief,netze:null,platz:0}};
 /* Netze für bis zu n Fahrer je Vorlage */
@@ -150,12 +150,12 @@ const karte=(p,k)=>{const da=an()&&!api.lobby;mitte.style.display=da?'':'none';i
 const liste=()=>an()&&Math.abs(abstand())<400?G.M.map(m=>[m.i?m.name:m.name+' ★',m.d]):null;
 
 /* Bild: Wer außerhalb des Blicks fährt, wird nicht gezeichnet. Die Nächsten bekommen die feine Form, auf langsamen Geräten nur die Allernächsten */
-const male=(auge)=>{for(const q of vorlagen)for(const l of q.netze||[])l.n=0;let z=0;punkte.length=0;
+const male=(auge,dt)=>{for(const q of vorlagen)for(const l of q.netze||[])l.n=0;let z=0;punkte.length=0;
  if(!an()||api.garage||Math.abs(abstand())>330)return verbirg();
- P4.multiplyMatrices(C.projectionMatrix,M4.copy(C.matrixWorld).invert());sicht.setFromProjectionMatrix(P4);const e=eng()*[2.8,2.8,2.8,2,1.15][Fein.detail],steht=!api.lobby&&ride.v>0?Math.min(1,ride.v/5):0,schluss=api.schluss();
+ P4.multiplyMatrices(C.projectionMatrix,M4.copy(C.matrixWorld).invert());sicht.setFromProjectionMatrix(P4);const e=[.003,.0022,.0018,.0015,.0012][Fein.detail],steht=!api.lobby&&ride.v>0?Math.min(1,ride.v/5):0,schluss=api.schluss();
  for(const m of G.M){const g=m.d-ride.d;if(g<-60||g>320||m.d<0&&schluss<1/0||m.d>schluss||api.lobby&&g>-2.5)continue; // auf der Startseite steht die Gruppe hinter dir
   at(m.d,K.center);K.center.y+=1.1;const d=K.center.distanceTo(auge);if(!sicht.intersectsSphere(K)||d<1.5||api.vorn&&(d<2.9||g>-.6&&g<5))continue; // wer direkt vor der Kamera fährt, würde alles verdecken. api.vorn: Sie steht bei einem Emote vor dir
-  put(O,m.d,m.x,d<70?bend(m.d,m.v)*steht:0);O.g.updateMatrix();const N=m.v_.netze;let s=3;while(s>0&&d<N[s].ab/e)s--;const l=N[s],i=l.n++;O.g.matrix.toArray(l.lage.array,i*16);const a=l.akt.array;a[i*3]=Math.min(BILDER-.001,m.ph*BILDER);a[i*3+1]=m.roll;a[i*3+2]=m.ton;
+  const w=seitlich(m,m.d,m.x,m.v,dt);put(O,m.d,w.x,d<70?bend(m.d,m.v)*steht+w.neig:0,w.gier);O.g.updateMatrix();const N=m.v_.netze;let s=3;while(s>0&&d<N[s].ab/e)s--;const l=N[s],i=l.n++;O.g.matrix.toArray(l.lage.array,i*16);const a=l.akt.array;a[i*3]=Math.min(BILDER-.001,m.ph*BILDER);a[i*3+1]=m.roll;a[i*3+2]=m.ton;
   punkte.push([O.g.position.x,O.g.position.y,O.g.position.z,O.g.rotation.x,O.g.rotation.y]);
   if(tailM.visible){lichter??=licht();if(z<lichter.instanceMatrix.count)lichter.setMatrixAt(z++,P4.copy(O.g.matrix).multiply(M4.makeTranslation(m.v_.lampe.x,m.v_.lampe.y,m.v_.lampe.z)))}}
  for(const q of vorlagen)for(const l of q.netze||[]){for(const o of l.o){o.count=l.n;o.visible=l.n>0}if(l.n){l.lage.needsUpdate=l.akt.needsUpdate=true}}

@@ -2105,7 +2105,7 @@ const shapeG=function*(woman,more){const kit=freeKit(),[muster,j,a]=kit,[skin,ha
  const r=yield*rider.nachundnach(j,a,Math.random()<.5?a:any(PAINT),skin,any(hairs),{muster,...woman?{figur:'frau',hair:any(['zopf','flecht','zwei','dutt','bob','offen','kurz']),k:.88+Math.random()*.11,wide:.9+Math.random()*.17}:{beard:Math.random()<.3?'bart':'ohne',k:.95+Math.random()*.12,wide:.92+Math.random()*.24},fit:Math.random()*1.6-.6,
   helmet:sporty>.85?'aero':sporty>.3?'luft':'basis',kit:any(['eng','eng','eng','basis','weit']),lens:any(['ohne','ohne','dunkel','orange','blau']),pose:sporty>.8?'tief':sporty<.2?'hoch':'griff',frame:any(['allround','allround','berg','aero','stahl','basis']),wheel:sporty>.8?'hoch':any(['basis','flach','mittel']),
   flasche:any(['ohne','eine','zwei']),socken:any(['mittel','kurz','hoch']),shoe:any(['#f4f2ec','#23272b','#f4f2ec']),...more});
- let shirt;r.g.traverse(q=>{if(q.isSkinnedMesh&&q.material.map&&!q.material.map.userData.own)shirt=q.material});r.g.visible=false;r.step(0,0,0);return{r,woman,kit,shirt,on:false,at:0}};
+ let shirt;r.g.traverse(q=>{if(q.isSkinnedMesh&&q.material.map&&!q.material.map.userData.own)shirt=q.material});yield*leistung.leuteVorab(r.g);r.g.visible=false;r.step(0,0,0);return{r,woman,kit,shirt,on:false,at:0}};
 const shape=(...a)=>{const g=shapeG(...a);for(;;){const q=g.next();if(q.done)return q.value}};
 const wearBody=(b,q)=>{q.on=true;b.body=q;b.r=q.r;b.woman=q.woman;S.add(q.r.g)};
 /* Anderer Körper und anderes Trikot für b. Wer gerade als Rivale oder Freund fährt, behält seinen */
@@ -2318,7 +2318,11 @@ const faceMe=(dt,p)=>{const on=me.zeigt&&cfg.emoCam&&!self.turnOpen&&!still,cutT
  const q=smooth(faceCam,0,1),head=Math.atan2(Rt.x,Rt.z),dx=want.x-p.x,dz=want.z-p.z;let rel=(Math.atan2(dx,dz)-head+PI*4.75)%(2*PI)-PI*.75;if(cam===2)rel=.5;if(jubel&&rel>0)rel-=2*PI; // Zieljubel von rechts, dort schwingt die Faust; -135° bis 225°, damit der Weg nie durch den Fahrer führt
  const a=head+mix(rel,jubel?-.7:rel<0?-.5:.5,q),l=mix(Math.hypot(dx,dz),3.1,q),lag=jubel?jubel.v/7*q:cam===2||paused?0:ride.v/7*q;want.set(p.x+Math.sin(a)*l+Rt.x*lag,mix(want.y,p.y+1.55,q),p.z+Math.cos(a)*l+Rt.z*lag); // lag: die Kamera läuft dem Ziel sonst hinterher
  want.y=Math.max(want.y,ground(want.x,want.z)+.8);wl.lerp(_a2.copy(p).addScaledVector(Rt,lag).setY(p.y+1.02),q)};
-const put=(r,d,x,lean)=>{at(d,r.g.position);dirAt(d,Rt);r.g.rotation.y=Math.atan2(Rt.x,Rt.z);r.g.rotation.x=-Math.asin(Rt.y);r.g.position.x-=Rt.z*x;r.g.position.z+=Rt.x*x;r.g.position.y+=.05*(1-Math.abs(x)/4);r.g.rotation.z=lean};
+const put=(r,d,x,lean,gier=0)=>{at(d,r.g.position);dirAt(d,Rt);r.g.rotation.y=Math.atan2(Rt.x,Rt.z)-gier;r.g.rotation.x=-Math.asin(Rt.y);r.g.position.x-=Rt.z*x;r.g.position.z+=Rt.x*x;r.g.position.y+=.05*(1-Math.abs(x)/4);r.g.rotation.z=lean};
+/* Spurwechsel: Das Rad folgt der gewünschten Spur x weich, dreht sich dabei in die Fahrtrichtung (gier) und legt sich hinein (neig). o merkt sich den Verlauf.
+   Springt ein Fahrer an eine andere Stelle, fängt er dort gerade an. Nach rechts sind x, gier und neig positiv */
+const seitlich=(o,d,x,v,dt)=>{let q=o.quer;if(!q||Math.abs(d-q.d)>v*dt*2+3||Math.abs(x-q.x)>2.5)q=o.quer={x,d,s:0,gier:0,neig:0};q.d=d;if(dt<=0)return q; // in der Pause bleibt alles, wie es ist
+ const a=25*(x-q.x)-10*q.s;q.s=clamp(q.s+a*dt,-1.5,1.5);q.x+=q.s*dt;const k=Math.min(1,dt*8);q.gier+=(clamp(1.3*Math.atan2(q.s,Math.max(v,3)),-.3,.3)*Math.min(1,v/2)-q.gier)*k;q.neig+=(clamp(q.s*.08+a*.04,-.14,.14)*Math.min(1,v/5)-q.neig)*k;return q};
 const bend=(d,v)=>{dirAt(d-8,_a2);dirAt(d+8,_b2);const c=(_a2.z*_b2.x-_a2.x*_b2.z)/16;return clamp(-v*v*c/9.81*.8,-.35,.35)},_a2=new V3(),_b2=new V3();
 
 /* ================= Tiere ================= */
@@ -2622,7 +2626,7 @@ const shine=p=>{const c=sun.target.position;C.getWorldDirection(c).setY(0).norma
  sun.position.copy(c).addScaledVector(SUN,120)};
 let wT=9,level=0,cap=60; // level: 0 ist volle Pracht, 5 am sparsamsten. cap: Bilder pro Sekunde, die gerade höchstens gezeichnet werden
 let wild_=0; // so viele Sekunden lang darf nach einem Sprung mehr nachgebaut werden
-const world=(dt,e,d)=>{clock_.value+=dt;fallT.offset.y=-clock_.value*.55%1;fauna(dt,e);alley.step(dt);strollers(dt,e);haven?.tick(clock_.value,e);weather(dt,e);if(meer)tauchen(dt,e);sea.position.set(e.x,0,e.z);for(const r of rotors)r.r.rotation.z-=dt*r.s;drift();let sprung=false;if((wT+=dt)>.5){const jump=sprung=wT>5;wT=0;tiles.still=jump;if(jump)wild_=2;stream(e,jump);sortTrees(e);showGrass(d,jump);leistung.frist(jump?60:3);tiles.update(e);raeumeTafeln(e);for(const b of[...BOTS,...COME])if(b.r?.g.visible)leistung.leute(b.r.g,b.r.g.position.distanceTo(e),eng);if(lobby&&!jump&&!jobs.length)raise(e);fold(e)}nearT.value.set(e.x,e.z,nearR);tiles.blend(dt);tend(wild_>0?3:1);toil(lobby||wild_>0?9:clamp((1000/cap-last_)*.35,1.5,4));if(wild_>0)wild_-=dt;verdeckung?.frame(e,d,ride.v,.6,sprung)};
+const world=(dt,e,d)=>{clock_.value+=dt;fallT.offset.y=-clock_.value*.55%1;fauna(dt,e);alley.step(dt);strollers(dt,e);haven?.tick(clock_.value,e);weather(dt,e);if(meer)tauchen(dt,e);sea.position.set(e.x,0,e.z);for(const r of rotors)r.r.rotation.z-=dt*r.s;drift();let sprung=false;if((wT+=dt)>.5){const jump=sprung=wT>5;wT=0;tiles.still=jump;if(jump)wild_=2;stream(e,jump);sortTrees(e);showGrass(d,jump);leistung.frist(jump?60:3);tiles.update(e);raeumeTafeln(e);for(const b of[...BOTS,...COME])if(b.r?.g.visible)leistung.leute(b.r.g,b.r.g.position.distanceTo(e));if(lobby&&!jump&&!jobs.length)raise(e);fold(e)}nearT.value.set(e.x,e.z,nearR);tiles.blend(dt);tend(wild_>0?3:1);toil(lobby||wild_>0?9:clamp((1000/cap-last_)*.35,1.5,4));if(wild_>0)wild_-=dt;verdeckung?.frame(e,d,ride.v,.6,sprung)};
 /* Auf der untersten Stufe gibt es keine Schattenkarte. Damit die Fahrer nicht schweben, liegt unter jedem ein weicher dunkler Fleck */
 const flecken=new T.InstancedMesh(new T.PlaneGeometry(1.1,2.3).rotateX(-PI/2).translate(0,.035,0),new T.MeshBasicMaterial({map:tex(paint(64,64,(g,w)=>{const q=g.createRadialGradient(32,32,2,32,32,31);q.addColorStop(0,'rgba(0,0,0,.62)');q.addColorStop(.5,'rgba(0,0,0,.3)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(0,0,w,w)})),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-20}),110);
 flecken.frustumCulled=false;flecken.visible=false;S.add(ruht(flecken));
@@ -2773,7 +2777,7 @@ const tick=dt=>{
   erg=goal!==null&&!noErg&&!!control;pedal+=(cad-pedal)*Math.min(1,dt);
   if(goal!==null&&!noErg&&!paused)target(goal);else simulate(paused||work?.test?0:grade); // im 20-Minuten-Test bleibt der Trainer flach, damit sich die Kraft einteilen lässt
   const rock=paused?0:Math.min(1,ride.v/5);
-  put(me,ride.d,1.5,bend(ride.d,ride.v)*rock);for(const b of BOTS)if(b.r.g.visible=seen(b)){put(b.r,b.d,b.x,bend(b.d,b.v)*rock);b.body.at=now}
+  put(me,ride.d,1.5,bend(ride.d,ride.v)*rock);for(const b of BOTS)if(b.r.g.visible=seen(b)){const q=seitlich(b.r,b.d,b.x,b.v,paused?0:dt);put(b.r,b.d,q.x,bend(b.d,b.v)*rock+q.neig,q.gier);b.body.at=now}
   for(const b of COME)if(b.r)if(b.r.g.visible=b.on&&!lobby&&b.d-ride.d<300){face(b);b.body.at=now}
   mannschaft?.male(paused?0:dt,rock,!lobby&&!garage);
   const p=me.g.position;dirAt(ride.d,Rt);
@@ -2787,7 +2791,7 @@ const tick=dt=>{
   spook(dt);
   hitze.frame(paused?0:dt,{d:ride.d,an:!lobby&&!garage,heat,nass:drops*(1-snowNow),night:nightNow,v:ride.v,hart:w/cfg.ftp,k:fit.cm/180,g:me.g,meiner:cam!==2});
   if(!paused&&!jubel&&!lobby)durst.tick(dt,{hart:w/cfg.ftp,cad,grade,heat,kalt:snowNow});
-  C.position.copy(eye);C.lookAt(look);sky.position.copy(eye);world(dt,eye,ride.d);hear(dt,w,cad);crowd?.frame(ride.d,p,paused||lobby,level,course?.id||way.id);shine(p);pack?.male(eye);fleck();
+  C.position.copy(eye);C.lookAt(look);sky.position.copy(eye);world(dt,eye,ride.d);hear(dt,w,cad);crowd?.frame(ride.d,p,paused||lobby,level,course?.id||way.id);shine(p);pack?.male(eye,paused?0:dt);fleck();
   if(powerups)try{powerups.frame(dt,eye,me.g)}catch(e){console.error('Power-ups:',e);powerups=null}
   if(eggs)try{eggs.tick(dt,w)}catch(e){console.error('Eastereggs:',e);eggs=null}
   if(insel)try{insel.tick()}catch(e){console.error('Insel:',e);insel=null}
@@ -2894,7 +2898,7 @@ powerups=self.powerups?.({T,S,std,size:()=>fit.cm/180,sign:t=>std(0xffffff,{roug
 events=self.ereignisse?.({T,S,cfg,ride,live,sound,say,at,dirAt,slope,high,ground,push,std,dot,MAP,bots:BOTS,held,enter,clamp,clock,dec,konto,emote:n=>emote(n),nextBorder,cafes:CAFES,quiet,blow,umschwung:()=>{const k=klima(me.g.position),a=airNow?.rain>.2||airNow?.murk>.6;return a?'heiter':['regen','nebel','schnee'].filter(i=>k[i]).sort((x,y)=>Math.random()/k[x]-Math.random()/k[y])[0]||null},my:()=>my,answer:y=>answer(y),
  end:()=>way===roam?pathEnd():1/0,get work(){return work},get course(){return course},get zoom(){return zoom},get cam(){return cam}})||null;
 /* Tempogruppen liegen in tempogruppe.js. Fehlt die Datei, läuft alles andere normal. Während einer Etappe oder eines Rennens zieht sich die Gruppe zurück */
-pack=self.tempogruppe?.({T,S,C,cfg,save,ride,live,konto,el:(...a)=>el(...a),$,rider,trikots,form,my:()=>my,at,dirAt,slope,push,bend,put,NAMES,Fein,stufen:leistung.stufen,eng:()=>eng,say,sound,dec,coin,tailM,dot,MAP,warteBots,lossBots,watt:w=>watt(w),neu:()=>showStart(),
+pack=self.tempogruppe?.({T,S,C,cfg,save,ride,live,konto,el:(...a)=>el(...a),$,rider,trikots,form,my:()=>my,at,dirAt,slope,push,bend,put,seitlich,NAMES,Fein,stufen:leistung.stufen,say,sound,dec,coin,tailM,dot,MAP,warteBots,lossBots,watt:w=>watt(w),neu:()=>showStart(),
  frei:()=>!career?.busy&&!friends?.busy,ende:()=>course?course.len+400:way===roam?pathEnd()-20:1/0,schluss:()=>course?course.len:1/0,get lobby(){return lobby},get garage(){return garage},get vorn(){return faceCam>0}})||null;self.__sim.pack=pack;
 $('bTempo').hidden=$('bTempo2').hidden=!pack;$('bTempo').onclick=()=>pack.oeffne();$('bTempo2').onclick=fromMenu(()=>pack.oeffne());
 /* Mit Freunden fahren liegt in freunde.js. Fehlt die Datei, fährt man allein */
