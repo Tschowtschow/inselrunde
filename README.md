@@ -42,6 +42,7 @@ Jede Datei beginnt mit einem Kommentar, der erklärt, was sie tut und wie `index
 | Strecken und Streckenauswahl | `strecken.js`, `auswahl.js` |
 | Trainings | `workouts.js`, Trainingsplan in `plan.js`, FTP-Tests in `ftptest.js`, Anpassung nach Rückmeldung in `mitwachsen.js`, Formkurve in `formkurve.js`, Leistungskurve und Fahrertyp in `leistungskurve.js` |
 | Sammeln und Aufgaben | `album.js`, `aufgaben.js`, `stammfahrer.js`, `bergwertung.js`, `eastereggs.js`, `ereignisse.js`, `insel.js` |
+| Crew: Anmeldung, feste Figuren, Begegnungen | `crew.js`, verschlüsselte Figuren in `crew/`, Werkzeug und Vorschau in `werkzeug/crew/` |
 | Freunde und Geist | `freunde.js`, `geist.js`, `abschnittsgeist.js`, `trystero.js` |
 | Power-ups an Torbögen | `powerups.js` |
 | Accounts und Fahrten löschen | `accounts.js`, `loeschen.js` |

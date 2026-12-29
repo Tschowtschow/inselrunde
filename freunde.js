@@ -39,7 +39,7 @@ function receive(link,m){
   if(m.q<=f.q)return;f.q=m.q;f.heard=performance.now();
   if(m.k==='h')meet(f,m);else if(m.k==='p')move(f,m);else if(m.k==='e')f.r&&Object.hasOwn(EMOTES,m.n)&&f.r.emote(m.n);else if(m.k==='d')learn(f,m.s);else if(m.k==='g'){if(saved(f.uid)&&++f.geister<1000)api.jagd?.()?.learn(f.uid,m.n,m.g)}else if(m.k==='t'){if(f.name)meetup?.receive(f,m)}else if(m.k==='b')drop(f,true);
   if(!m.r)pass(m,m.i)}
-const intro=()=>({k:'h',v:VERSION,n:myName(),u:mine.uid,f:myLook(),l:direct(),g:meetup?1:0}),hello=()=>send(intro());
+const intro=()=>({k:'h',v:VERSION,n:myName(),u:mine.uid,f:myLook(),l:direct(),g:meetup?1:0,...(self.crew?.wer&&{c:self.crew.wer})}),hello=()=>send(intro());
 
 /* ================= Aussehen ================= */
 /* Körpergewicht geht niemanden etwas an: Verschickt wird nur leicht, mittel oder schwer. Auch die Breite der Figur wird daraus gerechnet, sonst ließe es sich aus ihr und der Größe ablesen */
@@ -62,9 +62,9 @@ const untag=f=>{f.tag?.removeFromParent();f.tag?.material.map.dispose();f.tag?.m
 /* ================= Freunde ================= */
 const met=new Map(); // Name -> wann zuletzt da, damit ein kurzer Abriss nicht jedes Mal gemeldet wird
 function meet(f,m){
-  const fresh=!f.name,q=look(m.f),name=clean(m.n)||'Freund';f.l=(Array.isArray(m.l)?m.l:[]).filter(x=>typeof x==='string').slice(0,12);f.name=name;f.old=m.v!==VERSION;f.meets=m.g===1;f.uid=/^[A-Z2-9]{10}$/.test(m.u)&&m.u!==mine.uid?m.u:'';
+  const fresh=!f.name,q=look(m.f),name=clean(m.n)||'Freund';f.l=(Array.isArray(m.l)?m.l:[]).filter(x=>typeof x==='string').slice(0,12);f.name=name;f.old=m.v!==VERSION;f.meets=m.g===1;f.crew=/^[a-e]$/.test(m.c)?m.c:'';f.uid=/^[A-Z2-9]{10}$/.test(m.u)&&m.u!==mine.uid?m.u:'';
   if(JSON.stringify(q)!==JSON.stringify(f.look)){f.look=q;dress(f)}
-  const s=saved(f.uid);if(s&&(s.name!==name||s.look!==f.look)){s.name=name;s.look=f.look;store()}
+  const s=saved(f.uid);if(s&&(s.name!==name||s.look!==f.look||(s.crew||'')!==f.crew)){s.name=name;s.look=f.look;s.crew=f.crew||undefined;store()}
   if(!fresh)return;trouble='';if(!(performance.now()-met.get(name)<12e4))note({title:name+' ist dabei',text:'Ihr seht euch jetzt auf der Insel'});hello();tellBest();ghosts=mine.share?api.jagd?.()?.mine()||[]:[];meetup?.tell();for(const b of api.bots)if(b.pal===f.uid&&f.uid&&!b.own){plain(b);b.d=-1e9}draw()} // jetzt fährt er selbst
 function drop(f,bye){mates.delete(f.id);met.set(f.name,performance.now());if(bye)for(const[k,l]of links)if(l.id===f.id)links.delete(k); // wer nur verstummt, etwa weil das Handy schläft, kommt auf derselben Leitung wieder
   undress(f);untag(f);f.dot?.remove();f.row?.remove();meetup?.gone(f);if(bye&&f.name)note({title:f.name+' ist ausgestiegen'});draw()}
@@ -106,7 +106,7 @@ const vet=s=>{if(!s||typeof s!=='object')return null;const t={};if(s.t&&typeof s
   const n={};if(s.n&&typeof s.n==='object')for(const[id,v]of Object.entries(s.n).slice(0,500))if(Number.isInteger(v)&&v>0&&v<1000&&api.section?.(id))n[id]=v;
   return{z,n,ftp:Math.round(num(s.ftp,60,500,200)),kg:CLASS.includes(s.kg)?s.kg:75,p:TIMES.map((_,i)=>Math.round(num(Array.isArray(s.p)?s.p[i]:0,0,2500))),t,km:num(s.km,0,1e6),up:num(s.up,0,1e8),lv:Math.round(num(s.lv,1,999,1))}};
 try{const q=JSON.parse(localStorage.getItem(KEY)||'{}');Object.assign(mine,{name:clean(q.name),share:q.share!==false,npc:q.npc!==false,uid:/^[A-Z2-9]{10}$/.test(q.uid)?q.uid:mine.uid,
-  list:(Array.isArray(q.list)?q.list:[]).filter(o=>/^[A-Z2-9]{10}$/.test(o?.uid)).map(o=>({uid:o.uid,name:clean(o.name)||'Freund',look:look(o.look),s:vet(o.s),at:num(o.at,0,1e14)})).filter(o=>o.s)})}catch{}
+  list:(Array.isArray(q.list)?q.list:[]).filter(o=>/^[A-Z2-9]{10}$/.test(o?.uid)).map(o=>({uid:o.uid,name:clean(o.name)||'Freund',look:look(o.look),s:vet(o.s),at:num(o.at,0,1e14),crew:/^[a-e]$/.test(o.crew)?o.crew:undefined})).filter(o=>o.s)})}catch{}
 let ghosts=[]; // Geister, die noch zu verschicken sind: [Abschnitt, Aufzeichnung]
 const ghost=id=>{if(!links.size||!mine.share)return;const g=api.jagd?.()?.mine().find(q=>q[0]===id);if(g)ghosts=[g,...ghosts.filter(q=>q[0]!==id)]}; // neue eigene Bestzeit auf einem Abschnitt
 let best=null,told=''; // eigene Werte, zuletzt verschickter Stand
@@ -115,7 +115,7 @@ function tellBest(){if(!links.size)return;const s=mine.share?load():null;told=JS
 const recheck=()=>{if(links.size&&mine.share&&JSON.stringify(load())!==told)tellBest()};
 function learn(f,s){ // null: teilt nichts oder nicht mehr, dann wird auch Gemerktes gelöscht
   if(!f.uid)return;s=vet(s);if(!s){forget(f.uid);return}
-  const o=saved(f.uid)||{uid:f.uid};Object.assign(o,{name:f.name,look:f.look,s,at:Date.now()});const l=[o,...mine.list.filter(x=>x!==o)];mine.list=l.slice(0,20);for(const x of l.slice(20))api.jagd?.()?.forget(x.uid);store();draw()}
+  const o=saved(f.uid)||{uid:f.uid};Object.assign(o,{name:f.name,look:f.look,s,at:Date.now(),crew:f.crew||undefined});const l=[o,...mine.list.filter(x=>x!==o)];mine.list=l.slice(0,20);for(const x of l.slice(20))api.jagd?.()?.forget(x.uid);store();draw()}
 function forget(u){if(!saved(u))return;mine.list=mine.list.filter(o=>o.uid!==u);store();api.jagd?.()?.forget(u);for(const b of api.bots)if(b.pal===u)plain(b);const m=sims.get(u);if(m&&!busy(m))shed(m);if(person===u)person=null;draw()}
 
 /* ================= Freunde als simulierte Fahrer =================
@@ -131,7 +131,7 @@ function plain(b){if(!b.pal)return;const m=sims.get(b.pal),{r,name}=b.was;b.pal=
 /* Kommt ein neuer Mitfahrer auf die Straße, ist er manchmal ein Freund. Liefert dann eine Funktion, die ihm eine Leistung für heute gibt */
 function join_(b,chance=.35){
   if(!mine.npc||!mine.list.length||Math.random()>chance)return null;const now=performance.now(),taken=u=>api.bots.some(q=>q.pal===u||q.rival==='freund:'+u)||[...mates.values()].some(f=>f.uid===u);
-  if(api.bots.filter(q=>q.pal).length>2)return null;const l=mine.list.filter(o=>!taken(o.uid)&&!(now-sims.get(o.uid)?.left<12e4));if(!l.length)return null;
+  if(api.bots.filter(q=>q.pal).length>2)return null;const l=mine.list.filter(o=>!taken(o.uid)&&!(self.crew?.wer&&o.crew)&&!(now-sims.get(o.uid)?.left<12e4));if(!l.length)return null;
   const o=l[Math.random()*l.length|0],m=sim(o);b.pal=o.uid;b.was={r:b.r,name:b.name};b.r.g.visible=false;if(b.r.busy)b.r.hush();b.r=m.r;b.name=short(o.name);
   return(k=.58+Math.random()*.27)=>{b.kg=o.s.kg;b.w=m.w=Math.round(power(o)*k)}} // Ausfahrt, kein Rennen: 58 bis 85 Prozent der Schwelle
 /* Gegner für rennen.js, mit voller Leistung */
@@ -288,4 +288,4 @@ const draft=()=>{for(const f of mates.values())if(f.ahead>1.5&&f.ahead<7)return 
 addEventListener('hashchange',arrive);setInterval(pulse,200);draw();
 if(!arrive())try{const c=sessionStorage.getItem(STAY);if(c&&read(c)?.code)join(c)}catch{} // nach dem Neuladen wieder in die Gruppe
 store();
-return{tick,open,plain,draft,meetup,get hold(){return!!meetup?.hold},get busy(){return!!meetup?.busy},pace:(v,dt)=>meetup?.pace(v,dt)??null,board:()=>meetup?.board()||null,status:()=>meetup?.status()||null,answer:y=>!!meetup?.answer(y),join:join_,guests,saved:()=>mine.list,news:recheck,ghost,sims,emote:n=>{if(links.size&&!api.lobby&&!api.garage&&Object.hasOwn(EMOTES,n))send({k:'e',n})},mates,links,visit,get group(){return group},get state(){return state}}};
+return{hallo:()=>{if(links.size)hello()},crew:()=>[...mates.values()].map(f=>f.crew).filter(Boolean),tick,open,plain,draft,meetup,get hold(){return!!meetup?.hold},get busy(){return!!meetup?.busy},pace:(v,dt)=>meetup?.pace(v,dt)??null,board:()=>meetup?.board()||null,status:()=>meetup?.status()||null,answer:y=>!!meetup?.answer(y),join:join_,guests,saved:()=>mine.list,news:recheck,ghost,sims,emote:n=>{if(links.size&&!api.lobby&&!api.garage&&Object.hasOwn(EMOTES,n))send({k:'e',n})},mates,links,visit,get group(){return group},get state(){return state}}};
