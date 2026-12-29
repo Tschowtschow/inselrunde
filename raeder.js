@@ -4,6 +4,7 @@
    Schnittstelle, in index.html heißt das Objekt finest:
      finest.frame(id,{F,carbon,accent,hy})  {parts:[[Geometrie,Stoff]], extras:[Object3D], ring:Material|null, bottle: Platz für die zweite Flasche, pulse: glühendes Material, beat(t): dessen Stärke, flow: wandernde Textur} oder null für die üblichen Rahmen
      finest.wheel(id,{carbon})              {parts, rim:Stoff, ring} oder null für die üblichen Laufräder
+     finest.neu(id,f), finest.neuesLaufrad(id,f)   weitere Räder und Laufräder anmelden, f wie die Einträge in FRAMES und WHEELS; finest.bau: die Werkzeuge dazu
      finest.meshes(parts)                   Netze für alle Teile, deren Stoff ein eigenes Material ist
      Extras mit userData.loose wachsen nicht mit der Körpergröße mit (Lichtschein, Schleier)
      Ein Stoff ist entweder {c:Farbe, f:[Rauheit, Metall, Spiegelung]} wie in fahrer.js, dann kommt das Teil ins gemeinsame Netz, oder ein Material
@@ -184,7 +185,8 @@ const WHEELS={
   return{parts:[[g,M]],ring:lamp(['#8fe9ff','#ffffff','#5a9bff'])}}};
 let pulsing=null,beat=null,flow=null;const glow=t=>1.75+.55*Math.sin(t*1.7)+.2*Math.sin(t*4.3);
 const meshes=parts=>{const by=new Map();for(const[g,m]of parts)if(m.isMaterial)by.has(m)?by.get(m).push(g):by.set(m,[g]);return[...by].map(([m,l])=>{const q=new T.Mesh(join(l),m);q.castShadow=!m.isShaderMaterial;return q})};
-return{meshes,
+return{meshes,bau:{sweep,solid,round,join}, // zum Bauen weiterer Räder zur Laufzeit, siehe crew.js
+ neu:(id,f)=>{FRAMES[id]=f},neuesLaufrad:(id,f)=>{WHEELS[id]=f},
  frame(id,o){if(!Object.hasOwn(FRAMES,id))return null;const f=FRAMES[id](o);return{extras:[],ring:null,...f}},
  wheel:(id,o)=>Object.hasOwn(WHEELS,id)?WHEELS[id](o):null,ring,
  lit:id=>['glut','tiefsee','nordlicht','polar','neon','sterne','gewitter','geist'].includes(id),
