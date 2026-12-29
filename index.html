@@ -1376,23 +1376,24 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i)
 float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<6;i++){s+=a*vn(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}`};
 /* Was sich mit Tageszeit und Wetter ändert. Die Grundwerte entsprechen dem heiteren Mittag */
 const U={mid:{value:new T.Color(.22,.47,.82)},zen:{value:new T.Color(.07,.21,.55)},lit:{value:new T.Color(1.25,1.2,1.12)},dark:{value:new T.Color(.5,.58,.7)},far:{value:new T.Color(.3,.44,.58)},glow:{value:new T.Color(1,.78,.5)},
- ray:{value:new T.Color(1,.85,.6)},cover:{value:.5},murk:{value:0},disc:{value:14},stars:{value:0},day:{value:new T.Color(1,1,1)},fog:{value:new T.Vector2(140,4300)},dunst:{value:0}};
+ ray:{value:new T.Color(1,.85,.6)},cover:{value:.5},murk:{value:0},disc:{value:14},stars:{value:0},mond:{value:0},day:{value:new T.Color(1,1,1)},fog:{value:new T.Vector2(140,4300)},dunst:{value:0}};
 /* Der Himmel wird in eine Textur gemalt und dient auch als Spiegelbild. Neu gemalt wird nur, wenn sich Tageszeit oder Wetter ändern */
 const skyRT=new T.WebGLRenderTarget(...Fein.detail>1?[2048,1024]:[1024,512],{type:T.HalfFloatType});skyRT.texture.mapping=T.EquirectangularReflectionMapping;skyRT.texture.wrapS=T.RepeatWrapping;
 let paintSky;{const q=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({depthTest:false,uniforms:{s:{value:SUN},hz:{value:HAZE},...U},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
- fragmentShader:`varying vec2 u;uniform vec3 s,hz,mid,zen,lit,dark,far,glow;uniform float cover,murk,disc,stars,dunst;${GL.noise}
+ fragmentShader:`varying vec2 u;uniform vec3 s,hz,mid,zen,lit,dark,far,glow;uniform float cover,murk,disc,stars,mond,dunst;${GL.noise}
  float cl(vec2 p){float n=fb(p*1.1+3.7);return smoothstep(cover,cover+.22,n+.16*(fb(p*4.)-.5));}
  void main(){float th=(u.y-.5)*3.14159265,ph=(u.x-.5)*6.2831853;vec3 n=vec3(cos(th)*cos(ph),sin(th),cos(th)*sin(ph));
  float y=max(n.y,0.),d=max(dot(n,s),0.);
  vec3 c=mix(hz*1.02,mid,pow(smoothstep(0.,.42,y),.75));c=mix(c,zen,smoothstep(.25,1.,y));
- c+=glow*(pow(d,6.)*.12+pow(d,60.)*.35);c+=mix(glow,vec3(1.),.6)*smoothstep(.9990,.9996,d)*disc;
- if(stars>0.){vec2 g=vec2(ph*cos(th)*70.,th*70.),i=floor(g);float h=h2(i);vec2 o=vec2(h2(i+7.),h2(i+13.))*.6+.2;c+=vec3(.8,.88,1.)*stars*step(.86,h)*smoothstep(.13,.02,length(fract(g)-o))*(.25+h2(i+3.))*smoothstep(.03,.25,n.y);}
+ c+=glow*(pow(d,6.)*.12+pow(d,60.)*.35);c+=mix(glow,vec3(1.),.6)*(mond>.5?smoothstep(.99968,.9999,d):smoothstep(.9990,.9996,d))*disc;float frei=1.; // nachts nur der Kern für Spiegelungen, die Scheibe selbst zeichnet das Himmelsgewölbe
+ if(mond>0.)c+=vec3(.55,.68,1.)*mond*(pow(d,1400.)*.17+pow(d,160.)*.045); // Hof um den Mond
+ if(stars>0.){float q=dot(n,vec3(.48,.36,.80));c+=vec3(.021,.024,.036)*stars*exp(-q*q*26.)*smoothstep(.25,.8,fb(n.xz*3.+n.y*2.))*smoothstep(.04,.4,n.y);} // ein Hauch Milchstraße
  if(n.y>.01){vec2 p=n.xz/(n.y+.11);float k=cl(p),l=cl(p+s.xz*.16);float sh=clamp(k-l*.75+.42,0.,1.);
-  vec3 cc=mix(dark,lit,sh);cc=mix(cc,hz*1.12,smoothstep(.22,.02,n.y)*.75);c=mix(c,cc+glow*pow(d,10.)*.3,k*smoothstep(.015,.11,n.y)*.94);}
+  vec3 cc=mix(dark,lit,sh);cc=mix(cc,hz*1.12,smoothstep(.22,.02,n.y)*.75);c=mix(c,cc+glow*pow(d,10.)*.3,k*smoothstep(.015,.11,n.y)*.94);frei-=k*.96;}
  float a=ph*3.,r=.012+.040*smoothstep(.42,.8,fb(vec2(cos(ph)*4.+9.,sin(ph)*4.+2.)))*(.55+.7*fb(vec2(cos(ph)*14.,sin(ph)*14.)));
  float m=smoothstep(.42,.5,fb(vec2(cos(ph)*4.+9.,sin(ph)*4.+2.)));c=mix(c,mix(hz,far,.5),smoothstep(r+.0015,r-.0015,n.y)*m);
  c=mix(c,hz,dunst*smoothstep(.36,.03,n.y)); // bei kurzer Sicht verschwinden Berge im Dunst statt vor blauem Himmel
- gl_FragColor=vec4(mix(c,hz,murk*smoothstep(1.3,.1,n.y)),1.);}`}));
+ gl_FragColor=vec4(mix(c,hz,murk*smoothstep(1.3,.1,n.y)),max(0.,frei)*(1.-murk*.8));}` /* Alpha: wie klar der Himmel hier ist, das brauchen Mond und Sterne */}));
  const s=new T.Scene(),cam=new T.Camera(),g=new T.PMREMGenerator(R);let env=null;s.add(q);
  paintSky=mirror=>{R.setRenderTarget(skyRT);R.render(s,cam);R.setRenderTarget(null);if(mirror&&Fein.detail){env=g.fromEquirectangular(skyRT.texture,env);S.environment=env.texture}else if(!Fein.detail)S.environment=null};
  // Beim Wetterwechsel wird der Himmel in acht Streifen gemalt, je Bild einer. Das Spiegelbild folgt nach dem letzten
@@ -1401,12 +1402,31 @@ let paintSky;{const q=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
   if(!offen&&spiegel&&Fein.detail){env=g.fromEquirectangular(skyRT.texture,env);S.environment=env.texture}};
  Object.defineProperty(paintSky,'offen',{get:()=>offen});paintSky(true)}
 const EQ='vec3 skyAt(vec3 n){return texture2D(sk,vec2(atan(n.z,n.x)/6.2831853+.5,asin(clamp(n.y,-1.,1.))/3.14159265+.5)).rgb;}';
-const sky=new T.Mesh(new T.SphereGeometry(5000,48,24),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{sk:{value:skyRT.texture}},
+/* Der Mond wird hier gezeichnet und nicht in der Himmelstextur, dort wäre er nur ein Dutzend Bildpunkte breit. Die Flecken sind [Ort in Mondradien, Größe] */
+const sky=new T.Mesh(new T.SphereGeometry(5000,48,24),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{sk:{value:skyRT.texture},s:{value:SUN},mond:U.mond},
  vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:`varying vec3 p;uniform sampler2D sk;${EQ}void main(){gl_FragColor=vec4(skyAt(normalize(p)),1.);
+ fragmentShader:`varying vec3 p;uniform sampler2D sk;uniform vec3 s;uniform float mond;${EQ}
+ float fl(vec2 q,float x,float y,float g){q-=vec2(x,y);return exp(-dot(q,q)/(g*g));}
+ void main(){vec3 n=normalize(p);gl_FragColor=vec4(skyAt(n),1.);
+ if(mond>.01&&dot(n,s)>.999){vec3 a=normalize(vec3(-s.z,0.,s.x));vec2 q=vec2(dot(n,a),dot(n,cross(a,s)))/.0285;float r=length(q),m=smoothstep(1.03,.97,r)*mond;
+  float f=fl(q,-.34,.38,.30)+fl(q,.16,.42,.22)*.8+fl(q,.42,.16,.20)*.8+fl(q,-.52,-.04,.28)*.9+fl(q,.06,.12,.16)*.5+fl(q,-.18,-.42,.20)*.6+fl(q,.64,.34,.11)*.7;
+  vec3 c=vec3(.92,.90,.82)*(1.-.40*min(f,1.))*(1.-.22*r*r)+vec3(.1)*fl(q,.1,-.66,.09);
+  gl_FragColor.rgb=mix(gl_FragColor.rgb,c,m*texture2D(sk,vec2(atan(n.z,n.x)/6.2831853+.5,asin(clamp(n.y,-1.,1.))/3.14159265+.5)).a);}
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
  }`}));sky.frustumCulled=false;sky.renderOrder=-1;S.add(sky);
+/* Sterne sind einzelne Punkte in der Auflösung des Bildschirms: viele schwache, wenige helle, zur Milchstraße hin dichter. Hinter Wolken verschwinden sie. Eigener Zufall, damit in der Welt nichts verrutscht */
+{let z=977;const zf=()=>(z=z*16807%2147483647)/2147483647,o=[],h=[],n=new V3(),m=new V3(.48,.36,.80).normalize();
+ while(h.length<6600*3){n.set(zf()*2-1,zf(),zf()*2-1);const l=n.length();if(l>1||l<.1)continue;n.divideScalar(l);const q=n.dot(m),dicht=.42+.58*Math.exp(-q*q*16);if(n.y<.03||zf()>dicht)continue;
+  const u=zf(),w=zf(),b=.21+.36*u*u*u+(u>.93?.5*zf()+.08:0);o.push(n.x*4900,n.y*4900,n.z*4900);h.push(b,w,0)}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(o,3));g.setAttribute('h',new T.Float32BufferAttribute(h,3));
+ const q=new T.Points(g,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{sk:{value:skyRT.texture},k:U.stars,mond:U.mond,s:{value:SUN},px:{value:1}},
+  vertexShader:`attribute vec3 h;uniform sampler2D sk;uniform vec3 s;uniform float k,px,mond;varying vec4 c;void main(){vec3 n=normalize(position);
+   float klar=texture2D(sk,vec2(atan(n.z,n.x)/6.2831853+.5,asin(n.y)/3.14159265+.5)).a;klar*=klar;
+   float g=max(1.6,px*(1.8+2.6*h.x));c=vec4(mix(vec3(.72,.84,1.),vec3(1.,.88,.72),smoothstep(.35,1.,h.y)),h.x*k*klar*smoothstep(.02,.16,n.y)*step(dot(n,s),1.-.0006*mond));
+   gl_Position=c.a<.01?vec4(2.,2.,2.,1.):projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=g;}`,
+  fragmentShader:'varying vec4 c;void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(c.rgb,min(1.,c.a*1.5)*smoothstep(1.,.15,r));\n#include <colorspace_fragment>\n}'}));
+ q.frustumCulled=false;q.renderOrder=-1;q.onBeforeRender=()=>{q.material.uniforms.px.value=R.domElement.height/1080};sky.add(q);sky.sterne=q}
 
 /* ================= Werkzeuge: Rauschen, Texturen, Geometrie ================= */
 const hash=(x,z)=>{const s=Math.sin(x*127.1+z*311.7)*43758.5453;return s-Math.floor(s)};
@@ -2729,8 +2749,8 @@ let airNow=null,timeNow='',drops=0,nightNow=0,heat=0; // airNow: das gerade sich
 /* Der Nebel endet spätestens an der eingestellten Sichtweite. Dahinter wird nichts gezeichnet */
 /* Unter Wasser: k zwischen 0 und 1 zieht Dunst und Sichtweite ins Blaugrüne, siehe unterwasser.js */
 const klar=new T.Color(),strahl=new T.Color(),kuehl=new T.Color();let tief=0,himmel=1.5;const tauchen=(dt,e)=>{const k=meer.frame(dt,e);dach=e.y<-3?1:clamp(dach+(meer.dach?dt:-dt)*1.6,0,1);meer.tor.forEach((p,i)=>sea.tor[i].copy(p));if(!k&&!tief)return;tief=k;fern();HAZE.copy(klar).lerp(meer.farbe,k);S.fog.color.copy(HAZE);sun.color.copy(strahl).lerp(kuehl.setRGB(strahl.r*.5,strahl.g*.88,strahl.b*1.1).multiplyScalar(meer.hell),k);sun.sky.intensity=himmel*mix(1,.25+.75*meer.hell,k);const f=S.fog;f.near=mix(f.near,2,k);f.far=mix(f.far,meer.WEITE,k);U.fog.value.set(f.near,f.far);luften(airFog[1]);if(k>.99)sicht=meer.WEITE;sky.visible=k<.35;S.background=k<.35?null:HAZE};
-/* Schreibt LUFT neu. b: Sichtweite des Wetters, nicht der Einstellung, damit die Mitteldistanz auf allen Grafikstufen gleich aussieht. Nebel und Schnee sind schon dicht, da kommt kaum etwas dazu */
-const luften=b=>{const klar_=(1-U.dunst.value)*(1-U.murk.value),g=U.glow.value;LUFT[0]=HAZE.r;LUFT[1]=HAZE.g;LUFT[2]=HAZE.b;LUFT[3]=.72*smooth(b,300,3000)*(1-tief);LUFT[4]=g.r*klar_;LUFT[5]=g.g*klar_;LUFT[6]=g.b*klar_;LUFT[7]=5/b;LUFT[8]=SUN.x;LUFT[9]=SUN.y;LUFT[10]=SUN.z;LUFT[11]=1-smooth(tief,0,.35)};
+/* Schreibt LUFT neu. b: Sichtweite des Wetters, nicht der Einstellung, damit die Mitteldistanz auf allen Grafikstufen gleich aussieht. Nebel und Schnee sind schon dicht, da kommt kaum etwas dazu. Nachts ist der Dunst dünner, sonst schluckt er die Lichter der Stadt */
+const luften=b=>{const klar_=(1-U.dunst.value)*(1-U.murk.value),g=U.glow.value;LUFT[0]=HAZE.r;LUFT[1]=HAZE.g;LUFT[2]=HAZE.b;LUFT[3]=.72*smooth(b,300,3000)*(1-tief)*mix(.4,1,clamp(U.day.value.r*3,0,1));LUFT[4]=g.r*klar_;LUFT[5]=g.g*klar_;LUFT[6]=g.b*klar_;LUFT[7]=5/b;LUFT[8]=SUN.x;LUFT[9]=SUN.y;LUFT[10]=SUN.z;LUFT[11]=1-smooth(tief,0,.35)};
 poolM.defines={STRAHLT:1};
 let airFog=[140,4300];const fern=()=>{const[a,b]=airFog,W=Fein.weite,f=S.fog;f.far=sicht=Math.min(b,W);f.near=W<b?Math.max(a,W*.3):a;U.fog.value.set(f.near,f.far);U.dunst.value=clamp((3300-sicht)/1500,0,1);luften(b)};
 const light=(t,w,mirror=true,sanft=false)=>{ // überträgt Tageszeit t und Wetter w auf Licht, Himmel, Meer und Materialien
@@ -2740,7 +2760,7 @@ const light=(t,w,mirror=true,sanft=false)=>{ // überträgt Tageszeit t und Wett
 
  SUN.set(...t.sun).normalize();HAZE.setRGB(...haze);klar.copy(HAZE);S.fog.color.copy(HAZE);airFog=w.fog;fern();
  set(U.mid,blass(grey(t.mid)));set(U.zen,blass(grey(t.zen)));set(U.lit,grey(t.lit).map(v=>v*mix(1,.62,w.grey)));set(U.dark,grey(t.dark));set(U.far,grey(t.far));set(U.glow,t.glow.map(v=>v*w.sun));set(U.ray,t.ray.map(v=>v*w.sun*Math.min(1,t.power/3)));set(U.day,t.day.map(v=>v*mix(1,w.dim,.7)));
- U.cover.value=w.cover;U.murk.value=w.murk;luften(w.fog[1]);U.disc.value=t.disc*Math.max(0,w.sun*1.2-.2);U.stars.value=t.stars*Math.max(0,1-w.grey*1.6);
+ U.cover.value=w.cover;U.murk.value=w.murk;luften(w.fog[1]);U.disc.value=t.disc*Math.max(0,w.sun*1.2-.2);U.stars.value=t.stars*Math.max(0,1-w.grey*1.6);U.mond.value=t.stars*clamp(w.sun*1.2-.2,0,1);sky.sterne.visible=U.stars.value>.01;
  sun.color.setRGB(...t.ray);strahl.copy(sun.color);sun.intensity=t.power*w.sun;sun.sky.color.setRGB(...mix3(t.sky,w.grey*.7));sun.sky.groundColor.setRGB(...t.soil);himmel=sun.sky.intensity=t.fill*w.fill;R.toneMappingExposure=t.expo*(1+.16*heiss);
  // Die Bilder der fernen Bäume sind bei Mittagslicht gemalt und werden passend abgetönt
  const D=TIMES.tag,li=(q,s,f)=>q.ray.map((v,i)=>v*q.power*s*.45+q.sky[i]*q.fill*f*.55),base=li(D,1,1),here=li(t,w.sun,w.fill);for(const k in farM)farM[k].color.setRGB(...here.map((v,i)=>v/base[i]));
