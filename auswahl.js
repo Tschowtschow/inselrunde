@@ -12,7 +12,7 @@ const LAND=[
  ['nord','Nordland','Hohe Pässe, stille Täler und viel Küste',/^(kueste|speicher|korn|pass|osttal|westtal|adler|moor|wolf|wiesen|koog|eis)$/,[-200,-10600,17500],[-1500,-11500]],
  ['kap','Pinienkap','Lavendel, Pinien und das Meer auf drei Seiten',/^(kap|grat)$/,[12700,-10700,9500],[13800,-10900]],
  ['frankfurt','Frankfurt','Hochhäuser, Mainufer und Apfelwein',/^(mainring|anlagenring|apfelwein|feldberg)$/,[9700,-6350,3400],[10000,-5900]],
- ['tiefe','Unterwasserwelt','Glastunnel, Korallenriff und ein Wal',/^(tunnel|riffbogen)$/,[-6000,1200,8500],[-8800,4000]],
+ ['tiefe','Unterwasserwelt','Riff, Tangwald, Tiefsee und eine versunkene Stadt',/^(tunnel|riffbogen|tangwald|saeulen|tiefsee|wrackweg)$/,[-6000,1500,9200],[-8800,4000]],
  ['flach','Flachland','Kopfsteinpflaster, Pappeln und grüne Hügel',/^(suedstrasse|surreyweg|oststrasse|flandernweg|pflasterweg|feld\d+)$/,[7000,4500,20000],[14200,1100]],
  ['lagune','Lagune','Flach über helles Wasser und Sandinseln',/^(lagune|riff|atoll\d+)$/,[-17000,2000,14500],[-21000,300]],
  ['fjord','Fjordland','Steile Wände, Trolle und lange Anstiege',/^(fjorde|troll|fjordtal|fjord\d+)$/,[-16400,-9500,17500],[-19500,-10500]],

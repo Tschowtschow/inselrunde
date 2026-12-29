@@ -28,7 +28,10 @@ const MARKEN=[
  ['atoll1',.5,'pfahlhaus',44,34],['atoll3',.5,'steinkopf',24,10,1.2],['atoll3',.52,'steinkopf',26,8,.9],['atoll5',.4,'pfahlhaus',44,34],['fjord1',.45,'leuchtturm',28,14,.8],['fjord2',.5,'troll',26,16,1.2],['fjord3',.55,'troll',26,14,.9],
  ['eis1',.5,'station',42,34],['eis2',.4,'eistor',0,16],['eis5',.5,'eistor',0,16],['eis8',.5,'iglu',20,14],['eis15',.5,'iglu',20,14],['riesen1',.5,'baumtor',0,22],['riesen8',.5,'baumtor',0,22],['riesen2',.5,'pilzhaus',26,16,1.1],['riesen6',.5,'pilzhaus',24,16],
  ['karst1',.5,'pagode',34,18],['karst7',.5,'pagode',34,18,.9],...[.3,.65].map(f=>['karst2',f,'tor',0,10]),['karst5',.5,'tor',0,10],['canyon1',.5,'bogen',0,18],['canyon3',.5,'bogen',0,18],['canyon6',.5,'bogen',0,18],['canyon11',.4,'bogen',0,18],
- ['wueste1',.5,'zelte',34,24],['wueste2',.5,'tempel',40,26],['wueste5',.5,'wrack',40,26],['wueste9',.5,'zelte',34,24]];
+ ['wueste1',.5,'zelte',34,24],['wueste2',.5,'tempel',40,26],['wueste5',.5,'wrack',40,26],['wueste9',.5,'zelte',34,24],
+ /* unter Wasser: die versunkene Stadt und der Schiffsfriedhof */
+ ['saeulen',.22,'tempel',34,26],['saeulen',.5,'tempel',36,26,.8],['saeulen',.78,'tempel',33,26],['saeulen',.36,'steinkopf',18,8,1.4],['tangwald',.5,'steinkopf',20,8,1.2],['tangwald',.25,'wrack',38,26,.8],
+ ['wrackweg',.15,'wrack',30,26,1.1],['wrackweg',.32,'wrack',36,26,.8],['wrackweg',.48,'wrack',32,26,1.3],['wrackweg',.66,'wrack',34,26],['wrackweg',.82,'wrack',30,26,.9],['wrackweg',.4,'wrack',60,26,1.2]];
 
 const bau=({T,merge,tint,noise})=>{
  const PI=Math.PI,V=(x,y,z=0)=>new T.Vector3(x,y,z),hell=(c,k)=>'#'+new T.Color(c).multiplyScalar(k).getHexString();
