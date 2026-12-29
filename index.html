@@ -2850,7 +2850,7 @@ const kameraPlan=()=>{const o=plan_,neu=o.d!==ride.d||o.way!==way||o.P!==P;if(!n
 /* want und wl sind schon für die Fahrt berechnet und werden hier von der Startansicht aus eingeblendet */
 const startBlick=p=>{const k=los?smooth(los.k,0,1):0,h=Math.atan2(Rt.x,Rt.z),dx=want.x-p.x,dz=want.z-p.z,o=los?plan_:kameraPlan();
  let a1=(Math.atan2(dx,dz)-h)%(2*PI);if(a1>0)a1-=2*PI;const[a,l]=bogen(k,-o.a+(still?0:Math.sin(performance.now()/11000)*.05),a1,5,Math.hypot(dx,dz),o.eng);
- want.set(p.x+Math.sin(h+a)*l,mix(p.y+1.55,want.y,k),p.z+Math.cos(h+a)*l);want.y=Math.max(want.y,ground(want.x,want.z)+.8);wl.lerp(_a2.copy(p).setY(p.y+.85),1-k)};
+ want.set(p.x+Math.sin(h+a)*l,mix(p.y+1.55,want.y,k),p.z+Math.cos(h+a)*l);want.y=Math.max(want.y,ground(want.x,want.z)+.8);wl.lerp(_a2.copy(p).setY(p.y+.85),1-smooth(k,.55,1))}; // der Blick löst sich erst vom Fahrer, wenn die Kamera hinter ihm ist, sonst rutscht er im Hochformat aus dem Bild
 /* ================= Schleife ================= */
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const eye=new T.Vector3(),look=new T.Vector3(),want=new T.Vector3(),wl=new T.Vector3();let first=true;
