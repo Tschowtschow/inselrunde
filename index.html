@@ -3423,6 +3423,9 @@ const startBlick=p=>{const k=los?smooth(los.k,0,1):0,h=Math.atan2(Rt.x,Rt.z),dx=
 /* ================= Schleife ================= */
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const eye=new T.Vector3(),look=new T.Vector3(),want=new T.Vector3(),wl=new T.Vector3();let first=true;
+/* Die Kamera folgt bei jeder Bildrate gleich: Zwischen zwei Bildern wandert das Ziel gleichmäßig, dafür ist die Dämpfung genau gerechnet */
+const wAlt=new T.Vector3(),lAlt=new T.Vector3(),_vk=new T.Vector3();let kamAlt=0;
+const folge=(x,soll,alt,dt,E)=>{_vk.subVectors(soll,alt).divideScalar(7*dt);x.sub(alt).add(_vk).multiplyScalar(E).add(soll).sub(_vk)};
 const tick=dt=>{
   if(garage)return parade(dt);
   finest?.step(dt,paused?0:ride.v);
@@ -3489,11 +3492,14 @@ const tick=dt=>{
   if(amRand||los){startBlick(p);if(los)blick()}
   if(film_!==(!!los&&los.k<.6)){film_=!film_;document.body.classList.toggle('anfahrt',film_)}
   if(!lobby&&!los)faceMe(dt,p);if(paused&&me.busy)me.step(dt,jubel?.v||0,jubel?50:0,ich);
-  const e=first||kam===2?1:1-Math.exp(-dt*7);eye.lerp(want,e);look.lerp(wl,e);first=false;me.g.visible=lobby||kam!==2||!!me.zeigt||faceCam>0;
+  if(first||kam===2||kam!==kamAlt||dt<=0||want.distanceToSquared(wAlt)>625){eye.copy(want);look.copy(wl)} // Sprung oder anderer Blick: sofort dorthin
+  else{const E=Math.exp(-7*dt);folge(eye,want,wAlt,dt,E);folge(look,wl,lAlt,dt,E)}
+  wAlt.copy(want);lAlt.copy(wl);kamAlt=kam;first=false;me.g.visible=lobby||kam!==2||!!me.zeigt||faceCam>0;
   spook(dt);
   hitze.frame(paused?0:dt,{d:ride.d,an:!lobby&&!garage,heat:heat*(1-dach),nass:fallend()*(1-snowNow),night:nightNow,v:ride.v,hart:w/cfg.ftp,k:fit.cm/180,g:me.g,kopf:me.koerper.kopf,meiner:kam!==2});
   if(!paused&&!jubel&&!lobby&&!los)durst.tick(dt,{hart:w/cfg.ftp,cad,grade,heat:heat*(1-dach),kalt:snowNow});
-  C.position.copy(eye);C.lookAt(look);sky.position.copy(eye);world(dt,eye,ride.d);hear(dt,w,cad);crowd?.frame(ride.d,p,paused||lobby,level,course?.id||way.id);shine(p);pack?.male(eye,paused?0:dt);if(profis)try{profis.male(eye,paused?0:dt)}catch(e){console.error('Profis:',e);profis=null}fleck();
+  C.position.copy(eye);C.lookAt(look);if(!still&&kam!==1&&!lobby&&!los)C.rotateZ(-.1*neige*(1-faceCam)); // die Kamera legt sich ein wenig mit in die Kurve
+  sky.position.copy(eye);world(dt,eye,ride.d);hear(dt,w,cad);crowd?.frame(ride.d,p,paused||lobby,level,course?.id||way.id);shine(p);pack?.male(eye,paused?0:dt);if(profis)try{profis.male(eye,paused?0:dt)}catch(e){console.error('Profis:',e);profis=null}fleck();
   if(powerups)try{powerups.frame(dt,eye,me)}catch(e){console.error('Power-ups:',e);powerups=null}
   if(eggs)try{eggs.tick(dt,w)}catch(e){console.error('Eastereggs:',e);eggs=null}
   if(insel)try{insel.tick()}catch(e){console.error('Insel:',e);insel=null}
