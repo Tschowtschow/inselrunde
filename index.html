@@ -2884,9 +2884,14 @@ const Rt=new V3();
 /* Deine Beine folgen der Trittfrequenz rascher als die Gänge (pedal). z: hart ist der Anteil deiner Schwelle, fern der Abstand zur Kamera */
 let tritt=0,neige=0;const ich={hart:0,fern:0};
 const ichTritt=(dt,v,cad,w)=>{tritt+=(cad-tritt)*(1-Math.exp(-3.5*dt));if(!cad&&tritt<.5)tritt=0;ich.hart=w/cfg.ftp;ich.fern=eye.distanceTo(me.g.position);me.step(dt,v,tritt,ich)};
+/* Stehst du, kommt ein Fuß auf den Boden (das Ende des Aufsteigens rückwärts), beim Antritt geht es zurück. halt: 0 sitzt, 1 steht */
+let halt=0;
+const aufsitzen=()=>{if(halt){halt=0;me.auf(null)}};
+const steh=(dt,cad)=>{if(me.busy||jubel)return aufsitzen();const war=halt;halt=clamp(halt+(ride.v<.4&&cad<5?dt:-dt)/.6,0,1);
+ if(halt)me.auf(mix(AUFSTIEG.ende,AUFSTIEG.bereit,smooth(halt,0,1)));else if(war)me.auf(null)};
 /* Emote auslösen. Mitfahrer in der Nähe antworten */
 let faceCam=0,answerT=0;
-emote=name=>{if(lobby||los||garage||jubel||!EMOTES[name])return;me.emote(name);for(const q of EMOTES[name].klang||[])sound.tone(...q);if(paused)return;
+emote=name=>{if(lobby||los||garage||jubel||!EMOTES[name])return;aufsitzen();me.emote(name);for(const q of EMOTES[name].klang||[])sound.tone(...q);if(paused)return;
  const near=BOTS.filter(b=>Math.abs(b.d-ride.d)<45&&!b.r.busy&&seen(b)).sort((a,b)=>Math.abs(a.d-ride.d)-Math.abs(b.d-ride.d)).slice(0,3);clearTimeout(answerT);
  near.forEach((b,i)=>{const[e,text]=REPLY[name][Math.random()*REPLY[name].length|0],wait=.9+i*.5+Math.random()*.4;b.r.emote(e,wait);
   if(!i)answerT=setTimeout(()=>{if($('msg').hidden&&!paused)say(b.name+' '+text,2600)},wait*1000)})};
@@ -2895,7 +2900,7 @@ jubilate=saved=>new Promise(done=>{
   const since=performance.now(),L=['pointerdown','click','keydown'],on=e=>{e.preventDefault();e.stopPropagation();if(e.type!=='pointerdown'&&!e.repeat&&performance.now()-since>400)jubel?.end()},away=()=>{if(document.hidden)jubel?.end()};
   const late=setTimeout(()=>jubel?.end(),15000); // falls keine Bilder mehr gerechnet werden
   jubel={v:clamp(ride.v,2.5,6),async end(){if(this.over)return;this.over=true;clearTimeout(late);await saved;jubel=null;for(const n of L)removeEventListener(n,on,true);document.removeEventListener('visibilitychange',away);document.body.classList.remove('jubel');me.hush();done()}};
-  for(const n of L)addEventListener(n,on,true);document.addEventListener('visibilitychange',away);document.body.classList.add('jubel');me.hush();me.emote('ziel')});
+  for(const n of L)addEventListener(n,on,true);document.addEventListener('visibilitychange',away);document.body.classList.add('jubel');aufsitzen();me.hush();me.emote('ziel')});
 const rollOut=dt=>{if(!me.busy)return jubel.end();jubel.v*=Math.exp(-dt*.12);if(closed||(ride.d+(way.off||0))/STEP<N-4)ride.d+=jubel.v*dt; // die Aufzeichnung ist schon gespeichert
   for(const b of BOTS)if(seen(b)){b.d+=b.v*dt;botTritt(b,dt)}};
 /* Während des eigenen Emotes schwenkt die Kamera um den Fahrer herum nach vorn. Zeigt jemand aus der Crew neben dir ein Emote, sind beide von vorn zu sehen */
@@ -3437,7 +3442,7 @@ const tick=dt=>{
   if(!live.trainer&&w)w+=Math.sin(now/900)*4+Math.sin(now/370)*3;
   if(work&&!ruht)tally(dt,w);
   tailor(dt);tester?.tick();mannschaft?.bau(lobby||paused);profis?.bau(lobby||paused);
-  if(!paused&&friends?.hold){ride.v=0;ichTritt(dt,0,0,0)} // an der Startlinie, siehe treffen.js
+  if(!paused&&friends?.hold){ride.v=0;if(!los)steh(dt,0);ichTritt(dt,0,0,0)} // an der Startlinie, siehe treffen.js
   else if(ruht&&(lobby?amRand:!paused)){ // am Straßenrand: Nur die anderen fahren
     if(los){los.t=Math.min(los.t+dt,AUFSTIEG.bereit);los.k=still?0:Math.min(.16,los.k+dt*.08);
       if(los.t>=AUFSTIEG.bereit){if(w>0||hold||work&&!live.trainer){los.rollt=true;los.ab=ride.d;ride.anlauf=true;if(pack?.aktiv)pack.anschliessen()}
@@ -3466,7 +3471,7 @@ const tick=dt=>{
     if(los){los.t+=dt;los.k=still?1:Math.min(1,los.k+dt/4.2);me.auf(los.t<AUFSTIEG.ende?los.t:null);
       const voll=BOTS.some(b=>b.d-ride.d>-7&&b.d-ride.d<3&&b.x<2.9)&&spur>2.4;einf+=((voll||ride.d-los.ab<2?0:Math.min(.7,ride.v*.16)*smooth(spur,SPURE-.08,SPURE+.7))-einf)*Math.min(1,dt*3);spur=Math.max(SPURE,spur-einf*dt);ruck-=Math.sign(ruck)*Math.min(Math.abs(ruck),ride.v*dt*.25); // einfädeln, sobald neben dir niemand fährt
       if(los.k>=1&&!ruck&&spur<SPURE+.03){spur=SPURE;einf=0;los=null;me.auf(null);blick()}}
-    ichTritt(dt,ride.v,los?cad*clamp(ride.v/4,.4,1):cad,w);
+    if(!los)steh(dt,cad);ichTritt(dt,ride.v,los?cad*clamp(ride.v/4,.4,1):cad,w);
     if(live.trainer&&!ride.test)ride.real+=dt;
     ziele?.tick(dt,cad);
     if((logT+=dt)>=1&&!ride.done&&!ride.test){logT%=1;const d=(ride.echt||ride).d,y=high(d),q=course?null:at(d,_a); // Zeit, Meter, Höhe, Watt, Trittfrequenz, Puls, Ort auf der Insel
@@ -3477,6 +3482,7 @@ const tick=dt=>{
   erg=goal!==null&&!noErg&&!!control;pedal+=(cad-pedal)*Math.min(1,dt);
   if(goal!==null&&!noErg&&!ruht)target(goal);else simulate(ruht||work?.test?0:grade); // im 20-Minuten-Test bleibt der Trainer flach, damit sich die Kraft einteilen lässt
   const rock=paused?0:Math.min(1,ride.v/5);
+  if(los||lobby)halt=0; // dann führt die Szene den Fahrer
   if(lobby){spur=amRand?RAND:SPURE;ruck=amRand?kameraPlan().ruck:0;if(!amRand)me.auf(null)}
   const hier=ride.d+ruck,soll=bend(ride.d+.25*ride.v,ride.v)*rock;neige=first||dt<=0?soll:neige+(soll-neige)*(1-Math.exp(-7*dt)); // du legst dich kurz vor der Kurve hinein
   put(me,hier,spur,neige-(los?einf*.09:0),los?-Math.atan2(einf,Math.max(1.5,ride.v)):0);for(const b of BOTS)if(b.r.g.visible=seen(b)){const q=seitlich(b.r,b.d,b.x,b.v,paused&&!amRand?0:dt);put(b.r,b.d,q.x,bend(b.d,b.v)*(amRand?1:rock)+q.neig,q.gier);b.body.at=now}
@@ -3497,7 +3503,7 @@ const tick=dt=>{
   wAlt.copy(want);lAlt.copy(wl);kamAlt=kam;first=false;me.g.visible=lobby||kam!==2||!!me.zeigt||faceCam>0;
   spook(dt);
   hitze.frame(paused?0:dt,{d:ride.d,an:!lobby&&!garage,heat:heat*(1-dach),nass:fallend()*(1-snowNow),night:nightNow,v:ride.v,hart:w/cfg.ftp,k:fit.cm/180,g:me.g,kopf:me.koerper.kopf,meiner:kam!==2});
-  if(!paused&&!jubel&&!lobby&&!los)durst.tick(dt,{hart:w/cfg.ftp,cad,grade,heat:heat*(1-dach),kalt:snowNow});
+  if(!paused&&!jubel&&!lobby&&!los&&!halt)durst.tick(dt,{hart:w/cfg.ftp,cad,grade,heat:heat*(1-dach),kalt:snowNow});
   C.position.copy(eye);C.lookAt(look);if(!still&&kam!==1&&!lobby&&!los)C.rotateZ(-.1*neige*(1-faceCam)); // die Kamera legt sich ein wenig mit in die Kurve
   sky.position.copy(eye);world(dt,eye,ride.d);hear(dt,w,cad);crowd?.frame(ride.d,p,paused||lobby,level,course?.id||way.id);shine(p);pack?.male(eye,paused?0:dt);if(profis)try{profis.male(eye,paused?0:dt)}catch(e){console.error('Profis:',e);profis=null}fleck();
   if(powerups)try{powerups.frame(dt,eye,me)}catch(e){console.error('Power-ups:',e);powerups=null}
