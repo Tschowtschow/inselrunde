@@ -2882,7 +2882,7 @@ const spook=dt=>{const j=!lobby&&!garage&&jagd?.now();if(schild)schild.visible=f
 for(const r of[me,...BOTS.map(b=>b.r),])r.step(0,0,0); // Beine auch dann richtig stellen, wenn die Fahrt noch nicht läuft
 const Rt=new V3();
 /* Deine Beine folgen der Trittfrequenz rascher als die Gänge (pedal). z: hart ist der Anteil deiner Schwelle, fern der Abstand zur Kamera */
-let tritt=0;const ich={hart:0,fern:0};
+let tritt=0,neige=0;const ich={hart:0,fern:0};
 const ichTritt=(dt,v,cad,w)=>{tritt+=(cad-tritt)*(1-Math.exp(-3.5*dt));if(!cad&&tritt<.5)tritt=0;ich.hart=w/cfg.ftp;ich.fern=eye.distanceTo(me.g.position);me.step(dt,v,tritt,ich)};
 /* Emote auslösen. Mitfahrer in der Nähe antworten */
 let faceCam=0,answerT=0;
@@ -2918,7 +2918,7 @@ const put=(r,d,x,lean,gier=0)=>{at(d,r.g.position);dirAt(d,Rt);r.g.rotation.y=Ma
    Springt ein Fahrer an eine andere Stelle, fängt er dort gerade an. Nach rechts sind x, gier und neig positiv */
 const seitlich=(o,d,x,v,dt)=>{let q=o.quer;if(!q||Math.abs(d-q.d)>v*dt*2+3||Math.abs(x-q.x)>2.5)q=o.quer={x,d,s:0,gier:0,neig:0};q.d=d;if(dt<=0)return q; // in der Pause bleibt alles, wie es ist
  const a=25*(x-q.x)-10*q.s;q.s=clamp(q.s+a*dt,-1.5,1.5);q.x+=q.s*dt;const k=Math.min(1,dt*8);q.gier+=(clamp(1.3*Math.atan2(q.s,Math.max(v,3)),-.3,.3)*Math.min(1,v/2)-q.gier)*k;q.neig+=(clamp(q.s*.08+a*.04,-.14,.14)*Math.min(1,v/5)-q.neig)*k;return q};
-const bend=(d,v)=>{dirAt(d-8,_a2);dirAt(d+8,_b2);const c=(_a2.z*_b2.x-_a2.x*_b2.z)/16;return clamp(-v*v*c/9.81*.8,-.35,.35)},_a2=new V3(),_b2=new V3();
+const bend=(d,v)=>{dirAt(d-8,_a2);dirAt(d+8,_b2);const c=(_a2.z*_b2.x-_a2.x*_b2.z)/16;return clamp(-v*v*c/9.81*.8,-.38,.38)},_a2=new V3(),_b2=new V3();
 
 /* Beine der anderen: Jeder hat seine eigene Trittfrequenz, am Berg etwas langsamer, beim Rollen ruhen sie. Freunde bringen ihre echte mit (cad).
    Ohne Math.random, damit die Zufallsfolge der Welt bleibt. g: Steigung in Fahrtrichtung, hart: Anteil der Schwelle */
@@ -3475,7 +3475,8 @@ const tick=dt=>{
   if(goal!==null&&!noErg&&!ruht)target(goal);else simulate(ruht||work?.test?0:grade); // im 20-Minuten-Test bleibt der Trainer flach, damit sich die Kraft einteilen lässt
   const rock=paused?0:Math.min(1,ride.v/5);
   if(lobby){spur=amRand?RAND:SPURE;ruck=amRand?kameraPlan().ruck:0;if(!amRand)me.auf(null)}
-  const hier=ride.d+ruck;put(me,hier,spur,bend(ride.d,ride.v)*rock-(los?einf*.09:0),los?-Math.atan2(einf,Math.max(1.5,ride.v)):0);for(const b of BOTS)if(b.r.g.visible=seen(b)){const q=seitlich(b.r,b.d,b.x,b.v,paused&&!amRand?0:dt);put(b.r,b.d,q.x,bend(b.d,b.v)*(amRand?1:rock)+q.neig,q.gier);b.body.at=now}
+  const hier=ride.d+ruck,soll=bend(ride.d+.25*ride.v,ride.v)*rock;neige=first||dt<=0?soll:neige+(soll-neige)*(1-Math.exp(-7*dt)); // du legst dich kurz vor der Kurve hinein
+  put(me,hier,spur,neige-(los?einf*.09:0),los?-Math.atan2(einf,Math.max(1.5,ride.v)):0);for(const b of BOTS)if(b.r.g.visible=seen(b)){const q=seitlich(b.r,b.d,b.x,b.v,paused&&!amRand?0:dt);put(b.r,b.d,q.x,bend(b.d,b.v)*(amRand?1:rock)+q.neig,q.gier);b.body.at=now}
   for(const b of COME)if(b.r)if(b.r.g.visible=b.on&&(!lobby||amRand)&&b.d-ride.d<300){face(b);b.body.at=now}
   mannschaft?.male(paused?0:dt,rock,!lobby&&!garage);
   const p=me.g.position;dirAt(hier,Rt);
