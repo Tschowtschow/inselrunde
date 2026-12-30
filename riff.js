@@ -6,6 +6,8 @@
 self.riff=({T,noise,clock,ground,rnd})=>{
 const PI=Math.PI,{netz,kurve,mix,clamp}=self.meerform(T),V3=T.Vector3;
 const ART={fels:1,hirn:2,geweih:3,schwamm:4,teller:5,stern:6,mauer:7,holz:8,glut:9,tang:1,gras:2,anemone:3,faecher:10};
+/* Anbauten auf Bänken und Bogen: die sparsame Fassung reicht, sie sind klein im Bild */
+const sparsam=f=>{const war=grob;grob=true;try{return f()}finally{grob=war}};
 /* Netz, das sich zu jedem Punkt Art und Spitze merkt. f liefert [x,y,z,Helligkeit,Spitze] */
 let grob=false; // baut gerade die einfache Fassung mit halb so feinen Gittern
 const form=()=>{const g=netz(),uv=[];let art=0;return{art(a){art=a;return this},gitter(n,m,f,zu){if(grob){n=Math.ceil(n/2);m=zu&&m<7?3:Math.ceil(m/2)}g.gitter(n,m,(u,v)=>{const[x,y,z,h,s=0,a=art]=f(u,v);uv.push(a,s);return[x,y,z,[h,h,h]]},zu);return this},
@@ -110,23 +112,30 @@ Object.assign(FORMEN,{
 Object.assign(FORMEN,{
  /* Riffbank: mehrere Felsbuckel mit Korallen obenauf, ein Stück in der Farbe seines Flecks */
  bank(){const g=form(),z=zufall(71);g.art(ART.fels);for(const[x,q,r,h]of[[0,0,2.8,1.9],[2.9,1,2,1.3],[-2.7,-.8,2.1,1.2],[.5,-2.4,1.5,.9],[-1,2.3,1.4,.8]])g.gitter(6,11,(u,v)=>{const a=u*PI*.56,b=v*2*PI,X=Math.sin(a)*Math.cos(b),Y=Math.cos(a),Z=Math.sin(a)*Math.sin(b),R=1+.55*(noise(X*2+x+7,Z*2+Y+q)-.5);return[x+X*r*R,Y*h*R-.15,q+Z*r*R,.7+.4*Y]},true);
-  for(const[art,x,y,q,k]of[['geweih',-.3,1.6,.2,1.5],['schwamm',2.8,1,.9,1.2],['hirn',-2.7,.9,-.7,.95],['geweih',.7,.65,-2.4,1],['salat',-1,.6,2.3,1.15],['hirn',1.3,1.5,-.6,.6]])g.dazu(FORMEN[art]()[0],x,y,q,k,z()*6.3);
+  for(const[art,x,y,q,k]of[['geweih',-.3,1.6,.2,1.5],['schwamm',2.8,1,.9,1.2],['hirn',-2.7,.9,-.7,.95],['geweih',.7,.65,-2.4,1],['salat',-1,.6,2.3,1.15],['hirn',1.3,1.5,-.6,.6]])g.dazu((x<0&&art==='geweih'?FORMEN[art]():sparsam(FORMEN[art]))[0],x,y,q,k,z()*6.3);
   return[g.fertig(),stein]},
  /* Felsbogen über die Röhre, quer zur Straße. Bogenmitte 12 m neben der Achse, Fels höchstens 2,3 m dick: überall mehr als R+2,5 frei. Die Beine reichen in den Grund */
  bogen(){const g=form().art(ART.fels),M=12,weg=u=>{if(u<.16)return[-M,-7+u/.16*7,-1,0];if(u>.84)return[M,-7*(u-.84)/.16,1,0];const a=(u-.16)/.68*PI;return[-M*Math.cos(a),M*.95*Math.sin(a),-Math.cos(a),Math.sin(a)]};
   g.gitter(44,11,(u,v)=>{const[x,y,nx,ny]=weg(u),w=v*2*PI,n=noise(u*19+3,Math.cos(w)*2.3+Math.sin(w)*3.1+9),m=noise(u*47+11,Math.sin(w)*4.7-Math.cos(w)*1.9+2),fuss=clamp(1-y/6,0,1),d=.7+.9*n+.7*m,aus=Math.cos(w)*(d+(Math.cos(w)>0?fuss*1.4:0)),z=Math.sin(w)*(d*1.15+fuss*.8);return[x+nx*aus,y+ny*aus,z,.55+.35*n+.5*m+.12*Math.cos(w)]},true);
   g.gitter(6,11,(u,v)=>{const a=u*PI*.55,b=v*2*PI,s=u>0?1+.4*noise(b*2,a*3):1;return[-13.2+Math.sin(a)*Math.cos(b)*2.6*s,Math.cos(a)*2.4*s-.6,.6+Math.sin(a)*Math.sin(b)*2.8*s,.7+.3*Math.cos(a)]},true);
-  for(const[art,a,z,k,w]of[['geweih',.36,.3,1.3,1],['schwamm',.52,-.4,1.1,2],['salat',.66,.5,1.4,4],['hirn',.28,-.6,.8,0]]){const[x,y,nx,ny]=weg(.16+a*.68);g.dazu(FORMEN[art]()[0],x+nx*1.5,y+ny*1.5,z,k,w)}
-  g.dazu(FORMEN.schwamm()[0],-13.4,1.6,1.2,1.2,3);g.dazu(FORMEN.hirn()[0],13,.4,1.8,1.3,5);
+  for(const[art,a,z,k,w]of[['geweih',.36,.3,1.3,1],['schwamm',.52,-.4,1.1,2],['salat',.66,.5,1.4,4],['hirn',.28,-.6,.8,0]]){const[x,y,nx,ny]=weg(.16+a*.68);g.dazu(sparsam(FORMEN[art])[0],x+nx*1.5,y+ny*1.5,z,k,w)}
+  g.dazu(sparsam(FORMEN.schwamm)[0],-13.4,1.6,1.2,1.2,3);g.dazu(sparsam(FORMEN.hirn)[0],13,.4,1.8,1.3,5);
   return[g.fertig(),stein]},
  /* Seegraswiese: ein Fleck aus vielen kurzen Halmen */
  wiese(){const g=form().art(ART.gras),z=zufall(53),n=grob?36:80;for(let i=0;i<n;i++){const w=i*2.4,r=3.4*Math.sqrt((i+.5)/n),x=Math.cos(w)*r+(z()-.5)*.5,q=Math.sin(w)*r+(z()-.5)*.5,h=(.45+z()*.65)*(1-r*.1),a=z()*6.3,c=Math.cos(a),s=Math.sin(a),nei=.15+z()*.3;g.gitter(2,1,(u,v)=>{const b=(v-.5)*(grob?.17:.1)*(1-u*.75),o=nei*u*u*h;return[x+c*b+s*o,-.08+h*u,q+s*b-c*o,1,u]})}return[g.fertig(),weich()]}});
+Object.assign(FORMEN,{
+ /* Blumenkohlkoralle: dicht gedrängte, knubbelige Äste zu einer Halbkugel */
+ kohl(){const g=form().art(ART.geweih),z=zufall(37);for(let i=0;i<26;i+=grob?2:1){const w=i*2.4,r=Math.sqrt((i+.5)/26),a=r*1.15,l=.75+z()*.3,x=Math.cos(w)*Math.sin(a),y=Math.cos(a),q=Math.sin(w)*Math.sin(a),d=grob?1.4:1;
+   schlauch(g,[[x*.2,-.15,q*.2,.1*d],[x*l*.7,y*l*.65,q*l*.7,.12*d],[x*l,y*l,q*l,.19*d]],6,u=>.55+.4*u,u=>u>.8?.35:0,.8)}return[g.fertig(),stein]},
+ /* Peitschenkoralle: ein Büschel langer dünner Ruten, die sich in der Strömung wiegen */
+ peitsche(){const g=form().art(12),z=zufall(83);for(let i=0;i<13;i+=grob?2:1){const w=i*2.4,n=.15+z()*.55,h=1.3+z()*1.3,p=[0,.33,.66,1].map(t=>[Math.cos(w)*(.1+n*h*.5*t*(1.4-.6*t)),-.15+h*t,Math.sin(w)*(.1+n*h*.5*t*(1.4-.6*t)),(.06-.03*t)*(grob?1.5:1)]);
+   schlauch(g,p,4,u=>.75+.6*u,()=>0,.8)}return[g.fertig(),weich()]}});
 /* Ab dieser Grafikstufe sichtbar */
-const AB={bank:2,wiese:4};
+const AB={bank:2,wiese:4,kohl:3,peitsche:3};
 /* Ab dieser Entfernung in Metern wird eine Art nicht mehr gezeichnet, sonst 145 */
-const SICHT={bogen:260,bank:170,wiese:95,tang:210,stern:85,gras:85,kiesel:85,mauer:210,stumpf:210,platte:100,amphore:80,fass:110,truhe:90,anker:150,spanten:210,schlot:210,leucht:120,wurm:110};
+const SICHT={kohl:100,peitsche:100,bogen:260,bank:170,wiese:95,tang:210,stern:85,gras:85,kiesel:85,mauer:210,stumpf:210,platte:100,amphore:80,fass:110,truhe:90,anker:150,spanten:210,schlot:210,leucht:120,wurm:110};
 
-const FARBEN={bogen:['#ffffff'],bank:['#ffffff'],wiese:['#86b04a','#74a552','#9ab84e'],mauer:['#a89f86','#b5aa8c','#9d9a8a'],stumpf:['#b0a78e','#a39c88'],platte:['#a29a83','#948f7f'],amphore:['#b5694a','#a8583c','#c08a5a'],fass:['#7a5a3c','#6a4e36'],truhe:['#8a6238'],anker:['#5a5450','#6a4a3a'],spanten:['#6f5640','#7d6148'],schlot:['#ff7a3a'],wurm:['#ff5a4a','#ff7a5a','#f0506a'],leucht:['#38e8ff','#5affb8','#b070ff','#ff6ad0'],hirn:['#b9a05a','#8fa06a','#c98f5e','#a9785f','#7fa58a'],geweih:['#d9a066','#8f9be0','#e58aa4','#c8b06a','#a58ad6','#6fb3c9'],schwamm:['#e0b23c','#b765b0','#e07a48','#8d6fc4','#d9688a'],teller:['#b7925c','#7fa08a','#c98aa0','#8f86b8','#a8a05c'],salat:['#c2703f','#8c9c54','#b58aa8','#d0a35a'],
+const FARBEN={kohl:['#ffffff'],peitsche:['#ffffff'],bogen:['#ffffff'],bank:['#ffffff'],wiese:['#86b04a','#74a552','#9ab84e'],mauer:['#a89f86','#b5aa8c','#9d9a8a'],stumpf:['#b0a78e','#a39c88'],platte:['#a29a83','#948f7f'],amphore:['#b5694a','#a8583c','#c08a5a'],fass:['#7a5a3c','#6a4e36'],truhe:['#8a6238'],anker:['#5a5450','#6a4a3a'],spanten:['#6f5640','#7d6148'],schlot:['#ff7a3a'],wurm:['#ff5a4a','#ff7a5a','#f0506a'],leucht:['#38e8ff','#5affb8','#b070ff','#ff6ad0'],hirn:['#b9a05a','#8fa06a','#c98f5e','#a9785f','#7fa58a'],geweih:['#d9a066','#8f9be0','#e58aa4','#c8b06a','#a58ad6','#6fb3c9'],schwamm:['#e0b23c','#b765b0','#e07a48','#8d6fc4','#d9688a'],teller:['#b7925c','#7fa08a','#c98aa0','#8f86b8','#a8a05c'],salat:['#c2703f','#8c9c54','#b58aa8','#d0a35a'],
  faecher:['#b04a8c','#e0893a','#c2423e','#8656b4','#e3c04a'],anemone:['#d98ab0','#9fc07a','#e0c08a','#8fb6d9','#c98a5a'],stern:['#e0642e','#c43a3a','#4a78c8','#e0a030'],tang:['#a3a83c','#8c9a3a','#b0953a'],gras:['#7fae4a','#6a9a52','#94b24e'],fels:['#ffffff'],kiesel:['#ffffff']};
 const aus=l=>l[rnd()*l.length|0];
 /* Gruppieren statt streuen: Flecken von etwa 26 m, mit Rauschen verzogen, tragen je zwei Arten und eine Leitfarbe */
@@ -166,6 +175,8 @@ const neues=(q,von,bis,mitte,frei,W,o)=>{const P=q.P,G=q.first||0,Z=zufall(1+((G
    setz('bogen',m.x,m.z,m.y-.5,1,new T.Color(leit(m.x,m.z)));o.bogen.at(-1).r=Math.atan2(-r.z,r.x);break}
   // Riffbänke 12 bis 30 m neben der Röhre, abwechselnd links und rechts
   if((G+i)%9===5&&Z()<(W.bank||0)){const s=((G+i)/9|0)%2?1:-1,[x,z]=neben(mitte+4.5+Z()*16,s),k=1+Z()*.5;if(frei(x,z,4*k))setz('bank',x,z,ground(x,z)-.25,k,new T.Color(leit(x,z)))}
+  // Blumenkohl- und Peitschenkorallen, je Fleck eine der beiden
+  if(!W.arten&&(G+i)%3===1&&Z()<W.block){const s=Z()<.5?-1:1,[x,z]=neben(mitte+1.5+Z()**2*24,s),art=fleck(x,z,2,23)?'kohl':'peitsche';for(let j=0;j<3;j++){const X=x+(j?(Z()-.5)*5:0),Y=z+(j?(Z()-.5)*5:0),k=(.8+Z()*.6)*(j?.75:1.15);if(frei(X,Y,1.2*k))setz(art,X,Y,ground(X,Y)-.08,k,ton(x,z,'#ffffff'))}}
   // Seegraswiesen aus ein paar Flecken
   if((G+i)%11===2&&Z()<(W.wiese||0)){const s=Z()<.5?-1:1,[x,z]=neben(mitte+2+Z()*16,s),c=FARBEN.wiese[Z()*3|0];for(let j=0;j<5;j++){const X=x+(j?(Z()-.5)*11:0),Y=z+(j?(Z()-.5)*11:0),k=.75+Z()*.5;if(frei(X,Y,3.4*k))setz('wiese',X,Y,ground(X,Y)-.05,k,c)}}}};
 const bauen=k=>{const[g,m]=FORMEN[k]();grob=true;try{return[[g,m,FORMEN[k]()[0],k==='tang'?.06:k==='anemone'?.075:k==='bank'?.07:.04]]}finally{grob=false}};
