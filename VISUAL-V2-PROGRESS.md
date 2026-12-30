@@ -9,11 +9,24 @@ Für die Wiederaufnahme nach einer Unterbrechung. Zuerst `git status`, die Branc
 - **Phase 2 Natur und Landschaft:** fertig, Sicherung `backup/visual-v2-phase-2-2026-12-29`
 - **Phase 3 Architektur und Städte:** fertig, Sicherung `backup/visual-v2-phase-3-2026-12-30`
 - **Phase 4 Wasser und Unterwasserwelt:** fertig, Sicherung `backup/visual-v2-final-2026-12-30`
-- **Phase 5 Fahrer und Animation:** nicht freigegeben
+- **Phase 5 Fahrer und Animation:** freigegeben, in Arbeit
+- **Phase 6 Feinschliff und Performance:** freigegeben, nach Phase 5
+
+## Aktueller Auftrag: Phase 5 und 6 (freigegeben 2026-12-30)
+
+Voller Wortlaut: Nachricht `cmsg_01DpHjgdGx23XZfEmSYQrkayXJ36fg7pB9tfVwQjEpQYGr` (Auftrag samt Ergänzung am Ende, die Vorrang hat). Kein Merge mit `main`, kein öffentliches Deployment, bestehende Sicherungen unverändert lassen. Am Ende Bericht mit 15 Punkten, dann auf Tims Abnahme warten.
+
+- **Phase 5:** Fahrer- und Radmodelle, Tretbewegung an echter Kadenz, Haltungen und Wiegetritt, Kurvenneigung, Raddrehung, Mitfahrer nicht im Gleichtakt (günstig, große Gruppe am iPhone), Kamera ruhig, Kontaktschatten. Nur Darstellung, keine Physik, kein Multiplayer-Protokoll
+- **Phase 6:** Opus-Prüfung der Phasen 2 bis 4. Licht und räumliche Tiefe (Schwerpunkt), Hafenstadt (Fassadentiefe, Sockel, charakteristische Stellen wie früher), Frankfurt-Dreiecke auf Mittel zurück auf etwa +8 %, Unterwasser-Tiefenwirkung, Main (auch abends nicht braun, nicht tropisch), Wasserfarben je Region, Ladezeit, Mobilstabilität, Grafikstufen, UI nur Lesbarkeit
+- **Abschluss:** Regressionstests, Vergleich Original / Quick Wins / Final, Release Candidate `visual-v2-rc1`, private Vorschau davon als eigene Seite, Testanleitung PC und iPhone
+- **Private Vorschau Phase 2 bis 4:** https://claude.ai/artifact/CEp4MJ8gQX9yWRxwtauDrS (Stand ae9ad4c), nicht überschreiben
+- Riesenwald ist der Qualitätsmaßstab, Vegetationssystem nicht neu bauen
 
 ## Nächste Schritte
 
-Der freigegebene Auftrag (bis Phase 4) ist erledigt. Offen sind die Hardwaretests und Tims Abnahme. Phase 5 ist nicht freigegeben.
+1. Vorher-Bilder der Fahrer, Opus-Analyse Animation und Opus-Review 2 bis 4
+2. Sonnet-Umsetzung Phase 5 in Worktrees, Tests, Sicherung
+3. Phase 6, Abschlussprüfung, Release Candidate
 
 ## Modelle
 
