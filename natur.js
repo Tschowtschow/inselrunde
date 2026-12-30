@@ -34,7 +34,7 @@ const GRUND={wald:{klumpen:.65,weite:150,rand:.5,unterholz:.4,wuchs:.5},
  dunst:{farbe:'#c4d4e0',staerke:0,tiefe:1},
  wasser:{flach:[.09,.43,.44],tief:[.012,.14,.25],wellen:1,schaum:1,landspiegel:.3}};
 const S=(flach,tief,wellen=1,schaum=1,landspiegel=.3)=>({wasser:{flach,tief,wellen,schaum,landspiegel}}),
- azur=S([.09,.49,.50],[.006,.16,.35]),nordsee=S([.14,.31,.31],[.022,.10,.16],1.3,1.2,.15),fjordw=S([.035,.21,.24],[.004,.048,.095],.65,.6,.9),jade=S([.10,.33,.23],[.014,.11,.095],.6,.5,.75),lava=S([.05,.19,.23],[.006,.05,.095],1.1,.9,.5);
+ azur=S([.09,.49,.50],[.006,.16,.35]),nordsee=S([.14,.31,.31],[.022,.10,.16],1.3,1.2,.15),fjordw=S([.028,.19,.185],[.003,.052,.068],.65,.6,.9),jade=S([.10,.33,.23],[.014,.11,.095],.6,.5,.75),lava=S([.05,.19,.23],[.006,.05,.095],1.1,.9,.5);
 const luft=(farbe,staerke,tiefe=1)=>({dunst:{farbe,staerke,tiefe}}),W=wald=>({wald}),B=boden=>({boden}),F=fels=>({fels});
 /* Gemeinsame Grundtypen, darunter überschreibt jede Landschaft nur, was sie anders macht */
 const wiese={wald:{klumpen:.88,weite:110,rand:.35,unterholz:.5,wuchs:.45},boden:{erde:'#8f7a52',moos:'#6b7a42',flecken:.15},fels:{geroell:.1},...luft('#ece4c0',.25)},
