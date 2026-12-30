@@ -29,7 +29,10 @@ const KR=17,KH=11.5,kuppeln=Object.values(joints).filter(J=>strassen.includes(J.
 
 /* ================= Röhre ================= */
 const glas=new T.MeshPhongMaterial({color:0x9fe4ee,transparent:true,opacity:.1,side:T.DoubleSide,depthWrite:false,forceSinglePass:true,shininess:90,specular:0x88ccdd}),
- stahl=new T.MeshLambertMaterial({color:0xdfe9ec,side:T.DoubleSide}),licht=new T.MeshBasicMaterial({color:0x9ff2ff,side:T.DoubleSide}),beton=new T.MeshLambertMaterial({color:0xb9b4a8,side:T.DoubleSide});
+ stahl=new T.MeshLambertMaterial({color:0xdfe9ec,side:T.DoubleSide}),beton=new T.MeshLambertMaterial({color:0xb9b4a8,side:T.DoubleSide});
+/* Lichtband am Straßenrand: gedimmt und in Stücken, damit der Blick auf der Straße bleibt. Nur im Graben, wo es dunkel ist, heller */
+const band_=(an,aus)=>{const d=new Uint8Array([...Array(8)].flatMap((_,i)=>{const c=new T.Color(i<6?an:aus).convertLinearToSRGB();return[c.r*255,c.g*255,c.b*255,255]})),t=new T.DataTexture(d,1,8);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.repeat.set(1,2);t.needsUpdate=true;return new T.MeshBasicMaterial({map:t,side:T.DoubleSide})},
+ licht=band_(0x78a8ac,0x527e82),lichtTief=band_(0x9ff2ff,0x4a8f9e),ring=new T.MeshBasicMaterial({color:0x78a8ac,side:T.DoubleSide}),ringTief=new T.MeshBasicMaterial({color:0x9ff2ff,side:T.DoubleSide});
 /* Über Wasser ist das Glas klar. Unter der Wasserlinie steht das Meer dagegen, bis der Dunst der Tiefe (tauch) das übernimmt */
 const tauch={value:0};
 glas.onBeforeCompile=s=>{Object.assign(s.uniforms,{tauch,zeit:clock,tag:U.day});
@@ -42,6 +45,14 @@ const rippe=[[(()=>{const g=new T.TorusGeometry(R,.13,6,22,PI);g.scale(1,.94,1).
 const oben=[[(()=>{const g=new T.RingGeometry(R-.1,R+1.5,24,1,0,PI);g.scale(1,.96,1).translate(0,-.5,0);return merge([tint(g.clone().translate(0,0,.6),'#b9b4a8'),tint(g.clone().translate(0,0,-.6),'#b9b4a8'),tint(new T.CylinderGeometry(R+1.5,R+1.5,1.2,24,1,true,-PI/2,PI).rotateX(PI/2).rotateZ(PI).scale(1,.96,1).translate(0,-.5,0),'#a8a296'),...[-1,1].map(s=>tint(new T.BoxGeometry(1.6,3,1.2).translate(s*(R+.7),-1.98,0),'#b9b4a8'))])})(),new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})]];
 const drin=p=>p.y<2.6,rohr=p=>drin(p)&&!amKnoten(p.x,p.z,KR-1.4);
 const boden=new T.MeshLambertMaterial({color:0x9a9483,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:8});
+/* Plattenfugen und Lichtnetze aus der Weltposition, sonst ist der Kuppelboden eine leere graue Fläche */
+boden.onBeforeCompile=s=>{Object.assign(s.uniforms,{kT:{value:self.kaustikT(T)},zeit:clock,fein:feinU});
+ s.vertexShader='varying vec3 ort;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nort=position;');
+ s.fragmentShader='varying vec3 ort;uniform float zeit,fein;\n'+self.KAUSTIK+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+  {vec2 p=ort.xz/2.4;p.x+=.5*mod(floor(p.y),2.);vec2 f=abs(fract(p)-.5),w=fwidth(ort.xz)/2.4;float b=w.x+w.y,fuge=smoothstep(.487-b,.487,max(f.x,f.y))*(1.-smoothstep(.08,.3,b)),ton=fract(sin(dot(floor(p),vec2(12.9898,78.233)))*43758.5);
+   diffuseColor.rgb*=(.9+.2*ton)*(1.-.26*fuge);
+   if(fein>.5){float d=length(ort-cameraPosition),ka=kaustik(ort.xz,zeit,dFdx(ort.xz),dFdy(ort.xz))*smoothstep(-1.,-4.,ort.y)*smoothstep(-44.,-33.,ort.y)*(1.-smoothstep(25.,60.,d));diffuseColor.rgb*=.95+.6*ka;}}`)};
+boden.customProgramCacheKey=()=>'kuppelboden';
 /* Kuppel über der Kreuzung J: Glas, Rippen, ein Lichtband am Fuß und ein Portal vor jeder Röhre. weg: Richtungen, in denen Röhren abgehen */
 const kuppel=J=>{const m=J.p,h=J.host,r=J.road,n=Math.round(KR/h.STEP),e=J.end?r.N-1-n:n,weg=[h.P[J.i-n],h.P[J.i+n],r.P[e]].map(p=>{const l=Math.hypot(p.x-m.x,p.z-m.z);return[(p.x-m.x)/l,(p.z-m.z)/l,p]}),
   offen=(x,y,z)=>weg.some(([a,b])=>{const v=x*a+z*b,q=x*b-z*a;return v>0&&Math.hypot(q,Math.max(0,(y+.5)/.94))<R}),ort=(a,b)=>[Math.cos(a)*Math.cos(b)*KR,Math.sin(b)*KH-.5,Math.sin(a)*Math.cos(b)*KR],hoch=(x,z)=>surf(J,m.x+x,m.z+z)-m.y;
@@ -53,7 +64,7 @@ const kuppel=J=>{const m=J.p,h=J.host,r=J.road,n=Math.round(KR/h.STEP),e=J.end?r
  const a0=Math.atan2(weg[2][1],weg[2][0]);for(let k=0;k<12;k++)zug(t=>ort(a0+PI/12+k*PI/6,t*PI*.47),24,.13,teile);
  zug(t=>ort(t*2*PI,PI*.47),24,.16,teile);zug(t=>ort(t*2*PI,.7),72,.11,teile);zug(t=>{const p=ort(t*2*PI,.02);p[1]=hoch(p[0],p[2])+.12;return p},150,.16,band);
  for(const[a,b,p]of weg)teile.push(new T.TorusGeometry(R+.12,.3,8,30,PI).scale(1,.94,1).translate(0,-.5,0).rotateY(Math.atan2(a,b)).translate(a*(KR-1.5),(p.y-m.y)*(KR-1.5)/KR,b*(KR-1.5)));
- mesh(merge(teile),stahl);mesh(merge(band),licht);
+ mesh(merge(teile),stahl);mesh(merge(band),h.thema==='graben'||r.thema==='graben'?ringTief:ring);
  // Boden, der überall knapp unter der Fahrbahn liegt
  {const g=new T.RingGeometry(.01,KR,48,4).rotateX(-PI/2),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,hoch(p.getX(i),p.getZ(i))-.16);g.computeVertexNormals();mesh(g,boden)}};
 
@@ -66,7 +77,7 @@ const bau=q=>{const{P,right}=q,mitte=R+2.6,thema=(q.whole||q).thema;
  const riff=[];if(korallen){for(const k in korallen.FORMEN)if(!F[k])riff.push(()=>F[k]??=korallen.bauen(k));for(let i=4;i<q.N-4;i+=60)riff.push(()=>{const o=korallen.garten(q,i,Math.min(q.N-4,i+60),mitte,frei,thema);for(const k in o)place(F[k],o[k],false,korallen.SICHT[k]||145,150,korallen.AB?.[k]||0)})}
  riff.push(()=>{const t=deko?.();if(!t)return;const fremd={saeule:[],muschel:[]};for(let i=9;i<q.N-4;i+=9)if(P[i].y<-12&&thema!=='graben'&&rnd()<(thema==='stadt'?.95:.5)){const s=rnd()<.5?-1:1,d=mitte+3+rnd()*30,p=P[i],w=right[i],x=p.x+w.x*d*s,z=p.z+w.z*d*s;if(frei(x,z,3))fremd[rnd()<(thema==='stadt'?.3:.75)?'muschel':'saeule'].push({x,y:ground(x,z)-.2,z,r:rnd()*6.3,k:1+rnd()*.8})}
   for(const k in fremd)if(fremd[k].length&&t.teile[k])place(t.teile[k],fremd[k],false,200,200)});
- return[()=>strip(bogen(R),glas,8,{max:420,keep:i=>rohr(P[i])},q),()=>strip([-1,1].map(s=>[[s*5.1,.05,0],[s*5.35,.3,1]]),licht,8,{max:420,keep:i=>P[i].y<1&&rohr(P[i])&&!amKnoten(P[i].x,P[i].z,KR+5)},q),rippen,()=>{for(const J of kuppeln)if(J===q.a||J===q.b)kuppel(J)},...riff,...(tiere?.bau(q)||[])]};
+ return[()=>strip(bogen(R),glas,8,{max:420,keep:i=>rohr(P[i])},q),()=>strip([-1,1].map(s=>[[s*5.1,.05,0],[s*5.35,.3,1]]),thema==='graben'?lichtTief:licht,8,{max:420,keep:i=>P[i].y<1&&rohr(P[i])&&!amKnoten(P[i].x,P[i].z,KR+5)},q),rippen,()=>{for(const J of kuppeln)if(J===q.a||J===q.b)kuppel(J)},...riff,...(tiere?.bau(q)||[])]};
 
 /* ================= Tiere und Wasserfläche ================= */
 const herde=new T.Group();herde.visible=false;S.add(herde);
