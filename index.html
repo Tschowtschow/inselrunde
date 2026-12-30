@@ -4462,10 +4462,14 @@ $('saveOut').onclick=async()=>{
     const a=el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'})),download:'inselrunde-spielstand-'+(accounts.name.replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'')||'account')+'-'+new Date().toLocaleDateString('sv')+'.json'});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);$('saveMsg').textContent='Gesichert mit '+o.data.rides.length+' Fahrten. Leg die Datei an einen Ort, den du wiederfindest.'}
   catch(e){$('saveMsg').textContent='Sichern hat nicht geklappt. '+e.message}};
 $('saveIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';$('saveGo').hidden=true;if(!f)return;
-  try{const o=JSON.parse(await f.text());if(o?.app!=='inselrunde-spielstand'||!o.keys||!o.data)throw Error('Das ist kein Spielstand der Inselrunde.');for(const k in o.keys)if(mineKey(k))JSON.parse(o.keys[k]);
+  try{const o=JSON.parse(await f.text());if(o?.app!=='inselrunde-spielstand'||!o.keys||!o.data)throw Error('Das ist kein Spielstand der Inselrunde.');for(const k in o.keys)if(mineKey(k)&&k!=='inselrunde-crew')JSON.parse(o.keys[k]);
     const rides=(o.data.rides||[]).filter(r=>Number.isFinite(r?.id)&&Array.isArray(r.log)&&r.log.length);
     $('saveMsg').textContent=`Spielstand${typeof o.account==='string'?' von „'+o.account.slice(0,accounts.MAX)+'“':''} vom ${new Date(o.at).toLocaleDateString('de-DE')} mit ${rides.length} Fahrten. Er ersetzt Münzen, Gekauftes und Einstellungen im Account „${accounts.name}“. Fahrten kommen dazu, keine geht verloren.`;$('saveGo').hidden=false;
-    $('saveGo').onclick=async()=>{try{for(const r of rides)await put('rides',r);for(const n of['routes','plans'])for(const q of o.data[n]||[])if(q?.id)await put(n,q);for(const k in o.keys)if(mineKey(k))localStorage.setItem(accounts.key(k),o.keys[k]);location.reload()}catch(x){$('saveMsg').textContent='Laden hat nicht geklappt. '+x.message}}}
+    $('saveGo').onclick=async()=>{const vor={};try{for(const r of rides)await box('rides','readwrite',b=>{const q=b.get(r.id);q.onsuccess=()=>{if(!(q.result?.t>r.t))b.put({...q.result,...r})};return q}); // wurde die Fahrt nach dem Sichern länger, bleibt die längere
+      for(const n of['routes','plans'])for(const q of o.data[n]||[])if(q?.id)await put(n,q);
+      try{for(const k in o.keys)if(mineKey(k)){const q=accounts.key(k);vor[q]??=[localStorage.getItem(q)];localStorage.setItem(q,o.keys[k])}} // ganz oder gar nicht: sonst bliebe ein Gemisch aus beiden Ständen
+      catch(x){for(const q in vor)localStorage.removeItem(q);for(const q in vor)if(vor[q][0]!==null)localStorage.setItem(q,vor[q][0]);throw Error(x.name==='QuotaExceededError'?'Der Speicher im Browser ist voll. Münzen, Gekauftes und Einstellungen sind unverändert.':x.message)}
+      for(const q in vor)dispatchEvent(new StorageEvent('storage',{key:q,newValue:localStorage.getItem(q),storageArea:localStorage}));location.reload()}catch(x){$('saveMsg').textContent='Laden hat nicht geklappt. '+x.message}}}
   catch(x){$('saveMsg').textContent='Laden hat nicht geklappt. '+(x instanceof SyntaxError?'Die Datei ist beschädigt oder kein Spielstand.':x.message)}};
 
 /* Fahrten aus der Zeit vor dem Konto nachträglich gutschreiben */
