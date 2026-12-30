@@ -538,7 +538,7 @@ body:not(.lobby) #note{left:max(12px,env(safe-area-inset-left));transform:none;g
 <script src="natur.js?v=20270116a"></script>
 <script src="welt-deko.js?v=20270112b"></script>
 <script src="welt-strassen.js?v=20270104c"></script>
-<script src="frankfurt.js?v=20270116a"></script>
+<script src="frankfurt.js?v=20270117a"></script>
 <script src="meerestiere.js?v=20270114a"></script>
 <script src="riff.js?v=20270114a"></script>
 <script src="unterwasser.js?v=20270116a"></script>
@@ -550,7 +550,7 @@ body:not(.lobby) #note{left:max(12px,env(safe-area-inset-left));transform:none;g
 <script src="emotes.js?v=20270105b"></script>
 <script src="wetter.js?v=20270105b"></script>
 <script src="raeder.js?v=20270104c"></script>
-<script src="fahrer.js?v=20270115a"></script>
+<script src="fahrer.js?v=20270117a"></script>
 <script src="radladen.js?v=20270104c"></script>
 <script src="album.js?v=20270107a"></script>
 <script src="publikum.js?v=20270104c"></script>
@@ -1466,7 +1466,7 @@ const vertieft=(m,B,H,scheibe,key)=>{const uv=(x,y)=>`vec2(${x}/${B}.,1.-${y}/${
  .replace('#include <map_fragment>',`vec2 d1=dFdx(vMapUv),d2=dFdy(vMapUv),zUv=vMapUv;float glas=0.;
  {vec3 dp1=dFdx(-vViewPosition),dp2=dFdy(-vViewPosition);vec2 p=vec2(vMapUv.x*${B}.,(1.-vMapUv.y)*${H}.),lo=vec2(0.),hi=vec2(0.);bool drin=false;
   if(fein>.5){${scheibe}}
-  if(drin){vec3 n=normalize(cross(dp1,dp2)),v=normalize(vViewPosition),r=cross(dp2,n),q=cross(n,dp1),t=(n-v/max(dot(v,n),.3))*.45;float det=dot(dp1,r);
+  if(drin){vec3 n=normalize(cross(dp1,dp2)),v=normalize(vViewPosition),r=cross(dp2,n),q=cross(n,dp1),t=(n-v/max(dot(v,n),.3))*.45;float det=dot(dp1,r);det=det<0.?min(det,-1e-9):max(det,1e-9);
    vec2 a=${uv('lo.x','hi.y')},b=${uv('hi.x','lo.y')};zUv=clamp(vMapUv+vec2(dot(t,r*d1.x+q*d2.x),dot(t,r*d1.y+q*d2.y))/det,a,b);
    vec2 k=(vMapUv-a)/(b-a);glas=1.;diffuseColor.rgb*=mix(.5,1.,smoothstep(0.,.3,1.-k.y))*mix(.72,1.,smoothstep(0.,.09,min(k.x,1.-k.x)));}}
  diffuseColor*=textureGrad(map,zUv,d1,d2);`)
@@ -1875,7 +1875,7 @@ const sea=new T.Mesh();let nd,harbour;
   #ifdef LAKE
   dep=LAKE;
   #endif
-  vec3 r=reflect(-v,n);r.y=abs(r.y)+.02;float f=.03+.97*pow(1.-max(dot(n,v),0.),5.);f=min(f,.72);
+  vec3 r=reflect(-v,n);r.y=abs(r.y)+.02;float f=.03+.97*pow(1.-clamp(dot(n,v),0.,1.),5.);f=min(f,.72);
   vec3 tag=mix(day,vec3(dot(day,vec3(.3,.55,.15))),.65*main_); // der Main nimmt das Abendrot nur gedämpft an, sonst wird er braun
   vec3 c=mix(mix(flach,vec3(.11,.18,.11),main_),mix(tief,vec3(.022,.066,.062),main_),smoothstep(0.,9.,dep));c=mix(c,vec3(.46,.55,.42),mix(smoothstep(1.6,0.,dep)*.6,.85,smoothstep(.35,0.,dep))*(1.-main_)); // ganz flach: klares Wasser über Sand
   c=c*(.85+.5*a.x*wk)*tag;c*=1.+clamp(dot(a,normalize(s.xz))*.45*wk,-.14,.2); // Wellenflanken zur Sonne sind heller
@@ -3327,7 +3327,7 @@ const detailTo=()=>{const d=Fein.detail,h=sun.shadow,m=[1024,1024,1536,2048,2048
   FINE=Math.min(1300,Fein.weite);WIDE=Math.min(4500,Fein.weite+300);BUSCH=Math.min(3900,Fein.weite+100);NIGH=WIDE+1100;
   fern();sharp();if(wT<.6)wT=.6};
 const sharp=()=>{R.setPixelRatio(garage?Math.max(Fein.schaerfe,Math.min(Fein.detail>1?1.5:1,devicePixelRatio||1)):Fein.schaerfe);size()}; // in der Garage braucht das Shopbild eine Mindestgröße, und dort ist wenig zu zeichnen
-let mirrored=Fein.detail>0;leistung.neu=()=>{detailTo();const um=mirrored!==Fein.detail>0;if(um||U.dunst.value!==dunstWas){mirrored=Fein.detail>0;um&&airNow?light(TIMES[timeNow],airNow):paintSky(true);dunstWas=U.dunst.value}} // Spiegelung an oder aus: Licht neu setzen;let dunstWas=0;
+let mirrored=Fein.detail>0;leistung.neu=()=>{detailTo();const um=mirrored!==Fein.detail>0;if(um||U.dunst.value!==dunstWas){mirrored=Fein.detail>0;um&&airNow?light(TIMES[timeNow],airNow):paintSky(true);dunstWas=U.dunst.value}};let dunstWas=0; // Spiegelung an oder aus: Licht neu setzen
 
 /* Publikum an den Anstiegen, siehe publikum.js */
 const railAt=(d,s)=>{at(d,_a);dirAt(d,_d);const x=_a.x-_d.z*s*4.85,z=_a.z+_d.x*s*4.85;return roads.some(R=>(R.cuts||[R]).some(r=>r.rails&&r.P.some((p,i)=>Math.abs(p.x-x)<9&&Math.abs(p.z-z)<9&&[-1,1].some(k=>rail(r,i,k)&&Math.hypot(p.x+r.right[i].x*k*4.85-x,p.z+r.right[i].z*k*4.85-z)<4))))};

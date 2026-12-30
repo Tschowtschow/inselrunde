@@ -132,7 +132,7 @@ else{g.fillStyle='#d9cfbd';g.fillRect(x-8,y-9,68,94);g.fillStyle='#fdfbf5';g.fil
  const eck=(k,P,c,uv)=>{const q=stapel(k,P[0][0],P[0][2]);const je=Array.isArray(c);if(!je)col.set(c); // c: eine Farbe oder eine je Ecke
   for(const i of P.length===4?[0,1,2,0,2,3]:[0,1,2]){if(je)col.set(c[i]);q.p.push(...P[i]);q.u.push(...(uv?uv[i]:[0,0]));q.c.push(col.r,col.g,col.b)}};
  const mal=(c,r,g,b)=>'#'+col.set(c).multiply(new T.Color(r,g,b)).getHexString();
- const wandAn=(k,a,b,y0,st,c,erden)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1]),u=Math.max(1,Math.round(l/3))/4,h=y0+st*3.15,v=rnd()*4|0;stueck=(y1,y2,c1,c2)=>eck(k,[[a[0],y1,a[1]],[b[0],y1,b[1]],[b[0],y2,b[1]],[a[0],y2,a[1]]],[c1,c1,c2,c2],[[v/4,(y1-y0)/12.6],[v/4+u,(y1-y0)/12.6],[v/4+u,(y2-y0)/12.6],[v/4,(y2-y0)/12.6]]);
+ const wandAn=(k,a,b,y0,st,c,erden)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1]),u=Math.max(1,Math.round(l/3))/4,h=y0+st*3.15,v=rnd()*4|0,stueck=(y1,y2,c1,c2)=>eck(k,[[a[0],y1,a[1]],[b[0],y1,b[1]],[b[0],y2,b[1]],[a[0],y2,a[1]]],[c1,c1,c2,c2],[[v/4,(y1-y0)/12.6],[v/4+u,(y1-y0)/12.6],[v/4+u,(y2-y0)/12.6],[v/4,(y2-y0)/12.6]]);
   if(!erden)return stueck(y0,h,c,c); // an den Straßen: unten dunkler, unter der Traufe Schatten
   stueck(y0,y0+1.35,mal(c,.7,.66,.6),c);stueck(y0+1.35,h-.9,c,c);stueck(h-.9,h,c,mal(c,.78,.76,.76))};
  const leiste=(a,b,n,t0,t1,o0,o1,y0,y1,c,k=6)=>{const q=(t,o)=>[a[0]+(b[0]-a[0])*t+n[0]*o,a[1]+(b[1]-a[1])*t+n[1]*o],[A,B,C,D]=[q(t0,o1),q(t1,o1),q(t1,o0),q(t0,o0)],p=(e,y)=>[e[0],y,e[1]];
