@@ -921,12 +921,15 @@ const OPEN={
     try{svc=await srv.getPrimaryService(FTMS)}catch{smart=false;svc=await srv.getPrimaryService(CPS).catch(e=>{throw e.name==='NotFoundError'?Error('Dieses Gerät sendet keine Trainerdaten. Wähle den Trainer selbst.'):e})}
     if(smart){
       await listen(svc,0x2AD2,readBike);
+      let steuer=null;
       try{
         const c=await listen(svc,0x2AD9,onControl);
-        if(await ask(c,[0])===1){await ask(c,[7]);if(ok()){control=c;lastSim=0;lastW=-1;noErg=false}}
+        if(await ask(c,[0])===1){await ask(c,[7]);steuer=c}
       }catch(e){console.warn('Trainer-Steuerung:',e.message)}
       // Trittfrequenz zusätzlich über Cycling Power, falls sie in den FTMS-Daten fehlt
       try{await listen(await srv.getPrimaryService(CPS),0x2A63,v=>{if(!hasMeter())readPower(v,false)})}catch{}
+      // Erst jetzt steuern: Sonst schreibt die Bildschleife schon, während oben noch angemeldet wird, und ein Gerät verträgt nur eine GATT-Operation zugleich
+      if(steuer&&ok()){control=steuer;lastSim=0;lastW=-1;noErg=false}
     }else await listen(svc,0x2A63,v=>{const g=gear.trainer;g.w=Math.max(0,v.getInt16(2,true));g.at=performance.now();if(!hasMeter())readPower(v,true)});
     return control?'Verbunden. Der Widerstand folgt der Steigung.':smart?'Verbunden, aber der Trainer gibt die Steuerung nicht frei. Schließe andere Apps, die ihn nutzen, und verbinde neu.'
      :/kickr/i.test(gear.trainer.name)?'Verbunden, aber nur mit Wattanzeige. Aktualisiere die Firmware in der Wahoo-App, dann folgt der Widerstand der Steigung.'
