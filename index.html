@@ -2666,7 +2666,7 @@ const FUND=[]; // {r, woman, kit, shirt, on: gerade unterwegs, at: wann zuletzt 
 const freeKit=()=>{const l=KITS.filter(k=>!FUND.some(q=>q.kit===k&&q.on));return any(l.length?l:KITS)};
 const shapeG=function*(woman,more){const kit=freeKit(),[muster,j,a]=kit,[skin,hairs]=any(FOLK),sporty=Math.random();
  const r=yield*rider.nachundnach(j,a,Math.random()<.5?a:any(PAINT),skin,any(hairs),{muster,...woman?{figur:'frau',hair:any(['zopf','flecht','zwei','dutt','bob','offen','kurz']),k:.88+Math.random()*.11,wide:.9+Math.random()*.17}:{beard:Math.random()<.3?'bart':'ohne',k:.95+Math.random()*.12,wide:.92+Math.random()*.24},fit:Math.random()*1.6-.6,
-  helmet:sporty>.85?'aero':sporty>.3?'luft':'basis',kit:any(['eng','eng','eng','basis','weit']),lens:any(['ohne','ohne','dunkel','orange','blau']),pose:sporty>.8?'tief':sporty<.2?'hoch':'griff',frame:any(['allround','allround','berg','aero','stahl','basis']),wheel:sporty>.8?'hoch':any(['basis','flach','mittel']),
+  helmet:sporty>.85?'aero':sporty>.3?'luft':'basis',kit:any(['eng','eng','eng','basis','weit']),lens:any(['ohne','dunkel','dunkel','orange','blau']),pose:sporty>.8?'tief':sporty<.2?'hoch':'griff',frame:any(['allround','allround','berg','aero','stahl','basis']),wheel:sporty>.8?'hoch':any(['basis','flach','mittel']),
   flasche:any(['eine','eine','zwei']),socken:any(['mittel','kurz','hoch']),shoe:any(['#f4f2ec','#23272b','#f4f2ec']),...more});
  let shirt;r.g.traverse(q=>{if(q.isSkinnedMesh&&q.material.map&&!q.material.map.userData.own)shirt=q.material});yield*leistung.leuteVorab(r.g);r.g.visible=false;r.step(0,0,0);return{r,woman,kit,shirt,on:false,at:0}};
 const shape=(...a)=>{const g=shapeG(...a);for(;;){const q=g.next();if(q.done)return q.value}};
