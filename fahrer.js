@@ -409,11 +409,13 @@ const helmet=(M,{o,accent,jersey,mK})=>{
 /* Schuh mit Sohle, Riemen und Drehverschluss, Ursprung im Knochen */
 const shoe=(M,b,s,c,A,K,at,low)=>{const m=new T.Matrix4().setPosition(at),q=curve([[-.115,.012,-.012,.012],[-.108,.024,-.029,.034],[-.09,.0305,-.032,.05],[-.066,.032,-.032,.05],[-.04,.0325,-.032,.043],[-.01,.0345,-.032,.031],[.03,.0405,-.032,.017],[.068,.0435,-.031,.008],[.1,.0385,-.029,.0],[.122,.024,-.026,-.008],[.13,.008,-.021,-.014]]),
    bend=z=>s*(-.004*smooth(z,.02,.13)+.003*gauss(z,0,.05)),mid=(z,p)=>{const[,l,h]=q(z);return p.set(bend(z),(l+h)/2,z)},D=new V3(0,0,1),U=new V3(0,1,0);
-  M.put(hull(mid,z=>{const[w,l,h]=q(z);return[w,(h-l)/2,(h-l)/2]},[-.115,-.112,-.106,-.098,-.086,-.07,-.05,-.028,-.004,.02,.045,.068,.088,.104,.116,.125,.13],18,U,{dir:D,cap0:1,cap1:1,bump:(t,a,x,y)=>1+.07*Math.sin(2*a)**2}),{c,f:[.32,0,.6],b},m);
-  M.put(new T.BoxGeometry(.05,.014,.07).translate(s*.004,low?-.05:-.044,.028),{c:0x2a2e33,f:[.4,.5,.9],b},m); // Pedal
+  // Fersenkappe: hinten unten dunkler, als Helligkeit in den Punkten (keine zweite Schale, die durchstechen könnte)
+  const ferse=g=>{const p=g.attributes.position,v=[];for(let i=0;i<p.count;i++){const k=p.getZ(i)<-.078&&p.getY(i)<.045?.2:1;v.push(k,k,k)}g.setAttribute('color',new T.Float32BufferAttribute(v,3));return g};
+  M.put(ferse(hull(mid,z=>{const[w,l,h]=q(z);return[w,(h-l)/2,(h-l)/2]},[-.115,-.112,-.106,-.098,-.086,-.078,-.07,-.05,-.028,-.004,.02,.045,.068,.088,.104,.116,.125,.13],18,U,{dir:D,cap0:1,cap1:1,bump:(t,a,x,y)=>1+.07*Math.sin(2*a)**2})),{c,f:[.32,0,.6],b},m);
+  M.put(new T.BoxGeometry(.05,.014,.07).translate(s*.004,low?-.05:-.044,.028),{c:0x9aa0a4,f:[.3,.85,.9],b},m); // Pedal
   if(low){ // Turnschuh: dicke Gummisohle, hoher Schaft, Schnürung
-   M.put(hull((z,p)=>p.set(bend(z),-.032,z),z=>{const w=q(z)[0]*1.07+.002;return[w,.011,.011]},[-.117,-.108,-.09,-.06,-.02,.02,.06,.095,.118,.133],14,U,{dir:D,cap0:1,cap1:1,bump:(t,a)=>1+.1*Math.sin(2*a)**2}),{c:0xe9e4d8,b},m);
-   M.put(hull((t,p)=>p.set(0,mix(.012,.062,t),mix(-.058,-.07,t)),t=>[.0365+.002*t,.04+.004*t,.043+.002*t],[0,.5,.94,1],16,FRONT),{c,b},m);
+   M.put(hull((z,p)=>p.set(bend(z),-.032,z),z=>{const w=q(z)[0]*1.07+.002;return[w,.011,.011]},[-.117,-.108,-.09,-.06,-.02,.02,.06,.095,.118,.133],14,U,{dir:D,cap0:1,cap1:1,bump:(t,a)=>1+.1*Math.sin(2*a)**2}),{c:0x9d978b,b},m);
+   M.put(ferse(hull((t,p)=>p.set(0,mix(.012,.062,t),mix(-.058,-.07,t)),t=>[.038+.001*t,.0415+.003*t,.047+.001*t],[0,.3,.6,.94,1],16,FRONT)),{c,b},m);
    for(const z of[-.006,.014,.034,.054]){const[w,l,h]=q(z);M.put(pipe([[bend(z)-w*.5,h-.003,z],[bend(z),h+.0035,z-.003],[bend(z)+w*.5,h-.003,z]],.0028,4,5),{c:0x5a6066,f:PLUM,b},m)}
    return}
   M.put(hull((z,p)=>p.set(bend(z),-.031,z),z=>{const w=q(z)[0]*1.03+.001;return[w,.006,.006]},[-.114,-.107,-.09,-.06,-.02,.02,.06,.095,.118,.13],14,U,{dir:D,cap0:1,cap1:1,bump:(t,a)=>1+.1*Math.sin(2*a)**2}),{c:K,f:CARBON,b},m);
