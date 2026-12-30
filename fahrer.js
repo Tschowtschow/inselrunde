@@ -394,8 +394,10 @@ const helmet=(M,{o,accent,jersey,mK})=>{
   const sheet=(fn,nu,nv,c,f=F)=>{const v=[],ix=[];for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){v.push(...fn(i/nu,j/nv));if(i<nu&&j<nv){const q=i*(nv+1)+j;ix.push(q,q+nv+1,q+1,q+1,q+nv+1,q+nv+2)}}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();M.put(g,{c,f,b:2},mK)};
   const low=a=>{const c=Math.cos(a),b=(1-c)/2;return 1.3+.1*Math.sin(a)**2+.36*b*b},polar=(a,t,r)=>{const X=Math.sin(t)*Math.sin(a),Z=Math.sin(t)*Math.cos(a),Y=Math.cos(t);return[X*wd*r*(1-.1*smooth(-Z,.4,1)),.021+Y*.105*r,Z*(Z<0?(aero?.182:.143):.127)*r-.006]};
   const turn=u=>-u*TAU; // Umlaufsinn, damit die Außenseite außen liegt
-  if(basic){sheet((u,v)=>polar(turn(u),v*low(turn(u)),1-.05*smooth(v,.94,1)),32,12,main,PLUM);sheet((u,v)=>polar(turn(u),mix(.82,.99,v)*low(turn(u)),1.007),32,2,0x3a3f44,PLUM); // schlichte Schale mit wenigen Schlitzen
-   for(const[x,f0,f1]of[[0,.75,.1],[.4,.62,0],[-.4,.62,0],[.22,-.45,-1],[-.22,-.45,-1]])sheet((u,v)=>dome(x+(v-.5)*.12*Math.sin(PI*clamp(u,.04,.96)),mix(f0,f1,u),1.005),7,2,DARK,PLUM)}
+  if(basic){sheet((u,v)=>polar(turn(u),v*low(turn(u)),1-.05*smooth(v,.94,1)),32,12,main,PLUM);sheet((u,v)=>polar(turn(u),mix(.84,1,v)*low(turn(u)),mix(1.028,1.015,v)),32,2,0x2c3035,PLUM);sheet((u,v)=>polar(turn(u),mix(.82,.84,v)*low(turn(u)),mix(1,1.028,v)),32,1,0x2c3035,PLUM); // Rand steht ab
+    // schlichte Schale mit wenigen Schlitzen
+   for(const[x,f0,f1]of[[0,.75,.1],[.4,.62,0],[-.4,.62,0]])sheet((u,v)=>dome(x+(v-.5)*.12*Math.sin(PI*clamp(u,.04,.96)),mix(f0,f1,u),1.005),7,2,DARK,PLUM);
+   for(const x of[-.4,0,.4])sheet((u,v)=>dome(x*(1-.12*u)+(v-.5)*.14*Math.sin(PI*clamp(u,.06,.94)),mix(-.62,-1.2,u),1.008),6,2,DARK,PLUM)} // hinten drei Schlitze: das sieht die Fahrerkamera
   else if(aero){sheet((u,v)=>polar(turn(u),v*low(turn(u)),1-.05*smooth(v,.94,1)),36,16,main);
    for(const x of[-.3,0,.3])sheet((u,v)=>dome(x+(v-.5)*.13*Math.sin(PI*clamp(u,.02,.98)),1.02-u*.5,1.004),8,2,DARK,PLUM);sheet((u,v)=>polar(turn(u),mix(.8,.985,v)*low(turn(u)),1.006),36,3,ac)}
   else{sheet((u,v)=>polar(turn(u),v*low(turn(u))*.99,.9),24,9,DARK,PLUM);
@@ -458,7 +460,7 @@ const buildBike=(b,{accent,jersey,frame,hy,k,o,J,A})=>{ // alles in den Maßen f
   // Rahmen
   const ft=o.frame,aero=ft==='aero',thin=ft==='stahl'||ft==='basis',fr={aero:1.05,stahl:.62,basis:.74,berg:.85}[ft]||1,seatY=thin?.85:ft==='berg'?.77:.8,flat=(r,d,...p)=>tube(r,paintF,...p,aero?.62:fr,aero?d:fr);
   if(own){for(const[g,m]of own.parts)if(!m.isMaterial)put(g,m);for(const q of[...finest.meshes(own.parts),...own.extras]){if(!q.userData.loose)fit(q.geometry);b.add(q)}put(new T.CylinderGeometry(.026,.026,.078,14).rotateZ(ax),car,0,.28,0)}else{
-  flat(.027,1.75,0,.28,0,0,.775,.385);flat(.021,1.9,0,.28,0,0,seatY,-.17);flat(.02,1.2,0,seatY-.01,-.165,0,.87,.36);flat(.027,1.5,0,.755,.391,0,.9,.35);
+  flat(.027,1.75,0,.28,0,0,.775,.385);flat(.021,1.9,0,.28,0,0,seatY,-.17);flat(.02,1.2,0,seatY-.01,-.165,0,.87,.36);tube(.031,paintF,0,.755,.391,0,.9,.35,aero?.62:fr,aero?1.5:fr,.025);tube(.02,paintF,0,.727,.399,0,.757,.3905,1,1,.031*(aero?1.1:fr)); // Steuerrohr unten weiter, Gabelkopf konisch
   put(new T.CylinderGeometry(.027,.027,.075,14).rotateZ(ax),paintF,0,.28,0);put(ball(.023*fr,.012,.023*fr,10),car,0,seatY+.002,-.17);
   if(aero)tube(.016,car,0,seatY-.02,-.168,0,hy-.05,-.215,.7,1.9);else tube(.013,thin?chr:car,0,seatY-.02,-.168,0,hy-.05,-.215);
   const hinten=o.akzent?car:paintF;for(const s of[-1,1]){tube(.011,hinten,s*.03,.29,-.02,s*.055,.34,-.5);tube(.009,hinten,s*.015,aero?.6:seatY-.06,aero?-.115:-.155,s*.055,.34,-.5);put(pipe([[s*.02,.775,.386],[s*.047,.72,.402],[s*.055,.52,.45],[s*.055,.34,.52]],t=>.0165-.006*t,14,10),o.akzent?car:paintF)}
