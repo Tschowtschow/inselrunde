@@ -3525,12 +3525,12 @@ const tick=dt=>{
     const zug=stop?null:friends?.pace(ride.v,dt)??null;ride.zug=zug!==null;if(ride.zug){ride.lapSkill||='zug';ride.echt??={v:ride.v,d:ride.d,up:ride.up,zug:true};ride.v=zug} // die Gruppe bleibt zusammen, aufgezeichnet wird die eigene Leistung
     const e=ride.echt;if(e){const y=high(e.d);e.v=Math.max(0,push(e.v,stop?0:w,mass,slope(e.d),my.cda*wind,dt,my.crr)-stop*5*dt);e.d+=e.v*dt;e.up+=Math.max(0,high(e.d)-y)} // dieselbe Strecke mit denselben Watt, aber ohne Fähigkeiten und Power-ups: Das wird aufgezeichnet
     const was=ride.d,y0=high(was);ride.d+=ride.v*dt;if(!course&&way===roam)freeTick();const dy=high(ride.d)-y0;if(dy>0)ride.up+=dy;
-    if(dt>0){berge?.tick(dt,was);if(wertung)try{wertung.tick(dt,was)}catch(e){console.error('Wertung:',e);wertung=null}if(jagd)try{jagd.tick(dt,was)}catch(e){console.error('Abschnittsgeist:',e);jagd=null}}
+    if(dt>0){berge?.tick(dt,was);if(wertung)try{wertung.tick(dt,was)}catch(e){console.error('Wertung:',e);leistung.notiere('Wertung',e);wertung=null}if(jagd)try{jagd.tick(dt,was)}catch(e){console.error('Abschnittsgeist:',e);leistung.notiere('Abschnittsgeist',e);jagd=null}}
     if(Math.floor(was/lap())===Math.floor(ride.d/lap()))while(ride.trace.length*GEIST_S<=ride.lapT)ride.trace.push(ride.d%lap());
     if(course){if(ride.d>=course.len)finish('Strecke geschafft: '+course.name+' in '+lapDone())}
     else if(Math.floor(was/LEN)<Math.floor(ride.d/LEN))say('Runde in '+lapDone(),7000)
     if(!course)for(const[n,d]of way.marks)if(was%LEN<d&&ride.d%LEN>=d&&!berge?.busy)say(n+' geschafft. Jetzt rollen lassen!');
-    if(dt>0){pack?.tick(dt,w);mates(dt,w);oncoming(dt);duelTick(dt,w,was);career?.tick(dt,w,was);if(mannschaft)try{mannschaft.tick(dt)}catch(e){console.error('Crew:',e);mannschaft=null}if(profis)try{profis.tick(dt)}catch(e){console.error('Profis:',e);profis=null}if(events)try{events.tick(dt,w)}catch(e){console.error('Zufallsereignisse:',e);events=null;forced=null;$('event').hidden=true}}for(const b of BOTS)if(seen(b))botTritt(b,dt);else if(b.r.busy)b.r.hush();
+    if(dt>0){pack?.tick(dt,w);mates(dt,w);oncoming(dt);duelTick(dt,w,was);career?.tick(dt,w,was);if(mannschaft)try{mannschaft.tick(dt)}catch(e){console.error('Crew:',e);leistung.notiere('Crew',e);mannschaft=null}if(profis)try{profis.tick(dt)}catch(e){console.error('Profis:',e);leistung.notiere('Profis',e);profis=null}if(events)try{events.tick(dt,w)}catch(e){console.error('Zufallsereignisse:',e);leistung.notiere('Zufallsereignisse',e);events=null;forced=null;$('event').hidden=true}}for(const b of BOTS)if(seen(b))botTritt(b,dt);else if(b.r.busy)b.r.hush();
     if(los){los.t+=dt;los.k=still?1:Math.min(1,los.k+dt/4.2);me.auf(los.t<AUFSTIEG.ende?los.t:null);
       const voll=BOTS.some(b=>b.d-ride.d>-7&&b.d-ride.d<3&&b.x<2.9)&&spur>2.4;einf+=((voll||ride.d-los.ab<2?0:Math.min(.7,ride.v*.16)*smooth(spur,SPURE-.08,SPURE+.7))-einf)*Math.min(1,dt*3);spur=Math.max(SPURE,spur-einf*dt);ruck-=Math.sign(ruck)*Math.min(Math.abs(ruck),ride.v*dt*.25); // einfädeln, sobald neben dir niemand fährt
       if(los.k>=1&&!ruck&&spur<SPURE+.03){spur=SPURE;einf=0;los=null;me.auf(null);blick()}}
@@ -3568,12 +3568,12 @@ const tick=dt=>{
   hitze.frame(paused?0:dt,{d:ride.d,an:!lobby&&!garage,heat:heat*(1-dach),nass:fallend()*(1-snowNow),night:nightNow,v:ride.v,hart:w/cfg.ftp,k:fit.cm/180,g:me.g,kopf:me.koerper.kopf,meiner:kam!==2});
   if(!paused&&!jubel&&!lobby&&!los&&!halt)durst.tick(dt,{hart:w/cfg.ftp,cad,grade,heat:heat*(1-dach),kalt:snowNow});
   C.position.copy(eye);C.lookAt(look);if(!still&&kam!==1&&!lobby&&!los)C.rotateZ(-.1*neige*(1-faceCam)); // die Kamera legt sich ein wenig mit in die Kurve
-  sky.position.copy(eye);world(dt,eye,ride.d);hear(dt,w,cad);crowd?.frame(ride.d,p,paused||lobby,level,course?.id||way.id);shine(p);pack?.male(eye,paused?0:dt);if(profis)try{profis.male(eye,paused?0:dt)}catch(e){console.error('Profis:',e);profis=null}fleck();
-  if(powerups)try{powerups.frame(dt,eye,me)}catch(e){console.error('Power-ups:',e);powerups=null}
-  if(eggs)try{eggs.tick(dt,w)}catch(e){console.error('Eastereggs:',e);eggs=null}
-  if(insel)try{insel.tick()}catch(e){console.error('Insel:',e);insel=null}
-  if(album)try{album.tick(dt)}catch(e){console.error('Album:',e);album=null}
-  if(friends)try{friends.tick(dt)}catch(e){console.error('Freunde:',e);friends=null}
+  sky.position.copy(eye);world(dt,eye,ride.d);hear(dt,w,cad);crowd?.frame(ride.d,p,paused||lobby,level,course?.id||way.id);shine(p);pack?.male(eye,paused?0:dt);if(profis)try{profis.male(eye,paused?0:dt)}catch(e){console.error('Profis:',e);leistung.notiere('Profis',e);profis=null}fleck();
+  if(powerups)try{powerups.frame(dt,eye,me)}catch(e){console.error('Power-ups:',e);leistung.notiere('Power-ups',e);powerups=null}
+  if(eggs)try{eggs.tick(dt,w)}catch(e){console.error('Eastereggs:',e);leistung.notiere('Eastereggs',e);eggs=null}
+  if(insel)try{insel.tick()}catch(e){console.error('Insel:',e);leistung.notiere('Insel',e);insel=null}
+  if(album)try{album.tick(dt)}catch(e){console.error('Album:',e);leistung.notiere('Album',e);album=null}
+  if(friends)try{friends.tick(dt)}catch(e){console.error('Freunde:',e);leistung.notiere('Freunde',e);friends=null}
   boats.forEach((b,i)=>{b.position.y=Math.sin(now/900+i)*.3;b.rotation.z=Math.sin(now/1100+i*2)*.06});
   shownW+=(w-shownW)*Math.min(1,dt*4);if((hudT+=dt)>.2){hudT=0;hud(paused?0:shownW,paused?0:cad,grade)}
 };
@@ -3583,8 +3583,8 @@ let crowdCam=0; // 0 bis 1: wie weit die Kamera über dem Feld steht
 /* Shop und Garage: Die Insel steht still und wird nicht gezeichnet. Weiter laufen nur der Fahrer auf der Drehscheibe, der Trainer ohne Widerstand, der Ton und die Verbindung zu Freunden */
 const parade=dt=>{me.auf(null);finest?.step(dt,9);erg=false;simulate(0);shownW-=shownW*Math.min(1,dt*4);pedal-=pedal*Math.min(1,dt);
   sound.frame(dt,{v:0,cad:0,w:0,sea:coast,rain:fallend()*(1-snowNow),wet:(airNow?.wet||0)*(1-dach),night:TIMES[timeNow]?.night||0,beast:null,still:true});
-  if(eggs)try{eggs.tick(dt,0)}catch(e){console.error('Eastereggs:',e);eggs=null}
-  if(friends)try{friends.tick(dt)}catch(e){console.error('Freunde:',e);friends=null}
+  if(eggs)try{eggs.tick(dt,0)}catch(e){console.error('Eastereggs:',e);leistung.notiere('Eastereggs',e);eggs=null}
+  if(friends)try{friends.tick(dt)}catch(e){console.error('Freunde:',e);leistung.notiere('Freunde',e);friends=null}
   if(!queued&&!me.busy&&want_?.startsWith('emote:'))me.emote(want_.slice(6),.35);me.step(dt,0,0);if(!drag&&!still)spin-=dt*.18;
   const g=me.g;g.visible=true;g.position.set(0,0,0);g.rotation.set(0,spin,0)};
 const hitze=self.hitze({T,S,at,dirAt,clock:clock_,haze:HAZE,schweiss,meins:()=>R.domElement.height}),durst=self.durst({ride,ich:()=>me,bots:BOTS,seen,frei:b=>!held(b),bend});
@@ -3610,7 +3610,15 @@ leistung.schutz(R,{verloren(){self.ressourcen.verloren();dark=true;setPause(true
  fort(){say('Die Grafik kommt nicht zurück. Deine Fahrt ist gespeichert, bitte lade die Seite neu.',60000)}});
 leistung.info=()=>({breite:R.domElement.width,hoehe:R.domElement.height,dreiecke:R.info.render.triangles,aufrufe:R.info.render.calls});
 /* Leistungstest, siehe leistungstest.js. probe: Straße, Stelle und Tempo, an denen die Kamera gerade mitfährt. probeZeit: fester Sonnenstand, damit Ergebnisse vergleichbar sind */
-let probe=null;const probelauf=self.leistungstest?.({el:(...a)=>el(...a),dialog:$('dSet'),dunkel:()=>dark,geladen:()=>!jobs.length&&!grove&&!from,zahlen:()=>({dreiecke:R.info.render.triangles,aufrufe:R.info.render.calls}),
+/* Diagnoseschalter ?ohne=…, siehe leistung.js. Sie halten fest, was detailTo sonst wieder einschaltet, und blenden aus, gebaut und gewürfelt wird alles wie immer */
+if(leistung.ohne.size){const o=n=>leistung.ohne.has(n);
+ if(o('schatten'))Object.defineProperty(sun,'castShadow',{get:()=>false,set(){}});
+ if(o('wasser')){S.traverse(q=>{if(q.material?.uniforms?.wellen===U.wellen)q.material.visible=false});if(harbour)harbour.visible=false}
+ if(o('unterholz')){unter.pflege=unter.sammle=()=>{};unter.mesh.count=0}
+ if(o('fernwald'))farM.wald.visible=false;
+ if(o('stadtdetails')){const aus=(v,nah)=>{if(v.ab>=2||v.max<nah){v.ab=9;v.o.visible=false}};for(const v of views)aus(v,0); // was schon steht: nur das von der Stufe abhängige
+  for(const c of[haven,mainstadt])if(c){const bau=c.build;c.build=()=>{const g=bau();return{next(){const n=views.length,r=g.next();for(const v of views.slice(n))aus(v,500);return r}}}}}}
+let probe=null;const probelauf=self.leistungstest?.({el:(...a)=>el(...a),dialog:$('dSet'),dunkel:()=>dark,geladen:()=>!jobs.length&&!grove&&!from,zahlen:()=>({dreiecke:R.info.render.triangles,aufrufe:R.info.render.calls,geometrien:R.info.memory.geometries,texturen:R.info.memory.textures,programme:R.info.programs?.length||0}),
  anfang(){setPause(true);document.body.classList.add('probe');this.vorher={forced,goalAir}},
  bereit(o){const r=byId[o.id]||ring;probe={r,v:o.v||10,gruppe:!!o.gruppe,d:on(r,()=>o.d==='osterhaven'?haven?near(haven.x,haven.z):0:o.d<1?o.d*LEN:Math.min(o.d,LEN-200))};pack?.vorfuehren(null);
   probeZeit=o.nacht?'nacht':'tag';const w=o.wetter||'heiter';if(timeNow!==probeZeit||forced!==w||from){forced=w;applySky()}
