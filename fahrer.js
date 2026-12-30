@@ -46,6 +46,14 @@ const shine=s=>{s.uniforms.nass=nass;s.vertexShader=s.vertexShader.replace('#inc
    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor*=vFinish.x*(1.-.62*nass*max(step(abs(vFinish.x-.58),.003),step(abs(vFinish.x-.79),.003))*step(vFinish.y,.01));').replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor*=vFinish.y;')};
 const paintM=(o={})=>{const m=std(0xffffff,{vertexColors:true,roughness:1,metalness:1,side:T.DoubleSide,...o});m.onBeforeCompile=shine;return m};
 
+/* Saum und drei Rückentaschen als Helligkeit über dem Trikot, so haben auch schlichte Shirts einen Rücken. Die Lage ist die der gemalten Taschen in trikots.js (sew).
+   u=.5 ist die Rückenmitte, t läuft vom Saum (0) zum Kragen (1); Ärmel liegen unter v=1-BODY. Die Tempogruppe ersetzt den Programmschlüssel, deshalb ein Wert statt zweier Shader */
+const saum=(m,an)=>{m.onBeforeCompile=s=>{s.uniforms.saum={value:an};s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float saum;').replace('#include <map_fragment>',`#include <map_fragment>
+{float t=1.-(1.-vMapUv.y)/${trikots.BODY.toFixed(5)},u=fract(vMapUv.x),w=max(fwidth(t),1e-4),q=max(fwidth(vMapUv.x),1e-4),x=abs(u-.5);
+ float band=(1.-smoothstep(.042-w,.042+w,t))*step(0.,t),tasche=step(x,.165)*smoothstep(.05,.075,t)*(1.-smoothstep(.244-w,.244+w,t)),
+  kante=step(x,.165+q)*(1.-smoothstep(.004,.004+w*1.5,abs(t-.244))),naht=step(.05,t)*step(t,.244)*(1.-smoothstep(.0022,.0022+q*1.5,min(abs(x-.163),abs(x-.054))));
+ diffuseColor.rgb*=1.-saum*(.17*band+.06*tasche+.24*kante+.17*naht);}`)};m.customProgramCacheKey=()=>'trikot';return m};
+
 /* ================= Textur ================= */
 const ATLAS=512,EDGE=5,F_ARM=[256,0,112,256],F_LEG=[368,0,128,256],F_HEAD=[0,0,256,256],WHITE=[504/ATLAS,.5]; // Textur 512 × 256, ganz rechts ein weißer Streifen für alles, was nur seine Punktfarbe zeigt
 const rgb=(()=>{const c=new T.Color(),m=new Map();return h=>{let r=m.get(h);if(!r){c.set(h);const s=c.getHex();r=[s>>16,s>>8&255,s&255];if(m.size>4000)m.clear();m.set(h,r)}return r}})();
@@ -131,7 +139,7 @@ const schritte=function*(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})
    X.put(hull(spine(c),t=>{const q=w(t);return[q[0]*wide,q[1],q[2]*(1+fat*.4)]},range(12),24,FWD,{cap0:1,bump:(t,a,s,c)=>c<0?1-.09*gauss(s,0,.22)*smooth(.8-t,0,.4):1}),{c:K,b:0},mH)}
   /* Rumpf: gerundeter Rücken, Brustkorb, Schulterblätter. Training macht die Schultern breiter und die Taille schmaler, Gewicht wächst vor allem am Bauch */
   const bodyC=curve([[0,.998,-.25],[.17,1.085,-.185],[.36,1.17,-.1],[.55,1.262,.008],[.72,1.345,.115],[.85,1.4,.2],[.94,1.429,.25],[1,1.45,.28]]),
-   bodyK=curve(W?[[0,.156,.104,.121],[.17,.129,.092,.097],[.36,.122,.09,.096],[.55,.14,.112,.106],[.72,.158,.108,.11],[.85,.142,.088,.095],[.94,.09,.068,.07],[1,.0545,.053,.056]]:[[0,.151,.108,.119],[.17,.144,.106,.103],[.36,.147,.104,.107],[.55,.162,.113,.115],[.72,.178,.113,.12],[.85,.163,.094,.106],[.94,.107,.074,.08],[1,.0625,.059,.064]]),
+   bodyK=curve(W?[[0,.156,.104,.121],[.17,.129,.092,.097],[.36,.122,.09,.096],[.55,.14,.112,.106],[.72,.158,.108,.11],[.85,.142,.088,.095],[.94,.09,.068,.07],[1,.0545,.053,.056]]:[[0,.151,.108,.119],[.17,.134,.106,.103],[.36,.147,.104,.107],[.55,.162,.113,.115],[.72,.184,.113,.12],[.85,.163,.094,.106],[.94,.107,.074,.08],[1,.0625,.059,.064]]),
    bodyW=t=>{const q=bodyK(t),up=smooth(t,.35,.72),neck=smooth(t,.86,1),belly=gauss(t,.24,.2),chest=gauss(t,.66,.17),w=mix(mix(wide+fat*.35*belly,span,up),1+(wide-1)*.3+.05*m,neck)*(1-.055*m*belly)*loose;return[q[0]*w,q[1]*loose*(1+fat*2.3*belly+fat*.5*chest+m*(.07*chest-.07*belly)),q[2]*loose*(1+fat*.45*(1-neck)+.05*m*chest)]},
    ts=[0,.004,.012,.05,.1,.16,.22,.29,.36,.43,.5,.55,.6,.64,.68,.72,.76,.8,.84,.88,.915,.945,.975,1];
   const shell=hull(spine(bodyC),bodyW,ts,34,FWD,{v:t=>1-trikots.BODY*(1-t),
@@ -194,7 +202,7 @@ const schritte=function*(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})
   // Haut
   const skeleton=new T.Skeleton(bones,bones.map(q=>(q.updateMatrix(),q.matrix.clone().invert()))),dressed=(kit_,mat)=>{const q=new T.SkinnedMesh(kit_.done(true),mat);q.bind(skeleton,new T.Matrix4());q.castShadow=true;q.boundingSphere=new T.Sphere(new V3(0,1,0),1.4);B.add(q);return q};
   const map=bare?null:yield*picture(o.big?512:256,fabric({J:rgb(J),A:rgb(A),K:rgb(K),S:rgb(skin),o,plain,baggy,top,long,W,skin,hair,beard}));if(map)map.userData.own=true;
-  B.updateMatrixWorld(true);const haut=dressed(M,paintM({map}));yield;dense=dicht;const hemd=bare?null:dressed(S,std(0xffffff,{map:trikots.texture(muster,J,A,o.big),roughness:suit?.5:.82,side:T.DoubleSide}));
+  B.updateMatrixWorld(true);const haut=dressed(M,paintM({map}));yield;dense=dicht;const hemd=bare?null:dressed(S,saum(std(0xffffff,{map:trikots.texture(muster,J,A,o.big),roughness:suit?.5:.82,side:T.DoubleSide}),suit?0:1));
   {const q=new T.Mesh(tailG,tailM);q.position.set(0,.7,-.27);B.add(q)}
   const pipe_=!bare&&o.pfeife?props.pfeife():null;if(pipe_){pipe_.position.set(0,-hy,-hz);torso.add(pipe_)} // Trillerpfeife am Band, hängt am Rumpf
   let ph=o.ph??rnd()*6;
