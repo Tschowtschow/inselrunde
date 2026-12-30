@@ -1298,7 +1298,7 @@ const S=new T.Scene(),HAZE=new T.Color(0xb9d3e2);S.fog=new T.Fog(HAZE,140,4300);
    LUFT teilen sich alle Materialien, das Meer und die Bausteine unten: [Dunstfarbe, Stärke, Sonnenschein im Dunst, Dichte je Meter, Richtung zur Sonne, 1 = mit Tonwertkurve wie der Himmel, 0 = ohne wie unter Wasser] */
 const LUFT=new Float32Array([0,0,0,0,0,0,0,0,0,1,0,1]),
  LUFT_TIEFE='(.4+.3*(exp(-max(cameraPosition.y,0.)/90.)+exp(-max(HOEHE,0.)/90.)))', // mittlere Dichte zwischen Auge und Ort
- LUFT_FARBE='vec3 luftFarbe(float d){d=max(d,0.);float a=d*d*d;a*=a;float b=a*a*a;b*=b;return luft[0].rgb+luft[1].rgb*(a*.12+b*a*a*a*a*.35);}float luftDicht(float f,float w){return 1.-(1.-f)*(1.-luft[0].w*(1.-exp(-max(w,0.))));}'; // derselbe Sonnenschein wie am Himmel, damit am Horizont keine Kante steht
+ LUFT_FARBE='vec3 luftFarbe(float d){d=max(d,0.);float a=d*d*d;a*=a;float b=a*a*a;b*=b;return luft[0].rgb+luft[1].rgb*(a*.12+b*a*a*a*a*.35);}float luftDicht(float f,float w){return 1.-(1.-f)*(1.-luft[0].w*(1.-exp(-max(w,0.))));}'+(self.DUNSTBLICK||'vec3 dunstBlick(float h){return vec3(1.);}'); // derselbe Sonnenschein wie am Himmel, damit am Horizont keine Kante steht
 /* In der Welt liegen ein paar Tausend Dinge, die sich nie bewegen. Ihre Lage steht fest, sobald sie gebaut sind (ruht), und was unsichtbar ist, wird erst gerechnet, wenn es wieder auftaucht */
 const ruht=o=>{o.updateMatrixWorld(true);o.matrixWorldAutoUpdate=false;return o};
 S.updateMatrixWorld=function(){for(const o of this.children)if(o.visible&&o.matrixWorldAutoUpdate)o.updateMatrixWorld()};
@@ -1325,13 +1325,15 @@ const SICHT={schatten:[[42,32,74],[34,24,56],[26,16,40]],gras:[[70,225],[22,105]
  swap('fog_pars_fragment','varying float vFogDepth;','varying float vFogDepth;varying vec2 vLuft;uniform vec4 luft[3];'+LUFT_FARBE);
  // Die Dunstfarbe läuft durch dieselbe Tonwertkurve wie der Himmel. Das kostet nur dort etwas, wo auch Dunst ist
  swap('fog_fragment','gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );',`fogFactor=luftDicht(fogFactor,vLuft.x);
+ float nass_=1.-luft[2].w; // 0 über Wasser, 1 in der Tiefe: dann trägt luft[2].xyz statt der Sonne die Richtung nach oben
+ vec3 blick_=vec3(1.);if(nass_>0.){gl_FragColor.rgb*=exp(-max(vFogDepth-7.,0.)*nass_*vec3(.018,.006,.004));blick_=mix(blick_,dunstBlick(vLuft.y/vFogDepth),nass_);} // das Wasser schluckt zuerst das Rot
  #ifdef STRAHLT
  gl_FragColor.rgb*=1.-fogFactor; // aufaddiertes Licht verblasst im Dunst, statt ihn heller zu machen
  #else
  if(fogFactor>.003){vec4 klar_=gl_FragColor;gl_FragColor=vec4(luftFarbe(vLuft.y/vFogDepth),1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
- gl_FragColor=vec4(mix(klar_.rgb,mix(fogColor,gl_FragColor.rgb,luft[2].w),fogFactor),klar_.a);}
+ gl_FragColor=vec4(mix(klar_.rgb,mix(fogColor,gl_FragColor.rgb,luft[2].w)*blick_,fogFactor),klar_.a);}
  #endif`);
  for(const k in T.ShaderLib)if(T.ShaderLib[k].uniforms.fogNear)T.ShaderLib[k].uniforms.luft={value:LUFT}; // ein Float32Array wird beim Kopieren der Uniforms geteilt, nicht vervielfacht
  Q.project_plain=Q.project_vertex;T.ShaderLib.depth.vertexShader=T.ShaderLib.depth.vertexShader.replace('#include <project_vertex>','#include <project_plain>'); // in der Schattenkarte zählt der Abstand zur Sonne nicht
@@ -3144,7 +3146,7 @@ const lum=c=>c[0]*.3+c[1]*.55+c[2]*.15;
 let airNow=null,timeNow='',drops=0,nightNow=0,heat=0; // airNow: das gerade sichtbare Wetter, auch mitten im Übergang
 /* Der Nebel endet spätestens an der eingestellten Sichtweite. Dahinter wird nichts gezeichnet */
 /* Unter Wasser: k zwischen 0 und 1 zieht Dunst und Sichtweite ins Blaugrüne, siehe unterwasser.js */
-const klar=new T.Color(),strahl=new T.Color(),kuehl=new T.Color();let tief=0,himmel=1.5;const tauchen=(dt,e)=>{const k=meer.frame(dt,e);dach=e.y<-3?1:clamp(dach+(meer.dach?dt:-dt)*1.6,0,1);meer.tor.forEach((p,i)=>sea.tor[i].copy(p));if(!k&&!tief)return;tief=k;fern();HAZE.copy(klar).lerp(meer.farbe,k);S.fog.color.copy(HAZE);sun.color.copy(strahl).lerp(kuehl.setRGB(strahl.r*.5,strahl.g*.88,strahl.b*1.1).multiplyScalar(meer.hell),k);sun.sky.intensity=himmel*mix(1,.25+.75*meer.hell,k);const f=S.fog;f.near=mix(f.near,10,k);f.far=mix(f.far,meer.WEITE,k);U.fog.value.set(f.near,f.far);luften(airFog[1]);if(k>.99)sicht=meer.WEITE;sky.visible=k<.35;S.background=k<.35?null:HAZE};
+const klar=new T.Color(),strahl=new T.Color(),kuehl=new T.Color();let tief=0,himmel=1.5;const tauchen=(dt,e)=>{const k=meer.frame(dt,e);dach=e.y<-3?1:clamp(dach+(meer.dach?dt:-dt)*1.6,0,1);meer.tor.forEach((p,i)=>sea.tor[i].copy(p));if(!k&&!tief)return;tief=k;fern();HAZE.copy(klar).lerp(meer.farbe,k);S.fog.color.copy(HAZE);sun.color.copy(strahl).lerp((L=>kuehl.setRGB(mix(strahl.r,L,.75)*.5,mix(strahl.g,L,.75)*.88,mix(strahl.b,L,.75)*1.1))(strahl.r*.3+strahl.g*.55+strahl.b*.15).multiplyScalar(meer.hell),k);sun.sky.intensity=himmel*mix(1,.25+.75*meer.hell,k);const f=S.fog;f.near=mix(f.near,10,k);f.far=mix(f.far,meer.WEITE,k);U.fog.value.set(f.near,f.far);luften(airFog[1]);if(k>.99)sicht=meer.WEITE;sky.visible=k<.35;S.background=k<.35?null:HAZE};
 /* Jede Landschaft hat ihre eigene Luft (natur.dunst): grüngold im Riesenwald, violett im Pilzwald, blau in den Fjorden. Sie färbt nur den Dunst der Tageszeit um, bei gleicher Helligkeit, nachts und im Nebel viel schwächer.
    luftHier: Farbe mal Stärke in drei Werten, Stärke, Dichte, so wie die Luft gerade ist. luftZiel: wie sie hier sein soll. roh: der Dunst ohne diese Tönung */
 const roh=new T.Color(),gemalt=new T.Color(),luftHier=[0,0,0,0,1],luftZiel=[0,0,0,0,1];let luftKraft=1,luftT=9,luftX=1e9,luftZ=0,gemaltT=0;
@@ -3159,7 +3161,7 @@ const luftzug=(dt,e)=>{if((luftT+=dt)>.5){luftT=0;const weg=Math.hypot(e.x-luftX
  toenen();if(tief)return;HAZE.copy(klar);S.fog.color.copy(HAZE);luften(airFog[1]); // unter Wasser macht das tauchen
  const h=clock_.value;if(!paintSky.offen&&Math.abs(h-gemaltT)>1.2&&Math.max(Math.abs(klar.r-gemalt.r),Math.abs(klar.g-gemalt.g),Math.abs(klar.b-gemalt.b))>.012*(klar.r+klar.g+klar.b)/(Fein.detail>1?3:2)){gemaltT=h;gemalt.copy(klar);paintSky.sanft(false)}};
 /* Schreibt LUFT neu. b: Sichtweite des Wetters, nicht der Einstellung, damit die Mitteldistanz auf allen Grafikstufen gleich aussieht. Nebel und Schnee sind schon dicht, da kommt kaum etwas dazu. Nachts ist der Dunst dünner, sonst schluckt er die Lichter der Stadt */
-const luften=b=>{const klar_=(1-U.dunst.value)*(1-U.murk.value),g=U.glow.value;LUFT[0]=HAZE.r;LUFT[1]=HAZE.g;LUFT[2]=HAZE.b;LUFT[3]=.72*smooth(b,300,3000)*(1-tief)*mix(.4,1,clamp(U.day.value.r*3,0,1))*(1+(luftHier[4]-1)*.35);LUFT[4]=g.r*klar_;LUFT[5]=g.g*klar_;LUFT[6]=g.b*klar_;LUFT[7]=5/b*luftHier[4];LUFT[8]=SUN.x;LUFT[9]=SUN.y;LUFT[10]=SUN.z;LUFT[11]=1-smooth(tief,0,.35)};
+const luften=b=>{const klar_=(1-U.dunst.value)*(1-U.murk.value),g=U.glow.value;LUFT[0]=HAZE.r;LUFT[1]=HAZE.g;LUFT[2]=HAZE.b;LUFT[3]=.72*smooth(b,300,3000)*(1-tief)*mix(.4,1,clamp(U.day.value.r*3,0,1))*(1+(luftHier[4]-1)*.35);LUFT[4]=g.r*klar_;LUFT[5]=g.g*klar_;LUFT[6]=g.b*klar_;LUFT[7]=5/b*luftHier[4];LUFT[8]=tief?0:SUN.x;LUFT[9]=tief?1:SUN.y;LUFT[10]=tief?0:SUN.z;LUFT[11]=1-smooth(tief,0,.35)};
 poolM.defines={STRAHLT:1};
 let airFog=[140,4300];const fern=()=>{const[a,b]=airFog,W=Fein.weite,f=S.fog;f.far=sicht=Math.min(b,W);f.near=W<b?Math.max(a,W*.3):a;U.fog.value.set(f.near,f.far);U.dunst.value=clamp((3300-sicht)/1500,0,1);luften(b)};
 const light=(t,w,mirror=true,sanft=false)=>{ // überträgt Tageszeit t und Wetter w auf Licht, Himmel, Meer und Materialien

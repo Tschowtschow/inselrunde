@@ -7,6 +7,8 @@ self.IM_ROHR=`uniform vec3 tor[8];
   bool imRohr(vec3 w){if(abs(w.x-tor[0].x)>200.||abs(w.z-tor[0].z)>200.)return false;float n=1e9,h=0.;
    for(int i=0;i<7;i++){vec2 u=tor[i+1].xz-tor[i].xz,p=w.xz-tor[i].xz;float q=clamp(dot(p,u)/dot(u,u),0.,1.),d=length(p-u*q);if(d<n){n=d;h=mix(tor[i].y,tor[i+1].y,q);}}
    return length(vec2(n,max(0.,(w.y-h+.5)/.94)))<6.3;}`;
+/* Dunst unter Wasser nach Blickrichtung (h: Steigung des Sehstrahls): nach unten dunkler und blauer, nach oben heller. Faktor auf die fertige Dunstfarbe, gilt für Dinge, Wasserfläche und Hintergrund gleich */
+self.DUNSTBLICK='vec3 dunstBlick(float h){return mix(mix(vec3(1.),vec3(.44,.54,.66),smoothstep(0.,.5,-h)),vec3(1.5,1.45,1.32),smoothstep(0.,.7,h));}';
 /* Lichtnetze: eine kachelbare Zelltextur (Abstand zum nächsten Zellkern). Zweimal gegenläufig gelesen und das Kleinere genommen, ergibt sich ein wanderndes Netz mit Maschen von rund 2 m.
    Eigener Würfel, damit sich sonst nichts verschiebt. kaustik(q,t,gx,gy): q in Metern, gx und gy die Ableitungen von q */
 {let K;self.kaustikT=T=>{if(K)return K;const n=256,z=6,d=new Uint8Array(n*n);let w=97531;const r=()=>(w=w*16807%2147483647)/2147483647,P=[];for(let j=0;j<z;j++)for(let i=0;i<z;i++)P.push([(i+.15+.7*r())/z,(j+.15+.7*r())/z]);
@@ -19,7 +21,7 @@ self.unterwasser=({T,S,byId,ground,rnd,strip,place,merge,tint,noise,clock,HAZE,U
 const road=byId.tunnel;if(!road)return null;
 const PI=Math.PI,V3=T.Vector3,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,smooth=(v,a,b)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
 /* Themen. farbe: Wasser bei Tag, weite: Sicht in Metern, hell: Anteil des Tageslichts */
-const THEMA={riff:{farbe:[.02,.30,.38],weite:230,hell:1},tang:{farbe:[.035,.25,.17],weite:165,hell:.85},stadt:{farbe:[.05,.36,.40],weite:230,hell:1.12},graben:{farbe:[.004,.045,.12],weite:150,hell:.2},wrack:{farbe:[.03,.19,.29],weite:190,hell:.75}},WEITE=230;
+const THEMA={riff:{farbe:[.02,.30,.38],weite:175,hell:1},tang:{farbe:[.035,.25,.17],weite:165,hell:.85},stadt:{farbe:[.05,.36,.40],weite:175,hell:1.12},graben:{farbe:[.004,.045,.12],weite:150,hell:.2},wrack:{farbe:[.03,.19,.29],weite:190,hell:.75}},WEITE=230;
 const strassen=Object.entries(self.WELT?.TIEFE.strassen||{tunnel:'riff'}).filter(([id])=>byId[id]).map(([id,thema])=>Object.assign(byId[id],{thema}));
 /* Straßenpunkte in Kacheln von 16 m: Liegt einer näher als d (höchstens 32) an x, z? */
 const kachel=new Map(),kk=(i,j)=>i*4096+j;for(const r of strassen)for(let i=0;i<r.N;i+=2){const p=r.P[i],k=kk(Math.floor(p.x/16),Math.floor(p.z/16));kachel.has(k)?kachel.get(k).push(p):kachel.set(k,[p])}
@@ -103,10 +105,21 @@ const tiere=self.meerestiere?.({T,herde,nahe,amKnoten,ground,rnd,WEITE,Fein});
 /* Wasserfläche von unten: helle Wellen, die im Dunst verschwinden. Der Dunst kommt erst nach der Tonwertkurve dazu, wie bei three.js und dem Hintergrund, sonst sieht man den Rand der Fläche. In der Röhre sieht man durch die Öffnung den Himmel, aus der Tiefe nur noch Tageslicht */
  const tagUnten=new T.Color();const tor=Array.from({length:8},()=>new T.Vector3(1e6,0,1e6));
  const flaeche=new T.Mesh(new T.CircleGeometry(240,40).rotateX(PI/2),new T.ShaderMaterial({transparent:true,uniforms:{tor:{value:tor},tauch,hell:{value:1},weite:{value:WEITE},t:clock,c:{value:HAZE},day:{value:tagUnten}},vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
-  fragmentShader:'varying vec3 w;uniform float t,tauch,hell,weite;uniform vec3 c,day;\n'+self.IM_ROHR+'\nvoid main(){bool rohr=imRohr(w);float tag=smoothstep(.35,.9,tauch);if(rohr&&tag<=0.)discard;vec2 p=w.xz*.16;float a=0.;for(int i=0;i<4;i++){float f=float(i);p+=vec2(sin(p.y*1.3+t*.5+f*1.7),cos(p.x*1.2-t*.4+f*2.1))*.55;a+=1./abs(sin(p.x+p.y*.7+f)*7.+.6);}a=clamp(a*.42,0.,1.6);float d=length(w-cameraPosition),k=exp(-d*.013)*(1.-smoothstep(80.,min(weite*1.5,235.),d));gl_FragColor=vec4((vec3(.10,.50,.56)+vec3(.55,.75,.7)*a*a)*day*max(hell,.45),1.);if(rohr)gl_FragColor=vec4(vec3(.40,.72,.84)*day,tag);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n if(!rohr){vec3 e=w-cameraPosition;float h=smoothstep(.03,.42,e.y/length(e))*(1.-smoothstep(90.,220.,length(e.xz)));gl_FragColor.rgb=mix(linearToOutputTexel(vec4(c*(1.+.8*h),1.)).rgb,gl_FragColor.rgb,k)*(1.+.1*h);}}'}));
+  fragmentShader:'varying vec3 w;uniform float t,tauch,hell,weite;uniform vec3 c,day;\n'+self.IM_ROHR+'\n'+self.DUNSTBLICK+'\nvoid main(){bool rohr=imRohr(w);float tag=smoothstep(.35,.9,tauch);if(rohr&&tag<=0.)discard;vec2 p=w.xz*.16;float a=0.;for(int i=0;i<4;i++){float f=float(i);p+=vec2(sin(p.y*1.3+t*.5+f*1.7),cos(p.x*1.2-t*.4+f*2.1))*.55;a+=1./abs(sin(p.x+p.y*.7+f)*7.+.6);}a=clamp(a*.42,0.,1.6);float d=length(w-cameraPosition),k=exp(-d*.013)*(1.-smoothstep(80.,min(weite*1.5,235.),d));gl_FragColor=vec4((vec3(.10,.50,.56)+vec3(.55,.75,.7)*a*a)*day*max(hell,.45),1.);vec3 e=w-cameraPosition;float auf=e.y/length(e);gl_FragColor.rgb*=mix(.58,1.18,smoothstep(.35,.8,auf+(a-.4)*.16));if(rohr)gl_FragColor=vec4(vec3(.40,.72,.84)*day,tag);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n if(!rohr)gl_FragColor.rgb=mix(linearToOutputTexel(vec4(c,1.)).rgb*dunstBlick(auf),gl_FragColor.rgb,k);}'}));
  flaeche.position.y=-.02;flaeche.frustumCulled=false;flaeche.renderOrder=-1;herde.add(flaeche);
 /* Schwebeteilchen rund um die Kamera wie beim Schnee (ab Stufe 2). In Röhre und Kuppel ist Luft, dort sind sie aus: a sind acht Punkte auf der Achse der nächsten Straße, kup die Mitte der nächsten Kuppel */
 const teilchen=(()=>{const n=800,p=new Float32Array(n*3);let w=24681;for(let i=0;i<n*3;i++)p[i]=(w=w*16807%2147483647)/2147483647;const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));
+/* Das offene Wasser hinter allem: derselbe Verlauf wie im Dunst, dahinter zwei Reihen ferner Riffrücken als Schichten und Lichtschäfte, die nach oben zur Sonne zusammenlaufen */
+const weitM=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{t:clock,c:{value:HAZE},day:{value:tagUnten},hell:{value:1}},vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position*100.,1.);}',
+  fragmentShader:'varying vec3 d;uniform float t,hell;uniform vec3 c,day;\n'+self.DUNSTBLICK+`
+void main(){vec3 v=normalize(d);float h=v.y,p=atan(v.z,v.x);
+float a=.052+.022*sin(p*5.+1.)+.015*sin(p*13.+4.)+.008*sin(p*31.+2.)+.004*sin(p*71.),b=.022+.012*sin(p*9.+5.)+.008*sin(p*23.+1.)+.005*sin(p*47.+3.);
+gl_FragColor=vec4(c,1.);
+#include <colorspace_fragment>
+gl_FragColor.rgb*=dunstBlick(h)*(1.-.15*(1.-smoothstep(a-.007,a+.007,h))*smoothstep(-.07,.008,h))*(1.-.16*(1.-smoothstep(b-.004,b+.004,h))*smoothstep(-.07,.008,h));
+vec3 q=v-vec3(.12,.99,.06)*dot(v,vec3(.12,.99,.06));float w=atan(q.z,q.x),s=max(0.,sin(w*13.+sin(t*.21)*2.+sin(w*5.))*.6+sin(w*29.-t*.33)*.4);
+gl_FragColor.rgb+=vec3(.09,.2,.18)*day*hell*s*s*smoothstep(.02,.3,h)*(1.-smoothstep(.55,.97,h));}`});
+const weit=new T.Mesh(new T.SphereGeometry(1,24,12),weitM);weit.frustumCulled=false;weit.renderOrder=-10;herde.add(weit);
  const m=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:clock,px:{value:900},a:{value:Array.from({length:8},()=>new V3)},kup:{value:new V3(1e6,0,1e6)},c:{value:new T.Color()}},
   vertexShader:`uniform float t,px;uniform vec3 a[8],kup;varying float o;
 void main(){vec3 B=vec3(36.,20.,36.),q=(fract(position+vec3(t*.006+sin(t*.31+position.y*40.)*.008,-t*.004+sin(t*.23+position.x*60.)*.006,t*.005+cos(t*.27+position.z*50.)*.008)-cameraPosition/B)-.5)*B,w=q+cameraPosition;
@@ -134,7 +147,7 @@ const nachts=d=>{const k=.6*(1-(d.r+d.g+d.b)/3);return tagUnten.setRGB(mix(d.r,.
 api.frame=(dt,e)=>{api.dach=e.y<-.5||muendung.some(p=>(p.x-e.x)**2+(p.z-e.z)**2<R*R&&e.y<p.y+R)?1:0;let b=tore[0];if((tore[1][1].x-e.x)**2+(tore[1][1].z-e.z)**2<(b[1].x-e.x)**2+(b[1].z-e.z)**2)b=tore[1];b.forEach((p,i)=>api.tor[i].copy(p));
  const k=api.k=tauch.value=smooth(-e.y,.3,5);if(e.y>=0){herde.visible=false;return 0}
  herde.visible=true;const t=clock.value,d=nachts(U.day.value);const q=misch(e);api.WEITE=q.weite;api.hell=flaeche.material.uniforms.hell.value=q.hell;flaeche.material.uniforms.weite.value=q.weite;api.farbe.setRGB(q.farbe[0]*d.r,q.farbe[1]*d.g,q.farbe[2]*d.b).multiplyScalar(mix(1.5,1,smooth(-e.y,4,26)));
- flaeche.position.x=e.x;flaeche.position.z=e.z;
+ flaeche.position.x=e.x;flaeche.position.z=e.z;weit.visible=k>=.35;weitM.uniforms.hell.value=q.hell; // darüber steht noch der Himmel
  tiere?.frame(e,t);treiben(e,d,q.hell);
  return k};
 return api};
