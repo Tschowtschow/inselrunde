@@ -50,6 +50,7 @@ Jede Datei beginnt mit einem Kommentar, der erklärt, was sie tut und wie `index
 | Power-ups an Torbögen | `powerups.js` |
 | Accounts und Fahrten löschen | `accounts.js`, `loeschen.js` |
 | Grafikstufen und Leistung | `leistung.js` |
+| Speicher zurückgeben: ferne Geometrie, Canvas nach dem Hochladen | `ressourcen.js` |
 | Leistungstest: Orte, Grafikstufen, Auswertung | `leistungstest.js` |
 | Stand für den Bericht des Leistungstests: Commit und Prüfsumme | `stand.js`, siehe unten |
 | Weglassen, was hinter Hügeln liegt | `sicht.js` |

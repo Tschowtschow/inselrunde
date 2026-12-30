@@ -531,6 +531,7 @@ body:not(.lobby) #note{left:max(12px,env(safe-area-inset-left));transform:none;g
 <script src="three.min.js?v=0.160.0"></script>
 <script src="sicht.js?v=20270104c"></script>
 <script src="leistung.js?v=20270118a"></script>
+<script src="ressourcen.js?v=1"></script>
 <script src="leistungstest.js?v=20270112b"></script>
 <script src="beruehmt-daten.js?v=20270104c"></script>
 <script src="beruehmt.js?v=20270112b"></script>
@@ -1834,10 +1835,12 @@ vec3 bank(float y,float fw){float L=y+.24*sin(y*1.7+.5)+.11*sin(y*4.3),i=floor(L
  tiles.cross=(old,t,end)=>{const q=!tiles.still&&slots.find(q=>!q.on);if(!q)return end();q.on={old,t,end,k:0};q.a.value=1e-4;q.b.value=-1e-4;old.material=q.out;t.material=q.in;t.busy=old.visible=true};
  tiles.blend=dt=>{for(const q of slots)if(q.on){const o=q.on;o.k+=dt;q.a.value=o.k;q.b.value=-o.k;if(o.k>=1){o.old.material=o.t.material=m;o.t.busy=false;q.on=null;o.end()}}};
  tiles.level=(t,d)=>{const g=t.geometry,i=LOD[d<SICHT.boden[0]?0:d<SICHT.boden[1]?1:2],was=g.index;if(t.busy||t.set&&was===i)return;g.setIndex(i);if(!t.set||tiles.still||!t.visible)return void(t.set=true);
-  if(!t.ghost){const q=new T.BufferGeometry();Object.assign(q.attributes,g.attributes);q.boundingSphere=g.boundingSphere;t.ghost=new T.Mesh(q,m);t.ghost.receiveShadow=true;S.add(ruht(t.ghost))}
+  if(!t.ghost){const q=new T.BufferGeometry();Object.assign(q.attributes,g.attributes);q.boundingSphere=g.boundingSphere;t.ghost=new T.Mesh(q,m);g.userData.doppel=q;t.ghost.receiveShadow=true;S.add(ruht(t.ghost))}
   t.ghost.geometry.setIndex(was);tiles.cross(t.ghost,t,()=>{t.ghost.visible=false})};
- tiles.update=e=>{const q=B*CELL/2;for(const{t,x,z}of tiles){const d=Math.hypot(Math.max(0,Math.abs(x-e.x)-q),Math.max(0,Math.abs(z-e.z)-q));t.visible=d<(sicht<4300?sicht+40:4700);tiles.level(t,d)}
-  for(const v of views)if(v.o.visible=(!v.ab||Fein.detail>=v.ab)&&Math.hypot(v.x-e.x,v.z-e.z)-v.r<Math.min(v.max,sicht+40))leistung.ordne(v,e,eng)}}
+ self.ressourcen.fest(...LOD,LOW);let runde=0; // nah: letzte Runde in Reichweite oder knapp davor, auf: war zu sehen. Danach richtet sich, was die Grafikkarte wieder verlässt, siehe ressourcen.js
+ tiles.update=e=>{const q=B*CELL/2,weit=sicht<4300?sicht+40:4700;runde++;for(const k of tiles){const{t,x,z}=k,d=Math.hypot(Math.max(0,Math.abs(x-e.x)-q),Math.max(0,Math.abs(z-e.z)-q));if(t.visible=d<weit)k.auf=1;if(d<weit*1.25+150)k.nah=runde;tiles.level(t,d)}
+  for(const v of views){const d=Math.hypot(v.x-e.x,v.z-e.z)-v.r,g=Math.min(v.max,sicht+40);if(d<g*1.25+150)v.nah=runde;if(v.o.visible=(!v.ab||Fein.detail>=v.ab)&&d<g){v.auf=1;leistung.ordne(v,e,eng)}}
+  self.ressourcen.kehre(tiles,views,runde,tiles.still)}}
 
 await breathe();seed=1024447680; // Naht
 /* ================= Meer: Wellen, Spiegelung, Brandung. Das Meer wandert mit der Kamera ================= */
@@ -3593,7 +3596,7 @@ let prev=0,due=0,sick=0,dark=false;const loop=t=>{if(!self.__hold)requestAnimati
  try{if(probe)film(dt);else tick(dt);if(garage){develop();laden.zeichne(me.g)}else leistung.messen(()=>R.render(S,C));sick=0}catch(e){leistung.notiere('Bild',e);if(!sick++)console.error(e);if(sick===30){setPause(true);keepRide();say('Da stimmt etwas nicht. Deine Fahrt ist gespeichert, bitte lade die Seite neu.',20000)}}
  const js=performance.now()-a;last_+=(js-bau_-last_)*.1;leistung.sammle(raw,js);if(!garage)leistung.bild(raw,js,cap,!paused&&!lobby)};
 /* Handys nehmen einer App im Hintergrund manchmal die Grafikkarte weg. Die Fahrt hält dann an, und was nur auf der Karte lag, wird neu gemalt */
-leistung.schutz(R,{verloren(){dark=true;setPause(true);keepRide();say('Das Gerät hat die Grafik kurz abgeschaltet. Einen Moment …',12000)},
+leistung.schutz(R,{verloren(){self.ressourcen.verloren();dark=true;setPause(true);keepRide();say('Das Gerät hat die Grafik kurz abgeschaltet. Einen Moment …',12000)},
  neu:[()=>{sun.shadow.map?.dispose();sun.shadow.map=null},portray,()=>paintSky(true),()=>laden?.neu(),()=>pics.clear()],zurueck(){dark=false;prev=due=0;if(!lobby)say('Die Grafik ist wieder da. Weiter geht es im Pausenmenü.',6000)},
  fort(){say('Die Grafik kommt nicht zurück. Deine Fahrt ist gespeichert, bitte lade die Seite neu.',60000)}});
 leistung.info=()=>({breite:R.domElement.width,hoehe:R.domElement.height,dreiecke:R.info.render.triangles,aufrufe:R.info.render.calls});
