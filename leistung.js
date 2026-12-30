@@ -129,9 +129,10 @@ const form=(at,ix,vorbild)=>{const g=new T.BufferGeometry();for(const k in at)g.
    frei() löst nur, was einer einzelnen Form gehört. Bei Fahrern gehören die Punkte allein ihnen, wer dort eine Stufe freigibt, gibt alle frei */
 const stufen=(g,zellen,eigen=false)=>{const f=g.userData;if(f.stufen)return f.stufen;if(!g.boundingSphere)g.computeBoundingSphere();
  if(eigen){const l=[{g,zelle:0,n:g.index.count/3}],at=g.attributes;let wurf=null;for(const z of zellen){const{ix,fehl}=vergroebern(at,g.index.array,z);if(ix.length>=9&&ix.length/3<l.at(-1).n*.72){l.push({g:form(at,new T.BufferAttribute(ix,1),g),zelle:fehl,n:ix.length/3});if(z<.03)wurf=l.at(-1)}}
+  ORTE.delete(at.position); // die Nachbarschaft der Punkte braucht nur das Rechnen
   if(wurf)for(const s of l){if(s===wurf)break;werfe(s.g,wurf.g.index)}
   let weg=false;for(const s of l)s.g.addEventListener('dispose',()=>{if(weg)return;weg=true;for(const o of l)o.g.dispose()});return f.stufen=l}
- const w=verschweissen(g);if(!w.l){w.l=[{ix:new T.BufferAttribute(w.ix,1),zelle:0}];for(const z of zellen){const{ix,fehl}=vergroebern(w.at,w.ix,z);if(ix.length>=9&&ix.length<w.l.at(-1).ix.count*.72)w.l.push({ix:new T.BufferAttribute(ix,1),zelle:fehl})}}
+ const w=verschweissen(g);if(!w.l){w.l=[{ix:new T.BufferAttribute(w.ix,1),zelle:0}];for(const z of zellen){const{ix,fehl}=vergroebern(w.at,w.ix,z);if(ix.length>=9&&ix.length<w.l.at(-1).ix.count*.72)w.l.push({ix:new T.BufferAttribute(ix,1),zelle:fehl})}ORTE.delete(w.at.position)}
  return f.stufen=w.l.map(({ix,zelle})=>({g:form(w.at,ix,g),zelle,n:ix.count/3}))};
 /* Schatten von Fahrern: Ein Punkt der Schattenkarte ist 4 bis 5 cm groß, feiner als etwa 3 cm muss die Form dort nicht sein. Für die Karte gilt deshalb die gröbere Liste von Dreiecken, das Bild selbst bleibt wie es ist.
    Alle Fahrer teilen sich ihre Punkte, getauscht wird nur der Index und gleich danach wieder zurück. In der großen Gruppe war vorher jedes zweite gezeichnete Dreieck eines für den Schatten */
