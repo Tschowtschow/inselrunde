@@ -3302,11 +3302,11 @@ const stream=(e,jump)=>{jobs=[];snowNear(e);
  for(let j=Math.floor((e.z-BUSCH)/GROVE);j<=(e.z+BUSCH)/GROVE;j++)for(let i=Math.floor((e.x-BUSCH)/GROVE);i<=(e.x+BUSCH)/GROVE;i++){if(j>-4&&j<3&&i>-4&&i<6&&!welt9.has(i+','+j))continue;const k=i+','+j,d=Math.hypot(gapTo(e.x,i*GROVE,GROVE),gapTo(e.z,j*GROVE,GROVE));if(d<BUSCH&&!groves.has(k))jobs.push([d+400,()=>{grove=plantGrove(i,j)},d<500])}
  for(const c of[haven,mainstadt])if(c&&!c.begun){const d=Math.hypot(c.x-e.x,c.z-e.z)-300,r=c===mainstadt?3600:2300;if(d<r)jobs.push([d+200,()=>{grove=c.build()},d<500])}
  for(const q of later){const d=within(q.r,e,NIGH);if(d<(q.erst||NIGH))jobs.push([q.erst?d+300:d-1000,()=>{grove=build(q)},d<q.sofort])}
- jobs.sort((a,b)=>a[0]-b[0]);if(jump){const now=jobs.filter(q=>q[2]);jobs=jobs.filter(q=>!q[2]);while(grove||now.length)step(now)}};
+ jobs.sort((a,b)=>a[0]-b[0]);if(jump){const now=jobs.filter(q=>q[2]);jobs=jobs.filter(q=>!q[2]);const t=performance.now();while(grove||now.length)step(now);sofort_+=performance.now()-t}};
 let was=null; // das Feld, an dem gerade gebaut wird: scheitert es, wird es nicht wieder versucht
 const step=list=>{try{if(!grove){const j=list.shift();was=j[3];j[1]()}else if(grove.next().done)grove=null}catch(e){grove=null;if(was)was.kaputt=true;leistung.notiere('Bau',e)}}; // ein Fehler verwirft nur diesen Bau, das Bild wird weiter gezeichnet
-let last_=0,bau_=0; // last_: Rechenzeit je Bild ohne den Bau der Landschaft, geglättet. bau_: Zeit für den Bau im letzten Bild
-const toil=ms=>{const t=performance.now();while((grove||jobs.length)&&performance.now()-t<ms)step(jobs);bau_=performance.now()-t}; // je Bild nur ein paar Millisekunden Arbeit
+let last_=0,bau_=0,sofort_=0; // last_: Rechenzeit je Bild ohne den Bau der Landschaft, geglättet. bau_: Zeit für den Bau im letzten Bild. sofort_: was nach einem Sprung sofort entstand
+const toil=ms=>{const t=performance.now();while((grove||jobs.length)&&performance.now()-t<ms)step(jobs);bau_=performance.now()-t+sofort_;sofort_=0}; // je Bild nur ein paar Millisekunden Arbeit
 
 /* Was hinter Hügeln liegt, wird nicht gezeichnet, siehe sicht.js. hoehe liest das Gelände so, wie es gerade gezeichnet ist */
 // r: Abstand. In der Ferne lässt der Boden Punkte aus (LOD: jeder zweite, jeder fünfte) und schneidet Grate ab, dort zählt die niedrigste Fassung, die es sein kann
@@ -3598,7 +3598,7 @@ let prev=0,due=0,sick=0,dark=false;const loop=t=>{if(!self.__hold)requestAnimati
  if(dark||t<due-2)return;cap=Fein.fps===30||(paused||lobby)&&!drag&&!probe&&!jubel?30:60;due=Math.max(due,t-1000/cap)+1000/cap; // schnelle Bildschirme lassen Bilder aus
  const raw=(t-prev)/1000||0,dt=Math.min(.1,raw),a=performance.now();prev=t;leistung.ablesen();
  try{if(probe)film(dt);else tick(dt);if(garage){develop();laden.zeichne(me.g)}else leistung.messen(()=>R.render(S,C));sick=0}catch(e){leistung.notiere('Bild',e);if(!sick++)console.error(e);if(sick===30){setPause(true);keepRide();say('Da stimmt etwas nicht. Deine Fahrt ist gespeichert, bitte lade die Seite neu.',20000)}}
- const js=performance.now()-a;last_+=(js-bau_-last_)*.1;leistung.sammle(raw,js);if(!garage)leistung.bild(raw,js,cap,!paused&&!lobby)};
+ const js=performance.now()-a;last_+=(js-bau_-last_)*.1;bau_=0;leistung.sammle(raw,js);if(!garage)leistung.bild(raw,js,cap,!paused&&!lobby)};
 /* Handys nehmen einer App im Hintergrund manchmal die Grafikkarte weg. Die Fahrt hält dann an, und was nur auf der Karte lag, wird neu gemalt */
 leistung.schutz(R,{verloren(){dark=true;setPause(true);keepRide();say('Das Gerät hat die Grafik kurz abgeschaltet. Einen Moment …',12000)},
  neu:[()=>{sun.shadow.map?.dispose();sun.shadow.map=null},portray,()=>paintSky(true),()=>laden?.neu(),()=>pics.clear()],zurueck(){dark=false;prev=due=0;if(!lobby)say('Die Grafik ist wieder da. Weiter geht es im Pausenmenü.',6000)},
