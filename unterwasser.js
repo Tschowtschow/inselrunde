@@ -68,6 +68,17 @@ const kuppel=J=>{const m=J.p,h=J.host,r=J.road,n=Math.round(KR/h.STEP),e=J.end?r
  // Boden, der überall knapp unter der Fahrbahn liegt
  {const g=new T.RingGeometry(.01,KR,48,4).rotateX(-PI/2),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,hoch(p.getX(i),p.getZ(i))-.16);g.computeVertexNormals();mesh(g,boden)}};
 
+/* Lichtstrahlen: schmale, zur Kamera gedrehte Streifen neben den Röhren, die ihr Licht nur addieren (ab Grafikstufe 2). Im Graben kommt kein Licht an. STRAHLT: im Dunst verblassen sie, statt ihn heller zu machen */
+const strahlM=new T.MeshBasicMaterial({color:0xa6e6da,transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,forceSinglePass:true});strahlM.defines={STRAHLT:1};
+strahlM.onBeforeCompile=s=>{Object.assign(s.uniforms,{zeit:clock,tauch,sonne:U.day});
+ s.vertexShader='varying vec3 vS;uniform float zeit;\n'+s.vertexShader.replace('#include <project_vertex>',`vec3 c=(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz,q=normalize(cross(vec3(0.,1.,0.),cameraPosition-c));float h=position.y/32.,ph=c.x*.37+c.z*.23,fern=distance(c.xz,cameraPosition.xz);
+  vec3 w=vec3(c.x+h*4.+sin(zeit*.3+ph)*h,mix(c.y,-.3,h),c.z+h*2.)+q*position.x*(1.1+.8*fract(ph))*(1.3-.6*h);
+  vS=vec3(position.x,h,(1.-smoothstep(weit*.55,weit,fern))*smoothstep(6.,18.,fern)*(.62+.38*sin(zeit*.6+ph*3.)));
+  vec4 mvPosition=viewMatrix*vec4(w,1.);gl_Position=projectionMatrix*mvPosition;`);
+ s.fragmentShader='varying vec3 vS;uniform float tauch;uniform vec3 sonne;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`diffuseColor.a=vS.z*(1.-smoothstep(.1,1.,abs(vS.x)))*smoothstep(.02,.45,vS.y)*(1.-smoothstep(.7,1.,vS.y))*tauch*.3*clamp((sonne.r+sonne.g+sonne.b)/2.4,.15,1.);
+  #include <opaque_fragment>`)};
+const strahlen=(()=>{const g=new T.PlaneGeometry(2,32).translate(0,16,0);g.userData.fuss=null;return[[g,strahlM]]})();
+
 const korallen=self.riff?.({T,noise,clock,ground,rnd,Fein,feinU}),F={};
 const bau=q=>{const{P,right}=q,mitte=R+2.6,thema=(q.whole||q).thema;
  const rippen=()=>{const o=[];for(let i=1;i<q.N;i+=3)if(rohr(P[i]))o.push({x:P[i].x,y:P[i].y,z:P[i].z,r:Math.atan2(-right[i].z,right[i].x)});place(rippe,o,false,300,220);
@@ -75,6 +86,7 @@ const bau=q=>{const{P,right}=q,mitte=R+2.6,thema=(q.whole||q).thema;
  // Riff in Abschnitten, damit das Bild beim Fahren nicht stockt
  const frei=(x,z,r)=>!nahe(x,z,R+1+r)&&!amKnoten(x,z,KR+1.5+r);
  const riff=[];if(korallen){for(const k in korallen.FORMEN)if(!F[k])riff.push(()=>F[k]??=korallen.bauen(k));for(let i=4;i<q.N-4;i+=60)riff.push(()=>{const o=korallen.garten(q,i,Math.min(q.N-4,i+60),mitte,frei,thema);for(const k in o)place(F[k],o[k],false,korallen.SICHT[k]||145,150,korallen.AB?.[k]||0)})}
+ if(thema!=='graben')riff.push(()=>{let w=7919+Math.abs(Math.round(P[0].x*31+P[0].z*17));const r=()=>(w=w*16807%2147483647)/2147483647,o=[];for(let i=5;i<q.N-4;i+=5){const s=r()<.5?-1:1,d=mitte+1+r()*24,p=P[i],v=right[i],x=p.x+v.x*d*s,z=p.z+v.z*d*s,y=ground(x,z);if(r()<.6&&y<-8&&frei(x,z,2))o.push({x,y,z})}if(o.length)place(strahlen,o,false,170,300,2)});
  riff.push(()=>{const t=deko?.();if(!t)return;const fremd={saeule:[],muschel:[]};for(let i=9;i<q.N-4;i+=9)if(P[i].y<-12&&thema!=='graben'&&rnd()<(thema==='stadt'?.95:.5)){const s=rnd()<.5?-1:1,d=mitte+3+rnd()*30,p=P[i],w=right[i],x=p.x+w.x*d*s,z=p.z+w.z*d*s;if(frei(x,z,3))fremd[rnd()<(thema==='stadt'?.3:.75)?'muschel':'saeule'].push({x,y:ground(x,z)-.2,z,r:rnd()*6.3,k:1+rnd()*.8})}
   for(const k in fremd)if(fremd[k].length&&t.teile[k])place(t.teile[k],fremd[k],false,200,200)});
  return[()=>strip(bogen(R),glas,8,{max:420,keep:i=>rohr(P[i])},q),()=>strip([-1,1].map(s=>[[s*5.1,.05,0],[s*5.35,.3,1]]),thema==='graben'?lichtTief:licht,8,{max:420,keep:i=>P[i].y<1&&rohr(P[i])&&!amKnoten(P[i].x,P[i].z,KR+5)},q),rippen,()=>{for(const J of kuppeln)if(J===q.a||J===q.b)kuppel(J)},...riff,...(tiere?.bau(q)||[])]};
