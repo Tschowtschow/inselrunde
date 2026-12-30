@@ -244,3 +244,30 @@ Echte Geräte, Bewegung als Video, Mitfahrer der Crew, Freunde über echte Verbi
 
 ## Bekannte Schwächen
 Am linken Schuh scheint hinten etwas Haut durch (bestand schon vorher). Verbesserungen an Modellen sind aus der Spielkamera dezent.
+
+# Phase 6: Feinschliff und Leistung
+
+## Was sich geändert hat
+- Hafenstadt: Häuser, Läden und Cafés stehen wieder wie im ersten Stand (eigener Zufall für Neues), Fassaden geerdet, Schaufenster mit Raumtiefe und Laibung
+- Frankfurt: kleinere Kacheln und Lisenen ohne unsichtbare Seiten, Balkongeländer, Gehweg bis an die Häuser, grüne Uferwiese
+- Wasser: Tiefenwirkung unter Wasser, Rippeln und Kies am Grund, Sockel an Tunnelbögen, Windfelder, Main gedämpfter, Nordhafen kälter
+- Licht: ab Stufe Niedrig tags etwas weniger blaue Schatten (kleine Wirkung)
+
+## Messwerte (Software-Rendering)
+| Große Gruppe | Aufrufe | Dreiecke |
+|---|---|---|
+| Minimal | 210 | 287376 |
+| Mittel | 454 | 1153678 |
+| Sehr hoch | 456 | 1910901 |
+
+Frankfurt (nur Stadtnetze, Mittel, gegen Stand vor Phase 3): Dreiecke 0 bis +6,5 % (vorher +5 bis +25 %), dafür +13 bis +18 Zeichenaufrufe.
+Ladezeit am Desktop ohne Grafikkarte: erster Start 17,2→17,7 s und 15,8→20,8 s gegen das Original (zwei Läufe, Streuung bis 3 s), Stand vor Zusammenführung aller Pakete. Kein risikoloser Hebel gefunden.
+
+## Geprüft
+Vergleich mit dem Original: alles gleich. Speicher über vier Runden: nichts wächst. Grafikverlust an Hirschrunde, Stelvio, Fjord, Riff, Tunnel in Ordnung (Abweichungen am Stelvio in Einzelläufen: das Vorher-Bild zeigte die Leitplanke noch ohne aktualisierte Spiegelung).
+
+## Nicht geprüft
+Echte Geräte, Bildraten, Schaufenstertiefe in Bewegung, LOD-Aufploppen in Bewegung.
+
+## Bekannte Schwächen
+Ferner Fjord abends mauve-grau. Riffrücken und Lichtschäfte dezent. Mit Tageszeit „Uhr“ springt das Licht an Stundengrenzen (aus dem Code gelesen).
