@@ -154,13 +154,16 @@ else{g.fillStyle='#d9cfbd';g.fillRect(x-8,y-9,68,94);g.fillStyle='#fdfbf5';g.fil
    for(const[i,j,q]of[[1,2,1],[3,0,0]]){eck(3,[p(e[i],h),p(e[j],h),p(g[j],y1),p(g[i],y1)],C);eck(3,[p(g[i],y1),p(g[j],y1),p(r[q],h+H)],C)}
    const nG=Math.max(1,Math.round(l/5));for(let i=0;i<nG;i++){const t=(i+.5)/nG,w=.75/l,o0=mans?-2.6:-3.4,o1=mans?-.35:-1.3,z0=h+(mans?.5:H*.22);if(rnd()<.85){leiste(a,b,n,t-w*1.25,t+w*1.25,o0,o1,z0,z0+1.9,holz?'#f0e4cc':C);leiste(a,b,n,t-w*.8,t+w*.8,o1-.1,o1+.05,z0+.35,z0+1.6,'#3d4a54');leiste(a,b,n,t-w*1.6,t+w*1.6,o0,o1+.25,z0+1.9,z0+2.1,D)}}
    if(rnd()<.7){const q=mitte(r[0],r[1],.2+rnd()*.6);put(3,tint(kiste(.9,2.4,1.3,q[0],h+H-1.2,q[1]),'#8a5a48'))}
-   if(!old&&l>9&&rnd()<.42){const t=.5,w=1.7/l;for(let i=1;i<st;i++){leiste(a,b,n,t-w,t+w,0,1.15,y0+i*3.15-.12,y0+i*3.15+.06,'#d8d0c0');leiste(a,b,n,t-w,t+w,1.08,1.15,y0+i*3.15+.06,y0+i*3.15+1,'#4a5054')}}
+   if(!old&&l>9&&rnd()<.42){const t=.5,w=1.7/l;for(let i=1;i<st;i++){leiste(a,b,n,t-w,t+w,0,1.15,y0+i*3.15-.12,y0+i*3.15+.06,'#d8d0c0');gelaender(a,b,n,t-w,t+w,y0+i*3.15+.06,l)}}
    else if(l>8&&rnd()<.3){const w=1.5/l,q=t=>[a[0]+(b[0]-a[0])*t+n[0]*1.1,a[1]+(b[1]-a[1])*t+n[1]*1.1];leiste(a,b,n,.5-w,.5+w,0,1.08,y0+3.1,h+.6,C);wandAn(k,q(.5-w),q(.5+w),y0+3.15,st-1,C);eck(3,[p(q(.5-w),h+.6),p(q(.5+w),h+.6),p(mitte(a,b,.5),h+2.6)],D)}}
   const W=k=>wuerfel(a[0],a[1],k),tuer=TUER[W(23)*4|0];
   if(shop){const M=any(MARKISE),v=W(21)*4|0;{const P=holz?'#c8b490':'#c4b8a4';leiste(a,b,n,0,1,0,.12,y0,y0+3.5,P);if(front){const q=(t,y)=>[a[0]+(b[0]-a[0])*t+n[0]*.125,y,a[1]+(b[1]-a[1])*t+n[1]*.125],grad=(y1,y2,c1,c2)=>eck(6,[q(0,y1),q(1,y1),q(1,y2),q(0,y2)],[c1,c1,c2,c2]);grad(y0,y0+1,mal(P,.62,.58,.53),P);grad(y0+2.25,y0+2.95,P,mal(P,.72,.7,.7))}} // Fuß der Ladenfront dunkler, unter der Markise Schatten
    [[.07,.41,v],[.59,.93,(v+1+(W(22)*3|0))%4]].forEach(([p,q,i])=>{quad(a,b,n,p,q,.15,y0+.55,y0+2.75,FENSTER[i]);if(front){const e=.1/l;for(const t of[p-e,q])leiste(a,b,n,t,t+e,.12,.3,y0+.55,y0+2.85,'#d8d0c0',11);leiste(a,b,n,p,q,.12,.28,y0+2.75,y0+2.85,'#d8d0c0',11)}leiste(a,b,n,p,q,.12,.25,y0+.43,y0+.55,'#eae0cc')});const w=.75/l;quad(a,b,n,.5-w,.5+w,.15,y0,y0+2.75,tuer);const z=Math.min(.3,1.25/l);quad(a,b,n,.5-z,.5+z,.25,y0+3.12,y0+3.43,SCHILD[W(24)*6|0]);leiste(a,b,n,.05,.95,.12,1.5,y0+2.95,y0+3.08,M);leiste(a,b,n,.1,.9,.12,.24,y0+3.1,y0+3.45,M)}
   else{const w=.65/l;quad(a,b,n,.5-w,.5+w,.08,y0,y0+2.5,tuer)}};
  const sims=(a,b,n,t0,t1,o,y0,y1,c)=>{const q=(t,e,y)=>[a[0]+(b[0]-a[0])*t+n[0]*e,y,a[1]+(b[1]-a[1])*t+n[1]*e];eck(8,[q(t0,o,y0),q(t1,o,y0),q(t1,o,y1),q(t0,o,y1)],c)};
+ // Balkongeländer: Handlauf und Stäbe statt einer geschlossenen Platte
+ const gelaender=(a,b,n,t0,t1,y,l)=>{const q=(t,o,h)=>[a[0]+(b[0]-a[0])*t+n[0]*o,h,a[1]+(b[1]-a[1])*t+n[1]*o],c='#3c444a',d=.035/l;
+  leiste(a,b,n,t0,t1,1.07,1.15,y+.88,y+.96,c);for(let i=0;i<=6;i++){const t=t0+(t1-t0)*i/6;eck(6,[q(t-d,1.11,y),q(t+d,1.11,y),q(t+d,1.11,y+.9),q(t-d,1.11,y+.9)],c)}for(const t of[t0,t1])eck(6,[q(t,.12,y+.88),q(t,1.1,y+.88),q(t,1.1,y+.96),q(t,.12,y+.96)],c)};
  const flach=(P,y,c)=>{for(let i=1;i<P.length-1;i++){const t=[P[0],P[i],P[i+1]].map(q=>[q[0],y,q[1]]);eck(5,[t[0],t[2],t[1]],c)}};
  let n=0;for(const B of blocks){if(++n%3===0)yield;const{P,B:R,Q,old,v}=B,rand=(k,z)=>k<0&&(v!==3&&v!==4||z>-6702); // rand: Kante an einer befahrenen Straße
   for(const k of new Set(R.map(e=>e[2]))){const s=seite(R,k),q=Q&&seite(Q,k);if(!s)continue;const[a,b]=s,l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<5)continue;const nx=(b[1]-a[1])/l,nz=-(b[0]-a[0])/l,tief=old?9:12;
@@ -180,10 +183,12 @@ else{g.fillStyle='#d9cfbd';g.fillRect(x-8,y-9,68,94);g.fillStyle='#fdfbf5';g.fil
   /* Die Stücke gehen als zehntes Material in die Stadtnetze: ein Netz je Straße, gerade Abschnitte bis 24 m am Stück, damit er auf Stufe 0 fast nichts kostet */
   const rows=[[4.12,-.03,0],[4.12,.12,.03],[7.7,.12,.97],[7.95,-.03,.999]];
   for(const[nr,r]of[ring,wall].entries()){const andere=[ring,wall,byId.apfelwein,byId.feldberg].filter(o=>o!==r).flatMap(o=>o.P.filter(p=>Math.hypot(p.x-mid.x,p.z-mid.z)<1500)),N=r.N,last=r.closed?N:N-1,q=F_.set('weg'+nr+'|10',roh()).get('weg'+nr+'|10');
-   for(const e of[1,-1]){const gut=r.P.map((p,i)=>{if(paved(p.x,p.z)<=.6||Math.abs(p.z-MZ)<MR+8)return false;const n=r.right[i],x=p.x+n.x*e*6,z=p.z+n.z*e*6;return!andere.some(o=>Math.abs(o.x-x)<6.5&&Math.abs(o.z-z)<6.5&&Math.hypot(o.x-x,o.z-z)<6.5)});
+   for(const e of[1,-1]){const gut=r.P.map((p,i)=>{if(paved(p.x,p.z)<=.6||Math.abs(p.z-MZ)<MR+8)return false;const n=r.right[i],x=p.x+n.x*e*6,z=p.z+n.z*e*6;return!andere.some(o=>Math.abs(o.x-x)<6.5&&Math.abs(o.z-z)<6.5&&Math.hypot(o.x-x,o.z-z)<6.5)}),
+     breit=r.P.map((p,i)=>{const n=r.right[i],x=p.x+n.x*e*8.8,z=p.z+n.z*e*8.8;return gut[i]&&!andere.some(o=>Math.abs(o.x-x)<7&&Math.abs(o.z-z)<7&&Math.hypot(o.x-x,o.z-z)<7)}); // hinten bis unter die Hauswand, damit kein Erdstreifen bleibt
     const punkt=(i,[o,y,u])=>{const p=r.P[i%N],n=r.right[i%N];return[[p.x+n.x*o*e,p.y+y,p.z+n.z*o*e],[u,i*r.STEP/1.75]]},richt=i=>Math.atan2(r.right[i%N].z,r.right[i%N].x);
     for(let i=0;i<last;){if(!gut[i%N]||!gut[(i+1)%N]){i++;continue}let j=i+1;while(j<last&&gut[(j+1)%N]&&(j+1-i)*r.STEP<=24&&Math.abs(Math.atan2(Math.sin(richt(j+1)-richt(i)),Math.cos(richt(j+1)-richt(i))))<.025&&Math.abs(r.P[(i+j+1>>1)%N].y-(r.P[i%N].y+r.P[(j+1)%N].y)/2)<.03)j++;
-     for(let k=0;k<3;k++){const E=[punkt(i,rows[k]),punkt(i,rows[k+1]),punkt(j,rows[k+1]),punkt(j,rows[k])];for(const t of[0,1,2,0,2,3]){q.p.push(...E[t][0]);q.u.push(...E[t][1]);q.c.push(1,1,1)}}i=j}}yield}}
+     let voll=true;for(let k=i;k<=j;k++)voll&&=breit[k%N];
+     for(const[A,B]of[[rows[0],rows[1]],[rows[1],rows[2]],[rows[2],rows[3]],...voll?[[[7.7,.11,.97],[9.3,.11,.45]]]:[]]){const E=[punkt(i,A),punkt(i,B),punkt(j,B),punkt(j,A)];for(const t of[0,1,2,0,2,3]){q.p.push(...E[t][0]);q.u.push(...E[t][1]);q.c.push(1,1,1)}}i=j}}yield}}
 
  for(const[key,q]of F_){const[e,k]=key.split('|'),g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(q.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(q.u,2));g.setAttribute('color',new T.Float32BufferAttribute(q.c,3));g.computeVertexNormals();if(!heaps.has(e))heaps.set(e,mats.map(()=>[]));heaps.get(e)[k].push(g);yield}
 
