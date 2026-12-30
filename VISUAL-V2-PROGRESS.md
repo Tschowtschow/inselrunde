@@ -28,7 +28,7 @@ Voller Wortlaut: Nachricht `cmsg_01DpHjgdGx23XZfEmSYQrkayXJ36fg7pB9tfVwQjEpQYGr`
 2. Sonnet-Umsetzung Phase 5 in Worktrees, Tests, Sicherung
 3. Phase 6, Abschlussprüfung, Release Candidate
 
-Phase 5 ist fertig (Sicherung `backup/visual-v2-phase-5-2026-12-30`). Phase 6 ist fertig (Sicherung `backup/visual-v2-phase-6-2026-12-30`). Offen: Abschlussprüfung, Release Candidate, Bericht.
+Phase 5 ist fertig (Sicherung `backup/visual-v2-phase-5-2026-12-30`). Phase 6 ist fertig (Sicherung `backup/visual-v2-phase-6-2026-12-30`). RC1 ist gesichert (`backup/visual-v2-rc1`), Bericht geschrieben. Offen: Abnahme durch Tim und Hardwaretests.
 
 ## Modelle
 

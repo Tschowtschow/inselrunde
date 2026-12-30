@@ -271,3 +271,9 @@ Echte Geräte, Bildraten, Schaufenstertiefe in Bewegung, LOD-Aufploppen in Beweg
 
 ## Bekannte Schwächen
 Ferner Fjord abends mauve-grau. Riffrücken und Lichtschäfte dezent. Mit Tageszeit „Uhr“ springt das Licht an Stundengrenzen (aus dem Code gelesen).
+
+# Release Candidate RC1
+
+Sicherung `backup/visual-v2-rc1` (a662a16). Abschlussbericht: https://claude.ai/artifact/QbqmJjpUhfPX8GsVg5eNhv
+
+Abschlussprüfung: Fehler beim Wechsel der Grafikstufe und Springen der Kurbel beim Anhalten behoben. Ladezeit in der Testumgebung gegen das Original: Desktop 15,2 → 17,7 s, Handyformat 14,3 → 16,6 s (Median aus drei Läufen). Offen: Abnahme und Tests auf echten Geräten.
