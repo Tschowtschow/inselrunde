@@ -95,7 +95,7 @@ const build=function*(){
     q: erst die beiden Ecken an der Traufe, dann die am First */
   GRAS='#7f9a4a',punkt=[[.0625,.9375],[.0625,.9375],[.0625,.9375],[.0625,.9375]],gruen=(x,y,z,v)=>{const a=Math.sin(x*1.7+y*2.9+z*1.3)*Math.sin(x*.63-z*.81+y),b=Math.sin(x*4.1-z*3.3+y*5.7);return new T.Color('#86a546').lerp(new T.Color(a>0?'#b4b15a':'#5f8a3c'),Math.abs(a)*.8).multiplyScalar(1.05+.35*v+.12*b)},
   wiese=(R,F,q)=>{const P=(u,v)=>[0,1,2].map(k=>mix(mix(q[0][k],q[1][k],u),mix(q[3][k],q[2][k],u),v)),m=Math.max(1,Math.ceil(Math.hypot(...[0,1,2].map(k=>q[1][k]-q[0][k]))/1.1)),farbe=(p,v)=>gruen(F.x+p[0]*F.c+p[2]*F.s,p[1],F.z-p[0]*F.s+p[2]*F.c,v);
-   for(let i=0;i<m;i++)for(let j=0;j<4;j++){const st=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]].map(([a,b])=>[P(a/m,b/4),b/4]);face(R,F,st.map(s=>s[0]),punkt,st.map(([p,v])=>farbe(p,v)))}
+   for(let i=0;i<m;i++)for(let j=0;j<3;j++){const st=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]].map(([a,b])=>[P(a/m,b/3),b/3]);face(R,F,st.map(s=>s[0]),punkt,st.map(([p,v])=>farbe(p,v)))}
    const n=Math.round(m*1.1/.17),zf=i=>Math.abs(Math.sin(i*78.233+F.x-F.z)*43758.5453)%1; /* dazu Büschel auf der Fläche */
    for(let i=0;i<m*14;i++){const u=zf(i)*.97,v=zf(i+.5)*.93,e=1/m/1.1;for(const k of[0,1]){const t=P(u+e*(k*.09+.01),v+.02);t[1]+=.1+zf(i+.7+k)*.14;face(R.halm,F,[P(u+e*k*.05,v),P(u+e*(k*.05+.055),v),t],punkt,farbe(t,zf(i+.3)*.7))}}for(let i=0;i<n;i++){const h=Math.abs(Math.sin(i*12.9898+F.x+F.z)*43758.5453)%1,a=P(i/n,0),b=P((i+1.3)/n,0),t=P((i+.4+h*.6)/n,-.02);t[1]+=.1+h*.22;face(R.halm,F,[a,b,t],punkt,farbe(a,.2+h*.6))}};
  /* Satteldach mit First in Blickrichtung über einem Baukörper w × t, dazu Giebelfelder und weiße Windbretter */
@@ -187,7 +187,7 @@ const build=function*(){
  // Rathausplatz möblieren. x von der Platzmitte aus, z in Weltmetern; Plauderecken und Gehweg bleiben frei
  {const H=heap(plaza.x,plaza.z),K=H[3],F=Fr(plaza.x,Y,0,0),at_=(x,z,r=0)=>({x:plaza.x+x,y:Y,z,r});
   for(const[x,z,r]of[[-19,-5536,PI/2],[19,-5540,-PI/2],[19,-5530,-PI/2],[-8,-5545.5,0],[8,-5537,PI]])bench.push(at_(x,z,r));
-  for(const[x,z]of[[-4.6,-5524],[4.6,-5524],[-11,-5522],[11,-5522],[-19,-5533],[19,-5535],[-21,-5546.5],[-14,-5546.5],[21,-5546.5],[14,-5546.5]])pots.push(at_(x,z,x));
+  for(const[x,z]of[[-4.6,-5524],[4.6,-5524],[-19,-5533],[19,-5535],[-14,-5546.5],[14,-5546.5]])pots.push(at_(x,z,x));
   lampAt.push(at_(-13,-5533,PI/2),at_(13,-5533,-PI/2));
   // Baumscheiben mit Steinrand
   for(const[x,z]of[[-19,-5543],[-19,-5528],[19,-5525],[20,-5544]]){box(H[4],F,x,-.3,z,2.1,.42,2.1,'#a9a59d');box(K,F,x,.1,z,1.7,.05,1.7,'#5a4a38')}
@@ -220,7 +220,7 @@ const build=function*(){
  yield;
  const mat=map=>std(0xffffff,{map,vertexColors:true,roughness:.92}),mats=[mat(plankT),std(0xffffff,{map:atlas,vertexColors:true,roughness:.55,emissiveMap:nightT,emissive:0xffffff,emissiveIntensity:0}),std(0xffffff,{map:shingT,vertexColors:true,roughness:.85,side:T.DoubleSide}),std(0xffffff,{vertexColors:true,roughness:.8,side:T.DoubleSide}),mat(brickT),null,null];mats[5]=mats[6]=mats[3];glowM.push(mats[1]);mats[1].emissiveIntensity=night()*.95;
  for(const h of heaps.values()){yield;h.forEach((b,i)=>{if(!b.p.length)return;if(i===4)b.u=b.u.map(v=>v*3); // Ziegel sonst 1 m lang
-  const g=new T.BufferGeometry();for(const[k,v,n]of[['position','p',3],['normal','n',3],['uv','u',2],['color','c',3]])g.setAttribute(k,new T.Float32BufferAttribute(b[v],n));g.computeBoundingSphere();dicht(g);const m=new T.Mesh(g,mats[i]),q=g.boundingSphere;m.castShadow=i!==1&&i<5;m.receiveShadow=true;S.add(m);watch(m,q.center.x,q.center.z,q.radius,[3200,1500,3200,600,3200,180,150][i],[0,0,0,0,0,2,3][i])})}};
+  const g=new T.BufferGeometry();for(const[k,v,n]of[['position','p',3],['normal','n',3],['uv','u',2],['color','c',3]])g.setAttribute(k,new T.Float32BufferAttribute(b[v],n));g.computeBoundingSphere();dicht(g);const m=new T.Mesh(g,mats[i]),q=g.boundingSphere;m.castShadow=i!==1&&i<5;m.receiveShadow=true;S.add(m);watch(m,q.center.x,q.center.z,q.radius,[3200,1500,3200,600,3200,150,150][i],[0,0,0,0,0,2,3][i])})}};
 const tick=(now,e)=>{if(boats.length&&Math.hypot(e.x-mid.x,e.z-mid.z)<600)for(const{m,p}of boats){m.position.y=pond.y+Math.sin(now*.9+p)*.06;m.rotation.z=Math.sin(now*.75+p*2)*.022;m.rotation.x=Math.sin(now*.6+p)*.008}};
 let begun=false;
 return{x:mid.x,z:mid.z,quarter,paved,built,lots,walks,seats,chats,cafes,tick,get begun(){return begun},build:()=>{begun=true;return build()}}};
