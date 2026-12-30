@@ -6,7 +6,7 @@ const E=process.env,ORDNER=path.resolve(E.ORDNER||fileURLToPath(new URL('..',imp
 const im=p=>(E.PATH||'').split(':').map(d=>path.join(d,p)).find(f=>fs.existsSync(f));
 const erst=(...l)=>l.find(f=>f&&fs.existsSync(f));
 export const PFADE={
- firefox:{bin:erst(E.FIREFOX,'/home/user/browser/ff/bin/firefox',im('firefox')),driver:erst(E.GECKODRIVER,'/home/user/browser/ff/bin/geckodriver',im('geckodriver')),xvfb:erst(E.XVFB,im('Xvfb'))},
+ firefox:{bin:erst(E.FIREFOX,im('firefox')),driver:erst(E.GECKODRIVER,im('geckodriver')),xvfb:erst(E.XVFB,im('Xvfb'))},
  webkit:{bin:erst(E.WEBKIT_BROWSER,'/usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/MiniBrowser'),driver:erst(E.WEBKIT_DRIVER,im('WebKitWebDriver')),xvfb:erst(E.XVFB,im('Xvfb'))}};
 export const fehlt=n=>Object.entries(PFADE[n]).filter(([,v])=>!v).map(([k])=>k);
 const lauscht=s=>new Promise(o=>s.listen(0,'127.0.0.1',()=>o(s.address().port)));

@@ -52,6 +52,7 @@ Jede Datei beginnt mit einem Kommentar, der erklärt, was sie tut und wie `index
 | Grafikstufen und Leistung | `leistung.js` |
 | Speicher zurückgeben: ferne Geometrie, Canvas nach dem Hochladen | `ressourcen.js` |
 | Leistungstest: Orte, Grafikstufen, Auswertung | `leistungstest.js` |
+| Automatische Tests: ausführen und was sie prüfen | [`tests/`](tests/README.md) |
 | Stand für den Bericht des Leistungstests: Commit und Prüfsumme | `stand.js`, siehe unten |
 | Weglassen, was hinter Hügeln liegt | `sicht.js` |
 | Schriften Saira Semi Condensed und Yesteryear, frei nach OFL-1.1 | `schriften/` |
