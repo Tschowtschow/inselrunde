@@ -5,6 +5,7 @@
 self.leistung=(()=>{
 const KEY='rennrad-geraet',MARKE='rennrad-lauf',clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),coarse=matchMedia('(pointer:coarse)').matches;
 const lies=(s,k)=>{try{return JSON.parse(s.getItem(k))}catch{return null}},leg=(s,k,v)=>{try{s.setItem(k,JSON.stringify(v))}catch{}};
+const lager=n=>{try{return self[n]}catch{return null}},LANG=lager('localStorage'),KURZ=lager('sessionStorage'); // schon der Zugriff wirft, wenn der Browser das Speichern verbietet
 
 /* ================= Stufen ================= */
 const DETAIL=['Minimal','Niedrig','Mittel','Hoch','Sehr hoch'],WEITE=[['Sehr nah',900],['Nah',1500],['Mittel',2300],['Weit',3200],['Sehr weit',4300]],
@@ -29,19 +30,19 @@ const karteVon=g=>{const e=g.getExtension('WEBGL_debug_renderer_info');return St
 
 /* ================= Gespeichertes ================= */
 const wahl={detail:'auto',weite:'auto',schaerfe:'auto',takt:'auto',anzeige:false}; // Auswahl in den Einstellungen
-let st=lies(localStorage,KEY),q=null,alt_=false,ruhig30=false,ruhigSeit=0; // ruhig30: Die Automatik hat sich für 30 Bilder entschieden. Nach drei Tagen versucht sie es wieder mit 60, vielleicht war das Gerät nur heiß
+let st=lies(LANG,KEY),q=null,alt_=false,ruhig30=false,ruhigSeit=0; // ruhig30: Die Automatik hat sich für 30 Bilder entschieden. Nach drei Tagen versucht sie es wieder mit 60, vielleicht war das Gerät nur heiß
 const gut=(k,v)=>v==='auto'||Number.isInteger(v)&&v>=0&&v<{detail:DETAIL,weite:WEITE,schaerfe:SCHARF,takt:TAKT}[k].length;
 if(st&&typeof st==='object'){for(const k in wahl)if(k==='anzeige')wahl[k]=st.wahl?.[k]===true;else if(gut(k,st.wahl?.[k]))wahl[k]=st.wahl[k];
  if(Number.isInteger(st.q))q=clamp(st.q,0,TOP);alt_=!(st.v>=2);if(Date.now()-st.ruhig30<2592e5){ruhig30=true;ruhigSeit=st.ruhig30}
  if(ruhig30&&!(st.v>=3)){q=null;ruhig30=false;ruhigSeit=0} // Früher hielt die Automatik den Stromsparmodus für ein zu langsames Gerät. Solche Geräte werden einmal neu eingeschätzt
  geraet.karte=typeof st.karte==='string'?st.karte:''}
-const merke=()=>leg(localStorage,KEY,{v:3,q,ruhig30:ruhig30?ruhigSeit||=Date.now():0,karte:geraet.karte,wahl});
+const merke=()=>leg(LANG,KEY,{v:3,q,ruhig30:ruhig30?ruhigSeit||=Date.now():0,karte:geraet.karte,wahl});
 /* Früher gab es eine einzige Auswahl im Account. Wer dort bewusst etwas gewählt hatte, behält es */
 const erbe=alt=>{if(st)return;st={};if(alt==='spar'){wahl.takt=0;wahl.detail=2}else if(alt==='schoen')wahl.detail=4};
 
 /* Blieb beim letzten Mal eine Marke stehen, ist der Tab mitten im Spiel abgestürzt, meist weil der Speicher nicht reichte. Dann geht es zwei Stufen tiefer weiter */
-let sturz=false,laeuft=false;const rest=lies(sessionStorage,MARKE);
-const mark=()=>{if(!document.hidden)leg(sessionStorage,MARKE,{q,test:testet})},ab=()=>{try{sessionStorage.removeItem(MARKE)}catch{}};
+let sturz=false,laeuft=false;const rest=lies(KURZ,MARKE);
+const mark=()=>{if(!document.hidden)leg(KURZ,MARKE,{q,test:testet})},ab=()=>{try{sessionStorage.removeItem(MARKE)}catch{}};
 addEventListener('pagehide',ab);document.addEventListener('visibilitychange',()=>document.hidden?ab():laeuft&&mark());
 
 /* ================= Gültige Werte ================= */
@@ -174,7 +175,7 @@ let verlust=0;const schutz=(R,o)=>{const c=R.domElement;let t=0;
 /* Vor dem Renderer: Welche Karte ist es? Kantenglättung lässt sich nur beim Anlegen wählen. Beim allerersten Start verrät es ein kleiner Probe-Canvas */
 const vorab=alt=>{erbe(alt);if(q===null||!geraet.karte)try{const g=document.createElement('canvas').getContext('webgl2')||document.createElement('canvas').getContext('webgl');if(g){geraet.karte=karteVon(g);g.getExtension('WEBGL_lose_context')?.loseContext()}}catch(e){notiere('Erkennung',e)}
  const s=schaetze();if(q===null||alt_&&s<8)q=Math.min(q??s,s); // Stufen aus der Zeit vor den strengeren Startwerten gelten auf schwachen Geräten nicht mehr
- if(rest?.test)leg(sessionStorage,MARKE,{q});else if(rest){sturz=true;q=clamp(Math.min(q,Number.isInteger(rest.q)?rest.q:q)-2,0,TOP)}laeuft=true;mark();merke();setze();return{glatt:jetzt.detail>0&&!ohne.has('glatt')}};
+ if(rest?.test)leg(KURZ,MARKE,{q});else if(rest){sturz=true;q=clamp(Math.min(q,Number.isInteger(rest.q)?rest.q:q)-2,0,TOP)}laeuft=true;mark();merke();setze();return{glatt:jetzt.detail>0&&!ohne.has('glatt')}};
 const an=(three,R)=>{T=three;schattenform();G=R.getContext();const k=karteVon(G);if(k&&k!==geraet.karte){geraet.karte=k;q=schaetze();setze()}merke();ext=G.getExtension?.('EXT_disjoint_timer_query_webgl2')||null;if(ext&&typeof G.beginQuery!=='function')ext=null;pause(4)};
 
 /* ================= Anzeige und Test ================= */

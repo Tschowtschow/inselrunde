@@ -599,7 +599,7 @@ let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
 
 /* ================= Einstellungen und Fahrzustand ================= */
 const cfg={kg:75,bike:9,real:50,watt:180,best:0,bests:{},tour:'ring',ftp:200,geist:true,geistWahl:'auto',geister:{},zeit:'wechsel',wetter:'wechsel',tagJetzt:'tag',tagAlt:false,ton:true,laut:60,emoCam:true,sprints:true,wettkampf:true,trikots:true,events:true,powerups:true,kraftzeiten:{},jochen:true,wachsen:true,gruppe:'',gruppeN:0,grafik:'mittel'};
-try{Object.assign(cfg,JSON.parse(localStorage.getItem(accounts.key('inselrunde'))||'{}'))}catch{}
+{const ab={...cfg},art=v=>v===null?'null':Array.isArray(v)?'liste':typeof v;try{Object.assign(cfg,JSON.parse(localStorage.getItem(accounts.key('inselrunde'))||'{}'))}catch{}for(const k in ab)if(art(cfg[k])!==art(ab[k]))cfg[k]=ab[k]} // ein Wert der falschen Art hielte den Start auf
 if(cfg.himmel!==2){if(cfg.zeit==='tag')cfg.zeit='wechsel';if(cfg.wetter==='heiter')cfg.wetter='wechsel';cfg.himmel=2} // früher war immer heiterer Mittag voreingestellt, jetzt wechselt beides
 /* Fahrer und Rad. Jede Auswahl: [Name, kg, Änderung der Luftwiderstandsfläche cdA in m², Rollwiderstand (nur Reifen)].
    Alle Werte sind Richtwerte für einen Fahrer mit 180 cm und 75 kg. „basis“ ist die Grundausstattung: Damit fängt jeder an, alles andere kostet etwas */
@@ -628,6 +628,7 @@ const FIT={lens:'ohne',hand:'ohne',socken:'ohne',schuh:'basis',band:'basis',flas
  cJersey:'#f6f1e4',cAccent:'#101214',cHelm:'#8a8f94',cShoe:'#f6f1e4',cSkin:'#c98f6b',cHair:'#3a2a20',cFrame:'#8a8f94',cTape:'#101214'}; // Grundausstattung, muss ohne Kauf auskommen
 const wins=cfg.sprint={won:0,lost:0,row:0,top:0,...cfg.sprint};wins.level={...wins.level};wins.towns={...wins.towns}; // Ortsschildsprints: Siege, Niederlagen, Serie, längste Serie, eigenes Sprintniveau in Watt, Siege je Ort
 const fit=cfg.fit={...FIT,...cfg.fit};
+for(const k in FIT)if(typeof fit[k]!==typeof FIT[k])fit[k]=FIT[k];
 for(const k in PARTS)if(!Object.hasOwn(PARTS[k],fit[k]))fit[k]=FIT[k];
 for(const k in LOOKS)if(k in FIT&&!Object.hasOwn(LOOKS[k],fit[k]))fit[k]=FIT[k];
 for(const k in FIT)if(k[0]==='c'&&k!=='cm'&&!/^#[0-9a-f]{6}$/i.test(fit[k]))fit[k]=FIT[k];
@@ -652,7 +653,7 @@ const dec=(n,k=1)=>n.toFixed(k).replace('.',',').replace(/^-(0,0+|0)$/,'$1');
 /* ================= Bestzeiten und Geist ==========   Je Strecke gibt es zwei Bestzeiten, mit Trainer und mit dem Wattregler. Ein Regler auf 500 Watt soll die echte Bestzeit nicht verderben.
    Der Geist ist die Aufzeichnung der Bestrunde: der zurückgelegte Weg alle GEIST_S Sekunden. */
 const GEIST_S=2;
-let ghosts={};try{ghosts=JSON.parse(localStorage.getItem(accounts.key('inselrunde-geist'))||'{}')}catch{}
+let ghosts={};try{const q=JSON.parse(localStorage.getItem(accounts.key('inselrunde-geist'))||'{}');for(const k in q)if(Array.isArray(q[k]?.p)&&q[k].p.length&&q[k].len>0&&q[k].t>0)ghosts[k]=q[k]}catch{}
 const keepGhosts=()=>{try{localStorage.setItem(accounts.key('inselrunde-geist'),JSON.stringify(ghosts))}catch(e){console.warn('Geist:',e.message)}};
 const ghostAt=(g,t)=>{const f=t/GEIST_S,i=Math.floor(f),n=g.p.length-1;if(t>=g.t)return g.len;return i<n?mix(g.p[i],g.p[i+1],f-i):mix(g.p[n],g.len,(t-n*GEIST_S)/Math.max(.01,g.t-n*GEIST_S))}; // Weg nach t Sekunden
 const ghostTime=(g,d)=>{const p=g.p,n=p.length-1;if(d>=g.len)return g.t;let a=0,b=n;while(a<b){const m=(a+b+1)>>1;p[m]<=d?a=m:b=m-1} // Zeit, zu der er bei d Metern war
@@ -711,7 +712,7 @@ const AWARDS=[
  {id:'ereignis',name:'Zufallsereignisse',unit:'geschafft',value:z=>z.events,steps:[[1,50],[10,150],[30,300],[75,600]]}];
 const konto=(()=>{
  const KEY=accounts.key('inselrunde-konto'),subs=[],obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},num=v=>Number.isFinite(v)&&v>0?v:0;
- const tidy=q=>({coins:num(q.coins),earned:num(q.earned),own:obj(q.own),paid:obj(q.paid),rides:obj(q.rides),badges:obj(q.badges),counts:obj(q.counts),book:Array.isArray(q.book)?q.book.slice(0,60):[]});
+ const tidy=q=>({coins:num(q.coins),earned:num(q.earned),own:obj(q.own),paid:obj(q.paid),rides:Object.fromEntries(Object.entries(obj(q.rides)).filter(([,r])=>r&&typeof r==='object')),badges:obj(q.badges),counts:obj(q.counts),book:Array.isArray(q.book)?q.book.filter(b=>b&&typeof b==='object').slice(0,60):[]});
  let k=tidy({coins:250});
  const read=()=>{try{const s=localStorage.getItem(KEY);if(s)k=tidy(obj(JSON.parse(s)))}catch(e){console.warn('Konto:',e.message)}};
  const change=f=>{read();const l=level(),r=f();review();if(level()>l)news.push('Level '+level()+' erreicht');try{localStorage.setItem(KEY,JSON.stringify(k))}catch(e){console.warn('Konto:',e.message)}for(const s of subs)s();return r}; // immer frisch lesen, falls die App zweimal offen ist
@@ -3439,7 +3440,7 @@ function rangliste(w,geist){
   const vorn=l.filter(o=>o[1]>ride.d),hinten=l.filter(o=>o[1]<=ride.d),n=innerHeight<820||innerWidth<=560?2:3,
     nv=Math.min(vorn.length,n+Math.max(0,n-hinten.length)),nh=Math.min(hinten.length,n+Math.max(0,n-vorn.length));
   const zeile=([name,d,v,wkg],ich)=>{const m=d-ride.d; // Zeit: so lange braucht, wer hinten ist, für den Abstand
-    return`<li${ich?' class="me"':''}><b>${name}</b><b>${ich?'':(m>0?'+':'−')+zeit(Math.abs(m)/Math.max(3,m>0?ride.v:v??ride.v))}</b><small>${v===undefined?'':Math.round(v*3.6)+' km/h'+(wkg>0?' · '+dec(wkg)+' W/kg':'')}</small><small>${ich?'':Math.abs(Math.round(m))+' m'}</small></li>`};
+    return`<li${ich?' class="me"':''}><b>${esc(name)}</b><b>${ich?'':(m>0?'+':'−')+zeit(Math.abs(m)/Math.max(3,m>0?ride.v:v??ride.v))}</b><small>${v===undefined?'':Math.round(v*3.6)+' km/h'+(wkg>0?' · '+dec(wkg)+' W/kg':'')}</small><small>${ich?'':Math.abs(Math.round(m))+' m'}</small></li>`};
   $('rank').innerHTML=[...vorn.slice(vorn.length-nv).map(o=>zeile(o)),zeile(['Du',ride.d,ride.v,w/cfg.kg],1),...hinten.slice(0,nh).map(o=>zeile(o))].join('')}
 const hud=(w,cad,grade)=>{
   const now=performance.now();$('nW').textContent=Math.round(w);const f=(ride.skill?career.boost(w,grade):1)*(powerups?.power||1),mehr=f!==1&&w>0?'Im Spiel '+Math.round(w*f):'Watt';if($('nWl').textContent!==mehr)$('nWl').textContent=mehr;$('nV').textContent=dec(ride.v*3.6);$('nG').textContent=dec(grade).replace('-','−');$('nC').textContent=Math.round(cad);$('nC').parentNode.hidden=!cad;const hr=now-live.hrAt<5000&&live.hr;$('nH').textContent=hr||'';$('nH').parentNode.hidden=!hr;
@@ -4461,10 +4462,14 @@ $('saveOut').onclick=async()=>{
     const a=el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'})),download:'inselrunde-spielstand-'+(accounts.name.replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'')||'account')+'-'+new Date().toLocaleDateString('sv')+'.json'});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);$('saveMsg').textContent='Gesichert mit '+o.data.rides.length+' Fahrten. Leg die Datei an einen Ort, den du wiederfindest.'}
   catch(e){$('saveMsg').textContent='Sichern hat nicht geklappt. '+e.message}};
 $('saveIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';$('saveGo').hidden=true;if(!f)return;
-  try{const o=JSON.parse(await f.text());if(o?.app!=='inselrunde-spielstand'||!o.keys||!o.data)throw Error('Das ist kein Spielstand der Inselrunde.');for(const k in o.keys)if(mineKey(k))JSON.parse(o.keys[k]);
+  try{const o=JSON.parse(await f.text());if(o?.app!=='inselrunde-spielstand'||!o.keys||!o.data)throw Error('Das ist kein Spielstand der Inselrunde.');for(const k in o.keys)if(mineKey(k)&&k!=='inselrunde-crew')JSON.parse(o.keys[k]);
     const rides=(o.data.rides||[]).filter(r=>Number.isFinite(r?.id)&&Array.isArray(r.log)&&r.log.length);
     $('saveMsg').textContent=`Spielstand${typeof o.account==='string'?' von „'+o.account.slice(0,accounts.MAX)+'“':''} vom ${new Date(o.at).toLocaleDateString('de-DE')} mit ${rides.length} Fahrten. Er ersetzt Münzen, Gekauftes und Einstellungen im Account „${accounts.name}“. Fahrten kommen dazu, keine geht verloren.`;$('saveGo').hidden=false;
-    $('saveGo').onclick=async()=>{try{for(const r of rides)await put('rides',r);for(const n of['routes','plans'])for(const q of o.data[n]||[])if(q?.id)await put(n,q);for(const k in o.keys)if(mineKey(k))localStorage.setItem(accounts.key(k),o.keys[k]);location.reload()}catch(x){$('saveMsg').textContent='Laden hat nicht geklappt. '+x.message}}}
+    $('saveGo').onclick=async()=>{const vor={};try{for(const r of rides)await box('rides','readwrite',b=>{const q=b.get(r.id);q.onsuccess=()=>{if(!(q.result?.t>r.t))b.put({...q.result,...r})};return q}); // wurde die Fahrt nach dem Sichern länger, bleibt die längere
+      for(const n of['routes','plans'])for(const q of o.data[n]||[])if(q?.id)await put(n,q);
+      try{for(const k in o.keys)if(mineKey(k)){const q=accounts.key(k);vor[q]??=[localStorage.getItem(q)];localStorage.setItem(q,o.keys[k])}} // ganz oder gar nicht: sonst bliebe ein Gemisch aus beiden Ständen
+      catch(x){for(const q in vor)localStorage.removeItem(q);for(const q in vor)if(vor[q][0]!==null)localStorage.setItem(q,vor[q][0]);throw Error(x.name==='QuotaExceededError'?'Der Speicher im Browser ist voll. Münzen, Gekauftes und Einstellungen sind unverändert.':x.message)}
+      for(const q in vor)dispatchEvent(new StorageEvent('storage',{key:q,newValue:localStorage.getItem(q),storageArea:localStorage}));location.reload()}catch(x){$('saveMsg').textContent='Laden hat nicht geklappt. '+x.message}}}
   catch(x){$('saveMsg').textContent='Laden hat nicht geklappt. '+(x instanceof SyntaxError?'Die Datei ist beschädigt oder kein Spielstand.':x.message)}};
 
 /* Fahrten aus der Zeit vor dem Konto nachträglich gutschreiben */
@@ -4502,6 +4507,9 @@ $('bAccount').onclick=()=>{showAccounts();showCrew();$('accName').value='';$('dA
 $('accNew').onsubmit=e=>{e.preventDefault();accTry(()=>{const id=accounts.create($('accName').value);
   if(strava.relay)try{localStorage.setItem(accounts.keyOf(id,'inselrunde-strava'),JSON.stringify({relay:strava.relay}))}catch{} // der Vermittler gilt fürs Gerät, die Anmeldung nicht
   return goTo(id)})};
+/* Bestzeiten, Sprints und Geister aus einem anderen Tab übernehmen: save() schreibt alles am Stück und würde sie sonst mit dem Stand vom Laden überschreiben */
+addEventListener('storage',e=>{const eigen=e.key===accounts.key('inselrunde'),da=v=>v&&typeof v==='object'&&!Array.isArray(v),nimm=(a,b)=>{if(!da(b))return;for(const k of Object.keys(a))delete a[k];Object.assign(a,b)};if(!eigen&&e.key!==accounts.key('inselrunde-geist'))return;
+  try{const q=JSON.parse(localStorage.getItem(e.key));if(!da(q))return;if(!eigen)return nimm(ghosts,Object.fromEntries(Object.entries(q).filter(([,g])=>Array.isArray(g?.p)&&g.p.length&&g.len>0&&g.t>0)));nimm(cfg.bests,q.bests);nimm(cfg.kraftzeiten,q.kraftzeiten);if(da(q.sprint?.level)&&da(q.sprint.towns))nimm(cfg.sprint,q.sprint)}catch(x){console.warn('Anderer Tab:',x.message)}});
 addEventListener('storage',()=>{if(!accounts.list.some(a=>a.id===accounts.id))location.reload();else if(lobby)showStart()}); // in einem anderen Tab gelöscht oder umbenannt
 
 /* ================= Auswahl von Tageszeit und Wetter ================= */

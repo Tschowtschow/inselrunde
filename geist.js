@@ -12,7 +12,7 @@ const num=v=>typeof v==='number'&&Number.isFinite(v),clean=s=>String(s??'').repl
 let st={};const read=()=>{try{const q=JSON.parse(localStorage.getItem(KEY)||'{}');st=q&&typeof q==='object'?q:{}}catch(e){console.warn('Gast:',e.message)}};
 read();addEventListener('storage',e=>{if(e.key===KEY)read()});
 const keep=()=>localStorage.setItem(KEY,JSON.stringify(st)); // darf werfen, open meldet es
-const fits=(g,q)=>!!g&&Math.abs(g.len-q.LEN)<1,on=q=>q&&Object.hasOwn(st,q.id)&&fits(st[q.id],q)?st[q.id]:null,mine=q=>{const g=ghosts()[q.id+'+trainer'];return fits(g,q)?g:null};
+const fits=(g,q)=>!!g&&Array.isArray(g.p)&&g.p.length>0&&g.t>0&&Math.abs(g.len-q.LEN)<1,on=q=>q&&Object.hasOwn(st,q.id)&&fits(st[q.id],q)?st[q.id]:null,mine=q=>{const g=ghosts()[q.id+'+trainer'];return fits(g,q)?g:null};
 let won=false;
 function lap(q,t,real){
  won=false;const g=on(q);if(!g)return'';const by=g.t-t;if(by<=0)return' '+g.name+' war '+dec(-by)+' s schneller.';if(!real)return' Schneller als '+g.name+', zählt aber nur mit Trainer.';
