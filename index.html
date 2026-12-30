@@ -1458,6 +1458,19 @@ const tint=(g,f)=>{const p=g.attributes.position,c=new Float32Array(p.count*3),k
 const knapp=(a,A,max)=>{const n=a.count,o=new A(n*4),v=a.array;for(let i=0;i<n;i++)for(let k=0;k<3;k++){const w=v[i*3+k];if(w>1.00001||w<-1.00001)return a;o[i*4+k]=Math.round(w*max)}return new T.InterleavedBufferAttribute(new T.InterleavedBuffer(o,4),3,0,true)};
 const dicht=g=>{if(!g.index)leistung.einmal(g);const{normal:n,color:c}=g.attributes;if(n)g.setAttribute('normal',knapp(n,Int8Array,127));if(c)g.setAttribute('color',knapp(c,Uint16Array,65535));return g};
 const std=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.75,envMapIntensity:.45,...o});
+/* Schaufenster mit Raumtiefe, ab Grafikstufe 2: Innerhalb einer Scheibe wird das Bild so verschoben, als läge die Auslage 45 cm dahinter. Oben und seitlich liegt der Schatten der Laibung, das Glas ist glatter.
+   scheibe: GLSL, das aus dem Bildpunkt p der Vorlage (B × H) die Scheibe lo..hi setzt und drin=true meldet */
+const vertieft=(m,B,H,scheibe,key)=>{const uv=(x,y)=>`vec2(${x}/${B}.,1.-${y}/${H}.)`;m.onBeforeCompile=s=>{s.uniforms.fein=feinU;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float fein;')
+ .replace('#include <map_fragment>',`vec2 d1=dFdx(vMapUv),d2=dFdy(vMapUv),zUv=vMapUv;float glas=0.;
+ {vec3 dp1=dFdx(-vViewPosition),dp2=dFdy(-vViewPosition);vec2 p=vec2(vMapUv.x*${B}.,(1.-vMapUv.y)*${H}.),lo=vec2(0.),hi=vec2(0.);bool drin=false;
+  if(fein>.5){${scheibe}}
+  if(drin){vec3 n=normalize(cross(dp1,dp2)),v=normalize(vViewPosition),r=cross(dp2,n),q=cross(n,dp1),t=(n-v/max(dot(v,n),.3))*.45;float det=dot(dp1,r);
+   vec2 a=${uv('lo.x','hi.y')},b=${uv('hi.x','lo.y')};zUv=clamp(vMapUv+vec2(dot(t,r*d1.x+q*d2.x),dot(t,r*d1.y+q*d2.y))/det,a,b);
+   vec2 k=(vMapUv-a)/(b-a);glas=1.;diffuseColor.rgb*=mix(.5,1.,smoothstep(0.,.3,1.-k.y))*mix(.72,1.,smoothstep(0.,.09,min(k.x,1.-k.x)));}}
+ diffuseColor*=textureGrad(map,zUv,d1,d2);`)
+ .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.12,glas);')
+ .replace('#include <emissivemap_fragment>','totalEmissiveRadiance*=textureGrad(emissiveMap,zUv,d1,d2).rgb;')};
+ m.customProgramCacheKey=()=>key;return m};
 const clock_={value:0};
 
 /* ================= Gelände: Höhenraster, das sich an die Straße schmiegt ================= */
@@ -1630,7 +1643,7 @@ const near0=TOWNS.filter(t=>t.x+t.r>-EXT&&t.x-t.r<EAST&&t.z+t.r>-EXT&&t.z-t.r<EX
 const kinds={leaf:[],fir:[],cypress:[],palm:[],bunt:[],birch:[],pine:[],bush:[],dead:[]},stones=[],houses=[],shade=new Float32Array((GX+1)*(G+1));
 haven=self.nordstadt?.({T,S,byId,on,at,dirAt,off,mouth,ground,rnd:dice(4711),pond:POND,tree:(k,o)=>kinds[k].push(o),kit:()=>({std,tex,paint,grain,merge,dicht,tint,strip,place,watch,bow,glowM,bulbM,poolM,water:harbour,night:()=>nightNow})})||null;
 /* Frankfurt in der weiten Welt, siehe frankfurt.js: genauso, erst nur der Plan */
-if(byId.mainring)mainstadt=self.frankfurt?.({T,S,byId,ground,rnd:dice(6969),tree:(k,o)=>kinds[k].push(o),kit:()=>({std,tex,paint,merge,dicht,tint,strip,watch,place,bulbM,poolM,glowM,night:()=>nightNow,join:(x,z,o)=>strollers.join(x,z,[],o)})})||null;
+if(byId.mainring)mainstadt=self.frankfurt?.({T,S,byId,ground,rnd:dice(6969),tree:(k,o)=>kinds[k].push(o),kit:()=>({std,vertieft,tex,paint,merge,dicht,tint,strip,watch,place,bulbM,poolM,glowM,night:()=>nightNow,join:(x,z,o)=>strollers.join(x,z,[],o)})})||null;
 for(const w of TOWNS)on(w.on,()=>{for(let i=0,tries=0;i<w.n&&tries<6000;tries++){const d=w.d-w.a+rnd()*(w.a+w.b),sd=rnd()<.6?-1:1,q=at(d),t=dirAt(d,new V3()),o=w.city?-36-rnd()*80:sd*(13.5+rnd()*(sd<0?75:14)),x=q.x-t.z*o,z=q.z+t.x*o,y=ground(x,z);
   if(y<2.2||wet(x,z,y)||Math.abs(ground(x+5,z)-y)+Math.abs(ground(x,z+5)-y)>2.6||away(x,z)<12.5||houses.some(h=>Math.hypot(h.x-x,h.z-z)<14.5)||built(x,z,8))continue;
   houses.push({x,y:y-.5,z,r:Math.atan2(t.x,t.z)+(rnd()<.5?0:PI)+(rnd()<.3?PI/2:0),k:.9+rnd()*.3,t:rnd()*3|0,c:['#fff4e2','#f4d9ae','#eab38f','#f7eede','#e2c9a6','#d9e0dc'][rnd()*6|0]});i++}});
@@ -2411,6 +2424,7 @@ await breathe();
 const seats=[],walks=[],CAFES=haven?[...haven.cafes]:[]; // Sitzplätze, Gehwege für die Passanten und Terrassen der Cafés an der Straße
 {const rnd2=dice(62013), // eigener Würfel für alles seit Phase 3: rnd behält Zahl und Reihenfolge des ersten Stands, so bleiben Farben, Läden und Cafés, wie man sie kennt
  AT=2048,at_={},put=(k,x,y,w,h)=>at_[k]=[x/AT,1-(y+h)/AT,(x+w)/AT,1-y/AT],
+ FR=['#4a3324','#23423f','#7a2f28','#2f3d55','#e9e1cf','#36402c','#5b3a4a','#d8cbb0'], // Rahmenfarben der Schaufenster
  AW=['#c8402f','#2f7d78','#e0a02e','#3f6ea8','#6d8f3e'],SH=['#3f6f74','#5c7a4a','#8a4a36','#4d5f80'],
  NAMES=['Café Luna','Café am Markt','Gelateria','Bistro Marea','Espressobar','Bäckerei','Buchladen','Blumen','Radladen','Weinbar','Feinkost','Galerie'];
  const atlas=tex(paint(AT,AT,(g,W)=>{const box=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)},glass=(x,y,w,h,a='#8fb0bf',b='#22313a')=>{const q=g.createLinearGradient(x,y,x+w*.6,y+h);q.addColorStop(0,a);q.addColorStop(.45,'#3e5562');q.addColorStop(1,b);g.fillStyle=q;g.fillRect(x,y,w,h)};
@@ -2420,7 +2434,7 @@ const seats=[],walks=[],CAFES=haven?[...haven.cafes]:[]; // Sitzplätze, Gehwege
    box('#f8f5ee',x+70,8,8,240);box('#f8f5ee',x+178,8,8,240);box('#f8f5ee',x+70,8,116,8);box('#f8f5ee',x+70,240,116,8);box('#f8f5ee',x+125,14,6,228);box('#f8f5ee',x+76,88,104,6);
    for(const X of[x+4,x+190]){box(sh,X,6,62,244);box('rgba(0,0,0,.25)',X+7,14,48,108);box('rgba(0,0,0,.25)',X+7,132,48,110);for(let k=0;k<228;k+=9)if(Math.abs(k-112)>8)box('rgba(255,255,255,.16)',X+8,14+k,46,3);box('rgba(0,0,0,.35)',X+(X>x+99?0:59),6,3,244)}put('win'+i,x,0,256,256)}
   // Schaufenster: 512 × 300 für 5 × 2,9 m
-  for(let i=0;i<8;i++){const x=(i%4)*512,y=264+(i>>2)*308,fr=['#4a3324','#23423f','#7a2f28','#2f3d55','#e9e1cf','#36402c','#5b3a4a','#d8cbb0'][i],inn=i<5;box(fr,x,y,512,300);
+  for(let i=0;i<8;i++){const x=(i%4)*512,y=264+(i>>2)*308,fr=FR[i],inn=i<5;box(fr,x,y,512,300);
    for(const[X,w]of[[16,178],[318,178]]){glass(x+X,y+34,w,206,inn?'#f0c98a':'#9db6bf',inn?'#5a3a22':'#26343c');
     for(let r=0;r<2;r++){box('rgba(70,45,28,.85)',x+X,y+118+r*62,w,6);for(let k=0;k<9;k++){g.fillStyle=(inn?['#d9a35c','#c07f3d','#f0d9b0','#8c4f2b','#f4ead6']:['#c8402f','#3f6ea8','#e0a02e','#6d8f3e','#f0e8d8'])[rnd()*5|0];inn?(g.beginPath(),g.ellipse(x+X+14+k*19,y+110+r*62,8,7,0,0,7),g.fill()):g.fillRect(x+X+8+k*19,y+84+r*62+rnd()*14,13,33)}}
     if(inn){g.fillStyle='#fff3d2';for(const k of[.3,.7]){g.beginPath();g.arc(x+X+w*k,y+58,9,0,7);g.fill();box('#2a201a',x+X+w*k-1,y+34,2,18)}}
@@ -2513,7 +2527,9 @@ const seats=[],walks=[],CAFES=haven?[...haven.cafes]:[]; // Sitzplätze, Gehwege
       face(D_,S_,[[x+c_,y+s_,z],[x-s_*.65,y+c_*.65,z+.03],[x-c_,y-s_,z],[x+s_*.65,y-c_*.65,z+.03]],flat(1,1),bunt&&i%3?blüte[i%3]:['#4f7a30','#5f8a3a','#3f6a2a','#6f9640'][rnd2()*4|0])}}}}
   {const S_=turned(F,0,-t,PI);for(let f=0;f<=fl;f++)for(let i=0;i<n;i++)pic(B_,S_,(i-(n-1)/2)*bay,f?gh+(f-1)*sh+.62:1.1,.09,2.05,1.75,'win'+ws)}
   // Erdgeschoss: Laden oder Café mit Markise und Schild, sonst Haustür und Fenster
-  if(l.shop||l.cafe){const nm=l.cafe?rnd()*5|0:5+(rnd()*7|0),inn=l.cafe||nm===5,k='shop'+(inn?rnd()*5|0:5+(rnd()*3|0)),sw=Math.min(6,w-2.6),aw=AW.length*rnd()|0,sx=(w-sw)/2-.7;pic(B_,F,-sx*.55,.05,.1,sw,2.95,k);pic(B_,F,sw/2-sx*.55+.85+.1,.05,.09,1.35,2.6,'door'+ws);
+  if(l.shop||l.cafe){const nm=l.cafe?rnd()*5|0:5+(rnd()*7|0),inn=l.cafe||nm===5,k='shop'+(inn?rnd()*5|0:5+(rnd()*3|0)),sw=Math.min(6,w-2.6),aw=AW.length*rnd()|0,sx=(w-sw)/2-.7;pic(B_,F,-sx*.55,.05,.1,sw,2.95,k);
+   {const rahmen=FR[+k.slice(4)],px=p=>-sx*.55+sw*(p/512-.5);for(const p of[9,205,307,503])box(D_,F,px(p),.6,.17,.1,1.9,.16,rahmen);for(const p of[105,407])box(D_,F,px(p),.55,.18,sw*186/512,.09,.18,rahmen)} // ab Hoch: Laibungen und Simse stehen vor den Scheiben
+   pic(B_,F,sw/2-sx*.55+.85+.1,.05,.09,1.35,2.6,'door'+ws);
    const ax=-sx*.55,ay=3.02,[u0,v0,u1,v1]=at_['aw'+aw],W2=sw/2+.15,reach=1.35;face(B_,F,[[ax-W2,ay-.55,reach],[ax+W2,ay-.55,reach],[ax+W2,ay,.1],[ax-W2,ay,.1]],[[u0,v0],[u1,v0],[u1,v1],[u0,v1]],'#fff');face(B_,F,[[ax-W2,ay-.02,.1],[ax+W2,ay-.02,.1],[ax+W2,ay-.57,reach],[ax-W2,ay-.57,reach]],[[u0,v0],[u1,v0],[u1,v1],[u0,v1]],'#b8b0a4');face(B_,F,[[ax-W2,ay-.78,reach],[ax+W2,ay-.78,reach],[ax+W2,ay-.55,reach],[ax-W2,ay-.55,reach]],[[u0,v0],[u1,v0],[u1,v0+.02],[u0,v0+.02]],'#fff');
    for(const s of[-1,1]){const x=ax+s*W2,A=[x,ay,.1],B=[x,ay-.55,reach],C=[x,ay-.55,.1],um=u0+(u1-u0)*.25,uv=[[u0,v0],[um,v0],[u0,v1]],q=s<0?[C,B,A]:[B,C,A];face(B_,F,q,uv,'#e8e2d8');face(B_,F,[q[1],q[0],q[2]],uv,'#b8b0a4')} // Seitenwangen
    pic(B_,F,ax,3.33,.2,Math.min(4.2,sw),.62,'sign'+nm);if(l.cafe){cafe(F,Math.min(w,sw+2.4));if(l.lane)CAFES.push({x:F.x+F.s*2.05,z:F.z+F.c*2.05,name:NAMES[nm]})}else{const q=turned(F,ax,1.6,0);schein.push({x:q.x,y:q.y,z:q.z,k:.65})}
@@ -2553,6 +2569,8 @@ const seats=[],walks=[],CAFES=haven?[...haven.cafes]:[]; // Sitzplätze, Gehwege
    for(let i=0;i<26;i++){const a=pt(i/26),b=pt((i+1)/26);face(K,F,[a,b,[b[0],b[1]+.025,b[2]],[a[0],a[1]+.025,a[2]]],flat(1,1),'#5a5248');const q=pt((i+.5)/26);face(K,F,[[mix(a[0],b[0],.15),a[1],mix(a[2],b[2],.15)],[q[0],q[1]-.42,q[2]],[mix(a[0],b[0],.85),b[1],mix(a[2],b[2],.85)]],flat(1,1),['#d8453c','#f4ead2','#2f7d78','#e8b02e','#3f6ea8'][i%5])}}}
  const mats=[std(0xffffff,{map:wallT,vertexColors:true,roughness:.95}),std(0xffffff,{map:atlas,vertexColors:true,roughness:.6,emissiveMap:nightT,emissive:0xffffff,emissiveIntensity:0}),roofM,std(0xffffff,{vertexColors:true,roughness:.8,side:T.DoubleSide})];mats[4]=mats[3]; // 4: Feinteile nah am Betrachter, ab Grafikstufe 3
  glowM.push(mats[1]);
+ vertieft(mats[1],2048,2048,`if(p.y>264.&&p.y<880.){vec2 o=vec2(floor(p.x/512.)*512.,264.+floor((p.y-264.)/308.)*308.),c=p-o;
+   if(c.y>35.&&c.y<239.&&((c.x>17.&&c.x<193.)||(c.x>319.&&c.x<495.))){float x=c.x<256.?17.:319.;lo=o+vec2(x,35.);hi=o+vec2(x+176.,239.);drin=true;}}`,'laden1');
  for(const h of heaps.values())h.forEach((b,i)=>{if(!b.p.length)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(b.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(b.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(b.u,2));g.setAttribute('color',new T.Float32BufferAttribute(b.c,3));g.computeBoundingSphere();dicht(g);
   const m=new T.Mesh(g,mats[i]),q=g.boundingSphere;m.castShadow=i!==1&&i!==4;m.receiveShadow=true;S.add(m);watch(m,q.center.x,q.center.z,q.radius,i===4?230:i===3?380:i===1?1500:3000,i===4?3:0)});
  for(let i=0;i<46;i++){const d=quarter[0].a+80+rnd()*(quarter[0].b-quarter[0].a-140),p=off(ring,d,20+rnd()*14),y=ground(p.x,p.z);if(y<.6||y>2.6)continue;shades.push({x:p.x,y:y-.35,z:p.z,r:rnd()*6,c:['#f4ead2','#c8402f','#2f7d78','#e0a02e','#3f6ea8'][rnd()*5|0]});if(rnd()<.6)seats.push({x:p.x+1.9,y,z:p.z,a:rnd()*6.28,stand:1})}

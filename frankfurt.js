@@ -52,7 +52,7 @@ for(let i=0;i<420;i++){const x=8900+rnd()*430,z=-6830+rnd()*200;if(!blocks.some(
 
 /* ================= Bauen ================= */
 const build=function*(){
- const{std,tex,paint,merge,dicht,tint,watch,glowM,night,strip,place,bulbM,poolM,join}=kit();
+ const{std,vertieft,tex,paint,merge,dicht,tint,watch,glowM,night,strip,place,bulbM,poolM,join}=kit();
  /* Vier Bilder: Glasfassade, Hausfassade, Fachwerk, dazu je ein Nachtbild mit erleuchteten Fenstern */
  const schein=(i,j,k)=>{const c=[[255,215,149],[255,184,100],[255,232,190],[255,160,84],[196,214,255]][wuerfel(i,j,k+60)*5|0],h=.45+.55*wuerfel(i,j,k+61);return`rgb(${c.map(v=>v*h|0)})`}; // jedes Fenster eigener Ton und eigene Helligkeit
  const wand=(w,h,f)=>{const t=tex(paint(w,h,g=>f(g,0))),n=tex(paint(w/2,h/2,g=>{g.scale(.5,.5);g.fillStyle='#000';g.fillRect(0,0,w,h);f(g,1)}));return[t,n]};
@@ -85,12 +85,13 @@ else{g.fillStyle='#d9cfbd';g.fillRect(x-8,y-9,68,94);g.fillStyle='#fdfbf5';g.fil
  /* Glas: G ist die Rauheit, B der Metallanteil. Die Scheiben spiegeln den Himmel, die Rahmen bleiben matt */
  const glanz=tex(paint(256,256,g=>{g.fillStyle='rgb(0,204,13)';g.fillRect(0,0,256,256);g.fillStyle='rgb(0,38,115)';for(let j=0;j<8;j++)for(let i=0;i<8;i++)g.fillRect(i*32+1.5,j*32+4,29,22)}),false);
  const licht=([map,emissiveMap],o)=>{const m=std(0xffffff,{map,emissiveMap,emissive:0xffffff,emissiveIntensity:night()*.95,vertexColors:true,...o});glowM.push(m);return m};
- const mats=[licht(glas,{roughness:1,roughnessMap:glanz,metalness:1,metalnessMap:glanz,envMapIntensity:1.2}),licht(haus,{roughness:.9}),licht(fach,{roughness:.9}),std(0xffffff,{vertexColors:true,roughness:.85,side:T.DoubleSide}),licht(grund,{roughness:.9}),std(0xffffff,{vertexColors:true,roughness:1,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-12})];mats.push(mats[3]);mats.push(licht(laeden,{roughness:.5}),mats[3]);
+ const mats=[licht(glas,{roughness:1,roughnessMap:glanz,metalness:1,metalnessMap:glanz,envMapIntensity:1.2}),licht(haus,{roughness:.9}),licht(fach,{roughness:.9}),std(0xffffff,{vertexColors:true,roughness:.85,side:T.DoubleSide}),licht(grund,{roughness:.9}),std(0xffffff,{vertexColors:true,roughness:1,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-12})];mats.push(mats[3]);mats.push(vertieft(licht(laeden,{roughness:.5}),1024,512,`if(p.x<768.&&p.y<448.){vec2 o=floor(p/vec2(384.,224.))*vec2(384.,224.),c=p-o;
+   if(c.y>54.&&c.y<206.&&((c.x>17.&&c.x<188.)||(c.x>196.&&c.x<367.))){float x=c.x<192.?17.:196.;lo=o+vec2(x,54.);hi=o+vec2(x+171.,206.);drin=true;}}`,'laden2'),mats[3]);
  /* Turmkronen und Hindernislichter: ein Netz, die Farbe kommt aus einer kleinen Tafel. Tags schlicht, nachts leuchtend */
  const tafel=(a)=>{const t=tex(paint(4,1,g=>a.forEach((c,i)=>{g.fillStyle=c;g.fillRect(i,0,1,1)})));t.magFilter=t.minFilter=T.NearestFilter;t.generateMipmaps=false;return t};
  mats.push(licht([tafel(['#e8ecee','#e8dcc0','#c8443c','#cfe4e8']),tafel(['#e8f4ff','#ffc860','#ff2a20','#58e0d8'])],{roughness:.7}));const KACHEL=[[26,28],[12,12.6],[9.6,11.6]];
  /* Gehwegplatten mit hellem Bordsteinrand links */
- const belag=tex(paint(256,256,g=>{for(let j=0;j<4;j++)for(let i=0;i<4;i++){const q=wuerfel(i,j,31);g.fillStyle=`hsl(34 ${9+q*5}% ${62+q*6}%)`;g.fillRect(24+i*58+(j%2)*29,j*64,58,64);if(j%2&&i===3)g.fillRect(24,j*64,29,64);g.fillStyle='rgba(90,80,65,.35)';g.fillRect(24+i*58+(j%2)*29,j*64,2,64);g.fillRect(24,j*64,232,2)}g.fillStyle='#e6e2da';g.fillRect(0,0,24,256);g.fillStyle='rgba(70,62,52,.45)';g.fillRect(22,0,3,256);for(let j=0;j<4;j++)g.fillRect(0,j*64,24,2)}));mats.push(std(0xffffff,{map:belag,roughness:.95,side:T.DoubleSide}));
+ const belag=tex(paint(256,256,g=>{for(let j=0;j<4;j++)for(let i=0;i<4;i++){const q=wuerfel(i,j,31);g.fillStyle=`hsl(34 ${9+q*5}% ${62+q*6}%)`;g.fillRect(24+i*58+(j%2)*29,j*64,58,64);if(j%2&&i===3)g.fillRect(24,j*64,29,64);g.fillStyle='rgba(90,80,65,.35)';g.fillRect(24+i*58+(j%2)*29,j*64,2,64);g.fillRect(24,j*64,232,2)}g.fillStyle='#e6e2da';g.fillRect(0,0,24,256);g.fillStyle='rgba(70,62,52,.45)';g.fillRect(22,0,3,256);for(let j=0;j<4;j++)g.fillRect(0,j*64,24,2)}));mats.push(std(0xffffff,{map:belag,roughness:.95,side:T.DoubleSide}),mats[3]); // 11: Laibungen der Schaufenster, ab Hoch
  const zelle=(x,z,g)=>Math.floor(x/g)+','+Math.floor(z/g),klein=(x,z)=>'d'+zelle(x,z,220), // Feinteile in kleinen Kacheln, damit die kurze Sicht auch greift
  feld=(x,z)=>Math.floor(x/420)+','+(z>MZ?1:z>-6440?0:-1),heaps=new Map(),put=(k,g,fern)=>{g=g.index?g.toNonIndexed():g;const b=(g.computeBoundingBox(),g.boundingBox),key=k===8?klein((b.min.x+b.max.x)/2,(b.min.z+b.max.z)/2):typeof fern==='string'?fern:fern?'fern':feld((b.min.x+b.max.x)/2,(b.min.z+b.max.z)/2);if(!heaps.has(key))heaps.set(key,mats.map(()=>[]));heaps.get(key)[k].push(g)};
  // Wände bekommen die Textur nach ihrer wahren Größe: u läuft um den Körper, v nach oben
@@ -127,7 +128,7 @@ else{g.fillStyle='#d9cfbd';g.fillRect(x-8,y-9,68,94);g.fillStyle='#fdfbf5';g.fil
  /* Häuserblöcke. Wände und Dächer entstehen Fläche für Fläche, damit jedes Haus seinen eigenen Winkel haben kann.
     a und b sind die Ecken der Straßenseite, n zeigt auf die Straße, c und d liegen im Hof dahinter */
  let vorn=true; // Ladenzone an befahrenen Straßen, sonst Gasse: die bleibt auf Stufe 0 weg
- const roh=()=>({p:[],u:[],c:[]}),F_=new Map(),stapel=(k,x,z)=>{const q=(k===6?'f'+Math.floor(x/170)+','+Math.floor(z/170):k===7?(vorn?'L':'G')+zelle(x,z,420):k===8?klein(x,z):feld(x,z))+'|'+k;if(!F_.has(q))F_.set(q,roh());return F_.get(q)},col=new T.Color();
+ const roh=()=>({p:[],u:[],c:[]}),F_=new Map(),stapel=(k,x,z)=>{const q=(k===6?'f'+Math.floor(x/170)+','+Math.floor(z/170):k===7?(vorn?'L':'G')+zelle(x,z,420):k===8||k===11?klein(x,z):feld(x,z))+'|'+k;if(!F_.has(q))F_.set(q,roh());return F_.get(q)},col=new T.Color();
  const eck=(k,P,c,uv)=>{const q=stapel(k,P[0][0],P[0][2]);const je=Array.isArray(c);if(!je)col.set(c); // c: eine Farbe oder eine je Ecke
   for(const i of P.length===4?[0,1,2,0,2,3]:[0,1,2]){if(je)col.set(c[i]);q.p.push(...P[i]);q.u.push(...(uv?uv[i]:[0,0]));q.c.push(col.r,col.g,col.b)}};
  const mal=(c,r,g,b)=>'#'+col.set(c).multiply(new T.Color(r,g,b)).getHexString();
@@ -157,7 +158,7 @@ else{g.fillStyle='#d9cfbd';g.fillRect(x-8,y-9,68,94);g.fillStyle='#fdfbf5';g.fil
    else if(l>8&&rnd()<.3){const w=1.5/l,q=t=>[a[0]+(b[0]-a[0])*t+n[0]*1.1,a[1]+(b[1]-a[1])*t+n[1]*1.1];leiste(a,b,n,.5-w,.5+w,0,1.08,y0+3.1,h+.6,C);wandAn(k,q(.5-w),q(.5+w),y0+3.15,st-1,C);eck(3,[p(q(.5-w),h+.6),p(q(.5+w),h+.6),p(mitte(a,b,.5),h+2.6)],D)}}
   const W=k=>wuerfel(a[0],a[1],k),tuer=TUER[W(23)*4|0];
   if(shop){const M=any(MARKISE),v=W(21)*4|0;{const P=holz?'#c8b490':'#c4b8a4';leiste(a,b,n,0,1,0,.12,y0,y0+3.5,P);if(front){const q=(t,y)=>[a[0]+(b[0]-a[0])*t+n[0]*.125,y,a[1]+(b[1]-a[1])*t+n[1]*.125],grad=(y1,y2,c1,c2)=>eck(6,[q(0,y1),q(1,y1),q(1,y2),q(0,y2)],[c1,c1,c2,c2]);grad(y0,y0+1,mal(P,.62,.58,.53),P);grad(y0+2.25,y0+2.95,P,mal(P,.72,.7,.7))}} // Fuß der Ladenfront dunkler, unter der Markise Schatten
-   [[.07,.41,v],[.59,.93,(v+1+(W(22)*3|0))%4]].forEach(([p,q,i])=>{quad(a,b,n,p,q,.15,y0+.55,y0+2.75,FENSTER[i]);leiste(a,b,n,p,q,.12,.25,y0+.43,y0+.55,'#eae0cc')});const w=.75/l;quad(a,b,n,.5-w,.5+w,.15,y0,y0+2.75,tuer);const z=Math.min(.3,1.25/l);quad(a,b,n,.5-z,.5+z,.25,y0+3.12,y0+3.43,SCHILD[W(24)*6|0]);leiste(a,b,n,.05,.95,.12,1.5,y0+2.95,y0+3.08,M);leiste(a,b,n,.1,.9,.12,.24,y0+3.1,y0+3.45,M)}
+   [[.07,.41,v],[.59,.93,(v+1+(W(22)*3|0))%4]].forEach(([p,q,i])=>{quad(a,b,n,p,q,.15,y0+.55,y0+2.75,FENSTER[i]);if(front){const e=.1/l;for(const t of[p-e,q])leiste(a,b,n,t,t+e,.12,.3,y0+.55,y0+2.85,'#d8d0c0',11);leiste(a,b,n,p,q,.12,.28,y0+2.75,y0+2.85,'#d8d0c0',11)}leiste(a,b,n,p,q,.12,.25,y0+.43,y0+.55,'#eae0cc')});const w=.75/l;quad(a,b,n,.5-w,.5+w,.15,y0,y0+2.75,tuer);const z=Math.min(.3,1.25/l);quad(a,b,n,.5-z,.5+z,.25,y0+3.12,y0+3.43,SCHILD[W(24)*6|0]);leiste(a,b,n,.05,.95,.12,1.5,y0+2.95,y0+3.08,M);leiste(a,b,n,.1,.9,.12,.24,y0+3.1,y0+3.45,M)}
   else{const w=.65/l;quad(a,b,n,.5-w,.5+w,.08,y0,y0+2.5,tuer)}};
  const sims=(a,b,n,t0,t1,o,y0,y1,c)=>{const q=(t,e,y)=>[a[0]+(b[0]-a[0])*t+n[0]*e,y,a[1]+(b[1]-a[1])*t+n[1]*e];eck(8,[q(t0,o,y0),q(t1,o,y0),q(t1,o,y1),q(t0,o,y1)],c)};
  const flach=(P,y,c)=>{for(let i=1;i<P.length-1;i++){const t=[P[0],P[i],P[i+1]].map(q=>[q[0],y,q[1]]);eck(5,[t[0],t[2],t[1]],c)}};
@@ -256,6 +257,6 @@ else{g.fillStyle='#d9cfbd';g.fillRect(x-8,y-9,68,94);g.fillStyle='#fdfbf5';g.fil
  for(const[x,o,k]of[[9420,-20,1],[9930,16,1.15],[10260,-24,.9]]){const z=MZ+o,p=[];for(let i=0;i<=8;i++){const t=i/8;p.push([-17+34*t,3*Math.sqrt(Math.min(1,(1-t)*4.5))])}const q=[...p,...p.slice(0,-1).reverse().map(a=>[a[0],-a[1]])];const g=[[prisma(q,2.3,0,-.5,0),'#f4f4f0'],[prisma(q,.25,0,1.8,0),'#3f7f9a'],[kiste(22,2.3,4.6,-3,2,0),'#ffffff'],[kiste(21,1.1,4.7,-3,2.7,0),'#3a4a54'],[kiste(23,.2,5,-3,4.3,0),'#e8e8e4'],[kiste(3.4,2.1,3.2,5,4.4,0),'#f4f4f0']];for(const[e,c]of g)put(3,tint(e.scale(k,k,k).translate(x,0,z),c))}yield;
 
  for(const[key,h]of heaps){for(let k=0;k<mats.length;k++){if(!h[k].length)continue;const g=merge(h[k]);g.computeBoundingSphere();yield;dicht(g);const m=new T.Mesh(g,mats[k]),q=g.boundingSphere;m.castShadow=k<5&&key!=='turm'&&(key!=='fern'||k===0);m.receiveShadow=true;if(k===0)m.onBeforeRender=()=>{mats[0].metalness=leistung.jetzt.detail>0?1:0}; // ohne Umgebungsbild (Stufe 0) wäre Metall schwarz
-  S.add(m);watch(m,q.center.x,q.center.z,q.radius,key==='fern'||key==='turm'?4300:k===7?(key[0]==='L'?420:350):k===10?700:k===8?120:k===5?900:k===6?430:k===3?1800:2300,k===8?2:key==='turm'||key[0]==='G'?1:0);yield}}};
+  S.add(m);watch(m,q.center.x,q.center.z,q.radius,k===11?140:key==='fern'||key==='turm'?4300:k===7?(key[0]==='L'?420:350):k===10?700:k===8?120:k===5?900:k===6?430:k===3?1800:2300,k===11?3:k===8?2:key==='turm'||key[0]==='G'?1:0);yield}}};
 let begun=false;
 return{x:mid.x,z:mid.z,paved,built,lots,get begun(){return begun},build:()=>{begun=true;return build()}}};
