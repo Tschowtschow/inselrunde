@@ -1550,7 +1550,7 @@ const detailG=function*(e){if(e.h)return;const h=new Float32Array(MC*MC);
  e.h=h},detail=e=>{const g=detailG(e);while(!g.next().done);};
 const lotAt=(x,z)=>lot(Math.floor(x/LOT),Math.floor(z/LOT));
 const ground=(x,z)=>{if(!draussen(x,z))return samp(H,x,z);const e=lotAt(x,z);if(!e.h)return rise(e,x,z);const u=(x-e.x0)/9+1,v=(z-e.z0)/9+1,a=u|0,b=v|0,n=b*MC+a,h=e.h;return mix(mix(h[n],h[n+1],u-a),mix(h[n+MC],h[n+MC+1],u-a),v-b)};
-const away=(x,z)=>{if(!draussen(x,z))return Math.abs(samp(D,x,z));const e=lotAt(x,z);if(e.dry)return 999;lean(e.near,x,z);const d=nD;rise(e,x,z,[]);return Math.min(d,Math.max(rD,60))}; // Abstand zur nächsten Straße, überall
+const away=(x,z)=>{if(!draussen(x,z))return Math.abs(samp(D,x,z));const e=lotAt(x,z);if(e.dry)return 999;lean(e.near,x,z);const d=nD,u=clamp((x-e.x0)/45,0,10.999),v=clamp((z-e.z0)/45,0,10.999),a=u|0,b=v|0,n=b*12+a,A=e.D;rD=mix(mix(A[n],A[n+1],u-a),mix(A[n+12],A[n+13],u-a),v-b);return Math.min(d,Math.max(rD,60))}; // Abstand zur nächsten Straße, überall. rD wie in risen, ohne die Höhe zu rechnen
 /* right zeigt an jedem Punkt einer Straße quer zur Fahrtrichtung. Beim Start bleibt alles liegen, danach nur für die zuletzt benutzten Straßen */
 const quer_={alle:true,liste:[],an(o,rechne){let t=null;const weg=()=>t=null;Object.defineProperty(o,'right',{configurable:true,enumerable:true,get(){if(!t){t=rechne();quer_.liste.push(weg);if(!quer_.alle&&quer_.liste.length>32)quer_.liste.shift()()}return t}})},
  frei(){this.alle=false;for(const f of this.liste.splice(0))f()}},
@@ -1645,7 +1645,7 @@ let greens;
 /* Osterhaven, die Holzstadt im Nordland, siehe nordstadt.js. Hier entsteht nur der Plan, gebaut wird beim Näherkommen */
 const dice=s=>()=>{s=s+0x6d2b79f5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 /* Bewuchs zuerst verteilen, damit der Boden darunter dunkler wird */
-const near0=TOWNS.filter(t=>t.x+t.r>-EXT&&t.x-t.r<EAST&&t.z+t.r>-EXT&&t.z-t.r<EXT),village=(x,z)=>(!draussen(x,z)?near0:TOWNS).some(t=>Math.hypot(x-t.x,z-t.z)<t.r); // near0: Orte der Hauptinsel, dort wird beim Start sehr oft gefragt
+const near0=TOWNS.filter(t=>t.x+t.r>-EXT&&t.x-t.r<EAST&&t.z+t.r>-EXT&&t.z-t.r<EXT),village=(x,z)=>{const L=!draussen(x,z)?near0:TOWNS;for(let i=0;i<L.length;i++){const t=L[i],dx=x-t.x,dz=z-t.z,r=t.r;if(dx<r&&dx>-r&&dz<r&&dz>-r&&Math.hypot(dx,dz)<r)return true}return false}; // near0: Orte der Hauptinsel, dort wird beim Start sehr oft gefragt
 const kinds={leaf:[],fir:[],cypress:[],palm:[],bunt:[],birch:[],pine:[],bush:[],dead:[]},stones=[],houses=[],shade=new Float32Array((GX+1)*(G+1));
 haven=self.nordstadt?.({T,S,byId,on,at,dirAt,off,mouth,ground,rnd:dice(4711),pond:POND,tree:(k,o)=>kinds[k].push(o),kit:()=>({std,tex,paint,grain,merge,dicht,tint,strip,place,watch,bow,glowM,bulbM,poolM,water:harbour,night:()=>nightNow})})||null;
 /* Frankfurt in der weiten Welt, siehe frankfurt.js: genauso, erst nur der Plan */
@@ -1924,10 +1924,12 @@ const frost=(m,how)=>{const was=m.onBeforeCompile,key=m.customProgramCacheKey();
 await breathe();
 /* ================= Straße ================= */
 const right=ring.right;
-let face_;const strip=(rows,m,per,{keep=()=>true,shadow=false,max=1/0,sink=.03,hue=null}={},r=ring)=>{ // rows: [seitlicher Abstand, Höhe, Textur u], in Abschnitten von 200 Punkten. Mehrere Listen, etwa für beide Straßenränder, werden ein gemeinsames Stück und kosten nur einen Zeichenaufruf. keep(i,k): k ist die Nummer der Liste
+/* stripG, tarmac, fence und banks sind Erzeuger: Beim Fahren macht jedes yield Platz fürs nächste Bild. strip baut in einem Zug */
+const durch=g=>{while(!g.next().done);},strip=(...a)=>durch(stripG(...a));
+let face_;const stripG=function*(rows,m,per,{keep=()=>true,shadow=false,max=1/0,sink=.03,hue=null}={},r=ring){ // rows: [seitlicher Abstand, Höhe, Textur u], in Abschnitten von 200 Punkten. Mehrere Listen, etwa für beide Straßenränder, werden ein gemeinsames Stück und kosten nur einen Zeichenaufruf. keep(i,k): k ist die Nummer der Liste
   const{P,N,LEN,right,closed}=r,viele=Array.isArray(rows[0][0])?rows:[rows],whole=r.whole||r,first=r.first||0,rep=Math.round(whole.LEN/per)||1,last=closed?N:N-1;
   const high=(p,x,z,y,i)=>{if(r.J)return surf(r.J,x,z)+y-sink;if(!closed)for(const[J,s]of[[r.a,i*r.STEP],[r.b,(N-1-i)*r.STEP]])if(J&&s<80)return mix(surf(J,x,z)+Math.min(0,y)-sink,p.y+y,ease(s));return p.y+y};
-  for(let s=0;s<last;s+=200){const v=[],uv=[],ix=[],col=[],e=Math.min(last,s+200);
+  for(let s=0;s<last;s+=200){if(s)yield;const v=[],uv=[],ix=[],col=[],e=Math.min(last,s+200);
    viele.forEach((rows,q)=>{const w=rows.length,v0=v.length/3;
    for(let i=s;i<=e;i++){const p=P[i%N],n=right[i%N];for(const[o,y,u]of rows){const x=p.x+n.x*o,z=p.z+n.z*o;v.push(x,high(p,x,z,y,i),z);uv.push(u,(i+first)/whole.N*rep);if(hue)col.push(...hue[i%N])}
     if(i<e&&keep(i,q))for(let k=0;k<w-1;k++){const a=v0+(i-s)*w+k,b=a+1,c=a+w,d=c+1;ix.push(a,b,c,b,d,c)}}});
@@ -1974,17 +1976,18 @@ let tarmac;const saum={transparent:true,depthWrite:false,userData:{zuerst:true}}
 {const face=face_=[[-4,0,0],[0,.05,.5],[4,0,1]],edges=[[[-5.6,-.5,0],[-4.5,-.08,.6],[-4,0,1]],[[4,0,1],[4.5,-.08,.6],[5.6,-.5,0]]],side=roads.map((_,k)=>frost(std(0xffffff,{...tarO,...under(2*k)}),'road')),low=frost(std(0xffffff,{map:gravT,...saum,roughness:1,...under(6)}),'all'), // an Kreuzungen liegt oben, wer den kleineren Rang hat
   plainT=tex(paint(256,256,(g,w,h)=>{const gross=wolke(3,3,31),mittel=wolke(15,13,32),klein=wolke(64,64,33); // Kreuzungen: derselbe Ton ohne Spuren und Striche
    belag(g,w,h,34,(x,y,n,c)=>{const u=x/w,v=y/h,a=102+(gross(u,v)-.5)*13+(mittel(u,v)-.5)*7+(klein(u,v)-.5)*5+n*9;c[0]=c[1]=a;c[2]=a+1});weiter(65776)})),plain=roads.map((_,k)=>std(0xffffff,{map:plainT,roughness:.86,...under(2*k+1)}));
- tarmac=r=>{const far=r.north?2600:r.closed?4700:r.bridge?3500:2200,hue=r.whole&&hues(r.P),tone=hue?hued:m=>m;const pf=(r.whole||r).pflaster;strip(face,tone(side[r.rank]),16,{max:far,sink:.03*r.rank,hue,...pf&&{keep:i=>!steinig(r,i)}},r);if(pf)strip(face,tone(stein(r.rank)),16,{max:far,sink:.03*r.rank,hue,keep:i=>steinig(r,i)},r);strip(edges,tone(r.closed||r.whole?.closed?grav:low),2,{max:1500,sink:.09,hue,keep:(i,k)=>!mouth(r.whole||r,(i+(r.first||0))*r.STEP,k?1:-1,13)},r); // vor einer Einmündung kein Bankett, sonst läge es quer über der Fahrbahn
+ tarmac=function*(r){const far=r.north?2600:r.closed?4700:r.bridge?3500:2200,hue=r.whole&&hues(r.P),tone=hue?hued:m=>m;const pf=(r.whole||r).pflaster,fahrbahn=tone(side[r.rank]),steine=pf&&tone(stein(r.rank)); // stein würfelt beim ersten Mal, deshalb vor der ersten Pause
+ yield*stripG(face,fahrbahn,16,{max:far,sink:.03*r.rank,hue,...pf&&{keep:i=>!steinig(r,i)}},r);if(pf){yield;yield*stripG(face,steine,16,{max:far,sink:.03*r.rank,hue,keep:i=>steinig(r,i)},r)}yield;yield*stripG(edges,tone(r.closed||r.whole?.closed?grav:low),2,{max:1500,sink:.09,hue,keep:(i,k)=>!mouth(r.whole||r,(i+(r.first||0))*r.STEP,k?1:-1,13)},r); // vor einer Einmündung kein Bankett, sonst läge es quer über der Fahrbahn
  
- for(const J of Object.values(joints))if(r.whole?J===r.a||J===r.b:J.road===r)for(const s of[-1,1]){const P=bow(J,s),r={P,N:P.length,LEN:32,closed:false,J};r.right=P.map((_,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)];return new V3(-(b.z-a.z),0,b.x-a.x).normalize()});
+ for(const J of Object.values(joints))if(r.whole?J===r.a||J===r.b:J.road===r)for(const s of[-1,1]){yield;const P=bow(J,s),r={P,N:P.length,LEN:32,closed:false,J};r.right=P.map((_,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)];return new V3(-(b.z-a.z),0,b.x-a.x).normalize()});
   strip([[-4,0,0],[4,0,1]],plain[J.host.rank],8,{max:1500,sink:.03*J.host.rank+.015},r);strip(edges,low,2,{max:900,sink:.1},r)}}}
 /* Leitplanken, wo es neben der Straße steil bergab geht */
 const out=samp(D,P[0].x+right[0].x*40,P[0].z+right[0].z*40)<0?1:-1; // Seite, die zum Meer zeigt
 const steel=frost(std(0xc3c8c8,{metalness:.75,roughness:.42,side:T.DoubleSide,envMapIntensity:.9}),'top');
-const fence=r=>{const{P,N,right}=r;r.rails=[-1,1].map(s=>{const steep=P.map((p,i)=>p.y>30&&p.y-ground(p.x+right[i].x*s*45,p.z+right[i].z*s*45)>2.2?1:0);return steep.map((_,i)=>{let n=0;for(let k=-12;k<=12;k++)n+=r.closed?steep[(i+k+N)%N]:steep[i+k]||0;return n>9&&!atJoint(P[i],38)})});
+const fence=function*(r){const{P,N,right}=r,rails=[];for(const s of[-1,1]){const steep=[];for(let i=0;i<N;i++){if(i%100===99)yield;const p=P[i];steep.push(p.y>30&&p.y-ground(p.x+right[i].x*s*45,p.z+right[i].z*s*45)>2.2?1:0)}rails.push(steep.map((_,i)=>{let n=0;for(let k=-12;k<=12;k++)n+=r.closed?steep[(i+k+N)%N]:steep[i+k]||0;return n>9&&!atJoint(P[i],38)}));yield}r.rails=rails;
  if(r.bridge){const off=P.map((p,i)=>i>8&&i<N-8&&p.y-ground(p.x,p.z)>1.6);r.deck=[off.indexOf(true)-2,off.lastIndexOf(true)+2];for(const l of r.rails)for(let i=r.deck[0]-4;i<=r.deck[1]+4;i++)l[i]=true}
- strip([-1,1].map(s=>{const o=s*4.85;return[[o,.42,0],[o+.05,.47,.2],[o,.56,.4],[o,.6,.5],[o+.05,.68,.7],[o,.74,1]]}),steel,4,{keep:(i,k)=>rail(r,i,k?1:-1),shadow:true,max:900},r)};
-for(const r of home){tarmac(r);fence(r)}
+ yield*stripG([-1,1].map(s=>{const o=s*4.85;return[[o,.42,0],[o+.05,.47,.2],[o,.56,.4],[o,.6,.5],[o+.05,.68,.7],[o,.74,1]]}),steel,4,{keep:(i,k)=>rail(r,i,k?1:-1),shadow:true,max:900},r)};
+for(const r of home){durch(tarmac(r));durch(fence(r))}
 /* Brücke: Fahrbahnkasten, Pfeiler und zwei Pylone mit Schrägseilen */
 for(const r of roads)if(r.bridge){const con=std(0xd9d6cc,{roughness:.9,side:T.DoubleSide}),keep=i=>i>=r.deck[0]&&i<r.deck[1],{P,right}=r,[i0,i1]=r.deck,parts=[],put=(g,i,o=0,y=0)=>parts.push(g.rotateY(Math.atan2(-right[i].z,right[i].x)).translate(P[i].x+right[i].x*o,P[i].y+y,P[i].z+right[i].z*o));
  for(const e of[[[-5.8,.03,0],[-4.02,.03,1]],[[4.02,.03,0],[5.8,.03,1]],[[-5.8,-1.5,0],[-5.8,.03,1]],[[5.8,.03,0],[5.8,-1.5,1]],[[5.8,-1.5,0],[-5.8,-1.5,1]]])strip(e,con,4,{keep,max:3500,sink:0,shadow:true},r);
@@ -2024,13 +2027,14 @@ for(const r of north)for(const q of r.cuts||[r])soon(q,()=>[()=>tarmac(q),()=>fe
 /* Schneewälle und Schneestangen an geräumten Passstraßen. bank: Höhe des Walls im Abstand o von der Straßenmitte */
 const WALL=[[5,0],[5.45,.5],[6.1,.78],[7.2,.6],[9.4,.0]],bank=(x,z,y,o)=>{const k=smooth(snowy(x,z,y),.25,.9);if(!k||o<5||o>9.4)return 0;let i=0;while(o>WALL[i+1][0])i++;const a=WALL[i],b=WALL[i+1];return k*(.65+.7*noise(x/9,z/9))*mix(a[1],b[1],(o-a[0])/(b[0]-a[0]))};
 const snowM=new T.MeshLambertMaterial({color:new T.Color(.80,.85,.92)});
-const banks=r=>{const{P,N,right}=r,cold=P.map(p=>snowy(p.x,p.z,p.y)>.25&&!atJoint(p,45)),poles=[];
- for(const s of[-1,1])for(let a=0;a<N-1;a+=200){const v=[],ix=[];for(let i=a;i<=Math.min(N-1,a+200);i++){const p=P[i],n=right[i],q=(i-a)*WALL.length;for(const[o]of WALL){const x=p.x+n.x*s*o,z=p.z+n.z*s*o;v.push(x,p.y-(o<5.2||o>9?.42:.24)+bank(x,z,p.y,o),z)}
+let stange=null; // Form und Material der Schneestangen, einmal für alle Pässe
+const banks=function*(r){const{P,N,right}=r,cold=P.map(p=>snowy(p.x,p.z,p.y)>.25&&!atJoint(p,45)),poles=[];
+ for(const s of[-1,1])for(let a=0;a<N-1;a+=200){yield;const v=[],ix=[];for(let i=a;i<=Math.min(N-1,a+200);i++){const p=P[i],n=right[i],q=(i-a)*WALL.length;for(const[o]of WALL){const x=p.x+n.x*s*o,z=p.z+n.z*s*o;v.push(x,p.y-(o<5.2||o>9?.42:.24)+bank(x,z,p.y,o),z)}
    if(i%9===0&&cold[i])poles.push({x:p.x+n.x*s*5.3,y:p.y-.3,z:p.z+n.z*s*5.3});
    if(i<Math.min(N-1,a+200)&&cold[i]&&cold[i+1])for(let k=0;k<WALL.length-1;k++){const b=q+k,c=b+WALL.length;s<0?ix.push(b,c,b+1,b+1,c,c+1):ix.push(b,b+1,c,b+1,c+1,c)}}
   if(!ix.length)continue;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();g.computeBoundingSphere();
   const q=new T.Mesh(g,snowM),b=g.boundingSphere;q.receiveShadow=true;S.add(q);watch(q,b.center.x,b.center.z,b.radius,900)}
- if(poles.length)place([[tint(new T.CylinderGeometry(.035,.045,2.9,6,6).translate(0,1.2,0),(x,y)=>Math.floor(y/.48)%2?'#1d1d1f':'#ff6a1a'),std(0xffffff,{vertexColors:true})]],poles,false,500,400)};
+ if(poles.length)place(stange??=[[tint(new T.CylinderGeometry(.035,.045,2.9,6,6).translate(0,1.2,0),(x,y)=>Math.floor(y/.48)%2?'#1d1d1f':'#ff6a1a'),std(0xffffff,{vertexColors:true})]],poles,false,500,400)};
 /* Felsen */
 let boulder;
 {const g=new T.IcosahedronGeometry(1,4),p=g.attributes.position,v=new V3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const n=.62+.75*fbm(v.x*1.3+v.y*2+5,v.z*1.3-v.y+5);v.multiplyScalar(n);v.y*=.8;p.setXYZ(i,v.x*1.15,v.y,v.z)}
@@ -3263,14 +3267,16 @@ const geroell=function*(g,r){const x0=g.gi*GROVE,z0=g.gj*GROVE,innen=(x,z)=>drau
    const y=ground(x,z);if(y<3.4||Math.abs(y-s.y)>14||snowy(x,z,y)>.6||!free(x,z,4)||paved(x,z)>.1)continue;L.kies.push({x,y:y-.05,z,k:.7+q*1.3,r:t*6.28,c:stoneTint(x,z).multiplyScalar(1.3)})}}}
  return legen(L,GROVE)};
 const plantGrove=function*(gi,gj){const r=dice(gi*7919+gj*104729),x0=gi*GROVE,z0=gj*GROVE,list=Object.fromEntries(Object.keys(kinds).map(k=>[k,[]])),rocks=[],extra={tower:[],bale:[]},g={gi,gj,x:x0+GROVE/2,z:z0+GROVE/2,wald:null,views:[]},marks=signs.filter(m=>Math.hypot(m.x-g.x,m.z-g.z)<m.r+GROVE);groves.set(gi+','+gj,g);
-const steht=platz(),B=60,N=GROVE/B,block=[];for(let j=0;j<N;j++){yield;for(let i=0;i<N;i++){const x=x0+(i+.5)*B,z=z0+(j+.5)*B;block.push({l:lands(x,z).map(e=>e.slice()),d:away(x,z),da:draussen(x,z)||samp(fremd,x,z)>0})}} // Landschaft und Straßenabstand grob vorab, das spart die meiste Rechnung
+let hn=null;const herdNah=()=>hn??=herd.filter(h=>h.hx>x0-5&&h.hx<x0+GROVE+5&&h.hz>z0-5&&h.hz<z0+GROVE+5); // nur die Tiere am Waldstück, nach jeder Pause neu
+ const steht=platz(),B=60,N=GROVE/B,block=[];for(let j=0;j<N;j++){yield;for(let i=0;i<N;i++){const x=x0+(i+.5)*B,z=z0+(j+.5)*B;block.push({l:lands(x,z).map(e=>e.slice()),d:away(x,z),da:draussen(x,z)||samp(fremd,x,z)>0})}} // Landschaft und Straßenabstand grob vorab, das spart die meiste Rechnung
  const riesen=block.some(b=>b.l.some(([l])=>l.riesig));let n=0,m=0;
- for(let gang=riesen?0:1;gang<2;gang++){const a=gang?RASTER:15;for(let zz=z0,reihe=0;zz<z0+GROVE;zz+=a*.87,reihe++)for(let xx=x0+(reihe&1)*a/2;xx<x0+GROVE;xx+=a){if(++m%900===0)yield;
+ for(let gang=riesen?0:1;gang<2;gang++){const a=gang?RASTER:15;for(let zz=z0,reihe=0;zz<z0+GROVE;zz+=a*.87,reihe++)for(let xx=x0+(reihe&1)*a/2;xx<x0+GROVE;xx+=a){if(++m%900===0){yield;hn=null}
   const x=clamp(xx+(r()-.5)*a*.8,x0,x0+GROVE-.01),z=clamp(zz+(r()-.5)*a*.8,z0,z0+GROVE-.01),b=block[Math.floor((z-z0)/B)*N+Math.floor((x-x0)/B)];if(!b.da||r()>fernab(b.d-B*.5))continue;
   let q=r(),l=b.l[0][0];for(const[e,w]of b.l){l=e;if((q-=w)<0)break}if(!gang&&!l.riesig)continue;
-  const h=Math.max(hain(x,z,l,1-smooth(b.d,50,120)),l.dicht||0),kern=kern_,v=village(x,z);if(!gang&&kern<.12&&r()>.2||r()>(v?.03:h*dichte(l)))continue;if(++n%50===0)yield;
+  const h=Math.max(hain(x,z,l,1-smooth(b.d,50,120)),l.dicht||0),kern=kern_;if(!gang&&kern<.12&&r()>.2)continue;const q0=r(),hd=h*dichte(l);if(q0>hd&&q0>.03)continue;const v=village(x,z);if(q0>(v?.03:hd))continue; // village erst fragen, wenn der Wurf es braucht
+  if(++n%50===0){yield;hn=null}
   if(!draussen(x,z)&&samp(fremd,x,z)<=.5)continue;const y=ground(x,z);if(y<3.4||!l.dicht&&r()>baumgrenze(x,z,y)||l.dicht&&y>=730||marks.some(m=>Math.hypot(m.x-x,m.z-z)<m.r)||mainstadt&&mainstadt.built(x,z,6))continue;
-  const w=away(x,z);if(w<12.5||r()>waldsaum(x,z,w,l.natur.wald)||Math.abs(ground(x+6,z)-y)>4.6||v&&!free(x,z,9)||herd.some(h=>Math.abs(h.hx-x)<4&&Math.abs(h.hz-z)<4))continue;
+  const w=away(x,z);if(w<12.5||r()>waldsaum(x,z,w,l.natur.wald)||Math.abs(ground(x+6,z)-y)>4.6||v&&!free(x,z,9)||herdNah().some(h=>Math.abs(h.hx-x)<4&&Math.abs(h.hz-z)<4))continue;
   const s={x,y:y-.25,z,r:r()*6,k:1,c:new T.Color().setHSL(.2+r()*.07,.25,.82+r()*.16)},kind=pflanze(l,x,z,v?.6:h,kern,r,s);
   if(!gang){if(kind!=='fir'&&kind!=='leaf')continue;s.k=clamp((w-5)/3.3,1,(1+(l.riesig-1)*(.45+.55*r()))*(.8+.35*s.alter));s.f=4}
   const p=kind==='bush'?.9:kind==='cypress'?1.3:2*s.k;if(!steht.frei(x,z,p))continue;steht.belege(x,z,p);list[kind].push(s)}}
@@ -3278,14 +3284,15 @@ const steht=platz(),B=60,N=GROVE/B,block=[];for(let j=0;j<N;j++){yield;for(let i
   if(!draussen(x,z)&&samp(fremd,x,z)<=.5)continue;const y=ground(x,z);if(y<3.4||marks.some(m=>Math.hypot(m.x-x,m.z-z)<m.r)||mainstadt&&mainstadt.built(x,z,6)||!steht.frei(x,z,1.5))continue;const v=village(x,z),l=landAt(x,z,r());
   if(k<.012&&away(x,z)>12&&(!v||free(x,z,6)))rocks.push({x,y:y-.25,z,r:a*6,k:.5+a*2.4,c:stoneTint(x,z)});else if(!v)decor(l,x,z,y,k,a,extra)}
  yield;const weg=()=>groves.get(gi+','+gj)!==g;if(weg())return;const p=pflanzung(list);if(p){p.north=true;if(!tiles.still&&wild_<=0){p.far.position.y=-18;p.far.updateMatrixWorld(true);jung.add(p)}p.trees=Object.values(list).flat();g.wald=p;yield;if(weg())return;p.trees.forEach(root)} // schon weggeräumt, während es noch wuchs? Dann bleibt nichts liegen
- const schutt=yield*geroell(g,dice(gi*6151+gj*98317));if(weg())return;bag=g.views;for(const a of schutt)place(...a);if(rocks.length)place(rocks.length%3?brocken.fels.block:boulder,rocks,true,1100,900);for(const n in extra)if(extra[n].length)!props[n]?place(deko().teile[n],extra[n],true,deko().sicht[n],300):place(props[n],extra[n],true,n==='tower'?3200:700,900);bag=null};
+ const schutt=yield*geroell(g,dice(gi*6151+gj*98317));if(weg())return;bag=g.views;try{for(const a of schutt)place(...a);if(rocks.length)place(rocks.length%3?brocken.fels.block:boulder,rocks,true,1100,900);for(const n in extra)if(extra[n].length)!props[n]?place(deko().teile[n],extra[n],true,deko().sicht[n],300):place(props[n],extra[n],true,n==='tower'?3200:700,900)}finally{bag=null}};
 const uproot=g=>{if(g.wald){const p=g.wald;wald.patches.splice(wald.patches.indexOf(p),1);S.remove(p.far);jung.delete(p);leistung.frei(p.far.geometry);p.far.dispose();for(const t of p.trees)woods.delete(woodKey(t))}for(const v of g.views){views.splice(views.indexOf(v),1);S.remove(v.o);v.o.dispose()}};
 let jobs=[],grove=null; // grove: das Waldstück, das gerade entsteht, in kleinen Schritten
 const gapTo=(v,a,len)=>Math.max(0,a-v,v-a-len);
 /* Straßenstücke mit Leitplanken, Pfosten und Herden. Sie entstehen weiter weg als WIDE, damit Bäume den Herden ausweichen */
 const raised=[],build=function*(q){const at=later.indexOf(q);if(at<0)return;later.splice(at,1);const far=!!q.r.whole;if(far){q.views=[];q.herd=[];raised.push(q)}
-  const run=f=>{const n=herd.length;bag=far?q.views:null;const more=f();bag=null;if(far)q.herd.push(...herd.slice(n));return more};for(const f of run(q.f)||[]){yield;run(f)}},
- raise=e=>{if(grove)return;let m=1/0,b=null;for(const q of later)if(!q.r.whole){const d=reach(q.r,e);if(d<m){m=d;b=q}}if(b)grove=build(b)}, // auf der Startseite ist Zeit für alles im Nordland
+  const run=f=>{const n=herd.length;bag=far?q.views:null;try{return f()}finally{bag=null;if(far)q.herd.push(...herd.slice(n))}}; // bag bleibt nie über ein yield offen
+  for(const f of run(q.f)||[]){yield;const g=run(f);if(typeof g?.next==='function')while(!run(()=>g.next()).done)yield}}, // ein Schritt kann selbst ein Erzeuger sein
+ raise=e=>{if(grove)return;let m=1/0,b=null;for(const q of later)if(!q.r.whole){const d=reach(q.r,e);if(d<m){m=d;b=q}}if(b){was=null;grove=build(b)}}, // auf der Startseite ist Zeit für alles im Nordland
  fold=e=>{for(let i=raised.length;i--;){const q=raised[i];if(within(q.r,e,NIGH+1600)<NIGH+1600)continue;raised.splice(i,1); // räumt ein Stück der weiten Welt samt Herden weg, es entsteht beim nächsten Besuch neu
   const gone=new Set(q.views),beasts=new Set(q.herd);for(const v of q.views){S.remove(v.o);v.o.isInstancedMesh?v.o.dispose():v.o.geometry.dispose()}for(const h of q.herd){S.remove(h.g);h.g.traverse(o=>o.skeleton?.dispose())} // sonst bleibt je Tier eine Knochentextur in der Grafikkarte
   let k=0;for(const v of views)if(!gone.has(v))views[k++]=v;views.length=k;k=0;for(const h of herd)if(!beasts.has(h))herd[k++]=h;herd.length=k;later.push({r:q.r,f:q.f,sofort:q.sofort,erst:q.erst})}};
@@ -3294,16 +3301,17 @@ const stream=(e,jump)=>{jobs=[];snowNear(e);
  for(const l of fields.values()){if(!l.on)continue;const d=Math.hypot(gapTo(e.x,l.x0,LOT),gapTo(e.z,l.z0,LOT));if(d>WIDE+LOT){l.far=bare(l.far);l.on=false}
   if(l.h&&d>FINE+LOT){depth(l,false);l.close=bare(l.close);l.h=null;if(l.far)l.far.visible=true}else if(l.close)tiles.level(l.close,d)}
  for(let j=Math.floor((e.z-WIDE)/LOT);j<=(e.z+WIDE)/LOT;j++)for(let i=Math.floor((e.x-WIDE)/LOT);i<=(e.x+WIDE)/LOT;i++){if(j>-7&&j<6&&i>-7&&i<12)continue; // hier liegt das feste Raster der Hauptinsel
-  const d=Math.hypot(gapTo(e.x,i*LOT,LOT),gapTo(e.z,j*LOT,LOT));if(d>WIDE)continue;const l=lot(i,j);
-  if(!l.on)jobs.push([d*.3,()=>rough(l),1]);if(d<FINE&&!l.h)jobs.push([d,()=>{if(!l.sea&&!l.h)grove=naeher(l,d)},d<700])}
+  const d=Math.hypot(gapTo(e.x,i*LOT,LOT),gapTo(e.z,j*LOT,LOT));if(d>WIDE)continue;const l=lot(i,j);if(l.kaputt)continue;
+  if(!l.on)jobs.push([d*.3,()=>rough(l),1,l]);if(d<FINE&&!l.h)jobs.push([d,()=>{if(!l.sea&&!l.h)grove=naeher(l,d)},d<700,l])}
  for(const[k,g]of groves)if(Math.hypot(gapTo(e.x,g.gi*GROVE,GROVE),gapTo(e.z,g.gj*GROVE,GROVE))>BUSCH+500){uproot(g);groves.delete(k)}
  for(let j=Math.floor((e.z-BUSCH)/GROVE);j<=(e.z+BUSCH)/GROVE;j++)for(let i=Math.floor((e.x-BUSCH)/GROVE);i<=(e.x+BUSCH)/GROVE;i++){if(j>-4&&j<3&&i>-4&&i<6&&!welt9.has(i+','+j))continue;const k=i+','+j,d=Math.hypot(gapTo(e.x,i*GROVE,GROVE),gapTo(e.z,j*GROVE,GROVE));if(d<BUSCH&&!groves.has(k))jobs.push([d+400,()=>{grove=plantGrove(i,j)},d<500])}
  for(const c of[haven,mainstadt])if(c&&!c.begun){const d=Math.hypot(c.x-e.x,c.z-e.z)-300,r=c===mainstadt?3600:2300;if(d<r)jobs.push([d+200,()=>{grove=c.build()},d<500])}
  for(const q of later){const d=within(q.r,e,NIGH);if(d<(q.erst||NIGH))jobs.push([q.erst?d+300:d-1000,()=>{grove=build(q)},d<q.sofort])}
- jobs.sort((a,b)=>a[0]-b[0]);if(jump){const now=jobs.filter(q=>q[2]);jobs=jobs.filter(q=>!q[2]);while(grove||now.length)step(now)}};
-const step=list=>{if(!grove)list.shift()[1]();else if(grove.next().done)grove=null};
-let last_=0,bau_=0; // last_: Rechenzeit je Bild ohne den Bau der Landschaft, geglättet. bau_: Zeit für den Bau im letzten Bild
-const toil=ms=>{const t=performance.now();while((grove||jobs.length)&&performance.now()-t<ms)step(jobs);bau_=performance.now()-t}; // je Bild nur ein paar Millisekunden Arbeit
+ jobs.sort((a,b)=>a[0]-b[0]);if(jump){const now=jobs.filter(q=>q[2]);jobs=jobs.filter(q=>!q[2]);const t=performance.now();while(grove||now.length)step(now);sofort_+=performance.now()-t}};
+let was=null; // das Feld, an dem gerade gebaut wird: scheitert es, wird es nicht wieder versucht
+const step=list=>{try{if(!grove){const j=list.shift();was=j[3];j[1]()}else if(grove.next().done)grove=null}catch(e){grove=null;if(was)was.kaputt=true;leistung.notiere('Bau',e)}}; // ein Fehler verwirft nur diesen Bau, das Bild wird weiter gezeichnet
+let last_=0,bau_=0,sofort_=0; // last_: Rechenzeit je Bild ohne den Bau der Landschaft, geglättet. bau_: Zeit für den Bau im letzten Bild. sofort_: was nach einem Sprung sofort entstand
+const toil=ms=>{const t=performance.now();while((grove||jobs.length)&&performance.now()-t<ms)step(jobs);bau_=performance.now()-t+sofort_;sofort_=0}; // je Bild nur ein paar Millisekunden Arbeit
 
 /* Was hinter Hügeln liegt, wird nicht gezeichnet, siehe sicht.js. hoehe liest das Gelände so, wie es gerade gezeichnet ist */
 // r: Abstand. In der Ferne lässt der Boden Punkte aus (LOD: jeder zweite, jeder fünfte) und schneidet Grate ab, dort zählt die niedrigste Fassung, die es sein kann
@@ -3595,7 +3603,7 @@ let prev=0,due=0,sick=0,dark=false;const loop=t=>{if(!self.__hold)requestAnimati
  if(dark||t<due-2)return;cap=Fein.fps===30||(paused||lobby)&&!drag&&!probe&&!jubel?30:60;due=Math.max(due,t-1000/cap)+1000/cap; // schnelle Bildschirme lassen Bilder aus
  const raw=(t-prev)/1000||0,dt=Math.min(.1,raw),a=performance.now();prev=t;leistung.ablesen();
  try{if(probe)film(dt);else tick(dt);if(garage){develop();laden.zeichne(me.g)}else leistung.messen(()=>R.render(S,C));sick=0}catch(e){leistung.notiere('Bild',e);if(!sick++)console.error(e);if(sick===30){setPause(true);keepRide();say('Da stimmt etwas nicht. Deine Fahrt ist gespeichert, bitte lade die Seite neu.',20000)}}
- const js=performance.now()-a;last_+=(js-bau_-last_)*.1;leistung.sammle(raw,js);if(!garage)leistung.bild(raw,js,cap,!paused&&!lobby)};
+ const js=performance.now()-a;last_+=(js-bau_-last_)*.1;bau_=0;leistung.sammle(raw,js);if(!garage)leistung.bild(raw,js,cap,!paused&&!lobby)};
 /* Handys nehmen einer App im Hintergrund manchmal die Grafikkarte weg. Die Fahrt hält dann an, und was nur auf der Karte lag, wird neu gemalt */
 leistung.schutz(R,{verloren(){self.ressourcen.verloren();dark=true;setPause(true);keepRide();say('Das Gerät hat die Grafik kurz abgeschaltet. Einen Moment …',12000)},
  neu:[()=>{sun.shadow.map?.dispose();sun.shadow.map=null},portray,()=>paintSky(true),()=>laden?.neu(),()=>pics.clear()],vor:()=>self.ressourcen.holen(),zurueck(){self.ressourcen.zurueck();dark=false;prev=due=0;if(!lobby)say('Die Grafik ist wieder da. Weiter geht es im Pausenmenü.',6000)},
