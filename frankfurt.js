@@ -161,9 +161,9 @@ else{g.fillStyle='#d9cfbd';g.fillRect(x-8,y-9,68,94);g.fillStyle='#fdfbf5';g.fil
    [[.07,.41,v],[.59,.93,(v+1+(W(22)*3|0))%4]].forEach(([p,q,i])=>{quad(a,b,n,p,q,.15,y0+.55,y0+2.75,FENSTER[i]);if(front){const e=.1/l;for(const t of[p-e,q])leiste(a,b,n,t,t+e,.12,.3,y0+.55,y0+2.85,'#d8d0c0',11);leiste(a,b,n,p,q,.12,.28,y0+2.75,y0+2.85,'#d8d0c0',11)}leiste(a,b,n,p,q,.12,.25,y0+.43,y0+.55,'#eae0cc')});const w=.75/l;quad(a,b,n,.5-w,.5+w,.15,y0,y0+2.75,tuer);const z=Math.min(.3,1.25/l);quad(a,b,n,.5-z,.5+z,.25,y0+3.12,y0+3.43,SCHILD[W(24)*6|0]);leiste(a,b,n,.05,.95,.12,1.5,y0+2.95,y0+3.08,M);leiste(a,b,n,.1,.9,.12,.24,y0+3.1,y0+3.45,M)}
   else{const w=.65/l;quad(a,b,n,.5-w,.5+w,.08,y0,y0+2.5,tuer)}};
  const sims=(a,b,n,t0,t1,o,y0,y1,c)=>{const q=(t,e,y)=>[a[0]+(b[0]-a[0])*t+n[0]*e,y,a[1]+(b[1]-a[1])*t+n[1]*e];eck(8,[q(t0,o,y0),q(t1,o,y0),q(t1,o,y1),q(t0,o,y1)],c)};
- // Balkongeländer: Handlauf und Stäbe statt einer geschlossenen Platte
+ // Balkongeländer: Handlauf und Stäbe statt einer geschlossenen Platte. Jeder dritte Stab steht immer, die übrigen ab Grafikstufe 2 in der Nähe
  const gelaender=(a,b,n,t0,t1,y,l)=>{const q=(t,o,h)=>[a[0]+(b[0]-a[0])*t+n[0]*o,h,a[1]+(b[1]-a[1])*t+n[1]*o],c='#3c444a',d=.035/l;
-  leiste(a,b,n,t0,t1,1.07,1.15,y+.88,y+.96,c);for(let i=0;i<=6;i++){const t=t0+(t1-t0)*i/6;eck(6,[q(t-d,1.11,y),q(t+d,1.11,y),q(t+d,1.11,y+.9),q(t-d,1.11,y+.9)],c)}for(const t of[t0,t1])eck(6,[q(t,.12,y+.88),q(t,1.1,y+.88),q(t,1.1,y+.96),q(t,.12,y+.96)],c)};
+  eck(6,[q(t0,1.11,y+.88),q(t1,1.11,y+.88),q(t1,1.11,y+.96),q(t0,1.11,y+.96)],c);for(let i=0;i<=6;i++){const t=t0+(t1-t0)*i/6;eck(i%3?8:6,[q(t-d,1.11,y),q(t+d,1.11,y),q(t+d,1.11,y+.9),q(t-d,1.11,y+.9)],c)}for(const t of[t0,t1])eck(6,[q(t,.12,y+.88),q(t,1.1,y+.88),q(t,1.1,y+.96),q(t,.12,y+.96)],c)};
  const flach=(P,y,c)=>{for(let i=1;i<P.length-1;i++){const t=[P[0],P[i],P[i+1]].map(q=>[q[0],y,q[1]]);eck(5,[t[0],t[2],t[1]],c)}};
  let n=0;for(const B of blocks){if(++n%3===0)yield;const{P,B:R,Q,old,v}=B,rand=(k,z)=>k<0&&(v!==3&&v!==4||z>-6702); // rand: Kante an einer befahrenen Straße
   for(const k of new Set(R.map(e=>e[2]))){const s=seite(R,k),q=Q&&seite(Q,k);if(!s)continue;const[a,b]=s,l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<5)continue;const nx=(b[1]-a[1])/l,nz=-(b[0]-a[0])/l,tief=old?9:12;
