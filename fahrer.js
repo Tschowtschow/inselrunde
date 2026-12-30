@@ -460,6 +460,8 @@ const buildBike=(b,{accent,jersey,frame,hy,k,o,J,A})=>{ // alles in den Maßen f
   put(new T.CylinderGeometry(.027,.027,.075,14).rotateZ(ax),paintF,0,.28,0);put(ball(.023*fr,.012,.023*fr,10),car,0,seatY+.002,-.17);
   if(aero)tube(.016,car,0,seatY-.02,-.168,0,hy-.05,-.215,.7,1.9);else tube(.013,thin?chr:car,0,seatY-.02,-.168,0,hy-.05,-.215);
   const hinten=o.akzent?car:paintF;for(const s of[-1,1]){tube(.011,hinten,s*.03,.29,-.02,s*.055,.34,-.5);tube(.009,hinten,s*.015,aero?.6:seatY-.06,aero?-.115:-.155,s*.055,.34,-.5);put(pipe([[s*.02,.775,.386],[s*.047,.72,.402],[s*.055,.52,.45],[s*.055,.34,.52]],t=>.0165-.006*t,14,10),o.akzent?car:paintF)}
+  if(!(o.wheel==='scheibe'||fr>1)){const oben=aero?.6:seatY-.06,vz=aero?-.115:-.155,f=.37/Math.hypot(oben-.34,vz+.5),y=.34+(oben-.34)*f,z=-.5+(vz+.5)*f,halb=.055-.04*f,w=Math.atan2(vz+.5,oben-.34); // Bremse an den Sitzstreben, knapp über dem Reifen
+   const teil=(g,m,dy,dz)=>put(g.translate(0,dy,dz).rotateX(w),m,0,y,z);teil(new T.BoxGeometry(halb*2+.012,.014,.016),car,0,0);for(const s of[-1,1]){teil(new T.BoxGeometry(.008,.052,.012).translate(s*.022,0,0),{c:0x6b7278,f:[.35,.7,.9]},-.022,-.012);teil(new T.BoxGeometry(.007,.012,.028).translate(s*.019,0,0),{c:0x101214,f:PLUM},-.046,-.012)}}
   if(o.akzent){flat(.0283,1.76,0,.28,0,0,.41,.101);tube(.0285,car,0,.735,.388,0,.775,.3895)}}
   if(o.schrift){const[text,farbe]=o.schrift,map=tex(paint(512,64,(g,w,h)=>{g.clearRect(0,0,w,h);g.font='800 italic 52px "Saira Semi Condensed","Arial Narrow",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle=farbe;g.fillText(text,w/2,h/2+2,w-8)}));map.userData.own=true; // Schriftzug längs auf dem Unterrohr, auf beiden Seiten lesbar
    map.wrapS=map.wrapT=T.ClampToEdgeWrapping;for(const s of[-1,1]){const q=new T.Mesh(new T.PlaneGeometry(.4,.05),std(0xffffff,{map:s>0?map:map.clone(),transparent:true,alphaTest:.3,roughness:.4}));q.material.map.userData.own=true;q.rotation.set(0,s*ax,0);q.rotateZ(s*-.908);q.position.set(s*(.027*fr+.0025),.545,.206);b.add(q)}}
@@ -474,7 +476,10 @@ const buildBike=(b,{accent,jersey,frame,hy,k,o,J,A})=>{ // alles in den Maßen f
    put(pipe([[s*.211,.985,.606],[s*.212,.955,.625],[s*.214,.915,.62],[s*.217,.875,.602]],t=>.0062+.0022*gauss(t,.5,.35),10,7),{c:0x3a4046,f:[.3,.6,1]})}
   // Antrieb
   put(new T.TorusGeometry(.085,.006,6,36).rotateY(ax),metall,.045,.28,0);put(new T.TorusGeometry(.066,.004,5,30).rotateY(ax),metall,.04,.28,0);for(let i=0;i<4;i++)put(new T.CylinderGeometry(.005,.008,.075,6).translate(0,.042,0).rotateX(i*ax+.4),{c:0x2a2e33,f:[.3,.6,1]},.045,.28,0);
-  for(const[r,x]of[[.05,.034],[.04,.042],[.03,.05]])put(new T.CylinderGeometry(r,r,.005,22).rotateZ(ax),metall,x,.34,-.5);tube(.004,rub,.047,.365,0,.045,.382,-.5);tube(.004,rub,.047,.195,0,.047,.24,-.48);put(pipe([[.055,.33,-.5],[.056,.285,-.505],[.05,.235,-.48]],.007,6,6),car);
+  [.057,.049,.042,.035,.028].forEach((r,i)=>put(new T.CylinderGeometry(r,r,.0038,22).rotateZ(ax),metall,.03+i*.006,.34,-.5));
+  // Kette flach: schmal zur Seite, hoch von der Seite gesehen. Schaltwerk mit zwei Röllchen
+  const kette={c:0x2b3035,f:[.35,.7,.8]};tube(.004,kette,.046,.366,0,.046,.383,-.5,.5,1.7);tube(.004,kette,.047,.194,0,.048,.213,-.482,.5,1.7);
+  put(pipe([[.057,.33,-.5],[.061,.29,-.508],[.057,.232,-.482]],.007,6,6),car);for(const[r,y,z]of[[.017,.283,-.507],[.019,.232,-.482]])put(new T.CylinderGeometry(r,r,.007,10).rotateZ(ax),{c:0x454b51,f:[.45,.5,.7]},.049,y,z);
   // Flaschen im Halter
   let flasche=null,flascheG=null; // Punkte der vorderen Flasche, damit sie beim Trinken aus dem Halter verschwinden kann
   if(o.flasche!=='ohne'){const th=o.flasche==='thermo',bottle=(c,cap,y,z,rot)=>{const m=new T.Matrix4().makeRotationX(rot).setPosition(0,y,z),L=(p,q)=>X.put(new T.LatheGeometry(p.map(p=>new T.Vector2(...p)),16),q,m);const n0=X.punkte;L([[0,-.088],[.033,-.088],[.0355,-.082],[.0355,.0],[.032,.008],[.032,.022],[.0355,.03],[.0355,.05],[.03,.064]],c);L([[.031,.062],[.024,.074],[.011,.08],[.011,.098],[0,.1]],cap);flasche??=[n0,X.punkte];for(const y of[-.05,.015])X.put(new T.TorusGeometry(.0365,.0035,5,18).rotateX(ax).translate(0,y,0),car,m)};
