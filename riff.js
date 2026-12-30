@@ -31,7 +31,7 @@ float fleck(vec3 p){return sin(p.x+1.7*sin(p.z*.7+p.y))*sin(p.y*1.1+1.3*sin(p.x*
 float hoehe=0.,scharf=0.;{vec3 p=vO,c=diffuseColor.rgb;float px=length(fwidth(p)),a=floor(vA.x+.5),sp=clamp(vA.y,0.,1.);${bild}
 c=mix(c,c*.35+vec3(.62,.6,.56),sp);${LICHT}c+=c*li*1.1;diffuseColor.rgb=c;}`)
  .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-if(scharf>0.){vec3 dx=dFdx(vViewPosition),dy=dFdy(vViewPosition),r1=cross(dy,normal),r2=cross(normal,dx);float det=dot(dx,r1);det*=float(gl_FrontFacing)*2.-1.;vec3 gr=sign(det)*(dFdx(hoehe)*r1+dFdy(hoehe)*r2);normal=normalize(abs(det)*normal+gr*scharf);}`)};return m};
+if(scharf>0.){vec3 dx=dFdx(vViewPosition),dy=dFdy(vViewPosition),r1=cross(dy,normal),r2=cross(normal,dx);float det=dot(dx,r1);det*=float(gl_FrontFacing)*2.-1.;vec3 gr=sign(det)*(dFdx(hoehe)*r1+dFdy(hoehe)*r2);normal=normalize(abs(det)*normal+gr*scharf);}${o.licht||''}`)};return m};
 /* Rillen und Poren werden mit der Entfernung flacher, sonst flimmern sie. px: Größe eines Bildpunkts am Teil */
 const stein=haut('stein','',`
 if(a==2.){vec3 q=p*15.;q+=1.5*sin(q.yzx*.55+vec3(.3,1.7,2.9));q+=.9*sin(q.zxy*.9+vec3(1.,.2,2.));float w=sin(q.x+q.y*.6-q.z*.8),k=1.-smoothstep(.015,.055,px);hoehe=smoothstep(-.55,.35,w)*.03;scharf=k;c*=mix(.85,.42+.72*smoothstep(-.5,.3,w),k);}
@@ -52,8 +52,10 @@ const netzbild=()=>{const N=256,c=document.createElement('canvas');c.width=c.hei
 let W=null;const weich=()=>W??=haut('weich',`float h=max(0.,transformed.y),ar=floor(uv.x+.5),w=ar==1.?h*.085:ar==2.?h*h*.16:ar==3.?max(0.,h-.45)*.34:h*.035,f=ar==3.?1.7:ar==2.?1.3:.9;
 transformed.x+=sin(t*f+h*.55+wo.x+(ar==3.?position.z*3.:0.))*w;transformed.z+=cos(t*f*.8+h*.45+wo.y+(ar==3.?position.x*3.:0.))*w*.75;`,`
 if(vA.x>9.){vec2 u=vec2(vA.x-10.,vA.y);sp=0.;if(vA.x<11.5){float n=texture2D(netzbild,u).r*(1.+min(1.6,length(fwidth(u))*40.));if(n<.3)discard;c*=.55+.6*length(u-vec2(.5,0.));}}
-else if(a==1.){c*=.72+.5*smoothstep(.0,.35,abs(vA.y-.5));sp=0.;c*=.92+.12*sin(p.y*7.+p.x*9.);c+=vec3(.05,.06,0.)*smoothstep(3.,9.,p.y);}
-else if(a==2.){c*=.45+.75*sp;sp=0.;}`,{bild:netzbild()});
+else if(a==1.){float sz=smoothstep(.86,1.08,vColor.r),hoch=smoothstep(0.,7.,p.y);c*=.86+.44*smoothstep(.0,.35,abs(vA.y-.5));sp=0.;c*=.94+.1*sin(p.y*7.+p.x*9.);c=mix(c,c*vec3(1.4,1.3,.85),max(sz,hoch*.35));totalEmissiveRadiance+=c*(.05+.06*hoch+.08*sz);}
+else if(a==2.){c*=.52+.82*sp;totalEmissiveRadiance+=c*.07*sp;sp=0.;}`,{bild:netzbild(),
+ // Durchscheinen: Blätter nehmen das Licht von oben auch auf der Rückseite, sonst stehen sie schwarz gegen die helle Fläche
+ licht:'{float ar=floor(vA.x+.5);if(ar<2.5)normal=normalize(mix(normal,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz),.4));}'});
 
 /* ================= Formen ================= */
 const FORMEN={
