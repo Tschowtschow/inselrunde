@@ -91,7 +91,8 @@ else{g.fillStyle='#d9cfbd';g.fillRect(x-8,y-9,68,94);g.fillStyle='#fdfbf5';g.fil
  mats.push(licht([tafel(['#e8ecee','#e8dcc0','#c8443c','#cfe4e8']),tafel(['#e8f4ff','#ffc860','#ff2a20','#58e0d8'])],{roughness:.7}));const KACHEL=[[26,28],[12,12.6],[9.6,11.6]];
  /* Gehwegplatten mit hellem Bordsteinrand links */
  const belag=tex(paint(256,256,g=>{for(let j=0;j<4;j++)for(let i=0;i<4;i++){const q=wuerfel(i,j,31);g.fillStyle=`hsl(34 ${9+q*5}% ${62+q*6}%)`;g.fillRect(24+i*58+(j%2)*29,j*64,58,64);if(j%2&&i===3)g.fillRect(24,j*64,29,64);g.fillStyle='rgba(90,80,65,.35)';g.fillRect(24+i*58+(j%2)*29,j*64,2,64);g.fillRect(24,j*64,232,2)}g.fillStyle='#e6e2da';g.fillRect(0,0,24,256);g.fillStyle='rgba(70,62,52,.45)';g.fillRect(22,0,3,256);for(let j=0;j<4;j++)g.fillRect(0,j*64,24,2)}));mats.push(std(0xffffff,{map:belag,roughness:.95,side:T.DoubleSide}));
- const feld=(x,z)=>Math.floor(x/420)+','+(z>MZ?1:z>-6440?0:-1),heaps=new Map(),put=(k,g,fern)=>{g=g.index?g.toNonIndexed():g;const b=(g.computeBoundingBox(),g.boundingBox),key=k===8?'d'+Math.floor((b.min.x+b.max.x)/520)+','+Math.floor((b.min.z+b.max.z)/520):typeof fern==='string'?fern:fern?'fern':feld((b.min.x+b.max.x)/2,(b.min.z+b.max.z)/2);if(!heaps.has(key))heaps.set(key,mats.map(()=>[]));heaps.get(key)[k].push(g)};
+ const zelle=(x,z,g)=>Math.floor(x/g)+','+Math.floor(z/g),klein=(x,z)=>'d'+zelle(x,z,220), // Feinteile in kleinen Kacheln, damit die kurze Sicht auch greift
+ feld=(x,z)=>Math.floor(x/420)+','+(z>MZ?1:z>-6440?0:-1),heaps=new Map(),put=(k,g,fern)=>{g=g.index?g.toNonIndexed():g;const b=(g.computeBoundingBox(),g.boundingBox),key=k===8?klein((b.min.x+b.max.x)/2,(b.min.z+b.max.z)/2):typeof fern==='string'?fern:fern?'fern':feld((b.min.x+b.max.x)/2,(b.min.z+b.max.z)/2);if(!heaps.has(key))heaps.set(key,mats.map(()=>[]));heaps.get(key)[k].push(g)};
  // Wände bekommen die Textur nach ihrer wahren Größe: u läuft um den Körper, v nach oben
  const haut=(g,k,y0=Y,[fu,fv,ou,ov]=[1,1,0,0])=>{g=g.index?g.toNonIndexed():g;const p=g.attributes.position,n=g.attributes.normal,u=new Float32Array(p.count*2),[a,b]=KACHEL[k];for(let i=0;i<p.count;i++){const q=Math.abs(n.getY(i))>.7;u[i*2]=q?.01:(Math.abs(n.getX(i))>Math.abs(n.getZ(i))?p.getZ(i):p.getX(i))/a*fu+ou/8;u[i*2+1]=q?.005:(p.getY(i)-y0)/b*fv+ov/8}g.setAttribute('uv',new T.BufferAttribute(u,2));return g};
  const kiste=(w,h,t,x,y,z)=>new T.BoxGeometry(w,h,t).translate(x,y+h/2,z),stab=(a,b,h,x,y,z,n=16)=>new T.CylinderGeometry(a,b,h,n).translate(x,y+h/2,z);
@@ -102,7 +103,9 @@ else{g.fillStyle='#d9cfbd';g.fillRect(x-8,y-9,68,94);g.fillStyle='#fdfbf5';g.fil
  /* Hochhäuser. Lisenen, dunkle Technikgeschosse, Dachaufbauten und eine verglaste Halle am Fuß geben jedem Turm Gliederung, alles in den fernen Netzen */
  const bau=(q,c)=>put(3,tint(q,c),'turm'),TECHNIK='#4c5a66';
  const geschoss=(cx,cz,w,t,y)=>bau(kiste(w+.5,3.2,t+.5,cx,y,cz),TECHNIK);
- const lisenen=(cx,cz,w,t,y0,y1,c,abst=8)=>{const nx=Math.max(1,Math.round(w/abst)),nz=Math.max(1,Math.round(t/abst));for(let i=0;i<=nx;i++)for(const e of[-1,1])bau(kiste(.7,y1-y0,.5,cx-w/2+i*w/nx,y0,cz+e*(t/2+.1)),c);for(let i=1;i<nz;i++)for(const e of[-1,1])bau(kiste(.5,y1-y0,.7,cx+e*(w/2+.1),y0,cz-t/2+i*t/nz),c)};
+ // Lisenen ohne Rückseite, Deckel und Boden: die sieht man an der Wand nie
+ const rippe=(q,...f)=>{const a=q.index.array;q.setIndex(f.flatMap(i=>Array.from(a.slice(i*6,i*6+6))));return q};
+ const lisenen=(cx,cz,w,t,y0,y1,c,abst=8)=>{const nx=Math.max(1,Math.round(w/abst)),nz=Math.max(1,Math.round(t/abst));for(let i=0;i<=nx;i++)for(const e of[-1,1])bau(rippe(kiste(.7,y1-y0,.5,cx-w/2+i*w/nx,y0,cz+e*(t/2+.1)),0,1,e>0?4:5),c);for(let i=1;i<nz;i++)for(const e of[-1,1])bau(rippe(kiste(.5,y1-y0,.7,cx+e*(w/2+.1),y0,cz-t/2+i*t/nz),4,5,e>0?0:1),c)};
  const rundum=(cx,cz,r,y0,y1,c,n)=>{for(let i=0;i<n;i++){const a=(i+.5)*2*PI/n;bau(kiste(.7,y1-y0,.7,cx+Math.cos(a)*r,y0,cz+Math.sin(a)*r),c)}};
  const leucht=(q,i)=>{const u=q.attributes.uv;for(let j=0;j<u.count;j++)u.setXY(j,(i+.5)/4,.5);put(9,tint(q,'#ffffff'),'turm')},warn=(x,y,z)=>leucht(kiste(1.4,1.4,1.4,x,y,z),2);
  const kranz=(cx,cz,w,t,y,i)=>{for(const e of[-1,1]){leucht(kiste(w+1.2,.9,.5,cx,y,cz+e*(t/2+.4)),i);leucht(kiste(.5,.9,t+.3,cx+e*(w/2+.4),y,cz),i)}};
@@ -124,7 +127,7 @@ else{g.fillStyle='#d9cfbd';g.fillRect(x-8,y-9,68,94);g.fillStyle='#fdfbf5';g.fil
  /* Häuserblöcke. Wände und Dächer entstehen Fläche für Fläche, damit jedes Haus seinen eigenen Winkel haben kann.
     a und b sind die Ecken der Straßenseite, n zeigt auf die Straße, c und d liegen im Hof dahinter */
  let vorn=true; // Ladenzone an befahrenen Straßen, sonst Gasse: die bleibt auf Stufe 0 weg
- const roh=()=>({p:[],u:[],c:[]}),F_=new Map(),stapel=(k,x,z)=>{const q=(k===6?'f'+Math.floor(x/170)+','+Math.floor(z/170):k===7?(vorn?'laden':'gasse'):k===8?'d'+Math.floor(x/260)+','+Math.floor(z/260):feld(x,z))+'|'+k;if(!F_.has(q))F_.set(q,roh());return F_.get(q)},col=new T.Color();
+ const roh=()=>({p:[],u:[],c:[]}),F_=new Map(),stapel=(k,x,z)=>{const q=(k===6?'f'+Math.floor(x/170)+','+Math.floor(z/170):k===7?(vorn?'L':'G')+zelle(x,z,420):k===8?klein(x,z):feld(x,z))+'|'+k;if(!F_.has(q))F_.set(q,roh());return F_.get(q)},col=new T.Color();
  const eck=(k,P,c,uv)=>{const q=stapel(k,P[0][0],P[0][2]);col.set(c);for(const i of P.length===4?[0,1,2,0,2,3]:[0,1,2]){q.p.push(...P[i]);q.u.push(...(uv?uv[i]:[0,0]));q.c.push(col.r,col.g,col.b)}};
  const wandAn=(k,a,b,y0,st,c)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1]),u=Math.max(1,Math.round(l/3))/4,h=y0+st*3.15,v=rnd()*4|0;eck(k,[[a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],h,b[1]],[a[0],h,a[1]]],c,[[v/4,0],[v/4+u,0],[v/4+u,st/4],[v/4,st/4]])};
  const leiste=(a,b,n,t0,t1,o0,o1,y0,y1,c,k=6)=>{const q=(t,o)=>[a[0]+(b[0]-a[0])*t+n[0]*o,a[1]+(b[1]-a[1])*t+n[1]*o],[A,B,C,D]=[q(t0,o1),q(t1,o1),q(t1,o0),q(t0,o0)],p=(e,y)=>[e[0],y,e[1]];
@@ -248,6 +251,6 @@ else{g.fillStyle='#d9cfbd';g.fillRect(x-8,y-9,68,94);g.fillStyle='#fdfbf5';g.fil
  for(const[x,o,k]of[[9420,-20,1],[9930,16,1.15],[10260,-24,.9]]){const z=MZ+o,p=[];for(let i=0;i<=8;i++){const t=i/8;p.push([-17+34*t,3*Math.sqrt(Math.min(1,(1-t)*4.5))])}const q=[...p,...p.slice(0,-1).reverse().map(a=>[a[0],-a[1]])];const g=[[prisma(q,2.3,0,-.5,0),'#f4f4f0'],[prisma(q,.25,0,1.8,0),'#3f7f9a'],[kiste(22,2.3,4.6,-3,2,0),'#ffffff'],[kiste(21,1.1,4.7,-3,2.7,0),'#3a4a54'],[kiste(23,.2,5,-3,4.3,0),'#e8e8e4'],[kiste(3.4,2.1,3.2,5,4.4,0),'#f4f4f0']];for(const[e,c]of g)put(3,tint(e.scale(k,k,k).translate(x,0,z),c))}yield;
 
  for(const[key,h]of heaps){for(let k=0;k<mats.length;k++){if(!h[k].length)continue;const g=merge(h[k]);g.computeBoundingSphere();yield;dicht(g);const m=new T.Mesh(g,mats[k]),q=g.boundingSphere;m.castShadow=k<5&&key!=='turm'&&(key!=='fern'||k===0);m.receiveShadow=true;if(k===0)m.onBeforeRender=()=>{mats[0].metalness=leistung.jetzt.detail>0?1:0}; // ohne Umgebungsbild (Stufe 0) wäre Metall schwarz
-  S.add(m);watch(m,q.center.x,q.center.z,q.radius,key==='fern'||key==='turm'?4300:k===7?500:k===10?700:k===8?120:k===5?900:k===6?430:k===3?1800:2300,k===8?2:key==='turm'||key==='gasse'?1:0);yield}}};
+  S.add(m);watch(m,q.center.x,q.center.z,q.radius,key==='fern'||key==='turm'?4300:k===7?(key[0]==='L'?420:350):k===10?700:k===8?120:k===5?900:k===6?430:k===3?1800:2300,k===8?2:key==='turm'||key[0]==='G'?1:0);yield}}};
 let begun=false;
 return{x:mid.x,z:mid.z,paved,built,lots,get begun(){return begun},build:()=>{begun=true;return build()}}};
