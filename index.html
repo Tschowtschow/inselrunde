@@ -530,7 +530,7 @@ body:not(.lobby) #note{left:max(12px,env(safe-area-inset-left));transform:none;g
 <script src="tiere-formen.js?v=20270104c" async></script>
 <script src="three.min.js?v=0.160.0"></script>
 <script src="sicht.js?v=20270104c"></script>
-<script src="leistung.js?v=20270120a"></script>
+<script src="leistung.js?v=20270120b"></script>
 <script src="ressourcen.js?v=20270120a"></script>
 <script src="leistungstest.js?v=20270120a"></script>
 <script src="beruehmt-daten.js?v=20270104c"></script>
@@ -3289,11 +3289,11 @@ const uproot=g=>{if(g.wald){const p=g.wald;wald.patches.splice(wald.patches.inde
 let jobs=[],grove=null; // grove: das Waldstück, das gerade entsteht, in kleinen Schritten
 const gapTo=(v,a,len)=>Math.max(0,a-v,v-a-len);
 /* Straßenstücke mit Leitplanken, Pfosten und Herden. Sie entstehen weiter weg als WIDE, damit Bäume den Herden ausweichen */
-const raised=[],build=function*(q){const at=later.indexOf(q);if(at<0)return;later.splice(at,1);const far=!!q.r.whole;if(far){q.views=[];q.herd=[];raised.push(q)}
+const raised=[],build=function*(q){const at=later.indexOf(q);if(at<0)return;later.splice(at,1);const far=!!q.r.whole;if(far){q.views=[];q.herd=[];q.baut=true;raised.push(q)}
   const run=f=>{const n=herd.length;bag=far?q.views:null;try{return f()}finally{bag=null;if(far)q.herd.push(...herd.slice(n))}}; // bag bleibt nie über ein yield offen
-  for(const f of run(q.f)||[]){yield;const g=run(f);if(typeof g?.next==='function')while(!run(()=>g.next()).done)yield}}, // ein Schritt kann selbst ein Erzeuger sein
+  try{for(const f of run(q.f)||[]){yield;const g=run(f);if(typeof g?.next==='function')while(!run(()=>g.next()).done)yield}}finally{q.baut=false}}, // ein Schritt kann selbst ein Erzeuger sein
  raise=e=>{if(grove)return;let m=1/0,b=null;for(const q of later)if(!q.r.whole){const d=reach(q.r,e);if(d<m){m=d;b=q}}if(b){was=null;grove=build(b)}}, // auf der Startseite ist Zeit für alles im Nordland
- fold=e=>{for(let i=raised.length;i--;){const q=raised[i];if(within(q.r,e,NIGH+1600)<NIGH+1600)continue;raised.splice(i,1); // räumt ein Stück der weiten Welt samt Herden weg, es entsteht beim nächsten Besuch neu
+ fold=e=>{for(let i=raised.length;i--;){const q=raised[i];if(q.baut||within(q.r,e,NIGH+1600)<NIGH+1600)continue;raised.splice(i,1); // räumt ein Stück der weiten Welt samt Herden weg, es entsteht beim nächsten Besuch neu
   const gone=new Set(q.views),beasts=new Set(q.herd);for(const v of q.views){S.remove(v.o);v.o.isInstancedMesh?v.o.dispose():v.o.geometry.dispose()}for(const h of q.herd){S.remove(h.g);h.g.traverse(o=>o.skeleton?.dispose())} // sonst bleibt je Tier eine Knochentextur in der Grafikkarte
   let k=0;for(const v of views)if(!gone.has(v))views[k++]=v;views.length=k;k=0;for(const h of herd)if(!beasts.has(h))herd[k++]=h;herd.length=k;later.push({r:q.r,f:q.f,sofort:q.sofort,erst:q.erst})}};
 const naeher=function*(l,d){yield*refine(l);if(l.close){tiles.level(l.close,d);tiles.cross(l.far,l.close,()=>{if(l.far)l.far.visible=!l.close})}};
@@ -3309,7 +3309,7 @@ const stream=(e,jump)=>{jobs=[];snowNear(e);
  for(const q of later){const d=within(q.r,e,NIGH);if(d<(q.erst||NIGH))jobs.push([q.erst?d+300:d-1000,()=>{grove=build(q)},d<q.sofort])}
  jobs.sort((a,b)=>a[0]-b[0]);if(jump){const now=jobs.filter(q=>q[2]);jobs=jobs.filter(q=>!q[2]);const t=performance.now();while(grove||now.length)step(now);sofort_+=performance.now()-t}};
 let was=null; // das Feld, an dem gerade gebaut wird: scheitert es, wird es nicht wieder versucht
-const step=list=>{try{if(!grove){const j=list.shift();was=j[3];j[1]()}else if(grove.next().done)grove=null}catch(e){grove=null;if(was)was.kaputt=true;leistung.notiere('Bau',e)}}; // ein Fehler verwirft nur diesen Bau, das Bild wird weiter gezeichnet
+const step=list=>{try{if(!grove){const j=list.shift();was=j[3];j[1]()}else if(grove.next().done)grove=null}catch(e){grove=null;if(was)was.kaputt=true;leistung.notiere('Bau',e);console.error('Bau:',e)}}; // ein Fehler verwirft nur diesen Bau, das Bild wird weiter gezeichnet
 let last_=0,bau_=0,sofort_=0; // last_: Rechenzeit je Bild ohne den Bau der Landschaft, geglättet. bau_: Zeit für den Bau im letzten Bild. sofort_: was nach einem Sprung sofort entstand
 const toil=ms=>{const t=performance.now();while((grove||jobs.length)&&performance.now()-t<ms)step(jobs);bau_=performance.now()-t+sofort_;sofort_=0}; // je Bild nur ein paar Millisekunden Arbeit
 

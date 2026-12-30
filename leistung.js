@@ -82,8 +82,8 @@ const bild=(dt,js,fps,faehrt)=>{ // dt: Abstand zum letzten Bild in s, js: Reche
   if(!vor&&letzt&&q<=letzt.unten&&letzt.unten<letzt.q&&m>letzt.m*.92&&uhr-sturzT<150){const z=letzt.q;geduld=Math.min(geduld+2,6);letzt=null;sturzT=uhr;offen_=0;deckel=TOP;sperre=0;heim=her=-1;treu=0;stufe(z);return}
   if(uhr-sturzT>1800)geduld=2;
   const zurueck=her>=0&&her<q?q-her:0,neu=treu<BEWAEHRT&&zurueck; // neu: Diese Stufe war nur ein Versuch
-  if(!vor){sperre=uhr-sturzT<sperre*2+900&&sperre?Math.min(sperre*3,LAENGSTE):SPERRE[neu?1:0];if(!neu&&treu>=BEWAEHRT)heim=q;else if(neu&&heim>=q)heim=-1}
-  sturzT=uhr;offen_=uhr+sperre;deckel=q-1;her=-1;
+  if(!vor&&q>0){sperre=uhr-sturzT<sperre*2+900&&sperre?Math.min(sperre*3,LAENGSTE):SPERRE[neu?1:0];if(!neu&&treu>=BEWAEHRT)heim=q;else if(neu&&heim>=q)heim=-1}
+  if(q>0){sturzT=uhr;offen_=uhr+sperre;deckel=q-1}her=-1; // ganz unten gibt es nichts zu sperren, sonst käme ein schwaches Gerät nach kurzer Last lange nicht mehr hoch
   tiefer(neu?zurueck:m>ziel*2.2?3:m>ziel*1.5?2:1,m,p,j);return} // je langsamer, desto größer der Schritt. Ein Versuch geht dorthin zurück, wo er herkam
  lahm=Math.max(0,lahm-.25);treu+=dauer;if(treu>=BEWAEHRT){her=-1;if(heim<=q)heim=-1}
  if(vor&&(m<vor.m*.92||m<ziel*1.12&&p<ziel*1.5))vor=null; // Sparen hat geholfen. Bliebe vor stehen, gälte die nächste langsame Stelle, vielleicht erst in einer Stunde, als Bremse des Bildschirms
@@ -196,7 +196,7 @@ const hinweis=()=>geraet.software?'Dein Browser zeichnet ohne Grafikkarte. Schal
 const wieGewaehlt=()=>zeile()+(Object.keys(NAMEN).every(k=>wahl[k]==='auto')?' (automatisch, Stufe '+q+' von '+TOP+')':' (teils selbst gewählt)');
 /* Kennung im Bericht: welcher Stand hier wirklich läuft. Die Prüfsumme entsteht aus dem Text der geladenen Seite und den Adressen ihrer Skripte samt ?v=, ohne etwas neu zu laden. werkzeug/stand.mjs rechnet sie genauso und schreibt sie mit dem Commit nach stand.js.
    Gerechnet wird erst, wenn ein Test startet. stand.js darf fehlen */
-const VERSION='Visual V2 RC2',skripte=()=>[...document.querySelectorAll('script')];let seite=document.readyState==='loading'?null:skripte();if(!seite)document.addEventListener('DOMContentLoaded',()=>seite=skripte()); // was später dazukommt, zählt nicht
+const VERSION='Phase 7',skripte=()=>[...document.querySelectorAll('script')];let seite=document.readyState==='loading'?null:skripte();if(!seite)document.addEventListener('DOMContentLoaded',()=>seite=skripte()); // was später dazukommt, zählt nicht
 let kenn=null;const kennung=()=>kenn??=(async()=>{let p='';try{const t=seite.map(s=>s.getAttribute('src')||s.textContent).join('\n');p=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].slice(0,4).map(b=>b.toString(16).padStart(2,'0')).join('')}catch{} // ohne https gibt es kein crypto.subtle
  await new Promise(ok=>{const s=document.createElement('script');s.src='stand.js?v='+p;s.onload=s.onerror=ok;setTimeout(ok,2000);document.head.append(s)});
  const S=self.STAND,w=v=>String(v||'').slice(0,40);return[VERSION,p?'Prüfsumme '+p:'ohne Prüfsumme',S?.commit?'Commit '+w(S.commit)+(S.datum?' vom '+w(S.datum):'')+(S.name?' ('+w(S.name)+')':'')+(p&&S.pruef&&S.pruef!==p?', seitdem geändert':''):'Commit unbekannt'].join(', ')})();
