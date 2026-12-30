@@ -1599,7 +1599,7 @@ const wet=(x,z,y=ground(x,z))=>y<LAKE.y+.6&&shore(x,z)<60;
 
 await breathe();
 /* ================= Hafenstadt: Häuserzeilen, Marktplatz, Promenade ==========   Erst der Plan: welche Straßen zur Stadt gehören, wo Häuser stehen und wo gepflastert ist. Gebaut wird weiter unten */
-const WALK=10.2, PAVE=new T.Color(0xb3aa9a), COBBLE=new T.Color(0x8d8b84),PLATTEN=new T.Color(0xcfc6b8), pave=new Float32Array((GX+1)*(G+1)); // WALK: Abstand der Fassaden von der Straßenmitte
+const WALK=10.2, PAVE=new T.Color(0xb3aa9a), COBBLE=new T.Color(0x8d8b84),PLATTEN=new T.Color(0xcfc6b8), UFER=new T.Color(0x628c36), pave=new Float32Array((GX+1)*(G+1)); // WALK: Abstand der Fassaden von der Straßenmitte
 const quarter=[{r:ring,a:joints.stadttor.i*ring.STEP-ring.LEN-60,b:joints.hafen.i*ring.STEP+90,sea:1},{r:byId.tal,a:0,b:joints.markt.i*byId.tal.STEP+70},{r:byId.stadt,a:0,b:byId.stadt.LEN}];
 const off=(r,d,o)=>on(r,()=>{const p=at(d),t=dirAt(d,new V3());return p.set(p.x-t.z*o,p.y,p.z+t.x*o)}); // Punkt neben der Straße
 let muend=null;const mouth=(r,d,s,m)=>((muend??=Object.values(joints).reduce((m,J)=>{for(const q of new Set([J.road,J.host]))m.has(q)?m.get(q).push(J):m.set(q,[J]);return m},new Map())).get(r)||[]).some(J=>{if(J.road===r)return(J.end?r.LEN-d:d)<m;if(J.host!==r)return false; // mündet hier auf Seite s eine Straße ein?
@@ -1805,7 +1805,7 @@ vec3 bank(float y,float fw){float L=y+.24*sin(y*1.7+.5)+.11*sin(y*4.3),i=floor(L
    for(let q=0;q<3;q++){rkA[e+q]=Math.sqrt(M[q])*255;duA[e+q]=Math.sqrt(M[3+q])*255;erA[e+q]=Math.sqrt(M[6+q])*255;kiA[e+q]=Math.sqrt(M[9+q])*255}
    rkA[e+3]=a>.6?smooth(a,.6,1)*255*smooth(away(x,z),12,30):0;duA[e+3]=M[15]*255;erA[e+3]=M[16]*255*(1-fest);kiA[e+3]=M[17]*255;geA[e]=M[18]*255;geA[e+1]=clamp(M[19]*2,0,1)*255;geA[e+2]=M[12]*255*(1-fest);geA[e+3]=clamp(.5+k_*16,0,1)*255;
    {const m=dicht_*M[21];c.r+=(M[13]-c.r)*m;c.g+=(M[14]-c.g)*m;c.b+=(M[20]-c.b)*m}
-   if(!draussen(x,z))c.lerp(PAVE,samp(pave,x,z));else if(haven||mainstadt)c.lerp(x>8000?PLATTEN:COBBLE,paved(x,z));c.multiplyScalar(1-.3*dicht_).toArray(col,k*3)};
+   if(!draussen(x,z))c.lerp(PAVE,samp(pave,x,z));else if(haven||mainstadt)c.lerp(x>8000?PLATTEN:COBBLE,paved(x,z));if(mainstadt&&x>8000){const u=mainstadt.ufer(x,z);if(u)c.lerp(UFER,u)}c.multiplyScalar(1-.3*dicht_).toArray(col,k*3)};
   for(let j=0;j<W;j++){if(j%6===5)yield;for(let i=0;i<W;i++)put(j*W+i,i,j,0)}
   if(top<-2&&!(tief&&low<-16.5))return null; // nur Meeresgrund. In der Unterwasserwelt ist auch der zu sehen
   for(let k=0;k<W;k++)edge(n,k).forEach((q,e)=>put(W*W+e*W+k,q%W,q/W|0,skirt));

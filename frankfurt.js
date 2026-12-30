@@ -190,6 +190,12 @@ else{g.fillStyle='#d9cfbd';g.fillRect(x-8,y-9,68,94);g.fillStyle='#fdfbf5';g.fil
      let voll=true;for(let k=i;k<=j;k++)voll&&=breit[k%N];
      for(const[A,B]of[[rows[0],rows[1]],[rows[1],rows[2]],[rows[2],rows[3]],...voll?[[[7.7,.11,.97],[9.3,.11,.45]]]:[]]){const E=[punkt(i,A),punkt(i,B),punkt(j,B),punkt(j,A)];for(const t of[0,1,2,0,2,3]){q.p.push(...E[t][0]);q.u.push(...E[t][1]);q.c.push(1,1,1)}}i=j}}yield}}
 
+ /* Uferwiese: ein Trampelpfad schlängelt sich zwischen Wasser und Bäumen, hinter der Kaimauer stehen Büschel langen Grases */
+ for(const s of[-1,1]){const weg=x=>MZ+s*(MR+8.6+Math.sin(x*.031+s)*.9+Math.sin(x*.083)*.45);
+  for(let x=8900;x<10540;x+=10){if(Math.abs(x+5-STEG)<14)continue;const p=(X,o)=>{const z=weg(X)+s*o;return[X,ground(X,z)+.05,z]};
+   for(const[a,b,c]of[[-.95,-.5,'#8f9258'],[-.5,.5,'#b29a6c'],[.5,.95,'#8f9258']]){const P=[p(x,a),p(x+10,a),p(x+10,b),p(x,b)];eck(5,s>0?[P[0],P[3],P[2],P[1]]:P,c)}}
+  for(let i=0;i<260;i++){const x=8900+(i+wuerfel(i,s,81)*.8)*6.3,d=MR+.4+wuerfel(i,s,82)*1.6;if(Math.abs(x-STEG)<14)continue;
+   for(let j=0;j<3;j++){const X=x+j*.3+wuerfel(i,j,83)*.3,z=MZ+s*(d+wuerfel(i,j,84)*.5),y=ground(X,z),h=.3+wuerfel(i,j,85)*.35;eck(8,[[X-.16,y,z],[X+.16,y,z],[X+(wuerfel(i,j,86)-.5)*.3,y+h,z]],j===1?'#86a44c':'#5f8438')}}}
  for(const[key,q]of F_){const[e,k]=key.split('|'),g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(q.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(q.u,2));g.setAttribute('color',new T.Float32BufferAttribute(q.c,3));g.computeVertexNormals();if(!heaps.has(e))heaps.set(e,mats.map(()=>[]));heaps.get(e)[k].push(g);yield}
 
  /* Straßenleben: Autos, Laternen, Lokale mit Schirmen, Bänke, Marktstände */
@@ -264,4 +270,6 @@ else{g.fillStyle='#d9cfbd';g.fillRect(x-8,y-9,68,94);g.fillStyle='#fdfbf5';g.fil
  for(const[key,h]of heaps){for(let k=0;k<mats.length;k++){if(!h[k].length)continue;const g=merge(h[k]);g.computeBoundingSphere();yield;dicht(g);const m=new T.Mesh(g,mats[k]),q=g.boundingSphere;m.castShadow=k<5&&key!=='turm'&&(key!=='fern'||k===0);m.receiveShadow=true;if(k===0)m.onBeforeRender=()=>{mats[0].metalness=leistung.jetzt.detail>0?1:0}; // ohne Umgebungsbild (Stufe 0) wäre Metall schwarz
   S.add(m);watch(m,q.center.x,q.center.z,q.radius,k===11?140:key==='fern'||key==='turm'?4300:k===7?(key[0]==='L'?420:350):k===10?700:k===8?120:k===5?900:k===6?430:k===3?1800:2300,k===11?3:k===8?2:key==='turm'||key[0]==='G'?1:0);yield}}};
 let begun=false;
-return{x:mid.x,z:mid.z,paved,built,lots,get begun(){return begun},build:()=>{begun=true;return build()}}};
+// Uferwiese zwischen Kaimauer und Gehweg: wie grün das Gelände dort getönt wird, am Wasser am sattesten
+const ufer=(x,z)=>{const d=Math.abs(z-MZ)-MR;return d<-2||d>32||x<8860||x>10580?0:(.9-.15*ease(d,3,9))*(1-ease(d,27,32))*ease(x,8860,8900)*(1-ease(x,10540,10580))};
+return{x:mid.x,z:mid.z,paved,built,ufer,lots,get begun(){return begun},build:()=>{begun=true;return build()}}};
