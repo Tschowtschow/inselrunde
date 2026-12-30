@@ -58,7 +58,7 @@ for(const[id,name,soll]of[['ramp','Rampentest',null],['x-zwanzig','20-Minuten-Te
    const status=document.getElementById('woPos').textContent;document.getElementById('woStop').click();await new Promise(o=>setTimeout(o,800));return{beste,status,t:q.ride.trainings.at(-1)}},id);
  const erwartet=soll??Math.round(Math.round(r.beste)*.75);
  pruefe(`${name}: Ergebnis ${erwartet} W FTP`,Math.abs((r.t?.ftp||0)-erwartet)<=1,`ftp=${r.t?.ftp}, beste Leistung ${r.t?.top} W, Anzeige „${r.status}“`);
- await knopf('#dSum button','Als neue FTP übernehmen');const f=await p.evaluate(()=>[__sim.cfg.ftp,JSON.parse(localStorage.inselrunde).ftp]);
+ await p.waitForFunction(()=>[...document.querySelectorAll('#dSum button')].some(b=>b.textContent.includes('Als neue FTP')),null,{timeout:20000}).catch(async()=>{throw Error('Knopf fehlt nach 20 s: '+await p.evaluate(()=>__sim.cfg.ftp+' | '+document.getElementById('dSum').open+' | '+[...document.querySelectorAll('#dSum button')].map(b=>b.textContent)))});await knopf('#dSum button','Als neue FTP übernehmen');const f=await p.evaluate(()=>[__sim.cfg.ftp,JSON.parse(localStorage.inselrunde).ftp]);
  pruefe(name+': FTP übernehmen speichert',f[0]===r.t.ftp&&f[1]===r.t.ftp,String(f));await zu();await beende();await zu()});
 
 await schritt('Shop',async()=>{
