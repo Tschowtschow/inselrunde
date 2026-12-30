@@ -4578,7 +4578,8 @@ $('bCareer').onclick=()=>career?.open();$('bHome').onclick=openStart;$('bGarageS
 $('bPlan').onclick=openWork;$('bRoute').onclick=()=>openRoutes();$('bNoPlan').onclick=()=>{stopWork();showStart()};
 for(const d of document.querySelectorAll('dialog'))d.addEventListener('close',showStart);
 addEventListener('neuestageslicht',()=>{if(lobby)showStart()});
-showGear();setInterval(()=>{if(lobby||$('dTrain').open)showGear()},500);
+/* Nicht, während ein Knopf gedrückt ist: showStart setzt seine Beschriftung neu, und WebKit (Safari) verschluckt dann den Klick */
+showGear();setInterval(()=>{if((lobby||$('dTrain').open)&&!document.querySelector('button:active'))showGear()},500);
 
 /* ================= Neue Version: Pages liefert jede Datei mit dem Zeitpunkt der Veröffentlichung aus. Angeboten wird sie nur auf der Startseite, wenn keine Fahrt wartet ================= */
 const mine_=Date.parse(document.lastModified);let asked=0;
