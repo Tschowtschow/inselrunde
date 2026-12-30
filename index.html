@@ -3609,7 +3609,7 @@ let prev=0,due=0,sick=0,dark=false;const loop=t=>{if(!self.__hold)requestAnimati
  const js=performance.now()-a;last_+=(js-bau_-last_)*.1;bau_=0;leistung.sammle(raw,js);if(!garage)leistung.bild(raw,js,cap,!paused&&!lobby)};
 /* Handys nehmen einer App im Hintergrund manchmal die Grafikkarte weg. Die Fahrt hält dann an, und was nur auf der Karte lag, wird neu gemalt */
 leistung.schutz(R,{verloren(){self.ressourcen.verloren();dark=true;setPause(true);keepRide();say('Das Gerät hat die Grafik kurz abgeschaltet. Einen Moment …',12000)},
- neu:[()=>{sun.shadow.map?.dispose();sun.shadow.map=null},portray,()=>paintSky(true),()=>laden?.neu(),()=>pics.clear()],vor:()=>self.ressourcen.holen(),zurueck(){self.ressourcen.zurueck();dark=false;prev=due=0;if(!lobby)say('Die Grafik ist wieder da. Weiter geht es im Pausenmenü.',6000)},
+ neu:[()=>{sun.shadow.map?.dispose();sun.shadow.map=null},portray,()=>paintSky(true),()=>laden?.neu(),()=>pics.clear()],vor:()=>self.ressourcen.holen(),zurueck(){self.ressourcen.zurueck();dark=false;prev=due=0;if(!lobby){say('Die Grafik ist wieder da. Weiter geht es im Pausenmenü.',6000);if(!probe&&!document.querySelector('dialog[open]'))openMenu()}},
  fort(){say('Die Grafik kommt nicht zurück. Deine Fahrt ist gespeichert, bitte lade die Seite neu.',60000)}});
 leistung.info=()=>({breite:R.domElement.width,hoehe:R.domElement.height,dreiecke:R.info.render.triangles,aufrufe:R.info.render.calls});
 /* Leistungstest, siehe leistungstest.js. probe: Straße, Stelle und Tempo, an denen die Kamera gerade mitfährt. probeZeit: fester Sonnenstand, damit Ergebnisse vergleichbar sind */
