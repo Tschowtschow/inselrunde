@@ -2881,6 +2881,9 @@ const spook=dt=>{const j=!lobby&&!garage&&jagd?.now();if(schild)schild.visible=f
  spirit.g.visible=d<g.len&&spirit.g.position.distanceTo(eye)>2.6}; // nicht direkt vor der Kamera
 for(const r of[me,...BOTS.map(b=>b.r),])r.step(0,0,0); // Beine auch dann richtig stellen, wenn die Fahrt noch nicht läuft
 const Rt=new V3();
+/* Deine Beine folgen der Trittfrequenz rascher als die Gänge (pedal). z: hart ist der Anteil deiner Schwelle, fern der Abstand zur Kamera */
+let tritt=0;const ich={hart:0,fern:0};
+const ichTritt=(dt,v,cad,w)=>{tritt+=(cad-tritt)*(1-Math.exp(-3.5*dt));if(!cad&&tritt<.5)tritt=0;ich.hart=w/cfg.ftp;ich.fern=eye.distanceTo(me.g.position);me.step(dt,v,tritt,ich)};
 /* Emote auslösen. Mitfahrer in der Nähe antworten */
 let faceCam=0,answerT=0;
 emote=name=>{if(lobby||los||garage||jubel||!EMOTES[name])return;me.emote(name);for(const q of EMOTES[name].klang||[])sound.tone(...q);if(paused)return;
@@ -3424,13 +3427,13 @@ const tick=dt=>{
   if(!live.trainer&&w)w+=Math.sin(now/900)*4+Math.sin(now/370)*3;
   if(work&&!ruht)tally(dt,w);
   tailor(dt);tester?.tick();mannschaft?.bau(lobby||paused);profis?.bau(lobby||paused);
-  if(!paused&&friends?.hold){ride.v=0;me.step(dt,0,0)} // an der Startlinie, siehe treffen.js
+  if(!paused&&friends?.hold){ride.v=0;ichTritt(dt,0,0,0)} // an der Startlinie, siehe treffen.js
   else if(ruht&&(lobby?amRand:!paused)){ // am Straßenrand: Nur die anderen fahren
     if(los){los.t=Math.min(los.t+dt,AUFSTIEG.bereit);los.k=still?0:Math.min(.16,los.k+dt*.08);
       if(los.t>=AUFSTIEG.bereit){if(w>0||hold||work&&!live.trainer){los.rollt=true;los.ab=ride.d;ride.anlauf=true;if(pack?.aktiv)pack.anschliessen()}
         else if((los.warte+=dt)>1.5&&los.warte-dt<=1.5)say(live.trainer?'Tritt in die Pedale, dann geht es los.':'Stell unten die Watt ein, dann geht es los.',6000)}}
     verkehr(dt,lobby);for(const b of BOTS)if(seen(b))b.r.step(dt,b.v,b.v<1||slope(b.d)<-3?0:82);
-    me.auf(los?los.t:0);me.step(dt,0,0)}
+    me.auf(los?los.t:0);ichTritt(dt,0,0,0)}
   else if(!paused){
     /* Früher begann jede Fahrt mit 5 m/s. Damit Bestzeiten vergleichbar bleiben, zählt die Rundenzeit beim Anrollen so, als wärst du die ersten Meter mit 5 m/s gerollt */
     if(ride.anlauf&&(ride.v>=5||!los&&ride.d>60))ride.anlauf=false;const zaehlt=ride.anlauf?Math.min(1,ride.v/5):1;
@@ -3453,7 +3456,7 @@ const tick=dt=>{
     if(los){los.t+=dt;los.k=still?1:Math.min(1,los.k+dt/4.2);me.auf(los.t<AUFSTIEG.ende?los.t:null);
       const voll=BOTS.some(b=>b.d-ride.d>-7&&b.d-ride.d<3&&b.x<2.9)&&spur>2.4;einf+=((voll||ride.d-los.ab<2?0:Math.min(.7,ride.v*.16)*smooth(spur,SPURE-.08,SPURE+.7))-einf)*Math.min(1,dt*3);spur=Math.max(SPURE,spur-einf*dt);ruck-=Math.sign(ruck)*Math.min(Math.abs(ruck),ride.v*dt*.25); // einfädeln, sobald neben dir niemand fährt
       if(los.k>=1&&!ruck&&spur<SPURE+.03){spur=SPURE;einf=0;los=null;me.auf(null);blick()}}
-    me.step(dt,ride.v,los?cad*clamp(ride.v/4,.4,1):cad);
+    ichTritt(dt,ride.v,los?cad*clamp(ride.v/4,.4,1):cad,w);
     if(live.trainer&&!ride.test)ride.real+=dt;
     ziele?.tick(dt,cad);
     if((logT+=dt)>=1&&!ride.done&&!ride.test){logT%=1;const d=(ride.echt||ride).d,y=high(d),q=course?null:at(d,_a); // Zeit, Meter, Höhe, Watt, Trittfrequenz, Puls, Ort auf der Insel
@@ -3477,7 +3480,7 @@ const tick=dt=>{
   crowdCam+=((pack?.drin&&!lobby?1:0)-crowdCam)*(first?1:Math.min(1,dt*1.5));if(crowdCam>.01&&!lobby&&cam<2){want.y+=(cam?2.2:1.7)*crowdCam;if(!cam)wl.addScaledVector(Rt,-3*crowdCam)} // mitten im Feld schaut die Kamera über die Köpfe
   if(amRand||los){startBlick(p);if(los)blick()}
   if(film_!==(!!los&&los.k<.6)){film_=!film_;document.body.classList.toggle('anfahrt',film_)}
-  if(!lobby&&!los)faceMe(dt,p);if(paused&&me.busy)me.step(dt,jubel?.v||0,jubel?50:0);
+  if(!lobby&&!los)faceMe(dt,p);if(paused&&me.busy)me.step(dt,jubel?.v||0,jubel?50:0,ich);
   const e=first||kam===2?1:1-Math.exp(-dt*7);eye.lerp(want,e);look.lerp(wl,e);first=false;me.g.visible=lobby||kam!==2||!!me.zeigt||faceCam>0;
   spook(dt);
   hitze.frame(paused?0:dt,{d:ride.d,an:!lobby&&!garage,heat:heat*(1-dach),nass:fallend()*(1-snowNow),night:nightNow,v:ride.v,hart:w/cfg.ftp,k:fit.cm/180,g:me.g,kopf:me.koerper.kopf,meiner:kam!==2});
