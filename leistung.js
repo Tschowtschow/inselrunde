@@ -56,35 +56,42 @@ const stufe=n=>{q=clamp(n,0,TOP);merke();return setze()};
 /* Gemessen wird in Fenstern von etwa anderthalb Sekunden: der mittlere Bildabstand und der, den nur jedes zehnte Bild überschreitet.
    Nach unten geht es schnell, nach oben langsam und nur auf Probe. Hilft Sparen gar nicht, bremst der Bildschirm oder der Energiesparmodus, dann kommt die alte Stufe zurück */
 const med=l=>{const a=[...l].sort((x,y)=>x-y);return a[a.length>>1]||0},anteil=(l,p)=>{const a=[...l].sort((x,y)=>x-y);return a[Math.min(a.length-1,a.length*p|0)]||0};
-let ab_=[],js_=[],still=3,gutZeit=0,lahm=0,probe=0,deckel=TOP,grenze=0,vor=null,gpu=0;
-/* deckel: höher geht es nicht mehr, weil es dort zu langsam war. Das kann an der Stelle gelegen haben, einer großen Gruppe oder der Stadt, oder an der Wärme. Darum darf nach zehn ruhigen Minuten eine Stufe mehr versucht werden.
-   Wird es dabei in den nächsten fünf Minuten wieder zu langsam, denn ein Handy braucht so lange, bis es warm ist, verdoppelt sich die Wartezeit */
-const WARTEN=600;let ruhe=0,warten=WARTEN,versuch=0;
+let ab_=[],js_=[],still=3,gutZeit=0,lahm=0,deckel=TOP,grenze=0,vor=null,gpu=0;
+/* lahm sammelt langsame Fenster: ein ganzes zählt 1, eines mit nur einzelnen langen Bildern 1/2, jedes gute nimmt 1/4 weg. Erst bei 2 geht es tiefer. Eine Stockung von zwei Sekunden bleibt darunter, dauerhaft Langsames ist nach drei Sekunden drüber.
+   deckel: höher geht es bis zur Zeit offen (auf uhr) nicht, weil es dort zu langsam war. Kommt dieselbe Not bald wieder, dauert die Sperre jedes Mal dreimal so lang: Eine Stelle, die alle paar Minuten schwer ist, führt so nach wenigen Versuchen zu einer Stufe, die auch dort reicht, statt zu ständigem Wechsel.
+   heim: die Stufe, die vor dem Abstieg mindestens zwei Minuten gut lief. Ist die Sperre vorbei, geht es in Schritten von bis zu drei Stufen dorthin zurück, denn jeder Stufenwechsel ist zu sehen und kostet Rechenzeit. her: von hier kam der letzte Aufstieg, bis er sich bewährt hat */
+/* letzt: der vorige Abstieg [von, bis, Bildabstand]. Kommt dieselbe Not auch auf der Stufe, auf der er endete, hat Sparen nicht geholfen: Es geht zurück nach oben, und geduld wächst, damit so kurze Spitzen künftig ausgesessen werden */
+const BEWAEHRT=120,SPERRE=[90,600],LAENGSTE=3600;let uhr=0,offen_=0,sperre=0,sturzT=-1e9,treu=0,heim=-1,her=-1,letzt=null,geduld=2;
 const pause=s=>{still=Math.max(still,s);ab_=[];js_=[]};
 const fest=()=>wahl.detail!=='auto'&&wahl.weite!=='auto'&&wahl.schaerfe!=='auto';
 /* Drosselt der Bildschirm oder der Stromsparmodus, kommen die Bilder gleichmäßig, das Rechnen ist kurz und Sparen hat nichts gebracht. Dann gilt sein Takt als Ziel, und die Stufe von vorher kommt zurück */
 const gedrosselt=(m,p,j)=>j<m*.4&&p<m*1.35&&(vor?m>vor.m*.92:Math.abs(m-1000/30)<1.5),
- nimmTakt=m=>{grenze=m*1.02;const z=vor?.q??q;vor=null;ruhig30=false;ruhigSeit=0;stufe(z)};
+ nimmTakt=m=>{grenze=m*1.02;const z=vor?.q??q;vor=null;deckel=TOP;sperre=0;sturzT=uhr;letzt=null;ruhig30=false;ruhigSeit=0;stufe(z)};
 const tiefer=(n,m,p,j)=>{let i=q;for(let k=0;k<n;k++){let z=i-1;while(z>=0&&gleich(z,i))z--;if(z<0)break;i=z} // Stufen überspringen, die bei den eigenen Einstellungen nichts ändern
-  if(i===q){if(gedrosselt(m,p,j))return nimmTakt(m);if(wahl.takt==='auto'&&!ruhig30&&m>20){ruhig30=true;deckel=TOP;merke();setze()}return} // ganz unten: lieber gleichmäßige 30 als wacklige 40 Bilder
-  vor??={q,m,n:0};vor.n++;stufe(i)};
+  if(i===q){if(gedrosselt(m,p,j))return nimmTakt(m);if(wahl.takt==='auto'&&!ruhig30&&m>20){ruhig30=true;deckel=TOP;sperre=0;sturzT=-1e9;letzt=null;merke();setze()}return} // ganz unten: lieber gleichmäßige 30 als wacklige 40 Bilder
+  vor??={q,m,n:0};vor.n++;treu=0;letzt={q:vor.q,unten:i,m};stufe(i)};
 const gleich=(a,b)=>['detail','weite','schaerfe'].every((k,i)=>wahl[k]!=='auto'||LEITER[a][i]===LEITER[b][i]);
 const bild=(dt,js,fps,faehrt)=>{ // dt: Abstand zum letzten Bild in s, js: Rechenzeit in ms, fps: gerade angestrebte Bildrate
- zaehl(dt,js);if(document.hidden||dt>.5||messung||testet)return pause(1);if(still>0){still-=dt;return}
+ zaehl(dt,js);if(!document.hidden)uhr+=Math.min(dt,.5);if(document.hidden||dt>.5||messung||testet)return pause(1);if(still>0){still-=dt;return}
  ab_.push(dt*1000);js_.push(js);if(ab_.length<30||ab_.length<fps*1.5&&dt*ab_.length<1.5)return;
  const m=med(ab_),p=anteil(ab_,.9),j=med(js_),ziel=Math.max(1000/fps,grenze),dauer=ab_.reduce((a,b)=>a+b,0)/1000;ab_=[];js_=[];
  if(q===null||fest()&&(wahl.takt!=='auto'||ruhig30))return;
- if(grenze&&m<grenze*.75){grenze=0;vor=null;return} // die Drosselung ist vorbei
- if(m>ziel*1.25||p>ziel*1.9){gutZeit=0;if(++lahm<2&&m<ziel*1.5)return;lahm=0;
-  const zuviel=probe>0||versuch>0;if(zuviel){if(versuch>0)warten=Math.min(warten*2,3600);deckel=q-1;probe=versuch=0}ruhe=0; // die höhere Stufe war zu viel, zurück auf die davor
+ if(grenze&&m<grenze*.75){grenze=0;vor=null;if(uhr-sturzT<300)geduld=Math.min(geduld+4,12);return} // die Drosselung ist vorbei. War sie kurz, bremste doch nicht der Bildschirm: länger abwarten
+ const zaeh=m>ziel*1.25;if(zaeh||p>ziel*1.9){gutZeit=0;if((lahm+=zaeh?1:.5)<(vor&&m>ziel*1.5?1:geduld))return;lahm=0;
   if(vor&&vor.n>=3&&gedrosselt(m,p,j))return nimmTakt(m); // drei Stufen tiefer und kein Bild schneller: Der Bildschirm gibt den Takt vor
-  tiefer(zuviel?1:m>ziel*2.2?3:m>ziel*1.5?2:1,m,p,j);return} // je langsamer, desto größer der Schritt
- lahm=0;if(vor&&(m<vor.m*.92||m<ziel*1.12&&p<ziel*1.5))vor=null; // Sparen hat geholfen. Bliebe vor stehen, gälte die nächste langsame Stelle, vielleicht erst in einer Stunde, als Bremse des Bildschirms
- if(probe>0)probe-=dauer;if(versuch>0&&(versuch-=dauer)<=0)warten=WARTEN;if(!faehrt||m>ziel*1.12||p>ziel*1.5){gutZeit=0;return}
- gutZeit+=dauer;if(deckel<TOP&&!(versuch>0)&&(ruhe+=dauer)>warten){ruhe=0;deckel++;versuch=300}const luft=j<ziel*.45&&(gpu?gpu<ziel*.5:true);
- if(!luft||gutZeit<(gpu?15:30)||grenze>20)return;gutZeit=0; // gibt der Bildschirm höchstens 50 Bilder her, will das Gerät meist Strom sparen
+  if(!vor&&letzt&&q<=letzt.unten&&letzt.unten<letzt.q&&m>letzt.m*.92&&uhr-sturzT<150){const z=letzt.q;geduld=Math.min(geduld+2,6);letzt=null;sturzT=uhr;offen_=0;deckel=TOP;sperre=0;heim=her=-1;treu=0;stufe(z);return}
+  if(uhr-sturzT>1800)geduld=2;
+  const zurueck=her>=0&&her<q?q-her:0,neu=treu<BEWAEHRT&&zurueck; // neu: Diese Stufe war nur ein Versuch
+  if(!vor){sperre=uhr-sturzT<sperre*2+900&&sperre?Math.min(sperre*3,LAENGSTE):SPERRE[neu?1:0];if(!neu&&treu>=BEWAEHRT)heim=q;else if(neu&&heim>=q)heim=-1}
+  sturzT=uhr;offen_=uhr+sperre;deckel=q-1;her=-1;
+  tiefer(neu?zurueck:m>ziel*2.2?3:m>ziel*1.5?2:1,m,p,j);return} // je langsamer, desto größer der Schritt. Ein Versuch geht dorthin zurück, wo er herkam
+ lahm=Math.max(0,lahm-.25);treu+=dauer;if(treu>=BEWAEHRT){her=-1;if(heim<=q)heim=-1}
+ if(vor&&(m<vor.m*.92||m<ziel*1.12&&p<ziel*1.5))vor=null; // Sparen hat geholfen. Bliebe vor stehen, gälte die nächste langsame Stelle, vielleicht erst in einer Stunde, als Bremse des Bildschirms
+ if(uhr>=offen_)deckel=TOP;if(!faehrt||m>ziel*1.12||p>ziel*1.5){gutZeit=0;return}
+ gutZeit+=dauer;const luft=j<ziel*.45&&(gpu?gpu<ziel*.5:true);
+ if(!luft||gutZeit<Math.max(gpu?15:30,Math.min(300,sperre===SPERRE[1]?0:sperre/3))||grenze>20)return;gutZeit=0; // gibt der Bildschirm höchstens 50 Bilder her, will das Gerät meist Strom sparen
  if(ruhig30&&wahl.takt==='auto'&&gpu&&gpu+j<9){ruhig30=false;ruhigSeit=0;merke();setze();return}
- const oben=Math.min(deckel,TOP-(gpu?0:1));let i=q+1;while(i<oben&&gleich(i,q))i++;if(i<=oben&&!gleich(i,q)){probe=12;stufe(i)}};
+ const oben=Math.min(deckel,TOP-(gpu?0:1));let i=heim>q&&heim<=oben?Math.min(heim,q+3):q+1;while(i<oben&&gleich(i,q))i++;if(i<=oben&&!gleich(i,q)){her=q;treu=0;stufe(i)}};
 
 /* Zeit auf der Grafikkarte, wo der Browser sie verrät. Gemessen wird jedes achte Bild */
 let G=null,ext=null,offen=null,nr=0;
@@ -219,5 +226,5 @@ const buendeln=(g,los=[])=>{const arten=new Map();
 
 const api={buendeln,einmal,jetzt,wahl,geraet,fehler,get stufe(){return q},get sturz(){return sturz},get gpu(){return gpu},get letzte(){return letzte},DETAIL,WEITE,SCHARF,TAKT,vorab,an,schutz,notiere,bild,messen,ablesen,pause,stufen,ordne,leute,leuteVorab,frei,frist:ms=>{frist=performance.now()+ms},beginn,sammle,ende,zeile,version:VERSION,kennung,rahmen,groesse:()=>info(),selbst:()=>Object.keys(NAMEN).some(k=>wahl[k]!=='auto'),get testet(){return testet},set testet(v){testet=v;mark();pause(4)},set vorgabe(v){vorgabe=v;setze()},kurz,hinweis,einstellungen,set startzeit(v){startzeit=v},teile:startteile,
  set neu(f){hoeren=f},set info(f){info=f},
- waehle(k,v){if(k==='anzeige'){wahl.anzeige=!!v;merke();v?male():feld&&(feld.hidden=true);return}if(!gut(k,v))return;wahl[k]=v;if(k==='takt'&&v==='auto')ruhig30=false;ruhigSeit=0;grenze=0;vor=null;deckel=TOP;merke();setze()}};return api
+ waehle(k,v){if(k==='anzeige'){wahl.anzeige=!!v;merke();v?male():feld&&(feld.hidden=true);return}if(!gut(k,v))return;wahl[k]=v;if(k==='takt'&&v==='auto')ruhig30=false;ruhigSeit=0;grenze=0;vor=null;deckel=TOP;sperre=0;sturzT=-1e9;letzt=null;heim=her=-1;merke();setze()}};return api
 })();
