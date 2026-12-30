@@ -2474,9 +2474,11 @@ const seats=[],walks=[],CAFES=haven?[...haven.cafes]:[]; // Sitzplätze, Gehwege
  for(const l of lots){const[W_,B_,R_,K_,D_]=heap(l.x,l.z),F=frame(l.x,l.y,l.z,l.a),{w,t,fl,sh,h,dach}=l,c=paintNo(),tr='#efe6d6',rh=t*(.15+rnd()*.17),n=Math.max(2,Math.round(w/3.1)),bay=w/n,ws=rnd()*4|0,lit=()=>'win'+(ws+(rnd()<.5?4:0)),lit2=()=>'win'+(ws+(rnd2()<.5?4:0));
   // Baukörper mit Sockel, Gesims und Satteldach, First längs der Straße
   box(W_,F,0,-4,-t/2,w,h+4,t,c);box(W_,F,0,-4,-t/2,w+.06,4.55,t+.12,'#a79a88');box(W_,F,0,gh-.18,.05,w,.2,.22,tr);
-  // unterste 1,2 m über dem Sockel: nach unten dunkler und wärmer, wie vom Straßenstaub
-  {const unten='#'+col.set(c).multiply(new T.Color(.58,.53,.47)).getHexString(),streif=(S_,br,z)=>face(W_,S_,[[-br/2,.55,z],[br/2,.55,z],[br/2,1.75,z],[-br/2,1.75,z]],flat(br,1.2),[unten,unten,c,c]);
-   streif(F,w,.012);for(const s of[-1,1])streif(turned(F,s*w/2,-t/2,s*PI/2),t,.012)}box(W_,F,0,h-.12,.12,w+.05,.34,.5,tr);
+  // geerdet: Sockel und Wandfuß nach unten dunkler und wärmer, unter der Traufe liegt Schatten. Die Verläufe liegen als eigene Flächen knapp vor Wand und Sockel
+  {const ton=(f,r,g_,b)=>'#'+col.set(f).multiply(new T.Color(r,g_,b)).getHexString(),streif=(S_,br,z,y0,y1,u,o)=>face(W_,S_,[[-br/2,y0,z],[br/2,y0,z],[br/2,y1,z],[-br/2,y1,z]],[[0,(y0+4)/4],[br/4,(y0+4)/4],[br/4,(y1+4)/4],[0,(y1+4)/4]],[u,u,o,o]),
+    fuss=ton(c,.66,.61,.55),so='#a79a88',su=ton(so,.42,.39,.36),so2=ton(so,.9,.88,.85),erde=(S_,br,z,S2,br2,z2)=>{streif(S_,br,z,.55,1.6,fuss,c);streif(S2,br2,z2,-.1,.55,su,so2)};
+   erde(F,w,.012,F,w+.06,.066);for(const s of[-1,1])erde(turned(F,s*w/2,-t/2,s*PI/2),t,.012,turned(F,s*(w/2+.03),-t/2,s*PI/2),t+.12,.006);
+   streif(F,w,.012,h-1.2,h-.12,c,ton(c,.76,.74,.74))}box(W_,F,0,h-.12,.12,w+.05,.34,.5,tr);
   const kamin=rnd(),gaube=rnd()<.35&&w>9?rnd()<.5?[0]:[-w/4,w/4]:[]; // immer gezogen, auch für Dächer ohne beides
   const e=.45,z0=e,y0=h+.2,y1=y0+rh,m=-t/2,len=Math.hypot(t/2+e,rh),X=w/2+.02,dy=y0+rh*1.95/(t/2+e)-.25; // dy: Fuß der Gauben auf der Dachfläche
   if(dach==='terrasse'){for(const[x,z,bw,bd]of[[0,-.12,w,.24],[0,.12-t,w,.24],[w/2-.12,-t/2,.24,t-.48],[.12-w/2,-t/2,.24,t-.48]]){box(W_,F,x,h,z,bw,.9,bd,c);box(W_,F,x,h+.9,z,bw+.08,.1,bd+.08,tr)}
