@@ -7,7 +7,7 @@ self.IM_ROHR=`uniform vec3 tor[8];
   bool imRohr(vec3 w){if(abs(w.x-tor[0].x)>200.||abs(w.z-tor[0].z)>200.)return false;float n=1e9,h=0.;
    for(int i=0;i<7;i++){vec2 u=tor[i+1].xz-tor[i].xz,p=w.xz-tor[i].xz;float q=clamp(dot(p,u)/dot(u,u),0.,1.),d=length(p-u*q);if(d<n){n=d;h=mix(tor[i].y,tor[i+1].y,q);}}
    return length(vec2(n,max(0.,(w.y-h+.5)/.94)))<6.3;}`;
-self.unterwasser=({T,S,byId,ground,rnd,strip,place,merge,tint,noise,clock,HAZE,U,deko,joints,surf,watch})=>{
+self.unterwasser=({T,S,byId,ground,rnd,strip,place,merge,tint,noise,clock,HAZE,U,deko,joints,surf,watch,Fein,feinU})=>{
 const road=byId.tunnel;if(!road)return null;
 const PI=Math.PI,V3=T.Vector3,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,smooth=(v,a,b)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
 /* Themen. farbe: Wasser bei Tag, weite: Sicht in Metern, hell: Anteil des Tageslichts */
@@ -49,20 +49,20 @@ const kuppel=J=>{const m=J.p,h=J.host,r=J.road,n=Math.round(KR/h.STEP),e=J.end?r
  // Boden, der überall knapp unter der Fahrbahn liegt
  {const g=new T.RingGeometry(.01,KR,48,4).rotateX(-PI/2),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,hoch(p.getX(i),p.getZ(i))-.16);g.computeVertexNormals();mesh(g,boden)}};
 
-const korallen=self.riff?.({T,noise,clock,ground,rnd}),F={};
+const korallen=self.riff?.({T,noise,clock,ground,rnd,Fein,feinU}),F={};
 const bau=q=>{const{P,right}=q,mitte=R+2.6,thema=(q.whole||q).thema;
  const rippen=()=>{const o=[];for(let i=1;i<q.N;i+=3)if(rohr(P[i]))o.push({x:P[i].x,y:P[i].y,z:P[i].z,r:Math.atan2(-right[i].z,right[i].x)});place(rippe,o,false,300,220);
   const t=[];for(let i=1;i<q.N;i++)if(drin(P[i])!==drin(P[i-1]))t.push({x:P[i].x,y:P[i].y,z:P[i].z,r:Math.atan2(-right[i].z,right[i].x)});if(t.length)place(oben,t,true,1500)};
  // Riff in Abschnitten, damit das Bild beim Fahren nicht stockt
  const frei=(x,z,r)=>!nahe(x,z,R+1+r)&&!amKnoten(x,z,KR+1.5+r);
- const riff=[];if(korallen){for(const k in korallen.FORMEN)if(!F[k])riff.push(()=>F[k]??=korallen.bauen(k));for(let i=4;i<q.N-4;i+=60)riff.push(()=>{const o=korallen.garten(q,i,Math.min(q.N-4,i+60),mitte,frei,thema);for(const k in o)place(F[k],o[k],false,korallen.SICHT[k]||145,150)})}
+ const riff=[];if(korallen){for(const k in korallen.FORMEN)if(!F[k])riff.push(()=>F[k]??=korallen.bauen(k));for(let i=4;i<q.N-4;i+=60)riff.push(()=>{const o=korallen.garten(q,i,Math.min(q.N-4,i+60),mitte,frei,thema);for(const k in o)place(F[k],o[k],false,korallen.SICHT[k]||145,150,korallen.AB?.[k]||0)})}
  riff.push(()=>{const t=deko?.();if(!t)return;const fremd={saeule:[],muschel:[]};for(let i=9;i<q.N-4;i+=9)if(P[i].y<-12&&thema!=='graben'&&rnd()<(thema==='stadt'?.95:.5)){const s=rnd()<.5?-1:1,d=mitte+3+rnd()*30,p=P[i],w=right[i],x=p.x+w.x*d*s,z=p.z+w.z*d*s;if(frei(x,z,3))fremd[rnd()<(thema==='stadt'?.3:.75)?'muschel':'saeule'].push({x,y:ground(x,z)-.2,z,r:rnd()*6.3,k:1+rnd()*.8})}
   for(const k in fremd)if(fremd[k].length&&t.teile[k])place(t.teile[k],fremd[k],false,200,200)});
  return[()=>strip(bogen(R),glas,8,{max:420,keep:i=>rohr(P[i])},q),()=>strip([-1,1].map(s=>[[s*5.1,.05,0],[s*5.35,.3,1]]),licht,8,{max:420,keep:i=>P[i].y<1&&rohr(P[i])&&!amKnoten(P[i].x,P[i].z,KR+5)},q),rippen,()=>{for(const J of kuppeln)if(J===q.a||J===q.b)kuppel(J)},...riff,...(tiere?.bau(q)||[])]};
 
 /* ================= Tiere und Wasserfläche ================= */
 const herde=new T.Group();herde.visible=false;S.add(herde);
-const tiere=self.meerestiere?.({T,herde,nahe,amKnoten,ground,rnd,WEITE});
+const tiere=self.meerestiere?.({T,herde,nahe,amKnoten,ground,rnd,WEITE,Fein});
 /* Wasserfläche von unten: helle Wellen, die im Dunst verschwinden. Der Dunst kommt erst nach der Tonwertkurve dazu, wie bei three.js und dem Hintergrund, sonst sieht man den Rand der Fläche. In der Röhre sieht man durch die Öffnung den Himmel, aus der Tiefe nur noch Tageslicht */
  const tagUnten=new T.Color();const tor=Array.from({length:8},()=>new T.Vector3(1e6,0,1e6));
  const flaeche=new T.Mesh(new T.CircleGeometry(240,40).rotateX(PI/2),new T.ShaderMaterial({transparent:true,uniforms:{tor:{value:tor},tauch,hell:{value:1},weite:{value:WEITE},t:clock,c:{value:HAZE},day:{value:tagUnten}},vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',

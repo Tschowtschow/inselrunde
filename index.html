@@ -535,13 +535,13 @@ body:not(.lobby) #note{left:max(12px,env(safe-area-inset-left));transform:none;g
 <script src="beruehmt-daten.js?v=20270104c"></script>
 <script src="beruehmt.js?v=20270112b"></script>
 <script src="welt.js?v=20270112b"></script>
-<script src="natur.js?v=20270112b"></script>
+<script src="natur.js?v=20270113a"></script>
 <script src="welt-deko.js?v=20270112b"></script>
 <script src="welt-strassen.js?v=20270104c"></script>
 <script src="frankfurt.js?v=20270113a"></script>
-<script src="meerestiere.js?v=20270104c"></script>
-<script src="riff.js?v=20270104c"></script>
-<script src="unterwasser.js?v=20270105b"></script>
+<script src="meerestiere.js?v=20270113a"></script>
+<script src="riff.js?v=20270113a"></script>
+<script src="unterwasser.js?v=20270113a"></script>
 <script src="strecken.js?v=20270104c"></script>
 <script src="trikots.js?v=20270106a"></script>
 <script src="eastereggs.js?v=20270105b"></script>
@@ -2029,7 +2029,7 @@ const props={};
  const cg=merge(col.map(g=>g.toNonIndexed()));cg.computeVertexNormals();props.basalt=[[cg,new T.MeshLambertMaterial({color:0x4a4442})]]}
 let deko_;const deko=()=>deko_??=self.WELT.deko({T,merge,tint,noise}),signs=[]; // die Formen entstehen erst, wenn jemand in die weite Welt fährt
 /* Wahrzeichen der weiten Welt: signs merkt sich ihre Plätze, damit dort keine Bäume wachsen. Gebaut werden sie mit ihrem Straßenstück */
-const meer=self.unterwasser?.({T,S,byId,ground,rnd:dice(4242),strip,place,merge,tint,noise,clock:clock_,HAZE,U,deko:self.WELT?.deko&&deko,joints,surf,watch})||null;for(const r of meer?.strassen||[])for(const q of r.cuts||[])soon(q,()=>meer.bau(q),300);
+const meer=self.unterwasser?.({T,S,byId,ground,rnd:dice(4242),strip,place,merge,tint,noise,clock:clock_,HAZE,U,deko:self.WELT?.deko&&deko,joints,surf,watch,Fein,feinU})||null;for(const r of meer?.strassen||[])for(const q of r.cuts||[])soon(q,()=>meer.bau(q),300);
 if(self.WELT?.deko)[...WELT.MARKEN,...self.BERUEHMT?.marken||[]].forEach(([id,f,kind,off,r,k=1,up=0],n)=>{const R=byId[id],i=Math.round(f*(R.N-1)),p=R.P[i],w=R.right[i],s=n%2?1:-1,x=p.x+w.x*off*s,z=p.z+w.z*off*s,name=kind==='ballon'?'ballon'+n%4:kind,q=R.cuts?R.cuts.find(c=>i>=c.first&&i<c.first+c.N):R;if(r)signs.push({x,z,r:r*k});
  soon(q,()=>{const y=!off?p.y:kind==='pfahlhaus'?Math.max(.2,ground(x,z)):kind==='pyramiden'?Math.min(...[-80,0,80].map(o=>ground(x+o,z+o))):ground(x,z)+up;place(deko().teile[name],[{x,y,z,k,r:Math.atan2(-w.z,w.x)+(off?(s>0?-PI/2:PI/2):0)}],true,deko().sicht[name])})});
 /* Wasserfälle im Fjordland: wo neben der Straße eine hohe Wand steht, läuft ein weißes Band den Hang hinunter */
