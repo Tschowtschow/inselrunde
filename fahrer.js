@@ -199,11 +199,11 @@ const schritte=function*(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})
   const pipe_=!bare&&o.pfeife?props.pfeife():null;if(pipe_){pipe_.position.set(0,-hy,-hz);torso.add(pipe_)} // Trillerpfeife am Band, hängt am Rumpf
   let ph=o.ph??rnd()*6;
   /* Bewegung zur Fahrt (nur mit z, siehe step). Hy, Hz: Hüfte; px: seitlicher Ausschlag; dl: zusätzliche Neigung; rx, br: Kippen von Rumpf und Becken; ky, kz: Kopf */
-  let px=0,Hy=hy,Hz=hz,dl=0,rx=0,br=0,ky=0,kz=0,ein=0,tritt=1,mit=1,wg=0,dreck=false,alt='';
+  let px=0,Hy=hy,Hz=hz,dl=0,rx=0,br=0,ky=0,kz=0,ein=0,tritt=1,mit=1,wg=0,nk=0,dreck=false,alt='';
   let steht=0,dauer=0,pause=0,saat=Math.floor(Math.abs(ph)*1000)+1; // Wiegetritt: Sekunden im Stehen, geplante Dauer, Sitzpause
   const wuerfel=(a,b)=>{saat=saat*16807%2147483647;return a+(b-a)*saat/2147483647};pause=wuerfel(0,3);
   const glatt=(ist,soll,dt,tau)=>{const n=ist+(soll-ist)*(1-Math.exp(-dt/tau));return Math.abs(n-soll)<1e-3?soll:n},
-   runter=()=>{px=dl=rx=br=ky=kz=0;Hy=hy;Hz=hz;ein=0;tritt=1;mit=1;wg=0;steht=0;dreck=false},
+   runter=()=>{px=dl=rx=br=ky=kz=0;Hy=hy;Hz=hz;ein=0;tritt=1;mit=1;wg=0;nk=0;steht=0;dreck=false},
    _sh=new V3(),_wr=new V3(),_e=new V3(),_pl=new V3(),_d=new V3(),
    neige=rot=>{torso.rotation.x=rot;torso.position.set(px,Hy,Hz);hd.position.set(0,.563,.57).applyQuaternion(torso.quaternion).add(torso.position)},
    schulter=a=>_sh.set(a.sx,a.ry,a.rz).applyQuaternion(torso.quaternion).add(torso.position),
@@ -262,6 +262,8 @@ const schritte=function*(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})
   const _fu={t:0,y:0,z:0},fuss=a=>{const t=.28-.16*Math.sin(a-.26),c=Math.cos(t),n=Math.sin(t);_fu.t=t;_fu.y=BB+Math.cos(a)*.17+.044*c+.028*n;_fu.z=Math.sin(a)*.17+.044*n-.028*c;return _fu};
   /* Knie beim Fahren: aus Hüftgelenk (y,z) und Knöchel in der Seitenansicht, leicht nach außen */
   const _kn=new V3(),knie=(l,jy,jz,ay,az)=>{const dy=ay-jy,dz=az-jz,q=Math.min(TH*1.996,Math.hypot(dy,dz)),h=Math.sqrt(Math.max(0,TH*TH-q*q/4));return _kn.set(l.x+l.s*.012*h/TH,jy+dy/2+h*(dz/q),jz+dz/2-h*(dy/q))};
+  /* Die Kurbel tritt mit der Trittfrequenz. Beim Rollen dreht sie weich in eine Ruhestellung: in der Kurve das äußere Pedal unten, sonst beide waagrecht */
+  const kurbel=(dt,cad,neig)=>{if(cad>=5)return void(ph+=cad/60*TAU*dt);const kurve=Math.abs(neig)>.12,P=kurve?TAU:PI,ziel=kurve?(neig>0?0:PI):PI/2,d=(((ziel-ph)%P)+P*1.5)%P-P/2;ph+=clamp(4*d,-3.5,3.5)*dt};
   const steige=(dt,v,cad)=>{const u=auf,w=n=>spur(WEG[n],u),sitzt=smooth(u,AUFSTIEG.bereit,AUFSTIEG.ende),frei=1-sitzt,tritt=smooth(u,2.35,2.6),ruhe=1-smooth(u,.05,.5);umher+=dt;
    if(u<=AUFSTIEG.bereit)ph=STAND;else ph+=cad/60*TAU*dt;for(const w of wheels)w.rotation.x+=v*dt/(AXLE*kw);
    const kipp=w('k')*frei+.006*Math.sin(umher*.9)*ruhe;b.rotation.z=Math.sin(ph)*.016*sitzt-kipp;_qk.setFromAxisAngle(FRONT,kipp);
@@ -304,10 +306,11 @@ const schritte=function*(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})
      else{pause-=dt;if(darf&&(sprint||berg&&pause<=0)){steht=1e-6;dauer=wuerfel(8,12)}}
      wg=glatt(wg,steht?1:0,dt,.35);
      const p=Math.sin(ph+cad/60*TAU*dt),q=p*mit*ein*tritt*(1-wg),kipp=-.09*wg*p; // kipp: das Rad wiegt, der Körper hält dagegen
-     Hy=hy+.06*wg;Hz=hz+.12*wg;dl=.06*wg;px=kipp*(lift+Hy*k)*.7/k;br=.025*q;rx=-.015*q-.7*kipp;kz=-.7*kipp;grund()}
+     nk=glatt(nk,frei?clamp(g.rotation.z,-.5,.5):0,dt,.25);ky=-.5*nk; // Kopf bleibt in der Kurve waagrecht und schaut hinein
+     Hy=hy+.06*wg;Hz=hz+.12*wg;dl=.06*wg;px=kipp*(lift+Hy*k)*.7/k;br=.025*q;rx=-.015*q-.7*kipp;kz=-.6*nk-.7*kipp;grund()}
     else if(dreck){runter();alt='';grund();for(const a of arms)greif(a)} // zurück in die Grundhaltung
     if(nah&&!mood){const k_=[px,Hy,Hz,dl,rx].map(x=>x.toFixed(4)).join();if(k_!==alt){alt=k_;for(const a of arms)greif(a)}} // Arme nur rechnen, wenn sich die Haltung ändert
-    if(mood)act(dt);ph+=cad/60*TAU*dt;for(const w of wheels)w.rotation.x+=v*dt/(AXLE*kw);b.rotation.z=Math.sin(ph)*(nah?mix(mix(.016,.01*tritt,ein),-.09,wg):.016);
+    if(mood)act(dt);if(nah)kurbel(dt,cad,g.rotation.z);else ph+=cad/60*TAU*dt;for(const w of wheels)w.rotation.x+=v*dt/(AXLE*kw);b.rotation.z=Math.sin(ph)*(nah?mix(mix(.016,.01*tritt,ein),-.09,wg):.016);
     for(const l of legs){const a=ph+(l.s>0?PI:0),F=fuss(a),tip=F.t,fy=F.y,fz=F.z,c=Math.cos(tip),n=Math.sin(tip),ay=fy+.052*c+.076*n,az=fz+.052*n-.076*c;
       let jx=l.hx,jy=hy,jz=hz;if(nah){_h.set(l.hx,0,0).applyQuaternion(hips.quaternion).add(hips.position);jx=_h.x;jy=_h.y;jz=_h.z} // das Hüftgelenk wandert mit Becken und Hüfte
       const K=knie(l,jy,jz,ay,az);lie(l.th,jx,jy,jz,K.x,K.y,K.z,_n0.set(0,1,.5));lie(l.sh,K.x,K.y,K.z,l.x,ay,az,FRONT);l.ft.position.set(l.x,fy,fz);l.ft.rotation.set(tip,0,0);l.cr.rotation.x=a}}}};
