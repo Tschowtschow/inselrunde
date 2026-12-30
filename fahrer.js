@@ -199,11 +199,11 @@ const schritte=function*(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})
   const pipe_=!bare&&o.pfeife?props.pfeife():null;if(pipe_){pipe_.position.set(0,-hy,-hz);torso.add(pipe_)} // Trillerpfeife am Band, hängt am Rumpf
   let ph=o.ph??rnd()*6;
   /* Bewegung zur Fahrt (nur mit z, siehe step). Hy, Hz: Hüfte; px: seitlicher Ausschlag; dl: zusätzliche Neigung; rx, br: Kippen von Rumpf und Becken; ky, kz: Kopf */
-  let px=0,Hy=hy,Hz=hz,dl=0,rx=0,br=0,ky=0,kz=0,ein=0,tritt=1,mit=1,wg=0,nk=0,dreck=false,alt='';
+  let px=0,Hy=hy,Hz=hz,dl=0,rx=0,br=0,ky=0,kz=0,ein=0,tritt=1,mit=1,wg=0,nk=0,ab=0,kr=0,dreck=false,alt='';
   let steht=0,dauer=0,pause=0,saat=Math.floor(Math.abs(ph)*1000)+1; // Wiegetritt: Sekunden im Stehen, geplante Dauer, Sitzpause
   const wuerfel=(a,b)=>{saat=saat*16807%2147483647;return a+(b-a)*saat/2147483647};pause=wuerfel(0,3);
   const glatt=(ist,soll,dt,tau)=>{const n=ist+(soll-ist)*(1-Math.exp(-dt/tau));return Math.abs(n-soll)<1e-3?soll:n},
-   runter=()=>{px=dl=rx=br=ky=kz=0;Hy=hy;Hz=hz;ein=0;tritt=1;mit=1;wg=0;nk=0;steht=0;dreck=false},
+   runter=()=>{px=dl=rx=br=ky=kz=0;Hy=hy;Hz=hz;ein=0;tritt=1;mit=1;wg=0;nk=0;ab=0;kr=0;steht=0;dreck=false},
    _sh=new V3(),_wr=new V3(),_e=new V3(),_pl=new V3(),_d=new V3(),
    neige=rot=>{torso.rotation.x=rot;torso.position.set(px,Hy,Hz);hd.position.set(0,.563,.57).applyQuaternion(torso.quaternion).add(torso.position)},
    schulter=a=>_sh.set(a.sx,a.ry,a.rz).applyQuaternion(torso.quaternion).add(torso.position),
@@ -305,9 +305,11 @@ const schritte=function*(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})
      if(steht){steht+=dt;if(!darf||steht>4&&!sprint&&(!berg||steht>dauer)){pause=darf&&berg?wuerfel(25,40):5;steht=0}}
      else{pause-=dt;if(darf&&(sprint||berg&&pause<=0)){steht=1e-6;dauer=wuerfel(8,12)}}
      wg=glatt(wg,steht?1:0,dt,.35);
+     // Schnelle Abfahrt: tief über den Lenker. Viel Druck im Sitzen: etwas tiefer. Nie aufrechter als die Grundhaltung, die Arme sind fast gestreckt
+     ab=glatt(ab,frei&&!steht&&-Math.tan(g.rotation.x)*100<-3&&v>11?1:0,dt,.6);kr=glatt(kr,frei&&!steht?smooth(hart,.95,1.15):0,dt,.6);
      const p=Math.sin(ph+cad/60*TAU*dt),q=p*mit*ein*tritt*(1-wg),kipp=-.09*wg*p; // kipp: das Rad wiegt, der Körper hält dagegen
      nk=glatt(nk,frei?clamp(g.rotation.z,-.5,.5):0,dt,.25);ky=-.5*nk; // Kopf bleibt in der Kurve waagrecht und schaut hinein
-     Hy=hy+.06*wg;Hz=hz+.12*wg;dl=.06*wg;px=kipp*(lift+Hy*k)*.7/k;br=.025*q;rx=-.015*q-.7*kipp;kz=-.6*nk-.7*kipp;grund()}
+     Hy=hy+.06*wg;Hz=hz+.12*wg;dl=.06*wg+Math.max(.22*ab,.08*kr);px=kipp*(lift+Hy*k)*.7/k;br=.025*q;rx=-.015*q-.7*kipp;kz=-.6*nk-.7*kipp;grund()}
     else if(dreck){runter();alt='';grund();for(const a of arms)greif(a)} // zurück in die Grundhaltung
     if(nah&&!mood){const k_=[px,Hy,Hz,dl,rx].map(x=>x.toFixed(4)).join();if(k_!==alt){alt=k_;for(const a of arms)greif(a)}} // Arme nur rechnen, wenn sich die Haltung ändert
     if(mood)act(dt);if(nah)kurbel(dt,cad,g.rotation.z);else ph+=cad/60*TAU*dt;for(const w of wheels)w.rotation.x+=v*dt/(AXLE*kw);b.rotation.z=Math.sin(ph)*(nah?mix(mix(.016,.01*tritt,ein),-.09,wg):.016);
