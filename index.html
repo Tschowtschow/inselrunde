@@ -1609,8 +1609,11 @@ let muend=null;const mouth=(r,d,s,m)=>((muend??=Object.values(joints).reduce((m,
 // Marktplatz an der Ringstraße: u läuft längs der Straße, v ins Land hinein
 const square=(()=>{const d=135,p=on(ring,()=>at(d)),t=on(ring,()=>dirAt(d,new V3()));return{d,y:p.y,half:30,deep:62,a:Math.atan2(-t.z,-t.x)+PI/2,at:(u,v)=>({x:p.x+t.x*u+t.z*v,z:p.z+t.z*u-t.x*v}),uv:(x,z)=>[(x-p.x)*t.x+(z-p.z)*t.z,(x-p.x)*t.z-(z-p.z)*t.x]}})();
 const lots=[]; // Hausplätze: Mitte der Fassade, Blickrichtung a, Breite w, Tiefe t
+/* Liegt (x,z) näher als m.r+k an einem Eintrag? Wie list.some, aber über ein Raster: beim Bepflanzen wird das für jeden Halm und Stein gefragt, und die Listen haben Tausende Einträge. Die Liste darf nur wachsen */
+const nahBei=(list,px,pz)=>{const M=new Map();let n=0,R=0;return(x,z,k)=>{for(;n<list.length;n++){const m=list[n],g=Math.floor(m[px]/64)*1e4+Math.floor(m[pz]/64);(M.get(g)||M.set(g,[]).get(g)).push(m);if(m.r>R)R=m.r}
+ const d=R+k;for(let i=Math.floor((x-d)/64);i<=(x+d)/64;i++)for(let j=Math.floor((z-d)/64);j<=(z+d)/64;j++){const L=M.get(i*1e4+j);if(L)for(const m of L)if(Math.hypot(m[px]-x,m[pz]-z)<m.r+k)return true}return false}},amHaus=nahBei(lots,'cx','cz');
 const paved=(x,z)=>!draussen(x,z)?samp(pave,x,z):Math.max(haven?haven.paved(x,z):0,mainstadt?mainstadt.paved(x,z):0);let haven=null,mainstadt=null;
-const built=(x,z,r)=>(!draussen(x,z)?samp(pave,x,z)>.35:haven?.built(x,z,r)||mainstadt?.built(x,z,r))||lots.some(l=>Math.hypot(l.cx-x,l.cz-z)<l.r+r*.6);
+const built=(x,z,r)=>(!draussen(x,z)?samp(pave,x,z)>.35:haven?.built(x,z,r)||mainstadt?.built(x,z,r))||amHaus(x,z,r*.6);
 {const pts=quarter.flatMap(c=>{const o=[];for(let d=c.a;d<=c.b;d+=6)o.push({...on(c.r,()=>at(d)),e:c.r.closed||c.b<c.r.LEN-1?Math.min(c.r.closed?d-c.a:99,c.b-d):99});return o});
  // Boden einebnen und Pflaster merken
  if(kept)pave.set(kept.pave);else for(let j=0;j<=G;j++)for(let i=0;i<=GX;i++){const n=j*(GX+1)+i,x=-EXT+i*CELL,z=-EXT+j*CELL;if(x<-620||x>720||z<1600||z>2140)continue;
@@ -2062,7 +2065,7 @@ const brocken={};
 const FEUCHT=/^(tann|herbst|dschungel|riesenwald|pilzwald|fjord|fjordland|kegelberge|nebelberge|b-troll|gold|b-karnien|b-valtellina)$/;
 const lagern=function*(x0,z0,weite,n,r,innen,wege=[]){const viel=Fein.detail,L={kopf:[],platte:[],block:[],scherbe:[],kies:[]};let feucht=0,alle=0;
  const farbe=(x,z)=>{const c=new T.Color(0,0,0),q=.15+r()*.5;for(const[l,w]of lands(x,z)){const s=l.stoff_??=(f=>[new T.Color(f.hell),new T.Color(f.dunkel)])(l.natur.fels),a=l.r,[h,d]=s;c.r+=a.r*mix(h.r,d.r,q)*w;c.g+=a.g*mix(h.g,d.g,q)*w;c.b+=a.b*mix(h.b,d.b,q)*w}return c.multiplyScalar(1.75)},
-  frei=(x,z,k)=>innen(x,z)&&away(x,z)>7.5+k*1.7&&free(x,z,k*1.6+3)&&!signs.some(m=>Math.hypot(m.x-x,m.z-z)<m.r+k)&&!(mainstadt&&mainstadt.built(x,z,6)),
+  frei=(x,z,k)=>innen(x,z)&&away(x,z)>7.5+k*1.7&&free(x,z,k*1.6+3)&&!amSchild(x,z,k)&&!(mainstadt&&mainstadt.built(x,z,6)),
   leg=(art,x,z,k,c,tief)=>{if(!frei(x,z,k))return;const y=ground(x,z);if(y<3.2||wet(x,z,y))return;const t=Math.min(y,ground(x+k,z),ground(x-k,z),ground(x,z+k),ground(x,z-k));L[art].push({x,y:mix(y,t,.6)-k*tief,z,k,r:r()*6.28,c})};
  for(let i=0;i<n+wege.length;i++){if(i%6===5)yield;const e=wege[i-n],q=r(),q1=r(),w=r(),v=r()*(e?.8:1),d=e&&(q<.5?-1:1)*(13+q1*q1*60),b=e&&Math.sqrt(e.l),x=e?e.x-e.uz/b*d:x0+q*weite,z=e?e.z+e.ux/b*d:z0+q1*weite;if(!innen(x,z)||e&&e.y<3.4)continue;const y=ground(x,z);if(y<4)continue;const l=landAt(x,z,.5),g=l.natur.fels.geroell;alle++;if(FEUCHT.test(l.id))feucht++;if(w>g*1.25)continue;
   const gx=(ground(x+8,z)-ground(x-8,z))/16,gz=(ground(x,z+8)-ground(x,z-8))/16,s=Math.hypot(gx,gz)||1e-6,ux=gx/s,uz=gz/s;if(s>1.25||v>.5&&snowy(x,z,y)>.6)continue; // zu steil, da hält nichts. Unter Schnee schaut nur noch die Hälfte heraus
@@ -2084,6 +2087,7 @@ const props={};
  const col=[];for(let i=0;i<19;i++){const a=i*2.4,r=.62*Math.sqrt(i),h=5.2-r*1.35+(i*7%5)*.28;col.push(new T.CylinderGeometry(.56,.56,h+1.5,6).rotateY(.5).translate(Math.cos(a)*r,h/2-.75,Math.sin(a)*r))}
  const cg=merge(col.map(g=>g.toNonIndexed()));cg.computeVertexNormals();props.basalt=[[cg,new T.MeshLambertMaterial({color:0x4a4442})]]}
 let deko_;const deko=()=>deko_??=self.WELT.deko({T,merge,tint,noise}),signs=[]; // die Formen entstehen erst, wenn jemand in die weite Welt fährt
+const amSchild=nahBei(signs,'x','z');
 /* Wahrzeichen der weiten Welt: signs merkt sich ihre Plätze, damit dort keine Bäume wachsen. Gebaut werden sie mit ihrem Straßenstück */
 const meer=self.unterwasser?.({T,S,byId,ground,rnd:dice(4242),strip,place,merge,tint,noise,clock:clock_,HAZE,U,deko:self.WELT?.deko&&deko,joints,surf,watch,Fein,feinU})||null;for(const r of meer?.strassen||[])for(const q of r.cuts||[])soon(q,()=>meer.bau(q),300);
 if(self.WELT?.deko)[...WELT.MARKEN,...self.BERUEHMT?.marken||[]].forEach(([id,f,kind,off,r,k=1,up=0],n)=>{const R=byId[id],i=Math.round(f*(R.N-1)),p=R.P[i],w=R.right[i],s=n%2?1:-1,x=p.x+w.x*off*s,z=p.z+w.z*off*s,name=kind==='ballon'?'ballon'+n%4:kind,q=R.cuts?R.cuts.find(c=>i>=c.first&&i<c.first+c.N):R;if(r)signs.push({x,z,r:r*k});
