@@ -309,7 +309,7 @@ const schritte=function*(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})
      ab=glatt(ab,frei&&!steht&&-Math.tan(g.rotation.x)*100<-3&&v>11?1:0,dt,.6);kr=glatt(kr,frei&&!steht?smooth(hart,.95,1.15):0,dt,.6);
      const p=Math.sin(ph+cad/60*TAU*dt),q=p*mit*ein*tritt*(1-wg),kipp=-.09*wg*p; // kipp: das Rad wiegt, der Körper hält dagegen
      nk=glatt(nk,frei?clamp(g.rotation.z,-.5,.5):0,dt,.25);ky=-.5*nk; // Kopf bleibt in der Kurve waagrecht und schaut hinein
-     Hy=hy+.06*wg;Hz=hz+.12*wg;dl=.06*wg+Math.max(.22*ab,.08*kr);px=kipp*(lift+Hy*k)*.7/k;br=.025*q;rx=-.015*q-.7*kipp;kz=-.6*nk-.7*kipp;grund()}
+     Hy=hy+.06*wg;Hz=hz+.12*wg;dl=.06*wg+(o.pose==='aero'?0:Math.max(.22*ab,.08*kr)); /* auf dem Auflieger liegt er schon tief */px=kipp*(lift+Hy*k)*.7/k;br=.025*q;rx=-.015*q-.7*kipp;kz=-.6*nk-.7*kipp;grund()}
     else if(dreck){runter();alt='';grund();for(const a of arms)greif(a)} // zurück in die Grundhaltung
     if(nah&&!mood){const k_=[px,Hy,Hz,dl,rx].map(x=>x.toFixed(4)).join();if(k_!==alt){alt=k_;for(const a of arms)greif(a)}} // Arme nur rechnen, wenn sich die Haltung ändert
     if(mood)act(dt);if(nah)kurbel(dt,cad,g.rotation.z);else ph+=cad/60*TAU*dt;for(const w of wheels)w.rotation.x+=v*dt/(AXLE*kw);b.rotation.z=Math.sin(ph)*(nah?mix(mix(.016,.01*tritt,ein),-.09,wg):.016);
