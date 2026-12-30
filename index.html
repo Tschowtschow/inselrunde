@@ -3598,6 +3598,14 @@ leistung.schutz(R,{verloren(){dark=true;setPause(true);keepRide();say('Das Gerä
  fort(){say('Die Grafik kommt nicht zurück. Deine Fahrt ist gespeichert, bitte lade die Seite neu.',60000)}});
 leistung.info=()=>({breite:R.domElement.width,hoehe:R.domElement.height,dreiecke:R.info.render.triangles,aufrufe:R.info.render.calls});
 /* Leistungstest, siehe leistungstest.js. probe: Straße, Stelle und Tempo, an denen die Kamera gerade mitfährt. probeZeit: fester Sonnenstand, damit Ergebnisse vergleichbar sind */
+/* Diagnoseschalter ?ohne=…, siehe leistung.js. Sie halten fest, was detailTo sonst wieder einschaltet, und blenden aus, gebaut und gewürfelt wird alles wie immer */
+if(leistung.ohne.size){const o=n=>leistung.ohne.has(n);
+ if(o('schatten'))Object.defineProperty(sun,'castShadow',{get:()=>false,set(){}});
+ if(o('wasser')){S.traverse(q=>{if(q.material?.uniforms?.wellen===U.wellen)q.material.visible=false});if(harbour)harbour.visible=false}
+ if(o('unterholz')){unter.pflege=unter.sammle=()=>{};unter.mesh.count=0}
+ if(o('fernwald'))farM.wald.visible=false;
+ if(o('stadtdetails')){const aus=(v,nah)=>{if(v.ab>=2||v.max<nah){v.ab=9;v.o.visible=false}};for(const v of views)aus(v,0); // was schon steht: nur das von der Stufe abhängige
+  for(const c of[haven,mainstadt])if(c){const bau=c.build;c.build=()=>{const g=bau();return{next(){const n=views.length,r=g.next();for(const v of views.slice(n))aus(v,500);return r}}}}}}
 let probe=null;const probelauf=self.leistungstest?.({el:(...a)=>el(...a),dialog:$('dSet'),dunkel:()=>dark,geladen:()=>!jobs.length&&!grove&&!from,zahlen:()=>({dreiecke:R.info.render.triangles,aufrufe:R.info.render.calls,geometrien:R.info.memory.geometries,texturen:R.info.memory.textures,programme:R.info.programs?.length||0}),
  anfang(){setPause(true);document.body.classList.add('probe');this.vorher={forced,goalAir}},
  bereit(o){const r=byId[o.id]||ring;probe={r,v:o.v||10,gruppe:!!o.gruppe,d:on(r,()=>o.d==='osterhaven'?haven?near(haven.x,haven.z):0:o.d<1?o.d*LEN:Math.min(o.d,LEN-200))};pack?.vorfuehren(null);

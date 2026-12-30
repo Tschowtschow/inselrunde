@@ -53,7 +53,7 @@ const miss=async(o,aus,gebaut)=>{for(;;){
  const fertig=api.geladen();gebaut?.();L.beginn();const a=performance.now();while(!stop()&&performance.now()-a<(o.dauer||MESSEN)*1000)await warte(100);
  const m=L.ende();if(aus())return null;if(weg)continue;const heap=performance.memory?.usedJSHeapSize;return m&&{name:o.name,...m,laden:Math.round(a-t),fertig,ladezeit:fertig?Math.round(ladezeit??a-t):null,...api.zahlen(),...heap?{heap:Math.round(heap/1e6)}:{},verluste:L.verluste}}};
 let wach=null;const bleibWach=async()=>{try{wach=await navigator.wakeLock.request('screen')}catch{}},sichtbar=()=>{if(!document.hidden)bleibWach()};
-const lauf=async(gross,zeigen,abbruch)=>{const aus=()=>abbruch()||api.dunkel(),s={gross,orte:gross?ORTE.length:KURZ.length,version:await L.kennung(),stufen:[],laeuft:''},orte=gross?ORTE:KURZ,liste=gross?STUFEN.filter(q=>gewaehlt.has(q[0])):[['',null]],n=orte.length*liste.length;let i=0;
+const lauf=async(gross,zeigen,abbruch)=>{const aus=()=>abbruch()||api.dunkel(),s={gross,orte:gross?ORTE.length:KURZ.length,version:await L.kennung(),stufen:[],laeuft:'',...L.schalter?{schalter:L.schalter}:{}},orte=gross?ORTE:KURZ,liste=gross?STUFEN.filter(q=>gewaehlt.has(q[0])):[['',null]],n=orte.length*liste.length;let i=0;
  if(liste.length<STUFEN.length&&gross)s.wahl=liste.map(q=>q[0]);
  L.testet=true;api.anfang();await bleibWach();document.addEventListener('visibilitychange',sichtbar);
  try{for(const[name,werte]of liste){L.vorgabe=werte;const q={name,zeile:L.zeile(),bild:'',orte:[]};s.stufen.push(q);
@@ -80,7 +80,7 @@ const zeile=m=>`${m.name}: ${zahl(m.fps)} Bilder/s, 95 % unter ${zahl(m.p95)} ms
  +(Number.isFinite(m.p99)?`, Median ${zahl(m.p50,1)} ms, P95 ${zahl(m.p95,1)} ms, P99 ${zahl(m.p99,1)} ms, 1-%-Low ${zahl(m.low1)} Bilder/s`:'')
  +(Number.isFinite(m.laden)&&typeof m.fertig==='boolean'?m.fertig?`, fertig nach ${zahl((m.ladezeit??m.laden)/1000,1)} s`:`, noch im Aufbau nach ${zahl(m.laden/1000,1)} s`:'')
  +(Number.isFinite(m.programme)?`, Geometrien ${m.geometrien}, Texturen ${m.texturen}, Programme ${m.programme}`:'')+(Number.isFinite(m.heap)?`, JS-Speicher ${m.heap} MB`:'')+(m.verluste?`, Grafik bisher verloren ${m.verluste}×`:'');
-const text=s=>{const[kopf,fuss]=L.rahmen(s.version||'älterer Stand, ohne Kennung gemessen');return[...kopf,...Array.isArray(s.wahl)?['Geprüfte Stufen: '+s.wahl.join(', ')]:[],
+const text=s=>{const[kopf,fuss]=L.rahmen(s.version||'älterer Stand, ohne Kennung gemessen');return[...kopf,...s.schalter?['Testschalter: '+s.schalter]:[],...Array.isArray(s.wahl)?['Geprüfte Stufen: '+s.wahl.join(', ')]:[],
  ...s.stufen.flatMap(q=>[...s.gross?['',`== ${q.name}: im Schnitt ${zahl(schnitt(q))} Bilder/s${q.orte.some(m=>NEU.has(m.name))?` (die ersten ${ALT} Orte, wie früher)`:''}, am wenigsten ${zahl(schwach(q).fps)} (${schwach(q).name})`,q.zeile+', gezeichnet '+q.bild]:['Gezeichnet: '+q.bild],...q.orte.map(zeile)]),...s.gross?['']:[],...schluss(s)?[schluss(s)]:[],...fuss].join('\n')};
 const tabelle=s=>{const art=f=>f>=50?'gut':f>=30?'geht':'lahm',kopf=el('tr',{},el('th',{textContent:'Ort',scope:'col'}),...s.stufen.map(q=>el('th',{textContent:q.name,scope:'col'})));
  return el('table',{},el('caption',{textContent:'Bilder pro Sekunde, 60 ist das Höchste'}),el('thead',{},kopf),el('tbody',{},...ORTE.filter(o=>s.stufen.some(q=>q.orte.some(m=>m.name===o.name))).map(o=>el('tr',{},el('th',{textContent:o.name,scope:'row'}),

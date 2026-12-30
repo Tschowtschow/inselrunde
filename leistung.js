@@ -157,6 +157,8 @@ const leute=(g,d)=>{const e=SCHAU[jetzt.detail];g.traverse(o=>{if(!o.isMesh||!o.
 const leuteVorab=function*(g){const l=[];g.traverse(o=>{if(o.isMesh&&o.geometry.index?.count>=900)l.push(o.geometry)});for(const q of l){yield;stufen(q,ZELLEN,true)}};
 
 /* ================= Schutz ================= */
+/* Diagnoseschalter, nur für Tests: ?ohne=schatten,wasser,unterholz,fernwald,stadtdetails,glatt (glatt: ohne Kantenglättung). Sie blenden nur aus, die gebaute Welt bleibt gleich. Ohne den Zusatz ändert sich nichts */
+const ohne=new Set((new URLSearchParams(location.search).get('ohne')||'').split(',').filter(n=>['schatten','wasser','unterholz','fernwald','stadtdetails','glatt'].includes(n))),schalter=ohne.size?'ohne='+[...ohne].join(','):'';
 const fehler=[];const notiere=(wo,e)=>{const t=(wo+': '+(e?.message||e)).slice(0,160);const f=fehler.find(q=>q.t===t);if(f)f.n++;else if(fehler.length<12)fehler.push({t,n:1,wo:String(e?.stack||'').split('\n')[1]?.trim().slice(0,120)})};
 addEventListener('error',e=>e.message&&notiere('Skript',e.error||e.message));addEventListener('unhandledrejection',e=>notiere('Versprechen',e.reason));
 /* Geht die Grafik verloren, etwa weil das Handy die App schlafen gelegt hat, malt neu() alles nach, was nur auf der Grafikkarte lag. o: {verloren(), zurueck(), neu:[…]} */
@@ -168,7 +170,7 @@ let verlust=0;const schutz=(R,o)=>{const c=R.domElement;let t=0;
 /* Vor dem Renderer: Welche Karte ist es? Kantenglättung lässt sich nur beim Anlegen wählen. Beim allerersten Start verrät es ein kleiner Probe-Canvas */
 const vorab=alt=>{erbe(alt);if(q===null||!geraet.karte)try{const g=document.createElement('canvas').getContext('webgl2')||document.createElement('canvas').getContext('webgl');if(g){geraet.karte=karteVon(g);g.getExtension('WEBGL_lose_context')?.loseContext()}}catch(e){notiere('Erkennung',e)}
  const s=schaetze();if(q===null||alt_&&s<8)q=Math.min(q??s,s); // Stufen aus der Zeit vor den strengeren Startwerten gelten auf schwachen Geräten nicht mehr
- if(rest?.test)leg(sessionStorage,MARKE,{q});else if(rest){sturz=true;q=clamp(Math.min(q,Number.isInteger(rest.q)?rest.q:q)-2,0,TOP)}laeuft=true;mark();merke();setze();return{glatt:jetzt.detail>0}};
+ if(rest?.test)leg(sessionStorage,MARKE,{q});else if(rest){sturz=true;q=clamp(Math.min(q,Number.isInteger(rest.q)?rest.q:q)-2,0,TOP)}laeuft=true;mark();merke();setze();return{glatt:jetzt.detail>0&&!ohne.has('glatt')}};
 const an=(three,R)=>{T=three;schattenform();G=R.getContext();const k=karteVon(G);if(k&&k!==geraet.karte){geraet.karte=k;q=schaetze();setze()}merke();ext=G.getExtension?.('EXT_disjoint_timer_query_webgl2')||null;if(ext&&typeof G.beginQuery!=='function')ext=null;pause(4)};
 
 /* ================= Anzeige und Test ================= */
@@ -225,7 +227,7 @@ const buendeln=(g,los=[])=>{const arten=new Map();
   neu.setIndex(new T.BufferAttribute(ix,1));let mat=erst.material;if(bunt&&!(mat=FARBIG.get(k))){mat=erst.material.clone();mat.color.set(0xffffff);mat.vertexColors=true;FARBIG.set(k,mat)}
   const o=new T.Mesh(neu,mat);o.castShadow=erst.castShadow;o.receiveShadow=erst.receiveShadow;g.add(o)}return g};
 
-const api={buendeln,einmal,jetzt,wahl,geraet,fehler,get stufe(){return q},get sturz(){return sturz},get gpu(){return gpu},get letzte(){return letzte},DETAIL,WEITE,SCHARF,TAKT,vorab,an,schutz,notiere,bild,messen,ablesen,pause,stufen,ordne,leute,leuteVorab,frei,frist:ms=>{frist=performance.now()+ms},beginn,sammle,ende,get verluste(){return verlust},zeile,version:VERSION,kennung,rahmen,groesse:()=>info(),selbst:()=>Object.keys(NAMEN).some(k=>wahl[k]!=='auto'),get testet(){return testet},set testet(v){testet=v;mark();pause(4)},set vorgabe(v){vorgabe=v;setze()},kurz,hinweis,einstellungen,set startzeit(v){startzeit=v},teile:startteile,
+const api={ohne,schalter,buendeln,einmal,jetzt,wahl,geraet,fehler,get stufe(){return q},get sturz(){return sturz},get gpu(){return gpu},get letzte(){return letzte},DETAIL,WEITE,SCHARF,TAKT,vorab,an,schutz,notiere,bild,messen,ablesen,pause,stufen,ordne,leute,leuteVorab,frei,frist:ms=>{frist=performance.now()+ms},beginn,sammle,ende,get verluste(){return verlust},zeile,version:VERSION,kennung,rahmen,groesse:()=>info(),selbst:()=>Object.keys(NAMEN).some(k=>wahl[k]!=='auto'),get testet(){return testet},set testet(v){testet=v;mark();pause(4)},set vorgabe(v){vorgabe=v;setze()},kurz,hinweis,einstellungen,set startzeit(v){startzeit=v},teile:startteile,
  set neu(f){hoeren=f},set info(f){info=f},
  waehle(k,v){if(k==='anzeige'){wahl.anzeige=!!v;merke();v?male():feld&&(feld.hidden=true);return}if(!gut(k,v))return;wahl[k]=v;if(k==='takt'&&v==='auto')ruhig30=false;ruhigSeit=0;grenze=0;vor=null;deckel=TOP;sperre=0;sturzT=-1e9;letzt=null;heim=her=-1;merke();setze()}};return api
 })();
