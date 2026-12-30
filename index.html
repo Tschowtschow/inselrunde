@@ -1549,7 +1549,7 @@ const detailG=function*(e){if(e.h)return;const h=new Float32Array(MC*MC);
  e.h=h},detail=e=>{const g=detailG(e);while(!g.next().done);};
 const lotAt=(x,z)=>lot(Math.floor(x/LOT),Math.floor(z/LOT));
 const ground=(x,z)=>{if(!draussen(x,z))return samp(H,x,z);const e=lotAt(x,z);if(!e.h)return rise(e,x,z);const u=(x-e.x0)/9+1,v=(z-e.z0)/9+1,a=u|0,b=v|0,n=b*MC+a,h=e.h;return mix(mix(h[n],h[n+1],u-a),mix(h[n+MC],h[n+MC+1],u-a),v-b)};
-const away=(x,z)=>{if(!draussen(x,z))return Math.abs(samp(D,x,z));const e=lotAt(x,z);if(e.dry)return 999;lean(e.near,x,z);const d=nD;rise(e,x,z,[]);return Math.min(d,Math.max(rD,60))}; // Abstand zur nächsten Straße, überall
+const away=(x,z)=>{if(!draussen(x,z))return Math.abs(samp(D,x,z));const e=lotAt(x,z);if(e.dry)return 999;lean(e.near,x,z);const d=nD,u=clamp((x-e.x0)/45,0,10.999),v=clamp((z-e.z0)/45,0,10.999),a=u|0,b=v|0,n=b*12+a,A=e.D;rD=mix(mix(A[n],A[n+1],u-a),mix(A[n+12],A[n+13],u-a),v-b);return Math.min(d,Math.max(rD,60))}; // Abstand zur nächsten Straße, überall. rD wie in risen, ohne die Höhe zu rechnen
 /* right zeigt an jedem Punkt einer Straße quer zur Fahrtrichtung. Beim Start bleibt alles liegen, danach nur für die zuletzt benutzten Straßen */
 const quer_={alle:true,liste:[],an(o,rechne){let t=null;const weg=()=>t=null;Object.defineProperty(o,'right',{configurable:true,enumerable:true,get(){if(!t){t=rechne();quer_.liste.push(weg);if(!quer_.alle&&quer_.liste.length>32)quer_.liste.shift()()}return t}})},
  frei(){this.alle=false;for(const f of this.liste.splice(0))f()}},
