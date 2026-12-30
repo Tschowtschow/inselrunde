@@ -1378,7 +1378,7 @@ float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<6;i++){s+=a*vn(p);p=mat2(1.6,1.2,
 /* Was sich mit Tageszeit und Wetter ändert. Die Grundwerte entsprechen dem heiteren Mittag */
 const U={mid:{value:new T.Color(.22,.47,.82)},zen:{value:new T.Color(.07,.21,.55)},lit:{value:new T.Color(1.25,1.2,1.12)},dark:{value:new T.Color(.5,.58,.7)},far:{value:new T.Color(.3,.44,.58)},glow:{value:new T.Color(1,.78,.5)},
  ray:{value:new T.Color(1,.85,.6)},cover:{value:.5},murk:{value:0},disc:{value:14},stars:{value:0},mond:{value:0},day:{value:new T.Color(1,1,1)},fog:{value:new T.Vector2(140,4300)},dunst:{value:0},
- flach:{value:new T.Color(.09,.43,.44)},tief:{value:new T.Color(.012,.14,.25)},wellen:{value:1},schaum:{value:1},spiegel:{value:.3}}; // Wasser, je Landschaft
+ flach:{value:new T.Color(.09,.43,.44)},tief:{value:new T.Color(.012,.14,.25)},wellen:{value:1},schaum:{value:1},spiegel:{value:.3},regen:{value:0},wind:{value:1}}; // Wasser: je Landschaft, regen und wind aus dem Wetter
 /* Der Himmel wird in eine Textur gemalt und dient auch als Spiegelbild. Neu gemalt wird nur, wenn sich Tageszeit oder Wetter ändern */
 const skyRT=new T.WebGLRenderTarget(...Fein.detail>1?[2048,1024]:[1024,512],{type:T.HalfFloatType});skyRT.texture.mapping=T.EquirectangularReflectionMapping;skyRT.texture.wrapS=T.RepeatWrapping;
 let paintSky;{const q=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({depthTest:false,uniforms:{s:{value:SUN},hz:{value:HAZE},...U},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
@@ -1821,9 +1821,9 @@ const sea=new T.Mesh();let nd,harbour;
  // Meerestiefe im Norden: ein Bild von 4,5 km Breite, das sich wiederholt. Jedes geladene Feld schreibt seinen Teil hinein
  nd=new T.DataTexture(new Uint8Array(250000),500,500,T.RedFormat);nd.wrapS=nd.wrapT=T.RepeatWrapping;nd.minFilter=nd.magFilter=T.LinearFilter;nd.needsUpdate=true;
  const MAIN=self.WELT?.MAIN||{x0:0,x1:0,z:1e7,r:0};
- const water=(lake,tor)=>new T.ShaderMaterial({defines:lake?{LAKE:lake+'.'}:{TOR:1},uniforms:{flach:U.flach,tief:U.tief,wellen:U.wellen,schaum:U.schaum,spiegel:U.spiegel,far:U.far,tor:{value:tor||[]},t:clock_,nt:{value:nt},ht:{value:ht},nd:{value:nd},sk:{value:skyRT.texture},s:{value:SUN},hz:{value:HAZE},day:U.day,ray:U.ray,fog_:U.fog,luft:{value:LUFT}},
+ const water=(lake,tor)=>new T.ShaderMaterial({defines:lake?{LAKE:lake+'.'}:{TOR:1},uniforms:{flach:U.flach,tief:U.tief,wellen:U.wellen,schaum:U.schaum,spiegel:U.spiegel,far:U.far,regen:U.regen,wind:U.wind,fein:feinU,tor:{value:tor||[]},t:clock_,nt:{value:nt},ht:{value:ht},nd:{value:nd},sk:{value:skyRT.texture},s:{value:SUN},hz:{value:HAZE},day:U.day,ray:U.ray,fog_:U.fog,luft:{value:LUFT}},
   vertexShader:'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
-  fragmentShader:`varying vec3 w;uniform float t;uniform sampler2D nt,ht,nd,sk;uniform vec3 s,hz,day,ray,flach,tief;uniform float wellen,schaum,spiegel;uniform vec3 far;uniform vec2 fog_;uniform vec4 luft[3];${EQ}${LUFT_FARBE}
+  fragmentShader:`varying vec3 w;uniform float t;uniform sampler2D nt,ht,nd,sk;uniform vec3 s,hz,day,ray,flach,tief;uniform float wellen,schaum,spiegel,regen,wind,fein;uniform vec3 far;uniform vec2 fog_;uniform vec4 luft[3];${EQ}${LUFT_FARBE}
   #ifdef TOR
   ${self.IM_ROHR||'bool imRohr(vec3 w){return false;}'}
   #endif
@@ -1838,7 +1838,7 @@ const sea=new T.Mesh();let nd,harbour;
   #ifdef TOR
   {float o=max(max(${MAIN.x0}.-w.x,w.x-${MAIN.x1}.),0.),mz=${MAIN.z}.+smoothstep(0.,700.,o)*170.*sin(o/420.);main_=step(6900.,w.x)*step(w.x,12400.)*(1.-smoothstep(${MAIN.r+30}.,${MAIN.r+70}.,abs(w.z-mz)-o*.03));} // der Main ist oliv und träge, egal aus welchem Land man schaut
   #endif
-  float wk=mix(wellen,.45,main_);
+  float wk=mix(wellen,.45,main_)*wind;
   vec3 n=normalize(vec3(a.x*.42*wk,1.,a.y*.42*wk));
   vec2 u=(w.xz+${EXT}.)/vec2(${EXT+EAST}.,${2*EXT}.);float dep=16.-texture2D(ht,u).r*21.25;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)dep=mix(16.-texture2D(nd,w.xz/4500.+.001).r*21.25,16.,smoothstep(1000.,1300.,d));
   #ifdef LAKE
@@ -1848,8 +1848,11 @@ const sea=new T.Mesh();let nd,harbour;
   vec3 c=mix(mix(flach,vec3(.11,.18,.11),main_),mix(tief,vec3(.026,.07,.052),main_),smoothstep(0.,9.,dep));c=mix(c,vec3(.46,.55,.42),mix(smoothstep(1.6,0.,dep)*.6,.85,smoothstep(.35,0.,dep))*(1.-main_)); // ganz flach: klares Wasser über Sand
   c=c*(.85+.5*a.x*wk)*day;vec3 himmel=min(skyAt(normalize(r)),vec3(1.6));float sp=mix(spiegel,.85,main_);
   himmel=mix(himmel,far*mix(vec3(1.),vec3(.28,.36,.33),sp),sp*(1.-smoothstep(.08,.48,r.y))); // flache Blicke spiegeln Berge und Ufer, nicht den Himmel
-  c=mix(c,himmel,f);
-  float gk=smoothstep(40.,500.,d);c+=ray*pow(max(dot(normalize(v+s),n),0.),mix(420.,90.,gk))*mix(5.,1.,gk)*(1.-.5*main_)*(.55+.45*min(1.,day.r*2.)); // nah einzelne Funken, fern eine breite, leisere Bahn
+  c*=1.-.2*regen;c=mix(c,himmel,f*(1.-.3*regen)); // bei Regen matt und dunkler
+  float gk=smoothstep(40.,500.,d);c+=ray*pow(max(dot(normalize(v+s),n),0.),mix(420.,90.,gk))*mix(5.,1.,gk)*(1.-.5*main_)*(.55+.45*min(1.,day.r*2.))*(1.-regen); // nah einzelne Funken, fern eine breite, leisere Bahn
+  if(fein>.5&&regen>.02&&d<40.){float ring=0.;for(int i=0;i<2;i++){float j=float(i);vec2 p=w.xz*(1.5+j*.6)+j*17.37,id=mod(floor(p),289.);float h=fract(sin(dot(id,vec2(12.99,78.23)))*4375.85),ph=fract(t*(1.+h*.6)+h*7.);
+    ring+=smoothstep(.09,.0,abs(length(fract(p)-.5-(vec2(h,fract(h*13.7))-.5)*.3)-ph*.4))*(1.-ph)*step(fract(h*7.31),regen*.6);} // Tropfenringe
+   c+=vec3(.22,.24,.26)*day*ring*(1.-smoothstep(18.,40.,d));}
   #ifndef LAKE
   {float gross=texture2D(nt,w.zx/173.+.3).x,nz=texture2D(nt,w.xz/57.+t*vec2(.002,-.0015)).y+(gross-.5)*.6,luecke=smoothstep(.34,.66,nz),kante=.38+.2*sin(t*.8+gross*11.+nz*3.),stark=schaum*(1.-.85*main_)*(1.-.55*smoothstep(150.,700.,d));
   c=mix(c,vec3(.92)*day,smoothstep(.2,.05,abs(dep-kante))*smoothstep(0.,.14,dep)*(.3+.7*luecke)*stark*.8); // schmales Band, das vor- und zurückläuft
@@ -3122,7 +3125,8 @@ const light=(t,w,mirror=true,sanft=false)=>{ // überträgt Tageszeit t und Wett
 
  SUN.set(...t.sun).normalize();roh.setRGB(...haze);luftKraft=(1-.85*Math.sqrt(t.night))*(1-.4*w.murk);toenen();HAZE.copy(klar);gemalt.copy(klar);S.fog.color.copy(HAZE);airFog=w.fog;fern();
  set(U.mid,blass(grey(t.mid)));set(U.zen,blass(grey(t.zen)));set(U.lit,grey(t.lit).map(v=>v*mix(1,.62,w.grey)));set(U.dark,grey(t.dark));set(U.far,grey(t.far));set(U.glow,t.glow.map(v=>v*w.sun));set(U.ray,t.ray.map(v=>v*w.sun*Math.min(1,t.power/3)));set(U.day,t.day.map(v=>v*mix(1,w.dim,.7)));
- U.cover.value=w.cover;U.murk.value=w.murk;luften(w.fog[1]);U.disc.value=t.disc*Math.max(0,w.sun*1.2-.2);U.stars.value=t.stars*Math.max(0,1-w.grey*1.6);U.mond.value=t.stars*clamp(w.sun*1.2-.2,0,1);sky.sterne.visible=U.stars.value>.01;
+ U.cover.value=w.cover;U.murk.value=w.murk;U.regen.value=w.rain*(1-w.snow);U.wind.value=1+.25*w.grey+.4*U.regen.value-.55*w.murk*(1-w.rain); // Nebel liegt still, Regen raut auf
+ luften(w.fog[1]);U.disc.value=t.disc*Math.max(0,w.sun*1.2-.2);U.stars.value=t.stars*Math.max(0,1-w.grey*1.6);U.mond.value=t.stars*clamp(w.sun*1.2-.2,0,1);sky.sterne.visible=U.stars.value>.01;
  sun.color.setRGB(...t.ray);strahl.copy(sun.color);sun.intensity=t.power*w.sun;sun.sky.color.setRGB(...mix3(t.sky,w.grey*.7));sun.sky.groundColor.setRGB(...t.soil);himmel=sun.sky.intensity=t.fill*w.fill;R.toneMappingExposure=t.expo*(1+.16*heiss);
  // Die Bilder der fernen Bäume sind bei Mittagslicht gemalt und werden passend abgetönt
  const D=TIMES.tag,li=(q,s,f)=>q.ray.map((v,i)=>v*q.power*s*.45+q.sky[i]*q.fill*f*.55),base=li(D,1,1),here=li(t,w.sun,w.fill);for(const k in farM)farM[k].color.setRGB(...here.map((v,i)=>v/base[i]));
