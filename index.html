@@ -1830,7 +1830,8 @@ const sea=new T.Mesh();let nd,harbour;
   if(imRohr(w))discard; // im Glastunnel steht kein Wasser
   #endif
   vec3 v=cameraPosition-w;float d=length(v);v/=d;
-  vec2 a=texture2D(nt,w.xz/19.+t*vec2(.018,.011)).xy+texture2D(nt,w.zx/61.-t*vec2(.008,.012)).xy+texture2D(nt,w.xz/240.+t*.003).xy-1.5;
+  vec2 a=mix(texture2D(nt,w.xz/19.+t*vec2(.018,.011)).xy,vec2(.5),smoothstep(60.,320.,d))+texture2D(nt,w.zx/61.-t*vec2(.008,.012)).xy+texture2D(nt,w.xz/240.+t*.003).xy-1.5;
+  float amp=mix(1.,.22,sqrt(clamp((d-60.)/740.,0.,1.)));a*=amp; // in der Ferne ruhiger, sonst flimmert es in Streifen
   vec3 n=normalize(vec3(a.x*.42,1.,a.y*.42));
   vec2 u=(w.xz+${EXT}.)/vec2(${EXT+EAST}.,${2*EXT}.);float dep=16.-texture2D(ht,u).r*21.25;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)dep=mix(16.-texture2D(nd,w.xz/4500.+.001).r*21.25,16.,smoothstep(1000.,1300.,d));
   #ifdef LAKE
