@@ -1,6 +1,13 @@
 # Visual Overhaul V2
 
-Phase 1 „Quick Wins“ steht zuerst, Phase 2 „Natur und Landschaft“ danach. Den laufenden Arbeitsstand führt `VISUAL-V2-PROGRESS.md`.
+Phase 1 „Quick Wins“ steht zuerst, Phase 2 „Natur und Landschaft“ danach. Die späteren Phasen beschreiben `ENGINE-PHASE7.md` und `RELEASE-READINESS.md`.
+
+## Beim Ändern beachten
+
+- `natur.js` hält die Werte je Landschaft (`l.natur`). Der Name beginnt absichtlich nicht mit `welt`, sonst würde das gespeicherte Gelände bei jeder Änderung neu berechnet.
+- Nähte `seed=…; // Naht` in `index.html` halten den Bauzufall fest. Zwischen den Nähten darf frei gewürfelt werden, dahinter verrutscht nichts. Nähte nie entfernen.
+- Die Baumform steckt in den letzten Bruchteilen der x-Koordinate (`formX`). Baummatrizen nicht runden.
+- Teure Shaderteile nur ab `Fein.detail>=2`.
 
 # Phase 1: Quick Wins
 
@@ -55,7 +62,7 @@ Bilder pro Sekunde im Schnitt, gemessen mit dem „Gründlichen Test“. Die Tes
 
 | Gerät und Stufe | vorher | V2 |
 | --- | --- | --- |
-| PC mit RTX 5070, alle Stufen (Grenze 60) | 60 | 60 |
+| PC mit aktueller Grafikkarte, alle Stufen (Grenze 60) | 60 | 60 |
 | iPhone, Gering | 58 | 60 |
 | iPhone, Mittel (wählt die Automatik) | 60 | 59 |
 | iPhone, Hoch | 58 | 55 |
@@ -274,7 +281,7 @@ Ferner Fjord abends mauve-grau. Riffrücken und Lichtschäfte dezent. Mit Tagesz
 
 # Release Candidate RC1
 
-Sicherung `backup/visual-v2-rc1` (a662a16). Abschlussbericht: https://claude.ai/artifact/QbqmJjpUhfPX8GsVg5eNhv
+Sicherung `backup/visual-v2-rc1` (a662a16).
 
 Abschlussprüfung: Fehler beim Wechsel der Grafikstufe und Springen der Kurbel beim Anhalten behoben. Ladezeit in der Testumgebung gegen das Original: Desktop 15,2 → 17,7 s, Handyformat 14,3 → 16,6 s (Median aus drei Läufen). Offen: Abnahme und Tests auf echten Geräten.
 
@@ -282,4 +289,4 @@ Abschlussprüfung: Fehler beim Wechsel der Grafikstufe und Springen der Kurbel b
 
 - Speicher: Die Zahlenlisten der Frankfurter Fassaden blieben nach dem Aufbau im Speicher. JS-Heap beim Laden von Frankfurt (niedrigste Stufe, Software-Rendering) 615 → 370 MB, Original 347 MB. Auf Ultra liegt RC2 noch etwa 55 MB JS-Heap und 15 MB Grafikspeicher über dem Original. Geometrie der Stadt unverändert.
 - Aufbauzeit: Ab Sehr hoch ist die Landschaft beim Messen noch nicht fertig gebaut (Bepflanzen gut doppelt so viel Arbeit wie im Original), das erklärt „Rechnen“ 13 bis 16 ms. Schilder und Hausplätze werden jetzt über ein Raster gesucht: 15 bis 30 % schneller, gleiche Ergebnisse.
-- Ob das iPhone damit durchläuft, ist nicht geprüft.
+- Auf dem iPhone lief RC2 im Leistungstest nicht durch, das behob erst Phase 7.

@@ -4,9 +4,9 @@ Branch `engine-optimization`, Grundlage RC2 (`4e6b840`, gesichert als `backup/vi
 
 ## Warum das iPhone abstürzte
 
-Zwei Absturzprotokolle vom iPhone 13 (iOS 26.6.2, 30.12.2026) zeigen dieselbe Ursache: iOS beendet den Prozess der Webseite an seiner Speichergrenze (`highwater`), bei 1539 und 1489 MB (höchster Wert 1524 MB). Der Grafikprozess lag nur bei 170 bis 200 MB. Der User-Agent nennt iOS 18, das ist eingefroren und stimmt nicht.
+iOS beendete den Prozess der Webseite an seiner Speichergrenze von rund 1,5 GB. Es war kein Fehler der Grafik. Der User-Agent nennt auf neuen iPhones eine alte iOS-Version, er ist eingefroren.
 
-Ob Phase 7 den Absturz behebt, muss ein Test auf dem Gerät zeigen.
+Mit Phase 7 lief der Leistungstest auf einem iPhone von Gering bis Hoch vollständig durch. Sehr hoch und Ultra sind dort nicht geprüft.
 
 ## Was sich geändert hat
 
