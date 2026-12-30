@@ -198,6 +198,16 @@ const schritte=function*(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})
   {const q=new T.Mesh(tailG,tailM);q.position.set(0,.7,-.27);B.add(q)}
   const pipe_=!bare&&o.pfeife?props.pfeife():null;if(pipe_){pipe_.position.set(0,-hy,-hz);torso.add(pipe_)} // Trillerpfeife am Band, hängt am Rumpf
   let ph=o.ph??rnd()*6;
+  /* Bewegung zur Fahrt (nur mit z, siehe step). Hy, Hz: Hüfte; px: seitlicher Ausschlag; dl: zusätzliche Neigung; rx, br: Kippen von Rumpf und Becken; ky, kz: Kopf */
+  let px=0,Hy=hy,Hz=hz,dl=0,rx=0,br=0,ky=0,kz=0,ein=0,tritt=1,mit=1,dreck=false,alt='';
+  const glatt=(ist,soll,dt,tau)=>{const n=ist+(soll-ist)*(1-Math.exp(-dt/tau));return Math.abs(n-soll)<1e-3?soll:n},
+   runter=()=>{px=dl=rx=br=ky=kz=0;Hy=hy;Hz=hz;ein=0;tritt=1;mit=1;dreck=false},
+   _sh=new V3(),_wr=new V3(),_e=new V3(),_pl=new V3(),_d=new V3(),
+   neige=rot=>{torso.rotation.x=rot;torso.position.set(px,Hy,Hz);hd.position.set(0,.563,.57).applyQuaternion(torso.quaternion).add(torso.position)},
+   schulter=a=>_sh.set(a.sx,a.ry,a.rz).applyQuaternion(torso.quaternion).add(torso.position),
+   greif=a=>{const S=schulter(a);_wr.set(a.hx,a.wy,a.wz);_d.subVectors(_wr,S);const e=Math.min(_d.length(),UA*1.99);_d.normalize();_pl.copy(a.pole).addScaledVector(_d,-a.pole.dot(_d)).normalize(); // Arme: Ellbogen wie im Stand, die Hand bleibt am Lenker
+    _e.addVectors(S,_wr).multiplyScalar(.5).addScaledVector(_pl,Math.sqrt(UA*UA-e*e/4));lie(a.ua,S.x,S.y,S.z,_e.x,_e.y,_e.z,_pl);lie(a.la,_e.x,_e.y,_e.z,_wr.x,_wr.y,_wr.z,_pl)},
+   grund=()=>{hips.position.set(px,Hy,Hz);hips.rotation.set(lean*.4+dl*.3,0,br);torso.rotation.set(lean+dl,0,rx);neige(lean+dl);hd.rotation.set(.1+lean*.15-dl*.8,ky,kz)};
   /* Emotes bewegen Rumpf, Kopf und Arme. Offene Hand, Faust und Daumen entstehen beim ersten Emote, sonst greift die Hand den Lenker */
   const koerper={hemd,haut,becken:hips,rumpf:torso,kopf:hd,arme:arms}; // für Emotes, die auch die Kleidung ändern
   const sorte=Math.random()*4|0; // Gel und Riegel
@@ -206,21 +216,21 @@ const schritte=function*(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})
   const _hp=new V3(),_qh=new T.Quaternion(),_h=new V3(),_n=new V3(),_o=new V3(),_x=new V3(),_y=new V3(),_z=new V3(),_mm=new T.Matrix4(),_qa=new T.Quaternion(),_q0=new T.Quaternion(),
    facing=(q,y,z)=>{_y.set(...y).normalize();_z.set(...z).addScaledVector(_y,-_y.dot(_z.set(...z))).normalize();return q.setFromRotationMatrix(_mm.makeBasis(_x.crossVectors(_y,_z),_y,_z))};
   const wakeUp=()=>{const mat=paintM();for(const a of arms){const H=new T.Group();for(const[n,G]of Object.entries(freeHand(a.s,{skin,K,A,long,nude}))){const q=a[n]=new T.Mesh(G,mat);q.castShadow=true;H.add(q)}H.scale.setScalar(1.12*(W?.92:1));a.H=H;B.add(H)}};
-  const rest=()=>{free=false;clear();bike.nimm?.(false);if(pipe_)pipe_.visible=true;hips.rotation.set(lean*.4,0,0);hips.scale.setScalar(1);torso.rotation.set(0,0,0);nod(lean);for(const l of legs)l.ft.rotation.set(0,0,0);hd.rotation.set(.1+lean*.15,0,0);hips.position.set(0,hy,hz);for(const a of arms){const[S,E,H]=a.rest;lie(a.ua,S.x,S.y,S.z,E.x,E.y,E.z,a.pole);lie(a.la,E.x,E.y,E.z,H.x,H.y,H.z,a.pole);a.grip.scale.setScalar(1);a.grip.position.set(a.hx,hand[1],hand[2]);if(a.H)a.H.visible=false}};
+  const rest=()=>{free=false;clear();bike.nimm?.(false);if(pipe_)pipe_.visible=true;hips.scale.setScalar(1);grund();for(const l of legs)l.ft.rotation.set(0,0,0);for(const a of arms){greif(a);a.grip.scale.setScalar(1);a.grip.position.set(a.hx,hand[1],hand[2]);if(a.H)a.H.visible=false}};
   const hush=()=>{mood=next='';if(free)rest()};
   const act=dt=>{const E=EMOTES[mood];mt+=dt;if(mt<0)return;
     if(mt>=E.len){mood=next;next='';mt=0;if(!mood)hush();return}
     if(pipe_)pipe_.visible=E.fx?.of!=='pfeife';
     if(!arms[0].H)wakeUp();free=true;
-    const w=smooth(mt,0,.42)*(1-smooth(mt,E.len-.48,E.len)),up=(E.sit?.call?E.sit(mt):E.sit||0)*w,R_=2*UA,L=lean-up,c=Math.cos(L),i=Math.sin(L);
-    hips.rotation.x=lean*.4-up*.35;nod(L);const eyes=E.look?.(mt)||[0,E.turn||0];hd.rotation.set(.1+lean*.15-up*.15+eyes[0]*w,eyes[1]*w,(eyes[2]||0)*w);
-    for(const a of arms){const s=a.s,sy=hy+a.ry*c-a.rz*i,sz=hz+a.ry*i+a.rz*c,p=E.arm(s,mt),v=p?w:0;
+    const w=smooth(mt,0,.42)*(1-smooth(mt,E.len-.48,E.len)),up=(E.sit?.call?E.sit(mt):E.sit||0)*w,R_=2*UA;
+    alt='';hips.rotation.x=lean*.4+dl*.3-up*.35;neige(lean+dl-up);const eyes=E.look?.(mt)||[0,E.turn||0];hd.rotation.set(.1+lean*.15-dl*.8-up*.15+eyes[0]*w,eyes[1]*w+ky,(eyes[2]||0)*w+kz);
+    for(const a of arms){const s=a.s,{x:sx,y:sy,z:sz}=schulter(a),p=E.arm(s,mt),v=p?w:0;
       _h.set(a.hx,a.wy,a.wz);_o.copy(a.pole);facing(_q0,[0,-.3,1],[0,-1,0]);
-      if(p){_n.set(a.sx+s*p.to[0]*R_,sy+p.to[1]*R_,sz+p.to[2]*R_);const near=p.at?p.near??1:0;if(near)_n.lerp(_hp.set(s*p.at[0],p.at[1]+(p.at[1]>.15?hd.userData.hut||0:0),p.at[2]).applyQuaternion(hd.quaternion).add(hd.position),near); // am Kopf zählt der Abstand zum Kopf, nicht zur Schulter
+      if(p){_n.set(sx+s*p.to[0]*R_,sy+p.to[1]*R_,sz+p.to[2]*R_);const near=p.at?p.near??1:0;if(near)_n.lerp(_hp.set(s*p.at[0],p.at[1]+(p.at[1]>.15?hd.userData.hut||0:0),p.at[2]).applyQuaternion(hd.quaternion).add(hd.position),near); // am Kopf zählt der Abstand zum Kopf, nicht zur Schulter
         _h.lerp(_n,v);_o.lerp(_n.set(s*p.elbow[0],p.elbow[1],p.elbow[2]),v);facing(_qa,[s*p.dir[0],p.dir[1],p.dir[2]],[s*p.palm[0],p.palm[1],p.palm[2]]);if(near)_qa.premultiply(_qh.identity().slerp(hd.quaternion,near));_q0.slerp(_qa,v)}
-      _n.set(_h.x-a.sx,_h.y-sy,_h.z-sz);let d=_n.length();_n.divideScalar(d);if(p&&d>R_*.985){d=mix(d,R_*.985,v);_h.set(a.sx,sy,sz).addScaledVector(_n,d)}
-      _o.addScaledVector(_n,-_o.dot(_n)).normalize();const be=Math.sqrt(Math.max(.0004,UA*UA-d*d/4)),ex=(a.sx+_h.x)/2+_o.x*be,ey=(sy+_h.y)/2+_o.y*be,ez=(sz+_h.z)/2+_o.z*be;
-      lie(a.ua,a.sx,sy,sz,ex,ey,ez,_o);lie(a.la,ex,ey,ez,_h.x,_h.y,_h.z,_o);
+      _n.set(_h.x-sx,_h.y-sy,_h.z-sz);let d=_n.length();_n.divideScalar(d);if(p&&d>R_*.985){d=mix(d,R_*.985,v);_h.set(sx,sy,sz).addScaledVector(_n,d)}
+      _o.addScaledVector(_n,-_o.dot(_n)).normalize();const be=Math.sqrt(Math.max(.0004,UA*UA-d*d/4)),ex=(sx+_h.x)/2+_o.x*be,ey=(sy+_h.y)/2+_o.y*be,ez=(sz+_h.z)/2+_o.z*be;
+      lie(a.ua,sx,sy,sz,ex,ey,ez,_o);lie(a.la,ex,ey,ez,_h.x,_h.y,_h.z,_o);
       const off=!!p&&v>.02,flat=off&&v>.8&&!p.fist;a.grip.scale.setScalar(off?1e-4:1);if(off)a.grip.position.copy(_h);else a.grip.position.set(a.hx,hand[1],hand[2]);a.H.visible=off;a.H.position.copy(_h);a.H.quaternion.copy(_q0);
       a.open.visible=flat;a.fist.visible=!flat;a.up.visible=!!p?.thumb&&v>.35;const n=p?.prop||'';if(n&&!a.held?.[n])a.H.add((a.held??={})[n]=props[n](n==='flasche'&&o.flasche&&o.flasche!=='ohne'?{c:o.flasche==='thermo'?0xb9c2c7:accent,cap:o.flasche==='thermo'?0x101214:jersey}:{n:sorte}));for(const q in a.held)a.held[q].visible=q===n;if(E.halter&&a.s<0)bike.nimm?.(n==='flasche')}
     if(fx&&fx.of!==E.fx)clear();if(E.fx){if(!fx){fx={of:E.fx,o:E.fx.make(koerper)};B.add(fx.o)}E.fx.step(fx.o,mt,w,arms.map(a=>a.H.position),hd,koerper)}};
@@ -248,6 +258,8 @@ const schritte=function*(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})
    lie(l.th,hx,y,z,kx,ky,kz,_f.copy(_k));lie(l.sh,kx,ky,kz,ax,ay,az,_f);l.ft.position.set(ax-_o.x,ay-_o.y,az-_o.z)};
   /* Fuß am Pedal bei Kurbelwinkel a: Neigung t und Ursprung. Er dreht sich um die Pedalachse, so bleibt der Ballen darauf */
   const _fu={t:0,y:0,z:0},fuss=a=>{const t=.28-.16*Math.sin(a-.26),c=Math.cos(t),n=Math.sin(t);_fu.t=t;_fu.y=BB+Math.cos(a)*.17+.044*c+.028*n;_fu.z=Math.sin(a)*.17+.044*n-.028*c;return _fu};
+  /* Knie beim Fahren: aus Hüftgelenk (y,z) und Knöchel in der Seitenansicht, leicht nach außen */
+  const _kn=new V3(),knie=(l,jy,jz,ay,az)=>{const dy=ay-jy,dz=az-jz,q=Math.min(TH*1.996,Math.hypot(dy,dz)),h=Math.sqrt(Math.max(0,TH*TH-q*q/4));return _kn.set(l.x+l.s*.012*h/TH,jy+dy/2+h*(dz/q),jz+dz/2-h*(dy/q))};
   const steige=(dt,v,cad)=>{const u=auf,w=n=>spur(WEG[n],u),sitzt=smooth(u,AUFSTIEG.bereit,AUFSTIEG.ende),frei=1-sitzt,tritt=smooth(u,2.35,2.6),ruhe=1-smooth(u,.05,.5);umher+=dt;
    if(u<=AUFSTIEG.bereit)ph=STAND;else ph+=cad/60*TAU*dt;for(const w of wheels)w.rotation.x+=v*dt/(AXLE*kw);
    const kipp=w('k')*frei+.006*Math.sin(umher*.9)*ruhe;b.rotation.z=Math.sin(ph)*.016*sitzt-kipp;_qk.setFromAxisAngle(FRONT,kipp);
@@ -269,7 +281,9 @@ const schritte=function*(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})
     if(s>0){_n.set(w('lx'),w('ly'),w('lz'));dreh(_qf,0,.15,0)}else{_n.set(w('fx'),w('fy'),w('fz'));dreh(_qf,w('ft'),w('fw'),0)}
     _n.y+=.052-boden;insRad(_n);_n.lerp(_f.set(l.x,F.y,F.z),k_);_n.y+=k_*(1-k_)*(s>0?.25:0);
     l.ft.quaternion.copy(_qf).slerp(_qa.setFromAxisAngle(_x.set(1,0,0),tip),k_);
-    if(s>0)_f.set(.12*frei,0,1);else _f.set(w('px'),w('py'),w('pz')).lerp(_k.set(-.03,0,1),sitzt);_f.applyQuaternion(_qk);const px=_f.x,py=_f.y,pz=_f.z;
+    if(s>0)_f.set(.12*frei,0,1);else _f.set(w('px'),w('py'),w('pz')).lerp(_k.set(-.03,0,1),sitzt);_f.applyQuaternion(_qk);
+    if(sitzt){const c=Math.cos(tip),n=Math.sin(tip),ay=F.y+.052*c+.076*n,az=F.z+.052*n-.076*c,K=knie(l,hy,hz,ay,az);K.x-=(l.hx+l.x)/2;K.y-=(hy+ay)/2;K.z-=(hz+az)/2;_f.lerp(_k.copy(K).normalize().applyQuaternion(_qk),sitzt)} // am Ende steht das Knie wie beim Fahren
+    const px=_f.x,py=_f.y,pz=_f.z;
     _h.set(l.hx,0,0).applyQuaternion(_qb).add(hips.position);bein(l,_h.x,_h.y,_h.z,_n,px,py,pz);l.cr.rotation.x=a}};
   /* Für alles, was an der Figur hängt (Hut, Möwe, Flossen, Seil): koerper sind die Knochen, wiege schwankt im Tritt, k ist die Größe. hand legt in v ab, wo die Faust gerade ist, in der Welt */
   return{g,own:bike.own,hush,koerper,wiege:b,k,hand(s,v){const a=arms.find(a=>a.s===s),q=a.H?.visible?a.H:a.grip;q.updateWorldMatrix(true,false);return q===a.H?q.localToWorld(v.set(0,.066,.024)):v.setFromMatrixPosition(q.matrixWorld)},
@@ -278,11 +292,17 @@ const schritte=function*(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})
    isst(wait=0,was=Math.random()<.5?'Gel':'Riegel'){if(!bare)this.emote('essen'+was,wait)}, // aus der Rückentasche
    emote(name,wait=0){if(!EMOTES[name])return;if(mood&&mt>0){next=name;mt=Math.max(mt,EMOTES[mood].len-.48)}else{mood=name;mt=-wait}}, // läuft schon eines, wird es zu Ende geführt und das neue schließt an
    /* Neben dem Rad stehen und aufsteigen. u: Sekunden im Ablauf, 0 steht er links daneben, ab AUFSTIEG.bereit wartet er mit einem Fuß am Boden, bis AUFSTIEG.ende sitzt er. null: normal fahren */
-   auf(u){if(u===null){if(auf!==null){auf=null;rest()}return}if(bare)return;if(auf===null){hush();if(!arms[0].H)wakeUp()}auf=u},
-   step(dt,v,cad){if(auf!==null)return steige(dt,v,cad);if(mood)act(dt);ph+=cad/60*TAU*dt;for(const w of wheels)w.rotation.x+=v*dt/(AXLE*kw);b.rotation.z=Math.sin(ph)*.016;
-    for(const l of legs){const a=ph+(l.s>0?PI:0),F=fuss(a),tip=F.t,c=Math.cos(tip),n=Math.sin(tip),fy=F.y,fz=F.z,
-       ay=fy+.052*c+.076*n,az=fz+.052*n-.076*c,dy=ay-hy,dz=az-hz,q=Math.min(TH*1.996,Math.hypot(dy,dz)),h=Math.sqrt(Math.max(0,TH*TH-q*q/4)),ky=hy+dy/2+h*(dz/q),kz=hz+dz/2-h*(dy/q),kx=l.x+l.s*.012*h/TH;
-      lie(l.th,l.hx,hy,hz,kx,ky,kz,_n0.set(0,1,.5));lie(l.sh,kx,ky,kz,l.x,ay,az,FRONT);l.ft.position.set(l.x,fy,fz);l.ft.rotation.x=tip;l.cr.rotation.x=a}}}};
+   auf(u){if(u===null){if(auf!==null){auf=null;runter();rest()}return}if(bare)return;if(auf===null){runter();hush();if(!arms[0].H)wakeUp()}auf=u},
+   /* z={hart: Watt/FTP, fern: m zur Kamera} belebt die Haltung. Ohne z (Tempogruppe, Garage, Geist) und weit weg bleibt es beim einfachen Tritt */
+   step(dt,v,cad,z){if(auf!==null)return steige(dt,v,cad);const nah=!!z&&z.fern<35&&!bare;
+    if(nah){const frei=!mood,hart=z.hart||0;dreck=true;ein=glatt(ein,frei?1:0,dt,.35);tritt=glatt(tritt,cad<5?0:1,dt,.35);mit=glatt(mit,1+.6*smooth(hart,.6,1.2),dt,.6);
+     const p=Math.sin(ph+cad/60*TAU*dt),q=p*mit*ein*tritt;br=.025*q;rx=-.015*q;grund()}
+    else if(dreck){runter();alt='';grund();for(const a of arms)greif(a)} // zurück in die Grundhaltung
+    if(nah&&!mood){const k_=[px,Hy,Hz,dl,rx].map(x=>x.toFixed(4)).join();if(k_!==alt){alt=k_;for(const a of arms)greif(a)}} // Arme nur rechnen, wenn sich die Haltung ändert
+    if(mood)act(dt);ph+=cad/60*TAU*dt;for(const w of wheels)w.rotation.x+=v*dt/(AXLE*kw);b.rotation.z=Math.sin(ph)*(nah?mix(.016,.01*tritt,ein):.016);
+    for(const l of legs){const a=ph+(l.s>0?PI:0),F=fuss(a),tip=F.t,fy=F.y,fz=F.z,c=Math.cos(tip),n=Math.sin(tip),ay=fy+.052*c+.076*n,az=fz+.052*n-.076*c;
+      let jx=l.hx,jy=hy,jz=hz;if(nah){_h.set(l.hx,0,0).applyQuaternion(hips.quaternion).add(hips.position);jx=_h.x;jy=_h.y;jz=_h.z} // das Hüftgelenk wandert mit Becken und Hüfte
+      const K=knie(l,jy,jz,ay,az);lie(l.th,jx,jy,jz,K.x,K.y,K.z,_n0.set(0,1,.5));lie(l.sh,K.x,K.y,K.z,l.x,ay,az,FRONT);l.ft.position.set(l.x,fy,fz);l.ft.rotation.set(tip,0,0);l.cr.rotation.x=a}}}};
 const rider=(...a)=>{const g=schritte(...a);for(;;){const q=g.next();if(q.done)return q.value}};rider.nachundnach=schritte;
 const SOCK={ohne:9,kurz:.86,mittel:.62,hoch:.46,ringel:.5,doppel:.72}; // Anfang der Socke auf dem Weg vom Knie zum Knöchel
 
