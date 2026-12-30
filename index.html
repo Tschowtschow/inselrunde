@@ -4507,6 +4507,9 @@ $('bAccount').onclick=()=>{showAccounts();showCrew();$('accName').value='';$('dA
 $('accNew').onsubmit=e=>{e.preventDefault();accTry(()=>{const id=accounts.create($('accName').value);
   if(strava.relay)try{localStorage.setItem(accounts.keyOf(id,'inselrunde-strava'),JSON.stringify({relay:strava.relay}))}catch{} // der Vermittler gilt fürs Gerät, die Anmeldung nicht
   return goTo(id)})};
+/* Bestzeiten, Sprints und Geister aus einem anderen Tab übernehmen: save() schreibt alles am Stück und würde sie sonst mit dem Stand vom Laden überschreiben */
+addEventListener('storage',e=>{const eigen=e.key===accounts.key('inselrunde'),da=v=>v&&typeof v==='object'&&!Array.isArray(v),nimm=(a,b)=>{if(!da(b))return;for(const k of Object.keys(a))delete a[k];Object.assign(a,b)};if(!eigen&&e.key!==accounts.key('inselrunde-geist'))return;
+  try{const q=JSON.parse(localStorage.getItem(e.key));if(!da(q))return;if(!eigen)return nimm(ghosts,Object.fromEntries(Object.entries(q).filter(([,g])=>Array.isArray(g?.p)&&g.p.length&&g.len>0&&g.t>0)));nimm(cfg.bests,q.bests);nimm(cfg.kraftzeiten,q.kraftzeiten);if(da(q.sprint?.level)&&da(q.sprint.towns))nimm(cfg.sprint,q.sprint)}catch(x){console.warn('Anderer Tab:',x.message)}});
 addEventListener('storage',()=>{if(!accounts.list.some(a=>a.id===accounts.id))location.reload();else if(lobby)showStart()}); // in einem anderen Tab gelöscht oder umbenannt
 
 /* ================= Auswahl von Tageszeit und Wetter ================= */
