@@ -40,7 +40,7 @@ const ENTRY=[{name:'Sanft',per:28,plus:1.08,cap:[1,2]},{name:'Normal',per:43,plu
    weeks: {Nummer der Planwoche: {list:[{day,id,role,was,skip,done}]}}. role: key, long, easy, recover, test, ende. was: ursprünglicher Tag.
    skip: 'verpasst' oder 'ersetzt'. done: {ride,k,hit,as} mit k Anteil der Einheit, as andere Einheit oder freie Fahrt */
 const plain=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
-const valid=q=>plain(q)&&AIMS[q.goal]&&Array.isArray(q.days)&&q.days.length>1&&Number.isInteger(q.from)&&q.n>0&&ENTRY[q.lv]&&plain(q.weeks);
+const valid=q=>plain(q)&&AIMS[q.goal]&&Array.isArray(q.days)&&q.days.length>1&&Number.isInteger(q.from)&&q.n>0&&ENTRY[q.lv]&&plain(q.weeks)&&Object.values(q.weeks).every(w=>Array.isArray(w?.list));
 let st=null;const read=()=>{try{const q=JSON.parse(localStorage.getItem(KEY)||'null');st=valid(q)?q:null}catch(e){st=null;console.warn('Trainingsplan:',e.message)}};
 const write=()=>{try{localStorage.setItem(KEY,JSON.stringify(st||{}))}catch(e){console.warn('Trainingsplan:',e.message)}};
 read();addEventListener('storage',e=>{if(e.key===KEY){read();if(box.open&&!form)paint()}});

@@ -599,7 +599,7 @@ let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
 
 /* ================= Einstellungen und Fahrzustand ================= */
 const cfg={kg:75,bike:9,real:50,watt:180,best:0,bests:{},tour:'ring',ftp:200,geist:true,geistWahl:'auto',geister:{},zeit:'wechsel',wetter:'wechsel',tagJetzt:'tag',tagAlt:false,ton:true,laut:60,emoCam:true,sprints:true,wettkampf:true,trikots:true,events:true,powerups:true,kraftzeiten:{},jochen:true,wachsen:true,gruppe:'',gruppeN:0,grafik:'mittel'};
-try{Object.assign(cfg,JSON.parse(localStorage.getItem(accounts.key('inselrunde'))||'{}'))}catch{}
+{const ab={...cfg},art=v=>v===null?'null':Array.isArray(v)?'liste':typeof v;try{Object.assign(cfg,JSON.parse(localStorage.getItem(accounts.key('inselrunde'))||'{}'))}catch{}for(const k in ab)if(art(cfg[k])!==art(ab[k]))cfg[k]=ab[k]} // ein Wert der falschen Art hielte den Start auf
 if(cfg.himmel!==2){if(cfg.zeit==='tag')cfg.zeit='wechsel';if(cfg.wetter==='heiter')cfg.wetter='wechsel';cfg.himmel=2} // früher war immer heiterer Mittag voreingestellt, jetzt wechselt beides
 /* Fahrer und Rad. Jede Auswahl: [Name, kg, Änderung der Luftwiderstandsfläche cdA in m², Rollwiderstand (nur Reifen)].
    Alle Werte sind Richtwerte für einen Fahrer mit 180 cm und 75 kg. „basis“ ist die Grundausstattung: Damit fängt jeder an, alles andere kostet etwas */
@@ -628,6 +628,7 @@ const FIT={lens:'ohne',hand:'ohne',socken:'ohne',schuh:'basis',band:'basis',flas
  cJersey:'#f6f1e4',cAccent:'#101214',cHelm:'#8a8f94',cShoe:'#f6f1e4',cSkin:'#c98f6b',cHair:'#3a2a20',cFrame:'#8a8f94',cTape:'#101214'}; // Grundausstattung, muss ohne Kauf auskommen
 const wins=cfg.sprint={won:0,lost:0,row:0,top:0,...cfg.sprint};wins.level={...wins.level};wins.towns={...wins.towns}; // Ortsschildsprints: Siege, Niederlagen, Serie, längste Serie, eigenes Sprintniveau in Watt, Siege je Ort
 const fit=cfg.fit={...FIT,...cfg.fit};
+for(const k in FIT)if(typeof fit[k]!==typeof FIT[k])fit[k]=FIT[k];
 for(const k in PARTS)if(!Object.hasOwn(PARTS[k],fit[k]))fit[k]=FIT[k];
 for(const k in LOOKS)if(k in FIT&&!Object.hasOwn(LOOKS[k],fit[k]))fit[k]=FIT[k];
 for(const k in FIT)if(k[0]==='c'&&k!=='cm'&&!/^#[0-9a-f]{6}$/i.test(fit[k]))fit[k]=FIT[k];
@@ -652,7 +653,7 @@ const dec=(n,k=1)=>n.toFixed(k).replace('.',',').replace(/^-(0,0+|0)$/,'$1');
 /* ================= Bestzeiten und Geist ==========   Je Strecke gibt es zwei Bestzeiten, mit Trainer und mit dem Wattregler. Ein Regler auf 500 Watt soll die echte Bestzeit nicht verderben.
    Der Geist ist die Aufzeichnung der Bestrunde: der zurückgelegte Weg alle GEIST_S Sekunden. */
 const GEIST_S=2;
-let ghosts={};try{ghosts=JSON.parse(localStorage.getItem(accounts.key('inselrunde-geist'))||'{}')}catch{}
+let ghosts={};try{const q=JSON.parse(localStorage.getItem(accounts.key('inselrunde-geist'))||'{}');for(const k in q)if(Array.isArray(q[k]?.p)&&q[k].p.length&&q[k].len>0&&q[k].t>0)ghosts[k]=q[k]}catch{}
 const keepGhosts=()=>{try{localStorage.setItem(accounts.key('inselrunde-geist'),JSON.stringify(ghosts))}catch(e){console.warn('Geist:',e.message)}};
 const ghostAt=(g,t)=>{const f=t/GEIST_S,i=Math.floor(f),n=g.p.length-1;if(t>=g.t)return g.len;return i<n?mix(g.p[i],g.p[i+1],f-i):mix(g.p[n],g.len,(t-n*GEIST_S)/Math.max(.01,g.t-n*GEIST_S))}; // Weg nach t Sekunden
 const ghostTime=(g,d)=>{const p=g.p,n=p.length-1;if(d>=g.len)return g.t;let a=0,b=n;while(a<b){const m=(a+b+1)>>1;p[m]<=d?a=m:b=m-1} // Zeit, zu der er bei d Metern war
@@ -711,7 +712,7 @@ const AWARDS=[
  {id:'ereignis',name:'Zufallsereignisse',unit:'geschafft',value:z=>z.events,steps:[[1,50],[10,150],[30,300],[75,600]]}];
 const konto=(()=>{
  const KEY=accounts.key('inselrunde-konto'),subs=[],obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},num=v=>Number.isFinite(v)&&v>0?v:0;
- const tidy=q=>({coins:num(q.coins),earned:num(q.earned),own:obj(q.own),paid:obj(q.paid),rides:obj(q.rides),badges:obj(q.badges),counts:obj(q.counts),book:Array.isArray(q.book)?q.book.slice(0,60):[]});
+ const tidy=q=>({coins:num(q.coins),earned:num(q.earned),own:obj(q.own),paid:obj(q.paid),rides:Object.fromEntries(Object.entries(obj(q.rides)).filter(([,r])=>r&&typeof r==='object')),badges:obj(q.badges),counts:obj(q.counts),book:Array.isArray(q.book)?q.book.filter(b=>b&&typeof b==='object').slice(0,60):[]});
  let k=tidy({coins:250});
  const read=()=>{try{const s=localStorage.getItem(KEY);if(s)k=tidy(obj(JSON.parse(s)))}catch(e){console.warn('Konto:',e.message)}};
  const change=f=>{read();const l=level(),r=f();review();if(level()>l)news.push('Level '+level()+' erreicht');try{localStorage.setItem(KEY,JSON.stringify(k))}catch(e){console.warn('Konto:',e.message)}for(const s of subs)s();return r}; // immer frisch lesen, falls die App zweimal offen ist

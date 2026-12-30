@@ -39,7 +39,7 @@ const KINDS={
 const DAILY=[['km','hm','zeit','arbeit'],['fuenf','eine','kurbeln','sprint','rivale','medaille','ereignis'],['ort','pass','land','album']],WEEKLY=[['fahrten'],['km','hm','zeit'],['land','album','sprint','rivale','ereignis']];
 
 /* ================= Stand ================= */
-const obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},sheet=q=>({no:0,list:[],ev:{},...obj(q)});
+const obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},sheet=q=>{q=obj(q);return Array.isArray(q.list)&&q.list.every(a=>a&&typeof a==='object')?{no:0,...q,ev:obj(q.ev)}:{no:0,list:[],ev:{}}}; // ein kaputtes Blatt wird neu ausgelost
 const tidy=q=>({tag:sheet(q.tag),woche:sheet(q.woche),serie:{n:0,last:0,...obj(q.serie)},days:Array.isArray(q.days)?q.days:[]});
 let st=tidy({});const read=()=>{try{st=tidy(obj(JSON.parse(localStorage.getItem(KEY)||'{}')))}catch(e){console.warn('Aufgaben:',e.message)}};
 let dirty=false;const write=()=>{dirty=false;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){console.warn('Aufgaben:',e.message)}};
