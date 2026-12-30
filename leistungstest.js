@@ -31,12 +31,14 @@ const lies=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));return Array.i
 
 /* ================= Messen ================= */
 /* Misst einen Ort. Ging zwischendurch der Bildschirm aus, wird er wiederholt. null: abgebrochen oder die Grafik ist weg */
-const miss=async(o,aus)=>{for(;;){
+const miss=async(o,aus,gebaut)=>{for(;;){
  while(document.hidden&&!aus())await warte(200);
- if(aus()||!api.bereit(o))return null;let weg=false;const stop=()=>aus()||(weg||=document.hidden),t=performance.now();
- while(!stop()&&(performance.now()-t<RUHE*1000||!api.geladen()&&performance.now()-t<LADEN*1000))await warte(100);
- L.beginn();const a=performance.now();while(!stop()&&performance.now()-a<(o.dauer||MESSEN)*1000)await warte(100);
- const m=L.ende();if(aus())return null;if(weg)continue;return m&&{name:o.name,...m,laden:a-t,...api.zahlen()}}};
+ if(aus()||!api.bereit(o))return null;let weg=false,bilder=0,ladezeit=null;const stop=()=>aus()||(weg||=document.hidden),t=performance.now();
+ /* ladezeit: wann die Gegend fertig war. Erst nach ein paar Bildern gefragt, vorher steht noch gar nichts auf der Liste */
+ const zaehl=()=>{if(++bilder<4)requestAnimationFrame(zaehl)},schau=()=>{if(ladezeit===null&&bilder>=4&&api.geladen())ladezeit=performance.now()-t};requestAnimationFrame(zaehl);
+ while(!stop()&&(performance.now()-t<RUHE*1000||!api.geladen()&&performance.now()-t<LADEN*1000)){await warte(100);schau()}
+ const fertig=api.geladen();gebaut?.();L.beginn();const a=performance.now();while(!stop()&&performance.now()-a<(o.dauer||MESSEN)*1000)await warte(100);
+ const m=L.ende();if(aus())return null;if(weg)continue;const heap=performance.memory?.usedJSHeapSize;return m&&{name:o.name,...m,laden:Math.round(a-t),fertig,ladezeit:fertig?Math.round(ladezeit??a-t):null,...api.zahlen(),...heap?{heap:Math.round(heap/1e6)}:{},verluste:L.verluste}}};
 let wach=null;const bleibWach=async()=>{try{wach=await navigator.wakeLock.request('screen')}catch{}},sichtbar=()=>{if(!document.hidden)bleibWach()};
 const lauf=async(gross,zeigen,abbruch)=>{const aus=()=>abbruch()||api.dunkel(),s={gross,orte:gross?ORTE.length:KURZ.length,version:await L.kennung(),stufen:[],laeuft:''},orte=gross?ORTE:KURZ,liste=gross?STUFEN:[['',null]],n=orte.length*liste.length;let i=0;
  L.testet=true;api.anfang();await bleibWach();document.addEventListener('visibilitychange',sichtbar);
@@ -56,7 +58,11 @@ const flott=q=>q.orte.every(m=>m.fps>=50),schnitt=q=>{const l=q.orte.filter(m=>!
 const satz=s=>{if(!s.gross){const f=schnitt(s.stufen[0]),ziel=L.jetzt.fps===30?27:50;return(f>=ziel?'Läuft flüssig':f>=ziel*.6?'Läuft brauchbar, aber nicht ganz flüssig':'Läuft zu langsam')+`, im Schnitt ${zahl(f)} Bilder pro Sekunde.`+(f<ziel&&L.selbst()?' Stell alles auf „Automatisch“, dann wird die Grafik angepasst.':'')}
  const fertig=s.stufen.filter(q=>q.orte.length===(s.orte||ALT));let gut=null;for(const q of fertig){if(!flott(q))break;gut=q}
  return gut?gut.name==='Ultra'?'Läuft überall flüssig, auch auf Ultra.':'Läuft überall flüssig'+(gut.name==='Gering'?', aber nur auf der Stufe':' bis zur Stufe')+' „'+gut.name+'“.':fertig.length?'Schon auf der Stufe „Gering“ gibt es Orte unter 50 Bildern pro Sekunde. Am langsamsten: '+schwach(fertig[0]).name+'.':'Der Test kam nicht über die erste Stufe hinaus.'};
-const zeile=m=>`${m.name}: ${zahl(m.fps)} Bilder/s, 95 % unter ${zahl(m.p95)} ms, längstes ${zahl(m.max)} ms, Rechnen ${zahl(m.js,1)} ms${m.gpu?', Zeichnen '+zahl(m.gpu,1)+' ms':''}, ${zahl(m.dreiecke/1000)} Tsd. Dreiecke, ${m.aufrufe} Aufrufe`;
+/* Die vorderen Angaben bleiben, wie sie immer waren, alles Neue steht dahinter. Ergebnisse von früher haben es nicht */
+const zeile=m=>`${m.name}: ${zahl(m.fps)} Bilder/s, 95 % unter ${zahl(m.p95)} ms, längstes ${zahl(m.max)} ms, Rechnen ${zahl(m.js,1)} ms${m.gpu?', Zeichnen '+zahl(m.gpu,1)+' ms':''}, ${zahl(m.dreiecke/1000)} Tsd. Dreiecke, ${m.aufrufe} Aufrufe`
+ +(Number.isFinite(m.p99)?`, Median ${zahl(m.p50,1)} ms, P95 ${zahl(m.p95,1)} ms, P99 ${zahl(m.p99,1)} ms, 1-%-Low ${zahl(m.low1)} Bilder/s`:'')
+ +(Number.isFinite(m.laden)&&typeof m.fertig==='boolean'?m.fertig?`, fertig nach ${zahl((m.ladezeit??m.laden)/1000,1)} s`:`, noch im Aufbau nach ${zahl(m.laden/1000,1)} s`:'')
+ +(Number.isFinite(m.programme)?`, Geometrien ${m.geometrien}, Texturen ${m.texturen}, Programme ${m.programme}`:'')+(Number.isFinite(m.heap)?`, JS-Speicher ${m.heap} MB`:'')+(m.verluste?`, Grafik bisher verloren ${m.verluste}×`:'');
 const text=s=>{const[kopf,fuss]=L.rahmen(s.version||'älterer Stand, ohne Kennung gemessen');return[...kopf,
  ...s.stufen.flatMap(q=>[...s.gross?['',`== ${q.name}: im Schnitt ${zahl(schnitt(q))} Bilder/s${q.orte.some(m=>NEU.has(m.name))?` (die ersten ${ALT} Orte, wie früher)`:''}, am wenigsten ${zahl(schwach(q).fps)} (${schwach(q).name})`,q.zeile+', gezeichnet '+q.bild]:['Gezeichnet: '+q.bild],...q.orte.map(zeile)]),...s.gross?['']:[],...schluss(s)?[schluss(s)]:[],...fuss].join('\n')};
 const tabelle=s=>{const art=f=>f>=50?'gut':f>=30?'geht':'lahm',kopf=el('tr',{},el('th',{textContent:'Ort',scope:'col'}),...s.stufen.map(q=>el('th',{textContent:q.name,scope:'col'})));

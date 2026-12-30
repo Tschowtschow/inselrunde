@@ -3598,7 +3598,7 @@ leistung.schutz(R,{verloren(){dark=true;setPause(true);keepRide();say('Das Gerä
  fort(){say('Die Grafik kommt nicht zurück. Deine Fahrt ist gespeichert, bitte lade die Seite neu.',60000)}});
 leistung.info=()=>({breite:R.domElement.width,hoehe:R.domElement.height,dreiecke:R.info.render.triangles,aufrufe:R.info.render.calls});
 /* Leistungstest, siehe leistungstest.js. probe: Straße, Stelle und Tempo, an denen die Kamera gerade mitfährt. probeZeit: fester Sonnenstand, damit Ergebnisse vergleichbar sind */
-let probe=null;const probelauf=self.leistungstest?.({el:(...a)=>el(...a),dialog:$('dSet'),dunkel:()=>dark,geladen:()=>!jobs.length&&!grove&&!from,zahlen:()=>({dreiecke:R.info.render.triangles,aufrufe:R.info.render.calls}),
+let probe=null;const probelauf=self.leistungstest?.({el:(...a)=>el(...a),dialog:$('dSet'),dunkel:()=>dark,geladen:()=>!jobs.length&&!grove&&!from,zahlen:()=>({dreiecke:R.info.render.triangles,aufrufe:R.info.render.calls,geometrien:R.info.memory.geometries,texturen:R.info.memory.textures,programme:R.info.programs?.length||0}),
  anfang(){setPause(true);document.body.classList.add('probe');this.vorher={forced,goalAir}},
  bereit(o){const r=byId[o.id]||ring;probe={r,v:o.v||10,gruppe:!!o.gruppe,d:on(r,()=>o.d==='osterhaven'?haven?near(haven.x,haven.z):0:o.d<1?o.d*LEN:Math.min(o.d,LEN-200))};pack?.vorfuehren(null);
   probeZeit=o.nacht?'nacht':'tag';const w=o.wetter||'heiter';if(timeNow!==probeZeit||forced!==w||from){forced=w;applySky()}

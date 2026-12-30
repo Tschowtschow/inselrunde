@@ -181,7 +181,8 @@ const zeile=()=>`Detailtiefe ${DETAIL[jetzt.detail]}, Sichtweite ${km(jetzt.weit
 const kurz=()=>[geraet.karte||'Grafikkarte unbekannt',geraet.kerne&&geraet.kerne+' Kerne',geraet.speicher&&(geraet.speicher>=8?'8 GB oder mehr':geraet.speicher+' GB')+' Speicher'].filter(Boolean).join(', ');
 /* Ein Messabschnitt: sammelt die Bildabstände, bis er abgeholt wird */
 const beginn=()=>{messung={d:[],j:[],gpu:[]}},sammle=(dt,js)=>{if(!messung)return;messung.d.push(dt*1000);messung.j.push(js);if(gpu)messung.gpu.push(gpu)},
- ende=()=>{const m=messung;messung=null;pause(2);if(!m?.d.length)return null;const s=m.d.reduce((a,b)=>a+b,0);return{fps:m.d.length/s*1000,p95:anteil(m.d,.95),max:Math.max(...m.d),js:med(m.j),gpu:med(m.gpu),n:m.d.length}};
+ ende=()=>{const m=messung;messung=null;pause(2);if(!m?.d.length)return null;const s=m.d.reduce((a,b)=>a+b,0),r=v=>Math.round(v*100)/100,lang=[...m.d].sort((a,b)=>b-a).slice(0,Math.ceil(m.d.length*.01)); // low1: Bildrate des langsamsten Hundertstels
+  return{fps:r(m.d.length/s*1000),p95:r(anteil(m.d,.95)),max:r(Math.max(...m.d)),js:r(med(m.j)),gpu:r(med(m.gpu)),n:m.d.length,p50:r(med(m.d)),p99:r(anteil(m.d,.99)),low1:r(1000*lang.length/lang.reduce((a,b)=>a+b,0))}};
 
 /* Satz für die Startseite, wenn etwas auffällt. Sonst leer */
 const hinweis=()=>geraet.software?'Dein Browser zeichnet ohne Grafikkarte. Schalte in seinen Einstellungen die Hardwarebeschleunigung ein, dann läuft es viel flüssiger.':sturz?'Die App wurde beim letzten Mal unerwartet beendet. Die Grafik startet deshalb sparsamer, soweit sie auf „Automatisch“ steht.':'';
@@ -224,7 +225,7 @@ const buendeln=(g,los=[])=>{const arten=new Map();
   neu.setIndex(new T.BufferAttribute(ix,1));let mat=erst.material;if(bunt&&!(mat=FARBIG.get(k))){mat=erst.material.clone();mat.color.set(0xffffff);mat.vertexColors=true;FARBIG.set(k,mat)}
   const o=new T.Mesh(neu,mat);o.castShadow=erst.castShadow;o.receiveShadow=erst.receiveShadow;g.add(o)}return g};
 
-const api={buendeln,einmal,jetzt,wahl,geraet,fehler,get stufe(){return q},get sturz(){return sturz},get gpu(){return gpu},get letzte(){return letzte},DETAIL,WEITE,SCHARF,TAKT,vorab,an,schutz,notiere,bild,messen,ablesen,pause,stufen,ordne,leute,leuteVorab,frei,frist:ms=>{frist=performance.now()+ms},beginn,sammle,ende,zeile,version:VERSION,kennung,rahmen,groesse:()=>info(),selbst:()=>Object.keys(NAMEN).some(k=>wahl[k]!=='auto'),get testet(){return testet},set testet(v){testet=v;mark();pause(4)},set vorgabe(v){vorgabe=v;setze()},kurz,hinweis,einstellungen,set startzeit(v){startzeit=v},teile:startteile,
+const api={buendeln,einmal,jetzt,wahl,geraet,fehler,get stufe(){return q},get sturz(){return sturz},get gpu(){return gpu},get letzte(){return letzte},DETAIL,WEITE,SCHARF,TAKT,vorab,an,schutz,notiere,bild,messen,ablesen,pause,stufen,ordne,leute,leuteVorab,frei,frist:ms=>{frist=performance.now()+ms},beginn,sammle,ende,get verluste(){return verlust},zeile,version:VERSION,kennung,rahmen,groesse:()=>info(),selbst:()=>Object.keys(NAMEN).some(k=>wahl[k]!=='auto'),get testet(){return testet},set testet(v){testet=v;mark();pause(4)},set vorgabe(v){vorgabe=v;setze()},kurz,hinweis,einstellungen,set startzeit(v){startzeit=v},teile:startteile,
  set neu(f){hoeren=f},set info(f){info=f},
  waehle(k,v){if(k==='anzeige'){wahl.anzeige=!!v;merke();v?male():feld&&(feld.hidden=true);return}if(!gut(k,v))return;wahl[k]=v;if(k==='takt'&&v==='auto')ruhig30=false;ruhigSeit=0;grenze=0;vor=null;deckel=TOP;sperre=0;sturzT=-1e9;letzt=null;heim=her=-1;merke();setze()}};return api
 })();
