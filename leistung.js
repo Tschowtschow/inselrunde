@@ -160,10 +160,13 @@ const leuteVorab=function*(g){const l=[];g.traverse(o=>{if(o.isMesh&&o.geometry.
 /* ================= Schutz ================= */
 const fehler=[];const notiere=(wo,e)=>{const t=(wo+': '+(e?.message||e)).slice(0,160);const f=fehler.find(q=>q.t===t);if(f)f.n++;else if(fehler.length<12)fehler.push({t,n:1,wo:String(e?.stack||'').split('\n')[1]?.trim().slice(0,120)})};
 addEventListener('error',e=>e.message&&notiere('Skript',e.error||e.message));addEventListener('unhandledrejection',e=>notiere('Versprechen',e.reason));
-/* Geht die Grafik verloren, etwa weil das Handy die App schlafen gelegt hat, malt neu() alles nach, was nur auf der Grafikkarte lag. o: {verloren(), zurueck(), neu:[…]} */
+/* Geht die Grafik verloren, etwa weil das Handy die App schlafen gelegt hat, malt neu() alles nach, was nur auf der Grafikkarte lag. o: {verloren(), vor(), zurueck(), neu:[…]}. vor() holt zurück, was dafür Zeit braucht, erst danach wird wieder gezeichnet */
 let verlust=0;const schutz=(R,o)=>{const c=R.domElement;let t=0;
  c.addEventListener('webglcontextlost',e=>{e.preventDefault();offen=null;verlust++;notiere('Grafik','Verbindung zur Grafikkarte verloren');o.verloren();clearTimeout(t);t=setTimeout(()=>o.fort(),12000)});
- c.addEventListener('webglcontextrestored',()=>{clearTimeout(t);try{ext=G?.getExtension('EXT_disjoint_timer_query_webgl2')||null;if(verlust>1&&q>1)stufe(q-2);for(const f of o.neu)f();pause(4);o.zurueck()}catch(e){notiere('Grafik',e);o.fort()}})};
+ /* Schlägt vor() fehl oder hängt es, wird trotzdem gezeichnet, und fort() bittet um Neuladen. Kam inzwischen der nächste Verlust, wartet alles auf dessen Rückkehr */
+ c.addEventListener('webglcontextrestored',()=>{clearTimeout(t);const n=verlust;let da=false;
+  const weiter=e=>{if(da||n!==verlust)return;da=true;clearTimeout(t);try{ext=G?.getExtension('EXT_disjoint_timer_query_webgl2')||null;if(verlust>1&&q>1)stufe(q-2);for(const f of o.neu)f();pause(4);o.zurueck();if(e){notiere('Grafik',e);o.fort()}}catch(f){notiere('Grafik',f);o.fort()}};
+  const v=o.vor?.();if(!v)return weiter();t=setTimeout(()=>weiter('Bilder kommen nicht zurück'),12000);v.then(()=>weiter(),e=>weiter(e||'Bild nicht zurück'))})};
 
 /* ================= Start ================= */
 /* Vor dem Renderer: Welche Karte ist es? Kantenglättung lässt sich nur beim Anlegen wählen. Beim allerersten Start verrät es ein kleiner Probe-Canvas */

@@ -16,7 +16,7 @@ self.radladen=({T,R,std,bikes})=>{
 const PI=Math.PI,ZU=-.1,WAND=-2.7,HOCH=4.4; // Boden unter der Scheibe, Rückwand, Raumhöhe
 
 /* ================= Bausteine ================= */
-const bild=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;return t};
+const bild=(w,h,f)=>{const male=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c},t=new T.CanvasTexture(male());t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;return self.ressourcen.fluechtig(t,male)};
 const wurf=n=>()=>(n=(n*16807)%2147483647)/2147483647;
 const stoffe={},stoff=(c,o={})=>stoffe[c+JSON.stringify(o)]??=std(c,{roughness:.8,...o});
 const netz=(g,m,x=0,y=0,z=0)=>{const q=new T.Mesh(g,typeof m==='string'?stoff(m):m);q.position.set(x,y,z);q.castShadow=q.receiveShadow=true;return q};

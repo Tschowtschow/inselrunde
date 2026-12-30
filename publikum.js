@@ -87,7 +87,7 @@ void pose(inout vec3 p,inout vec3 n){float w=t*kind.z*.55+kind.y;
  if(cloth>0.){float k=p.x;p.z+=sin(k*7.-t*9.+kind.y)*.09*k;p.y-=k*k*.1;n=normalize(vec3(-cos(k*7.-t*9.+kind.y)*.55*k,0.,1.));}
  float a=.42*sin(w)-.05,c=cos(a),s=sin(a);p.xy=vec2(p.x*c-p.y*s,p.y*c+p.x*s);n.xy=vec2(n.x*c-n.y*s,n.y*c+n.x*s);
  p+=vec3(${[HAND.x,HAND.y,HAND.z].map(v=>v.toFixed(3))});}`;
-const canvas=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const x=new T.CanvasTexture(c);x.colorSpace=T.SRGBColorSpace;x.anisotropy=4;return x};
+const canvas=(w,h,f,zufall)=>{const male=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c},x=new T.CanvasTexture(male());x.colorSpace=T.SRGBColorSpace;x.anisotropy=4;return zufall?self.ressourcen.schone(x):self.ressourcen.fluechtig(x,male)}; // zufall: neu gemalt sähe es anders aus
 const flagT=canvas(1024,384,g=>{const W=256,H=192,bars=(x,y,c,up)=>c.forEach((q,i)=>{g.fillStyle=q;up?g.fillRect(x+i*W/3,y,W/3+1,H):g.fillRect(x,y+i*H/3,W,H/3+1)});
  bars(0,0,['#1d1c1c','#c8202b','#f0c02e']);bars(W,0,['#1f8a4c','#f4f1ea','#cc2b36'],1);bars(2*W,0,['#26428f','#f4f1ea','#d0303a'],1);bars(3*W,0,['#1d1c1c','#f0c632','#d0303a'],1);
  g.fillStyle='#c9252f';g.fillRect(0,H,W,H);g.fillStyle='#f7f4ee';g.fillRect(W/2-18,H+36,36,120);g.fillRect(W/2-60,H+78,120,36);
@@ -106,7 +106,7 @@ for(const I of[people,flags]){I.count=0;I.frustumCulled=false;I.receiveShadow=tr
 const TEXT=['HOPP HOPP!','ALLEZ!','WEITER!','DU SCHAFFST DAS','HOPP!','GIB ALLES!'];
 const chalkT=canvas(1024,1536,(g,w,h)=>{const H=h/TEXT.length;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';
  TEXT.forEach((s,i)=>{g.save();g.translate(w/2,(i+.5)*H);g.rotate((i%2?1:-1)*.02);g.font='800 210px "Saira Semi Condensed","Arial Narrow",sans-serif';const k=Math.min(1.5,(w-70)/g.measureText(s).width);g.scale(k,1);g.fillText(s,0,8);g.restore()});
- g.globalCompositeOperation='destination-out';for(let i=0;i<9000;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*.7})`;g.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*5,1+Math.random()*3)}});
+ g.globalCompositeOperation='destination-out';for(let i=0;i<9000;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*.7})`;g.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*5,1+Math.random()*3)}},true);
 const chalkM=new T.MeshStandardMaterial({map:chalkT,transparent:true,opacity:.85,roughness:1,envMapIntensity:.3,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-10});
 const ROWS=8,chalk=Array.from({length:WORDS},()=>{const g=new T.BufferGeometry(),ix=[];g.setAttribute('position',new T.BufferAttribute(new Float32Array((ROWS+1)*6),3));g.setAttribute('uv',new T.BufferAttribute(new Float32Array((ROWS+1)*4),2));
  g.setAttribute('normal',new T.BufferAttribute(new Float32Array((ROWS+1)*6).map((_,i)=>i%3===1?1:0),3));for(let i=0;i<ROWS;i++){const a=i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2)}g.setIndex(ix);const m=new T.Mesh(g,chalkM);m.visible=false;m.receiveShadow=true;S.add(m);return m});

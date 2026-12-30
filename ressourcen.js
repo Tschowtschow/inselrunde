@@ -1,7 +1,8 @@
 /* Ressourcen: gibt Speicher zurück, ohne dass sich das Bild ändert.
    1. Geometrie, die lange außer Reichweite war, verlässt die Grafikkarte, sobald mehr als „grenze“ MB dort liegen, das am längsten Ferne zuerst.
-      Die Zahlen bleiben im Arbeitsspeicher, three.js lädt beim nächsten Zeichnen von selbst wieder hoch. */
-
+      Die Zahlen bleiben im Arbeitsspeicher, three.js lädt beim nächsten Zeichnen von selbst wieder hoch.
+   2. Bilder verlieren nach dem Hochladen ihren Canvas. fluechtig() malt bei Bedarf neu, das geht nur ohne Zufall. schone() merkt sie sich als PNG,
+      das taugt nur für deckende Bilder und weiße Schrift, und holt sie nach einem Grafikverlust zurück, bevor wieder gezeichnet wird */
 self.ressourcen=(()=>{
 /* ================= Geometrie ================= */
 let AUF=new WeakSet(); // AUF: liegt auf der Karte
@@ -22,7 +23,19 @@ const kehre=(tiles,views,runde,sprung)=>{if(!sprung&&runde%4)return;F=new Map();
  const max=api.grenze*1e6;if(n>max){kalt.sort((a,b)=>a.nah-b.nah);for(const{g}of kalt){los(g);if(g.userData.doppel)los(g.userData.doppel);AUF.delete(g);const m=mass(g);n-=m;stand.frei++;stand.freiMb+=m/1e6;if(n<=max)break}}
  stand.mb=n/1e6;F=e=null};
 
+/* ================= Bilder ================= */
+const leer=c=>{c.width=c.height=0};
+/* male() liefert jedes Mal dasselbe Bild. Ein schon gemalter Canvas in t wird beim ersten Hochladen noch genommen */
+const fluechtig=(t,male)=>{let c=t.image;Object.defineProperty(t.source,'data',{configurable:true,enumerable:true,get:()=>c??=male(),set:v=>{c=v}});t.onUpdate=()=>{if(c){leer(c);c=null}};return t};
+const SPAR=[];let weg=false,lade=null,verluste=0;
+const oeffne=b=>Promise.resolve().then(()=>createImageBitmap(b,{premultiplyAlpha:'none',colorSpaceConversion:'none'})).catch(()=>new Promise((ok,no)=>{const u=URL.createObjectURL(b),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);ok(i)};i.onerror=no;i.src=u}));
+const schone=t=>{let png=null,von=null,w=0,h=0,laeuft=false,oben=-1; // oben: seit welchem Grafikverlust die Karte das Bild hat
+ t.onUpdate=()=>{const c=t.image;if(weg||!c?.width)return;oben=verluste;if(von===c)return leer(c);if(laeuft)return;laeuft=true;const W=c.width,H=c.height;
+  c.toBlob(b=>{laeuft=false;if(!b||oben!==verluste||t.image!==c)return;png=b;von=c;w=W;h=H;leer(c)})}; // bis das PNG fertig ist und solange die Karte das Bild nicht hat, bleibt der Canvas
+ /* dispose() statt nur needsUpdate: Wurde das leere Canvas doch schon hochgeladen, legt three.js den Speicher der Textur sonst nicht neu an */
+ SPAR.push(async()=>{const c=von;if(!c||t.image!==c||c.width)return;const b=await oeffne(png);if(c.width)return;c.width=w;c.height=h;c.getContext('2d').drawImage(b,0,0);b.close?.();t.dispose();t.needsUpdate=true});return t};
+
 const g_=self.leistung?.geraet||{},api={grenze:g_.handy?32:g_.tablet?64:160, // grenze: MB Geometrie aus tiles und views, die auf der Karte bleiben dürfen
- stand,kehre,fest:(...a)=>a.forEach(x=>FEST.add(x)),
- verloren(){AUF=new WeakSet()}};
+ stand,kehre,fest:(...a)=>a.forEach(x=>FEST.add(x)),fluechtig,schone,
+ verloren(){weg=true;verluste++;AUF=new WeakSet();lade=Promise.allSettled(SPAR.map(f=>f())).then(r=>{const q=r.find(x=>x.status==='rejected');if(q)throw q.reason});lade.catch(()=>{})},holen:()=>lade,zurueck(){weg=false}};
 return api})();

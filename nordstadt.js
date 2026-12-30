@@ -71,7 +71,7 @@ const build=function*(){
  const nightT=tex(paint(AT/2,HT/2,g=>{g.scale(.5,.5);g.fillStyle='#000';g.fillRect(0,0,AT,HT);const warm=(x,y,w,h,k=1,[a,b]=['#ffdf9e','#e08a34'])=>{const q=g.createLinearGradient(0,y,0,y+h);q.addColorStop(0,a);q.addColorStop(1,b);g.globalAlpha=k;g.fillStyle=q;g.fillRect(x,y,w,h);g.globalAlpha=1},bar=(x,y,w,h)=>{g.fillStyle='#2a1c10';g.fillRect(x,y,w,h)};
   for(let i=4;i<8;i++){const x=i*256;warm(x+26,28,204,204,1,[['#ffdf9e','#e08a34'],['#ffc56e','#b85a1e'],['#fff1cf','#d6b268'],['#e8b478','#8a4a24']][i-4]);bar(x+122,28,12,204);bar(x+26,96,204,10)}
   for(let i=0;i<4;i++){const x=i*512,y=264;for(const X of[18,318]){warm(x+X,y+39,176,192);bar(x+X+84,y+39,8,192);bar(x+X,y+84,176,6);for(let r=0;r<2;r++){bar(x+X,y+122+r*58,176,6);for(let k=0;k<8;k++)bar(x+X+9+k*21,y+103+r*58,12,18)}}warm(x+226,y+50,60,110)}
-  g.fillStyle='#ffe9bd';g.globalAlpha=.8;g.beginPath();g.arc(1174,722,126,0,7);g.fill()}));yield;
+  g.fillStyle='#ffe9bd';g.globalAlpha=.8;g.beginPath();g.arc(1174,722,126,0,7);g.fill()}));self.ressourcen.schone(atlas);self.ressourcen.schone(nightT);yield;
  // Bretter, Schindeln, Ziegel, Planken: hell gehalten, die Farbe kommt aus den Punkten
  const lines=(w,h,f)=>tex(paint(w,h,(g,W,H)=>{f(g,W,H);grain(g,W,H,16)})),shade=(v,k=1)=>`rgb(${v*k|0},${v*k|0},${v*k|0})`;
  const plankT=lines(512,256,(g,w,h)=>{for(let k=0;k<20;k++){const x=k*25.6;g.fillStyle=shade(214+rnd()*38);g.fillRect(x,0,26,h);g.fillStyle='rgba(0,0,0,.42)';g.fillRect(x,0,2.4,h);g.fillStyle='rgba(255,255,255,.25)';g.fillRect(x+2.4,0,1.6,h);for(let i=0;i<3;i++){g.fillStyle='rgba(0,0,0,.05)';g.fillRect(x+4+rnd()*18,rnd()*h,1.5,40+rnd()*120)}}}),
