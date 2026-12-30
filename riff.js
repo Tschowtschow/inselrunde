@@ -112,14 +112,21 @@ Object.assign(FORMEN,{
  bank(){const g=form(),z=zufall(71);g.art(ART.fels);for(const[x,q,r,h]of[[0,0,2.8,1.9],[2.9,1,2,1.3],[-2.7,-.8,2.1,1.2],[.5,-2.4,1.5,.9],[-1,2.3,1.4,.8]])g.gitter(6,11,(u,v)=>{const a=u*PI*.56,b=v*2*PI,X=Math.sin(a)*Math.cos(b),Y=Math.cos(a),Z=Math.sin(a)*Math.sin(b),R=1+.55*(noise(X*2+x+7,Z*2+Y+q)-.5);return[x+X*r*R,Y*h*R-.15,q+Z*r*R,.7+.4*Y]},true);
   for(const[art,x,y,q,k]of[['geweih',-.3,1.6,.2,1.5],['schwamm',2.8,1,.9,1.2],['hirn',-2.7,.9,-.7,.95],['geweih',.7,.65,-2.4,1],['salat',-1,.6,2.3,1.15],['hirn',1.3,1.5,-.6,.6]])g.dazu(FORMEN[art]()[0],x,y,q,k,z()*6.3);
   return[g.fertig(),stein]},
+ /* Felsbogen über die Röhre, quer zur Straße. Bogenmitte 12 m neben der Achse, Fels höchstens 2,3 m dick: überall mehr als R+2,5 frei. Die Beine reichen in den Grund */
+ bogen(){const g=form().art(ART.fels),M=12,weg=u=>{if(u<.16)return[-M,-7+u/.16*7,-1,0];if(u>.84)return[M,-7*(u-.84)/.16,1,0];const a=(u-.16)/.68*PI;return[-M*Math.cos(a),M*.95*Math.sin(a),-Math.cos(a),Math.sin(a)]};
+  g.gitter(44,11,(u,v)=>{const[x,y,nx,ny]=weg(u),w=v*2*PI,n=noise(u*19+3,Math.cos(w)*2.3+Math.sin(w)*3.1+9),m=noise(u*47+11,Math.sin(w)*4.7-Math.cos(w)*1.9+2),fuss=clamp(1-y/6,0,1),d=.7+.9*n+.7*m,aus=Math.cos(w)*(d+(Math.cos(w)>0?fuss*1.4:0)),z=Math.sin(w)*(d*1.15+fuss*.8);return[x+nx*aus,y+ny*aus,z,.55+.35*n+.5*m+.12*Math.cos(w)]},true);
+  g.gitter(6,11,(u,v)=>{const a=u*PI*.55,b=v*2*PI,s=u>0?1+.4*noise(b*2,a*3):1;return[-13.2+Math.sin(a)*Math.cos(b)*2.6*s,Math.cos(a)*2.4*s-.6,.6+Math.sin(a)*Math.sin(b)*2.8*s,.7+.3*Math.cos(a)]},true);
+  for(const[art,a,z,k,w]of[['geweih',.36,.3,1.3,1],['schwamm',.52,-.4,1.1,2],['salat',.66,.5,1.4,4],['hirn',.28,-.6,.8,0]]){const[x,y,nx,ny]=weg(.16+a*.68);g.dazu(FORMEN[art]()[0],x+nx*1.5,y+ny*1.5,z,k,w)}
+  g.dazu(FORMEN.schwamm()[0],-13.4,1.6,1.2,1.2,3);g.dazu(FORMEN.hirn()[0],13,.4,1.8,1.3,5);
+  return[g.fertig(),stein]},
  /* Seegraswiese: ein Fleck aus vielen kurzen Halmen */
  wiese(){const g=form().art(ART.gras),z=zufall(53),n=grob?36:80;for(let i=0;i<n;i++){const w=i*2.4,r=3.4*Math.sqrt((i+.5)/n),x=Math.cos(w)*r+(z()-.5)*.5,q=Math.sin(w)*r+(z()-.5)*.5,h=(.45+z()*.65)*(1-r*.1),a=z()*6.3,c=Math.cos(a),s=Math.sin(a),nei=.15+z()*.3;g.gitter(2,1,(u,v)=>{const b=(v-.5)*(grob?.17:.1)*(1-u*.75),o=nei*u*u*h;return[x+c*b+s*o,-.08+h*u,q+s*b-c*o,1,u]})}return[g.fertig(),weich()]}});
 /* Ab dieser Grafikstufe sichtbar */
 const AB={bank:2,wiese:4};
 /* Ab dieser Entfernung in Metern wird eine Art nicht mehr gezeichnet, sonst 145 */
-const SICHT={bank:170,wiese:95,tang:210,stern:85,gras:85,kiesel:85,mauer:210,stumpf:210,platte:100,amphore:80,fass:110,truhe:90,anker:150,spanten:210,schlot:210,leucht:120,wurm:110};
+const SICHT={bogen:260,bank:170,wiese:95,tang:210,stern:85,gras:85,kiesel:85,mauer:210,stumpf:210,platte:100,amphore:80,fass:110,truhe:90,anker:150,spanten:210,schlot:210,leucht:120,wurm:110};
 
-const FARBEN={bank:['#ffffff'],wiese:['#86b04a','#74a552','#9ab84e'],mauer:['#a89f86','#b5aa8c','#9d9a8a'],stumpf:['#b0a78e','#a39c88'],platte:['#a29a83','#948f7f'],amphore:['#b5694a','#a8583c','#c08a5a'],fass:['#7a5a3c','#6a4e36'],truhe:['#8a6238'],anker:['#5a5450','#6a4a3a'],spanten:['#6f5640','#7d6148'],schlot:['#ff7a3a'],wurm:['#ff5a4a','#ff7a5a','#f0506a'],leucht:['#38e8ff','#5affb8','#b070ff','#ff6ad0'],hirn:['#b9a05a','#8fa06a','#c98f5e','#a9785f','#7fa58a'],geweih:['#d9a066','#8f9be0','#e58aa4','#c8b06a','#a58ad6','#6fb3c9'],schwamm:['#e0b23c','#b765b0','#e07a48','#8d6fc4','#d9688a'],teller:['#b7925c','#7fa08a','#c98aa0','#8f86b8','#a8a05c'],salat:['#c2703f','#8c9c54','#b58aa8','#d0a35a'],
+const FARBEN={bogen:['#ffffff'],bank:['#ffffff'],wiese:['#86b04a','#74a552','#9ab84e'],mauer:['#a89f86','#b5aa8c','#9d9a8a'],stumpf:['#b0a78e','#a39c88'],platte:['#a29a83','#948f7f'],amphore:['#b5694a','#a8583c','#c08a5a'],fass:['#7a5a3c','#6a4e36'],truhe:['#8a6238'],anker:['#5a5450','#6a4a3a'],spanten:['#6f5640','#7d6148'],schlot:['#ff7a3a'],wurm:['#ff5a4a','#ff7a5a','#f0506a'],leucht:['#38e8ff','#5affb8','#b070ff','#ff6ad0'],hirn:['#b9a05a','#8fa06a','#c98f5e','#a9785f','#7fa58a'],geweih:['#d9a066','#8f9be0','#e58aa4','#c8b06a','#a58ad6','#6fb3c9'],schwamm:['#e0b23c','#b765b0','#e07a48','#8d6fc4','#d9688a'],teller:['#b7925c','#7fa08a','#c98aa0','#8f86b8','#a8a05c'],salat:['#c2703f','#8c9c54','#b58aa8','#d0a35a'],
  faecher:['#b04a8c','#e0893a','#c2423e','#8656b4','#e3c04a'],anemone:['#d98ab0','#9fc07a','#e0c08a','#8fb6d9','#c98a5a'],stern:['#e0642e','#c43a3a','#4a78c8','#e0a030'],tang:['#a3a83c','#8c9a3a','#b0953a'],gras:['#7fae4a','#6a9a52','#94b24e'],fels:['#ffffff'],kiesel:['#ffffff']};
 const aus=l=>l[rnd()*l.length|0];
 /* Gruppieren statt streuen: Flecken von etwa 26 m, mit Rauschen verzogen, tragen je zwei Arten und eine Leitfarbe */
@@ -154,6 +161,9 @@ const garten=(q,von,bis,mitte,frei,thema)=>{const W=THEMEN[thema]||THEMEN.riff,o
 const neues=(q,von,bis,mitte,frei,W,o)=>{const P=q.P,G=q.first||0,Z=zufall(1+((G+von)*7919+Math.abs(Math.round(P[von].x*3+P[von].z*7)))%2147483000),setz=(art,x,z,y,k,c)=>(o[art]??=[]).push({x,y,z,r:Z()*6.28,k,c:c??FARBEN[art][Z()*FARBEN[art].length|0]});
  Z();Z();Z();
  for(let i=von;i<bis;i++){const p=P[i];if(p.y>-13)continue;const w=q.right[i],neben=(d,s)=>[p.x+w.x*d*s+(Z()-.5)*3,p.z+w.z*d*s+(Z()-.5)*3];
+  // Wahrzeichen: etwa alle 1,2 km ein Felsbogen über der Röhre, der Ort folgt allein aus der Zählung
+  if((G+i)%276===138)for(const j of[0,9,-9,18,-18]){const n=i+j,m=P[n],r=q.right[n];if(!m||m.y>-16||![-7,0,7].every(k=>P[n+k]&&[-1,1].every(s=>{const x=P[n+k].x+q.right[n+k].x*12.5*s,z=P[n+k].z+q.right[n+k].z*12.5*s,h=ground(x,z)-m.y;return frei(x,z,3.5)&&h>-5.5&&h<2})))continue;
+   setz('bogen',m.x,m.z,m.y-.5,1,new T.Color(leit(m.x,m.z)));o.bogen.at(-1).r=Math.atan2(-r.z,r.x);break}
   // Riffbänke 12 bis 30 m neben der Röhre, abwechselnd links und rechts
   if((G+i)%9===5&&Z()<(W.bank||0)){const s=((G+i)/9|0)%2?1:-1,[x,z]=neben(mitte+4.5+Z()*16,s),k=1+Z()*.5;if(frei(x,z,4*k))setz('bank',x,z,ground(x,z)-.25,k,new T.Color(leit(x,z)))}
   // Seegraswiesen aus ein paar Flecken
