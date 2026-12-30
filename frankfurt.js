@@ -188,7 +188,7 @@ else{g.fillStyle='#d9cfbd';g.fillRect(x-8,y-9,68,94);g.fillStyle='#fdfbf5';g.fil
     const punkt=(i,[o,y,u])=>{const p=r.P[i%N],n=r.right[i%N];return[[p.x+n.x*o*e,p.y+y,p.z+n.z*o*e],[u,i*r.STEP/1.75]]},richt=i=>Math.atan2(r.right[i%N].z,r.right[i%N].x);
     for(let i=0;i<last;){if(!gut[i%N]||!gut[(i+1)%N]){i++;continue}let j=i+1;while(j<last&&gut[(j+1)%N]&&(j+1-i)*r.STEP<=24&&Math.abs(Math.atan2(Math.sin(richt(j+1)-richt(i)),Math.cos(richt(j+1)-richt(i))))<.025&&Math.abs(r.P[(i+j+1>>1)%N].y-(r.P[i%N].y+r.P[(j+1)%N].y)/2)<.03)j++;
      let voll=true;for(let k=i;k<=j;k++)voll&&=breit[k%N];
-     for(const[A,B]of[[rows[0],rows[1]],[rows[1],rows[2]],[rows[2],rows[3]],...voll?[[[7.7,.11,.97],[9.3,.11,.45]]]:[]]){const E=[punkt(i,A),punkt(i,B),punkt(j,B),punkt(j,A)];for(const t of[0,1,2,0,2,3]){q.p.push(...E[t][0]);q.u.push(...E[t][1]);q.c.push(1,1,1)}}i=j}}yield}}
+     for(const[A,B]of[[rows[0],rows[1]],[rows[1],rows[2]],voll?[rows[2],[9.3,.02,.45]]:[rows[2],rows[3]]]){const E=[punkt(i,A),punkt(i,B),punkt(j,B),punkt(j,A)];for(const t of[0,1,2,0,2,3]){q.p.push(...E[t][0]);q.u.push(...E[t][1]);q.c.push(1,1,1)}}i=j}}yield}}
 
  /* Uferwiese: ein Trampelpfad schlängelt sich zwischen Wasser und Bäumen, hinter der Kaimauer stehen Büschel langen Grases */
  for(const s of[-1,1]){const weg=x=>MZ+s*(MR+8.6+Math.sin(x*.031+s)*.9+Math.sin(x*.083)*.45);
