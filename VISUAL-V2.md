@@ -152,3 +152,37 @@ Alles lief in einer Testumgebung ohne Grafikkarte. Bildraten auf echten Geräten
 - Vom hohen Pass aus schweben die fernen Berge über einem Dunstband
 - Im Schatten und bei Regen wirken einzelne Herbstkronen sehr dunkel
 - Einzelne Bauschritte im Herbst dauern bis 95 ms, schon vor Phase 2
+
+# Phase 3: Architektur und Städte
+
+Ausgangspunkt ist `backup/visual-v2-phase-2-2026-12-29`. Ergebnis gesichert als `backup/visual-v2-phase-3-2026-12-30`.
+
+## Was sich geändert hat
+
+- **Frankfurt:** Schaufenster, Türen und Schilder statt dunkler Platten. Gehwege mit Bordstein. Türme mit eigenen Rastern, Lisenen, Technikgeschossen, Glasglanz, Kronen und Warnlichtern. Simse, Fallrohre, Laibungsschatten. Promenade mit Kübeln, Bänken, Radständern.
+- **Osterhaven:** Backstein in richtiger Größe, Rathausplatz mit Bänken, Kübeln, Laternen, Birken und Fahnenmast, ruhigeres Pflaster, Fenstersimse, unterschiedlichere Häuser, Grasdächer, mehr Licht am Abend.
+- **Hafenstadt:** abstehende Fensterläden, verschiedene Geschosshöhen, Walmdächer und Dachterrassen, Giebelfenster und gemalte Schilder, Kletterpflanzen, zwei Balkonformen, gealterte Sockel, mehr Abendlicht. Hier ist der Gewinn aus der Fahrerkamera nur mäßig, die Stadt war schon gut.
+- **Behoben:** Tiere gaben beim Wegräumen ihre Knochentexturen nicht frei.
+
+## Technik
+
+Canvas-Atlanten mit Nachtbildern, zusätzliche Netze je Stadt, Details erst ab einer Grafikstufe (`ab` in `watch` und `place`), Glasglanz über Rauheits- und Metallkarte des Standardmaterials. Bewusst weggelassen: echte Fensteröffnungen, Parallax, Normal Maps, Bloom, zusätzliche Lichtquellen, Echtzeitspiegelung, durchsichtiges Glas. Grundrisse, Straßen und Streckenelemente sind unverändert.
+
+## Messwerte
+
+Gegen den Stand vor den Städten, Zeichenaufrufe je Kamera höchstens +11 (Sehr hoch), +8 (Mittel), +6 (Minimal). Dreiecke höchstens +22 % auf Sehr hoch. Auf Mittel liegt Frankfurt an den Türmen bei +15 bis +18 % (Ziel war +8 %), auf Minimal bei bis zu +5 % (Ziel +3 %).
+
+## Geprüft
+
+Strecken, Physik, Spielstände und Bedienwege gleich. Frankfurt, Hafenstadt und Osterhaven bei Tag, Frankfurt und Osterhaven bei Nacht, Handyformat auf Mittel ohne Fehler. Grafikverlust und Rückkehr in den drei Städten. Drei Speicherrunden ohne Wachstum.
+
+## Nicht geprüft
+
+Echte Geräte, Regen, Schnee und Nebel in den Städten, Aufploppen der Feinteile während der Fahrt, Gehwege an Kreuzungen und Brücken in Frankfurt.
+
+## Bekannte Schwächen
+
+- Durch den neu verteilten Bauzufall sehen Häuser und Cafés in der Hafenstadt anders aus als vorher, Cafés liegen teils an anderen Stellen
+- Büsche in Frankfurt erst ab Mittel, Gassenschaufenster erst ab Niedrig
+- Kletterpflanzen wirken aus der Nähe flach
+- Simse in Frankfurt könnten erst ab Hoch erscheinen, falls das iPhone auf Mittel zu knapp ist
