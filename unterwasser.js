@@ -99,6 +99,23 @@ const tiere=self.meerestiere?.({T,herde,nahe,amKnoten,ground,rnd,WEITE,Fein});
  const flaeche=new T.Mesh(new T.CircleGeometry(240,40).rotateX(PI/2),new T.ShaderMaterial({transparent:true,uniforms:{tor:{value:tor},tauch,hell:{value:1},weite:{value:WEITE},t:clock,c:{value:HAZE},day:{value:tagUnten}},vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
   fragmentShader:'varying vec3 w;uniform float t,tauch,hell,weite;uniform vec3 c,day;\n'+self.IM_ROHR+'\nvoid main(){bool rohr=imRohr(w);float tag=smoothstep(.35,.9,tauch);if(rohr&&tag<=0.)discard;vec2 p=w.xz*.16;float a=0.;for(int i=0;i<4;i++){float f=float(i);p+=vec2(sin(p.y*1.3+t*.5+f*1.7),cos(p.x*1.2-t*.4+f*2.1))*.55;a+=1./abs(sin(p.x+p.y*.7+f)*7.+.6);}a=clamp(a*.42,0.,1.6);float d=length(w-cameraPosition),k=exp(-d*.013)*(1.-smoothstep(80.,min(weite*1.5,235.),d));gl_FragColor=vec4((vec3(.10,.50,.56)+vec3(.55,.75,.7)*a*a)*day*max(hell,.45),1.);if(rohr)gl_FragColor=vec4(vec3(.40,.72,.84)*day,tag);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n if(!rohr){vec3 e=w-cameraPosition;float h=smoothstep(.03,.42,e.y/length(e))*(1.-smoothstep(90.,220.,length(e.xz)));gl_FragColor.rgb=mix(linearToOutputTexel(vec4(c*(1.+.8*h),1.)).rgb,gl_FragColor.rgb,k)*(1.+.1*h);}}'}));
  flaeche.position.y=-.02;flaeche.frustumCulled=false;flaeche.renderOrder=-1;herde.add(flaeche);
+/* Schwebeteilchen rund um die Kamera wie beim Schnee (ab Stufe 2). In Röhre und Kuppel ist Luft, dort sind sie aus: a sind acht Punkte auf der Achse der nächsten Straße, kup die Mitte der nächsten Kuppel */
+const teilchen=(()=>{const n=800,p=new Float32Array(n*3);let w=24681;for(let i=0;i<n*3;i++)p[i]=(w=w*16807%2147483647)/2147483647;const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));
+ const m=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:clock,px:{value:900},a:{value:Array.from({length:8},()=>new V3)},kup:{value:new V3(1e6,0,1e6)},c:{value:new T.Color()}},
+  vertexShader:`uniform float t,px;uniform vec3 a[8],kup;varying float o;
+void main(){vec3 B=vec3(36.,20.,36.),q=(fract(position+vec3(t*.006+sin(t*.31+position.y*40.)*.008,-t*.004+sin(t*.23+position.x*60.)*.006,t*.005+cos(t*.27+position.z*50.)*.008)-cameraPosition/B)-.5)*B,w=q+cameraPosition;
+ o=smoothstep(18.,9.,length(q))*smoothstep(1.2,3.5,length(q))*(1.-smoothstep(-2.5,-1.,w.y));
+ for(int i=0;i<7;i++){vec3 u=a[i+1]-a[i];float s=clamp(dot(w.xz-a[i].xz,u.xz)/max(dot(u.xz,u.xz),.01),0.,1.);vec3 d=w-a[i]-u*s;if(length(vec2(length(d.xz),max(0.,(d.y+.5)/.94)))<6.6)o=0.;}
+ if(length((w-kup)*vec3(1.,1.45,1.))<17.6)o=0.;
+ gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);gl_PointSize=clamp(px*(.035+.05*fract(position.x*37.))/gl_Position.w,1.8,px*.014);}`,
+  fragmentShader:'uniform vec3 c;varying float o;void main(){float a=o*smoothstep(.5,.15,length(gl_PointCoord-.5))*.6;if(a<.02)discard;gl_FragColor=vec4(c,a);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'});
+ const l=new T.Points(g,m);l.frustumCulled=false;l.onBeforeRender=r=>m.uniforms.px.value=r.domElement.height*1.2;herde.add(l);return l})();
+const treiben=(e,d,hell)=>{const n=Fein.detail>=4?800:Fein.detail>=3?550:Fein.detail>=2?300:0;teilchen.visible=n>0;if(!n)return;teilchen.geometry.setDrawRange(0,n);const u=teilchen.material.uniforms;
+ let r,j=0,best=1/0;for(const s of strassen)for(let i=0;i<s.N;i+=4){const p=s.P[i],v=(p.x-e.x)**2+(p.z-e.z)**2;if(v<best){best=v;r=s;j=i}}
+ const s=Math.max(1,Math.round(11/r.STEP));u.a.value.forEach((v,k)=>v.copy(r.P[clamp(j+Math.round((k-3.5)*s),0,r.N-1)]));
+ let m=null;best=1/0;for(const J of kuppeln){const v=(J.p.x-e.x)**2+(J.p.z-e.z)**2;if(v<best){best=v;m=J.p}}if(m)u.kup.value.copy(m);
+ u.c.value.setRGB(d.r*.75,d.g*.9,d.b*.9).multiplyScalar(Math.max(hell,.4))};
+
 const api={strassen,bau,k:0,dach:0,farbe:new T.Color(),hell:1,WEITE,tor};
 /* Thema an einer Stelle: Jede Straße zählt umso mehr, je näher sie liegt. So wechseln Farbe und Licht auf den ersten hundert Metern nach einer Kreuzung */
 const misch=e=>{let W=0,c=[0,0,0],weite=0,hell=0;for(const r of strassen){let d=1/0;for(let i=0;i<r.N;i+=12){const p=r.P[i];d=Math.min(d,(p.x-e.x)**2+(p.z-e.z)**2)}const w=(r.thema==='riff'?3:1)/(Math.sqrt(d)+55)**4,t=THEMA[r.thema];W+=w;t.farbe.forEach((v,i)=>c[i]+=v*w);weite+=t.weite*w;hell+=t.hell*w}return{farbe:c.map(v=>v/W),weite:weite/W,hell:hell/W}};
@@ -112,6 +129,6 @@ api.frame=(dt,e)=>{api.dach=e.y<-.5||muendung.some(p=>(p.x-e.x)**2+(p.z-e.z)**2<
  const k=api.k=tauch.value=smooth(-e.y,.3,5);if(e.y>=0){herde.visible=false;return 0}
  herde.visible=true;const t=clock.value,d=nachts(U.day.value);const q=misch(e);api.WEITE=q.weite;api.hell=flaeche.material.uniforms.hell.value=q.hell;flaeche.material.uniforms.weite.value=q.weite;api.farbe.setRGB(q.farbe[0]*d.r,q.farbe[1]*d.g,q.farbe[2]*d.b).multiplyScalar(mix(1.5,1,smooth(-e.y,4,26)));
  flaeche.position.x=e.x;flaeche.position.z=e.z;
- tiere?.frame(e,t);
+ tiere?.frame(e,t);treiben(e,d,q.hell);
  return k};
 return api};
