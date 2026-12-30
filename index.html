@@ -1821,9 +1821,9 @@ const sea=new T.Mesh();let nd,harbour;
  // Meerestiefe im Norden: ein Bild von 4,5 km Breite, das sich wiederholt. Jedes geladene Feld schreibt seinen Teil hinein
  nd=new T.DataTexture(new Uint8Array(250000),500,500,T.RedFormat);nd.wrapS=nd.wrapT=T.RepeatWrapping;nd.minFilter=nd.magFilter=T.LinearFilter;nd.needsUpdate=true;
  const MAIN=self.WELT?.MAIN||{x0:0,x1:0,z:1e7,r:0};
- const water=(lake,tor)=>new T.ShaderMaterial({defines:lake?{LAKE:lake+'.'}:{TOR:1},uniforms:{flach:U.flach,tief:U.tief,wellen:U.wellen,schaum:U.schaum,tor:{value:tor||[]},t:clock_,nt:{value:nt},ht:{value:ht},nd:{value:nd},sk:{value:skyRT.texture},s:{value:SUN},hz:{value:HAZE},day:U.day,ray:U.ray,fog_:U.fog,luft:{value:LUFT}},
+ const water=(lake,tor)=>new T.ShaderMaterial({defines:lake?{LAKE:lake+'.'}:{TOR:1},uniforms:{flach:U.flach,tief:U.tief,wellen:U.wellen,schaum:U.schaum,spiegel:U.spiegel,far:U.far,tor:{value:tor||[]},t:clock_,nt:{value:nt},ht:{value:ht},nd:{value:nd},sk:{value:skyRT.texture},s:{value:SUN},hz:{value:HAZE},day:U.day,ray:U.ray,fog_:U.fog,luft:{value:LUFT}},
   vertexShader:'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
-  fragmentShader:`varying vec3 w;uniform float t;uniform sampler2D nt,ht,nd,sk;uniform vec3 s,hz,day,ray,flach,tief;uniform float wellen,schaum;uniform vec2 fog_;uniform vec4 luft[3];${EQ}${LUFT_FARBE}
+  fragmentShader:`varying vec3 w;uniform float t;uniform sampler2D nt,ht,nd,sk;uniform vec3 s,hz,day,ray,flach,tief;uniform float wellen,schaum,spiegel;uniform vec3 far;uniform vec2 fog_;uniform vec4 luft[3];${EQ}${LUFT_FARBE}
   #ifdef TOR
   ${self.IM_ROHR||'bool imRohr(vec3 w){return false;}'}
   #endif
@@ -1846,7 +1846,9 @@ const sea=new T.Mesh();let nd,harbour;
   #endif
   vec3 r=reflect(-v,n);r.y=abs(r.y)+.02;float f=.03+.97*pow(1.-max(dot(n,v),0.),5.);f=min(f,.72);
   vec3 c=mix(mix(flach,vec3(.15,.19,.075),main_),mix(tief,vec3(.045,.07,.03),main_),smoothstep(0.,9.,dep));c=mix(c,vec3(.46,.55,.42),mix(smoothstep(1.6,0.,dep)*.6,.85,smoothstep(.35,0.,dep))*(1.-main_)); // ganz flach: klares Wasser über Sand
-  c=c*(.85+.5*a.x*wk)*day;c=mix(c,min(skyAt(normalize(r)),vec3(1.6)),f);
+  c=c*(.85+.5*a.x*wk)*day;vec3 himmel=min(skyAt(normalize(r)),vec3(1.6));float sp=mix(spiegel,.85,main_);
+  himmel=mix(himmel,far*mix(vec3(1.),vec3(.28,.36,.33),sp),sp*(1.-smoothstep(.08,.48,r.y))); // flache Blicke spiegeln Berge und Ufer, nicht den Himmel
+  c=mix(c,himmel,f);
   c+=ray*pow(max(dot(normalize(v+s),n),0.),420.)*5.;
   #ifndef LAKE
   {float gross=texture2D(nt,w.zx/173.+.3).x,nz=texture2D(nt,w.xz/57.+t*vec2(.002,-.0015)).y+(gross-.5)*.6,luecke=smoothstep(.34,.66,nz),kante=.38+.2*sin(t*.8+gross*11.+nz*3.),stark=schaum*(1.-.85*main_)*(1.-.55*smoothstep(150.,700.,d));
