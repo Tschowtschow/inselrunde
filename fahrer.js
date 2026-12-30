@@ -186,7 +186,7 @@ const schritte=function*(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})
       bone:t=>{const d=t*L;return d<(run.len[1]+run.len[2])/2?[0,i0+3,smooth(d,run.len[1]-.06,run.len[1]+.06)]:d<(run.len[2]+run.len[3])/2?[i0+3,i0+4,smooth(d,run.len[2]-.07,run.len[2]+.07)]:[i0+4,i0+5,smooth(d,run.len[3]-.035,run.len[3]+.02)]}}),{map:o.beine?[F_LEG[0]+(s>0?0:64),0,64,256]:F_LEG,haut:LV(hem,sock)});
     if(!bare)shoe(M,i0+5,s,shoeC,A,K,ft.position,o.schuh==='basis');
     // Kurbel mit Pedal, liegt im Ursprung ihres Knochens
-    cr.position.set(s*.066,BB,0);const cm=new T.Matrix4().makeTranslation(s*.066,BB,0);M.put(pipe([[0,0,0],[s*.004,.17,0]],t=>.0125-.003*t,1,8),{c:0x2a2e33,f:[.3,.6,1],b:i0+6},cm);M.put(new T.CylinderGeometry(.006,.006,.05,8).rotateZ(PI/2).translate(s*.024,.17,0),{c:0xc9ced1,f:CHROME,b:i0+6},cm);
+    cr.position.set(s*.066,BB,0);const cm=new T.Matrix4().makeTranslation(s*.066,BB,0);M.put(pipe([[0,0,0],[s*.004,.17,0]],t=>.0125-.003*t,1,8),{c:0x1c1f23,f:[.45,.5,.7],b:i0+6},cm);M.put(new T.CylinderGeometry(.006,.006,.05,8).rotateZ(PI/2).translate(s*.024,.17,0),{c:0x858d92,f:[.35,.85,.9],b:i0+6},cm);
     legs.push({s,x:lx,th,sh,ft,cr,hx:Hp.x})}
   if(!Z.empty){const q=new T.Mesh(Z.done(),paintM());q.castShadow=true;B.add(q)}
   if(!bare){S.put(shell,{uv:1});o.extra?.({T,W,hull,pipe,ball,curve,range,kopf:(q,c,f=MATT)=>M.put(q,{c,f,b:2},mK),rumpf:(q,c,f=MATT)=>M.put(q,{c,f,b:1},mT)})} // extra: eigene Teile an Kopf und Rumpf
@@ -432,9 +432,9 @@ const freeHand=(s,{skin,K,A,long,nude})=>{const tip=long?{c:K}:{c:skin,f:SKIN},b
 
 /* ================= Rad ================= */
 const buildBike=(b,{accent,jersey,frame,hy,k,o,J,A})=>{ // alles in den Maßen für 180 cm, fit() bringt es auf die Größe des Fahrers
-  const{fit,kw,kx}=resize(k),bar={c:0x9aa0a4,f:[.45,.75,.45]},css=h=>'#'+new T.Color(h).getHexString();
+  const{fit,kw,kx}=resize(k),bar={c:0x23272b,f:[.55,.2,.5]},css=h=>'#'+new T.Color(h).getHexString();
   let depth={basis:.02,flach:.026,mittel:.048,hoch:.068,scheibe:.068,drei:.05,sonne:.03,polar:.055}[o.wheel]||.048;if(o.tiefe)depth=clamp(o.tiefe,.015,.12);const ax=PI/2,X=kit(),Xl=LACQUER[o.lack]?.map&&kit(),Xb=o.band&&o.band!=='basis'&&kit(),Fr=o.lack==='gold'?0xe0ab3c:frame, // Lack und Lenkerband mit Muster brauchen eigene Stücke
-   Ff={matt:[.85,0,.35],metallic:[.3,.75,1.3],gold:[.2,.95,1.5]}[o.lack]||[.24,.25,1],RUB=0x101214,CAR=0x14171a,CHR=0xc9ced1,paintF={c:Fr,f:Ff},rub={c:RUB,f:PLUM},car={c:CAR,f:CARBON},chr={c:CHR,f:CHROME},tape={c:o.tape||0x101214,f:PLUM};
+   Ff={matt:[.85,0,.35],metallic:[.3,.75,1.3],gold:[.2,.95,1.5]}[o.lack]||[.24,.25,1],RUB=0x101214,CAR=0x14171a,CHR=0xc9ced1,paintF={c:Fr,f:Ff},rub={c:RUB,f:[.9,0,.3]},metall={c:0x858d92,f:[.35,.85,.9]},car={c:CAR,f:CARBON},chr={c:CHR,f:CHROME},tape={c:o.tape||0x101214,f:PLUM};
   const own=finest?.frame(o.frame,{F:paintF,carbon:car,accent,hy}); // besondere Räder aus raeder.js bringen Rahmen und Gabel selbst mit
   const wheels=[-.5,.52].map((z,front)=>{const back=!front,w=kit(),fine=finest?.wheel(o.wheel,{carbon:car}),lamp=own?.ring||fine?.ring,alu=fine?.rim||(o.wheel==='basis'?{c:0x8f9498,f:[.55,.6,.45]}:o.wheel==='flach'?{c:0xaeb4b8,f:[.38,.8,.45]}:car);
     w.put(new T.TorusGeometry(.326,.014,8,44).rotateY(ax),rub);if(o.tyre==='rennen')w.put(new T.TorusGeometry(.32,.0135,8,44).rotateY(ax),{c:0xb98a55,f:PLUM});if(o.tyre==='pannen')w.put(new T.TorusGeometry(.33,.0145,8,44).rotateY(ax),rub);
@@ -458,15 +458,15 @@ const buildBike=(b,{accent,jersey,frame,hy,k,o,J,A})=>{ // alles in den Maßen f
   // Sattel mit schmaler Nase
   put(hull((t,p)=>p.set(0,.012*gauss(t,1,.25)-.02*gauss(t,0,.35),mix(.125,-.13,t)),curve([[0,.012,.009,.008],[.1,.02,.013,.014],[.4,.027,.014,.018],[.7,.056,.014,.02],[.92,.071,.014,.018],[1,.058,.008,.01]]),range(14),14,UP,{cap0:1,cap1:1}),{c:0x15181b,f:[.6,0,.5]},0,hy-.066,-.225);
   // Vorbau und Rennlenker: je Seite Oberlenker, Bogen nach vorn, Unterlenker
-  tube(.0155,thin?chr:car,0,.9,.35,0,.967,.455);put(new T.CylinderGeometry(.0165,.0165,.045,12).rotateZ(ax),car,0,.969,.46);
+  tube(.0155,thin?bar:car,0,.9,.35,0,.967,.455);put(new T.CylinderGeometry(.0165,.0165,.045,12).rotateZ(ax),o.band?bar:car,0,.969,.46);
   put(pipe([[-.17,.969,.462],[-.05,.969,.46],[.05,.969,.46],[.17,.969,.462]],.0125,6,10),o.band?bar:car);
   for(const s of[-1,1]){const bow=pipe([[s*.09,.969,.46],[s*.17,.969,.462],[s*.2,.969,.474],[s*.209,.968,.505],[s*.21,.958,.545],[s*.211,.925,.571],[s*.212,.885,.567],[s*.213,.853,.538],[s*.214,.842,.495],[s*.215,.84,.435]],o.band==='basis'?.0118:o.band==='gel'?.0172:.0152,34,10);if(o.band==='basis'){put(bow,bar);put(pipe([[s*.212,.868,.555],[s*.2135,.8455,.515],[s*.2145,.8405,.47],[s*.215,.84,.428]],t=>.0165+.0014*(Math.round(t*12)%2),12,10),rub)}else if(Xb)Xb.put(bow,{uv:-1});else put(bow,tape); // einfache Griffe nur am Unterlenker
    put(new T.CylinderGeometry(.0158,.0158,.006,10).rotateX(ax),{c:o.band?0x9aa0a4:accent,f:GLOSS},s*.215,.84,.433);
    put(pipe([[s*.21,.962,.515],[s*.21,.977,.55],[s*.21,.984,.585],[s*.209,1.004,.608],[s*.208,1.028,.614]],t=>.0165+.0035*gauss(t,.45,.25)+.001*gauss(t,.95,.1),12,10),rub);
    put(pipe([[s*.211,.985,.606],[s*.212,.955,.625],[s*.214,.915,.62],[s*.217,.875,.602]],t=>.0062+.0022*gauss(t,.5,.35),10,7),{c:0x3a4046,f:[.3,.6,1]})}
   // Antrieb
-  put(new T.TorusGeometry(.085,.006,6,36).rotateY(ax),chr,.045,.28,0);put(new T.TorusGeometry(.066,.004,5,30).rotateY(ax),chr,.04,.28,0);for(let i=0;i<4;i++)put(new T.CylinderGeometry(.005,.008,.075,6).translate(0,.042,0).rotateX(i*ax+.4),{c:0x2a2e33,f:[.3,.6,1]},.045,.28,0);
-  for(const[r,x]of[[.05,.034],[.04,.042],[.03,.05]])put(new T.CylinderGeometry(r,r,.005,22).rotateZ(ax),{c:0x8d9498,f:[.4,.85,.9]},x,.34,-.5);tube(.004,rub,.047,.365,0,.045,.382,-.5);tube(.004,rub,.047,.195,0,.047,.24,-.48);put(pipe([[.055,.33,-.5],[.056,.285,-.505],[.05,.235,-.48]],.007,6,6),car);
+  put(new T.TorusGeometry(.085,.006,6,36).rotateY(ax),metall,.045,.28,0);put(new T.TorusGeometry(.066,.004,5,30).rotateY(ax),metall,.04,.28,0);for(let i=0;i<4;i++)put(new T.CylinderGeometry(.005,.008,.075,6).translate(0,.042,0).rotateX(i*ax+.4),{c:0x2a2e33,f:[.3,.6,1]},.045,.28,0);
+  for(const[r,x]of[[.05,.034],[.04,.042],[.03,.05]])put(new T.CylinderGeometry(r,r,.005,22).rotateZ(ax),metall,x,.34,-.5);tube(.004,rub,.047,.365,0,.045,.382,-.5);tube(.004,rub,.047,.195,0,.047,.24,-.48);put(pipe([[.055,.33,-.5],[.056,.285,-.505],[.05,.235,-.48]],.007,6,6),car);
   // Flaschen im Halter
   let flasche=null,flascheG=null; // Punkte der vorderen Flasche, damit sie beim Trinken aus dem Halter verschwinden kann
   if(o.flasche!=='ohne'){const th=o.flasche==='thermo',bottle=(c,cap,y,z,rot)=>{const m=new T.Matrix4().makeRotationX(rot).setPosition(0,y,z),L=(p,q)=>X.put(new T.LatheGeometry(p.map(p=>new T.Vector2(...p)),16),q,m);const n0=X.punkte;L([[0,-.088],[.033,-.088],[.0355,-.082],[.0355,.0],[.032,.008],[.032,.022],[.0355,.03],[.0355,.05],[.03,.064]],c);L([[.031,.062],[.024,.074],[.011,.08],[.011,.098],[0,.1]],cap);flasche??=[n0,X.punkte];for(const y of[-.05,.015])X.put(new T.TorusGeometry(.0365,.0035,5,18).rotateX(ax).translate(0,y,0),car,m)};
