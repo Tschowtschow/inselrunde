@@ -186,3 +186,36 @@ Echte Geräte, Regen, Schnee und Nebel in den Städten, Aufploppen der Feinteile
 - Büsche in Frankfurt erst ab Mittel, Gassenschaufenster erst ab Niedrig
 - Kletterpflanzen wirken aus der Nähe flach
 - Simse in Frankfurt könnten erst ab Hoch erscheinen, falls das iPhone auf Mittel zu knapp ist
+
+# Phase 4: Wasser und Unterwasserwelt
+
+Ausgangspunkt ist `backup/visual-v2-phase-3-2026-12-30`. Ergebnis gesichert als `backup/visual-v2-phase-4-2026-12-30`.
+
+## Was sich geändert hat
+
+- **Wasser:** weniger Flimmern in der Ferne, eigene Farbe und Wellen je Landschaft (Main graugrün, Fjord tiefblau, Lagune türkis), schmaler Uferschaum, klares Flachwasser, Spiegelung der Berge, Sonnenglitzern, matte Fläche mit Tropfenringen bei Regen.
+- **Unterwasser:** Sandrippeln und weiche Lichtnetze statt heller Linien, Plattenboden in den Kuppeln, ruhigeres Lichtband, Lichtstrahlen und Schwebeteilchen ab Mittel, Lampen in der Röhre, klarer Nahbereich.
+- **Riff und Tiere:** Korallen in Farbflecken, hellerer Tang, Riffbänke und Seegraswiesen, ein Felsbogen über der Röhre etwa alle 1,2 km, Schildkröten, Napoleonfische und zwei neue Korallenarten.
+
+## Technik
+
+Ein gemeinsamer Wassershader mit Werten je Landschaft (`wasser` in `natur.js`), Zelltextur für Kaustik, zugewandte additive Streifen als Lichtstrahlen, Punktwolke als Teilchen, Instancing mit einfacher Fernform. Bewusst weggelassen: Wellengeometrie, ebene Spiegelung, Lichtbrechung, Weichzeichner, zusätzliche Lichter.
+
+## Messwerte
+
+Gegen den Stand vor Phase 4, Fahrerkamera. Sehr hoch: höchstens +12 Aufrufe und +13 % Dreiecke (Riff). Mittel: höchstens +6 Aufrufe und +5 %. Minimal: keine Zunahme über 1 %. Die Wasserfläche selbst kostet keine Aufrufe und Dreiecke, aber etwas Rechenzeit je Bildpunkt.
+
+## Geprüft
+
+Strecken, Physik, Spielstände und Bedienwege gleich. Küste, Hafen, Fjord, Main und vier Unterwasserorte am Tag, Handyformat, Regen und Nacht ohne Fehler. Grafikverlust und Rückkehr in Riff, Tunnel und Fjord. Sieben Speicherrunden durch entfernte Regionen ohne Wachstum der Szene.
+
+## Nicht geprüft
+
+Echte Geräte (Lichtstrahlen, Teilchen und Wassershader auf dem iPhone), Bewegung (nur Standbilder), Nebel und Schnee am Wasser, Wrack- und Grabenstrecke nach dem Zusammenführen, wie oft der Felsbogen auf den anderen Strecken entsteht.
+
+## Bekannte Schwächen
+
+- Aus der Fahrerkamera ist an Land wenig Wasser zu sehen, der Gewinn zeigt sich an Ufern und von oben
+- Fernes Wasser hat die Farbe der Gegend, in der die Kamera steht
+- Der Main wirkt von oben flach und abends bräunlich
+- Schildkröten und Fische fallen beim Fahren wenig auf
