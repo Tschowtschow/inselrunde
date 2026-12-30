@@ -25,9 +25,9 @@ for(const name of process.argv[2]?[process.argv[2]]:['firefox','webkit']){
   bildOk(name+' Startseite',await ansicht(s,'start'));
   await s.js(()=>{self.__klicks=[];for(const n of['pointerdown','click'])addEventListener(n,e=>__klicks.push(n+' '+(e.target.id||e.target.tagName)+' '+(e.clientX|0)+','+(e.clientY|0)),true);return 1});
   /* Langer Klick: Die Startseite setzt ihre Beschriftungen alle 500 ms neu, der Klick darf dabei nicht verloren gehen */
-  await s.js(()=>{self.__n=0;self.__fang=e=>{if(e.target.closest?.('#sGo')){__n++;e.stopPropagation()}};addEventListener('click',__fang,true);return 1});
-  await s.druecke('#sGo',900);await s.warte(800);
-  pruefe(name+': gehaltener Klick auf Losfahren kommt an',await s.js(()=>{removeEventListener('click',__fang,true);return __n===1}));
+  await s.js(()=>{self.__n=0;self.__fang=e=>{if(e.target.closest?.('#sGo')){self.__n++;e.stopPropagation()}};addEventListener('click',__fang,true);return 1});
+  await s.warte(2000);await s.druecke('#sGo',900);await s.warte(1500);
+  pruefe(name+': gehaltener Klick auf Losfahren kommt an',await s.js(()=>{removeEventListener('click',__fang,true);return self.__n})===1);
   await s.klick('#sGo');await s.bis(()=>document.getElementById("start").hidden,10000);
   if(await s.js(()=>!document.getElementById("start").hidden))console.log('        ',JSON.stringify(await s.js(()=>({k:__klicks,r:document.getElementById('sGo').getBoundingClientRect().toJSON(),dis:sGo.disabled,h:innerHeight,f:__fehler}))));
   pruefe(name+': Losfahren verlässt die Startseite',await s.js(()=>document.getElementById('start').hidden&&document.getElementById("start").hidden));
