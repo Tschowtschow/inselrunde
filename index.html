@@ -3191,7 +3191,7 @@ const raised=[],build=function*(q){const at=later.indexOf(q);if(at<0)return;late
   const run=f=>{const n=herd.length;bag=far?q.views:null;const more=f();bag=null;if(far)q.herd.push(...herd.slice(n));return more};for(const f of run(q.f)||[]){yield;run(f)}},
  raise=e=>{if(grove)return;let m=1/0,b=null;for(const q of later)if(!q.r.whole){const d=reach(q.r,e);if(d<m){m=d;b=q}}if(b)grove=build(b)}, // auf der Startseite ist Zeit für alles im Nordland
  fold=e=>{for(let i=raised.length;i--;){const q=raised[i];if(within(q.r,e,NIGH+1600)<NIGH+1600)continue;raised.splice(i,1); // räumt ein Stück der weiten Welt samt Herden weg, es entsteht beim nächsten Besuch neu
-  const gone=new Set(q.views),beasts=new Set(q.herd);for(const v of q.views){S.remove(v.o);v.o.isInstancedMesh?v.o.dispose():v.o.geometry.dispose()}for(const h of q.herd)S.remove(h.g);
+  const gone=new Set(q.views),beasts=new Set(q.herd);for(const v of q.views){S.remove(v.o);v.o.isInstancedMesh?v.o.dispose():v.o.geometry.dispose()}for(const h of q.herd){S.remove(h.g);h.g.traverse(o=>o.skeleton?.dispose())} // sonst bleibt je Tier eine Knochentextur in der Grafikkarte
   let k=0;for(const v of views)if(!gone.has(v))views[k++]=v;views.length=k;k=0;for(const h of herd)if(!beasts.has(h))herd[k++]=h;herd.length=k;later.push({r:q.r,f:q.f,sofort:q.sofort,erst:q.erst})}};
 const naeher=function*(l,d){yield*refine(l);if(l.close){tiles.level(l.close,d);tiles.cross(l.far,l.close,()=>{if(l.far)l.far.visible=!l.close})}};
 const stream=(e,jump)=>{jobs=[];snowNear(e);
