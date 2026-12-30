@@ -73,7 +73,7 @@ const ARTEN={
  kegelberge:[wald,W({klumpen:.7,weite:120,rand:.6,unterholz:.65,wuchs:.6}),B({erde:'#8f7a50',kies:'#b8b4a0',moos:'#66804a',flecken:.25}),F({schicht:.25,band:22,riss:.9,geroell:.3,dunkel:'#6f7f68'}),luft('#c0e2cc',.42,1.4),jade],
  canyonland:[wueste,luft('#f2ba84',.52,1.1)],
  duenen_:[wueste,B({erde:'#d8a868',kies:'#e8c890',flecken:.3}),F({band:4}),luft('#f6d8a0',.52,1.2)],
- mainland:[wiese,luft('#ece4c0',0),S([.15,.19,.075],[.045,.07,.03],.45,.15,.85)], // Frankfurt behält seine Luft
+ mainland:[wiese,luft('#ece4c0',0),S([.11,.18,.11],[.026,.07,.052],.45,.15,.85)], // Frankfurt behält seine Luft
  hochalpen:berg,
  gruenberge:[wiese,W({weite:150,rand:.5,unterholz:.65,wuchs:.6}),F({schicht:.4,riss:.7,geroell:.45}),luft('#d0e0c8',.3,1.05)],
  kalkkueste:[kueste,F({hell:'#fffaf0',dunkel:'#c8b898'}),azur],

@@ -1845,11 +1845,11 @@ const sea=new T.Mesh();let nd,harbour;
   dep=LAKE;
   #endif
   vec3 r=reflect(-v,n);r.y=abs(r.y)+.02;float f=.03+.97*pow(1.-max(dot(n,v),0.),5.);f=min(f,.72);
-  vec3 c=mix(mix(flach,vec3(.15,.19,.075),main_),mix(tief,vec3(.045,.07,.03),main_),smoothstep(0.,9.,dep));c=mix(c,vec3(.46,.55,.42),mix(smoothstep(1.6,0.,dep)*.6,.85,smoothstep(.35,0.,dep))*(1.-main_)); // ganz flach: klares Wasser über Sand
+  vec3 c=mix(mix(flach,vec3(.11,.18,.11),main_),mix(tief,vec3(.026,.07,.052),main_),smoothstep(0.,9.,dep));c=mix(c,vec3(.46,.55,.42),mix(smoothstep(1.6,0.,dep)*.6,.85,smoothstep(.35,0.,dep))*(1.-main_)); // ganz flach: klares Wasser über Sand
   c=c*(.85+.5*a.x*wk)*day;vec3 himmel=min(skyAt(normalize(r)),vec3(1.6));float sp=mix(spiegel,.85,main_);
   himmel=mix(himmel,far*mix(vec3(1.),vec3(.28,.36,.33),sp),sp*(1.-smoothstep(.08,.48,r.y))); // flache Blicke spiegeln Berge und Ufer, nicht den Himmel
   c=mix(c,himmel,f);
-  c+=ray*pow(max(dot(normalize(v+s),n),0.),420.)*5.;
+  float gk=smoothstep(40.,500.,d);c+=ray*pow(max(dot(normalize(v+s),n),0.),mix(420.,90.,gk))*mix(5.,1.,gk)*(1.-.5*main_)*(.55+.45*min(1.,day.r*2.)); // nah einzelne Funken, fern eine breite, leisere Bahn
   #ifndef LAKE
   {float gross=texture2D(nt,w.zx/173.+.3).x,nz=texture2D(nt,w.xz/57.+t*vec2(.002,-.0015)).y+(gross-.5)*.6,luecke=smoothstep(.34,.66,nz),kante=.38+.2*sin(t*.8+gross*11.+nz*3.),stark=schaum*(1.-.85*main_)*(1.-.55*smoothstep(150.,700.,d));
   c=mix(c,vec3(.92)*day,smoothstep(.2,.05,abs(dep-kante))*smoothstep(0.,.14,dep)*(.3+.7*luecke)*stark*.8); // schmales Band, das vor- und zurückläuft
