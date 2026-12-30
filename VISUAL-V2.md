@@ -277,3 +277,9 @@ Ferner Fjord abends mauve-grau. Riffrücken und Lichtschäfte dezent. Mit Tagesz
 Sicherung `backup/visual-v2-rc1` (a662a16). Abschlussbericht: https://claude.ai/artifact/QbqmJjpUhfPX8GsVg5eNhv
 
 Abschlussprüfung: Fehler beim Wechsel der Grafikstufe und Springen der Kurbel beim Anhalten behoben. Ladezeit in der Testumgebung gegen das Original: Desktop 15,2 → 17,7 s, Handyformat 14,3 → 16,6 s (Median aus drei Läufen). Offen: Abnahme und Tests auf echten Geräten.
+
+# RC2: Speicher und Aufbauzeit (nach dem PC-Test von RC1)
+
+- Speicher: Die Zahlenlisten der Frankfurter Fassaden blieben nach dem Aufbau im Speicher. JS-Heap beim Laden von Frankfurt (niedrigste Stufe, Software-Rendering) 615 → 370 MB, Original 347 MB. Auf Ultra liegt RC2 noch etwa 55 MB JS-Heap und 15 MB Grafikspeicher über dem Original. Geometrie der Stadt unverändert.
+- Aufbauzeit: Ab Sehr hoch ist die Landschaft beim Messen noch nicht fertig gebaut (Bepflanzen gut doppelt so viel Arbeit wie im Original), das erklärt „Rechnen“ 13 bis 16 ms. Schilder und Hausplätze werden jetzt über ein Raster gesucht: 15 bis 30 % schneller, gleiche Ergebnisse.
+- Ob das iPhone damit durchläuft, ist nicht geprüft.
