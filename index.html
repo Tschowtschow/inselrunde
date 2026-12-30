@@ -1921,10 +1921,12 @@ const frost=(m,how)=>{const was=m.onBeforeCompile,key=m.customProgramCacheKey();
 await breathe();
 /* ================= Straße ================= */
 const right=ring.right;
-let face_;const strip=(rows,m,per,{keep=()=>true,shadow=false,max=1/0,sink=.03,hue=null}={},r=ring)=>{ // rows: [seitlicher Abstand, Höhe, Textur u], in Abschnitten von 200 Punkten. Mehrere Listen, etwa für beide Straßenränder, werden ein gemeinsames Stück und kosten nur einen Zeichenaufruf. keep(i,k): k ist die Nummer der Liste
+/* stripG, tarmac, fence und banks sind Erzeuger: Beim Fahren macht jedes yield Platz fürs nächste Bild. strip baut in einem Zug */
+const durch=g=>{while(!g.next().done);},strip=(...a)=>durch(stripG(...a));
+let face_;const stripG=function*(rows,m,per,{keep=()=>true,shadow=false,max=1/0,sink=.03,hue=null}={},r=ring){ // rows: [seitlicher Abstand, Höhe, Textur u], in Abschnitten von 200 Punkten. Mehrere Listen, etwa für beide Straßenränder, werden ein gemeinsames Stück und kosten nur einen Zeichenaufruf. keep(i,k): k ist die Nummer der Liste
   const{P,N,LEN,right,closed}=r,viele=Array.isArray(rows[0][0])?rows:[rows],whole=r.whole||r,first=r.first||0,rep=Math.round(whole.LEN/per)||1,last=closed?N:N-1;
   const high=(p,x,z,y,i)=>{if(r.J)return surf(r.J,x,z)+y-sink;if(!closed)for(const[J,s]of[[r.a,i*r.STEP],[r.b,(N-1-i)*r.STEP]])if(J&&s<80)return mix(surf(J,x,z)+Math.min(0,y)-sink,p.y+y,ease(s));return p.y+y};
-  for(let s=0;s<last;s+=200){const v=[],uv=[],ix=[],col=[],e=Math.min(last,s+200);
+  for(let s=0;s<last;s+=200){if(s)yield;const v=[],uv=[],ix=[],col=[],e=Math.min(last,s+200);
    viele.forEach((rows,q)=>{const w=rows.length,v0=v.length/3;
    for(let i=s;i<=e;i++){const p=P[i%N],n=right[i%N];for(const[o,y,u]of rows){const x=p.x+n.x*o,z=p.z+n.z*o;v.push(x,high(p,x,z,y,i),z);uv.push(u,(i+first)/whole.N*rep);if(hue)col.push(...hue[i%N])}
     if(i<e&&keep(i,q))for(let k=0;k<w-1;k++){const a=v0+(i-s)*w+k,b=a+1,c=a+w,d=c+1;ix.push(a,b,c,b,d,c)}}});
@@ -1971,17 +1973,18 @@ let tarmac;const saum={transparent:true,depthWrite:false,userData:{zuerst:true}}
 {const face=face_=[[-4,0,0],[0,.05,.5],[4,0,1]],edges=[[[-5.6,-.5,0],[-4.5,-.08,.6],[-4,0,1]],[[4,0,1],[4.5,-.08,.6],[5.6,-.5,0]]],side=roads.map((_,k)=>frost(std(0xffffff,{...tarO,...under(2*k)}),'road')),low=frost(std(0xffffff,{map:gravT,...saum,roughness:1,...under(6)}),'all'), // an Kreuzungen liegt oben, wer den kleineren Rang hat
   plainT=tex(paint(256,256,(g,w,h)=>{const gross=wolke(3,3,31),mittel=wolke(15,13,32),klein=wolke(64,64,33); // Kreuzungen: derselbe Ton ohne Spuren und Striche
    belag(g,w,h,34,(x,y,n,c)=>{const u=x/w,v=y/h,a=102+(gross(u,v)-.5)*13+(mittel(u,v)-.5)*7+(klein(u,v)-.5)*5+n*9;c[0]=c[1]=a;c[2]=a+1});weiter(65776)})),plain=roads.map((_,k)=>std(0xffffff,{map:plainT,roughness:.86,...under(2*k+1)}));
- tarmac=r=>{const far=r.north?2600:r.closed?4700:r.bridge?3500:2200,hue=r.whole&&hues(r.P),tone=hue?hued:m=>m;const pf=(r.whole||r).pflaster;strip(face,tone(side[r.rank]),16,{max:far,sink:.03*r.rank,hue,...pf&&{keep:i=>!steinig(r,i)}},r);if(pf)strip(face,tone(stein(r.rank)),16,{max:far,sink:.03*r.rank,hue,keep:i=>steinig(r,i)},r);strip(edges,tone(r.closed||r.whole?.closed?grav:low),2,{max:1500,sink:.09,hue,keep:(i,k)=>!mouth(r.whole||r,(i+(r.first||0))*r.STEP,k?1:-1,13)},r); // vor einer Einmündung kein Bankett, sonst läge es quer über der Fahrbahn
+ tarmac=function*(r){const far=r.north?2600:r.closed?4700:r.bridge?3500:2200,hue=r.whole&&hues(r.P),tone=hue?hued:m=>m;const pf=(r.whole||r).pflaster,fahrbahn=tone(side[r.rank]),steine=pf&&tone(stein(r.rank)); // stein würfelt beim ersten Mal, deshalb vor der ersten Pause
+ yield*stripG(face,fahrbahn,16,{max:far,sink:.03*r.rank,hue,...pf&&{keep:i=>!steinig(r,i)}},r);if(pf){yield;yield*stripG(face,steine,16,{max:far,sink:.03*r.rank,hue,keep:i=>steinig(r,i)},r)}yield;yield*stripG(edges,tone(r.closed||r.whole?.closed?grav:low),2,{max:1500,sink:.09,hue,keep:(i,k)=>!mouth(r.whole||r,(i+(r.first||0))*r.STEP,k?1:-1,13)},r); // vor einer Einmündung kein Bankett, sonst läge es quer über der Fahrbahn
  
- for(const J of Object.values(joints))if(r.whole?J===r.a||J===r.b:J.road===r)for(const s of[-1,1]){const P=bow(J,s),r={P,N:P.length,LEN:32,closed:false,J};r.right=P.map((_,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)];return new V3(-(b.z-a.z),0,b.x-a.x).normalize()});
+ for(const J of Object.values(joints))if(r.whole?J===r.a||J===r.b:J.road===r)for(const s of[-1,1]){yield;const P=bow(J,s),r={P,N:P.length,LEN:32,closed:false,J};r.right=P.map((_,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)];return new V3(-(b.z-a.z),0,b.x-a.x).normalize()});
   strip([[-4,0,0],[4,0,1]],plain[J.host.rank],8,{max:1500,sink:.03*J.host.rank+.015},r);strip(edges,low,2,{max:900,sink:.1},r)}}}
 /* Leitplanken, wo es neben der Straße steil bergab geht */
 const out=samp(D,P[0].x+right[0].x*40,P[0].z+right[0].z*40)<0?1:-1; // Seite, die zum Meer zeigt
 const steel=frost(std(0xc3c8c8,{metalness:.75,roughness:.42,side:T.DoubleSide,envMapIntensity:.9}),'top');
-const fence=r=>{const{P,N,right}=r;r.rails=[-1,1].map(s=>{const steep=P.map((p,i)=>p.y>30&&p.y-ground(p.x+right[i].x*s*45,p.z+right[i].z*s*45)>2.2?1:0);return steep.map((_,i)=>{let n=0;for(let k=-12;k<=12;k++)n+=r.closed?steep[(i+k+N)%N]:steep[i+k]||0;return n>9&&!atJoint(P[i],38)})});
+const fence=function*(r){const{P,N,right}=r,rails=[];for(const s of[-1,1]){const steep=[];for(let i=0;i<N;i++){if(i%100===99)yield;const p=P[i];steep.push(p.y>30&&p.y-ground(p.x+right[i].x*s*45,p.z+right[i].z*s*45)>2.2?1:0)}rails.push(steep.map((_,i)=>{let n=0;for(let k=-12;k<=12;k++)n+=r.closed?steep[(i+k+N)%N]:steep[i+k]||0;return n>9&&!atJoint(P[i],38)}));yield}r.rails=rails;
  if(r.bridge){const off=P.map((p,i)=>i>8&&i<N-8&&p.y-ground(p.x,p.z)>1.6);r.deck=[off.indexOf(true)-2,off.lastIndexOf(true)+2];for(const l of r.rails)for(let i=r.deck[0]-4;i<=r.deck[1]+4;i++)l[i]=true}
- strip([-1,1].map(s=>{const o=s*4.85;return[[o,.42,0],[o+.05,.47,.2],[o,.56,.4],[o,.6,.5],[o+.05,.68,.7],[o,.74,1]]}),steel,4,{keep:(i,k)=>rail(r,i,k?1:-1),shadow:true,max:900},r)};
-for(const r of home){tarmac(r);fence(r)}
+ yield*stripG([-1,1].map(s=>{const o=s*4.85;return[[o,.42,0],[o+.05,.47,.2],[o,.56,.4],[o,.6,.5],[o+.05,.68,.7],[o,.74,1]]}),steel,4,{keep:(i,k)=>rail(r,i,k?1:-1),shadow:true,max:900},r)};
+for(const r of home){durch(tarmac(r));durch(fence(r))}
 /* Brücke: Fahrbahnkasten, Pfeiler und zwei Pylone mit Schrägseilen */
 for(const r of roads)if(r.bridge){const con=std(0xd9d6cc,{roughness:.9,side:T.DoubleSide}),keep=i=>i>=r.deck[0]&&i<r.deck[1],{P,right}=r,[i0,i1]=r.deck,parts=[],put=(g,i,o=0,y=0)=>parts.push(g.rotateY(Math.atan2(-right[i].z,right[i].x)).translate(P[i].x+right[i].x*o,P[i].y+y,P[i].z+right[i].z*o));
  for(const e of[[[-5.8,.03,0],[-4.02,.03,1]],[[4.02,.03,0],[5.8,.03,1]],[[-5.8,-1.5,0],[-5.8,.03,1]],[[5.8,.03,0],[5.8,-1.5,1]],[[5.8,-1.5,0],[-5.8,-1.5,1]]])strip(e,con,4,{keep,max:3500,sink:0,shadow:true},r);
@@ -2021,8 +2024,8 @@ for(const r of north)for(const q of r.cuts||[r])soon(q,()=>[()=>tarmac(q),()=>fe
 /* Schneewälle und Schneestangen an geräumten Passstraßen. bank: Höhe des Walls im Abstand o von der Straßenmitte */
 const WALL=[[5,0],[5.45,.5],[6.1,.78],[7.2,.6],[9.4,.0]],bank=(x,z,y,o)=>{const k=smooth(snowy(x,z,y),.25,.9);if(!k||o<5||o>9.4)return 0;let i=0;while(o>WALL[i+1][0])i++;const a=WALL[i],b=WALL[i+1];return k*(.65+.7*noise(x/9,z/9))*mix(a[1],b[1],(o-a[0])/(b[0]-a[0]))};
 const snowM=new T.MeshLambertMaterial({color:new T.Color(.80,.85,.92)});
-const banks=r=>{const{P,N,right}=r,cold=P.map(p=>snowy(p.x,p.z,p.y)>.25&&!atJoint(p,45)),poles=[];
- for(const s of[-1,1])for(let a=0;a<N-1;a+=200){const v=[],ix=[];for(let i=a;i<=Math.min(N-1,a+200);i++){const p=P[i],n=right[i],q=(i-a)*WALL.length;for(const[o]of WALL){const x=p.x+n.x*s*o,z=p.z+n.z*s*o;v.push(x,p.y-(o<5.2||o>9?.42:.24)+bank(x,z,p.y,o),z)}
+const banks=function*(r){const{P,N,right}=r,cold=P.map(p=>snowy(p.x,p.z,p.y)>.25&&!atJoint(p,45)),poles=[];
+ for(const s of[-1,1])for(let a=0;a<N-1;a+=200){yield;const v=[],ix=[];for(let i=a;i<=Math.min(N-1,a+200);i++){const p=P[i],n=right[i],q=(i-a)*WALL.length;for(const[o]of WALL){const x=p.x+n.x*s*o,z=p.z+n.z*s*o;v.push(x,p.y-(o<5.2||o>9?.42:.24)+bank(x,z,p.y,o),z)}
    if(i%9===0&&cold[i])poles.push({x:p.x+n.x*s*5.3,y:p.y-.3,z:p.z+n.z*s*5.3});
    if(i<Math.min(N-1,a+200)&&cold[i]&&cold[i+1])for(let k=0;k<WALL.length-1;k++){const b=q+k,c=b+WALL.length;s<0?ix.push(b,c,b+1,b+1,c,c+1):ix.push(b,b+1,c,b+1,c+1,c)}}
   if(!ix.length)continue;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();g.computeBoundingSphere();
@@ -3276,13 +3279,14 @@ let hn=null;const herdNah=()=>hn??=herd.filter(h=>h.hx>x0-5&&h.hx<x0+GROVE+5&&h.
   if(!draussen(x,z)&&samp(fremd,x,z)<=.5)continue;const y=ground(x,z);if(y<3.4||marks.some(m=>Math.hypot(m.x-x,m.z-z)<m.r)||mainstadt&&mainstadt.built(x,z,6)||!steht.frei(x,z,1.5))continue;const v=village(x,z),l=landAt(x,z,r());
   if(k<.012&&away(x,z)>12&&(!v||free(x,z,6)))rocks.push({x,y:y-.25,z,r:a*6,k:.5+a*2.4,c:stoneTint(x,z)});else if(!v)decor(l,x,z,y,k,a,extra)}
  yield;const weg=()=>groves.get(gi+','+gj)!==g;if(weg())return;const p=pflanzung(list);if(p){p.north=true;if(!tiles.still&&wild_<=0){p.far.position.y=-18;p.far.updateMatrixWorld(true);jung.add(p)}p.trees=Object.values(list).flat();g.wald=p;yield;if(weg())return;p.trees.forEach(root)} // schon weggeräumt, während es noch wuchs? Dann bleibt nichts liegen
- const schutt=yield*geroell(g,dice(gi*6151+gj*98317));if(weg())return;bag=g.views;for(const a of schutt)place(...a);if(rocks.length)place(rocks.length%3?brocken.fels.block:boulder,rocks,true,1100,900);for(const n in extra)if(extra[n].length)!props[n]?place(deko().teile[n],extra[n],true,deko().sicht[n],300):place(props[n],extra[n],true,n==='tower'?3200:700,900);bag=null};
+ const schutt=yield*geroell(g,dice(gi*6151+gj*98317));if(weg())return;bag=g.views;try{for(const a of schutt)place(...a);if(rocks.length)place(rocks.length%3?brocken.fels.block:boulder,rocks,true,1100,900);for(const n in extra)if(extra[n].length)!props[n]?place(deko().teile[n],extra[n],true,deko().sicht[n],300):place(props[n],extra[n],true,n==='tower'?3200:700,900)}finally{bag=null}};
 const uproot=g=>{if(g.wald){const p=g.wald;wald.patches.splice(wald.patches.indexOf(p),1);S.remove(p.far);jung.delete(p);leistung.frei(p.far.geometry);p.far.dispose();for(const t of p.trees)woods.delete(woodKey(t))}for(const v of g.views){views.splice(views.indexOf(v),1);S.remove(v.o);v.o.dispose()}};
 let jobs=[],grove=null; // grove: das Waldstück, das gerade entsteht, in kleinen Schritten
 const gapTo=(v,a,len)=>Math.max(0,a-v,v-a-len);
 /* Straßenstücke mit Leitplanken, Pfosten und Herden. Sie entstehen weiter weg als WIDE, damit Bäume den Herden ausweichen */
 const raised=[],build=function*(q){const at=later.indexOf(q);if(at<0)return;later.splice(at,1);const far=!!q.r.whole;if(far){q.views=[];q.herd=[];raised.push(q)}
-  const run=f=>{const n=herd.length;bag=far?q.views:null;const more=f();bag=null;if(far)q.herd.push(...herd.slice(n));return more};for(const f of run(q.f)||[]){yield;run(f)}},
+  const run=f=>{const n=herd.length;bag=far?q.views:null;try{return f()}finally{bag=null;if(far)q.herd.push(...herd.slice(n))}}; // bag bleibt nie über ein yield offen
+  for(const f of run(q.f)||[]){yield;const g=run(f);if(typeof g?.next==='function')while(!run(()=>g.next()).done)yield}}, // ein Schritt kann selbst ein Erzeuger sein
  raise=e=>{if(grove)return;let m=1/0,b=null;for(const q of later)if(!q.r.whole){const d=reach(q.r,e);if(d<m){m=d;b=q}}if(b)grove=build(b)}, // auf der Startseite ist Zeit für alles im Nordland
  fold=e=>{for(let i=raised.length;i--;){const q=raised[i];if(within(q.r,e,NIGH+1600)<NIGH+1600)continue;raised.splice(i,1); // räumt ein Stück der weiten Welt samt Herden weg, es entsteht beim nächsten Besuch neu
   const gone=new Set(q.views),beasts=new Set(q.herd);for(const v of q.views){S.remove(v.o);v.o.isInstancedMesh?v.o.dispose():v.o.geometry.dispose()}for(const h of q.herd){S.remove(h.g);h.g.traverse(o=>o.skeleton?.dispose())} // sonst bleibt je Tier eine Knochentextur in der Grafikkarte
