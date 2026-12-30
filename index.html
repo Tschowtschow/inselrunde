@@ -1914,7 +1914,10 @@ const gravT=tex(paint(256,256,(g,w,h)=>{const gross=wolke(2,3,21),mittel=wolke(9
   belag(g,w,h,24,(x,y,n,c)=>{const u=x/w,v=y/h,m=mittel(u,v),k=klein(u,v),a=140+(gross(u,v)-.5)*16+(m-.5)*16+(k-.5)*30+n*18,erde=stufe(.72,.2,u+(m-.5)*.4);
    c[0]=a*mix(1.02,.93,erde);c[1]=a*mix(.93,.85,erde);c[2]=a*mix(.8,.68,erde);c[3]=mix(12,255,stufe(.16,.72,u+(m-.5)*.34+(k-.5)*.12))});weiter(75936)}));gravT.wrapS=T.ClampToEdgeWrapping;
 /* Flicken, Risse und Helligkeit je Straßenabschnitt, damit sich die Straßentextur nicht sichtbar wiederholt. m: Meter quer und längs (Rauschfunktionen kommen aus frost) */
-const asphalt=s=>{s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+const asphalt=s=>{Object.assign(s.uniforms,{kT:{value:self.kaustikT?.(T)},fein:feinU,zeit:clock_});
+ s.vertexShader='varying vec3 vAs;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvAs=(modelMatrix*vec4(transformed,1.)).xyz;');
+ s.fragmentShader=('varying vec3 vAs;uniform float fein,zeit;\n'+(self.KAUSTIK||'float kaustik(vec2 q,float t,vec2 x,vec2 y){return 0.;}\n')+s.fragmentShader).replace('#include <map_fragment>',`#include <map_fragment>
+ if(fein>.5&&vAs.y<-6.){float f=smoothstep(-6.,-10.,vAs.y)*smoothstep(-44.,-33.,vAs.y)*(1.-smoothstep(25.,60.,length(vAs-cameraPosition)));diffuseColor.rgb*=1.+f*(.14*kaustik(vAs.xz,zeit,vec2(fwidth(vAs.x),0.),vec2(0.,fwidth(vAs.z)))-.06);} // ein Hauch Lichtnetz auf der Straße unter Wasser
  {vec2 m=vec2(vMapUv.x*8.,mod(vMapUv.y*16.,4096.)),px=fwidth(vMapUv)*vec2(8.,16.);float far=1.-smoothstep(.08,.5,px.y),w=.03+px.y;
  float k=.84+.3*vn(vec2(m.x*.12+3.,m.y*.045));
  float c=floor(m.y/16.),h=h2(vec2(c,7.)),e=h2(vec2(c,19.)),o=h2(vec2(c,31.));vec2 q=vec2(m.x-(h<.5?.75:4.45),m.y-c*16.);

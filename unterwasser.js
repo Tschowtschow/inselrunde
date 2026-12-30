@@ -38,10 +38,16 @@ const tauch={value:0};
 glas.onBeforeCompile=s=>{Object.assign(s.uniforms,{tauch,zeit:clock,tag:U.day});
  s.vertexShader='varying vec3 ort;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nort=position;');
  s.fragmentShader='varying vec3 ort;uniform float tauch,zeit;uniform vec3 tag;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`float hoch=ort.y+.05*sin(ort.x*1.1+zeit*1.3)+.04*sin(ort.z*1.7-zeit*1.7),nass=(1.-smoothstep(-.03,.03,hoch))*(1.-tauch),saum=(1.-smoothstep(.02,.13,abs(hoch)))*(1.-tauch);
+  diffuseColor.a=mix(diffuseColor.a,.16,pow(1.-abs(dot(normal,normalize(vViewPosition))),3.)*tauch);
   outgoingLight=mix(mix(outgoingLight,mix(vec3(.10,.46,.46),vec3(.03,.27,.34),smoothstep(0.,6.,-hoch))*tag,nass),vec3(.9)*tag,saum);diffuseColor.a=mix(mix(diffuseColor.a,.45,nass),.8,saum);
   #include <opaque_fragment>`)};
+/* Rippen der Röhren: dasselbe Metall, im Scheitel innen ein Leuchtstreifen */
+const rippenM=stahl.clone();rippenM.onBeforeCompile=s=>{s.uniforms.tauch=tauch;
+ s.vertexShader='varying vec3 lok;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nlok=position;');
+ s.fragmentShader='varying vec3 lok;uniform float tauch;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`outgoingLight=mix(outgoingLight,vec3(.5,.78,.82),smoothstep(5.05,5.2,lok.y)*(1.-smoothstep(5.41,5.45,lok.y))*(1.-smoothstep(1.5,1.8,abs(lok.x)))*(.25+.45*tauch));
+  #include <opaque_fragment>`)};rippenM.customProgramCacheKey=()=>'rippe';
 const R=6.3,bogen=(r,n=14)=>Array.from({length:n+1},(_,i)=>{const a=i/n*PI;return[-Math.cos(a)*r,Math.sin(a)*r*.94-.5,i/n]});
-const rippe=[[(()=>{const g=new T.TorusGeometry(R,.13,6,22,PI);g.scale(1,.94,1).translate(0,-.5,0);return merge([g,...[-R,R].map(x=>new T.CylinderGeometry(.13,.13,3,6).translate(x,-2,0))].map(o=>tint(o,'#ffffff')))})(),stahl]];
+const rippe=[[(()=>{const g=new T.TorusGeometry(R,.13,6,22,PI);g.scale(1,.94,1).translate(0,-.5,0);return merge([g,...[-R,R].map(x=>new T.CylinderGeometry(.13,.13,3,6).translate(x,-2,0))].map(o=>tint(o,'#ffffff')))})(),rippenM]];
 const oben=[[(()=>{const g=new T.RingGeometry(R-.1,R+1.5,24,1,0,PI);g.scale(1,.96,1).translate(0,-.5,0);return merge([tint(g.clone().translate(0,0,.6),'#b9b4a8'),tint(g.clone().translate(0,0,-.6),'#b9b4a8'),tint(new T.CylinderGeometry(R+1.5,R+1.5,1.2,24,1,true,-PI/2,PI).rotateX(PI/2).rotateZ(PI).scale(1,.96,1).translate(0,-.5,0),'#a8a296'),...[-1,1].map(s=>tint(new T.BoxGeometry(1.6,3,1.2).translate(s*(R+.7),-1.98,0),'#b9b4a8'))])})(),new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})]];
 const drin=p=>p.y<2.6,rohr=p=>drin(p)&&!amKnoten(p.x,p.z,KR-1.4);
 const boden=new T.MeshLambertMaterial({color:0x9a9483,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:8});
