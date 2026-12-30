@@ -1644,7 +1644,7 @@ let greens;
 /* Osterhaven, die Holzstadt im Nordland, siehe nordstadt.js. Hier entsteht nur der Plan, gebaut wird beim Näherkommen */
 const dice=s=>()=>{s=s+0x6d2b79f5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 /* Bewuchs zuerst verteilen, damit der Boden darunter dunkler wird */
-const near0=TOWNS.filter(t=>t.x+t.r>-EXT&&t.x-t.r<EAST&&t.z+t.r>-EXT&&t.z-t.r<EXT),village=(x,z)=>(!draussen(x,z)?near0:TOWNS).some(t=>Math.hypot(x-t.x,z-t.z)<t.r); // near0: Orte der Hauptinsel, dort wird beim Start sehr oft gefragt
+const near0=TOWNS.filter(t=>t.x+t.r>-EXT&&t.x-t.r<EAST&&t.z+t.r>-EXT&&t.z-t.r<EXT),village=(x,z)=>{const L=!draussen(x,z)?near0:TOWNS;for(let i=0;i<L.length;i++){const t=L[i],dx=x-t.x,dz=z-t.z,r=t.r;if(dx<r&&dx>-r&&dz<r&&dz>-r&&Math.hypot(dx,dz)<r)return true}return false}; // near0: Orte der Hauptinsel, dort wird beim Start sehr oft gefragt
 const kinds={leaf:[],fir:[],cypress:[],palm:[],bunt:[],birch:[],pine:[],bush:[],dead:[]},stones=[],houses=[],shade=new Float32Array((GX+1)*(G+1));
 haven=self.nordstadt?.({T,S,byId,on,at,dirAt,off,mouth,ground,rnd:dice(4711),pond:POND,tree:(k,o)=>kinds[k].push(o),kit:()=>({std,tex,paint,grain,merge,dicht,tint,strip,place,watch,bow,glowM,bulbM,poolM,water:harbour,night:()=>nightNow})})||null;
 /* Frankfurt in der weiten Welt, siehe frankfurt.js: genauso, erst nur der Plan */
@@ -3259,14 +3259,16 @@ const geroell=function*(g,r){const x0=g.gi*GROVE,z0=g.gj*GROVE,innen=(x,z)=>drau
    const y=ground(x,z);if(y<3.4||Math.abs(y-s.y)>14||snowy(x,z,y)>.6||!free(x,z,4)||paved(x,z)>.1)continue;L.kies.push({x,y:y-.05,z,k:.7+q*1.3,r:t*6.28,c:stoneTint(x,z).multiplyScalar(1.3)})}}}
  return legen(L,GROVE)};
 const plantGrove=function*(gi,gj){const r=dice(gi*7919+gj*104729),x0=gi*GROVE,z0=gj*GROVE,list=Object.fromEntries(Object.keys(kinds).map(k=>[k,[]])),rocks=[],extra={tower:[],bale:[]},g={gi,gj,x:x0+GROVE/2,z:z0+GROVE/2,wald:null,views:[]},marks=signs.filter(m=>Math.hypot(m.x-g.x,m.z-g.z)<m.r+GROVE);groves.set(gi+','+gj,g);
-const steht=platz(),B=60,N=GROVE/B,block=[];for(let j=0;j<N;j++){yield;for(let i=0;i<N;i++){const x=x0+(i+.5)*B,z=z0+(j+.5)*B;block.push({l:lands(x,z).map(e=>e.slice()),d:away(x,z),da:draussen(x,z)||samp(fremd,x,z)>0})}} // Landschaft und Straßenabstand grob vorab, das spart die meiste Rechnung
+let hn=null;const herdNah=()=>hn??=herd.filter(h=>h.hx>x0-5&&h.hx<x0+GROVE+5&&h.hz>z0-5&&h.hz<z0+GROVE+5); // nur die Tiere am Waldstück, nach jeder Pause neu
+ const steht=platz(),B=60,N=GROVE/B,block=[];for(let j=0;j<N;j++){yield;for(let i=0;i<N;i++){const x=x0+(i+.5)*B,z=z0+(j+.5)*B;block.push({l:lands(x,z).map(e=>e.slice()),d:away(x,z),da:draussen(x,z)||samp(fremd,x,z)>0})}} // Landschaft und Straßenabstand grob vorab, das spart die meiste Rechnung
  const riesen=block.some(b=>b.l.some(([l])=>l.riesig));let n=0,m=0;
- for(let gang=riesen?0:1;gang<2;gang++){const a=gang?RASTER:15;for(let zz=z0,reihe=0;zz<z0+GROVE;zz+=a*.87,reihe++)for(let xx=x0+(reihe&1)*a/2;xx<x0+GROVE;xx+=a){if(++m%900===0)yield;
+ for(let gang=riesen?0:1;gang<2;gang++){const a=gang?RASTER:15;for(let zz=z0,reihe=0;zz<z0+GROVE;zz+=a*.87,reihe++)for(let xx=x0+(reihe&1)*a/2;xx<x0+GROVE;xx+=a){if(++m%900===0){yield;hn=null}
   const x=clamp(xx+(r()-.5)*a*.8,x0,x0+GROVE-.01),z=clamp(zz+(r()-.5)*a*.8,z0,z0+GROVE-.01),b=block[Math.floor((z-z0)/B)*N+Math.floor((x-x0)/B)];if(!b.da||r()>fernab(b.d-B*.5))continue;
   let q=r(),l=b.l[0][0];for(const[e,w]of b.l){l=e;if((q-=w)<0)break}if(!gang&&!l.riesig)continue;
-  const h=Math.max(hain(x,z,l,1-smooth(b.d,50,120)),l.dicht||0),kern=kern_,v=village(x,z);if(!gang&&kern<.12&&r()>.2||r()>(v?.03:h*dichte(l)))continue;if(++n%50===0)yield;
+  const h=Math.max(hain(x,z,l,1-smooth(b.d,50,120)),l.dicht||0),kern=kern_;if(!gang&&kern<.12&&r()>.2)continue;const q0=r(),hd=h*dichte(l);if(q0>hd&&q0>.03)continue;const v=village(x,z);if(q0>(v?.03:hd))continue; // village erst fragen, wenn der Wurf es braucht
+  if(++n%50===0){yield;hn=null}
   if(!draussen(x,z)&&samp(fremd,x,z)<=.5)continue;const y=ground(x,z);if(y<3.4||!l.dicht&&r()>baumgrenze(x,z,y)||l.dicht&&y>=730||marks.some(m=>Math.hypot(m.x-x,m.z-z)<m.r)||mainstadt&&mainstadt.built(x,z,6))continue;
-  const w=away(x,z);if(w<12.5||r()>waldsaum(x,z,w,l.natur.wald)||Math.abs(ground(x+6,z)-y)>4.6||v&&!free(x,z,9)||herd.some(h=>Math.abs(h.hx-x)<4&&Math.abs(h.hz-z)<4))continue;
+  const w=away(x,z);if(w<12.5||r()>waldsaum(x,z,w,l.natur.wald)||Math.abs(ground(x+6,z)-y)>4.6||v&&!free(x,z,9)||herdNah().some(h=>Math.abs(h.hx-x)<4&&Math.abs(h.hz-z)<4))continue;
   const s={x,y:y-.25,z,r:r()*6,k:1,c:new T.Color().setHSL(.2+r()*.07,.25,.82+r()*.16)},kind=pflanze(l,x,z,v?.6:h,kern,r,s);
   if(!gang){if(kind!=='fir'&&kind!=='leaf')continue;s.k=clamp((w-5)/3.3,1,(1+(l.riesig-1)*(.45+.55*r()))*(.8+.35*s.alter));s.f=4}
   const p=kind==='bush'?.9:kind==='cypress'?1.3:2*s.k;if(!steht.frei(x,z,p))continue;steht.belege(x,z,p);list[kind].push(s)}}
