@@ -219,3 +219,28 @@ Echte Geräte (Lichtstrahlen, Teilchen und Wassershader auf dem iPhone), Bewegun
 - Fernes Wasser hat die Farbe der Gegend, in der die Kamera steht
 - Der Main wirkt von oben flach und abends bräunlich
 - Schildkröten und Fische fallen beim Fahren wenig auf
+
+# Phase 5: Fahrer, Räder, Bewegung und Kamera
+
+## Was sich geändert hat
+- Modelle: Lenker, Vorbau, Kurbel dunkel, Antrieb metallisch, matte Reifen; Kassette mit fünf Scheiben, flache Kette, Schaltwerk, Hinterradbremse; schmalere Taille, Saum und Rückentaschen, schlankere Waden und Fesseln, Basishelm mit Schlitzen
+- Tretbewegung: Knöchel arbeiten am Pedal, Becken und Rumpf bewegen sich gegenläufig, Wiegetritt am Berg und im Sprint, beim Rollen Pedale waagrecht und in Kurven außen unten, gebeugte Haltung in Abfahrten
+- Mitfahrer treten mit eigenem Takt; die Kadenz wird geglättet
+- Kurvenlage weicher und vorausschauend, Kamera mit bildratenunabhängiger Dämpfung und leichtem Mitneigen, im Stand ein Fuß am Boden
+- Nur Darstellung: Physik, Wattrechnung, Multiplayer-Protokoll, Spielstände und Freischaltungen unverändert
+
+## Messwerte (Software-Rendering, große Gruppe, vorher → nachher)
+| Stufe | Aufrufe | Dreiecke |
+|---|---|---|
+| Minimal | 210 → 210 | 284418 → 286506 |
+| Mittel | 453 → 453 | 1140155 → 1154152 |
+| Sehr hoch | 455 → 456 | 1885840 → 1901226 |
+
+## Geprüft
+Vergleich mit dem Original (Strecken, Physik, Spielstände, Bedienwege): alles gleich. Speicher über vier Runden: nichts wächst. Grafikverlust: Hirschrunde in Ordnung; Stelvio einmal mit 5,7 % Abweichung (Leitplanke bläulicher), in sechs weiteren Läufen ohne Abweichung.
+
+## Nicht geprüft
+Echte Geräte, Bewegung als Video, Mitfahrer der Crew, Freunde über echte Verbindung.
+
+## Bekannte Schwächen
+Am linken Schuh scheint hinten etwas Haut durch (bestand schon vorher). Verbesserungen an Modellen sind aus der Spielkamera dezent.

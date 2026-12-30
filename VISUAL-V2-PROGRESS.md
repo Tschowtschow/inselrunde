@@ -28,6 +28,8 @@ Voller Wortlaut: Nachricht `cmsg_01DpHjgdGx23XZfEmSYQrkayXJ36fg7pB9tfVwQjEpQYGr`
 2. Sonnet-Umsetzung Phase 5 in Worktrees, Tests, Sicherung
 3. Phase 6, Abschlussprüfung, Release Candidate
 
+Phase 5 ist fertig (Sicherung `backup/visual-v2-phase-5-2026-12-30`). Weiter mit Phase 6 nach `/mnt/project-files/visual-v2/plaene/phase6-opus-review.md`.
+
 ## Modelle
 
 - Phase 1 und 2: Leitung und alle Agenten mit Opus
