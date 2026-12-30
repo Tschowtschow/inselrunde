@@ -2,12 +2,13 @@
    Kurz: vier Orte mit den Einstellungen, die gerade gelten. Gründlich: dreizehn Orte, und das auf fünf Grafikstufen von sparsam bis Ultra.
 
    Zwischenstände liegen in localStorage. Stürzt die App auf einer hohen Stufe ab, steht nach dem Neustart trotzdem da, was bis dahin gemessen wurde und wo es endete.
+   Daneben liegt eine kleine Marke mit dem Ort, der gerade dran ist, und dem Abschnitt darin. Bleibt sie stehen, weist die Startseite darauf hin.
    Die eigenen Einstellungen bleiben unberührt: leistung.vorgabe gilt nur, solange der Test läuft.
 
    self.leistungstest(api) liefert {einstellungen(box)}. api, siehe index.html:
      el, dialog, bereit(ort) Ort anfahren, geladen() ob die Gegend fertig ist, zahlen() Dreiecke und Aufrufe, anfang(), schluss(), dunkel() ob die Grafik gerade fehlt */
 {
-const KEY='rennrad-test',warte=ms=>new Promise(ok=>setTimeout(ok,ms));
+const KEY='rennrad-test',MARKE='rennrad-test-ort',warte=ms=>new Promise(ok=>setTimeout(ok,ms));
 /* id: Straße. d: Meter oder Anteil der Straße, 'osterhaven': am Ort. v: Tempo in m/s. gruppe: großes Feld davor. nacht, wetter: sonst ist es heiter und Mittag */
 const KURZ=[{name:'Hafenstadt',id:'ring',d:0},{name:'Wald',id:'ring',d:.7},{name:'Osterhaven',id:'kueste',d:'osterhaven'},{name:'Nordland',id:'nord',d:.4}];
 const ORTE=[{name:'Hafenstadt',id:'ring',d:0},{name:'Osterhaven',id:'kueste',d:'osterhaven'},{name:'Riesenwald',id:'wald',d:22900},{name:'Pilzwald',id:'wald',d:7600},{name:'Kegelberge',id:'kegel',d:20100},{name:'Fjordküste',id:'kueste',d:34350},
@@ -22,11 +23,19 @@ const SEKUNDEN=STUFEN.length*ORTE.reduce((s,o)=>s+(o.dauer||MESSEN)+RUHE+1,0),MI
 
 self.leistungstest=api=>{
 const{el,dialog}=api,L=self.leistung,zahl=(v,n=0)=>v.toFixed(n).replace('.',','),mittel=l=>l.reduce((a,b)=>a+b,0)/l.length;
+/* Speicherstand in wenigen Zahlen, für die Marke */
+const stand=()=>{const z=api.zahlen(),h=performance.memory?.usedJSHeapSize;return{geo:z.geometrien,tex:z.texturen,prog:z.programme,...h?{heap:Math.round(h/1e6)}:{}}};
 document.head.append(el('style',{textContent:`#gfxTab{overflow-x:auto;margin:12px 0}#gfxTab[hidden]{display:none}#gfxTab table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
 #gfxTab th,#gfxTab td{padding:6px 5px;border-top:2px solid #f3dfbd;text-align:right;line-height:1.15}#gfxTab th:first-child{text-align:left;padding-left:0}#gfxTab thead th{border:0;font-size:13px}@media(max-width:480px){#gfxTab table{font-size:14px}#gfxTab th,#gfxTab td{padding:6px 3px}#gfxTab tr>:last-child{padding-right:0}#gfxTab thead th{font-size:12px}#gfxTab td{min-width:24px}}#gfxTest>p small{display:block;font-weight:500;font-size:15px;margin-top:4px}#gfxTest>p{margin:12px 0}
 #gfxTab .gut{color:#17693f;font-weight:700}#gfxTab .geht{color:#8a5a00;font-weight:700}#gfxTab .lahm{color:#b52c10;font-weight:700}#gfxTab caption{text-align:left;font-size:14px;padding-bottom:4px}
-#probe{width:max-content;max-width:calc(100vw - 24px)}#probe p span{display:block;font-size:14px;opacity:.85}`}));
+#probe{width:max-content;max-width:calc(100vw - 24px)}#probe p span{display:block;font-size:14px;opacity:.85}
+#testende{display:grid;gap:8px;width:100%;padding:10px 12px 12px;border-radius:14px;background:var(--ink);color:#fff;text-align:center}.foot #testende p{padding:0;background:none}#testende>div{display:flex;gap:8px}
+.foot #testende button{flex:1;width:auto;min-height:44px;padding:0 8px;border-radius:10px;font-size:17px;box-shadow:none;background:var(--paper);color:var(--ink)}#gfxTest>[role=status]{scroll-margin-top:110px}`}));
 const merke=s=>{try{s?localStorage.setItem(KEY,JSON.stringify(s)):localStorage.removeItem(KEY)}catch{}};
+const marke=m=>{try{m?localStorage.setItem(MARKE,JSON.stringify(m)):localStorage.removeItem(MARKE)}catch{}};
+const liesMarke=()=>{try{const m=JSON.parse(localStorage.getItem(MARKE));return Number.isInteger(m?.n)&&Number.isInteger(m.von)&&typeof m.ort==='string'?m:null}catch{return null}};
+/* p: in welchem Abschnitt der Ort gerade ist */
+const ABSCHNITT={bau:'während der Ort gebaut wurde',mess:'während gemessen wurde',fertig:'nach dem Messen'};
 const lies=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));return Array.isArray(s?.stufen)&&s.stufen.every(q=>typeof q.name==='string'&&Array.isArray(q.orte)&&q.orte.every(m=>typeof m?.name==='string'&&['fps','p95','max','js','gpu','dreiecke','aufrufe'].every(k=>Number.isFinite(m[k]))))?s:null}catch{return null}};
 
 /* ================= Messen ================= */
@@ -43,17 +52,20 @@ let wach=null;const bleibWach=async()=>{try{wach=await navigator.wakeLock.reques
 const lauf=async(gross,zeigen,abbruch)=>{const aus=()=>abbruch()||api.dunkel(),s={gross,orte:gross?ORTE.length:KURZ.length,version:await L.kennung(),stufen:[],laeuft:''},orte=gross?ORTE:KURZ,liste=gross?STUFEN:[['',null]],n=orte.length*liste.length;let i=0;
  L.testet=true;api.anfang();await bleibWach();document.addEventListener('visibilitychange',sichtbar);
  try{for(const[name,werte]of liste){L.vorgabe=werte;const q={name,zeile:L.zeile(),bild:'',orte:[]};s.stufen.push(q);
-   for(const o of orte){zeigen(++i,n,name,o.name);s.laeuft=[name,o.name].filter(Boolean).join(', ');if(gross)merke(s);
-    const m=await miss(o,aus);if(!m){s.ende=api.dunkel()?'grafik':'abbruch';return s}
-    q.orte.push(m);const g=L.groesse();q.bild=g.breite+'×'+g.hoehe;
+   for(const o of orte){zeigen(++i,n,name,o.name);s.laeuft=[name,o.name].filter(Boolean).join(', ');
+    const merk=p=>gross&&marke({n:i,von:n,stufe:name,ort:o.name,p,sp:stand()});if(gross){merke(s);merk('bau')}
+    const m=await miss(o,aus,()=>merk('mess'));if(!m){s.ende=api.dunkel()?'grafik':'abbruch';return s}
+    q.orte.push(m);const g=L.groesse();q.bild=g.breite+'×'+g.hoehe;if(gross){merke(s);merk('fertig')}
     if(gross&&m.fps<ZU_LANGSAM){s.ende='langsam';return s}}}
   s.laeuft='';return s}
  finally{document.removeEventListener('visibilitychange',sichtbar);wach?.release?.().catch(()=>{});wach=null;L.ende();L.vorgabe=null;L.testet=false;api.schluss();
-  s.stufen=s.stufen.filter(q=>q.orte.length);if(gross)merke(s.stufen.length?s:null)}};
+  s.stufen=s.stufen.filter(q=>q.orte.length);if(gross){merke(s.stufen.length?s:null);marke(null)}}};
 
 /* ================= Auswerten ================= */
 const ENDE={langsam:'Beendet, weil es ab hier zu langsam wurde: ',grafik:'Das Gerät hat die Grafik abgeschaltet bei: ',abbruch:'Abgebrochen bei: '},
- schluss=s=>s.laeuft?(ENDE[s.ende]||'Die App wurde beendet bei: ')+s.laeuft+'.':'';
+ schluss=s=>s.laeuft?(ENDE[s.ende]||'Die App wurde beendet bei: ')+s.laeuft+'.'+(s.ende?'':absturz(s.absturz)):'';
+const absturz=a=>{if(!Number.isFinite(a?.n))return'';const p=a.sp||{},l=[Number.isFinite(p.heap)&&'JS '+p.heap+' MB',Number.isFinite(p.geo)&&'Geometrien '+p.geo,Number.isFinite(p.tex)&&'Texturen '+p.tex,Number.isFinite(p.prog)&&'Programme '+p.prog].filter(Boolean);
+ return` Messung ${a.n} von ${a.von}${ABSCHNITT[a.p]?', '+ABSCHNITT[a.p]:''}.${l.length?' Zuletzt gemerkt: '+l.join(', ')+'.':''}`};
 const flott=q=>q.orte.every(m=>m.fps>=50),schnitt=q=>{const l=q.orte.filter(m=>!NEU.has(m.name));return mittel((l.length?l:q.orte).map(m=>m.fps))},schwach=q=>q.orte.reduce((a,b)=>b.fps<a.fps?b:a);
 const satz=s=>{if(!s.gross){const f=schnitt(s.stufen[0]),ziel=L.jetzt.fps===30?27:50;return(f>=ziel?'Läuft flüssig':f>=ziel*.6?'Läuft brauchbar, aber nicht ganz flüssig':'Läuft zu langsam')+`, im Schnitt ${zahl(f)} Bilder pro Sekunde.`+(f<ziel&&L.selbst()?' Stell alles auf „Automatisch“, dann wird die Grafik angepasst.':'')}
  const fertig=s.stufen.filter(q=>q.orte.length===(s.orte||ALT));let gut=null;for(const q of fertig){if(!flott(q))break;gut=q}
@@ -73,13 +85,19 @@ const tabelle=s=>{const art=f=>f>=50?'gut':f>=30?'geht':'lahm',kopf=el('tr',{},e
 return{einstellungen(box){
  const kurz=el('button',{type:'button',textContent:'Kurzer Test (30 s)'}),lang=el('button',{type:'button',textContent:`Gründlicher Test (${MINUTEN} min)`}),copy=el('button',{type:'button',textContent:'Ergebnis kopieren',hidden:true}),
   msg=el('p',{}),tab=el('div',{id:'gfxTab',hidden:true}),out=el('div',{id:'gfxOut'}),mehr=el('details',{hidden:true},el('summary',{textContent:'Alle Messwerte'}),out);msg.setAttribute('role','status');tab.tabIndex=0;tab.setAttribute('aria-label','Ergebnis nach Ort und Grafikstufe');
- const zeige=(s,vorher='')=>{msg.textContent=[vorher,satz(s),schluss(s)].filter(Boolean).join(' ');out.textContent=text(s);mehr.hidden=copy.hidden=false;tab.hidden=!s.gross;tab.replaceChildren(...s.gross?[tabelle(s)]:[])};
- const start=async gross=>{let stop=false;const t=el('p',{}),x=el('button',{type:'button',textContent:'Abbrechen',onclick(){stop=true}}),leiste=el('div',{id:'probe'},t,x);dialog.append(leiste);x.focus();const zu=e=>{e.preventDefault();stop=true};dialog.addEventListener('cancel',zu);let s=null;
+ const zeige=(s,vorher='')=>{const leer=!s.stufen.length;msg.textContent=[vorher,leer?'':satz(s),schluss(s)].filter(Boolean).join(' ');out.textContent=text(s);mehr.hidden=copy.hidden=false;tab.hidden=leer||!s.gross;tab.replaceChildren(...s.gross&&!leer?[tabelle(s)]:[])};
+ const start=async gross=>{if(gross)tafel?.remove();let stop=false;const t=el('p',{}),x=el('button',{type:'button',textContent:'Abbrechen',onclick(){stop=true}}),leiste=el('div',{id:'probe'},t,x);dialog.append(leiste);x.focus();const zu=e=>{e.preventDefault();stop=true};dialog.addEventListener('cancel',zu);let s=null;
   try{s=await lauf(gross,(i,n,stufe,ort)=>t.replaceChildren(stufe?`Stufe ${stufe}: ${ort}`:ort,el('span',{textContent:`${i} von ${n}${gross?', bitte die App offen lassen':''}`})),()=>stop)}catch(e){L.notiere('Test',e);console.error('Leistungstest:',e)}finally{leiste.remove();dialog.removeEventListener('cancel',zu)}
   if(s?.stufen.length)zeige(s);else msg.textContent='Der Test wurde abgebrochen.';(gross?lang:kurz).focus();msg.scrollIntoView({block:'nearest'})};
  kurz.onclick=()=>start(false);lang.onclick=()=>start(true);
  copy.onclick=async()=>{try{await navigator.clipboard.writeText(out.textContent);copy.textContent='Kopiert'}catch{mehr.open=true;getSelection().selectAllChildren(out);copy.textContent='Markiert, bitte selbst kopieren'}setTimeout(()=>copy.textContent='Ergebnis kopieren',2500)};
  box.append(el('p',{},el('b',{textContent:'Leistung testen'}),el('small',{textContent:'Der gründliche Test fährt dreizehn Orte auf fünf Grafikstufen ab. Danach gelten wieder deine Einstellungen.'})),el('div',{className:'bar'},kurz,lang),msg,tab,el('div',{className:'bar'},copy),mehr);
- const alt=lies();if(alt?.stufen.some(q=>q.orte.length)){alt.stufen=alt.stufen.filter(q=>q.orte.length);zeige(alt,'Dein letzter gründlicher Test:')}
+ /* Steht die Marke noch, wurde die App mitten im gründlichen Test beendet. Was sie weiß, kommt in den Bericht, denn sie selbst verschwindet mit dem Hinweis */
+ const alt=lies(),m=liesMarke(),jaeh=m&&alt&&!alt.ende;if(jaeh&&!alt.absturz){alt.absturz={n:m.n,von:m.von,p:m.p,sp:m.sp};merke(alt)}
+ if(alt&&(alt.absturz||alt.stufen.some(q=>q.orte.length))){alt.stufen=alt.stufen.filter(q=>q.orte.length);zeige(alt,'Dein letzter gründlicher Test:')}
+ let tafel=null;const fuss=jaeh&&document.querySelector('#start .foot');
+ if(fuss){const zu=el('button',{type:'button',textContent:'Schließen',onclick(){marke(null);tafel.remove()}}),
+   zum=el('button',{type:'button',textContent:'Bericht ansehen',onclick(){document.getElementById('bSetStart').click();mehr.open=true;setTimeout(()=>msg.scrollIntoView({block:'start'}),100)}});
+  tafel=el('div',{id:'testende'},el('p',{textContent:`Der Leistungstest endete bei: Messung ${m.n}, ${[m.stufe,m.ort].filter(Boolean).join(', ')}`}),el('div',{},zum,zu));tafel.setAttribute('role','status');fuss.prepend(tafel)}
 }}};
 }
