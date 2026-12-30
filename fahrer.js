@@ -246,6 +246,8 @@ const schritte=function*(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})
    _w.copy(fuss).add(_o);_w.x-=hx;_w.y-=y;_w.z-=z;const L=_w.length(),e=Math.min(TH*1.996,L),h=Math.sqrt(Math.max(0,TH*TH-e*e/4));_w.divideScalar(L);_k.set(px,py,pz);_k.addScaledVector(_w,-_k.dot(_w)).normalize();
    const ax=hx+_w.x*e,ay=y+_w.y*e,az=z+_w.z*e,kx=hx+_w.x*e/2+_k.x*h,ky=y+_w.y*e/2+_k.y*h,kz=z+_w.z*e/2+_k.z*h;
    lie(l.th,hx,y,z,kx,ky,kz,_f.copy(_k));lie(l.sh,kx,ky,kz,ax,ay,az,_f);l.ft.position.set(ax-_o.x,ay-_o.y,az-_o.z)};
+  /* Fuß am Pedal bei Kurbelwinkel a: Neigung t und Ursprung. Er dreht sich um die Pedalachse, so bleibt der Ballen darauf */
+  const _fu={t:0,y:0,z:0},fuss=a=>{const t=.28-.16*Math.sin(a-.26),c=Math.cos(t),n=Math.sin(t);_fu.t=t;_fu.y=BB+Math.cos(a)*.17+.044*c+.028*n;_fu.z=Math.sin(a)*.17+.044*n-.028*c;return _fu};
   const steige=(dt,v,cad)=>{const u=auf,w=n=>spur(WEG[n],u),sitzt=smooth(u,AUFSTIEG.bereit,AUFSTIEG.ende),frei=1-sitzt,tritt=smooth(u,2.35,2.6),ruhe=1-smooth(u,.05,.5);umher+=dt;
    if(u<=AUFSTIEG.bereit)ph=STAND;else ph+=cad/60*TAU*dt;for(const w of wheels)w.rotation.x+=v*dt/(AXLE*kw);
    const kipp=w('k')*frei+.006*Math.sin(umher*.9)*ruhe;b.rotation.z=Math.sin(ph)*.016*sitzt-kipp;_qk.setFromAxisAngle(FRONT,kipp);
@@ -263,9 +265,9 @@ const schritte=function*(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})
     _o.addScaledVector(_n,-_o.dot(_n)).normalize();const be=Math.sqrt(Math.max(.0004,UA*UA-e*e/4)),ex=(sx+_h.x)/2+_o.x*be,ey=(sy+_h.y)/2+_o.y*be,ez=(sz+_h.z)/2+_o.z*be;
     lie(a.ua,sx,sy,sz,ex,ey,ez,_o);lie(a.la,ex,ey,ez,_h.x,_h.y,_h.z,_o);
     const los=lose>.01||griff>.01;a.grip.scale.setScalar(los?1e-4:1);if(los)a.grip.position.copy(_h);else a.grip.position.set(a.hx,hand[1],hand[2]);a.H.visible=los;a.H.position.copy(_h);a.H.quaternion.copy(_q0);a.open.visible=lose>.12;a.fist.visible=los&&lose<=.12;a.up.visible=false;for(const q in a.held)a.held[q].visible=false}
-   for(const l of legs){const s=l.s,a=ph+(s>0?PI:0),k_=s>0?sitzt:tritt,tip=.13+Math.sin(a+.6)*.18;
+   for(const l of legs){const s=l.s,a=ph+(s>0?PI:0),k_=s>0?sitzt:tritt,F=fuss(a),tip=F.t;
     if(s>0){_n.set(w('lx'),w('ly'),w('lz'));dreh(_qf,0,.15,0)}else{_n.set(w('fx'),w('fy'),w('fz'));dreh(_qf,w('ft'),w('fw'),0)}
-    _n.y+=.052-boden;insRad(_n);_n.lerp(_f.set(l.x,BB+Math.cos(a)*.17+.04,Math.sin(a)*.17-.03),k_);_n.y+=k_*(1-k_)*(s>0?.25:0);
+    _n.y+=.052-boden;insRad(_n);_n.lerp(_f.set(l.x,F.y,F.z),k_);_n.y+=k_*(1-k_)*(s>0?.25:0);
     l.ft.quaternion.copy(_qf).slerp(_qa.setFromAxisAngle(_x.set(1,0,0),tip),k_);
     if(s>0)_f.set(.12*frei,0,1);else _f.set(w('px'),w('py'),w('pz')).lerp(_k.set(-.03,0,1),sitzt);_f.applyQuaternion(_qk);const px=_f.x,py=_f.y,pz=_f.z;
     _h.set(l.hx,0,0).applyQuaternion(_qb).add(hips.position);bein(l,_h.x,_h.y,_h.z,_n,px,py,pz);l.cr.rotation.x=a}};
@@ -278,7 +280,7 @@ const schritte=function*(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})
    /* Neben dem Rad stehen und aufsteigen. u: Sekunden im Ablauf, 0 steht er links daneben, ab AUFSTIEG.bereit wartet er mit einem Fuß am Boden, bis AUFSTIEG.ende sitzt er. null: normal fahren */
    auf(u){if(u===null){if(auf!==null){auf=null;rest()}return}if(bare)return;if(auf===null){hush();if(!arms[0].H)wakeUp()}auf=u},
    step(dt,v,cad){if(auf!==null)return steige(dt,v,cad);if(mood)act(dt);ph+=cad/60*TAU*dt;for(const w of wheels)w.rotation.x+=v*dt/(AXLE*kw);b.rotation.z=Math.sin(ph)*.016;
-    for(const l of legs){const a=ph+(l.s>0?PI:0),py=BB+Math.cos(a)*.17,pz=Math.sin(a)*.17,tip=.13+Math.sin(a+.6)*.18,c=Math.cos(tip),n=Math.sin(tip),fy=py+.04,fz=pz-.03,
+    for(const l of legs){const a=ph+(l.s>0?PI:0),F=fuss(a),tip=F.t,c=Math.cos(tip),n=Math.sin(tip),fy=F.y,fz=F.z,
        ay=fy+.052*c+.076*n,az=fz+.052*n-.076*c,dy=ay-hy,dz=az-hz,q=Math.min(TH*1.996,Math.hypot(dy,dz)),h=Math.sqrt(Math.max(0,TH*TH-q*q/4)),ky=hy+dy/2+h*(dz/q),kz=hz+dz/2-h*(dy/q),kx=l.x+l.s*.012*h/TH;
       lie(l.th,l.hx,hy,hz,kx,ky,kz,_n0.set(0,1,.5));lie(l.sh,kx,ky,kz,l.x,ay,az,FRONT);l.ft.position.set(l.x,fy,fz);l.ft.rotation.x=tip;l.cr.rotation.x=a}}}};
 const rider=(...a)=>{const g=schritte(...a);for(;;){const q=g.next();if(q.done)return q.value}};rider.nachundnach=schritte;
