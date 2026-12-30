@@ -3440,7 +3440,7 @@ function rangliste(w,geist){
   const vorn=l.filter(o=>o[1]>ride.d),hinten=l.filter(o=>o[1]<=ride.d),n=innerHeight<820||innerWidth<=560?2:3,
     nv=Math.min(vorn.length,n+Math.max(0,n-hinten.length)),nh=Math.min(hinten.length,n+Math.max(0,n-vorn.length));
   const zeile=([name,d,v,wkg],ich)=>{const m=d-ride.d; // Zeit: so lange braucht, wer hinten ist, für den Abstand
-    return`<li${ich?' class="me"':''}><b>${name}</b><b>${ich?'':(m>0?'+':'−')+zeit(Math.abs(m)/Math.max(3,m>0?ride.v:v??ride.v))}</b><small>${v===undefined?'':Math.round(v*3.6)+' km/h'+(wkg>0?' · '+dec(wkg)+' W/kg':'')}</small><small>${ich?'':Math.abs(Math.round(m))+' m'}</small></li>`};
+    return`<li${ich?' class="me"':''}><b>${esc(name)}</b><b>${ich?'':(m>0?'+':'−')+zeit(Math.abs(m)/Math.max(3,m>0?ride.v:v??ride.v))}</b><small>${v===undefined?'':Math.round(v*3.6)+' km/h'+(wkg>0?' · '+dec(wkg)+' W/kg':'')}</small><small>${ich?'':Math.abs(Math.round(m))+' m'}</small></li>`};
   $('rank').innerHTML=[...vorn.slice(vorn.length-nv).map(o=>zeile(o)),zeile(['Du',ride.d,ride.v,w/cfg.kg],1),...hinten.slice(0,nh).map(o=>zeile(o))].join('')}
 const hud=(w,cad,grade)=>{
   const now=performance.now();$('nW').textContent=Math.round(w);const f=(ride.skill?career.boost(w,grade):1)*(powerups?.power||1),mehr=f!==1&&w>0?'Im Spiel '+Math.round(w*f):'Watt';if($('nWl').textContent!==mehr)$('nWl').textContent=mehr;$('nV').textContent=dec(ride.v*3.6);$('nG').textContent=dec(grade).replace('-','−');$('nC').textContent=Math.round(cad);$('nC').parentNode.hidden=!cad;const hr=now-live.hrAt<5000&&live.hr;$('nH').textContent=hr||'';$('nH').parentNode.hidden=!hr;
