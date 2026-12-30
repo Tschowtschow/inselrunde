@@ -7,6 +7,14 @@ self.IM_ROHR=`uniform vec3 tor[8];
   bool imRohr(vec3 w){if(abs(w.x-tor[0].x)>200.||abs(w.z-tor[0].z)>200.)return false;float n=1e9,h=0.;
    for(int i=0;i<7;i++){vec2 u=tor[i+1].xz-tor[i].xz,p=w.xz-tor[i].xz;float q=clamp(dot(p,u)/dot(u,u),0.,1.),d=length(p-u*q);if(d<n){n=d;h=mix(tor[i].y,tor[i+1].y,q);}}
    return length(vec2(n,max(0.,(w.y-h+.5)/.94)))<6.3;}`;
+/* Lichtnetze: eine kachelbare Zelltextur (Abstand zum nächsten Zellkern). Zweimal gegenläufig gelesen und das Kleinere genommen, ergibt sich ein wanderndes Netz mit Maschen von rund 2 m.
+   Eigener Würfel, damit sich sonst nichts verschiebt. kaustik(q,t,gx,gy): q in Metern, gx und gy die Ableitungen von q */
+{let K;self.kaustikT=T=>{if(K)return K;const n=256,z=6,d=new Uint8Array(n*n);let w=97531;const r=()=>(w=w*16807%2147483647)/2147483647,P=[];for(let j=0;j<z;j++)for(let i=0;i<z;i++)P.push([(i+.15+.7*r())/z,(j+.15+.7*r())/z]);
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){let m=1;for(const[a,b]of P){let u=Math.abs(x/n-a),v=Math.abs(y/n-b);u=Math.min(u,1-u);v=Math.min(v,1-v);m=Math.min(m,u*u+v*v)}d[y*n+x]=Math.min(255,Math.sqrt(m)*z*1.25*255)}
+  K=new T.DataTexture(d,n,n,T.RedFormat);K.wrapS=K.wrapT=T.RepeatWrapping;K.magFilter=T.LinearFilter;K.minFilter=T.LinearMipmapLinearFilter;K.generateMipmaps=true;K.anisotropy=4;K.needsUpdate=true;return K};
+ self.KAUSTIK=`uniform sampler2D kT;
+float kaustik(vec2 q,float t,vec2 gx,vec2 gy){float a=textureGrad(kT,q/12.+t*vec2(.013,.008),gx/12.,gy/12.).r,b=textureGrad(kT,-q.yx/10.7+t*vec2(.011,-.01)+.37,-gx.yx/10.7,-gy.yx/10.7).r;return smoothstep(.37,.86,min(a,b));}
+`}
 self.unterwasser=({T,S,byId,ground,rnd,strip,place,merge,tint,noise,clock,HAZE,U,deko,joints,surf,watch,Fein,feinU})=>{
 const road=byId.tunnel;if(!road)return null;
 const PI=Math.PI,V3=T.Vector3,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,smooth=(v,a,b)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
