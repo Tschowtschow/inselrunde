@@ -1787,9 +1787,15 @@ vec3 bank(float y,float fw){float L=y+.24*sin(y*1.7+.5)+.11*sin(y*4.3),i=floor(L
    vec3 sd=vec3(.72,.56,.35)*(.78+.42*g1)*(.8+.4*g2);sd*=mix(.55,1.,smoothstep(.2,1.5,vW.y));sd*=mix(vec3(1.),vec3(.34,.36,.42),lava);
    float sw=smoothstep(3.3,2.3,vW.y+(g2-.5)*2.4);vec3 riffel=vec3(0.);if(vW.y<-1.){ // Meeresgrund: große Flecken, Sandrippeln und Lichtnetze
      float fl=smoothstep(.46,.66,n3.r*.5+n1.g*.5);sd*=mix(vec3(1.),vec3(.72,.77,.70),fl)*(1.+.12*smoothstep(.56,.74,n3.g)*(1.-fl));
-     if(fein>.5){vec2 ri=vec2(.86,.51);float ph=dot(q,ri)*10.+n3.g*13.+n1.r*9.,a=(1.-smoothstep(14.,48.,dist))*(1.-.7*fl);riffel=vec3(ri.x,0.,ri.y)*cos(ph)*.3*a;sd*=1.+.11*sin(ph+.5*sin(ph))*a;}
+     sd*=mix(vec3(.84,.89,.93),vec3(1.09,1.06,.98),smoothstep(.3,.7,vn(q/57.+3.))); // große helle und dunkle Felder, sonst sieht jede Stelle gleich aus
+     if(fein>.5){float nahG=1.-smoothstep(10.,32.,dist);vec2 kq=q+(vec2(vn(q*1.7),vn(q*1.7+31.))-.5)*.55,k2=mat2(.8,.6,-.6,.8)*kq; // Kies und Muschelschill, wo keine Rippeln stehen (aus der Zelltextur: bei Koordinaten von einigen Kilometern wird vn() in kleinem Maß fein streifig)
+       float g=textureGrad(kT,kq/1.45,dX.xz/1.45,dY.xz/1.45).r,m=textureGrad(kT,k2/.93+.3,dX.xz/.93,dY.xz/.93).r,wo=fl*smoothstep(.35,.7,vn(q/1.9+5.));
+       sd*=mix(vec3(1.),vec3(.95,.92,1.03),fl);sd*=1.+((.12-.3*g)+(.1-.26*m))*wo*nahG;sd+=vec3(.16,.14,.11)*(1.-smoothstep(.03,.13,m))*nahG*wo*smoothstep(.3,.5,g);
+       float lage=smoothstep(.44,.56,vn(q/19.+11.)),krumm=n3.g*13.+n1.r*9.,a=(1.-smoothstep(14.,48.,dist))*(1.-fl)*(.3+.7*smoothstep(.25,.65,vn(q/8.7))); // zwei Rippelrichtungen (35°), 0,5 und 1,1 m
+       vec2 w=q+(vec2(vn(q/3.1),vn(q/3.1+17.))-.5)*1.5,r1=vec2(.86,.51),r2=vec2(.41,.91);float p1=dot(w,r1)*12.6+krumm,p2=dot(w,r2)*5.7+krumm*.6,a1=a*(1.-lage)*(1.-smoothstep(10.,30.,dist)),a2=a*lage;
+       riffel=vec3(r1.x,0.,r1.y)*cos(p1)*.2*a1+vec3(r2.x,0.,r2.y)*cos(p2)*.19*a2;sd*=1.+.08*sin(p1+.5*sin(p1))*a1+.08*sin(p2+.5*sin(p2))*a2;}
      float ka=kaustik(q+(n3.rg-.5)*1.3,zeit,dX.xz,dY.xz)*smoothstep(-1.,-4.,vW.y)*smoothstep(-44.,-33.,vW.y)*(1.-smoothstep(25.,60.,dist));
-     sd*=mix(vec3(1.),vec3(.62,.86,.88),smoothstep(-1.,-6.,vW.y))*(.95+.75*ka)*mix(vec3(1.),vec3(.66,.95,1.05),smoothstep(12.,80.,dist));} // in der Ferne schluckt das Wasser das Rot
+     sd*=mix(vec3(1.),vec3(.62,.86,.88),smoothstep(-1.,-6.,vW.y))*(.98+.5*ka)*mix(vec3(1.),vec3(.8,.97,1.02),smoothstep(12.,80.,dist));} // in der Ferne schluckt das Wasser das Rot
    sw*=1.-rw*smoothstep(-2.,1.,vW.y)*.85; // Klippen reichen bis ans Wasser
    diffuseColor.rgb*=mix(mix(bo,fe,rw),sd,sw);kipp*=1.-sw;kipp+=riffel*sw;
    if(sn>0.){vec3 we=vec3(.80,.85,.92)*(.95+.07*g2);if(fein>.5){vec2 wi=mat2(.86,.5,-.5,.86)*q;float w=texture2D(nT,wi/vec2(74.,17.)).r,v=texture2D(nT,wi/vec2(19.,4.6)+.4).g*nearK+.5*(1.-nearK);w=mix(.25+n2.r*.5,w,1.-smoothstep(200.,900.,dist));we*=mix(vec3(.80,.88,.985),vec3(1.05,1.035,1.01),smoothstep(.2,.8,w*.65+v*.35)); // vom Wind geformt: flache Wellen, bläulich im Windschatten

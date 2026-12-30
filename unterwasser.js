@@ -46,19 +46,21 @@ glas.onBeforeCompile=s=>{Object.assign(s.uniforms,{tauch,zeit:clock,tag:U.day});
 /* Rippen der Röhren: dasselbe Metall, im Scheitel innen ein Leuchtstreifen */
 const rippenM=stahl.clone();rippenM.onBeforeCompile=s=>{s.uniforms.tauch=tauch;
  s.vertexShader='varying vec3 lok;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nlok=position;');
- s.fragmentShader='varying vec3 lok;uniform float tauch;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`outgoingLight=mix(outgoingLight,vec3(.5,.78,.82),smoothstep(5.05,5.2,lok.y)*(1.-smoothstep(5.41,5.45,lok.y))*(1.-smoothstep(1.5,1.8,abs(lok.x)))*(.25+.45*tauch));
+ s.fragmentShader='varying vec3 lok;uniform float tauch;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`outgoingLight*=mix(vec3(1.),vec3(.46,.52,.44),step(lok.y,-.08)*step(5.7,abs(lok.x)));
+  outgoingLight=mix(outgoingLight,vec3(.5,.78,.82),smoothstep(5.05,5.2,lok.y)*(1.-smoothstep(5.41,5.45,lok.y))*(1.-smoothstep(1.5,1.8,abs(lok.x)))*(.25+.45*tauch));
   #include <opaque_fragment>`)};rippenM.customProgramCacheKey=()=>'rippe';
 const R=6.3,bogen=(r,n=14)=>Array.from({length:n+1},(_,i)=>{const a=i/n*PI;return[-Math.cos(a)*r,Math.sin(a)*r*.94-.5,i/n]});
-const rippe=[[(()=>{const g=new T.TorusGeometry(R,.13,6,22,PI);g.scale(1,.94,1).translate(0,-.5,0);return merge([g,...[-R,R].map(x=>new T.CylinderGeometry(.13,.13,3,6).translate(x,-2,0))].map(o=>tint(o,'#ffffff')))})(),rippenM]];
+const rippe=[[(()=>{const g=new T.TorusGeometry(R,.13,6,22,PI);g.scale(1,.94,1).translate(0,-.5,0);return merge([g,...[-R,R].map(x=>new T.CylinderGeometry(.13,.13,3,6).translate(x,-2,0))].concat([-R,R].map(x=>new T.CylinderGeometry(.27,.38,.34,8).translate(x,-.29,0))).map(o=>tint(o,'#ffffff')))})(),rippenM]];
 const oben=[[(()=>{const g=new T.RingGeometry(R-.1,R+1.5,24,1,0,PI);g.scale(1,.96,1).translate(0,-.5,0);return merge([tint(g.clone().translate(0,0,.6),'#b9b4a8'),tint(g.clone().translate(0,0,-.6),'#b9b4a8'),tint(new T.CylinderGeometry(R+1.5,R+1.5,1.2,24,1,true,-PI/2,PI).rotateX(PI/2).rotateZ(PI).scale(1,.96,1).translate(0,-.5,0),'#a8a296'),...[-1,1].map(s=>tint(new T.BoxGeometry(1.6,3,1.2).translate(s*(R+.7),-1.98,0),'#b9b4a8'))])})(),new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})]];
 const drin=p=>p.y<2.6,rohr=p=>drin(p)&&!amKnoten(p.x,p.z,KR-1.4);
 const boden=new T.MeshLambertMaterial({color:0x9a9483,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:8});
 /* Plattenfugen und Lichtnetze aus der Weltposition, sonst ist der Kuppelboden eine leere graue Fläche */
 boden.onBeforeCompile=s=>{Object.assign(s.uniforms,{kT:{value:self.kaustikT(T)},zeit:clock,fein:feinU});
- s.vertexShader='varying vec3 ort;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nort=position;');
- s.fragmentShader='varying vec3 ort;uniform float zeit,fein;\n'+self.KAUSTIK+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ s.vertexShader='varying vec3 ort;varying vec2 ru;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nort=position;ru=uv*2.-1.;');
+ s.fragmentShader='varying vec3 ort;varying vec2 ru;uniform float zeit,fein;\n'+self.KAUSTIK+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
   {vec2 p=ort.xz/2.4;p.x+=.5*mod(floor(p.y),2.);vec2 f=abs(fract(p)-.5),w=fwidth(ort.xz)/2.4;float b=w.x+w.y,fuge=smoothstep(.487-b,.487,max(f.x,f.y))*(1.-smoothstep(.08,.3,b)),ton=fract(sin(dot(floor(p),vec2(12.9898,78.233)))*43758.5);
    diffuseColor.rgb*=(.9+.2*ton)*(1.-.26*fuge);
+   float wolke=texture2D(kT,ort.xz/31.).r,sand=smoothstep(.62,1.02,length(ru)+(wolke-.45)*.55+(texture2D(kT,ort.zx/7.3).r-.5)*.16);diffuseColor.rgb=mix(diffuseColor.rgb*(.92+.18*wolke),vec3(.44,.39,.22)*(.8+.4*texture2D(kT,ort.xz/1.9).r)*(1.+.08*sin(dot(ort.xz,vec2(7.,4.))+wolke*14.)),sand);
    if(fein>.5){float d=length(ort-cameraPosition),ka=kaustik(ort.xz,zeit,dFdx(ort.xz),dFdy(ort.xz))*smoothstep(-1.,-4.,ort.y)*smoothstep(-44.,-33.,ort.y)*(1.-smoothstep(25.,60.,d));diffuseColor.rgb*=.95+.6*ka;}}`)};
 boden.customProgramCacheKey=()=>'kuppelboden';
 /* Kuppel über der Kreuzung J: Glas, Rippen, ein Lichtband am Fuß und ein Portal vor jeder Röhre. weg: Richtungen, in denen Röhren abgehen */
@@ -107,8 +109,6 @@ const tiere=self.meerestiere?.({T,herde,nahe,amKnoten,ground,rnd,WEITE,Fein});
  const flaeche=new T.Mesh(new T.CircleGeometry(240,40).rotateX(PI/2),new T.ShaderMaterial({transparent:true,uniforms:{tor:{value:tor},tauch,hell:{value:1},weite:{value:WEITE},t:clock,c:{value:HAZE},day:{value:tagUnten}},vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
   fragmentShader:'varying vec3 w;uniform float t,tauch,hell,weite;uniform vec3 c,day;\n'+self.IM_ROHR+'\n'+self.DUNSTBLICK+'\nvoid main(){bool rohr=imRohr(w);float tag=smoothstep(.35,.9,tauch);if(rohr&&tag<=0.)discard;vec2 p=w.xz*.16;float a=0.;for(int i=0;i<4;i++){float f=float(i);p+=vec2(sin(p.y*1.3+t*.5+f*1.7),cos(p.x*1.2-t*.4+f*2.1))*.55;a+=1./abs(sin(p.x+p.y*.7+f)*7.+.6);}a=clamp(a*.42,0.,1.6);float d=length(w-cameraPosition),k=exp(-d*.013)*(1.-smoothstep(80.,min(weite*1.5,235.),d));gl_FragColor=vec4((vec3(.10,.50,.56)+vec3(.55,.75,.7)*a*a)*day*max(hell,.45),1.);vec3 e=w-cameraPosition;float auf=e.y/length(e);gl_FragColor.rgb*=mix(.58,1.18,smoothstep(.35,.8,auf+(a-.4)*.16));if(rohr)gl_FragColor=vec4(vec3(.40,.72,.84)*day,tag);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n if(!rohr)gl_FragColor.rgb=mix(linearToOutputTexel(vec4(c,1.)).rgb*dunstBlick(auf),gl_FragColor.rgb,k);}'}));
  flaeche.position.y=-.02;flaeche.frustumCulled=false;flaeche.renderOrder=-1;herde.add(flaeche);
-/* Schwebeteilchen rund um die Kamera wie beim Schnee (ab Stufe 2). In Röhre und Kuppel ist Luft, dort sind sie aus: a sind acht Punkte auf der Achse der nächsten Straße, kup die Mitte der nächsten Kuppel */
-const teilchen=(()=>{const n=800,p=new Float32Array(n*3);let w=24681;for(let i=0;i<n*3;i++)p[i]=(w=w*16807%2147483647)/2147483647;const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));
 /* Das offene Wasser hinter allem: derselbe Verlauf wie im Dunst, dahinter zwei Reihen ferner Riffrücken als Schichten und Lichtschäfte, die nach oben zur Sonne zusammenlaufen */
 const weitM=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{t:clock,c:{value:HAZE},day:{value:tagUnten},hell:{value:1}},vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position*100.,1.);}',
   fragmentShader:'varying vec3 d;uniform float t,hell;uniform vec3 c,day;\n'+self.DUNSTBLICK+`
@@ -120,6 +120,8 @@ gl_FragColor.rgb*=dunstBlick(h)*(1.-.15*(1.-smoothstep(a-.007,a+.007,h))*smooths
 vec3 q=v-vec3(.12,.99,.06)*dot(v,vec3(.12,.99,.06));float w=atan(q.z,q.x),s=max(0.,sin(w*13.+sin(t*.21)*2.+sin(w*5.))*.6+sin(w*29.-t*.33)*.4);
 gl_FragColor.rgb+=vec3(.09,.2,.18)*day*hell*s*s*smoothstep(.02,.3,h)*(1.-smoothstep(.55,.97,h));}`});
 const weit=new T.Mesh(new T.SphereGeometry(1,24,12),weitM);weit.frustumCulled=false;weit.renderOrder=-10;herde.add(weit);
+/* Schwebeteilchen rund um die Kamera wie beim Schnee (ab Stufe 2). In Röhre und Kuppel ist Luft, dort sind sie aus: a sind acht Punkte auf der Achse der nächsten Straße, kup die Mitte der nächsten Kuppel */
+const teilchen=(()=>{const n=800,p=new Float32Array(n*3);let w=24681;for(let i=0;i<n*3;i++)p[i]=(w=w*16807%2147483647)/2147483647;const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));
  const m=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:clock,px:{value:900},a:{value:Array.from({length:8},()=>new V3)},kup:{value:new V3(1e6,0,1e6)},c:{value:new T.Color()}},
   vertexShader:`uniform float t,px;uniform vec3 a[8],kup;varying float o;
 void main(){vec3 B=vec3(36.,20.,36.),q=(fract(position+vec3(t*.006+sin(t*.31+position.y*40.)*.008,-t*.004+sin(t*.23+position.x*60.)*.006,t*.005+cos(t*.27+position.z*50.)*.008)-cameraPosition/B)-.5)*B,w=q+cameraPosition;
