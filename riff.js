@@ -109,6 +109,11 @@ const SICHT={tang:210,stern:85,gras:85,kiesel:85,mauer:210,stumpf:210,platte:100
 const FARBEN={mauer:['#a89f86','#b5aa8c','#9d9a8a'],stumpf:['#b0a78e','#a39c88'],platte:['#a29a83','#948f7f'],amphore:['#b5694a','#a8583c','#c08a5a'],fass:['#7a5a3c','#6a4e36'],truhe:['#8a6238'],anker:['#5a5450','#6a4a3a'],spanten:['#6f5640','#7d6148'],schlot:['#ff7a3a'],wurm:['#ff5a4a','#ff7a5a','#f0506a'],leucht:['#38e8ff','#5affb8','#b070ff','#ff6ad0'],hirn:['#b9a05a','#8fa06a','#c98f5e','#a9785f','#7fa58a'],geweih:['#d9a066','#8f9be0','#e58aa4','#c8b06a','#a58ad6','#6fb3c9'],schwamm:['#e0b23c','#b765b0','#e07a48','#8d6fc4','#d9688a'],teller:['#b7925c','#7fa08a','#c98aa0','#8f86b8','#a8a05c'],salat:['#c2703f','#8c9c54','#b58aa8','#d0a35a'],
  faecher:['#b04a8c','#e0893a','#c2423e','#8656b4','#e3c04a'],anemone:['#d98ab0','#9fc07a','#e0c08a','#8fb6d9','#c98a5a'],stern:['#e0642e','#c43a3a','#4a78c8','#e0a030'],tang:['#a3a83c','#8c9a3a','#b0953a'],gras:['#7fae4a','#6a9a52','#94b24e'],fels:['#ffffff'],kiesel:['#ffffff']};
 const aus=l=>l[rnd()*l.length|0];
+/* Gruppieren statt streuen: Flecken von etwa 26 m, mit Rauschen verzogen, tragen je zwei Arten und eine Leitfarbe */
+const fleck=(x,z,n,s)=>{const a=Math.floor((x+noise(z/17+s,x/17)*16)/26),b=Math.floor((z+noise(x/17,z/17+s)*16)/26);return((Math.imul(a+s,73856093)^Math.imul(b-s,19349663))>>>7)%n};
+const PAARE=[['geweih','salat'],['hirn','anemone'],['schwamm','faecher'],['teller','geweih'],['faecher','anemone'],['hirn','schwamm'],['salat','hirn']];
+const LEIT=['#e5843a','#d8587f','#8e62c4','#e6c14a','#4f93c4','#c8483f'],KORALLE=new Set(['geweih','hirn','salat','schwamm','faecher','anemone','teller']);
+const leit=(x,z)=>LEIT[fleck(x,z,LEIT.length,5)],ton=(x,z,eigen)=>new T.Color(leit(x,z)).lerp(new T.Color(eigen),.22);
 /* Was je Thema wächst, als Häufigkeit je Straßenpunkt (alle 4,35 m). dicht: Tang steht überall und ist bis zu so viel größer. dazu: [Art, Häufigkeit, Abstand von der Röhre, Streuung, freier Umkreis, kleinste und größte Größe] */
 const THEMEN={riff:{block:.7,einzeln:.36,gras:3,tang:.62,rand:.36,stern:.12},
  tang:{block:.2,einzeln:.06,gras:3,tang:3.4,dicht:1.3,rand:.1,stern:.16},
@@ -116,17 +121,19 @@ const THEMEN={riff:{block:.7,einzeln:.36,gras:3,tang:.62,rand:.36,stern:.12},
  graben:{block:.45,einzeln:.6,gras:0,tang:0,rand:.75,stern:0,arten:['leucht','wurm','leucht','anemone'],dazu:[['schlot',.14,6,45,3.5,.7,1.5]]},
  wrack:{block:.16,einzeln:.1,gras:1,tang:.2,rand:.08,stern:.1,dazu:[['spanten',.1,6,38,7,.8,1.3],['fass',.26,2,26,2,.8,1.2],['truhe',.05,1,9,1.4,.9,1.2],['anker',.08,3,22,2.5,.8,1.3]]}};
 /* Ein Riffblock ist ein Fels, auf und neben dem Korallen sitzen. Zwischen den Blöcken wachsen Seegras und Tang. frei(x,z,r): Platz neben allen Röhren */
-const garten=(q,von,bis,mitte,frei,thema)=>{const W=THEMEN[thema]||THEMEN.riff,o={},P=q.P,setz=(art,x,z,y,k)=>{(o[art]??=[]).push({x,y,z,r:rnd()*6.28,k,c:aus(FARBEN[art])})},los=()=>{if(W.arten)return aus(W.arten);const r=rnd();return r<.18?'geweih':r<.35?'hirn':r<.49?'salat':r<.62?'schwamm':r<.77?'faecher':r<.91?'anemone':'teller'};
+const garten=(q,von,bis,mitte,frei,thema)=>{const W=THEMEN[thema]||THEMEN.riff,o={},P=q.P,setz=(art,x,z,y,k,fx=x,fz=z)=>{const r=rnd()*6.28,c=aus(FARBEN[art]);(o[art]??=[]).push({x,y,z,r,k,c:!W.arten&&KORALLE.has(art)?ton(fx,fz,c):c})},
+  los=(x,z,r=rnd())=>W.arten?W.arten[r*W.arten.length|0]:PAARE[fleck(x,z,PAARE.length,11)][r<.68?0:1];
  for(let i=von;i<bis;i++){if(P[i].y>-12)continue;const p=P[i],w=q.right[i],wo=(eng,weit)=>{const s=rnd()<.5?-1:1,a=rnd(),d=eng+a**2.5*weit;return[p.x+w.x*d*s+(rnd()-.5)*4,p.z+w.z*d*s+(rnd()-.5)*4,d]};
   // Blöcke: dicht, wo das Rauschen hoch ist, dazwischen bleibt Sand
   if(rnd()<W.block){const[x,z,d]=wo(mitte+2.2,55),dicht=noise(x/38+3,z/38);if(dicht>.42||rnd()<.3){const k=(d<16?.8:1.1)+rnd()*(d<16?.6:1.3);if(frei(x,z,1.5*k)){const y=ground(x,z)-.12,a0=rnd()*6.28,n=2+(rnd()*2.6|0);setz('fels',x,z,y,k);
-    for(let j=0;j<n;j++){const a=a0+j*6.28/n+rnd()*.5,r=j?.55+rnd()*.3:.1,X=x+Math.cos(a)*r*1.25*k,Z=z+Math.sin(a)*r*1.25*k,art=los();if(art==='teller'&&j)continue;if(frei(X,Z,.8))setz(art,X,Z,y+.85*k*Math.sqrt(1-r*r)-.16*k,(.62+rnd()*.5)*(.65+.4*k)*(art==='anemone'?1.25:1))}
-    for(let j=0;j<2;j++){const a=rnd()*6.28,r=(1.5+rnd()*1.2)*k,X=x+Math.cos(a)*r,Z=z+Math.sin(a)*r;if(frei(X,Z,.9))setz(rnd()<.45||!W.gras?los():'gras',X,Z,ground(X,Z)-.1,.55+rnd()*.6)}}}}
-  if(rnd()<W.einzeln){const[x,z]=wo(mitte+2.2,65);if(noise(x/38+3,z/38)>.36&&frei(x,z,2))setz(rnd()<.2&&!W.arten?'geweih':los(),x,z,ground(x,z)-.12,.95+rnd()*1.15)}
+    for(let j=0;j<n;j++){const a=a0+j*6.28/n+rnd()*.5,r=j?.55+rnd()*.3:.1,X=x+Math.cos(a)*r*1.25*k,Z=z+Math.sin(a)*r*1.25*k,w0=rnd();if(!W.arten&&w0>=.91&&j)continue; // derselbe Ausfall wie früher, damit nichts verrutscht
+     let art=los(x,z,w0);if(art==='teller'&&j)art='geweih';if(frei(X,Z,.8))setz(art,X,Z,y+.85*k*Math.sqrt(1-r*r)-.16*k,(.62+rnd()*.5)*(.65+.4*k)*(art==='anemone'?1.25:1),x,z)}
+    for(let j=0;j<2;j++){const a=rnd()*6.28,r=(1.5+rnd()*1.2)*k,X=x+Math.cos(a)*r,Z=z+Math.sin(a)*r;if(frei(X,Z,.9))setz(rnd()<.45||!W.gras?los(x,z):'gras',X,Z,ground(X,Z)-.1,.55+rnd()*.6,x,z)}}}}
+  if(rnd()<W.einzeln){const[x,z]=wo(mitte+2.2,65);if(noise(x/38+3,z/38)>.36&&frei(x,z,2))setz(rnd()<.2&&!W.arten?PAARE[fleck(x,z,PAARE.length,11)][0]:los(x,z),x,z,ground(x,z)-.12,.95+rnd()*1.15)}
   for(let j=0;j<W.gras;j++){const[x,z]=wo(mitte+.3,38);if(noise(x/22+9,z/22)>.45&&frei(x,z,.4))setz('gras',x,z,ground(x,z)-.05,.9+rnd()*1.1)}
   for(let j=rnd()+W.tang;j>1;j--){const[x,z]=wo(mitte+2,80);if((W.dicht||noise(x/30+21,z/30)>.44)&&frei(x,z,1.5))setz('tang',x,z,ground(x,z)-.1,(W.dicht?1.1:.8)+rnd()*(W.dicht||.8))}
   if(rnd()<.5){const[x,z]=wo(mitte,30);if(frei(x,z,.5))setz('kiesel',x,z,ground(x,z)-.05,.15+rnd()*.3)}
-  if(rnd()<W.rand){const[x,z]=wo(mitte+.8,9),art=aus(W.arten||['faecher','anemone','hirn','schwamm','salat','geweih']);if(frei(x,z,1.1))setz(art,x,z,ground(x,z)-.08,(W.arten?.9:.6)+rnd()*.7)}
+  if(rnd()<W.rand){const[x,z]=wo(mitte+.8,9);let art=los(x,z);if(art==='teller')art='geweih';if(frei(x,z,1.1))setz(art,x,z,ground(x,z)-.08,(W.arten?.9:.6)+rnd()*.7)}
   if(rnd()<W.stern){const[x,z]=wo(mitte,22);if(frei(x,z,.5))setz('stern',x,z,ground(x,z)-.03,.7+rnd()*.7)}
   for(const[art,wie,eng,weit,r,k0,k1]of W.dazu||[])if(rnd()<wie){const[x,z]=wo(mitte+eng,weit);if(frei(x,z,r))setz(art,x,z,ground(x,z)-.12,k0+rnd()*(k1-k0))}}
  return o};
