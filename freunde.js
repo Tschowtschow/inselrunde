@@ -10,7 +10,7 @@
    Nachrichten: i Absender, q laufende Nummer, r weitergereicht, k Art: h Vorstellung, p Position, e Emote, d Bestleistungen, g Geist eines Abschnitts (abschnittsgeist.js), t gemeinsamer Start (siehe treffen.js), b Abschied.
    Alles, was von anderen kommt, wird geprüft (look, num, clean). Namen gehen nur als Text in die Seite, nie als HTML. */
 self.freunde=api=>{
-const{T,S,C,ride,el,note,clamp,dec,at,dirAt,bend,dot,MAP,FIT,choices,wearing,EMOTES}=api,$=i=>document.getElementById(i);
+const{T,S,C,ride,el,note,clamp,dec,at,dirAt,bend,treten,dot,MAP,FIT,choices,wearing,EMOTES}=api,$=i=>document.getElementById(i);
 const VERSION=1,OTHERS=5,KEY=accounts.key('inselrunde-freunde'),STAY='inselrunde-gruppe',ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789',LEN=12;
 const LANES=[.5,2.5,3.3,-.4,-1.2],TINTS=['#ff5fa2','#7a5cff','#1fb0ff','#ff9a2e','#35b34a']; // je Freund eine Spur neben dir und eine Farbe
 const STUN=[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}];
@@ -275,7 +275,7 @@ function tick(dt){
     if(full){f.dot??=dot(56,TINTS[f.lane]);if(!f.dot.isConnected)$('dots')?.append(f.dot);f.dot.style.display='';f.dot.setAttribute('cx',P.x*MAP);f.dot.setAttribute('cy',P.z*MAP);f.dot.setAttribute('r',56*api.zoom);f.dot.setAttribute('stroke-width',14*api.zoom)}
     if(g.visible=away<400){g.position.set(P.x-D.z/flat*x,P.y+.05*(1-Math.abs(x)/4),P.z+D.x/flat*x);g.rotation.y=Math.atan2(D.x,D.z);g.rotation.x=-Math.asin(clamp(D.y,-1,1));g.rotation.z=f.lean||0;
       const far=g.position.distanceTo(eye);if(far<2.4){g.visible=false;continue} // nicht direkt vor der Kamera
-      f.r.step(dt,f.v,f.cad);sign(f);hang(f,far);if(f.tag)f.tag.visible=far>4.5}} // dicht neben der Kamera wäre das Schild riesig
+      treten(f.r,dt,f.v,0,f.w/220,f.cad);sign(f);hang(f,far);if(f.tag)f.tag.visible=far>4.5}} // dicht neben der Kamera wäre das Schild riesig
   if(full){rows();if(box.open)people()}}
 
 /* ================= Start ================= */

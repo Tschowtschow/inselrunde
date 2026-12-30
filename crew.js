@@ -184,7 +184,7 @@ function unterwegs(q){
    p.v+=clamp((p.u<1?2.4:7)-p.v,-3.5*dt,1.5*dt);if(p.u<1&&(p.u||p.v<2.9&&m.t>1))kehre(p,dt);else{p.d+=(p.u<1?1:-1)*p.v*dt;p.neig*=1-Math.min(1,dt*6)} // erst bremsen, dann wenden
    if(p.d-ride.d<-70||p.d<2){const s=m.runden?.rest>0&&m.runden.L&&p.d>2&&{f,r:p.r,d:p.d+m.runden.L,...m.runden};weg(m);if(s)spaeter.push(s)}}}
  /* Lage der frei fahrenden Figuren, einmal je Bild */
- function male(dt,rock,zeigen){for(const{p}of da_){if(!p)continue;const r=p.r,on=zeigen&&p.d-ride.d<SICHT&&p.d>0;r.g.visible=on;if(!on)continue;q.stelle(r,p.d,p.x,p.dreh,p.v*rock,p.neig||0);r.step(dt,p.v,p.u>0&&p.u<1?0:Math.cos(p.dreh)<0&&-slope(p.d)<-3?0:76)}}
+ function male(dt,rock,zeigen){for(const{p}of da_){if(!p)continue;const r=p.r,on=zeigen&&p.d-ride.d<SICHT&&p.d>0;r.g.visible=on;if(!on)continue;q.stelle(r,p.d,p.x,p.dreh,p.v*rock,p.neig||0);q.treten(r,dt,p.v,Math.cos(p.dreh)<0?-slope(p.d):slope(p.d),.6,p.u>0&&p.u<1?0:undefined)}}
  const lage=m=>m&&({phase:m.phase,wer:m.f.platz,b:m.b,p:m.p,t:m.t,kraft:m.kraft,platz:m.platz});
  return{tick,male,reset,bau,holds:x=>da_.some(m=>m.b===x&&m.phase!=='los'),get da(){return da_.some(m=>m.phase!=='los')},
   get schau(){return da_.find(zeigt)?.b.r||null},get gruppe(){return dabei().filter(m=>Math.abs(m.b.d-ride.d)<9).map(m=>m.b.r)}, // schau: wer gerade ein Emote zeigt. gruppe: alle, die dann mit aufs Bild sollen
