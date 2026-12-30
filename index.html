@@ -2429,12 +2429,13 @@ const seats=[],walks=[],CAFES=haven?[...haven.cafes]:[]; // Sitzplätze, Gehwege
   flat=(w,h)=>[[0,0],[w/4,0],[w/4,h/4],[0,h/4]],
   box=(b,F,x,y,z,w,h,d,c)=>{const X=x+w/2,x0=x-w/2,Y=y+h,Z=z+d/2,z0=z-d/2;face(b,F,[[x0,y,Z],[X,y,Z],[X,Y,Z],[x0,Y,Z]],flat(w,h),c);face(b,F,[[X,y,z0],[x0,y,z0],[x0,Y,z0],[X,Y,z0]],flat(w,h),c);face(b,F,[[X,y,Z],[X,y,z0],[X,Y,z0],[X,Y,Z]],flat(d,h),c);face(b,F,[[x0,y,z0],[x0,y,Z],[x0,Y,Z],[x0,Y,z0]],flat(d,h),c);face(b,F,[[x0,Y,Z],[X,Y,Z],[X,Y,z0],[x0,Y,z0]],flat(w,d),c);if(y>1)face(b,F,[[x0,y,z0],[X,y,z0],[X,y,Z],[x0,y,Z]],flat(w,d),c)},
   pic=(b,F,x,y,z,w,h,k,c='#fff')=>{const[a,q,e,r]=at_[k];face(b,F,[[x-w/2,y,z],[x+w/2,y,z],[x+w/2,y+h,z],[x-w/2,y+h,z]],[[a,q],[e,q],[e,r],[a,r]],c)},
-  fenster=(b,F,x,y,k)=>{ // jedes dritte Fenster hat die Läden 15 bis 25° aufgestellt: Bild auf den Rahmen beschnitten, je Laden ein Quad mit eigener Rückseite
+  stab=(b,F,x,y,z,w,h,c,quer)=>face(b,F,quer?[[x,y,z+w/2],[x,y,z-w/2],[x,y+h,z-w/2],[x,y+h,z+w/2]]:[[x-w/2,y,z],[x+w/2,y,z],[x+w/2,y+h,z],[x-w/2,y+h,z]],flat(w,h),c), // Geländerstab als eine Fläche, quer: an der Balkonseite
+  fenster=(b,F,x,y,k,rb)=>{const hinten='#'+new T.Color(SH[k.slice(3)%4]).multiplyScalar(.75).getHexString(); // rb: Netz ohne Bild für die Rückseiten der Läden, daher in deren Farbe // jedes dritte Fenster hat die Läden 15 bis 25° aufgestellt: Bild auf den Rahmen beschnitten, je Laden ein Quad mit eigener Rückseite
    if(rnd()>.34)return pic(b,F,x,y,.03,2.05,1.75,k);const[a,q,e,r]=at_[k],U=t=>a+(e-a)*t/256,V=t=>q+(r-q)*t/256;
    face(b,F,[[x-.48,y,.03],[x+.48,y,.03],[x+.48,y+1.75,.03],[x-.48,y+1.75,.03]],[[U(68),q],[U(188),q],[U(188),r],[U(68),r]],'#fff');
    for(const s of[-1,1]){const w=(15+rnd()*10)*PI/180,h=x+s*.48,f=h+s*.5*Math.cos(w),z=.04+.5*Math.sin(w),P0=s<0?[f,z]:[h,.04],P1=s<0?[h,.04]:[f,z],[u0,u1]=s<0?[U(4),U(66)]:[U(190),U(252)],
     ecken=[[P0[0],y+.04,P0[1]],[P1[0],y+.04,P1[1]],[P1[0],y+1.71,P1[1]],[P0[0],y+1.71,P0[1]]],uv=[[u0,V(6)],[u1,V(6)],[u1,V(250)],[u0,V(250)]],um=[1,0,3,2];
-    face(b,F,ecken,uv,'#fff');face(b,F,um.map(i=>ecken[i]),um.map(i=>uv[i]),'#a29b92')}},
+    face(b,F,ecken,uv,'#fff');face(rb,F,um.map(i=>ecken[i]),um.map(i=>uv[i]),hinten)}},
   turned=(F,x,z,a)=>({x:F.x+x*F.c+z*F.s,y:F.y,z:F.z-x*F.s+z*F.c,s:Math.sin(Math.atan2(F.s,F.c)+a),c:Math.cos(Math.atan2(F.s,F.c)+a)}),
   frame=(x,y,z,a)=>({x,y,z,s:Math.sin(a),c:Math.cos(a)});
  const WALLS=['#f3dfb4','#e8bd85','#e6a184','#f2e7d2','#f0cdb8','#d9dfd2','#e9d08e','#cfdde0','#dd8f72'],tables=[],shades=[],pots=[],lampAt=[],bench=[],schein=[]; // schein: warme Lichtflecken vor Cafés und Läden, nur nachts sichtbar
@@ -2469,9 +2470,9 @@ const seats=[],walks=[],CAFES=haven?[...haven.cafes]:[]; // Sitzplätze, Gehwege
   const bal=rnd()<.4?(l.shop||l.cafe?2+(rnd()*(fl-1)|0):1+(rnd()*fl|0)):0; // über Ladenschildern kein Balkon
   for(let f=0;f<fl;f++)for(let i=0;i<n;i++){const x=(i-(n-1)/2)*bay,y=gh+f*sh+.62;
    if(f+1===bal&&(n<4||i%2)){pic(B_,F,x,y-.5,.03,1.7,2.45,'balk'+ws);box(W_,F,x,y-.66,.45,2.1,.14,.95,tr);for(const q of[-.8,.8])box(D_,F,x+q,y-.9,.22,.14,.26,.4,tr); // Konsolen
-    if(gitter){for(const q of[.55,1.0])box(K_,F,x,y-.52+q-.04,.88,2.05,.05,.04,'#2b3436');for(let k=-4;k<=4;k++)box(K_,F,x+k*.25,y-.52,.88,.025,1,.025,'#2b3436');for(const s of[-1,1])box(K_,F,x+s*1.02,y-.52+.96,.45,.04,.05,.86,'#2b3436')}
-    else{box(K_,F,x,y-.52+.86,.86,2.14,.12,.16,tr);for(let k=-3;k<=3;k++)box(K_,F,x+k*.33,y-.52,.86,.11,.86,.11,'#f3ebdd');for(const s of[-1,1]){box(K_,F,x+s*1.01,y-.52+.86,.44,.14,.12,.86,tr);for(const z of[.2,.55])box(K_,F,x+s*1.01,y-.52,z,.11,.86,.11,'#f3ebdd')}}}
-   else{fenster(B_,F,x,y,lit());box(W_,F,x,y-.09,.08,1.15,.1,.2,tr);box(W_,F,x,y+1.76,.05,1.2,.12,.14,tr);
+    if(gitter){for(const q of[.55,1.0])box(K_,F,x,y-.52+q-.04,.88,2.05,.05,.04,'#2b3436');for(let k=-4;k<=4;k++)stab(K_,F,x+k*.25,y-.52,.88,.03,1,'#2b3436');for(const s of[-1,1])box(K_,F,x+s*1.02,y-.52+.96,.45,.04,.05,.86,'#2b3436')}
+    else{box(K_,F,x,y-.52+.86,.86,2.14,.12,.16,tr);for(let k=-3;k<=3;k++)stab(K_,F,x+k*.33,y-.52,.9,.11,.86,'#f3ebdd');for(const s of[-1,1]){box(K_,F,x+s*1.01,y-.52+.86,.44,.14,.12,.86,tr);for(const z of[.2,.55])stab(K_,F,x+s*1.04,y-.52,z,.11,.86,'#f3ebdd',1)}}}
+   else{fenster(B_,F,x,y,lit(),D_);box(W_,F,x,y-.09,.08,1.15,.1,.2,tr);box(W_,F,x,y+1.76,.05,1.2,.12,.14,tr);
     if(rnd()<.22){box(K_,F,x,y+.01,.2,1,.17,.2,'#9a5a3c');for(let k=0;k<7;k++)box(K_,F,x-.42+k*.14,y+.15,.2+rnd()*.06,.12,.1+rnd()*.1,.12,blumen[rnd()*5|0])}}}
   for(const[i,s]of[[0,-1],[1,1]])if(l.open?.[i]){const S_=turned(F,s*w/2,-t/2,s*PI/2);for(let f=0;f<=fl;f++)for(const x of[-t/4,t/4])pic(B_,S_,x,f?gh+(f-1)*sh+.62:1.1,.09,2.05,1.75,lit())}
   // Seitenwände: freie Obergeschosse bekommen Fenster, offene Seiten ein gemaltes Schild oder eine Kletterpflanze
@@ -2522,10 +2523,10 @@ const seats=[],walks=[],CAFES=haven?[...haven.cafes]:[]; // Sitzplätze, Gehwege
   const g=new T.BufferGeometry();for(const[k,v,n]of[['position','p',3],['normal','n',3],['uv','u',2],['color','c',3]])g.setAttribute(k,new T.Float32BufferAttribute(zb[v],n));const m=new T.Mesh(g,std(0xffffff,{vertexColors:true,roughness:.85,...under(-6)}));m.receiveShadow=true;S.add(m);
   const r=byId.stadt;for(let d=70;d<r.LEN-60;d+=24){const A=off(r,d,-WALK),B=off(r,d+(rnd()-.5)*8,WALK),K=heap(A.x,A.z)[3],hy=6+rnd(),F={x:0,y:0,z:0,s:0,c:1},pt=k=>[mix(A.x,B.x,k),mix(A.y,B.y,k)+hy-Math.sin(k*PI)*.9,mix(A.z,B.z,k)];if(!lots.some(l=>Math.hypot(l.x-A.x,l.z-A.z)<l.w/2)||!lots.some(l=>Math.hypot(l.x-B.x,l.z-B.z)<l.w/2))continue;
    for(let i=0;i<26;i++){const a=pt(i/26),b=pt((i+1)/26);face(K,F,[a,b,[b[0],b[1]+.025,b[2]],[a[0],a[1]+.025,a[2]]],flat(1,1),'#5a5248');const q=pt((i+.5)/26);face(K,F,[[mix(a[0],b[0],.15),a[1],mix(a[2],b[2],.15)],[q[0],q[1]-.42,q[2]],[mix(a[0],b[0],.85),b[1],mix(a[2],b[2],.85)]],flat(1,1),['#d8453c','#f4ead2','#2f7d78','#e8b02e','#3f6ea8'][i%5])}}}
- const mats=[std(0xffffff,{map:wallT,vertexColors:true,roughness:.95}),std(0xffffff,{map:atlas,vertexColors:true,roughness:.6,emissiveMap:nightT,emissive:0xffffff,emissiveIntensity:0}),roofM,std(0xffffff,{vertexColors:true,roughness:.8,side:T.DoubleSide})];mats[4]=mats[3]; // 4: Feinteile nah am Betrachter, ab Grafikstufe 2
+ const mats=[std(0xffffff,{map:wallT,vertexColors:true,roughness:.95}),std(0xffffff,{map:atlas,vertexColors:true,roughness:.6,emissiveMap:nightT,emissive:0xffffff,emissiveIntensity:0}),roofM,std(0xffffff,{vertexColors:true,roughness:.8,side:T.DoubleSide})];mats[4]=mats[3]; // 4: Feinteile nah am Betrachter, ab Grafikstufe 3
  glowM.push(mats[1]);
  for(const h of heaps.values())h.forEach((b,i)=>{if(!b.p.length)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(b.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(b.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(b.u,2));g.setAttribute('color',new T.Float32BufferAttribute(b.c,3));g.computeBoundingSphere();dicht(g);
-  const m=new T.Mesh(g,mats[i]),q=g.boundingSphere;m.castShadow=i!==1&&i!==4;m.receiveShadow=true;S.add(m);watch(m,q.center.x,q.center.z,q.radius,i===4?230:i===3?380:i===1?1500:3000,i===4?2:0)});
+  const m=new T.Mesh(g,mats[i]),q=g.boundingSphere;m.castShadow=i!==1&&i!==4;m.receiveShadow=true;S.add(m);watch(m,q.center.x,q.center.z,q.radius,i===4?230:i===3?380:i===1?1500:3000,i===4?3:0)});
  for(let i=0;i<46;i++){const d=quarter[0].a+80+rnd()*(quarter[0].b-quarter[0].a-140),p=off(ring,d,20+rnd()*14),y=ground(p.x,p.z);if(y<.6||y>2.6)continue;shades.push({x:p.x,y:y-.35,z:p.z,r:rnd()*6,c:['#f4ead2','#c8402f','#2f7d78','#e0a02e','#3f6ea8'][rnd()*5|0]});if(rnd()<.6)seats.push({x:p.x+1.9,y,z:p.z,a:rnd()*6.28,stand:1})}
  /* Möbel und Laternen */
  const cyl=(r0,r1,h,x,y,z,c,n=8)=>tint(new T.CylinderGeometry(r0,r1,h,n).translate(x,y,z),c),vc=std(0xffffff,{vertexColors:true,roughness:.7}),chair=s=>[tint(new T.BoxGeometry(.42,.04,.42).translate(s*.72,.46,0),'#b98a55'),tint(new T.BoxGeometry(.04,.4,.4).translate(s*.94,.72,0),'#b98a55'),...[[-.17,-.17],[.17,-.17],[-.17,.17],[.17,.17]].map(([a,b])=>cyl(.014,.014,.46,s*.72+a,.23,b,'#2b3436',5))];
