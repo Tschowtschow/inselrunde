@@ -273,7 +273,8 @@ const schritte=function*(jersey,accent,frame,skin='#c98f6b',hair='#3a2a20',o={})
   /* Die Kurbel tritt mit der Trittfrequenz. Beim Rollen dreht sie weich in eine Ruhestellung: in der Kurve das äußere Pedal unten, sonst beide waagrecht */
   const kurbel=(dt,cad,neig)=>{if(cad>=5)return void(ph+=cad/60*TAU*dt);const kurve=Math.abs(neig)>.12,P=kurve?TAU:PI,ziel=kurve?(neig>0?0:PI):PI/2,d=(((ziel-ph)%P)+P*1.5)%P-P/2;ph+=clamp(4*d,-3.5,3.5)*dt};
   const steige=(dt,v,cad)=>{const u=auf,w=n=>spur(WEG[n],u),sitzt=smooth(u,AUFSTIEG.bereit,AUFSTIEG.ende),frei=1-sitzt,tritt=smooth(u,2.35,2.6),ruhe=1-smooth(u,.05,.5);umher+=dt;
-   if(u<.05)ph=STAND;else if(u<=AUFSTIEG.bereit||cad<5)ph+=Math.atan2(Math.sin(STAND-ph),Math.cos(STAND-ph))*(1-Math.exp(-6*dt));else ph+=cad/60*TAU*dt; // beim Anhalten dreht die Kurbel hin, statt zu springenfor(const w of wheels)w.rotation.x+=v*dt/(AXLE*kw);
+   if(u<.05)ph=STAND;else if(u<=AUFSTIEG.bereit||cad<5)ph+=Math.atan2(Math.sin(STAND-ph),Math.cos(STAND-ph))*(1-Math.exp(-6*dt));else ph+=cad/60*TAU*dt; // beim Anhalten dreht die Kurbel hin, statt zu springen
+   for(const w of wheels)w.rotation.x+=v*dt/(AXLE*kw);
    const kipp=w('k')*frei+.006*Math.sin(umher*.9)*ruhe;b.rotation.z=Math.sin(ph)*.016*sitzt-kipp;_qk.setFromAxisAngle(FRONT,kipp);
    // Becken und Rumpf. Im Stand atmet er und verlagert das Gewicht. Das Becken wird etwas schmaler, damit die Hose nicht durchs Trikot sticht, wenn sich beide gegeneinander drehen
    const P=_u.set(w('hx')+.01*Math.sin(umher*.6)*ruhe,w('hy')-.004*(1+Math.sin(umher*1.2))*ruhe,w('hz'));P.y-=boden;insRad(P);const X=mix(P.x,0,sitzt),Y=mix(P.y,hy,sitzt),Z=mix(P.z,hz,sitzt),atem=.008*Math.sin(umher*1.7)*ruhe;

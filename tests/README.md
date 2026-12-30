@@ -13,7 +13,7 @@ node alle.mjs                # alles, etwa 45 Minuten
 node trainer.mjs             # eine einzelne Datei
 ```
 
-`npm install` legt `tests/node_modules` an, bitte nicht einchecken. `ORDNER=/pfad/zum/anderen/stand` prüft einen anderen Stand des Spiels, zum Beispiel eine ältere Version.
+`npm install` legt `tests/node_modules` an, Git übergeht ihn. `ORDNER=/pfad/zum/anderen/stand` prüft einen anderen Stand des Spiels, zum Beispiel eine ältere Version.
 
 Ende 0 heißt bestanden. Jede Zeile beginnt mit `OK` oder `FEHLER`. Die Tests erreichen keine fremden Adressen, also weder das veröffentlichte Spiel noch Strava oder andere Spieler, und verwenden nur erfundene Daten.
 
@@ -22,6 +22,7 @@ Ende 0 heißt bestanden. Jede Zeile beginnt mit `OK` oder `FEHLER`. Die Tests er
 | Datei | Bereich |
 | --- | --- |
 | `spiel-werte` | Strecken, Höhen, Physik, Tempo und Höhenmeter gegen Sollwerte in `soll/`, erzeugt aus `98929da` |
+| `spiel-raeder` | Räder drehen sich beim Aufsteigen, Losfahren und Fahren |
 | `spiel-ablauf`, `spiel-fenster`, `spiel-welt` | Fahrtende, Training, FTP-Tests, Shop, GPX, Sprints, Bergwertungen, Power-ups, Wetter, Gruppe, Rundfahrt |
 | `trainer`, `trainer-steuerung`, `trainer-gatt` | Bluetooth mit nachgebauten Geräten (`bluetooth-nachbau.js`): Werte, Steuerung, Abbrüche |
 | `mehrspieler`, `mehrspieler-netz` | Mehrere Browsersitzungen mit echtem WebRTC über ein lokales Relay, Verzögerung, Verlust, bösartige Nachrichten |
