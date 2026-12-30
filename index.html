@@ -2024,13 +2024,14 @@ for(const r of north)for(const q of r.cuts||[r])soon(q,()=>[()=>tarmac(q),()=>fe
 /* Schneewälle und Schneestangen an geräumten Passstraßen. bank: Höhe des Walls im Abstand o von der Straßenmitte */
 const WALL=[[5,0],[5.45,.5],[6.1,.78],[7.2,.6],[9.4,.0]],bank=(x,z,y,o)=>{const k=smooth(snowy(x,z,y),.25,.9);if(!k||o<5||o>9.4)return 0;let i=0;while(o>WALL[i+1][0])i++;const a=WALL[i],b=WALL[i+1];return k*(.65+.7*noise(x/9,z/9))*mix(a[1],b[1],(o-a[0])/(b[0]-a[0]))};
 const snowM=new T.MeshLambertMaterial({color:new T.Color(.80,.85,.92)});
+let stange=null; // Form und Material der Schneestangen, einmal für alle Pässe
 const banks=function*(r){const{P,N,right}=r,cold=P.map(p=>snowy(p.x,p.z,p.y)>.25&&!atJoint(p,45)),poles=[];
  for(const s of[-1,1])for(let a=0;a<N-1;a+=200){yield;const v=[],ix=[];for(let i=a;i<=Math.min(N-1,a+200);i++){const p=P[i],n=right[i],q=(i-a)*WALL.length;for(const[o]of WALL){const x=p.x+n.x*s*o,z=p.z+n.z*s*o;v.push(x,p.y-(o<5.2||o>9?.42:.24)+bank(x,z,p.y,o),z)}
    if(i%9===0&&cold[i])poles.push({x:p.x+n.x*s*5.3,y:p.y-.3,z:p.z+n.z*s*5.3});
    if(i<Math.min(N-1,a+200)&&cold[i]&&cold[i+1])for(let k=0;k<WALL.length-1;k++){const b=q+k,c=b+WALL.length;s<0?ix.push(b,c,b+1,b+1,c,c+1):ix.push(b,b+1,c,b+1,c+1,c)}}
   if(!ix.length)continue;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();g.computeBoundingSphere();
   const q=new T.Mesh(g,snowM),b=g.boundingSphere;q.receiveShadow=true;S.add(q);watch(q,b.center.x,b.center.z,b.radius,900)}
- if(poles.length)place([[tint(new T.CylinderGeometry(.035,.045,2.9,6,6).translate(0,1.2,0),(x,y)=>Math.floor(y/.48)%2?'#1d1d1f':'#ff6a1a'),std(0xffffff,{vertexColors:true})]],poles,false,500,400)};
+ if(poles.length)place(stange??=[[tint(new T.CylinderGeometry(.035,.045,2.9,6,6).translate(0,1.2,0),(x,y)=>Math.floor(y/.48)%2?'#1d1d1f':'#ff6a1a'),std(0xffffff,{vertexColors:true})]],poles,false,500,400)};
 /* Felsen */
 let boulder;
 {const g=new T.IcosahedronGeometry(1,4),p=g.attributes.position,v=new V3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const n=.62+.75*fbm(v.x*1.3+v.y*2+5,v.z*1.3-v.y+5);v.multiplyScalar(n);v.y*=.8;p.setXYZ(i,v.x*1.15,v.y,v.z)}
