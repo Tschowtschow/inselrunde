@@ -8,7 +8,7 @@ Für die Wiederaufnahme nach einer Unterbrechung. Zuerst `git status`, die Branc
 - **Phase 1 Quick Wins:** fertig, `4be8312`, Sicherung `backup/visual-v2-quick-wins-2026-12-29`
 - **Phase 2 Natur und Landschaft:** fertig, Sicherung `backup/visual-v2-phase-2-2026-12-29`
 - **Phase 3 Architektur und Städte:** fertig, Sicherung `backup/visual-v2-phase-3-2026-12-30`
-- **Phase 4 Wasser und Unterwasserwelt:** fertig, Sicherung `backup/visual-v2-phase-4-2026-12-30`
+- **Phase 4 Wasser und Unterwasserwelt:** fertig, Sicherung `backup/visual-v2-final-2026-12-30`
 - **Phase 5 Fahrer und Animation:** nicht freigegeben
 
 ## Nächste Schritte

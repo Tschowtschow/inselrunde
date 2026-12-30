@@ -189,7 +189,7 @@ Echte Geräte, Regen, Schnee und Nebel in den Städten, Aufploppen der Feinteile
 
 # Phase 4: Wasser und Unterwasserwelt
 
-Ausgangspunkt ist `backup/visual-v2-phase-3-2026-12-30`. Ergebnis gesichert als `backup/visual-v2-phase-4-2026-12-30`.
+Ausgangspunkt ist `backup/visual-v2-phase-3-2026-12-30`. Ergebnis gesichert als `backup/visual-v2-final-2026-12-30` (`…-phase-4-…` ist derselbe Stand noch ohne neue ?v=).
 
 ## Was sich geändert hat
 
