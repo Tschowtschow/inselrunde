@@ -145,14 +145,14 @@ const bau=function*(G,Gem){const{T,S,lots,quarter,square,off,on,at,dirAt,mouth,g
  const hell=m=>{m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\n#ifdef DOUBLE_SIDED\nnormal*=faceDirection;\n#endif')};m.customProgramCacheKey=()=>'haf-karte'};hell(M.laub);
  M.oliv=M.laub.clone();M.oliv.onBeforeCompile=s=>{M.laub.onBeforeCompile(s);s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n{float l=dot(diffuseColor.rgb,vec3(.3,.55,.15));diffuseColor.rgb=mix(diffuseColor.rgb,l*vec3(1.22,1.34,1.22),.55);}')};M.oliv.customProgramCacheKey=()=>'haf-oliv';
  M.laubV=M.laub.clone();M.laubV.side=T.FrontSide;M.laubV.onBeforeCompile=M.laub.onBeforeCompile;M.laubV.customProgramCacheKey=M.laub.customProgramCacheKey;
- for(const n of['tuch','moebel','laubV'])M[n].userData.wirft=1;
+ for(const n of['moebel','laubV'])M[n].userData.wirft=1;
  K.glowM.push(M.lit,M.laden,M.glas);
  const waehle=s=>/canvas|_alpha/.test(s)?M.tuch:/ha012/.test(s)?M.lit:/ha007/.test(s)?M.laden:/ha013/.test(s)?M.ziegel:/ha015/.test(s)?M.kerb:/ha022/.test(s)?M.rubble:/ha023/.test(s)?M.kai:/glass/.test(s)?M.glas:/ha040/.test(s)?M.moebel:/ge001/.test(s)?M.laubV:null; // Stiele und Kerne (ohne Bild) bleiben weg, sie kosteten je einen eigenen Aufruf
  /* ---------- Fern: Fenster als zwei Dreiecke Glas mit Läden davor ---------- */
  const fernG=(()=>{const b=netz(),F={x:0,y:0,z:0,s:0,c:1},q=(x0,x1,y0,y1,z,c)=>quad(b,F,[[x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z]],[[0,0],[1,0],[1,1],[0,1]],c);
   q(-.55,.55,0,1.6,.04,'#efe6d2');q(-.44,.44,.1,1.5,.05,'#34495a');q(-.92,-.55,.03,1.57,.05,'#46604f');q(.55,.92,.03,1.57,.05,'#46604f');return geo(b)})();
  const fm=K.std(0xffffff,{vertexColors:true,roughness:.8});laden_(fm,true);
- const bkH=Backer(M,waehle,{zelle:190,bis:210}),bkF=Backer(M,waehle,{zelle:190,von:210,bis:650}),bkU=Backer(M,waehle,{zelle:400,bis:1600}),bkM=bkH,bkB=bkH; // ein Backer für alles Nahe: je Stoff und Zelle ein Netz
+ const bkH=Backer(M,waehle,{zelle:190,bis:210}),bkF=Backer(M,waehle,{zelle:190,von:210,bis:650}),bkU=Backer(M,waehle,{zelle:1600,bis:2400}),bkM=bkH,bkB=bkH; // ein Backer für alles Nahe: je Stoff und Zelle ein Netz
  const lage=(x,y,z,r=0,sx=1,sy=sx,sz=sx)=>{O.position.set(x,y,z);O.rotation.set(0,r,0);O.scale.set(sx,sy,sz);O.updateMatrix();return O.matrix};
  const stell=(bk,name,x,y,z,r,sx,sy,sz,ton,lod=0)=>bk.add(teile(G,name,lod),lage(x,y,z,r,sx,sy,sz),ton);
  /* Läden und Türen je Haus in eigenem Ton: Grün, Blaugrau, Braun, ausgeblichen */
@@ -327,12 +327,12 @@ const bau2=function*(G2,G,Gem){const{T,off,on,dirAt,mouth,quarter,square,ground}
  const N={oliv:st('olivrinde'),plat:st('platrinde'),platlaub:st('platlaub',{alphaTest:.45}),zyp:st('zypresse',{alphaTest:.4,color:0xc8d8c0}),agave:st('agave'),boot:st('boot'),zeug:st('hafenzeug',{alphaTest:.45}),markt:st('markt',{alphaTest:.45}),brunnen:st('brunnen'),
   auto:st('fahrzeug'),tier:st('tiere'),steg:st('steg'),fels:st('fels'),turm:st('turm'),kletter:st('kletter',{alphaTest:.45}),decal:st('decal',{alphaTest:.45,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6})};
  for(const[n,b]of[['tier',80],['agave',120],['zeug',140],['markt',150],['auto',140],['steg',190]])N[n].userData.bis=b;
- N.platlaub.userData.wirft=1;
+ 
  /* Boote schaukeln im Shader, jedes nach seinem Liegeplatz (ton.x) */
  {const m=N.boot,alt_=m.onBeforeCompile,key=m.customProgramCacheKey.bind(m);m.userData.ton=1;m.onBeforeCompile=(s,r)=>{alt_.call(m,s,r);s.uniforms.uhr=K.clock;s.vertexShader='uniform float uhr;attribute vec3 ton;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.y+=sin(uhr*1.1+ton.x*6.283)*.07;')};m.customProgramCacheKey=()=>key()+'|boot'}
  const w2=s=>/ha030/.test(s)?N.oliv:/ha034_leaves/.test(s)?N.platlaub:/ha034_plane/.test(s)?N.oliv:/ha035_cypress/.test(s)?N.zyp:/ha037/.test(s)?N.agave:/ha060/.test(s)?N.boot:/ha061/.test(s)?N.zeug:/ha053/.test(s)?N.markt:/ha054/.test(s)?N.brunnen:/ha055/.test(s)?N.auto:/ha063/.test(s)?N.tier:/ha018/.test(s)?N.steg:/ha024/.test(s)?N.fels:/ha062_light/.test(s)?N.turm:waehle(s);
  const bkH=Backer(M,w2,{zelle:190,bis:195}),bkM=bkH,bkB=bkH,bkBaum=bkH,
-  bkBoot=Backer(M,w2,{zelle:400,bis:330}),bkBootF=Backer(M,w2,{zelle:400,von:330,bis:1600}),bkFern=Backer(M,w2,{zelle:400,bis:1600});
+  bkBoot=Backer(M,w2,{zelle:400,bis:330}),bkBootF=Backer(M,w2,{zelle:400,von:330,bis:1600}),bkFern=Backer(M,w2,{zelle:1600,bis:2400});
  const lage=(x,y,z,r=0,sx=1,sy=sx,sz=sx)=>{O.position.set(x,y,z);O.rotation.set(0,r,0);O.scale.set(sx,sy,sz);O.updateMatrix();return O.matrix};
  const stell=(bk,name,x,y,z,r=0,sx=1,sy=sx,sz=sx,ton=null,lod=0)=>bk.add(teile(G2,name,lod),lage(x,y,z,r,sx,sy,sz),ton);
  const karte=(b,q,uv,nrm)=>flaeche(b,q,uv,'#ffffff',nrm&&(()=>nrm));
