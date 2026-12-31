@@ -1,0 +1,8 @@
+{"formen":{
+ },
+"bilder":{
+ "zweige":{"f":"gemeinsam/GE-001/ge-001_branches_v2_f.png","n":"gemeinsam/GE-001/ge-001_branches_v2_n.png","a":1,"g":[1024,1024],"karten":"gemeinsam/GE-001/atlas.json"},
+ "gras":{"f":"gemeinsam/GE-012/ge-012_grass_v2_f.png","a":1,"g":[1024,1024],"karten":"gemeinsam/GE-012/ge-012_grass_v2.json"},
+ "kraut":{"f":"gemeinsam/ground/basecolor.png","a":1,"g":[1024,1024],"karten":"gemeinsam/ground/atlas.json"},
+ "wiese":{"f":"cc0:leafy_grass/leafy_grass_diff_1k.jpg","n":"cc0:leafy_grass/leafy_grass_nor_gl_1k.jpg","g":[1024,1024]},
+ "waldboden":{"f":"cc0:forrest_ground_01/forrest_ground_01_diff_1k.jpg","n":"cc0:forrest_ground_01/forrest_ground_01_nor_gl_1k.jpg","g":[1024,1024]}}}

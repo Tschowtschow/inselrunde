@@ -9,7 +9,7 @@ Stand: drei Pilotlandschaften auf dem Branch `visual-v3`, Ausgangspunkt ist die 
 | `v3.js` | Licht, Luft, Himmel, Straße der Piloten |
 | `v3-assets.js`, `v3/` | Lader und übernommene Assets |
 | `v3-stelvio.js`, `v3-hafen.js`, `v3-herbst.js` | die drei Piloten |
-| `werkzeug/assets/` | Übernahme aus dem Asset-Repository, `liste.json` nennt jedes Asset |
+| `werkzeug/assets/` | Übernahme aus dem Asset-Repository, `liste-<gruppe>.json` nennt jedes Asset |
 
 ## Assets und Lizenzen
 
@@ -22,7 +22,7 @@ Alle Dateien liegen im Spiel, zur Laufzeit wird nichts von fremden Servern gelad
 
 Verwendet sind aus der Wunschliste ST-002, HA-012, HA-013, HA-014, HA-015, HA-022, HE-001, GE-001, GE-012 und die drei ersten Pakete.
 
-Neue Lieferung übernehmen: Asset-Repository klonen, `werkzeug/assets/liste.json` ergänzen, `python3 -I werkzeug/assets/uebernehmen.py <Klon> <CC0-Ordner> [Gruppe]`.
+Neue Lieferung übernehmen: Asset-Repository klonen, `werkzeug/assets/liste-<gruppe>.json` ergänzen, `python3 -I werkzeug/assets/uebernehmen.py <Klon> <CC0-Ordner> [Gruppe]`.
 
 ## Änderungswünsche an das Asset Studio
 

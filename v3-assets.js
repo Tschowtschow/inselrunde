@@ -1,10 +1,10 @@
 /* Assets der V3: lädt Formen und Bilder je Gruppe (stelvio, hafen, herbst, gemeinsam) aus dem Ordner v3/, erst wenn sie gebraucht werden.
-   Die Dateien macht werkzeug/assets/uebernehmen.py aus dem Asset-Studio, was drin ist, steht in werkzeug/assets/liste.json. Ein Asset austauschen heißt: dort den Pfad ändern, hier und im Spiel ändert sich nichts.
+   Die Dateien macht werkzeug/assets/uebernehmen.py aus dem Asset-Studio, was drin ist, steht in werkzeug/assets/liste-<gruppe>.json. Ein Asset austauschen heißt: dort den Pfad ändern, hier und im Spiel ändert sich nichts.
 
    ASSETS.hole('hafen')            Promise der Gruppe, lädt Formen und Verzeichnis einmal. null, wenn etwas fehlt: dann bleibt es beim alten Aussehen
    gruppe.bereit()                 Promise: true, wenn alle bisher verlangten Bilder da sind (je Datei höchstens 30 s)
    ASSETS.da('hafen')              die Gruppe, wenn sie schon da ist, sonst undefined
-   gruppe.form('palme1', 0)        Liste der Netze [{g: BufferGeometry, m: Nummer des Materials im Modell}] einer LOD-Stufe. Gibt es die Stufe nicht, gilt die gröbste
+   gruppe.form('palme1', 0)        Liste der Netze [{g: BufferGeometry, m: Nummer des Materials im Modell, s: dessen Name}] einer LOD-Stufe. Gibt es die Stufe nicht, gilt die gröbste
    gruppe.netz('bank', 0)          dasselbe zusammengelegt, eine BufferGeometry. Immer eine neue Kopie, darf also verändert werden
    gruppe.anker.eiche1             [[x, y, z, Richtung x, y, z], …] Stellen für Zweigkarten
    gruppe.karten('laub')           [{name, uv: [links, oben, rechts, unten], fuss: [u, v] im Feld, m: [Breite, Höhe]}], Ursprung oben links
@@ -19,6 +19,8 @@ const wenig=/(kalk|zweige|gras|kraut|laub|wedel|kette|eiche|ahorn|birke|buche|mo
 const FRIST=30000; // ms, danach gilt eine Datei als nicht ladbar
 const zaehle=p=>{offen++;const f=()=>{if(!--offen){const w=warten;warten=[];w.forEach(g=>g())}};p.then(f,f);return p};
 const hole_=async(d,art)=>{const a=new AbortController(),u=setTimeout(()=>a.abort(),FRIST);try{const r=await fetch(ORT+d,{signal:a.signal});if(!r.ok)throw Error(d+': '+r.status);return await r[art]()}finally{clearTimeout(u)}};
+/* Formen gepackt laden, das spart gut die Hälfte. Manche Server melden .gz als Inhaltskodierung, dann ist die Antwort schon entpackt: die ersten zwei Byte sagen es */
+const formen_=async([n,v])=>{if(!self.DecompressionStream)return hole_(n+'?v='+v,'arrayBuffer');const b=await hole_(n+'.gz?v='+v,'arrayBuffer'),k=new Uint8Array(b,0,2);return k[0]===31&&k[1]===139?new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():b};
 const lies=(B,t)=>{const n=t.v,D=new DataView(B,t.o,n*20),p=new Float32Array(n*3),r=new Float32Array(n*3),u=new Float32Array(n*2),c=new Float32Array(n*3);
  for(let i=0,o=0;i<n;i++,o+=20){for(let k=0;k<3;k++){p[i*3+k]=D.getInt16(o+k*2,true)*t.mp;r[i*3+k]=D.getInt8(o+8+k)/127;c[i*3+k]=D.getUint8(o+16+k)/255}u[i*2]=D.getInt16(o+12,true)*t.mu;u[i*2+1]=D.getInt16(o+14,true)*t.mu}
  const g=new T.BufferGeometry(),a=(k,x,z)=>g.setAttribute(k,new T.BufferAttribute(x,z));a('position',p,3);a('normal',r,3);a('uv',u,2);a('color',c,3);g.setIndex(new T.BufferAttribute(new Uint16Array(B.slice(t.i,t.i+t.d*6)),1));return g};
@@ -46,7 +48,7 @@ vNormalMapUv=wu;
 const gruppe=(id,E,B)=>{const F={},T_={},W=[],q={id,E,
  /* true, wenn alle bisher verlangten Bilder da sind. Sonst verfällt die Gruppe: der Aufrufer bleibt beim alten Aussehen, ein späteres hole() lädt neu */
  bereit:()=>Promise.all(W).then(l=>{const ok=l.every(Boolean);if(!ok&&da[id]===q){delete da[id];delete G[id]}return ok}),
- form(n,s=0){const e=E.formen[n];if(!e)throw Error('Form fehlt: '+n);s=Math.min(s,e.lod.length-1);return F[n+s]??=e.lod[s].map(t=>({g:lies(B,t),m:t.m}))},
+ form(n,s=0){const e=E.formen[n];if(!e)throw Error('Form fehlt: '+n);s=Math.min(s,e.lod.length-1);return F[n+s]??=e.lod[s].map(t=>({g:lies(B,t),m:t.m,s:t.s}))},
  netz(n,s=0){const l=q.form(n,s);if(l.length===1)return l[0].g.clone();const g=new T.BufferGeometry(),N=l.reduce((a,t)=>a+t.g.attributes.position.count,0),I=[];let o=0;for(const k of['position','normal','uv','color']){const z=k==='uv'?2:3,x=new Float32Array(N*z);let p=0;for(const t of l){x.set(t.g.attributes[k].array,p);p+=t.g.attributes[k].array.length}g.setAttribute(k,new T.BufferAttribute(x,z))}for(const t of l){for(const i of t.g.index.array)I.push(i+o);o+=t.g.attributes.position.count}g.setIndex(I);return g},
  dreiecke:(n,s=0)=>E.formen[n].lod[Math.min(s,E.formen[n].lod.length-1)].reduce((a,t)=>a+t.d,0),
  anker:E.anker||{},karten:n=>E.bilder[n].karten,
@@ -54,6 +56,6 @@ const gruppe=(id,E,B)=>{const F={},T_={},W=[],q={id,E,
  stoff(n,{welt=0,mass=1,normal=1,...o}={}){const m=new T.MeshStandardMaterial({map:q.bild(n),normalMap:normal?q.bild(n,'n'):null,roughness:E.bilder[n].n&&!klein?1:.85,metalness:0,...o});if(m.normalMap&&normal)m.normalScale.setScalar(normal);return packe(m,welt,mass)},
  /* Grafikspeicher der Gruppe zurückgeben. Wer die Texturen noch zeichnet, lädt sie einfach wieder hoch */
  frei(){for(const k in T_)T_[k].dispose()}};return q};
-const hole=id=>G[id]??=zaehle((async()=>{try{V??=hole_('verzeichnis.json?v='+hole.v,'json').catch(e=>{V=null;throw e});const E=(await V)[id];if(!E)throw Error('Gruppe fehlt: '+id);const B=E.bin?await hole_(E.bin[0]+'?v='+E.bin[1],'arrayBuffer'):null;return da[id]=gruppe(id,E,B)}catch(e){console.warn('Assets:',e.message);delete G[id];return null}})());
-hole.v='4652cba0'; // mit dem Verzeichnis erhöhen, uebernehmen.py ändert es
+const hole=id=>G[id]??=zaehle((async()=>{try{V??=hole_('verzeichnis.json?v='+hole.v,'json').catch(e=>{V=null;throw e});const E=(await V)[id];if(!E)throw Error('Gruppe fehlt: '+id);const B=E.bin?await formen_(E.bin):null;return da[id]=gruppe(id,E,B)}catch(e){console.warn('Assets:',e.message);delete G[id];return null}})());
+hole.v='4997b975'; // mit dem Verzeichnis erhöhen, uebernehmen.py ändert es
 return{ani:8,hole,zaehle,da:id=>da[id],klein,ruhig:()=>offen?new Promise(r=>warten.push(r)):Promise.resolve()}})();
