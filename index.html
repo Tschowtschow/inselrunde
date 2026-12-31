@@ -537,6 +537,7 @@ body:not(.lobby) #note{left:max(12px,env(safe-area-inset-left));transform:none;g
 <script src="leistungstest.js?v=20270120a"></script>
 <script src="beruehmt-daten.js?v=20270104c"></script>
 <script src="beruehmt.js?v=20270112b"></script>
+<script src="v3.js?v=20270201a"></script>
 <script src="welt.js?v=20270112b"></script>
 <script src="natur.js?v=20270116a"></script>
 <script src="welt-deko.js?v=20270112b"></script>
@@ -1585,6 +1586,7 @@ const mixed=[],nearby=new Map(),lands=(x,z)=>{if(draussen(x,z))return landsIn(x,
  const far=m+W+B*1.4;let c=0;for(const l of list)if(l.d<far)c++;if(c>1){m=1/0;for(const l of list)if(l.d<far){l.d+=(noise(x/170+l.n,z/170)-.5)*B+(noise(x/48,z/48+l.n)-.5)*B*.4;if(l.d<m)m=l.d}}
  for(const l of list){const w=1-(l.d-m)/W;if(w>0){mixed.push([l,w*w]);sum+=w*w}}for(const e of mixed)e[1]/=sum;return mixed};
 const landAt=(x,z,q=0)=>{let r=q;for(const[l,w]of lands(x,z))if((r-=w)<0)return l;return mixed[0][0]}; // q zwischen 0 und 1 würfelt im Übergang zwischen den Nachbarn
+PILOT.start({T,lands,draussen,sky,LUFT,LUFT_FARBE,U,SUN}); // Grundlage der Pilotlandschaften, siehe V3-TECHNIK.md
 /* Schneegrenze in Metern, im Shader steht dieselbe Rechnung (GL.snow). WELT.SCHNEE verschiebt sie je Gegend: Im Weißland reicht der Schnee bis ans Meer, in den warmen Ländern gibt es keinen.
    Der Shader kennt nur die vier Ellipsen, die der Kamera am nächsten sind. snowy: 0 kein Schnee, 1 geschlossene Decke. Der Vulkan ist zu warm */
 const SNOW=self.WELT?.SCHNEE||[],snowU={schneeA:{value:Array.from({length:4},()=>new T.Vector4(0,0,1,1))},schneeD:{value:[0,0,0,0]}},snowAt=(x,z)=>.05*Math.sin(x/900+z/1700)+.035*Math.sin(z/420-x/610);
@@ -1940,7 +1942,7 @@ let face_;const stripG=function*(rows,m,per,{keep=()=>true,shadow=false,max=1/0,
    for(let i=s;i<=e;i++){const p=P[i%N],n=right[i%N];for(const[o,y,u]of rows){const x=p.x+n.x*o,z=p.z+n.z*o;v.push(x,high(p,x,z,y,i),z);uv.push(u,(i+first)/whole.N*rep);if(hue)col.push(...hue[i%N])}
     if(i<e&&keep(i,q))for(let k=0;k<w-1;k++){const a=v0+(i-s)*w+k,b=a+1,c=a+w,d=c+1;ix.push(a,b,c,b,d,c)}}});
    if(!ix.length)continue;
-   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));if(hue)g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(ix);g.computeVertexNormals();g.computeBoundingSphere();dicht(g);
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));if(hue)g.setAttribute('color',new T.Float32BufferAttribute(col,3));if(rows===face_){const a=PILOT.strasse(P,s,e,rows.length);if(a)g.setAttribute('pilot',a)}g.setIndex(ix);g.computeVertexNormals();g.computeBoundingSphere();dicht(g);
    const q=new T.Mesh(g,m),b=g.boundingSphere;q.receiveShadow=true;q.castShadow=shadow;if(m.userData.zuerst)q.renderOrder=-1;else if(rows===face_)q.renderOrder=-1;S.add(q);watch(q,b.center.x,b.center.z,b.radius,max)}};
 /* Beläge entstehen Bildpunkt für Bildpunkt: ruhige große Flächen, nur ein Hauch Korn, denn hartes Korn flimmert in Fahrt. Sie würfeln mit eigenem Zufall.
    weiter: überspringt so viele Würfe des gemeinsamen Zufalls, wie die früheren Texturen verbraucht haben, sonst stünden Bäume und Häuser woanders */
@@ -1970,7 +1972,7 @@ const asphalt=s=>{Object.assign(s.uniforms,{kT:{value:self.kaustikT?.(T)},fein:f
  float c=floor(m.y/16.),h=h2(vec2(c,7.)),e=h2(vec2(c,19.)),o=h2(vec2(c,31.));vec2 q=vec2(m.x-(h<.5?.75:4.45),m.y-c*16.);
  if(e<.2){vec2 a=vec2(o*1.1,2.+o*4.),b=a+vec2(1.1+o*.6,2.5+h*6.);vec2 d=min(q-a,b-q);float i=min(d.x,d.y);k*=mix(1.,mix(1.,.8+.16*o,smoothstep(-w,w,i))*(1.-.2*smoothstep(.05+w,.0,abs(i))),far);}
  else if(e<.48){float x=1.4+o+.35*sin(q.y*.7+h*9.)+.4*(vn(vec2(q.y*2.2,c))-.5),t=smoothstep(1.,3.,q.y)*smoothstep(14.5,12.,q.y);k*=1.-.32*far*t*smoothstep(.035+px.x,.0,abs(q.x-x));}
- diffuseColor.rgb*=k;}`)};
+ diffuseColor.rgb*=k;}`);PILOT.asphalt(s)};
 /* Kopfsteinpflaster, wo eine Straße pflaster:[[von, bis], ...] hat, in Anteilen ihrer Länge. Runde Steine in versetzten Reihen, die Mitte der Straße leicht heller */
 const steinig=(r,i)=>{const w=r.whole||r,f=(i+(r.first||0))/w.N;return w.pflaster.some(([a,b])=>f>=a&&f<b)};let steinM=null;
 const stein=k=>{const t=steinM??={b:[],t:tex(paint(512,512,(g,w,h)=>{g.fillStyle='#4b4740';g.fillRect(0,0,w,h);const R=16,hoch=h/R;
@@ -2307,7 +2309,7 @@ const kontaktM=new T.MeshBasicMaterial({color:0,transparent:true,depthWrite:fals
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 mass;varying vec4 vM;varying vec2 vP;').replace('#include <begin_vertex>','vM=mass;vP=position.xz*(mass.xy+mass.z);vec3 transformed=vec3(vP.x,0.,vP.y);');
  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vM;varying vec2 vP;').replace('#include <color_fragment>','{float a=1.-min(length(max(abs(vP)-vM.xy,0.))/vM.z,1.);diffuseColor.a*=a*a*(3.-2.*a)*vM.w;}')};kontaktM.customProgramCacheKey=()=>'kontakt';
 const kontakt=new T.InstancedMesh(kontaktG,kontaktM,KON);kontakt.frustumCulled=false;kontakt.count=0;S.add(ruht(kontakt));
-const kontakte=e=>{const W=Fein.detail>1?70:46,r=W*.85-6,A=kontaktA.array,q0=new T.Quaternion(),q1=new T.Quaternion(),nn=new V3(),auf=new V3(0,1,0),st=sun.castShadow?.55:.62;let n=0;kontaktG.attributes.weit.array[0]=W;kontaktG.attributes.weit.needsUpdate=true;
+const kontakte=e=>{const W=Fein.detail>1?70:46,r=W*.85-6,A=kontaktA.array,q0=new T.Quaternion(),q1=new T.Quaternion(),nn=new V3(),auf=new V3(0,1,0),st=(sun.castShadow?.55:.62)*PILOT.kontakt();let n=0;kontaktG.attributes.weit.array[0]=W;kontaktG.attributes.weit.needsUpdate=true;
  const leg=(M,o,hx,hz,lo,aus)=>{const x=M[o+12],z=M[o+14],dx=x-e.x,dz=z-e.z;if(n>=KON||dx*dx+dz*dz>r*r)return;const g=ground(x,z),k=Math.hypot(M[o],M[o+1],M[o+2]),b=M[o+13]+lo*k,frei=b-g; // steht es über dem Gelände, ist dort ein Gehweg oder ein Platz, und der ist eben
   if(frei>1.2||Math.max(b,g)<.3)return;if(frei>.02)nn.copy(auf);else nn.set(ground(x-.6,z)-ground(x+.6,z),1.2,ground(x,z-.6)-ground(x,z+.6)).normalize();
   q0.setFromUnitVectors(auf,nn).multiply(q1.setFromAxisAngle(auf,Math.atan2(-M[o+2],M[o])));O.position.set(x,Math.max(b,g)+.04,z);O.quaternion.copy(q0);O.scale.setScalar(1);O.updateMatrix();kontakt.setMatrixAt(n,O.matrix);
@@ -3172,7 +3174,7 @@ const flakes=(()=>{const n=3600,p=new Float32Array(n*3);for(let i=0;i<n*3;i++)p[
   fragmentShader:'uniform vec3 c;varying float a;void main(){float r=length(gl_PointCoord-.5);float o=a*smoothstep(.5,.12,r)*.9;if(o<.02)discard;gl_FragColor=vec4(c,o);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'});
  const l=new T.Points(g,m);l.frustumCulled=false;l.visible=false;S.add(l);return l})();
 /* dach: unter Wasser und in der Glasröhre ist es trocken, egal wie das Wetter darüber ist. fallend: was hier wirklich an Regen und Schnee ankommt */
-let dach=0,strasseNass=-1;const fallend=()=>drops*(1-dach),strasseTrocknen=()=>{const n=(airNow?.wet||0)*(1-dach);if(Math.abs(n-strasseNass)<.004)return;strasseNass=n;for(const m of tar){m.roughness=mix(.86,.3,n);m.color.setScalar(mix(1,.55,n));m.envMapIntensity=mix(.45,1.1,n)}};
+let dach=0,strasseNass=-1;const fallend=()=>drops*(1-dach),strasseTrocknen=()=>{const n=(airNow?.wet||0)*(1-dach);if(Math.abs(n-strasseNass)<.004)return;strasseNass=n;for(const m of tar){m.roughness=mix(.86,.3,n);m.color.setScalar(mix(1,.55,n));m.envMapIntensity=mix(.45,1.1,n)}PILOT.uniforms.v3W.value=n};
 let snowNow=0;const snowfall=e=>{strasseTrocknen();const oben=snowy(e.x,e.z,e.y)*(1-dach),falls=(airNow?.snow||0)*fallend();snowNow=Math.max(oben,airNow?.snow||0);const k=Math.max(falls,oben*(airNow?.cover<.2?1:airNow?.grey>.4?.6:airNow?.grey>.2?.3:.12)),u=flakes.material.uniforms;flakes.visible=k>.02;u.k.value=k;u.px.value=R.domElement.height*1.2; // oben schneit es fast immer ein wenig, bei Regen kräftig. snowNow: so viel vom Niederschlag ist Schnee
  rain.visible=fallend()>.02&&snowNow<.98;rain.material.uniforms.k.value=fallend()*(1-snowNow)};
 const tar=new Set();S.traverse(q=>{if(q.isMesh&&q.material.map===roadT)tar.add(q.material)});
@@ -3190,18 +3192,19 @@ for(const l of Object.values(LANDS).flat()){const d=l.natur.dunst,c=new T.Color(
 const wHier=[0,0,0,0,0,0,0,0,0],wZiel=wHier.slice(),wasser=()=>{U.flach.value.fromArray(wHier);U.tief.value.fromArray(wHier,3);U.wellen.value=wHier[6];U.schaum.value=wHier[7];U.spiegel.value=wHier[8]};
 const toenen=()=>{const l=(roh.r*.3+roh.g*.55+roh.b*.15)*luftKraft,k=1-luftHier[3]*luftKraft;klar.setRGB(roh.r*k+luftHier[0]*l,roh.g*k+luftHier[1]*l,roh.b*k+luftHier[2]*l)};
 /* Beim Fahren wechselt die Luft über etwa eine halbe Minute, nach einem Sprung sofort. Der Himmel bekommt seinen neuen Horizont in Streifen, aber erst, wenn der Unterschied sichtbar würde */
-const luftzug=(dt,e)=>{if((luftT+=dt)>.5){luftT=0;const weg=Math.hypot(e.x-luftX,e.z-luftZ)>400;luftX=e.x;luftZ=e.z;luftZiel.fill(0);wZiel.fill(0);for(const[l,w]of lands(e.x,e.z)){for(let i=0;i<5;i++)luftZiel[i]+=l.luft[i]*w;for(let i=0;i<9;i++)wZiel[i]+=l.wasser[i]*w}
-  if(weg){wHier.splice(0,9,...wZiel);wasser();for(let i=0;i<5;i++)luftHier[i]=luftZiel[i];toenen();if(!tief){HAZE.copy(klar);S.fog.color.copy(HAZE);paintSky(false)}gemalt.copy(klar);return luften(airFog[1])}}
+let v3Bild=0;const v3Bahnen=PILOT.an?PILOT.strahlen({S,SUN,U,baum:treesAt,ground,away}):()=>{},luftzug=(dt,e)=>{v3Bahnen(e,Fein.detail);if((luftT+=dt)>.5){luftT=0;const weg=Math.hypot(e.x-luftX,e.z-luftZ)>400;luftX=e.x;luftZ=e.z;luftZiel.fill(0);wZiel.fill(0);for(const[l,w]of lands(e.x,e.z)){for(let i=0;i<5;i++)luftZiel[i]+=l.luft[i]*w;for(let i=0;i<9;i++)wZiel[i]+=l.wasser[i]*w}
+  if(weg){wHier.splice(0,9,...wZiel);wasser();for(let i=0;i<5;i++)luftHier[i]=luftZiel[i];if(PILOT.folge(dt,e,true)&&airNow){light(TIMES[timeNow],airNow);shadowBox();return}toenen();if(!tief){HAZE.copy(klar);S.fog.color.copy(HAZE);paintSky(false)}gemalt.copy(klar);return luften(airFog[1])}}
+ if(PILOT.folge(dt,e,false)&&airNow&&!tief){v3Bild++;light(TIMES[timeNow],airNow,v3Bild%12===0,paintSky.offen?null:true);shadowBox()} // beim Hineinfahren in eine Pilotlandschaft wandert das Licht in kleinen Schritten mit
  const k=1-Math.exp(-dt/9);for(let i=0;i<9;i++)wHier[i]+=(wZiel[i]-wHier[i])*k;wasser();
  let d=0;for(let i=0;i<5;i++){const q=luftZiel[i]-luftHier[i];d=Math.max(d,Math.abs(q));luftHier[i]+=q*k}if(d<.002)return;
  toenen();if(tief)return;HAZE.copy(klar);S.fog.color.copy(HAZE);luften(airFog[1]); // unter Wasser macht das tauchen
  const h=clock_.value;if(!paintSky.offen&&Math.abs(h-gemaltT)>1.2&&Math.max(Math.abs(klar.r-gemalt.r),Math.abs(klar.g-gemalt.g),Math.abs(klar.b-gemalt.b))>.012*(klar.r+klar.g+klar.b)/(Fein.detail>1?3:2)){gemaltT=h;gemalt.copy(klar);paintSky.sanft(false)}};
 /* Schreibt LUFT neu. b: Sichtweite des Wetters, nicht der Einstellung, damit die Mitteldistanz auf allen Grafikstufen gleich aussieht. Nebel und Schnee sind schon dicht, da kommt kaum etwas dazu. Nachts ist der Dunst dünner, sonst schluckt er die Lichter der Stadt */
-const luften=b=>{const klar_=(1-U.dunst.value)*(1-U.murk.value),g=U.glow.value;LUFT[0]=HAZE.r;LUFT[1]=HAZE.g;LUFT[2]=HAZE.b;LUFT[3]=.72*smooth(b,300,3000)*(1-tief)*mix(.4,1,clamp(U.day.value.r*3,0,1))*(1+(luftHier[4]-1)*.35);LUFT[4]=g.r*klar_;LUFT[5]=g.g*klar_;LUFT[6]=g.b*klar_;LUFT[7]=5/b*luftHier[4];LUFT[8]=tief?0:SUN.x;LUFT[9]=tief?1:SUN.y;LUFT[10]=tief?0:SUN.z;LUFT[11]=1-smooth(tief,0,.35)};
+const luften=b=>{const klar_=(1-U.dunst.value)*(1-U.murk.value),g=U.glow.value;LUFT[0]=HAZE.r;LUFT[1]=HAZE.g;LUFT[2]=HAZE.b;LUFT[3]=.72*smooth(b,300,3000)*(1-tief)*mix(.4,1,clamp(U.day.value.r*3,0,1))*(1+(luftHier[4]-1)*.35);LUFT[4]=g.r*klar_;LUFT[5]=g.g*klar_;LUFT[6]=g.b*klar_;LUFT[7]=5/b*luftHier[4];LUFT[8]=tief?0:SUN.x;LUFT[9]=tief?1:SUN.y;LUFT[10]=tief?0:SUN.z;LUFT[11]=1-smooth(tief,0,.35);PILOT.luft(LUFT)};
 poolM.defines={STRAHLT:1};
 let airFog=[140,4300];const fern=()=>{const[a,b]=airFog,W=Fein.weite,f=S.fog;f.far=sicht=Math.min(b,W);f.near=W<b?Math.max(a,W*.3):a;U.fog.value.set(f.near,f.far);U.dunst.value=clamp((3300-sicht)/1500,0,1);luften(b)};
 const light=(t,w,mirror=true,sanft=false)=>{ // überträgt Tageszeit t und Wetter w auf Licht, Himmel, Meer und Materialien
- if(Fein.detail&&t===TIMES.tag)t=blendOf(t,{...t,...TAGLICHT},Math.min(1,w.sun));
+ if(Fein.detail&&t===TIMES.tag)t=blendOf(t,{...t,...TAGLICHT},Math.min(1,w.sun));[t,w]=PILOT.licht(timeNow,t,w,Fein.detail);
  const grey=c=>{const l=lum(c)*w.dim;return c.map(v=>mix(v,l*1.02,w.grey)*mix(1,w.dim,.5))},set=(u,c)=>u.value.setRGB(...c),haze=grey(t.haze);if(t.stars)for(let i=0;i<3;i++)haze[i]+=.02*w.murk; // Regen und Nebel bleiben nachts etwas heller, sonst sieht man nichts
  const heiss=heat=w.heat*(1-t.night);if(heiss){const k=[1.24,1.05,.74];for(let i=0;i<3;i++)haze[i]*=mix(1,k[i],heiss)} // Hitze: Der Dunst wird gelblich, der Himmel blasser, das Licht greller
  const blass=c=>c.map((v,i)=>mix(v,haze[i],.3*heiss));
@@ -3210,7 +3213,7 @@ const light=(t,w,mirror=true,sanft=false)=>{ // überträgt Tageszeit t und Wett
  set(U.mid,blass(grey(t.mid)));set(U.zen,blass(grey(t.zen)));set(U.lit,grey(t.lit).map(v=>v*mix(1,.62,w.grey)));set(U.dark,grey(t.dark));set(U.far,grey(t.far));set(U.glow,t.glow.map(v=>v*w.sun));set(U.ray,t.ray.map(v=>v*w.sun*Math.min(1,t.power/3)));set(U.day,t.day.map(v=>v*mix(1,w.dim,.7)));
  U.cover.value=w.cover;U.murk.value=w.murk;U.regen.value=w.rain*(1-w.snow);U.wind.value=1+.25*w.grey+.4*U.regen.value-.55*w.murk*(1-w.rain); // Nebel liegt still, Regen raut auf
  luften(w.fog[1]);U.disc.value=t.disc*Math.max(0,w.sun*1.2-.2);U.stars.value=t.stars*Math.max(0,1-w.grey*1.6);U.mond.value=t.stars*clamp(w.sun*1.2-.2,0,1);sky.sterne.visible=U.stars.value>.01;
- sun.color.setRGB(...t.ray);strahl.copy(sun.color);sun.intensity=t.power*w.sun;sun.sky.color.setRGB(...mix3(t.sky,w.grey*.7));sun.sky.groundColor.setRGB(...t.soil);himmel=sun.sky.intensity=t.fill*w.fill;R.toneMappingExposure=t.expo*(1+.16*heiss);
+ sun.color.setRGB(...t.ray);strahl.copy(sun.color);sun.intensity=t.power*w.sun;sun.sky.color.setRGB(...mix3(t.sky,w.grey*.7));sun.sky.groundColor.setRGB(...t.soil);himmel=sun.sky.intensity=t.fill*w.fill;R.toneMappingExposure=PILOT.belichtung(t.expo*(1+.16*heiss));
  // Die Bilder der fernen Bäume sind bei Mittagslicht gemalt und werden passend abgetönt
  const D=TIMES.tag,li=(q,s,f)=>q.ray.map((v,i)=>v*q.power*s*.45+q.sky[i]*q.fill*f*.55),base=li(D,1,1),here=li(t,w.sun,w.fill);for(const k in farM)farM[k].color.setRGB(...here.map((v,i)=>v/base[i]));
  const n=nightNow=Math.max(t.night,w.dim<.6?.3:0);for(const m of glowM)m.emissiveIntensity=n*.95;bulbM.visible=poolM.visible=n>.2;poolM.opacity=.42*n;lampM.emissiveIntensity=.7+n*4;beamM.visible=n>.2;tailM.visible=n>.2;finest?.night(n);
@@ -3218,7 +3221,7 @@ const light=(t,w,mirror=true,sanft=false)=>{ // überträgt Tageszeit t und Wett
  if(t.night>.2&&!lamp.parent)S.add(lamp,lamp.target);if(t.night<=.2&&lamp.parent)S.remove(lamp,lamp.target);lamp.intensity=95*n;
  for(const{q}of smoke)q.material.color.set(0xb9b2ae).multiplyScalar(Math.max(.04,lum(t.day)*w.dim));
  drops=w.rain;rain.material.uniforms.c.value.setRGB(...haze).multiplyScalar(1.25).addScalar(.03);flakes.material.uniforms.c.value.setRGB(...t.day).multiplyScalar(mix(1,w.dim,.6)*1.1).addScalar(.03);
- sanft?paintSky.sanft(mirror):paintSky(mirror)};
+ sanft?paintSky.sanft(mirror):sanft===false&&paintSky(mirror)};
 /* Ab Grafikstufe Niedrig kommt auf Häusern, Straße und Rädern zum Himmelslicht die Himmelsspiegelung dazu: an sonnigen Tagen deshalb weniger und wärmeres Fülllicht, dafür etwas mehr Sonne.
    Je weniger Sonne das Wetter lässt, desto weniger davon, Boden und Laub spiegeln nicht und würden bei Regen absaufen. Minimal behält die Werte aus TIMES */
 const TAGLICHT={fill:1.3,sky:[.60,.74,.95],power:3.8};
@@ -3331,7 +3334,7 @@ const gitter=(A,W,u,v,s)=>{const a=Math.floor(u/s)*s,b=Math.floor(v/s)*s,n=b*W+a
 /* Pro Bild: Wind, Bäume, Gras. Ist das Gerät zu langsam, wird die Grafik stufenweise einfacher */
 /* Die Schattenkarte liegt vor der Kamera statt um den Fahrer, so reicht sie bei gleicher Größe doppelt so weit voraus. */
 let shadeR=0,shadeOn=0;const _sx=new V3(),_sy=new V3();
-const shadowBox=()=>{const q=sun.shadow;[shadeR,shadeOn,q.radius]=SICHT.schatten[level>3?2:level>1?1:0];Object.assign(q.camera,{left:-shadeR,right:shadeR,top:shadeR,bottom:-shadeR});q.normalBias=.05;q.camera.updateProjectionMatrix()};
+const shadowBox=()=>{const q=sun.shadow;[shadeR,shadeOn,q.radius]=PILOT.schatten(SICHT.schatten[level>3?2:level>1?1:0],level);Object.assign(q.camera,{left:-shadeR,right:shadeR,top:shadeR,bottom:-shadeR});q.normalBias=.05;q.camera.updateProjectionMatrix()};
 const shine=p=>{const c=sun.target.position;C.getWorldDirection(c).setY(0).normalize().multiplyScalar(shadeOn).add(eye);c.y=p.y;
   _sx.crossVectors(UP,SUN).normalize();_sy.crossVectors(SUN,_sx);const t=2*shadeR/sun.shadow.mapSize.x;for(const a of[_sx,_sy]){const k=c.dot(a);c.addScaledVector(a,Math.round(k/t)*t-k)} // in ganzen Bildpunkten der Karte weiterrücken, sonst flimmern die Ränder
  sun.position.copy(c).addScaledVector(SUN,120)};
