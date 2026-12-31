@@ -71,9 +71,9 @@ vec3 stFels(vec3 w,vec3 n,vec3 dx,vec3 dy,float fein,float dist,out vec3 bump){v
   float nb=fein>.5?1.-smoothstep(45.,110.,dist):0.;
   if(nb>0.){float h2=h+sin(p.x*.47+p.z*.39)*.45;B=vec4(0.);if(wx>.001)B+=wx*stBank(p.z+dw*1.3,h2,vec2(1.5,1.7),fw);if(wx<.999)B+=(1.-wx)*stBank(p.x+dw*1.3+57.,h2,vec2(1.5,1.7),fw);B=mix(vec4(1.,0.,0.,0.),B,nb);}
   l=mix(l,.30+(l-.30)*.6,fest*.55); // die gezogene Zeichnung tritt hinter die Formen zurück
-  muster=mix(1.,A.x*mix(1.,B.x,.75)*1.04,fest*(1.-.55*smoothstep(90.,350.,dist)));
+  muster=mix(1.,A.x*mix(1.,B.x,.75)*1.04,fest*(1.-.78*smoothstep(70.,260.,dist)));
   vec3 tang=wx>.5?vec3(0.,0.,1.):vec3(1.,0.,0.);
-  bump=bump*.7+fest*(1.-.5*smoothstep(90.,350.,dist))*(tang*(A.y*.55+B.y*.3)+vec3(0.,A.z*.65+B.z*.35,0.));
+  bump=bump*.7+fest*(1.-.75*smoothstep(70.,260.,dist))*(tang*(A.y*.55+B.y*.3)+vec3(0.,A.z*.65+B.z*.35,0.));
   sims=fest*(1.-.6*smoothstep(90.,350.,dist))*smoothstep(.8,.95,fract(h/5.6))*smoothstep(.34,.55,dot(g,vec3(.33))+(dot(f,vec3(.33))-.25)*.6);}
  // Kalk: helles Grau, in den Fugen kühl, stellenweise ockrig
  l=pow(clamp(l*2.7,0.,1.5),1.35);
@@ -230,12 +230,12 @@ const start=o=>{const{S,ground,away,frei,snowy,snowU,GL,Fein,feinU}=o;bereit=tru
   for(let j=0;j<n;j++){for(let i=0;i<n;i++){const X=ci*n+i,Z=cj*n+j,r=k=>h2(X,Z,k+200),x=ci*G+(i+r(1))*G/n,z=cj*G+(j+r(2))*G/n,w=away(x,z);if(w<4.55)continue;
     const fleck=vn(x/7,z/7,25)*.65+vn(x/2.4,z/2.4,26)*.35,rand=glatt(w,4.6,7.5);if(r(3)>.25+fleck*1.1&&rand>.5||anteil(x,z)<r(4))continue;
     const y=ground(x,z),[,,s]=neigung(x,z,1.2);if(s>.82||snowy(x,z,y)>.2+r(5)*.3)continue;
-    const insel=vn(x/11,z/11,27),blume=insel>.6&&r(6)<(insel-.6)*4&&w>5.2;
-    if(blume){const l=blumen[(vn(x/23,z/23,28)*7+r(7)*.7|0)%4],c=l[r(8)*l.length|0],h=(.34+r(9)*.34);L.push(satz('kraut',x,y-.03,z,r(10)*6.3,h*1.15,h,h*1.15,0,0,1,{feld:c}))}
+    const insel=vn(x/11,z/11,27),blume=insel>.62&&r(6)<(insel-.62)*3.6&&w>5.2;
+    if(blume){const l=blumen[(vn(x/23,z/23,28)*7+r(7)*.7|0)%4],c=l[r(8)*l.length|0],h=(.34+r(9)*.34);L.push(satz('kraut',x,y-.03,z,r(10)*6.3,h*1.15,h,h*1.15,0,0,1,{feld:c.uv}))}
     const l=alpin,c=l[r(12)*l.length|0],h=mix(.12,.2+fleck*fleck*.34,rand)*(.8+r(13)*.5),b=h*c.m[0]/c.m[1]*1.15;
     L.push(satz('gras',x,y-.04,z,r(14)*6.3,Math.max(b,.3),h,Math.max(b,.3),0,0,.85+r(15)*.3,{feld:c.uv}));
     if(r(19)<.011&&w>6.4){const bk=.3+r(20)*r(20);for(let q=0;q<(r(21)<.4?3:1);q++)L.push(satz('brocken1f',x+q*bk*.9,y-bk*.3,z+(q&1)*bk,r(23+q)*6.3,bk*(1.2-q*.3),bk*(.8-q*.15),bk,(r(24)-.5)*.3,0,1.2))} // helle Steine
-    if(r(16)<.012&&w>6){const c2=busch[r(17)*busch.length|0];L.push(satz('kraut',x+.3,y-.04,z+.2,r(18)*6.3,.8,.55,.8,0,0,1,{feld:c2}))}
+    if(r(16)<.012&&w>6){const c2=busch[r(17)*busch.length|0];L.push(satz('kraut',x+.3,y-.04,z+.2,r(18)*6.3,.8,.55,.8,0,0,1,{feld:c2.uv}))}
    }yield}
   return L};
 
