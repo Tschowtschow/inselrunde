@@ -224,7 +224,8 @@ const start=o=>{const{S,ground,away,frei,snowy,snowU,GL,Fein,feinU}=o;if(!self.P
     if(s>.6&&wand>(w<40?.22:.3)&&(ground(x+ux*14,z+uz*14)-ground(x-ux*5,z-uz*5))/19>.5){const oben=(ground(x+ux*16,z+uz*16)-y)/16,krone=oben<s*.55;if(oben<0&&s<.9)continue; // Kante: dort größer und höher, damit die Silhouette bricht
       const f=w<24&&r(4)<.4?'fuss':WAENDE[r(20)*3|0];let k=.65+r(5)*r(5)*.65+(krone?.1:0)+(wand-.4)*.5;k=Math.min(k,(w-5.6)/5.2,1.55);if(k<.42)continue;
       const lehne=(1.5708-Math.atan(s))*.6;if(!frei(x,z,k*3))continue;
-      L.push(satz(f,x,y-k*(krone?.8:1.8),z,dreh+(r(6)-.5)*.4,k*1.05,k*(.85+r(7)*.45),k*(.9+r(8)*.25),-lehne*(.8+r(9)*.4),(r(10)-.5)*.1-.08,.9+r(11)*.2));
+      const ende=Math.min(ground(x-uz*k*8,z+ux*k*8),ground(x+uz*k*8,z-ux*k*8)),ab_=Math.max(0,y-ende-1.5*k);if(ab_>5*k)continue; // die Enden sind offen: fällt der Hang dort weg, tiefer setzen oder weglassen
+      L.push(satz(f,x,y-k*(krone?.8:1.8)-ab_,z,dreh+(r(6)-.5)*.4,k*1.05,k*(.85+r(7)*.45),k*(.9+r(8)*.25),-lehne*(.8+r(9)*.4),(r(10)-.5)*.1-.08,.9+r(11)*.2));
       for(let q=0;q<3;q++){const d=(r(100+q)-.5)*15,h=(r(110+q)-.35)*13,bx=x-uz*d+ux*h/Math.max(s,.7),bz=z+ux*d+uz*h/Math.max(s,.7),bk=.8+r(120+q)*r(120+q)*2,bw=away(bx,bz);if(bw<6.8+bk*1.1||!frei(bx,bz,bk*1.5))continue;const[,,bs]=neigung(bx,bz,3);if(bs<.5)continue;const tf=Math.min(bs,2.2);
         L.push(satz(BROCKEN[r(130+q)*3|0],bx+ux*bk*.45,ground(bx,bz)-bk*(.45+.4*tf),bz+uz*bk*.45,dreh+(r(140+q)-.5)*.9,bk*1.25,bk*(.8+r(150+q)*.7),bk*.9,-.25-r(160+q)*.3,(r(170+q)-.5)*.5-.15,.88+r(180+q)*.25))}
       if(w<34){let t=2,fx=x,fz=z;while(t<=24){fx=x-ux*t;fz=z-uz*t;if(away(fx,fz)<7.6||neigung(fx,fz,2)[2]<.5)break;t+=2.5} // Geröll, wo die Wand aufsetzt
@@ -303,9 +304,11 @@ const start=o=>{const{S,ground,away,frei,snowy,snowU,GL,Fein,feinU}=o;if(!self.P
   const tafeln=[];let mauern=0;
   for(const p of R){if(tafeln.length>=24||!weit_(tafeln,p.x,p.z,70))continue;const um=(nah.get(Math.floor(p.x/64)+','+Math.floor(p.z/64))||[]).find(q=>p.nx*q.nx+p.nz*q.nz<-.55&&Math.hypot(q.x-p.x,q.z-p.z)<55&&Math.abs(q.y-p.y)<9);if(!um)continue;
    const aus=Math.sign((p.x-um.x)*p.nx+(p.z-um.z)*p.nz)||1,x=p.x+p.nx*6.3*aus,z=p.z+p.nz*6.3*aus;if(away(x,z)<5.4||Math.abs(hoeh(x,z)-p.y)>2.5)continue;tafeln.push(p);stell('tafel',x,hoeh(x,z)-.03,z,Math.atan2(p.nz,-p.nx));}
-  const gesetzt=[];for(const p of R){if(mauern>=90)break;if(!tafeln.some(t=>Math.hypot(t.x-p.x,t.z-p.z)<45))continue;
-   for(const s of[1,-1]){const x=p.x+p.nx*6.2*s,z=p.z+p.nz*6.2*s,y=hoeh(x,z),berg=hoeh(p.x+p.nx*13*s,p.z+p.nz*13*s)-p.y;if(berg<2.2||y<p.y-.4||y>p.y+2.2||away(x,z)<5.6||!weit_(gesetzt,x,z,3.9))continue;
-    const ende=!weit_(gesetzt,x,z,5.2)?false:true;gesetzt.push({x,z});mauern++;stell(ende?'mauerende':'mauer',x,Math.min(y,p.y+.5),z,Math.atan2(-p.nx*s,-p.nz*s))}}
+  /* Nur durchgehende Stücke ab 16 m, einzelne Blöcke sehen wie verloren aus */
+  for(const s of[1,-1]){let kette=[];const fertig=()=>{if(kette.length>=4&&mauern<90){mauern+=kette.length;kette.forEach((m,k)=>stell(k&&k<kette.length-1?'mauer':'mauerende',...m))}kette=[]};
+   for(const p of R){const x=p.x+p.nx*6.2*s,z=p.z+p.nz*6.2*s,l=kette.at(-1),d=l?Math.hypot(x-l[0],z-l[2]):0;if(l&&d<3.8)continue;if(d>9)fertig();
+    if(!tafeln.some(t=>Math.hypot(t.x-p.x,t.z-p.z)<50)){fertig();continue}const y=hoeh(x,z),berg=hoeh(p.x+p.nx*13*s,p.z+p.nz*13*s)-p.y;if(berg<2.4||y<p.y-.4||y>p.y+2.2||away(x,z)<5.6){fertig();continue}
+    kette.push([x,Math.min(y,p.y+.5),z,Math.atan2(-p.nx*s,-p.nz*s)])}fertig()}
   /* Am Wegrand: Steinmännchen, Bank mit Wegmarke, Wegweiser */
   const orte=[];for(let i=3;i<R.length&&orte.length<24;i+=11){const p=R[i];if(!weit_(orte,p.x,p.z,420))continue;const o=sucht(p,[7.5,9,11],1.3,.3,3);if(!o)continue;orte.push(o);nimm(o.x,o.z,2);const w=orte.length%3;
    if(w===0){stell('cairn',o.x,o.y-.05,o.z,i,1.25);stell('cairn',o.x+1.4,hoeh(o.x+1.4,o.z+.6)-.05,o.z+.6,i*2,.75)}else if(w===1){stell('bankstein',o.x,o.y,o.z,o.dreh);stell('bankholz',o.x,o.y,o.z,o.dreh);const x=o.x+Math.cos(o.dreh)*1.6,z=o.z-Math.sin(o.dreh)*1.6;stell('marke',x,hoeh(x,z),z,o.dreh)}else stell('wegweiser',o.x,o.y-.03,o.z,o.dreh+1.6)}
@@ -315,7 +318,7 @@ const start=o=>{const{S,ground,away,frei,snowy,snowU,GL,Fein,feinU}=o;if(!self.P
     for(let q=0;q<2;q++){const a=x-p.nz*q*5*(i&1?1:-1),b=z+p.nx*q*5*(i&1?1:-1),k=1.25-q*.4;if(away(a,b)>5.6+k*3)stell('geroell'+'abc'[(i+q)%3],a,hoeh(a,b)-.08,b,Math.atan2(-p.nx*s,-p.nz*s),k,3)}break}}
   /* Schneefelder in Mulden unterhalb der Schneegrenze, Gämsen auf steilen Hängen */
   const felder=[],gams=[];for(let i=2;i<R.length;i+=3){const p=R[i];if(p.y<pass.y*.55)continue;const r=k=>h2(i,k,91),d=(14+r(1)*70)*(r(2)<.5?-1:1),x=p.x+p.nx*d,z=p.z+p.nz*d,y=hoeh(x,z),w=away(x,z),sn=snowy(x,z,y);
-   if(felder.length<70&&sn<.35&&w>12&&weit_(felder,x,z,45)&&(hoeh(x+7,z)+hoeh(x-7,z)+hoeh(x,z+7)+hoeh(x,z-7))/4-y>.25&&eben(x,z,6,.45)){const f=r(3)<.4?'schneea':r(3)<.75?'schneeb':'schneec';if(w>(f==='schneec'?15:11)&&frei(x,z,4)){felder.push({x,z});stell(f,x,y+.06,z,r(4)*6.3,1,5)}}
+   if(felder.length<70&&sn>.04&&sn<.35&&w>12&&weit_(felder,x,z,45)&&(hoeh(x+7,z)+hoeh(x-7,z)+hoeh(x,z+7)+hoeh(x,z-7))/4-y>.25&&eben(x,z,6,.45)){const f=r(3)<.4?'schneea':r(3)<.75?'schneeb':'schneec';if(w>(f==='schneec'?15:11)&&frei(x,z,4)){felder.push({x,z});stell(f,x,y+.06,z,r(4)*6.3,1,5)}}
    if(gams.length<7&&w>16&&w<60&&y>p.y+4&&weit_(gams,x,z,600)&&!eben(x,z,3,.3)&&eben(x,z,3,.8)&&frei(x,z,2)){gams.push({x,z});stell('gams',x,y-.08,z,Math.atan2(p.x-x,p.z-z)+(r(5)-.5)*2)}}
   /* Felstürme als Landmarken: auf Kuppen abseits der Straße */
   const tuerme=[];for(let i=20;i<R.length&&tuerme.length<5;i+=29){const p=R[i];if(!weit_(tuerme,p.x,p.z,900))continue;let best=null,b=8;for(let d=170;d<=330;d+=40)for(const s of[1,-1]){const x=p.x+p.nx*d*s,z=p.z+p.nz*d*s;if(anteil(x,z)<.8||away(x,z)<130)continue;const y=hoeh(x,z),v=y-(hoeh(x+60,z)+hoeh(x-60,z)+hoeh(x,z+60)+hoeh(x,z-60))/4;if(v>b&&y>p.y+10){b=v;best={x,y,z}}}
