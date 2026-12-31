@@ -247,13 +247,14 @@ const start=o=>{const{S,ground,away,frei,snowy,snowU,GL,Fein,feinU}=o;bereit=tru
    if(b)return{L,k:b[0]+','+b[1],i:b[0],j:b[1],d:m,g:L.bau(...b)}}return null};
  const schreibe=(s,t,farbe)=>{if(!s||s.n>=s.max)return;const o=s.n++;s.I.instanceMatrix.array.set(t.m,o*16);const F=s.I.instanceColor.array;F[o*3]=farbe[0];F[o*3+1]=farbe[1];F[o*3+2]=farbe[2];if(s.feld)s.I.geometry.attributes.feld.array.set(t.feld,o*4)};
  const knapp={wand:[8,45],brocken:[20,60],latsche:[90]};
- const fuelle=e=>{const eng=snowy(e.x,e.z,ground(e.x,e.z))>.4;for(const n in sorten){const o=sorten[n],k=knapp[n.replace(/\d[nf]$/,'')];o.n=0;o.voll??=o.max;o.max=eng&&k?Math.min(o.voll,k[n.endsWith('f')?1:0]):o.voll}const det=Fein.detail,[rocks,busch,gras]=lagen;
+ const fuelle=e=>{const teil=[.12,.22,.3,.7,1][Fein.detail],karten=[.2,.35,.45,.8,1][Fein.detail],eng=snowy(e.x,e.z,ground(e.x,e.z))>.4;for(const n in sorten){const o=sorten[n],k=knapp[n.replace(/\d[nf]$/,'')];o.n=0;o.voll??=o.max;const w=Math.ceil(o.voll*(k?teil:n==='gras'||n==='kraut'?karten:1));o.max=eng&&k?Math.min(w,k[n.endsWith('f')?1:0]):w} /* kleine Stufen: die nächsten Plätze genügen */
+  const det=Fein.detail,[rocks,busch,gras]=lagen;
   for(const L of[rocks,busch,gras]){const w=L.weit();const nach=[];for(const[k,z]of L.Z){const d=abstand(L,z.i,z.j,e);if(d>w+120)L.Z.delete(k);else if(d<=w)nach.push([Math.hypot((z.i+.5)*L.G-e.x,(z.j+.5)*L.G-e.z),z])}
    nach.sort((a,b)=>a[0]-b[0]);for(const[,z]of nach){for(const t of z.l){const q=Math.hypot(t.x-e.x,t.z-e.z);
-     if(L===rocks){if(q>w||q>90&&t.gr<.75||q>150&&t.gr<.9||q>330&&t.gr<1.7)continue;const nah=q<[40,60,90,140,170][det];schreibe(sorten[t.f+(nah?'n':'f')],t,[t.c,t.c,t.c])}
+     if(L===rocks){if(q>w||q>90&&t.gr<.75||q>150&&t.gr<.9||q>330&&t.gr<1.7)continue;const nah=q<[0,25,40,140,170][det];schreibe(sorten[t.f+(nah?'n':'f')],t,[t.c,t.c,t.c])}
      else if(q<w){const c=t.c,f=t.f==='gras'?[c*.74,c*.9,c*.6]:t.f==='latsche'?[c*.55,c*.76,c*.54]:t.f==='kraut'?[1,1,1]:[c,c,c];
       if(t.f!=='latsche'&&q>w*(.6+.4*h2(t.x*8|0,t.z*8|0,7)))continue;schreibe(sorten[t.f],t,f)}}}}
-  for(const t of planken.values()){const q=Math.hypot(t.x-e.x,t.z-e.z);if(q<[150,220,350,500,600][det])schreibe(sorten[q<45?'planken':'plankef'],t,[1,1,1])}
+  for(const t of planken.values()){const q=Math.hypot(t.x-e.x,t.z-e.z);if(q<[120,180,260,500,600][det])schreibe(sorten[q<[0,0,25,45,45][det]?'planken':'plankef'],t,[1,1,1])}
   for(const t of pfosten.values()){const q=Math.hypot(t.x-e.x,t.z-e.z);if(q<400)schreibe(sorten.pfosten,t,[1,1,1])}
   aktiv=false;for(const n in sorten){const{I,n:c,feld}=sorten[n];I.count=c;I.visible=c>0;if(!c)continue;aktiv=true;for(const[a,z]of[[I.instanceMatrix,16],[I.instanceColor,3],...feld?[[I.geometry.attributes.feld,4]]:[]]){a.clearUpdateRanges();a.addUpdateRange(0,c*z);a.needsUpdate=true}}};
  let dreckig=false,uhr=0;
