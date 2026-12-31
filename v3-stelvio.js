@@ -133,11 +133,11 @@ const start=o=>{const{S,ground,away,frei,snowy,snowU,GL,Fein,feinU}=o;bereit=tru
  const sorten={},neu=(name,g,m,max,schatten,feld)=>{const I=new T.InstancedMesh(g,m,max);I.frustumCulled=false;I.count=0;I.visible=false;I.castShadow=schatten;I.receiveShadow=true;I.instanceMatrix.setUsage(T.DynamicDrawUsage);I.setColorAt(0,C.set(0xffffff));
   if(feld){const a=new T.InstancedBufferAttribute(new Float32Array(max*4),4);g.setAttribute('feld',a)}I.matrixAutoUpdate=false;S.add(I);return sorten[name]={I,max,n:0,feld}};
  const WAENDE=['wand1','wand2','wand3'],BROCKEN=['brocken1','brocken2','brocken3'],KARTEN={};
- let gebaut=false;const baue=()=>{gebaut=true;const s=gruppe,g=gemein;
+ let gebaut=false,zink=null;const baue=()=>{gebaut=true;const s=gruppe,g=gemein;
   for(const f of WAENDE){neu(f+'n',s.netz(f,1),felsM,14,true);neu(f+'f',s.netz(f,2),felsM,100,false)}
   for(const f of BROCKEN){neu(f+'n',s.netz(f,1),felsM,34,true);neu(f+'f',s.netz(f,2),felsM,130,false)}
   const std=(n,o)=>{const m=new T.MeshStandardMaterial({map:n,...o});return m};
-  const zink=std(s.bild('zink'),{color:0xe4e2dc,metalness:.3,roughness:.45,envMapIntensity:.8,side:T.DoubleSide});neu('planken',s.netz('planke',0),zink,50,true);neu('plankef',s.netz('planke',1),zink,260,false);
+  zink=std(s.bild('zink'),{color:0xe4e2dc,metalness:.3,roughness:.45,envMapIntensity:.8,side:T.DoubleSide});neu('planken',s.netz('planke',0),zink,50,true);neu('plankef',s.netz('planke',1),zink,260,false);
   neu('pfosten',s.netz('pfosten',0),std(s.bild('pfosten'),{roughness:.7}),300,false);
   const gr=g.bild('gras'),kr=g.bild('kraut');KARTEN.gras=g.karten('gras');KARTEN.kraut=g.karten('kraut');
   for(const t of[gr,kr])t.wrapS=t.wrapT=T.ClampToEdgeWrapping;
@@ -208,7 +208,8 @@ const start=o=>{const{S,ground,away,frei,snowy,snowU,GL,Fein,feinU}=o;bereit=tru
  return{tick(e,sprung){const w=anteil(e.x,e.z),nah=w>0||anteil(e.x+400,e.z)>0||anteil(e.x-400,e.z)>0||anteil(e.x,e.z+400)>0||anteil(e.x,e.z-400)>0;
    if(!nah){if(aktiv){for(const n in sorten)sorten[n].I.visible=false;aktiv=false;ox=1e9}return}
    lade();if(!gruppe)return;if(!gebaut)baue();
-   if(Fein.detail!==stufe){stufe=Fein.detail;for(const L of lagen)L.Z.clear();arbeit=null;frisch=true}
+   if(Fein.detail!==stufe){stufe=Fein.detail;zink.metalness=stufe?.3:0; // ohne Spiegelung wäre Metall dunkel
+    for(const L of lagen)L.Z.clear();arbeit=null;frisch=true}
    if(sprung||Math.hypot(e.x-ox,e.z-oz)>60)frisch=true;
    const t0=performance.now(),zeit=frisch?250:1.5;
    while(performance.now()-t0<zeit){arbeit??=naechste(e);if(!arbeit){frisch=false;break}
