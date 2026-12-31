@@ -209,7 +209,7 @@ const start=o=>{const{S,ground,away,frei,snowy,snowU,GL,Fein,feinU}=o;if(!self.P
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vW,vN;uniform float fein;'+GL.snow+KALK).replace('#include <color_fragment>',`#include <color_fragment>
   vec3 stB,stn=normalize(vN);{vec3 dx=dFdx(vW),dy=dFdy(vW);float dist=length(vW-cameraPosition);
   diffuseColor.rgb*=stFels(vW,stn,dx,dy,0.,fein,dist,stB)*1.04;
-  float sk=sin(vW.x*1.7+sin(vW.z*.9)*2.)*sin(vW.z*1.3+sin(vW.x*.7)*2.),sn=snowOf(vW,0.)*smoothstep(.80,.95,stn.y+stB.y*.35+sk*.09);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.70,.76,.87),sn*.95);
+  float sk=sin(vW.x*1.7+sin(vW.z*.9)*2.)*sin(vW.z*1.3+sin(vW.x*.7)*2.),sn=snowOf(vW,0.)*smoothstep(.86,1.02,stn.y+stB.y*.45+sk*.16)*.85;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.70,.76,.87),sn*.95);
   float moos=smoothstep(.72,.95,stn.y+stB.y*.4)*(1.-sn)*smoothstep(.35,.65,sin(vW.x*.19+vW.z*.11)*sin(vW.z*.23-vW.x*.07)*.5+.5);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.09,.125,.045),moos*.5);}`)
   .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(normal+(viewMatrix*vec4(stB*.9+vec3(0.,max(-stn.y,0.)*1.2,0.),0.)).xyz);')};felsM.customProgramCacheKey=()=>'stfels';
  /* Karten aus den Atlanten: Gras und Kraut als gekreuzte Rechtecke, je Instanz ein Feld des Atlas */
@@ -307,12 +307,13 @@ const start=o=>{const{S,ground,away,frei,snowy,snowU,GL,Fein,feinU}=o;if(!self.P
   /* Steile Böschungen ab 5,6 m: flach eingelassene Wandstücke, 0,5 bis 2 m Relief, überlappend, am Fuß Geröll */
   {const up=new T.Vector3(0,1,0),n_=new T.Vector3(),q_=new T.Vector3(),u_=new T.Vector3(),m4=new T.Matrix4(),roll=new T.Matrix4(),P_=new T.Vector3(),D=G/22,da_=[];
    for(let j=0;j<22;j++){for(let i=0;i<22;i++){const r=k=>h2(ci*22+i,cj*22+j,k+900),x=ci*G+(i+r(1))*D,z=cj*G+(j+r(2))*D,w=away(x,z);if(w<6.3||w>26||anteil(x,z)<.6)continue;
-     const gx=(flaeche(x+2.5,z)-flaeche(x-2.5,z))/5,gz=(flaeche(x,z+2.5)-flaeche(x,z-2.5))/5,st=Math.hypot(gx,gz);if(st<.75||da_.some(b=>Math.abs(b[0]-x)<6.5&&Math.abs(b[1]-z)<6.5&&Math.hypot(b[0]-x,b[1]-z)<b[2]*9))continue;
-     n_.set(-gx,1,-gz).normalize();let k=Math.min(.48+r(3)*.3,(w-5.4)/(5*n_.y+1.2));if(k<.25)continue;
-     q_.crossVectors(up,n_).normalize();u_.crossVectors(n_,q_);m4.makeBasis(q_,u_,n_).multiply(roll.makeRotationZ((r(4)-.5)*.5));m4.scale(P_.set(k*1.1,k*(.9+r(5)*.3),k*1.15)).setPosition(x,flaeche(x,z),z);
-     let aus=-9,nah=false;for(const a of[-8,0,8])for(const b of[-4.5,0,4.5]){P_.set(a,b,1).applyMatrix4(m4);if(away(P_.x,P_.z)<5.6)nah=true;aus=Math.max(aus,(P_.y-flaeche(P_.x,P_.z))*n_.y)}
-     if(nah||aus<.1)continue;if(aus>1.7){const t=aus-1.7;if(t>2.2*k)continue;m4.elements[12]-=n_.x*t;m4.elements[13]-=n_.y*t;m4.elements[14]-=n_.z*t}
-     da_.push([x,z,k]);if(aus<.7){const t=.7-aus;m4.elements[12]+=n_.x*t;m4.elements[13]+=n_.y*t;m4.elements[14]+=n_.z*t}
+     const gx=(flaeche(x+2.5,z)-flaeche(x-2.5,z))/5,gz=(flaeche(x,z+2.5)-flaeche(x,z-2.5))/5,st=Math.hypot(gx,gz);if(st<.75||da_.some(b=>Math.abs(b[0]-x)<6.5&&Math.abs(b[1]-z)<6.5&&Math.hypot(b[0]-x,b[1]-z)<b[2]*8))continue;
+     n_.set(-gx,1,-gz).normalize();let k=Math.min(.48+r(3)*.3,(w-5.4)/(5*n_.y+1.2));if(k<.25){continue}
+     q_.crossVectors(up,n_).normalize();u_.crossVectors(n_,q_);m4.makeBasis(q_,u_,n_).multiply(roll.makeRotationZ((r(4)-.5)*.5));m4.scale(P_.set(k*1.1,k*(.9+r(5)*.3),k*1.3)).setPosition(x,flaeche(x,z),z);
+     let aus=-9,tief=9,nah=false;for(const a of[-8,0,8])for(const b of[-4.5,0,4.5]){P_.set(a,b,1).applyMatrix4(m4);if(away(P_.x,P_.z)<5.6)nah=true;const e=(P_.y-flaeche(P_.x,P_.z))*n_.y;aus=Math.max(aus,e);tief=Math.min(tief,e)}
+     if(nah||aus<.1||aus-tief>3.4*k)continue; // auch an Kanten und Knicken nicht: dort stünde der Rand frei
+     if(aus>2.3){const t=aus-2.3;if(t>2.6*k){continue}m4.elements[12]-=n_.x*t;m4.elements[13]-=n_.y*t;m4.elements[14]-=n_.z*t}
+     da_.push([x,z,k]);const ziel=.8+Math.min(.5,Math.max(0,w-7)*.3)*r(8);if(aus<ziel){const t=ziel-aus;m4.elements[12]+=n_.x*t;m4.elements[13]+=n_.y*t;m4.elements[14]+=n_.z*t}
      L.push({f:r(6)<.5?'boschA':'boschB',x,z,gr:1.2,m:m4.toArray(new Float32Array(16)),c:.8+r(7)*.22});
      for(let t=0;t<3;t++){const d=(r(10+t)-.5)*12*k,ab=4.5*k*n_.y+r(20+t)*1.2,bx=x-gx/st*ab-gz/st*d,bz=z-gz/st*ab+gx/st*d,bk=.18+r(30+t)*r(40+t)*.5;if(away(bx,bz)<5.5+bk)continue;
       L.push(satz('brocken4',bx,flaeche(bx,bz)-bk*.3,bz,r(50+t)*6.3,bk*1.2,bk*(.6+r(60+t)*.4),bk,(r(70+t)-.5)*.6,(r(80+t)-.5)*.6,.8+r(90+t)*.2))}}yield}}
