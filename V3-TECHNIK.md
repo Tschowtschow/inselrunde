@@ -1,0 +1,29 @@
+# V3-Technik: gemeinsame Grundlage der Pilotlandschaften
+
+`v3.js` stellt das globale Objekt `PILOT` bereit (nicht `V3`, so heißt in index.html schon `THREE.Vector3`). Es sagt, welche der drei Pilotlandschaften wo und wie stark gilt. Außerhalb sind alle Anteile 0, dann bleibt das Bild wie in V2.
+
+## Für andere Module
+
+| Aufruf | Bedeutung |
+| --- | --- |
+| `PILOT.bei(x, z)` | Anteile an einem festen Ort: `[stelvio, hafen, herbst, zusammen]`, je 0 bis 1. Für alles, was gebaut wird. Erst nach `PILOT.start` (gleich hinter `lands` in index.html), vorher 0. Überschreibt wie `lands` das gemeinsame `mixed` |
+| `PILOT.hier` | dieselben vier Werte am Ort des Fahrers, weich nachgeführt. Für Dinge, die das ganze Bild betreffen |
+| `PILOT.an`, `PILOT.mit('name')` | Schalter. Eigene Teile mit eigenem Namen abfragen, dann lassen sie sich einzeln abschalten |
+| `PILOT.uniforms` | geteilte Uniforms: `v3P` (vec4, `hier`), `v3N` (vec4, Bodennebel: Höhe, Dichte je Meter, 1/Schichtdicke, Uhr), `v3W` (float, Straßennässe), `v3D` (Körnung 256², rg Neigung, b Korn, a Flecken) |
+| `PILOT.ZEITEN` | Licht je Tageszeit und Pilot, dieselben Schlüssel wie `TIMES` |
+
+In einem Material: `m.onBeforeCompile=s=>{s.uniforms.v3P=PILOT.uniforms.v3P; …}` und im Shader `uniform vec4 v3P;`. Das Objekt übergeben, nicht kopieren. `v3N` ist in Materialien mit Nebel im Vertexshader schon deklariert.
+Feste Dinge richten sich nach `bei`, sonst ändern sie sich beim Vorbeifahren.
+
+## Adresse
+`?v3=aus` schaltet alles ab. `?v3=-strasse,-stimmung,-luft,-licht,-schatten,-strahlen` schaltet einzelne Teile ab.
+
+## Was dahinter steckt
+- **Farbstimmung** im Tonemapping-Baustein. Die Stärke steckt in `toneMappingExposure` (Belichtung + 8 × Stärke in 64steln), deshalb `R.toneMappingExposure` nur über `PILOT.belichtung(e)` setzen. Ein einfacher Wert unter 8 heißt: ohne V3-Stimmung (Porträts, Garage).
+- **Licht**: `PILOT.licht` mischt `TIMES` und das Wetter. Beim Hineinfahren ruft `luftzug` dafür `light()` in kleinen Schritten auf.
+- **Bodennebel**: im Nebel-Baustein, je Punkt gerechnet. Gilt für alle Materialien aus `THREE.ShaderLib` mit `fog`. Eigene ShaderMaterials bekommen ihn nur mit den Uniforms `v3N` und `luft`.
+- **Bergketten** und Nebel am Horizont: im Material der Himmelskugel, nur im Streifen über dem Horizont.
+- **Straße**: Attribut `pilot` (4 Byte je Punkt) an Straßenstücken in Pilotlandschaften. Fehlt es, liest der Shader (0,0,0,1), das zählt als 0.
+- **Lichtbahnen**: ein Zeichenaufruf, nur bei Bodennebel im Herbstwald, ab Grafikstufe 2.
+
+Keine zusätzlichen Vollbildpässe.
