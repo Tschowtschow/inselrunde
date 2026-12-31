@@ -27,3 +27,10 @@ Feste Dinge richten sich nach `bei`, sonst ändern sie sich beim Vorbeifahren.
 - **Lichtbahnen**: ein Zeichenaufruf, nur bei Bodennebel im Herbstwald, ab Grafikstufe 2.
 
 Keine zusätzlichen Vollbildpässe.
+
+## Assets
+`v3-assets.js` stellt `ASSETS` bereit, die Benutzung steht im Kopf der Datei. Bilder und Formen liegen in `v3/`, je Pilot eine Gruppe, geladen erst beim Bedarf. Quelle, Commit und Prüfsumme jedes Assets stehen in `v3/verzeichnis.json`.
+
+Neue Fassung übernehmen: Asset-Repository klonen, in `werkzeug/assets/liste.json` den Pfad eintragen, dann
+`python3 -I werkzeug/assets/uebernehmen.py <Klon> <CC0-Ordner> [Gruppe]`. Das Spiel braucht den Schritt nicht.
+Boote, Schirme, Markisen und Karten mit `side: DoubleSide` zeichnen.

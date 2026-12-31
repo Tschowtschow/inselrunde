@@ -1,0 +1,69 @@
+"""Übernimmt Assets ins Spiel: GLB -> v3/<gruppe>.bin, PNG/JPG -> v3/<gruppe>-<name>-f.webp und -n.webp, Verzeichnis v3/verzeichnis.json.
+   python3 -I werkzeug/assets/uebernehmen.py <Asset-Repository> <CC0-Ordner> [Gruppe ...]      braucht Pillow und numpy
+   Das Spiel lädt nur, was hier entsteht, nie direkt aus dem Asset-Repository. Quelle, Commit und Prüfsumme jeder Datei stehen im Verzeichnis.
+   Formen: je Material ein Netz, gleiche Punkte verschweißt. Punkt = 20 Byte: Lage i16x3 + frei, Richtung i8x3 + frei, uv f16x2 -> hier f32 als i16 mit Maßstab, Farbe u8x4.
+   Bild -n: R,G Normale (OpenGL), B Rauheit. Die Tiefe der Normale rechnet der Shader aus."""
+import json,struct,sys,os,hashlib,subprocess
+import numpy as np
+from PIL import Image
+REPO,CC0,*NUR=sys.argv[1:];HIER=os.path.dirname(os.path.abspath(__file__));ZIEL=os.path.join(HIER,'../../v3')
+L=json.load(open(os.path.join(HIER,'liste.json')));vz=os.path.join(ZIEL,'verzeichnis.json');V=json.load(open(vz)) if os.path.exists(vz) else {}
+commit=subprocess.run(['git','-C',REPO,'rev-parse','HEAD'],capture_output=True,text=True,check=True).stdout.strip()
+pfad=lambda p:os.path.join(CC0,p[4:]) if p.startswith('cc0:') else os.path.join(REPO,p)
+sha=lambda p:hashlib.sha256(open(p,'rb').read()).hexdigest()[:16]
+TYP={5120:'i1',5121:'u1',5122:'<i2',5123:'<u2',5125:'<u4',5126:'<f4'};N={'SCALAR':1,'VEC2':2,'VEC3':3,'VEC4':4}
+def glb(p):
+    b=open(p,'rb').read();assert b[:4]==b'glTF',p;n=struct.unpack('<I',b[12:16])[0];j=json.loads(b[20:20+n]);bi=b[20+n+8:]
+    def acc(i):
+        a=j['accessors'][i];v=j['bufferViews'][a['bufferView']];t=np.dtype(TYP[a['componentType']]);k=N[a['type']];o=v.get('byteOffset',0)+a.get('byteOffset',0);s=v.get('byteStride') or t.itemsize*k
+        if s==t.itemsize*k:r=np.frombuffer(bi,t,a['count']*k,o).reshape(-1,k)
+        else:r=np.stack([np.frombuffer(bi,t,k,o+q*s) for q in range(a['count'])])
+        r=r.astype('f8')
+        return r/np.iinfo(t).max if a.get('normalized') else r
+    out=[]
+    for m in j['meshes']:
+        for q in m['primitives']:
+            A=q['attributes'];P=acc(A['POSITION']);I=acc(q['indices']).astype('i8').ravel() if 'indices' in q else np.arange(len(P))
+            U=acc(A['TEXCOORD_0']) if 'TEXCOORD_0' in A else np.zeros((len(P),2));C=acc(A['COLOR_0'])[:,:3] if 'COLOR_0' in A else np.ones((len(P),3));out.append((q.get('material',0),P,acc(A['NORMAL']),U,C,I))
+    return out
+def form(p,buf):
+    teile=[]
+    for mat,P,Nn,U,C,I in glb(p):
+        lo,hi=P.min(0),P.max(0);mp=max(np.abs(P).max(),1e-6)/32767;mu=max(np.abs(U).max(),1e-6)/32767
+        r=np.zeros(len(P),dtype=[('p','<i2',3),('_','<i2'),('n','i1',4),('u','<i2',2),('c','u1',4)])
+        r['p']=np.round(P/mp);l=np.linalg.norm(Nn,axis=1,keepdims=True);r['n'][:,:3]=np.round(Nn/np.maximum(l,1e-9)*127);r['u']=np.round(U/mu);r['c'][:,:3]=np.round(np.clip(C,0,1)*255);r['c'][:,3]=255
+        u,inv=np.unique(r.view('V20').ravel(),return_inverse=True);idx=inv.ravel()[I].reshape(-1,3);idx=idx[(idx[:,0]!=idx[:,1])&(idx[:,1]!=idx[:,2])&(idx[:,0]!=idx[:,2])]
+        # Punkte in der Reihenfolge ihrer ersten Verwendung, das hilft dem Cache der Grafikkarte
+        f=idx.ravel();erst=np.unique(f,return_index=True);ord_=erst[0][np.argsort(erst[1])];neu=np.empty(len(u),'i8');neu[ord_]=np.arange(len(ord_));u=u[ord_];idx=neu[idx]
+        assert len(u)<65536
+        while len(buf)%4:buf.append(0)
+        o=len(buf);buf.extend(u.tobytes());i=len(buf);buf.extend(idx.astype('<u2').tobytes())
+        teile.append({'m':mat,'o':o,'v':len(u),'i':i,'d':int(len(idx)),'mp':mp,'mu':mu})
+    return teile
+def bild(name,b,g):
+    W=tuple(b['g']);q=[b['f']];im=Image.open(pfad(b['f']));alpha=b.get('a') and im.mode in('RGBA','LA','P')
+    im=im.convert('RGBA' if alpha else 'RGB').resize(W,Image.LANCZOS) if not alpha else rgba(im.convert('RGBA'),W);d=f'{g}-{name}-f.webp';im.save(os.path.join(ZIEL,d),quality=88,method=6,alpha_quality=95,exact=True);o={'f':d,'g':list(W)}
+    if 'n' in b:
+        q.append(b['n']);n=np.array(Image.open(pfad(b['n'])).convert('RGB').resize(W,Image.LANCZOS));r=np.full(n.shape[:2],round(255*b.get('rau',.85)),'u1')
+        if 'r' in b:q.append(b['r']);r=np.array(Image.open(pfad(b['r'])).convert('L').resize(W,Image.LANCZOS))
+        n[:,:,2]=r;d=f'{g}-{name}-n.webp';Image.fromarray(n).save(os.path.join(ZIEL,d),quality=92,method=6,use_sharp_yuv=True);o['n']=d
+    if 'karten' in b:
+        k=json.load(open(pfad(b['karten'])));q.append(b['karten']);o['karten']=[{'name':c['name'],'uv':c['uv'],'fuss':c['pivotLocal'],'m':c['cardSizeMeters']} for c in k['cards']]
+    o['quelle']={p:sha(pfad(p)) for p in q};return o
+def rgba(im,W): # Farbe unter durchsichtigen Pixeln bleibt erhalten: Kanäle einzeln verkleinern
+    return Image.merge('RGBA',[c.resize(W,Image.LANCZOS) for c in im.split()])
+os.makedirs(ZIEL,exist_ok=True)
+for g,e in L.items():
+    if g=='_' or NUR and g not in NUR:continue
+    buf=bytearray();E={'commit':commit,'formen':{},'bilder':{}}
+    for n,fs in e['formen'].items():E['formen'][n]={'lod':[form(pfad(f),buf) for f in fs],'quelle':{f:sha(pfad(f)) for f in fs}}
+    for n,b in e['bilder'].items():E['bilder'][n]=bild(n,b,g)
+    if 'anker' in e:E['anker']={n:[[round(x,3) for x in a['position']+a['direction']] for a in json.load(open(pfad(p)))['anchors']] for n,p in e['anker'].items()}
+    if buf:open(os.path.join(ZIEL,g+'.bin'),'wb').write(buf);E['bin']=[g+'.bin',hashlib.sha256(buf).hexdigest()[:8]]
+    for b in E['bilder'].values():b['v']=hashlib.sha256(b''.join(open(os.path.join(ZIEL,b[k]),'rb').read() for k in('f','n') if k in b)).hexdigest()[:8]
+    V[g]=E;print(g,'bin',round(len(buf)/1e6,2),'MB, Bilder',round(sum(os.path.getsize(os.path.join(ZIEL,b[k])) for b in E['bilder'].values() for k in('f','n') if k in b)/1e6,2),'MB')
+json.dump(V,open(vz,'w'),ensure_ascii=False,separators=(',',':'))
+
+# Neue Fassung des Verzeichnisses im Lader eintragen, sonst nimmt der Browser das alte
+import re
+js=os.path.join(HIER,'../../v3-assets.js');s=open(js).read();open(js,'w').write(re.sub(r"hole\.v='[^']*'","hole.v='"+sha(vz)[:8]+"'",s))
