@@ -8,21 +8,15 @@
    "stelvio/ST-003/st-003_wall_b_v2_lod1.glb",
    "stelvio/ST-003/st-003_wall_b_v2_lod2.glb"
   ],
-  "fuss": [
-   "stelvio/ST-003/st-003_foot_v2_lod1.glb",
-   "stelvio/ST-003/st-003_foot_v2_lod2.glb"
-  ],
   "brocken1": [
    "stelvio/ST-004/st-004_boulder_a_v2_lod1.glb",
    "stelvio/ST-004/st-004_boulder_a_v2_lod2.glb"
   ],
   "brocken2": [
-   "stelvio/ST-004/st-004_boulder_b_v2_lod1.glb",
-   "stelvio/ST-004/st-004_boulder_b_v2_lod2.glb"
+   "stelvio/ST-004/st-004_boulder_b_v2_lod1.glb"
   ],
   "brocken3": [
-   "stelvio/ST-004/st-004_boulder_c_v2_lod1.glb",
-   "stelvio/ST-004/st-004_boulder_c_v2_lod2.glb"
+   "stelvio/ST-004/st-004_boulder_c_v2_lod1.glb"
   ],
   "planke": [
    "stelvio/ST-030/st-030_mid_v2_lod0.glb",
@@ -33,8 +27,7 @@
    "stelvio/ST-020/st-020_mugo_a_v2_lod2.glb"
   ],
   "latsche2": [
-   "stelvio/ST-020/st-020_mugo_c_v2_lod1.glb",
-   "stelvio/ST-020/st-020_mugo_c_v2_lod2.glb"
+   "stelvio/ST-020/st-020_mugo_c_v2_lod1.glb"
   ],
   "plankeA": [
    "stelvio/ST-030/st-030_start_v2_lod0.glb"
