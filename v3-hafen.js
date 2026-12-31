@@ -62,7 +62,7 @@ const bau=(G,Gem)=>{const{T,S,lots,quarter,square,off,on,at,dirAt,mouth,ground,w
   holz:new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),
   innen:K.std(0xffffff,{vertexColors:true,roughness:.6,emissive:0xd08838,emissiveIntensity:0}),
   glas:K.std(0xf4e6c0,{roughness:.3,emissive:0xffcf80,emissiveIntensity:0}),boeschung:G.stoff('bruchstein',{welt:1,mass:2.6,color:0xa89a86,side:T.DoubleSide})};
- M.laub.emissive.set(0x10180a);M.holz.userData.ohneSchatten=true;
+ M.laub.emissive.set(0x10180a);M.holz.userData.ohneSchatten=true;M.wedel.color.setScalar(stufe<2?1.75:1.15); // ohne Spiegelung laufen die Wedel sonst schwarz zu
  /* Karten sollen auch von hinten hell sein: die Normale nicht umdrehen */
  for(const m of[M.laub,M.kraut,M.bluete]){m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\n#ifdef DOUBLE_SIDED\nnormal*=faceDirection;\n#endif')};m.customProgramCacheKey=()=>'hafenlaub'}
  /* Boote schaukeln im Shader, jedes nach seinem Liegeplatz */
