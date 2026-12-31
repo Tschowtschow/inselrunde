@@ -81,6 +81,20 @@
   "schneeb": [
    "stelvio/ST-040/st-040_snow_b_v1_lod1.glb",
    "stelvio/ST-040/st-040_snow_b_v1_lod2.glb"
+  ],
+  "huette0": [
+   "stelvio/ST-043/st-043_hut_v1_lod0.glb"
+  ],
+  "scheune0": [
+   "stelvio/ST-043/st-043_barn_v1_lod0.glb"
+  ],
+  "geroellb": [
+   "stelvio/ST-006/st-006_scree_b_v1_lod1.glb",
+   "stelvio/ST-006/st-006_scree_b_v1_lod2.glb"
+  ],
+  "geroellc": [
+   "stelvio/ST-006/st-006_scree_c_v1_lod1.glb",
+   "stelvio/ST-006/st-006_scree_c_v1_lod2.glb"
   ]
  },
  "bilder": {
@@ -89,7 +103,9 @@
    "g": [
     512,
     512
-   ]
+   ],
+   "n": "stelvio/ST-043/st-043_hut_v1_n.png",
+   "r": "stelvio/ST-043/st-043_hut_v1_r.png"
   },
   "zaun": {
    "f": "stelvio/ST-044/st-044_fence_v1_f.png",
@@ -139,6 +155,13 @@
    "g": [
     512,
     512
+   ]
+  },
+  "huettee": {
+   "f": "stelvio/ST-043/st-043_hut_v1_e.png",
+   "g": [
+    256,
+    256
    ]
   }
  }
