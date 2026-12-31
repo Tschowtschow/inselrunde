@@ -41,7 +41,8 @@ const quad=(b,F,q,uv,c)=>flaeche(b,q.map(p=>rahmen(F,...p)),uv,c);
 const kasten=(b,F,x,y,z,w,h,d,c)=>{const x0=x-w/2,X=x+w/2,Y=y+h,z0=z-d/2,Z=z+d/2,u=[[0,0],[w/2,0],[w/2,h/2],[0,h/2]];
  quad(b,F,[[x0,y,Z],[X,y,Z],[X,Y,Z],[x0,Y,Z]],u,c);quad(b,F,[[X,y,z0],[x0,y,z0],[x0,Y,z0],[X,Y,z0]],u,c);quad(b,F,[[X,y,Z],[X,y,z0],[X,Y,z0],[X,Y,Z]],u,c);quad(b,F,[[x0,y,z0],[x0,y,Z],[x0,Y,Z],[x0,Y,z0]],u,c);quad(b,F,[[x0,Y,Z],[X,Y,Z],[X,Y,z0],[x0,Y,z0]],u,c)};
 /* Zweigkarte: Fuß in p, wächst in Richtung d, Breite quer zu d. Normalen von der Kronenmitte weg, so leuchtet die Krone rund */
-const zweig=(b,k,p,d,len,dreh,mitte,ton='#fff')=>{ // dreh um π/2: die Karte liegt in der xy-Ebeneconst T=K.T,D=new T.Vector3(...d).normalize(),Q=new T.Vector3().crossVectors(D,new T.Vector3(Math.cos(dreh),.3,Math.sin(dreh))).normalize().multiplyScalar(len*k.m[0]/2),[u0,v0,u1,v1]=k.uv,
+/* dreh um π/2: die Karte liegt in der xy-Ebene */
+const zweig=(b,k,p,d,len,dreh,mitte,ton='#fff')=>{const T=K.T,D=new T.Vector3(...d).normalize(),Q=new T.Vector3().crossVectors(D,new T.Vector3(Math.cos(dreh),.3,Math.sin(dreh))).normalize().multiplyScalar(len*k.m[0]/2),[u0,v0,u1,v1]=k.uv,
  A=[p[0]-Q.x,p[1]-Q.y,p[2]-Q.z],B=[p[0]+Q.x,p[1]+Q.y,p[2]+Q.z],E=B.map((v,i)=>v+D.getComponent(i)*len),F=A.map((v,i)=>v+D.getComponent(i)*len);
  flaeche(b,[A,B,E,F],[[u0,v1],[u1,v1],[u1,v0],[u0,v0]],ton,mitte&&(q=>{vn.set(q[0]-mitte[0],(q[1]-mitte[1])*.8+.9,q[2]-mitte[2]).normalize();return[vn.x,vn.y,vn.z]}))};
 const stamm=(b,pts,r0,r1,c,n=7)=>{for(let i=0;i<pts.length-1;i++){const A=new K.T.Vector3(...pts[i]),B=new K.T.Vector3(...pts[i+1]),D=B.clone().sub(A).normalize(),Q=new K.T.Vector3(1,0,0).cross(D).normalize(),R=D.clone().cross(Q),a=r0+(r1-r0)*i/(pts.length-1),e=r0+(r1-r0)*(i+1)/(pts.length-1);
@@ -73,7 +74,7 @@ const bau=(G,Gem)=>{const{T,S,lots,quarter,square,off,on,at,dirAt,mouth,ground,w
  const nah=mobil||stufe<2?0:34,fen=(n,m,key)=>scharForm(key,m,[[0,nah,0],[1,95,0]]);
  const fensterG=[fen('fensterG',M.fas,'fensterG'),fen('fensterG',M.lit,'fensterG.l')],fensterB=[fen('fensterB',M.fas,'fensterB'),fen('fensterB',M.lit,'fensterB.l')],
   zuG=fen('fensterGzu',M.fas,'fensterGzu'),zuB=fen('fensterBzu',M.fas,'fensterBzu'),
-  balkon=scharForm('balkon',M.fas,[[0,nah,1],[1,140,1]]),tuer=scharForm('tuer',M.fas,[[0,nah,0],[1,120,0]]),bogen=scharForm('bogen',M.fas,[[0,nah,1],[1,170,1]]),laden=scharForm('laden',M.fas,[[0,nah,0],[1,120,0]]),
+  balkon=scharForm('balkon',M.fas,[[0,nah,1],[1,140,1]]),tuer=scharForm('tuer',M.fas,[[0,nah,0],[1,120,0]]),bogen=scharForm('bogen',M.fas,[[0,nah,1],[1,170,1]]),laden=scharForm('laden',M.lit,[[0,nah,0],[1,120,0]]),
   markise=scharForm('markise',M.tuch,[[0,nah,1],[1,380,1]]),markiseS=scharForm('markiseS',M.tuch,[[0,nah,1],[1,380,1]]),traufe=scharForm('traufe',M.fas,[[0,nah,1],[1,150,0]]),kamin=scharForm('schornstein',M.fas,[[0,nah,1],[1,500,0]]);
  /* Fern: Fenster als zwei Dreiecke Glas mit Läden davor */
  const fern=laeden=>{const b=netz(),F={x:0,y:0,z:0,s:0,c:1},q=(x0,x1,y0,y1,z,c)=>quad(b,F,[[x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z]],[[0,0],[1,0],[1,1],[0,1]],c);
