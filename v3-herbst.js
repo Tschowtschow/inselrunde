@@ -34,8 +34,11 @@ const laubbaum=(G,karten,art,stufe,seed)=>{const r=dice(seed),S=sammler(),A=G.an
   A.forEach((q,i)=>{if(i%2===0){const n=A.reduce((b,o)=>{if(o===q)return b;const d=o.p.distanceToSquared(q.p);return d<b[0]?[d,o]:b},[1e9,q])[1];eine(q.p.clone().lerp(n.p,.5).lerp(K.m,.12),q.d,1.05,3)}});
   A.forEach((q,i)=>{if(i%3===0)eine(q.p.clone().lerp(K.m,.34),q.d,1.15,3);else if(i%3===1)eine(q.p.clone().addScaledVector(zufall(r),.8),q.d,.8,3,true)});
   /* Zwischenpunkte entlang der Äste: wo das Holz am weitesten von jeder Karte entfernt ist, kommt noch eine hin */
-  const H=G.netz(art.m,1).attributes.position,unten=Math.max(4,Math.min(...A.map(q=>q.p.y))-2),C=[],da=A.map(q=>q.p);for(let i=0;i<H.count;i++){const p=V().fromBufferAttribute(H,i);if(p.y>unten&&Math.hypot(p.x,p.z)>1.1)C.push([p,Math.min(...da.map(o=>o.distanceToSquared(p)))])}
-  for(let n=0;n<56&&C.length;n++){let b=C[0];for(const c of C)if(c[1]>b[1])b=c;if(b[1]<.5)break;const p=b[0];eine(p.clone().addScaledVector(hoch,.25),p.clone().sub(K.m).normalize(),.9,3);for(const c of C)c[1]=Math.min(c[1],c[0].distanceToSquared(p))}}
+  const W=G.netz(art.m,1),H=W.attributes.position,I=W.index.array,unten=Math.max(4,Math.min(...A.map(q=>q.p.y))-2),C=[],da=A.map(q=>q.p),ec=[V(),V(),V()];
+  /* Auch die Mitten langer Äste: die einfache Form hat nur an den Enden Punkte */
+  for(let t=0;t<I.length;t+=3){for(let k=0;k<3;k++)ec[k].fromBufferAttribute(H,I[t+k]);for(let k=0;k<3;k++){const a=ec[k],b=ec[(k+1)%3],n=Math.ceil(a.distanceTo(b)/.9);for(let j=1;j<n;j++){const p=a.clone().lerp(b,j/n);if(p.y>unten&&Math.hypot(p.x,p.z)>1.1)C.push([p,0])}}}
+  for(let i=0;i<H.count;i++){const p=V().fromBufferAttribute(H,i);if(p.y>unten&&Math.hypot(p.x,p.z)>1.1)C.push([p,0])}for(const c of C)c[1]=Math.min(...da.map(o=>o.distanceToSquared(c[0])));
+  for(let n=0;n<(art.m.startsWith('eiche')?90:50)&&C.length;n++){let b=C[0];for(const c of C)if(c[1]>b[1])b=c;if(b[1]<.5)break;const p=b[0];eine(p.clone().addScaledVector(hoch,.25),p.clone().sub(K.m).normalize(),.95,3);for(const c of C)c[1]=Math.min(c[1],c[0].distanceToSquared(p))}}
  return{g:netz(S),nHolz,A}};
 /* Fichte: gestufte Äste aus Nadelzweigen um einen geraden Stamm, 13 m */
 const fichte=(karten,stufe,seed)=>{const r=dice(seed),S=sammler(),H=13,stamm=new T.CylinderGeometry(.04,.34,H*.93,stufe?5:8,4,true).translate(0,H*.465-.3,0);{const u=stamm.attributes.uv;for(let i=0;i<u.count;i++)u.setY(i,u.getY(i)*5)}holz(S,stamm,.6);const nHolz=S.i.length;
@@ -85,7 +88,7 @@ const offen=(x,z,w)=>{if(w.d>110)return false;const p=((w.s+kit.noise(x/27,z/27)
 const pflanze=({kinds,stones,shade,GX,EXT,CELL,home,k})=>{kit=Object.assign(kit||{},k);const{ground,away,free,wet,noise,snowy,village,tilled,plot}=kit,alt=[];strassen=wege(home);
  const zelle=(x,z)=>Math.round((z+EXT)/CELL)*(GX+1)+Math.round((x+EXT)/CELL);
  /* Was bisher im Herbstwald stand, weicht. Außerhalb bleibt jede Liste, wie sie war */
- for(const q in kinds){if(q.startsWith('h_'))continue;kinds[q]=kinds[q].filter(s=>{if(!weg(s.x,s.z)||village(s.x,s.z))return true;shade[zelle(s.x,s.z)]=0;alt.push(s);return false})}
+ for(const q in kinds){if(q.startsWith('h_'))continue;kinds[q]=kinds[q].filter(s=>{if(!(weg(s.x,s.z)||q==='bush'&&anteil(s.x,s.z)>.08)||village(s.x,s.z))return true;shade[zelle(s.x,s.z)]=0;alt.push(s);return false})}
  for(let i=stones.length;i--;)if(weg(stones[i].x,stones[i].z))stones.splice(i,1);
  const steht=kit.platz();for(const q in kinds)for(const s of kinds[q])steht.belege(s.x,s.z,1.5);
  KW=Math.ceil((KASTEN[2]-KASTEN[0])/RASTER_);KH=Math.ceil((KASTEN[3]-KASTEN[1])/RASTER_);karteD=new Uint8Array(KW*KH*4);
@@ -98,6 +101,9 @@ const pflanze=({kinds,stones,shade,GX,EXT,CELL,home,k})=>{kit=Object.assign(kit|
  const rh=dice(515);home.forEach((R,n)=>{let naechste=40;for(let i=0;i<R.P.length;i++){const s=i*R.STEP;if(s<naechste)continue;const p=R.P[i],v=R.right[i];if(!weg(p.x,p.z)){naechste=s+25;continue}
    const seite=rh()<.5?1:-1,d=9+rh()*1.6,x=p.x+v.x*d*seite,z=p.z+v.z*d*seite,y=ground(x,z);if(!eben(x,z,y)||Math.abs(y-p.y)>2.2||away(x,z)<8.4||!free(x,z,8)||village(x,z)||!steht.frei(x,z,5)){naechste=s+9;continue}
    const art=rh()<.5?'h_eiche1':'h_eiche2',a=Math.atan2(-v.x*seite,-v.z*seite)-arm[art];steht.belege(x,z,5.5);setze(art,x,z,1.12+rh()*.22,rh,a);naechste=s+75+rh()*70}});
+ /* Birkengruppen mit einer dunklen Fichte dabei: helle Stämme nah genug, dass man sie sieht */
+ const rb=dice(7117);home.forEach(R=>{let naechste=150;for(let i=0;i<R.P.length;i++){const s=i*R.STEP;if(s<naechste)continue;naechste=s+170+rb()*90;const p=R.P[i],v=R.right[i];if(!weg(p.x,p.z))continue;const seite=rb()<.5?1:-1,d=12+rb()*4,cx=p.x+v.x*d*seite,cz=p.z+v.z*d*seite,n=4+(rb()*3|0),fi=rb()<.6;
+   for(let k=0;k<n+fi;k++){const x=cx+(rb()-.5)*11,z=cz+(rb()-.5)*11,y=ground(x,z);if(!eben(x,z,y)||away(x,z)<9.5||!free(x,z,8)||village(x,z)||!steht.frei(x,z,1.7))continue;const art=k===n?'h_fichte':'h_birke'+(1+(rb()<.5));steht.belege(x,z,k===n?2.4:1.7);setze(art,x,z,.8+rb()*.3,rb)}}});
  /* Waldrand in drei Höhen und Wald dahinter. Arten stehen in Gruppen beisammen */
  const r=dice(90210),a=6.6;for(let zz=KASTEN[1],reihe=0;zz<KASTEN[3];zz+=a*.87,reihe++)for(let xx=KASTEN[0]+(reihe&1)*a/2;xx<KASTEN[2];xx+=a){
   const x=xx+(r()-.5)*a*.75,z=zz+(r()-.5)*a*.75,q=r(),q2=r(),d0=away(x,z);if(d0<8.6||!weg(x,z))continue;const y=ground(x,z);if(!eben(x,z,y)||village(x,z)||!free(x,z,9)||y>250)continue;
@@ -114,10 +120,10 @@ const pflanze=({kinds,stones,shade,GX,EXT,CELL,home,k})=>{kit=Object.assign(kit|
  /* Moosige Steine, Stümpfe und liegende Stämme */
  const rs=dice(3117),dinge={stein1:[],stein2:[],stein3:[],stein4:[],stumpf:[],stamm:[]};
  home.forEach(R=>{for(let i=0;i<R.P.length;i+=3){const p=R.P[i],v=R.right[i];if(!weg(p.x,p.z))continue;for(const seite of[-1,1]){if(rs()>.5)continue;const d=6.6+rs()**2*24,x=p.x+v.x*d*seite+(rs()-.5)*5,z=p.z+v.z*d*seite+(rs()-.5)*5,y=ground(x,z);if(!eben(x,z,y)||away(x,z)<6.5||!free(x,z,7)||!steht.frei(x,z,.4))continue;
-   const q=rs();if(q<.78){const n='stein'+(1+(rs()*4|0)),k=1+rs()*rs()*2.4;dinge[n].push({x,y:y-.12*k,z,r:rs()*6,k});if(rs()<.6)for(let e=0;e<2;e++){const X=x+(rs()-.5)*3.4,Z=z+(rs()-.5)*3.4;if(away(X,Z)>6)dinge['stein'+(1+(rs()*4|0))].push({x:X,y:ground(X,Z)-.08,z:Z,r:rs()*6,k:k*(.25+rs()*.3)})}}
+   const q=rs();if(q<.78){const n='stein'+(1+(rs()*4|0)),k=.9+rs()*rs()*1.9;dinge[n].push({x,y:y-.12*k,z,r:rs()*6,k});if(rs()<.6)for(let e=0;e<2;e++){const X=x+(rs()-.5)*3.4,Z=z+(rs()-.5)*3.4;if(away(X,Z)>6)dinge['stein'+(1+(rs()*4|0))].push({x:X,y:ground(X,Z)-.08,z:Z,r:rs()*6,k:k*(.25+rs()*.3)})}}
    else if(d>10)dinge[q<.9?'stumpf':'stamm'].push({x,y:y-.08,z,r:rs()*6,k:.8+rs()*.5})}}});
  STEIN.push(dinge);return alt};
-const lege=()=>{const moos=G.stoff('moos',{vertexColors:true,color:0xd8d8d0,normal:0}),out=[];kit.frost(moos,'top');for(const[n,L]of Object.entries(STEIN[0]||{}))if(L.length)out.push([[[G.netz(n,0),moos,G.netz(n,1),.12]],L,true,n.startsWith('stein')?340:220,200]);return out};
+const lege=()=>{const moos=G.stoff('moos',{vertexColors:true,color:new T.Color(1.6,1.6,1.55),normal:0}),out=[];kit.frost(moos,'top');for(const[n,L]of Object.entries(STEIN[0]||{}))if(L.length)out.push([[[G.netz(n,0),moos,G.netz(n,1),.12]],L,true,n.startsWith('stein')?340:220,200]);return out};
 
 /* ================= Boden: Laubdecke und Moosgrün ================= */
 const boden=s=>{if(!karteT)return;Object.assign(s.uniforms,{hbK:{value:karteT},hbW:{value:GG.bild('waldboden')}});
@@ -149,17 +155,17 @@ const saeen=(i,j)=>{const{ground,away,free,wet,noise,snowy,tilled,plot,paved}=ki
  const d0=away((i+.5)*BEET,(j+.5)*BEET),stufe=d0<34?.66:1.4;
  for(let v=0;v<BEET;v+=stufe)for(let u=0;u<BEET;u+=stufe){const x=i*BEET+u+r()*stufe,z=j*BEET+v+r()*stufe,q=r(),e=r(),d=away(x,z);if(d<4.85||!weg(x,z))continue;const y=ground(x,z);if(y<3.6||paved(x,z)>.1||snowy(x,z,y)>.5||wet(x,z,y)||tilled.has(plot(x,z))||!free(x,z,6))continue;
   const fleck=noise(x/7+2,z/7)*.65+noise(x/2.7,z/2.7)*.35,rand=klemm((d-4.8)/3,0,1),schatten=karteD[(((z-KASTEN[1])/RASTER_|0)*KW+((x-KASTEN[0])/RASTER_|0))*4+1]/255||0;
-  if(q<(.45+.9*fleck)*(1-.4*schatten)){const k=(e<.55?trocken:frisch)[r()*4|0]||trocken[0],h=mix(.17,.4+.28*smoothstep_(fleck,.45,.75),rand)*(.75+r()*.5),c=e<.55?[.86,.82,.62]:[.9,.76,.42];nimm(L.gras,x,y-.03,z,k,h,h*2.1*(stufe>1.2?1.6:1),c.map(q=>q*(.88+r()*.24)))}
+  if(q<(.45+.9*fleck)*(1-.4*schatten)){const k=(e<.55?trocken:frisch)[r()*4|0]||trocken[0],h=mix(.17,.4+.28*smoothstep_(fleck,.45,.75),rand)*(.75+r()*.5),c=e<.55?[.86,.8,.6]:[.92,.72,.45];nimm(L.gras,x,y-.03,z,k,h,h*2.1*(stufe>1.2?1.6:1),c.map(q=>q*(.88+r()*.24)))}
   const f=noise(x/11+9,z/11)*.7+noise(x/4,z/4+3)*.3;
-  if(d>5.4&&f>.54&&r()<.3){const h=.75+r()*.7;nimm(L.kraut,x+r()-.5,y-.1,z+r()-.5,farn[r()*farn.length|0],h*1.35,h*1.5,[1,.98,.75])}
+  if(d>5.4&&f>.54&&r()<.3){const h=.75+r()*.7;nimm(L.kraut,x+r()-.5,y-.1,z+r()-.5,farn[r()*farn.length|0],h*1.35,h*1.5,[1.25,1.05,.62])}
   else if(d>6.5&&f<.34&&r()<.09&&rot.length){const h=1+r()*.9;nimm(L.kraut,x,y-.08,z,rot[r()*rot.length|0],h,h*1.15,[.82,.85+r()*.45,.8])}
   else if(r()<.05&&kurz.length){const h=.5+r()*.3;nimm(L.kraut,x,y-.05,z,kurz[r()*kurz.length|0],h,h*1.2,[1.1,1,.7])}
   /* Laub: am Bankett dicht, unter Bäumen in Flecken */
   const lb=d<6.4?.8:schatten*.6*fleck+.05;for(let n=0;n<(d<6.4?4:2);n++){if(r()>lb)continue;const X=x+(r()-.5)*1.6,Z=z+(r()-.5)*1.6;if(away(X,Z)<4.85)continue;const gr=.28+r()*.34,hy=ground(X,Z)+.035+r()*.03,t=.5+r()*.45;nimm(L.laub,X,hy,Z,blatt[[0,0,1,3,5,6,7][r()*7|0]],1,gr,[t,t*1.05,t*.8],[.2,.15+r()*.4])}}
  return L};
 const smoothstep_=(v,a,b)=>{const t=klemm((v-a)/(b-a),0,1);return t*t*(3-2*t)};
-const WEIT=[0,0,46,66,78];
-const tick=(e,sprung)=>{if(!karteT)return;const W=WEIT[kit.stufe()]||0;if(!flur){if(!W||!weg(e.x,e.z))return;flur=flurBau()}
+const WEIT=[26,34,46,66,78];
+const tick=(e,sprung)=>{if(!karteT)return;const W=WEIT[kit.stufe()]||0;if(!flur){if(!W)return;flur=flurBau()}
  const abst=(i,j)=>Math.hypot(Math.max(0,i*BEET-e.x,e.x-(i+1)*BEET),Math.max(0,j*BEET-e.z,e.z-(j+1)*BEET));
  let neu=sprung?999:3;if(W)for(let ring=0;ring<=Math.ceil(W/BEET)+1&&neu>0;ring++){const I=Math.floor(e.x/BEET),J=Math.floor(e.z/BEET);for(let i=I-ring;i<=I+ring;i++)for(let j=J-ring;j<=J+ring;j++)if(neu>0&&Math.max(Math.abs(i-I),Math.abs(j-J))===ring&&abst(i,j)<W+10&&!flur.beete.has(i+','+j)){const L=saeen(i,j);flur.beete.set(i+','+j,{i,j,L});if(L.gras.length)neu--}}
  for(const[k,b]of flur.beete)if(abst(b.i,b.j)>W+60)flur.beete.delete(k);
