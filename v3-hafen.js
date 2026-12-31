@@ -34,7 +34,7 @@ const baueScharen=()=>{for(const s of scharen){if(!s.l.length)continue;for(const
 const fuelle=(e,weit)=>{for(const s of scharen){if(!s.l.length)continue;for(const st of s.stufen)st.n=0;
   for(const q of s.l){const d=Math.hypot(q.x-e.x,q.z-e.z);let st=null;for(const t of s.stufen)if(d<t.bis*weit){st=t;break}if(!st)continue;const n=st.n++;for(const I of st.netze){I.instanceMatrix.array.set(q.m,n*16);if(I.instanceColor)I.instanceColor.array.set(q.c||GRUEN,n*3)}}
   for(const st of s.stufen)for(const I of st.netze){I.count=st.n;I.visible=st.n>0;for(const b of[I.instanceMatrix,I.instanceColor])if(b){b.needsUpdate=true}}};
- for(const q of stuecke){const d=Math.hypot(q.x-e.x,q.z-e.z);q.m.visible=d>=q.von*weit&&d<q.bis*weit;q.m.castShadow=q.wirft&&d<150;if(q.grob)q.m.geometry=Math.hypot(Math.max(0,Math.abs(q.x-e.x)-q.h),Math.max(0,Math.abs(q.z-e.z)-q.h))<28*weit?q.g:q.grob}};
+ for(const q of stuecke){const d=Math.hypot(q.x-e.x,q.z-e.z);q.m.visible=d>=q.von*weit&&d<q.bis*weit;q.m.castShadow=q.wirft&&d<150;if(q.grob)q.m.geometry=Math.hypot(Math.max(0,Math.abs(q.x-e.x)-q.h),Math.max(0,Math.abs(q.z-e.z)-q.h))<28*weit&&weit>=.85?q.g:q.grob}};
 /* ================= Eigene kleine Geometrien ================= */
 const netz=()=>({p:[],n:[],u:[],c:[]});
 const geo=b=>{const T=K.T,g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(b.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(b.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(b.u,2));g.setAttribute('color',new T.Float32BufferAttribute(b.c,3));g.computeBoundingSphere();return g};
