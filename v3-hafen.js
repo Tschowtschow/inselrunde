@@ -41,7 +41,7 @@ const quad=(b,F,q,uv,c)=>flaeche(b,q.map(p=>rahmen(F,...p)),uv,c);
 const kasten=(b,F,x,y,z,w,h,d,c)=>{const x0=x-w/2,X=x+w/2,Y=y+h,z0=z-d/2,Z=z+d/2,u=[[0,0],[w/2,0],[w/2,h/2],[0,h/2]];
  quad(b,F,[[x0,y,Z],[X,y,Z],[X,Y,Z],[x0,Y,Z]],u,c);quad(b,F,[[X,y,z0],[x0,y,z0],[x0,Y,z0],[X,Y,z0]],u,c);quad(b,F,[[X,y,Z],[X,y,z0],[X,Y,z0],[X,Y,Z]],u,c);quad(b,F,[[x0,y,z0],[x0,y,Z],[x0,Y,Z],[x0,Y,z0]],u,c);quad(b,F,[[x0,Y,Z],[X,Y,Z],[X,Y,z0],[x0,Y,z0]],u,c)};
 /* Zweigkarte: Fuß in p, wächst in Richtung d, Breite quer zu d. Normalen von der Kronenmitte weg, so leuchtet die Krone rund */
-const zweig=(b,k,p,d,len,dreh,mitte,ton='#fff')=>{const T=K.T,D=new T.Vector3(...d).normalize(),Q=new T.Vector3().crossVectors(D,new T.Vector3(Math.cos(dreh),.3,Math.sin(dreh))).normalize().multiplyScalar(len*k.m[0]/2),[u0,v0,u1,v1]=k.uv,
+const zweig=(b,k,p,d,len,dreh,mitte,ton='#fff')=>{ // dreh um π/2: die Karte liegt in der xy-Ebeneconst T=K.T,D=new T.Vector3(...d).normalize(),Q=new T.Vector3().crossVectors(D,new T.Vector3(Math.cos(dreh),.3,Math.sin(dreh))).normalize().multiplyScalar(len*k.m[0]/2),[u0,v0,u1,v1]=k.uv,
  A=[p[0]-Q.x,p[1]-Q.y,p[2]-Q.z],B=[p[0]+Q.x,p[1]+Q.y,p[2]+Q.z],E=B.map((v,i)=>v+D.getComponent(i)*len),F=A.map((v,i)=>v+D.getComponent(i)*len);
  flaeche(b,[A,B,E,F],[[u0,v1],[u1,v1],[u1,v0],[u0,v0]],ton,mitte&&(q=>{vn.set(q[0]-mitte[0],(q[1]-mitte[1])*.8+.9,q[2]-mitte[2]).normalize();return[vn.x,vn.y,vn.z]}))};
 const stamm=(b,pts,r0,r1,c,n=7)=>{for(let i=0;i<pts.length-1;i++){const A=new K.T.Vector3(...pts[i]),B=new K.T.Vector3(...pts[i+1]),D=B.clone().sub(A).normalize(),Q=new K.T.Vector3(1,0,0).cross(D).normalize(),R=D.clone().cross(Q),a=r0+(r1-r0)*i/(pts.length-1),e=r0+(r1-r0)*(i+1)/(pts.length-1);
@@ -57,9 +57,10 @@ const bau=(G,Gem)=>{const{T,S,lots,quarter,square,off,on,at,dirAt,mouth,ground,w
   pflaster:G.stoff('pflaster',{welt:1,mass:3,color:0xe2d6c4,side:T.DoubleSide}),platz:G.stoff('pflaster',{welt:1,mass:3.6,color:0xcfc0a8}),bord:G.stoff('pflaster',{welt:1,mass:1.7,color:0xb9a98f,side:T.DoubleSide}),deck:G.stoff('pflaster',{welt:1,mass:2,color:0xf3e8d2,side:T.DoubleSide}),
   stein:G.stoff('bruchstein',{welt:1,mass:2.2,color:0xf0e2c8,side:T.DoubleSide}),rinde:G.stoff('palmrinde',vc),wedel:G.stoff('wedel',{...zwei,alphaTest:.4}),moebel:G.stoff('moebel',zwei),boot:G.stoff('boot',zwei),
   laub:new T.MeshLambertMaterial({map:Gem.bild('zweige'),alphaTest:.42,side:T.DoubleSide,vertexColors:true}),kraut:new T.MeshLambertMaterial({map:Gem.bild('kraut'),alphaTest:.42,side:T.DoubleSide,vertexColors:true}),
-  bluete:new T.MeshLambertMaterial({map:Gem.bild('zweige'),alphaTest:.34,side:T.DoubleSide,vertexColors:true,emissive:0xffffff,emissiveIntensity:.22,emissiveMap:Gem.bild('zweige')}),
+  bluete:new T.MeshLambertMaterial({map:Gem.bild('zweige'),alphaTest:.34,side:T.DoubleSide,vertexColors:true,emissive:0xff70b0,emissiveIntensity:.34,emissiveMap:Gem.bild('zweige')}),
   holz:new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),
-  innen:K.std(0xffffff,{vertexColors:true,roughness:.6,emissive:0xd08838,emissiveIntensity:0})};
+  innen:K.std(0xffffff,{vertexColors:true,roughness:.6,emissive:0xd08838,emissiveIntensity:0}),
+  glas:K.std(0xf4e6c0,{roughness:.3,emissive:0xffcf80,emissiveIntensity:0}),boeschung:G.stoff('bruchstein',{welt:1,mass:2.6,color:0xa89a86,side:T.DoubleSide})};
  M.laub.emissive.set(0x10180a);
  /* Karten sollen auch von hinten hell sein: die Normale nicht umdrehen */
  for(const m of[M.laub,M.kraut,M.bluete]){m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\n#ifdef DOUBLE_SIDED\nnormal*=faceDirection;\n#endif')};m.customProgramCacheKey=()=>'hafenlaub'}
@@ -139,10 +140,10 @@ const bau=(G,Gem)=>{const{T,S,lots,quarter,square,off,on,at,dirAt,mouth,ground,w
  {const rows=[[12.34,.82,0],[12.34,.99,.2],[13.14,.99,.6],[13.14,.82,.8]];K.strip(rows,M.deck,2,{keep:i=>imViertel(c0.r,c0,i)!==null,max:1200,sink:0,shadow:true},c0.r)}
 
  /* ================= Möbel, Grün, Palmen ================= */
- K.strip([[13,-1.1,0],[15,-1.9,2],[19.5,-5.2,7]],M.stein,2,{keep:i=>{const d=imViertel(c0.r,c0,i);return d!==null&&d>c0.a+250},max:1200,sink:0},c0.r);
+ K.strip([[13,-1.1,0],[15,-1.9,2],[19.5,-5.2,7]],M.boeschung,2,{keep:i=>{const d=imViertel(c0.r,c0,i);return d!==null&&d>c0.a+250},max:1200,sink:0},c0.r);
 
  const bank=scharForm('bank',M.moebel,[[0,45,1],[1,200,0]]),poller=scharForm('poller',M.moebel,[[0,30,0],[1,110,0]]),cafe=scharForm('cafe',M.moebel,[[0,38,1],[1,150,0]]),
-  laterne=scharForm('laterne',M.moebel,[[0,32,1],[1,450,0]]),oleander=scharForm('oleander',M.moebel,[[0,36,1],[1,170,0]]),schirm=scharForm('schirm',M.moebel,[[0,45,1],[1,450,1]]),beet=scharForm('beet',M.moebel,[[0,34,1],[1,220,0]]),
+  laterne=scharForm('laterne',[M.moebel,M.glas],[[0,32,1],[1,450,0]]),oleander=scharForm('oleander',M.moebel,[[0,36,1],[1,170,0]]),schirm=scharForm('schirm',M.moebel,[[0,45,1],[1,450,1]]),beet=scharForm('beet',M.moebel,[[0,34,1],[1,220,0]]),
   palmen=['palme1','palme2'].map(n=>scharForm(n,[M.rinde,M.wedel],[[0,mobil||stufe<3?0:45,1],[1,stufe<2?60:130,1],[2,900,0]]));
  /* Lavendel: gekreuzte Karten, je Beet eine Form */
  const kr=Gem.karten('kraut'),krautBuschel=(n,breit,tief,y,hoch,namen)=>{const b=netz(),r=wuerfel(n+5),K_=kr.filter(k=>namen.includes(k.name));for(let i=0;i<n;i++){const k=K_[i%K_.length],x=(r()-.5)*breit,z=(r()-.5)*tief,a=i*1.1,h=hoch*(.8+r()*.4),w=h/2,[u0,v0,u1,v1]=k.uv,
@@ -187,23 +188,23 @@ const bau=(G,Gem)=>{const{T,S,lots,quarter,square,off,on,at,dirAt,mouth,ground,w
  for(const q of K.pots)pflanztopf(q.x,q.y,q.z,.85);
  for(const q of K.baeume)if(q.art==='leaf'&&Math.hypot(q.x-square.at(0,30).x,q.z-square.at(0,30).z)>34)baumInsel(q.x,q.y,q.z,R()<.5?'olive':'citrus',.72);
  /* Bougainvillea an einigen Fassaden: klettert neben dem Eingang hoch und über die Markise */
- {const kb=karten.find(q=>q.name==='bougainvillea'),ranke=saat=>{const r=wuerfel(saat),b=netz(),h=netz();stamm(h,[[0,0,.1],[.12,1.2,.14],[-.05,2.4,.16],[.2,3.6,.2]],.07,.03,'#6a5138',5);
+ {const k_=karten.find(q=>q.name==='bougainvillea'),[u0,v0,u1,v1]=k_.uv,ranke=saat=>{const r=wuerfel(saat),b=netz(),h=netz();stamm(h,[[0,0,.1],[.12,1.2,.14],[-.05,2.4,.16],[.2,3.6,.2]],.07,.03,'#6a5138',5);
     for(let i=0;i<(mobil?100:230);i++){const oben=i%5<3,t=r(),x=oben?t*2.6-.3+(r()-.5)*.5:(r()-.5)*.75,y=oben?3.55+Math.sin(t*3)*.35+(r()-.5)*.75-t*.5:.5+t*3.3,z=.12+r()*(oben?.55:.25);
-     zweig(b,kb,[x,y,z],[(r()-.5)*1.6,(r()-.35)*1.4,.3+r()*.5],.6+r()*.45,r()*6,[x*.6,y-.3,-1])}return[[geo(h),M.holz],[geo(b),M.bluete]]};
+     zweig(b,{m:k_.m,uv:[u0,v0,u1,v0+(v1-v0)*.68]},[x,y,z],[(r()-.5)*1.8,(r()-.4)*1.5,.1],.5+r()*.35,1.57+(r()-.5)*.8,[x*.6,y-.3,-1])}return[[geo(h),M.holz],[geo(b),M.bluete]]};
   const sch=[1,2].map(n=>Schar('bougain'+n,[{bis:240,schatten:1,teile:ranke(n*11)}]));let n=0,letzt_=-9;
   lots.forEach((l,i)=>{if(i-letzt_<5)return;letzt_=i;const s=Math.sin(l.a),co=Math.cos(l.a),m=n++%2?-1:1,x=-m*(l.w/2-.55),vor=.45;lege(sch[n%2],l.x+co*x+s*vor,l.y,l.z-s*x+co*vor,l.a,m,.9+R()*.25,1)})}
 
  /* ================= Hafen: Poller und Boote am Kai ================= */
  {const r=c0.r,boote=['kutter','motorboot','segler'].map(n=>scharForm(n,M.boot,[[0,mobil?0:60,0],[1,170,0],[2,1600,0]]));let n=0;
   for(let d=c0.a+40;d<c0.b-10;d+=7.5){const p=off(r,d,12.75);lege(poller,p.x,p.y+.98,p.z,0,1.15)}
-  for(let d=c0.a+255;d<c0.b+10;d+=11+R()*9,n++){const t=on(r,()=>dirAt(d,new T.Vector3())),laengs=Math.atan2(t.x,t.z),art=[0,1,2,1,0,2][n%6];
+  for(let d=c0.a+255;d<c0.b+10;d+=11+R()*9,n++){const t=on(r,()=>dirAt(d,new T.Vector3())),laengs=Math.atan2(t.x,t.z),art=[0,1,0,1,2,1][n%6];
    for(const[o,p_]of[[18+R()*4,1],[30+R()*16,.55],[55+R()*30,.3]]){if(R()>p_)continue;const p=off(r,d+R()*7,o);if(ground(p.x,p.z)>-1.6)continue;const a=(n*7+(o>25?1:0))%3;lege(boote[o>25?a:art],p.x,-.25,p.z,laengs+(o>25?R()*6:(R()<.5?0:Math.PI)+(R()-.5)*.25),((o>25?a:art)===2?.72:1)*(o>40?1.7:1.45))}}
   /* Stege vom Kai ins Wasser, mit Pollern */
   const steg=netz();for(let d=c0.a+300;d<c0.b-30;d+=74){const t=on(r,()=>dirAt(d,new T.Vector3())),p=off(r,d,13),q=off(r,d,34),F={x:(p.x+q.x)/2,y:0,z:(p.z+q.z)/2,s:Math.sin(Math.atan2(-t.z,t.x)),c:Math.cos(Math.atan2(-t.z,t.x))};kasten(steg,F,0,.45,0,3,.35,21,'#b08a62');
     for(let z=-9;z<=9;z+=6)for(const x of[-1.35,1.35]){kasten(steg,F,x,-2.5,z,.28,3.55,.28,'#7a5c40')}}
   fest(steg,M.holz,true,1600)}
  for(const z of zellen.values()){fest(z.dach,M.ziegel,true);fest(z.giebel,M.giebel,true);fest(z.innen,M.innen,false,500);fest(z.deko,M.holz,false,600);fest(z.gruen,M.laub,false,500)}
- K.glowM.push(M.innen);
+ K.glowM.push(M.innen,M.glas);
  baueScharen()};
 
 /* ================= Umschalten ================= */
