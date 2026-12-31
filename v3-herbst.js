@@ -9,7 +9,7 @@ const ARTEN={h_eiche1:{m:'eiche1',rinde:'eiche',k:[0,0,2],l:[1.15,1.75],hang:.14
  h_ahorn1:{m:'ahorn1',rinde:'ahorn',k:[1],l:[.95,1.5],hang:.15,stamm:.42,form:[.9,1.08]},h_ahorn2:{m:'ahorn2',rinde:'ahorn',k:[1,1,0],l:[.95,1.5],hang:.15,stamm:.42,form:[.9,1.08]},
  h_birke1:{m:'birke1',rinde:'birke',k:[3,4],l:[.8,1.3],hang:.55,stamm:.26,form:[.72,1.14],licht:true},
  h_buche1:{m:'buche1',rinde:'buche',k:[5,6],l:[1.1,1.75],hang:.15,stamm:.5,form:[.82,1.18]},
- h_jung:{m:'jung3',rinde:'ahorn',k:[1,3,0],l:[1,1.45],hang:.2,stamm:.12,form:[1,1],jung:true},
+ h_jung:{m:'jung3',rinde:'ahorn',k:[1,3,0],l:[.9,1.3],hang:.2,stamm:.12,form:[1,1],jung:true},
  h_fichte:{m:'fichte14',rinde:'fichtenrinde',nadel:true,stamm:.35,form:[1,1]}};
 /* Mittlere Helligkeit (linear) der Zweigkarten im Atlas HE-001 v3. Das Laub behält nur Zeichnung (hell, dunkel), die Farbe kommt ganz aus dem Baum */
 const HELL=[.295,.207,.247,.527,.435,.202,.19,.403],GRUND=.8;
@@ -34,7 +34,7 @@ const laubbaum=(G,karten,art,stufe,seed)=>{const r=dice(seed),S=sammler(),[sx,sy
   const L=mix(art.l[0],art.l[1],r())*f,nr=art.k[r()*art.k.length|0],g=GRUND/HELL[nr],kk=karten[nr];karte(S,{uv:kk.uv,fuss:kk.fuss,m:[kk.m[0]*1.3,kk.m[1]]},p.clone().addScaledVector(a,-L*.38),a,s,L,art.hang*(.5+r()),q=>{const[n,c]=K.licht(q);return[n,c.map(x=>x*g)]},reihen)};
  if(art.jung){A.forEach((q,i)=>(!stufe||i%2===0)&&eine(q.p,q.d,stufe?1.7:1,2));return{g:netz(S),nHolz,A}}
  if(stufe){A.forEach((q,i)=>{if(i%2===0)eine(q.p,q.d,2.15,2)});for(let i=0;i<18;i++){const q=A[i*7%A.length];eine(q.p.clone().lerp(K.m,.4),q.d,2.4,2)}}
- else{A.forEach(q=>eine(q.p,q.d,.9,2));A.forEach(q=>eine(q.p.clone().addScaledVector(zufall(r),.7),q.d,.8,2));if(!art.licht)A.forEach((q,i)=>(i%3||eiche)&&eine(q.p.clone().addScaledVector(zufall(r),1.1),q.d,.82,2)); // erst je Astpunkt eine Karte, so bleibt die Krone auch mit weniger Karten geschlossen
+ else{A.forEach(q=>eine(q.p,q.d,.9,2));A.forEach((q,i)=>i%4&&eine(q.p.clone().addScaledVector(zufall(r),.7),q.d,.8,2));if(!art.licht)A.forEach((q,i)=>(i%3||eiche)&&eine(q.p.clone().addScaledVector(zufall(r),1.1),q.d,.82,2)); // erst je Astpunkt eine Karte, so bleibt die Krone auch mit weniger Karten geschlossen
   A.forEach((q,i)=>{if(eiche&&i%2)eine(q.p.clone().addScaledVector(zufall(r),1.3).addScaledVector(hoch,.3),q.d,.9,2);if(i%2===0){const n=A.reduce((b,o)=>{if(o===q)return b;const d=o.p.distanceToSquared(q.p);return d<b[0]?[d,o]:b},[1e9,q])[1];eine(q.p.clone().lerp(n.p,.5).lerp(K.m,.12),q.d,.95,2)}});
   A.forEach((q,i)=>{if(i%3===0)eine(q.p.clone().lerp(K.m,.34),q.d,1,2);else if(i%3===1)eine(q.p.clone().addScaledVector(zufall(r),.8),q.d,.72,2,true)});
   /* Zwischenpunkte entlang der Äste: wo das Holz am weitesten von jeder Karte entfernt ist, kommt noch eine hin */
@@ -157,7 +157,7 @@ const pflanze=({kinds,stones,shade,GX,EXT,CELL,home,k})=>{kit=Object.assign(kit|
   if(q>p)continue;const e=r(),k=(e<.09&&d>16?1.32+r()*.25:e<.25?.45+r()*.2:d<24?.66+r()*.36:.82+r()*.4)*(art.startsWith('h_eiche')?1:1.05),b=art.startsWith('h_birke')?2.1:art==='h_fichte'?2.4:3;if(d>80&&y>165||!steht.frei(x,z,b*k))continue;steht.belege(x,z,b*k);setze(art,x,z,d>80?k*mix(1,.45,klemm((y-120)/45,0,1)):k,r)}
  /* Unterstand: junge Bäume füllen die Höhe zwischen Kraut und Kronen */
  const ru=dice(1313);for(let zz=KASTEN[1];zz<KASTEN[3];zz+=10)for(let xx=KASTEN[0];xx<KASTEN[2];xx+=10){
-  const x=xx+(ru()-.5)*9,z=zz+(ru()-.5)*9,q=ru(),d=away(x,z);if(q>.65||d<10||d>60||!weg(x,z))continue;const y=ground(x,z);if(!eben(x,z,y)||village(x,z)||!free(x,z,9)||offen(x,z,strassen(x,z))||!steht.frei(x,z,1.3))continue;
+  const x=xx+(ru()-.5)*9,z=zz+(ru()-.5)*9,q=ru(),d=away(x,z);if(q>.4||d<12||d>55||!weg(x,z))continue;const y=ground(x,z);if(!eben(x,z,y)||village(x,z)||!free(x,z,9)||offen(x,z,strassen(x,z))||!steht.frei(x,z,1.3))continue;
   steht.belege(x,z,1.3);setze('h_jung',x,z,.95+ru()*.55,ru)}
  const deckung=(x,z)=>x>KASTEN[0]&&x<KASTEN[2]&&z>KASTEN[1]&&z<KASTEN[3]?karteD[(((z-KASTEN[1])/RASTER_|0)*KW+((x-KASTEN[0])/RASTER_|0))*4+1]/255:0;
  /* Offene Strecken: Gruppen aus 5 bis 9 Bäumen, abwechselnd links und rechts, auch zwischen den Häusern */
@@ -190,7 +190,7 @@ const pflanze=({kinds,stones,shade,GX,EXT,CELL,home,k})=>{kit=Object.assign(kit|
  STEIN.push(dinge);Object.assign(BEIWERK,beiwerk,{pilz:pilze});return alt};
 /* Die Steine liegen im Atlas fast ganz im Moos, unten nur ein heller Felsstreifen. Um .15 tiefer gegriffen: grauer Fels, Moos in Flecken obenauf */
 const felsig=g=>{const u=g.attributes.uv,p=g.attributes.position,c=g.attributes.color;for(let i=0;i<u.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),w=Math.sin(x*9.1+z*4.3)*.05+Math.sin(z*11.7-x*3.1+y*5.)*.04;u.setY(i,klemm(u.getY(i)+.11+w*1.8,.02,.485));const d=klemm(.55+y*1.1,.55,1)*.7;c.setXYZ(i,c.getX(i)*d*1.05,c.getY(i)*d*.99,c.getZ(i)*d*.82)}return g};
-const lege=()=>{const wald=G.stoff('wald',{vertexColors:true,color:new T.Color(.82,.8,.76)}),D=STEIN[0]||{};kit.frost(wald,'top');WALD=wald;
+const lege=()=>{const wald=G.stoff('wald',{vertexColors:true,normal:0,color:new T.Color(.82,.8,.76)}),D=STEIN[0]||{};kit.frost(wald,'top');WALD=wald;
  for(const[n,L]of Object.entries(D)){if(!L.length)continue;const grob=G.E.formen[n].lod.length>1;const form_=s=>n.startsWith('stein')?felsig(G.netz(n,s)):G.netz(n,s);kit.place([[form_(0),wald,grob?form_(1):null,.12]],L,true,n.startsWith('stein')?340:220,200)}};
 /* Beiwerk (zweite Gruppe): erst nach der Hauptgruppe, fehlt es, läuft alles ohne */
 let WALD;const lege2=async()=>{const g=await ASSETS.hole('herbst2');if(!g)return;try{g.bild('pilz')}catch(e){return}if(!await g.bereit())return;
@@ -256,7 +256,7 @@ const saeen=(i,j)=>{const{ground,away,free,wet,noise,snowy,tilled,plot,paved}=ki
 for(const[x,z,q]of SAUM.get(i*9973+j)||[]){const braun=q>.55;for(let n=0;n<5;n++){const busch=n>2&&q<.7,w=r()*6.283,a=Math.sqrt(r())*3.2,X=x+Math.cos(w)*a,Z=z+Math.sin(w)*a;if(away(X,Z)<6.6)continue;const t=1.1+r()*.4;
    if(busch)form(L.strauch,X,Z,.5+r()*.25,q<.45?[t*.85,t*.85,t*.85]:[t,t*1.3,t*.7],.05);else farne(X,Z,1+(r()*2|0),braun)}}
  /* Laubstreifen am Rand: dichte Seite zur Straße, der Neigung des Bodens angelegt */
- for(const[x,z,a,q,py]of RAND.get(i*9973+j)||[]){const c=Math.cos(a),s=Math.sin(a),h=Math.max(ground(x,z),Math.min(py,ground(x,z)+.25)),t=1.3+q*.4;L.rand.push({x,y:h+.065,z,r:a,w:3.1,h:1.35,uv:[0,(q*97|0)%4*.25+.004,1,.242],c:[t,t,t*.9],sx:(ground(x+c*1.5,z-s*1.5)-ground(x-c*1.5,z+s*1.5))/3,sz:(ground(x+s*.45,z+c*.45)-ground(x-s*.45,z-c*.45))/.9})}
+ for(const[x,z,a,q,py]of RAND.get(i*9973+j)||[]){const c=Math.cos(a),s=Math.sin(a),h=Math.max(ground(x,z),Math.min(py,ground(x,z)+.25)),t=1.3+q*.4;L.rand.push({x,y:h+.065,z,r:a,w:3.1,h:1.2,uv:[0,(q*97|0)%4*.25+.004,1,.242],c:[t,t,t*.9],sx:(ground(x+c*1.5,z-s*1.5)-ground(x-c*1.5,z+s*1.5))/3,sz:(ground(x+s*.45,z+c*.45)-ground(x-s*.45,z-c*.45))/.9})}
  return L};
 const smoothstep_=(v,a,b)=>{const t=klemm((v-a)/(b-a),0,1);return t*t*(3-2*t)};
 const WEIT=[26,34,46,66,78];
@@ -272,7 +272,7 @@ const W=WEIT[kit.stufe()]||0;if(!flur){if(!W)return;flur=flurBau()}
  const z=flur.ort;if(!sprung&&!gesaet&&z&&z.W===W&&Math.hypot(e.x-z.x,e.z-z.z)<3.5&&vx*z.vx+vz*z.vz>.966)return;flur.ort={x:e.x,z:e.z,vx,vz,W};
  const O=new T.Object3D(),c=new T.Color(),nahe=[...flur.beete.values()].map(b=>[abst(b.i,b.j),b]).filter(q=>q[0]<W).sort((a,b)=>a[0]-b[0]);
  const sparsam=!kit.stufe(); /* Stufe 0 ohne die neuen Schichten: keine zusätzlichen Zeichenaufrufe */
- for(const art of['gras','kraut','laub','rand','heide','farn','strauch']){const I=flur[art],flach=art==='laub'||art==='rand',weit=art==='gras'||art==='kraut'?W:art==='rand'?Math.min(W,58):flach?Math.min(W,42):Math.min(W,art==='strauch'?60:44),cap=I.instanceMatrix.count;let n=0;
+ for(const art of['gras','kraut','laub','rand','heide','farn','strauch']){const I=flur[art],flach=art==='laub'||art==='rand',weit=art==='gras'||art==='kraut'?W:art==='rand'?Math.min(W,44):flach?Math.min(W,42):Math.min(W,art==='strauch'?60:44),cap=I.instanceMatrix.count;let n=0;
   for(const[,b]of nahe)for(const t of b.L[art]){const dx=t.x-e.x,dz=t.z-e.z,q=Math.hypot(dx,dz);if(n>=cap||q>weit||dx*vx+dz*vz<-8||sparsam&&art!=='gras'&&art!=='kraut'&&art!=='laub')continue;const aus=1-smoothstep_(q,weit*.78,weit);
    O.position.set(t.x,t.y,t.z);O.rotation.set(0,t.r,0);if(art==='farn')O.rotation.set(t.kx,t.r,t.kz);art==='laub'?O.scale.set(t.w*aus,1,t.w*.8*aus):art==='rand'?O.scale.set(t.w*aus,1,t.h*aus):O.scale.set(t.w,t.h*aus,t.w);O.updateMatrix();if(art==='rand'){O.matrix.elements[1]=t.sx*t.w*aus;O.matrix.elements[9]=t.sz*t.h*aus}I.setMatrixAt(n,O.matrix);I.setColorAt(n,c.setRGB(...t.c));I.feld.array.set(t.uv,n*4);n++}
   I.count=n;I.visible=n>0;if(n)for(const b of[I.instanceMatrix,I.instanceColor,I.feld]){b.clearUpdateRanges();b.addUpdateRange(0,n*b.itemSize);b.needsUpdate=true}}};
