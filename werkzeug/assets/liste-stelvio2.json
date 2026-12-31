@@ -56,10 +56,6 @@
    "stelvio/ST-032/st-032_wall_low_v1_lod0.glb",
    "stelvio/ST-032/st-032_wall_low_v1_lod1.glb"
   ],
-  "mauerende": [
-   "stelvio/ST-032/st-032_wall_low_v1_lod0.glb",
-   "stelvio/ST-032/st-032_wall_low_v1_lod1.glb"
-  ],
   "cairn": [
    "stelvio/ST-051/st-051_cairn_v1_lod0.glb",
    "stelvio/ST-051/st-051_cairn_v1_lod1.glb"
@@ -80,10 +76,6 @@
    "stelvio/ST-006/st-006_scree_b_v1_lod1.glb",
    "stelvio/ST-006/st-006_scree_b_v1_lod2.glb"
   ],
-  "geroellc": [
-   "stelvio/ST-006/st-006_scree_c_v1_lod1.glb",
-   "stelvio/ST-006/st-006_scree_c_v1_lod2.glb"
-  ],
   "turm": [
    "stelvio/ST-005/st-005_castle_v1_lod1.glb"
   ],
@@ -97,10 +89,6 @@
   "schneeb": [
    "stelvio/ST-040/st-040_snow_b_v1_lod1.glb",
    "stelvio/ST-040/st-040_snow_b_v1_lod2.glb"
-  ],
-  "schneec": [
-   "stelvio/ST-040/st-040_snow_c_v1_lod1.glb",
-   "stelvio/ST-040/st-040_snow_c_v1_lod2.glb"
   ]
  },
  "bilder": {
