@@ -189,7 +189,7 @@ const pflanze=({kinds,stones,shade,GX,EXT,CELL,home,k})=>{kit=Object.assign(kit|
  for(const q in kinds)if(q.startsWith('h_'))for(const t of kinds[q]){const k=Math.floor(t.x/8)*9973+Math.floor(t.z/8);STAND.has(k)||STAND.set(k,[]);STAND.get(k).push([t.x,t.z,ARTEN[q].stamm*t.k])}
  STEIN.push(dinge);Object.assign(BEIWERK,beiwerk,{pilz:pilze});return alt};
 /* Die Steine liegen im Atlas fast ganz im Moos, unten nur ein heller Felsstreifen. Um .15 tiefer gegriffen: grauer Fels, Moos in Flecken obenauf */
-const felsig=g=>{const u=g.attributes.uv,p=g.attributes.position,c=g.attributes.color;for(let i=0;i<u.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),w=Math.sin(x*9.1+z*4.3)*.05+Math.sin(z*11.7-x*3.1+y*5.)*.04;u.setY(i,klemm(u.getY(i)+.11+w*1.8,.02,.485));const d=klemm(.55+y*1.1,.55,1)*.7;c.setXYZ(i,c.getX(i)*d,c.getY(i)*d*.98,c.getZ(i)*d*.92)}return g};
+const felsig=g=>{const u=g.attributes.uv,p=g.attributes.position,c=g.attributes.color;for(let i=0;i<u.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),w=Math.sin(x*9.1+z*4.3)*.05+Math.sin(z*11.7-x*3.1+y*5.)*.04;u.setY(i,klemm(u.getY(i)+.11+w*1.8,.02,.485));const d=klemm(.55+y*1.1,.55,1)*.7;c.setXYZ(i,c.getX(i)*d*1.05,c.getY(i)*d*.99,c.getZ(i)*d*.82)}return g};
 const lege=()=>{const wald=G.stoff('wald',{vertexColors:true,color:new T.Color(.82,.8,.76)}),D=STEIN[0]||{};kit.frost(wald,'top');WALD=wald;
  for(const[n,L]of Object.entries(D)){if(!L.length)continue;const grob=G.E.formen[n].lod.length>1;const form_=s=>n.startsWith('stein')?felsig(G.netz(n,s)):G.netz(n,s);kit.place([[form_(0),wald,grob?form_(1):null,.12]],L,true,n.startsWith('stein')?340:220,200)}};
 /* Beiwerk (zweite Gruppe): erst nach der Hauptgruppe, fehlt es, läuft alles ohne */
