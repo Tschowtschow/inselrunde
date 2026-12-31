@@ -220,8 +220,8 @@ const boden=s=>{if(!karteT)return;Object.assign(s.uniforms,{hbK:{value:karteT},h
   if(hu.x>0.&&hu.y>0.&&hu.x<1.&&hu.y<1.){vec4 hk=texture2D(hbK,hu);if(hk.r>.004){vec2 q=vW.xz;
    /* drei Zugriffe wie bisher: dichtes Laub (HE-022), Laub mit Moos (HE-022), Herbstwiese (HE-023). Die großen Flecken kommen aus dem Rauschen */
    float n1=texture2D(nT,q/31.).r,n2=texture2D(nT,q/8.3+.3).g,n3=texture2D(nT,q/2.1).r;
-   vec3 wd=texture2D(hbD,q/3.).rgb,wm=texture2D(hbM,mat2(.8,.6,-.6,.8)*q/3.2).rgb,ww=texture2D(hbW,mat2(.6,-.8,.8,.6)*q/4.3+vec2(n2,n1)*2.3+n3*.22).rgb;
-   vec3 moos=mix(ww,wm,smoothstep(.02,.45,hk.g+(n2-.5)*.7))*mix(vec3(.82,.88,.84),vec3(1.14,1.04,.9),smoothstep(.3,.7,n1))*(.95+.1*n3);
+   vec3 wd=texture2D(hbD,q/3.).rgb,wm=texture2D(hbM,mat2(.8,.6,-.6,.8)*q/4.6+vec2(n1,n2)*3.1+n3*.3).rgb,ww=texture2D(hbW,mat2(.6,-.8,.8,.6)*q/4.3+vec2(n2,n1)*2.3+n3*.22).rgb;
+   vec3 moos=mix(ww,wm,.7*smoothstep(.02,.45,hk.g+(n2-.5)*1.1))*mix(vec3(.82,.88,.84),vec3(1.14,1.04,.9),smoothstep(.3,.7,n1))*(.95+.1*n3);
    vec3 laub=wd*mix(vec3(.8,.78,.72),vec3(1.05,1.05,1.),smoothstep(.3,.7,n2*.6+n1*.4));moos*=vec3(1.18,1.3,1.1);
    float deck=smoothstep(.2,.95,hk.g*.82+(n2-.5)*1.05+(n1-.5)*.4+(n3-.5)*.08);
    float da=smoothstep(.0,.5,hk.r)*(1.-rw)*(1.-sw)*(1.-sn);hbDa=da;diffuseColor.rgb=mix(diffuseColor.rgb,mix(moos,laub*vec3(1.14,1.08,1.),deck)*(1.-.04*hk.g),da);kipp*=1.-.5*da;}}}
