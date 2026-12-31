@@ -10,11 +10,8 @@
  "stein4":["herbstwald/HE-030/he-030_stone_d_v1_lod1.glb","herbstwald/HE-030/he-030_stone_d_v1_lod2.glb"],
  "stumpf":["herbstwald/HE-031/he-031_stump_1_v1_lod1.glb","herbstwald/HE-031/he-031_stump_1_v1_lod2.glb"],
  "stamm":["herbstwald/HE-031/he-031_log_1_v1_lod1.glb","herbstwald/HE-031/he-031_log_1_v1_lod2.glb"],
- "wurzel":["herbstwald/HE-028/he-028_roots_c_v1_lod1.glb"],
- "tot":["herbstwald/HE-015/he-015_standing_v1_lod1.glb","herbstwald/HE-015/he-015_standing_v1_lod2.glb"],
  "farnG":["herbstwald/HE-020/he-020_fern_yellowgreen_v1_lod1.glb"],
- "strauchR":["herbstwald/HE-021/he-021_dogwood_v1_lod1.glb"],
- "haufen":["herbstwald/HE-027/he-027_pile_b_v1_lod1.glb"]},
+ "strauchR":["herbstwald/HE-021/he-021_dogwood_v1_lod1.glb"]},
 "anker":{
  "eiche1":"herbstwald/HE-010/he-010_oak_1_v2.json",
  "eiche2":"herbstwald/HE-010/he-010_oak_2_v2.json",
