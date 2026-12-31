@@ -67,7 +67,9 @@ const verwittere=m=>{const alt_=m.onBeforeCompile,key=m.customProgramCacheKey.bi
  `+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
  if(vWd.z>.5){float u=vWo.x+vWo.z,n=wr(vec2(u*.45,vWo.y*.55)),str=wr(vec2(u*3.2,vWo.y*.22));
   diffuseColor.rgb*=.90+.16*n;
-  diffuseColor.rgb*=mix(vec3(.62,.60,.62),vec3(1.),smoothstep(.05,.75+.3*str,vWd.x));
+  /* zarte Putzflecken, warm und kühl, dazu feines Korn: helle Wände wirken sonst wie Pappe */
+  diffuseColor.rgb*=mix(vec3(.93,.915,.89),vec3(1.035,1.03,1.02),wr(vec2(u*.2,vWo.y*.31)+7.))*(.97+.06*wr(vec2(u*7.,vWo.y*7.)));
+  diffuseColor.rgb*=mix(vec3(.55,.535,.57),vec3(1.),smoothstep(.05,.95+.35*str,vWd.x));
   diffuseColor.rgb*=1.-.13*smoothstep(.55,.85,str)*smoothstep(2.6,.2,vWd.x);
   diffuseColor.rgb*=mix(vec3(.74,.70,.64),vec3(1.),smoothstep(.2,1.5+1.1*n,vWd.y));}`)};
  m.customProgramCacheKey=()=>key()+'|haus'};
@@ -159,7 +161,7 @@ const bau=function*(G,Gem){const{T,S,lots,quarter,square,off,on,at,dirAt,mouth,g
  const hell=m=>{m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\n#ifdef DOUBLE_SIDED\nnormal*=faceDirection;\n#endif')};m.customProgramCacheKey=()=>'haf-karte'};hell(M.laub);
  M.oliv=M.laub.clone();M.oliv.userData.ohneEmpfang=1;M.oliv.onBeforeCompile=s=>{M.laub.onBeforeCompile(s);s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n{float l=dot(diffuseColor.rgb,vec3(.3,.55,.15));diffuseColor.rgb=mix(diffuseColor.rgb,l*vec3(1.22,1.34,1.22),.55);}')};M.oliv.customProgramCacheKey=()=>'haf-oliv';
  M.laubV=M.laub.clone();M.laubV.side=T.FrontSide;M.laubV.onBeforeCompile=M.laub.onBeforeCompile;M.laubV.customProgramCacheKey=M.laub.customProgramCacheKey;
- for(const n of['moebel','laubV'])M[n].userData.wirft=1;
+ for(const n of stufe<2?['moebel','laubV']:['moebel','laubV','tuch'])M[n].userData.wirft=1; // Markisen werfen echten Schatten auf die Ladenfront
  /* rötliche Bildpunkte werden pink, Laub bleibt grün. Bei den Möbeln nur in der oberen Bildhälfte, dort liegen die Blüten, nicht die Tontöpfe */
  const pink=(m,wo,leuchtet)=>{const alt_=m.onBeforeCompile,key=m.customProgramCacheKey.bind(m);m.onBeforeCompile=(s,r)=>{alt_.call(m,s,r);s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  if(${wo}diffuseColor.r>diffuseColor.g*1.08&&diffuseColor.r>diffuseColor.b*1.05){float l=dot(diffuseColor.rgb,vec3(.3,.55,.15));diffuseColor.rgb=vec3(.86,.045,.30)*clamp(l*5.+.45,.6,1.35);}`);
@@ -182,12 +184,14 @@ const bau=function*(G,Gem){const{T,S,lots,quarter,square,off,on,at,dirAt,mouth,g
  /* Palmen bleiben Scharen: nah und fern, zwei Wuchsformen */
  const form=(n,s,m)=>G.form(n,s).map(t=>{t.g.attributes.color.array.fill(1);return[t.g,m[t.m]||m[0]]}),nahP=stufe<2?35:42;
  const palmen=['palme1','palme2'].map(n=>[Schar(n,[{bis:nahP,schatten:1,teile:form(n,0,[M.rinde,M.wedel])}]),Schar(n+'F',[{bis:nahP,teile:[]},{bis:900,teile:form(n,1,[M.rinde,M.wedel])}])]),palmOrte=[];
- const palmeSetzen=(p,k,hoch)=>{const a=R()*6,[n,f]=palmen[palmOrte.length*3%5<3?0:1];lege(n,p.x,p.y+.1,p.z,a,k,k*hoch,k);lege(f,p.x,p.y+.1,p.z,a,k,k*hoch,k);palmOrte.push({x:p.x,y:p.y,z:p.z,k})};
+ /* eigener Zufall: Stamm leicht geneigt, Höhe und Krone verschieden, keine zwei gleich */
+ const rp=wuerfel(4711),palmeSetzen=(p,k,hoch,nx=(rp()-.5)*.15,nz=(rp()-.5)*.15)=>{O.position.set(p.x,p.y+.06,p.z);O.rotation.set(nx,rp()*6.283,nz);O.scale.set(k,k*hoch,k*(.94+rp()*.12));O.updateMatrix();
+  const q={x:p.x,z:p.z,m:O.matrix.elements.slice(),c:null};for(const s of palmen[rp()<.55?0:1])s.l.push(q);palmOrte.push({x:p.x,y:p.y,z:p.z,k})};
  const holzAll=netz();
  yield;
  /* ---------- Häuser: ein breites Grundstück wird zu zwei schmalen Häusern mit eigener Farbe, Höhe, Fensterteilung und Dach ---------- */
  const WAND=['#ecdcb2','#da9268','#d9969a','#e3bb68','#d8ba8c','#ebdcbc','#e2a577','#b96a50'], // Creme, Terrakotta, Rosé, Ocker; das letzte, ein Ziegelrot, nur vereinzelt
- koerper=[],zellen=new Map(),zelle=(x,z)=>{const k=0;let c=zellen.get(k);if(!c)zellen.set(k,c={dach:netz(),giebel:netz(),deko:netz()});return c};
+ schatten=netz(),koerper=[],zellen=new Map(),zelle=(x,z)=>{const k=0;let c=zellen.get(k);if(!c)zellen.set(k,c={dach:netz(),giebel:netz(),deko:netz()});return c};
  const reihe={};for(const l of lots)(reihe[l.street]??=[]).push(l);
  const haeuser=[];
  for(const L of Object.values(reihe)){let a=-1,b=-1,fa=0,n=0;for(const l of L){const zwei_=l.w>9.4,q=zwei_?.4+R()*.2:1,sn=Math.sin(l.a),co=Math.cos(l.a);
@@ -195,6 +199,8 @@ const bau=function*(G,Gem){const{T,S,lots,quarter,square,off,on,at,dirAt,mouth,g
     let fl=1+(R()*3|0);if(fl===fa)fl=fl%3+1;fa=fl;
     haeuser.push({...l,x:l.x+co*dx,z:l.z-sn*dx,w,fl,c,i:n,teil:j,lebt:(l.shop||l.cafe)&&n%2===0||l.cafe&&j===0,open:l.open&&[l.open[0]&&j===0,l.open[1]&&(j===1||!zwei_)]})}}}
  const stein=[],sims=[];let ni=0;
+ /* weicher Schlagschatten auf der Wand: Rechteck in der Hauswand, oben die zweite Farbe (Faktoren, das Netz wird multipliziert) */
+ const wurf=(F,x,y,hw,hh,c,o=c)=>quad(schatten,F,[[x-hw,y,.012],[x+hw,y,.012],[x+hw,y+hh,.012],[x-hw,y+hh,.012]],[[0,0],[1,0],[1,1],[0,1]],[c,c,o,o]);
  for(const l of haeuser){const{w,t,c,i,fl}=l,sh=l.sh,wand=WAND[c],s=Math.sin(l.a),co=Math.cos(l.a),
    vor=[0,.34,0,-.45,.14,0,-.2][(i+c)%7], // Häuser treten vor und zurück
    F={x:l.x+s*vor,y:l.y,z:l.z+co*vor,s,c:co},h=gh+fl*sh+[.05,.6,-.15,.35][i%4]+R()*.25,Z=zelle(l.x,l.z),P=(x,y,z)=>rahmen(F,x,y,z),
@@ -203,7 +209,7 @@ const bau=function*(G,Gem){const{T,S,lots,quarter,square,off,on,at,dirAt,mouth,g
   const S_=(name,x,y,z,sx=1,sy=sx,sz=sx,ton=ton0,dreh=0)=>{const p=P(x,y,z);stell(bkH,name,p[0],p[1],p[2],l.a+dreh,sx,sy,sz,ton)};
   Object.assign(l,{F,h,breit,bay,walm,rh,ton:ton0,balk:i%2===1});
   koerper.push({p:P(0,-4,0),r:l.a,s:[w-.02,h+4,t],c:wand});
-  stein.push({p:P(0,-4,.07),r:l.a,s:[w+.02,l.lebt?4.14:4.62+R()*.25,t+.14],c:['#b7a184','#a99478','#c4ab8a'][i%3]});
+  stein.push({p:P(0,-4,.07),r:l.a,s:[w+.02,l.lebt?4.14:4.62+R()*.25,t+.14],c:['#a58f74','#977f68','#b09878'][i%3]});
   sims.push({p:P(0,h-.24,.12),r:l.a,s:[w+.04,.22,.22],c:rahmenFarbe});
   if(R()<.65)sims.push({p:P(0,gh-.02,.11),r:l.a,s:[w,.16,.2],c:rahmenFarbe});
   if(R()<.3)for(const q of[-w/2+.13,w/2-.13])sims.push({p:P(q,.6,.09),r:l.a,s:[.24,h-.8,.1],c:rahmenFarbe}); // Ecklisenen
@@ -230,9 +236,10 @@ const bau=function*(G,Gem){const{T,S,lots,quarter,square,off,on,at,dirAt,mouth,g
   for(let f=0;f<fl;f++){const klein=dach_&&f===fl-1;for(let j=0;j<breit;j++){const x=(j-m0)*bay,auf=balk&&f+1===bf&&(breit<4?Math.abs(j-m0)<.6:Math.abs(j-m0)<1.1),y=gh+f*sh+(auf?.06:klein?bruest+.35:bruest),sx=Math.min(1,(bay-.1)/1.86)*fw,sy=Math.min(klein?.66:fh,(gh+(f+1)*sh-y-.3)/1.6,(h-y-.34)/1.6),p=P(x,y,0);
     if(auf){const bs=Math.min(.95,(bay-.1)/2.4),hs=Math.min(1,(Math.min(gh+(f+1)*sh,h-.1)-y-.16)/2.41);stell(bkH,'balkontuer',p[0],p[1],p[2],l.a,bs,hs,1,ton0);fernF(p[0],p[1],p[2],l.a,sx,hs*1.4);continue}
     const zu=R()<zuAn;fenster(p[0],p[1],p[2],l.a,zu,zu?sx*1.15:sx,sy);
+    wurf(F,x+.13,y-.24,(zu?.66:.95)*sx,1.6*sy+.12,'#c4bcbb');wurf(F,x+.06,y-.5,.68*sx,.46,'#ffffff','#b6adac');
     if(!zu)l.sims.push([x,y,sx]);
     if(sims_)sims.push({p:P(x,y-.11,.1),r:l.a,s:[1.25*sx,.09,.16],c:rahmenFarbe})}}
-  if(balk){const y=gh+(bf-1)*sh,bw=breit<3?w-.7:breit<4?2.6:Math.min(w-.7,bay*(breit%2?3:2)),x=breit%2||breit>=4?0:bay/2,bx=breit<4&&!(breit%2)?0:x;S_((i>>1)%2?'balkonA':'balkonB',bx,y+.02,0,Math.min(bw,w-.4)/2.4,1,1);l.balkon=[bx,y,Math.min(bw,w-.4)]}
+  if(balk){const y=gh+(bf-1)*sh,bw=breit<3?w-.7:breit<4?2.6:Math.min(w-.7,bay*(breit%2?3:2)),x=breit%2||breit>=4?0:bay/2,bx=breit<4&&!(breit%2)?0:x;S_((i>>1)%2?'balkonA':'balkonB',bx,y+.02,0,Math.min(bw,w-.4)/2.4,1,1);l.balkon=[bx,y,Math.min(bw,w-.4)];wurf(F,bx+.16,y-1.05,Math.min(bw,w-.5)/2,1.07,'#ffffff','#988e92')}
   /* Seitenwände, wo sie frei stehen, und die Rückseite */
   for(const[n,q]of[[0,-1],[1,1]])if(l.open?.[n])for(let f=0;f<fl;f++)for(const z of[-t*.28,-t*.72]){const p=P(q*w/2,gh+f*sh+.72,z);fenster(p[0],p[1],p[2],l.a+q*Math.PI/2,R()<.3,.8,.95)}
   for(let f=0;f<fl;f++)for(let j=f%2;j<breit;j+=2){const p=P((j-m0)*bay,gh+f*sh+.72,-t);fernF(p[0],p[1],p[2],l.a+Math.PI,1,1);bkH.add([{g:fernG,s:'',stoff:fm}],lage(p[0],p[1],p[2],l.a+Math.PI),ton0)}
@@ -280,25 +287,25 @@ const bau=function*(G,Gem){const{T,S,lots,quarter,square,off,on,at,dirAt,mouth,g
  const lampen=K.lampen,beiLampe=(p,r)=>lampen.some(q=>Math.abs(q.x-p.x)<r&&Math.abs(q.z-p.z)<r);
  for(const c of quarter)for(const s of[-1,1]){const r=c.r,sea=c.sea&&s>0;let n=0;if(sea)continue; // die Promenade wird unten in Gruppen gesetzt
   for(let d=c.a+8;d<c.b-6;d+=8,n++){if(mouth(r,d,s,24))continue;const t=on(r,()=>dirAt(d,new T.Vector3())),a=Math.atan2(-t.x*s,-t.z*s),rl=a+Math.PI/2,platz=c.sea&&Math.abs(d-square.d)<square.half+3;if(platz)continue;
-   const P2=(dd,o)=>off(r,d+dd,s*o),k=P2(0,6.1);if(!beiLampe(k,2.6))n%3===0?insel(k.x,k.y+.12,k.z,.95):n%3===1?hochbeet(k.x,k.y+.12,k.z,rl,.72):topf(k.x,k.y+.12,k.z);
-   const q=P2(4,walk-.6);if(!(n%2))topf(q.x,q.y+.12,q.z,1.1)}}
- /* Promenade: alle 9 m eine große Palme an der Mauer, dazwischen abwechselnd Sitzplatz, Beet, Schirme und freie Sicht */
+   const P2=(dd,o)=>off(r,d+dd,s*o),k=P2(0,6.1);if(!beiLampe(k,2.6))n%3===0?insel(k.x,k.y+.12,k.z,.95):n%3===1&&hochbeet(k.x,k.y+.12,k.z,rl,.72);
+   const q=P2(4,walk-.6);if(!(n%2)){topf(q.x,q.y+.12,q.z,1.1);if(n%6===2){const f=P2(4.95,walk-.55);topf(f.x,f.y+.12,f.z,.7)}}}}
+ /* Promenade: Palmen in lockerer Folge vor der Mauer, dazwischen Abschnitte mit eigener Nutzung und freie Stellen. Die Gehmitte bleibt frei.
+    Was Formen aus hafen2 braucht (Fischer, Räder, Eisstand, Papierkörbe), stellt bau2 an die hier gemerkten Orte */
+ const zonen=[],FOLGE=['sitz','fischer','cafe','frei','eis','blumen','rad','sitz','frei','cafe','fischer','frei'];
  for(const c of quarter)if(c.sea){const r=c.r;let n=0;const O2=(d,o)=>off(r,d,o),
    laengs=d=>{const t=on(r,()=>dirAt(d,new T.Vector3()));return Math.atan2(-t.z,t.x)}; // Möbel stehen längs der Straße, die Bank schaut aufs Wasser
-  const sitz=(m,o,gross)=>{const q=O2(m,o);stell(bkM,'bank',q.x,q.y+.12,q.z,laengs(m),1.15,1.15,1.15);
-   for(const[dd,oo,k]of gross?[[1.6,11.75,1.2],[2.15,11.35,.85],[-1.65,11.7,1]]:[[1.55,11.8,1.1]]){const f=O2(m+dd,oo);topf(f.x,f.y+.12,f.z,k)}};
-  const beetG=(dd,o,k)=>{const q=O2(dd,o),rl=laengs(dd);hochbeet(q.x,q.y+.12,q.z,rl,k);for(const v of[-1.25,1.25]){const f=O2(dd+v*k*1.3,o+.15);topf(f.x,f.y+.12,f.z,.9+R()*.3)}};
+  const gruppe=(m,liste)=>{for(const[dd,o,k]of liste){const f=O2(m+dd,o);topf(f.x,f.y+.12,f.z,k)}};
   for(let d=c.a+7;d<c.b-6;d+=9.2,n++){if(mouth(r,d,1,22))continue;
-   const h=(n*137%101)/101,k=.84+h*.34,dd=d+((n*59%11)/11-.5)*1.8;
-   palmeSetzen(O2(dd,10.8+(n*31%7)*.07),k,.88+((n*83%13)/13)*.26);
-   /* vorn in lockerer Folge Bank oder Blumenkübel, die Gehmitte bleibt frei */
-   {const v=d+2.2+(n*47%5)*.5,q=O2(v,6.3),art=n*5%7;if(!mouth(r,v,1,22)&&!beiLampe(q,2.4)){
-     if(art<3){stell(bkM,'bank',q.x,q.y+.12,q.z,laengs(v),1.1,1.1,1.1);const f=O2(v+1.6,6.2);topf(f.x,f.y+.12,f.z,1.05)}
-     else if(art<6)for(const[dd_,oo,kk_]of[[0,6.2,1.3],[.85,6.55,.9],[-.7,6.45,.75]].slice(0,art-2)){const f=O2(v+dd_,oo);topf(f.x,f.y+.12,f.z,kk_)}}}
-   const g=n%4,m=d+4.6;if(mouth(r,m,1,22))continue;
-   if(g===0)sitz(m,11.55,true);else if(g===2){beetG(m,11.4,1.05);if(n%8===2)for(const v of[-2.2,1.4]){const q=O2(m+v,7.6);sitzgruppe(q.x,q.y+.12,q.z,laengs(m),true)}}}
-  for(const q of lampen){let best=null,e=1e9;for(let d=c.a+10;d<c.b-10;d+=2){const p=O2(d,5.5),x=Math.hypot(p.x-q.x,p.z-q.z);if(x<e){e=x;best=d}}
-   if(e>2.5||mouth(r,best,1,22))continue;const p=O2(best+.8,5.4);topf(p.x,p.y+.12,p.z,1.05)}}
+   const dd=d+(rp()-.5)*2.8,o=10.65+rp()*.55,k=.8+rp()*.4;R(); // R(): der Bauzufall läuft für den Marktplatz weiter wie zuvor
+   if(n%11!==7)palmeSetzen(O2(dd,o),k,.76+rp()*.5);
+   if(n%7===2&&stufe>=2){const q=O2(dd+1.7+rp()*.6,o+.55);palmeSetzen(q,k*.74,.68+rp()*.18,(rp()-.5)*.26,(rp()<.5?-1:1)*(.09+rp()*.06))}
+   const m=d+4.6;if(mouth(r,m,1,22))continue;const art=FOLGE[(n+5)%FOLGE.length];zonen.push({r,m,art,a:laengs(m),n});
+   if(art==='sitz'){const q=O2(m,11.5);stell(bkM,'bank',q.x,q.y+.12,q.z,laengs(m),1.15,1.15,1.15);gruppe(m,[[-1.75,12.1,1],[-2.35,11.8,.72]]);
+    if(n%2){const p=O2(m+2.9,11.5);stell(bkM,'bank',p.x,p.y+.12,p.z,laengs(m+2.9),1.15,1.15,1.15)}}
+   else if(art==='blumen'){const q=O2(m,11.6),rl=laengs(m);hochbeet(q.x,q.y+.12,q.z,rl,1.05);gruppe(m,[[-1.7,11.8,1.05],[-2.25,12.15,.7],[1.75,11.95,.85]])}
+   else if(art==='cafe')for(const[v,oo,g]of[[-1.7,11.05,true],[1.6,11.35,n%2===0]]){const q=O2(m+v,oo);sitzgruppe(q.x,q.y+.12,q.z,laengs(m),g)}
+   /* an der Bordseite nur ab und zu: Bank mit Blick zur Straße oder ein bepflanzter Kübel */
+   if(n%5===1){const v=d+2.4,q=O2(v,6.2);if(!mouth(r,v,1,22)&&!beiLampe(q,2.4)){if(n%10===1)stell(bkM,'bank',q.x,q.y+.12,q.z,laengs(v)+Math.PI,1.1,1.1,1.1);else hochbeet(q.x,q.y+.12,q.z,laengs(v),.7)}}}}
  /* Marktplatz: Bauminseln, Beete, Bänke und Schirme im Raster mit Versatz, frei bleiben Brunnen und Stände */
  /* Das Dreirad braucht Platz: die erste Stelle am Rand ohne Schirm, Tisch oder Insel, das Raster lässt sie frei */
  const dreiradOrt=(()=>{const Q=square,belegt=[...K.shades,...K.tables,...inseln,...cafes];for(let v=8.5;v<Q.deep-6;v+=2.5)for(const u of[-Q.half+3,Q.half-3,-Q.half+7,Q.half-7]){const p=Q.at(u,v);if(Math.hypot(u,v-34)>10&&!(Math.abs(u)>Q.half-5&&v<12&&u>0)&&![[-15,19],[-15,51],[15,19],[15,51],[-15,26],[15,44],[-15,35],[-15,41],[15,31],[Q.half-7,30]].some(([a,b])=>Math.hypot(u-a,v-b)<4)&&!belegt.some(q=>Math.hypot(q.x-p.x,q.z-p.z)<3.6))return[u,v]}return null})();
@@ -343,14 +350,15 @@ const bau=function*(G,Gem){const{T,S,lots,quarter,square,off,on,at,dirAt,mouth,g
  /* alles Holzfarbene (Dachkanten, Höhenzug) ist ein Netz */
  for(const z of zellen.values())for(const k of['p','n','u','c'])for(const v of z.deko[k])holzAll[k].push(v);
  fest(holzAll,M.holz,false,2600);
+ if(stufe>=2){const m=fest(schatten,new T.MeshBasicMaterial({name:'wurf',vertexColors:true,blending:T.MultiplyBlending,transparent:true,depthWrite:false,fog:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}),false,170);if(m)m.receiveShadow=false}
  bloecke([...koerper,...stein],M.putz,true);bloecke(sims,M.putz,false);
  for(const z of zellen.values()){fest(z.dach,M.ziegel,true);fest(z.giebel,M.giebel,false)}
  yield;
  for(const b of[bkH,bkF,bkU]){b.fertig();yield}
  baueScharen();
- P_={haeuser,inseln,cafes,palmOrte,M,kaiAb,kaiO,waehle,dreiradOrt,ufer:ufer_}};
+ P_={haeuser,inseln,cafes,zonen,palmOrte,M,kaiAb,kaiO,waehle,dreiradOrt,ufer:ufer_}};
 /* ================= Zweiter Teil (hafen2): Bäume, Blumen, Beiwerk, Boote, Mole. Lädt erst, wenn die Stadt steht ================= */
-const bau2=function*(G2,G,Gem){const{T,off,on,dirAt,mouth,quarter,square,ground}=K,R=wuerfel(52911),{haeuser,inseln,cafes,palmOrte,M,kaiAb,kaiO,waehle,dreiradOrt}=P_;neuT={};
+const bau2=function*(G2,G,Gem){const{T,off,on,dirAt,mouth,quarter,square,ground}=K,R=wuerfel(52911),{haeuser,inseln,cafes,zonen,palmOrte,M,kaiAb,kaiO,waehle,dreiradOrt}=P_;neuT={};
  const vc={vertexColors:true},st=(n,o={})=>Object.assign(G2.stoff(n,{...vc,...o}),{name:n});
  const N={oliv:st('olivrinde'),plat:st('platrinde'),platlaub:st('platlaub',{alphaTest:.45}),zyp:st('zypresse',{alphaTest:.4,color:0xc8d8c0}),agave:st('agave'),boot:st('boot'),zeug:st('hafenzeug',{alphaTest:.45}),markt:st('markt',{alphaTest:.45}),brunnen:st('brunnen'),
   auto:st('fahrzeug'),tier:st('tiere'),steg:st('steg'),fels:st('fels'),turm:st('turm'),kletter:st('kletter',{alphaTest:.45}),decal:st('decal',{alphaTest:.45,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6})};
@@ -376,7 +384,13 @@ const bau2=function*(G2,G,Gem){const{T,off,on,dirAt,mouth,quarter,square,ground}
   for(const[u,v]of[[-24,30],[24,30],[-9,56],[9,56]]){if(Math.abs(u)>Q.half-2||v>Q.deep-2)continue;const p=Q.at(u,v);stell(bkBaum,'platane'+(u<0?1:2),p.x,y,p.z,R()*6,.95);stell(bkB,'gitter',p.x,y+.02,p.z,0,1)}}
  yield;
  /* ---------- Häuser: Blumen, Bougainvillea, Kletterpflanzen, Gauben, Kleinigkeiten ---------- */
- const bougi=n=>teile(G2,n).map(t=>({...t,stoff:/ge001/.test(t.s)?M.bluete:null})).filter(t=>t.stoff),bkP=bkH;
+ const bougi=n=>teile(G2,n).map(t=>({...t,stoff:/ge001/.test(t.s)?M.bluete:M.borke})),bkP=bkH,RB=wuerfel(3307);
+ /* Blüten wolkig in Magenta, Violett und Korallrot, hellere und dunklere Ballen: sonst ein einfarbiger Lappen. Das Netz liegt in Weltkoordinaten */
+ {const m=M.bluete,alt_=m.onBeforeCompile,key=m.customProgramCacheKey.bind(m);m.onBeforeCompile=(s,r)=>{alt_.call(m,s,r);
+  s.vertexShader='varying vec3 vBw;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvBw=position;');
+  s.fragmentShader='varying vec3 vBw;\n'+s.fragmentShader.replace('totalEmissiveRadiance=diffuseColor.rgb*.22;',`if(diffuseColor.r>diffuseColor.g*2.){float a=sin(vBw.x*.9+vBw.y*1.7)*sin(vBw.z*1.1-vBw.y*.8),b=sin(vBw.x*2.9-vBw.y*2.3+vBw.z*2.6);
+   diffuseColor.rgb*=mix(vec3(1.),a>0.?vec3(.66,.8,1.45):vec3(1.12,2.6,.6),min(1.,abs(a)*1.3))*(.9+.28*b);}
+  totalEmissiveRadiance=diffuseColor.rgb*.2;`)};m.customProgramCacheKey=()=>key()+'|wolke'}
  const kk=G2.karten('kletter'),kletterB=new Map();
  let nl=0,nb=0,letzt_=-9;
  for(const l of haeuser){const{F,w,t,h,i,sh,fl}=l,P=(x,y,z)=>rahmen(F,x,y,z),at_=(bk,name,x,y,z,sx=1,sy=sx,sz=sx,dreh=0)=>{const p=P(x,y,z);stell(bk,name,p[0],p[1],p[2],l.a+dreh,sx,sy,sz)};
@@ -384,12 +398,22 @@ const bau2=function*(G2,G,Gem){const{T,off,on,dirAt,mouth,quarter,square,ground}
   const kasten_=['kastenR','kastenP','kastenW','kastenR'][(i*3+l.c)%4];
   if(l.balkon){const[x,y,bw]=l.balkon;for(const q of bw>2.1?[-1,1]:[1])at_(bkB,kasten_,x+q*bw*.24,y+.84,.9,.8)}
   if(i%3===0)for(const[x,y,sx]of l.sims)if(R()<.6)at_(bkB,kasten_,x,y-.2,.12,sx*.95,.9,.8);
-  /* Bougainvillea: an jedem fünften Haus die Wand hoch, an manchen Bögen darüber */
+  /* Bougainvillea: an manchen Häusern, vom Boden aufsteigend und oben breit über Tür oder Balkon auslaufend, jede etwas anders */
   const frei=x=>{const p=P(x,0,.3);return!inseln.some(q=>Math.hypot(q.x-p[0],q.z-p[2])<6.5)}; // auch im Blick getrennt von den Olivenkronen (Inseln stehen rund 4 m vor der Wand)
   const seite=nb%2?-1:1,m=frei(seite*(w/2-.55))?seite:frei(-seite*(w/2-.55))?-seite:0;
   if(i-letzt_>=(l.lebt?3:5)&&m){letzt_=i;nb++;
-   if(l.lebt&&l.bogig&&nb%3===0&&frei((0-(l.nb-1)/2)*l.eb)){const p=P((0-(l.nb-1)/2)*l.eb,.02,.62);bkP.add(bougi('bougiBogen'),lage(p[0],p[1],p[2],l.a,.9,.92,.8),null)}
-   else{const p=P(m*(w/2-.55),.02,.1);bkP.add(bougi('bougiWand'),lage(p[0],p[1],p[2],l.a,m*.95,Math.min(1.25,(h-.5)/4.9),.85),null)}}
+   const ranke=(name,x,y,z,sx,sy,sz)=>{if(K.fein.detail<2&&name==='bougiBusch')return;const p=P(x,y,z);bkP.add(bougi(name),lage(p[0],p[1],p[2],l.a,sx,sy,sz),null)};
+   if(l.lebt&&l.bogig&&nb%3===0&&frei((0-(l.nb-1)/2)*l.eb))ranke('bougiBogen',(0-(l.nb-1)/2)*l.eb,.02,.62,.9,.82+RB()*.18,.8);
+   else{const X=m*(w/2-.5),art=nb%3,oben=Math.min(h-.5,(l.balkon?l.balkon[1]+1.1:3.6+RB()*1.9)),br=.62+RB()*.28;
+    ranke('bougiBusch',X-m*RB()*.25,0,.2,.34+RB()*.16,.38+RB()*.25,.3); // dichter Fuß
+    if(art===0){ /* hoch und oben weit zur Hausmitte ausgreifend */
+     ranke('bougiWand',X,.02,.1,m*(.52+RB()*.18),oben/5,.6);
+     const s=Math.min(br,w/6.2),sy=.42+RB()*.2;ranke('bougiBogen',X-m*1.7*s,Math.max(0,oben-3.7*sy),.13,-m*s,sy,.65);
+     ranke('bougiBusch',X-m*(.5+RB()*1.1),oben-.75,.12,.5+RB()*.2,.36+RB()*.15,.35)}
+    else if(art===1){ /* schlanker Stamm, oben eine lockere Wolke */
+     ranke('bougiWand',X,.02,.1,m*(.48+RB()*.14),oben*.82/5,.55);
+     ranke('bougiBusch',X-m*(.45+RB()*.4),oben-1.15,.12,.72+RB()*.25,.6+RB()*.2,.45);ranke('bougiBusch',X-m*(1.25+RB()*.5),oben-.55,.1,.45,.34,.3)}
+    else{ /* niedrig und buschig */ranke('bougiWand',X,.02,.1,m*(.7+RB()*.2),Math.min(oben,3.4)*(.8+RB()*.2)/5,.75);ranke('bougiBusch',X-m*(.6+RB()*.6),1.7+RB()*.6,.1,.42,.4,.35)}}}
   else if(!l.lebt&&i%7===2&&kk.length){const k=kk[(i>>1)%Math.min(3,kk.length)],[u0,v0,u1,v1]=k.uv,x=(i%2?1:-1)*(w/2-.55),hh=Math.min(h-.7,3.6+R()*2),bb=.95;let b=kletterB.get(0);if(!b)kletterB.set(0,b=netz());
    karte(b,[P(x-bb/2,.05,.1),P(x+bb/2,.05,.1),P(x+bb/2,hh,.1),P(x-bb/2,hh,.1)],[[u0,v1],[u1,v1],[u1,v0],[u0,v0]],[F.s,0,F.c])}
   /* Gauben auf wenigen Dächern */
@@ -425,7 +449,15 @@ const bau2=function*(G2,G,Gem){const{T,off,on,dirAt,mouth,quarter,square,ground}
  {const g=geo(dec),m=new T.Mesh(g,N.decal);m.name='h:decal';m.receiveShadow=true;K.S.add(m);K.watch(m,g.boundingSphere.center.x,g.boundingSphere.center.z,g.boundingSphere.radius,260)}
  yield;
  /* ---------- Promenade: Abfallkörbe, Agaven an der Mauer, Möwen auf den Pollern ---------- */
- const c0=quarter[0],r=c0.r;{let n=0;for(let d=c0.a+30;d<c0.b-10;d+=18.4,n++){if(mouth(r,d,1,22))continue;const p=off(r,d+2.2,11.7);if(n%3===0)stell(bkB,'eimer',p.x,p.y+.12,p.z);else if(n%3===1)stell(bkM,n%2?'agave':'aloe',p.x,p.y+.12,p.z,R()*6,.85)}
+ const c0=quarter[0],r=c0.r;{const RZ=wuerfel(8123);for(const{r,m,art,a,n}of zonen){
+   const setz=(name,dd,o,dreh=0,k=1,bk=bkM)=>{const p=off(r,m+dd,o);stell(bk,name,p.x,p.y+.12,p.z,a+dreh,k)};
+   if(art==='sitz')setz('eimer',1.35,11.6,0,1,bkB);
+   else if(art==='frei'){if(n%3===0)setz(n%2?'agave':'aloe',0,12.0,RZ()*6,.85)}
+   /* Fischer: Netze zum Flicken, Kisten, Reusen und Tau an der Mauer */
+   else if(art==='fischer'){setz('netze',-.5,11.45,.3,1.25);setz('kisten',.9,11.95,.1,1.1);setz('kisten',1.6,11.45,-.5,.9);setz('reuse',-1.8,11.95,.4,1.1);setz('reuse',-1.9,11.35,-.9,.95);setz('tau',.45,11.0,RZ()*6,1.2,bkB);setz('eimer',2.6,12.0,0,.6,bkB)}
+   else if(art==='rad'){setz('radstand',0,11.7);for(const dd of[-.62,.02,.66])if(dd<0||RZ()<.7)setz('rad',dd,11.55,(RZ()-.5)*.1);setz('rad',1.9,11.9,.25)}
+   /* Eisstand: Front zur Straße, daneben Wagen, Tafel und Papierkorb */
+   else if(art==='eis'){const p=off(r,m,11.35),q=off(r,m,0);stell(bkM,n%24<12?'standO':'standB',p.x,p.y+.12,p.z,Math.atan2(q.x-p.x,q.z-p.z),.92);setz('wagen',1.9,10.9,.2);setz('tafel',-1.75,10.6,Math.PI/2+.3,1,bkB);setz('eimer',-2.3,11.8,0,1,bkB)}}
   for(let d=c0.a+40,i=0;d<c0.b-10;d+=7.5,i++)if(i%11===5){const p=off(r,d,12.74);stell(bkB,'moewe',p.x,p.y+1.48,p.z,R()*6)}}
  /* ---------- Kai und Wasser: Boote längs, Stege mit Booten, Felsen am Fuß, Hafenzeug auf dem Absatz ---------- */
  const tang=d=>on(r,()=>dirAt(d,new T.Vector3())),nach=(d,o)=>{const p=off(r,d,o),q=off(r,d,o+1);return Math.atan2(q.x-p.x,q.z-p.z)};
