@@ -1,0 +1,6 @@
+{"formen":{
+ "holzstapel":["herbstwald/HE-033/he-033_logpile_v1_lod1.glb","herbstwald/HE-033/he-033_logpile_v1_lod2.glb"],
+ "hochsitz":["herbstwald/HE-033/he-033_highseat_v1_lod1.glb","herbstwald/HE-033/he-033_highseat_v1_lod2.glb"],
+ "pilz":["herbstwald/HE-029/he-029_flyagaric_v1_lod1.glb"]},
+"bilder":{
+ "pilz":{"f":"herbstwald/HE-029/he-029_mushrooms_v1_f.png","g":[256,256]}}}

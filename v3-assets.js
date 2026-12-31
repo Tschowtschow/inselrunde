@@ -57,5 +57,5 @@ const gruppe=(id,E,B)=>{const F={},T_={},W=[],q={id,E,
  /* Grafikspeicher der Gruppe zurückgeben. Wer die Texturen noch zeichnet, lädt sie einfach wieder hoch */
  frei(){for(const k in T_)T_[k].dispose()}};return q};
 const hole=id=>G[id]??=zaehle((async()=>{try{V??=hole_('verzeichnis.json?v='+hole.v,'json').catch(e=>{V=null;throw e});const E=(await V)[id];if(!E)throw Error('Gruppe fehlt: '+id);const B=E.bin?await formen_(E.bin):null;return da[id]=gruppe(id,E,B)}catch(e){console.warn('Assets:',e.message);delete G[id];return null}})());
-hole.v='4997b975'; // mit dem Verzeichnis erhöhen, uebernehmen.py ändert es
+hole.v='38e735e6'; // mit dem Verzeichnis erhöhen, uebernehmen.py ändert es
 return{ani:8,hole,zaehle,da:id=>da[id],klein,ruhig:()=>offen?new Promise(r=>warten.push(r)):Promise.resolve()}})();
