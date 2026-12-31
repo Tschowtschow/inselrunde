@@ -2,7 +2,8 @@
    Geladen wird erst, wenn die Stadt in Reichweite ist. Bis dahin und bei Fehlern bleibt die alte Stadt, danach wird sie freigegeben. index.html ruft nur:
      HAFEN.becken(…)  beim Plan: Hafenbecken vor der Kaimauer (Gelände erst ab 13,5 m neben der Straße)
      HAFEN.alt(art,…) merkt sich beim Bau, was später ersetzt wird
-     HAFEN.start(kit) nach dem Bau, HAFEN.tick(Ort) in jedem Bild */
+     HAFEN.start(kit) nach dem Bau, HAFEN.tick(Ort) in jedem Bild
+     HAFEN.asphalt(s) nach PILOT.asphalt: in der Stadt keine Flicken in der Fahrbahn */
 self.HAFEN=(()=>{
 const an=self.PILOT?.an&&PILOT.mit('hafen'),ALT={haus:[],boden:[],mauer:[],moebel:[],baum:[]},baeume=ALT.baum;
 let delta=null,K=null,stand=0,samp_=null; // stand: 0 wartet, 1 lädt, 2 fertig, -1 Fehler
