@@ -41,7 +41,7 @@ Boote, Schirme, Markisen und Karten mit `side: DoubleSide` zeichnen.
 ## Ladeverhalten und Rückfall
 
 - Jede Datei aus `v3/` hat 30 s. `gruppe.bereit()` liefert erst `true`, wenn alle verlangten Bilder da sind, sonst verfällt die Gruppe und ein späteres `ASSETS.hole` lädt neu.
-- Herbstwald: Der Spielstart wartet höchstens 8 s (auf jeder Strecke), danach bleibt für diese Sitzung der alte Wald.
+- Herbstwald: Beim Start wird nur `v3/verzeichnis.json` gelesen (Astpunkte, daraus die Maße der fernen Bilder; höchstens 8 s, sonst bleibt der alte Wald). Formen und Bilder (Gruppen `herbst`, `gemeinsam`, `natur`) laden erst näher als 1500 m am Kasten des Herbstwalds, dann entstehen Nahbäume, Fernbilder, Steine und Unterwuchs; bis dahin fehlen die Herbstbäume in der Ferne. Scheitert das Laden, stehen für die Sitzung die Kugelbäume der übrigen Insel als Ersatz (ohne Unterwuchs und Gras im Herbstwald). Die Gruppe `herbst2` (Holzstapel, Hochsitz, Pilze) folgt danach und darf fehlen.
 - Hafenstadt: erst alle Bilder, dann Aufbau in Schritten (noch unsichtbar), zuletzt auf einmal umschalten. Bei Fehlern bleibt die alte Stadt (Bildfehler: neuer Versuch nach 60 s).
 - Stelvio: Alte Planken, Pfosten, Brocken und Gras stehen, bis alles geladen ist (`STELVIO.teile`, `STELVIO.vorlaeufig`). Fels-Shader, Bergketten und Schneewälle hängen an `stDa`.
 - Unabhängig von den Assets bleiben auch beim Rückfall: Licht, Stimmung, Himmel, Straße und die Geländeformen.
