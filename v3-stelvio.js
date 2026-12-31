@@ -28,7 +28,7 @@ const form=(x,z,y,d)=>{if(d<=55||!an('grat'))return y;const w=anteil(x,z);if(w<=
 
 /* ================= Texturen: erst ein Platzhalter, die echten kommen, wenn jemand in die Nähe fährt ================= */
 const leer=(r,g,b,a=255)=>{const t=new T.DataTexture(new Uint8Array([r,g,b,a]),1,1);t.needsUpdate=true;return{value:t}};
-const U={stDa:{value:0},stHier:{value:0},stK:leer(140,134,122),stKn:leer(128,128,230),stS:leer(130,120,100),stW:leer(100,110,50),stW2:leer(120,115,60)};
+const U={stDa:{value:0},stHier:{value:0},stK:leer(140,134,122),stK2:leer(150,140,125),stKn:leer(128,128,230),stS:leer(130,120,100),stW:leer(100,110,50),stW2:leer(120,115,60)};
 /* Bis alles da ist (und wenn etwas fehlt, auf Dauer) bleibt das alte Bild: stDa schaltet Fels, Ketten und Schneewälle erst dann ein, die alten Teile (vorlaeufig) verschwinden erst dann.
    Nach einem Fehlschlag ein neuer Versuch nach einer Minute */
 let feinheit=0,natur=null,baumkit=null,gruppe=null,gemein=null,laedt=null,sperre=0,nachsaeen=null;const alt=[];
@@ -36,14 +36,14 @@ const weg=o=>{o.layers.disableAll();o.userData.fuss=null}; // Ebenen statt visib
 const vorlaeufig=(S,setzen)=>{const n=S.children.length;setzen();for(const o of S.children.slice(n))gruppe?weg(o):alt.push(o)};
 const teile=(S,spots,setzen,neu=t=>ist(t.x,t.z))=>{const a=[],n=[];for(const t of spots)(neu(t)?a:n).push(t);if(n.length)setzen(n);if(a.length&&!gruppe)vorlaeufig(S,()=>setzen(a))};
 const lade=()=>{if(laedt||performance.now()<sperre)return;laedt=(async()=>{const[s,g]=await Promise.all([ASSETS.hole('stelvio'),ASSETS.hole('gemeinsam')]);if(!s||!g)throw Error('Gruppe fehlt');
- const b=[s.bild('kalk'),s.bild('kalk','n'),s.bild('schutt'),s.bild('lush'),s.bild('dry')],k=[1,2,3].map(n=>s.bild('kette'+n));for(const n of['schiene','blumen'])s.bild(n);for(const n of['gras','zweige'])g.bild(n);
+ const b=[s.bild('kalk'),s.bild('kalk','n'),s.bild('schutt'),s.bild('lush'),s.bild('dry'),s.bild('kalk2')],k=[1,2,3].map(n=>s.bild('kette'+n));for(const n of['schiene','blumen'])s.bild(n);for(const n of['gras','zweige'])g.bild(n);
  if(!(await Promise.all([s.bereit(),g.bereit()])).every(Boolean))throw Error('Bilder fehlen');
  let nat=await ASSETS.hole('natur');if(nat){nat.bild('fichtenrinde');if(!await nat.bereit())nat=null}natur=nat; // ohne die Gruppe natur bleiben die gebauten Tannen
- k.forEach((t,i)=>{t.wrapT=T.ClampToEdgeWrapping;K['stP'+(i+1)].value=t});U.stK.value=b[0];if(b[1])U.stKn.value=b[1];U.stS.value=b[2];U.stW.value=b[3];U.stW2.value=b[4];U.stDa.value=1;gruppe=s;gemein=g;for(const o of alt)weg(o);alt.length=0;nachsaeen?.()})()
+ k.forEach((t,i)=>{t.wrapT=T.ClampToEdgeWrapping;K['stP'+(i+1)].value=t});U.stK.value=b[0];if(b[1])U.stKn.value=b[1];U.stS.value=b[2];U.stW.value=b[3];U.stW2.value=b[4];U.stK2.value=b[5];U.stDa.value=1;gruppe=s;gemein=g;for(const o of alt)weg(o);alt.length=0;nachsaeen?.()})()
  .catch(e=>{console.warn('Stelvio:',e.message);laedt=null;sperre=performance.now()+60000})};
 
 /* ================= Kalkfels im Shader: von drei Seiten, eine gemeinsame Schichtneigung für Gelände und Blöcke ================= */
-const KALK=`uniform sampler2D stK,stKn;
+const KALK=`uniform sampler2D stK,stK2,stKn;
 vec3 stBlend(vec3 n){vec3 b=abs(n);b*=b;b*=b;return b/(b.x+b.y+b.z);}
 vec3 stSchicht(vec3 p){return vec3(p.x,p.y+p.x*.16+p.z*.07,p.z);}
 vec3 stTri(sampler2D t,vec3 p,vec3 dx,vec3 dy,vec3 b,float m){vec3 c=vec3(0.);
@@ -54,19 +54,48 @@ vec3 stTri(sampler2D t,vec3 p,vec3 dx,vec3 dy,vec3 b,float m){vec3 c=vec3(0.);
 /* Dasselbe ohne anisotrope Filterung, für die großen Flecken und das feine Korn: dort sieht man sie nicht, sie kostet aber das Doppelte. Schwache Richtungen fallen früher weg */
 vec3 stTriL(sampler2D t,vec3 p,vec3 dx,vec3 dy,vec3 b,float m){float l=.5*log2(max(max(dot(dx,dx),dot(dy,dy)),1e-12))+log2(float(textureSize(t,0).x)/m);vec3 q=max(b-.07,0.);q/=q.x+q.y+q.z;vec3 c=vec3(0.);
  if(q.x>0.)c+=q.x*textureLod(t,p.zy/m,l).rgb;if(q.z>0.)c+=q.z*textureLod(t,p.xy/m+.37,l).rgb;if(q.y>0.)c+=q.y*textureLod(t,p.xz/(m*1.7)+.61,l-.77).rgb;return c;}
-/* Die kontrastreiche Kachel (ST-002 v2) trägt Klüfte und Facetten selbst: eine Lage in 15 m, große Flecken in 71 m, ganz nah eine in 4 m. fein: unter .5 nur die ersten zwei */
+/* Wandbau: Lagen und Klötze. u längs der Wand, h über die Schichten, M = Klotz breit, hoch. Gibt [Helligkeit, seitliche Neigung, Neigung nach oben, Fuge] */
+float stH(vec2 p){p=mod(p,289.);return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+vec4 stBank(float u,float h,vec2 M,float fw){
+ float x=u/M.x+sin(u/M.x*1.9)*.24+(h/M.y)*.12,j=floor(x),e=x-j,v=stH(vec2(j,13.)); // Säulen, je Säule gegeneinander versetzt: keine durchlaufenden Streifen
+ float y=(h+(v-.5)*M.y*1.5)/(M.y*(.75+.5*stH(vec2(j,5.))))+(e-.5)*(v-.5)*.6,i=floor(y),f=y-i,r=stH(vec2(j,i)),r2=stH(vec2(i+31.,j));
+ float we=max(fw/M.x,.085),wf=max(fw/M.y,.11);
+ float kluft=(1.-smoothstep(0.,we*1.7,e))*(.45+.55*step(.3,r))+(1.-smoothstep(0.,we*1.3,1.-e))*.35;
+ float fuge=(1.-smoothstep(wf*.6,wf*2.4,f+(r-.5)*.05))*smoothstep(.1,.5,r2),kante=smoothstep(.76-wf,.9,f)*(1.-smoothstep(1.-wf*.4,1.,f));
+ float hell=mix(.97,(.86+.28*r)*(.92+.14*f)*(1.+.2*kante),smoothstep(0.,wf*1.6,min(f,1.-f)))*(1.-.40*fuge)*(1.-.34*min(kluft,1.));
+ float seit=(r2-.5)*1.3+(1.-smoothstep(0.,.24,e))*-.6+smoothstep(.74,1.,e)*.6;
+ float hoch=kante*.7-(1.-smoothstep(.04,.3,f))*.7*smoothstep(.1,.5,r2)+(r-.5)*.5;
+ return vec4(hell,seit,hoch,max(fuge,min(kluft,1.)));}
+/* Farbe und Störung der Normalen in Weltrichtungen. fein: unter .5 nur ein Maßstab */
 vec3 stFels(vec3 w,vec3 n,vec3 dx,vec3 dy,float fein,float dist,out vec3 bump){vec3 p=stSchicht(w),a=stSchicht(dx),c=stSchicht(dy),b=stBlend(n);bump=vec3(0.);
- vec3 f=stTri(stK,p,a,c,b,11.);
- float g=dot(stTriL(stK,p.zyx+vec3(31.,7.,13.),a.zyx,c.zyx,b.zyx,71.),vec3(.33));
- float fl=dot(f,vec3(.3,.55,.15));vec3 farbe=max(vec3(.31)+(mix(vec3(fl),f,.3)-.32)*.95,vec3(.07))*vec3(.96,1.,1.07)*(.45+1.7*g);
- farbe*=mix(vec3(.93,.96,1.01),vec3(1.06,1.,.92),smoothstep(.3,.46,g)); // kühle und ockrige Zonen
- if(fein>.5){float nah=1.-smoothstep(25.,120.,dist);if(nah>0.){float d=dot(stTri(stK,p+vec3(5.,2.,9.),a,c,b,4.),vec3(.33));farbe*=mix(1.,.62+1.2*d,nah*.8);}
-  vec3 nx=textureGrad(stKn,p.zy/11.,a.zy/11.,c.zy/11.).xyz*2.-1.,nz=textureGrad(stKn,p.xy/11.+.37,a.xy/11.,c.xy/11.).xyz*2.-1.;
-  bump=(b.x*vec3(0.,-nx.y,nx.x)+b.z*vec3(nz.x,-nz.y,0.))*.75;
-  if(nah>0.){vec3 mx=textureGrad(stKn,p.zy/4.,a.zy/4.,c.zy/4.).xyz*2.-1.,mz=textureGrad(stKn,p.xy/4.+.2,a.xy/4.,c.xy/4.).xyz*2.-1.;bump+=(b.x*vec3(0.,-mx.y,mx.x)+b.z*vec3(mz.x,-mz.y,0.))*nah*.45;}}
- // Bewuchs auf Bändern in der Schichtneigung
- float sims=(1.-smoothstep(.80,.93,abs(n.y)))*smoothstep(.80,.92,fract(p.y/9.+g*2.1))*smoothstep(.29,.40,g+(f.g-.3)*.3)*(1.-.6*smoothstep(90.,350.,dist));
- return mix(farbe,vec3(.115,.165,.045)*(.4+2.*f.g),sims*.9);}
+ vec3 f=stTri(stK,p,a,c,b,27.);float l=dot(f,vec3(.33));
+ vec3 g=stTriL(stK,p.zyx+vec3(31.,7.,13.),a.zyx,c.zyx,b.zyx,109.);l*=.45+1.9*dot(g,vec3(.33));
+ if(fein>.5){float nah=1.-smoothstep(40.,160.,dist);if(nah>0.){float d=dot(stTri(stK2,p+vec3(5.,2.,9.),a,c,b,9.),vec3(.33));l*=mix(1.,.42+1.8*d,nah*.8);}
+  vec3 nx=textureGrad(stKn,p.zy/27.,a.zy/27.,c.zy/27.).xyz*2.-1.,nz=textureGrad(stKn,p.xy/27.+.37,a.xy/27.,c.xy/27.).xyz*2.-1.;
+  bump=b.x*vec3(0.,-nx.y,nx.x)+b.z*vec3(nz.x,-nz.y,0.);
+  vec3 mx=textureGrad(stKn,p.zy/6.3,a.zy/6.3,c.zy/6.3).xyz*2.-1.,mz=textureGrad(stKn,p.xy/6.3+.2,a.xy/6.3,c.xy/6.3).xyz*2.-1.;
+  bump=bump*1.5+(b.x*vec3(0.,-mx.y,mx.x)+b.z*vec3(mz.x,-mz.y,0.))*nah;}
+ // Wand: Bänder, Klötze, Klüfte und Schattenfugen. Zwei Größen, in der Nähe kommt die kleine dazu
+ float sims=0.,muster=1.,fest=(1.-smoothstep(.80,.93,abs(n.y)))*(1.-smoothstep(320.,750.,dist));
+ if(fest>.004){float wx=smoothstep(.35,.65,b.x/max(b.x+b.z,.001)),fw=dist*.0017,h=p.y+sin(p.x*.13+p.z*.09)*1.1+sin(p.x*.033-p.z*.047)*2.6+(dot(g,vec3(.33))-.3)*.9,dw=sin(p.y*.23+p.x*.05)*2.6+sin(p.y*.71+p.z*.11)*.9+sin(p.y*.09-p.z*.06)*4.+(dot(g,vec3(.33))-.3)*.6;
+  vec4 A=vec4(0.),B=vec4(1.,0.,0.,0.);
+  if(wx>.001)A+=wx*stBank(p.z+dw,h,vec2(10.5,6.4),fw);if(wx<.999)A+=(1.-wx)*stBank(p.x+dw+131.,h,vec2(10.5,6.4),fw);
+  float nb=fein>.5?1.-smoothstep(45.,110.,dist):0.;
+  if(nb>0.){float h2=h+sin(p.x*.47+p.z*.39)*.45;B=vec4(0.);if(wx>.001)B+=wx*stBank(p.z+dw*1.3,h2,vec2(2.3,1.15),fw);if(wx<.999)B+=(1.-wx)*stBank(p.x+dw*1.3+57.,h2,vec2(2.3,1.15),fw);B=mix(vec4(1.,0.,0.,0.),B,nb);}
+  l=mix(l,.30+(l-.30)*.6,fest*.55); // die gezogene Zeichnung tritt hinter die Formen zurück
+  muster=mix(1.,A.x*mix(1.,B.x,.45)*1.02,fest*(1.-.78*smoothstep(70.,260.,dist)));
+  vec3 tang=wx>.5?vec3(0.,0.,1.):vec3(1.,0.,0.);
+  bump=bump*.7+fest*(1.-.75*smoothstep(70.,260.,dist))*(tang*(A.y*.4+B.y*.18)+vec3(0.,A.z*.55+B.z*.22,0.));
+  sims=fest*(1.-.6*smoothstep(90.,350.,dist))*smoothstep(.68,.88,fract(h/6.4+dot(g,vec3(.33))*.9))*smoothstep(.27,.46,dot(g,vec3(.33))+(dot(f,vec3(.33))-.25)*.6);}
+ // Kalk: helles Grau, in den Fugen kühl, stellenweise ockrig
+ l=pow(clamp(l*2.7,0.,1.5),1.1);
+ vec3 farbe=mix(vec3(.155,.162,.170),vec3(.43,.41,.36),clamp(l,0.,1.));farbe=mix(farbe,vec3(.52,.50,.45),clamp((l-1.)*2.5,0.,1.));
+ float fl=dot(stTriL(stK,p.yzx*vec3(1.,1.,.6)+vec3(3.,41.,17.),a.yzx*vec3(1.,1.,.6),c.yzx*vec3(1.,1.,.6),b,61.),vec3(.33));
+ farbe*=mix(vec3(.74,.77,.82),vec3(1.14,1.11,1.04),smoothstep(.12,.46,fl));
+ farbe=mix(farbe,farbe*vec3(1.14,1.,.80),smoothstep(.44,.72,dot(g,vec3(.33))));
+ farbe*=muster;
+ if(fein>.5){float n2=1.-smoothstep(12.,45.,dist);if(n2>0.){float d=dot(stTriL(stK,p+vec3(1.,3.,7.),a,c,b,1.9),vec3(.33));farbe*=mix(1.,.62+1.25*d,n2*.8);}} // ganz nah: Korn und Risse, sonst wirkt die Wand verwaschen
+ return mix(farbe,vec3(.115,.165,.045)*(.6+1.5*dot(f,vec3(.33))),sims*.9);} // Bewuchs auf den Simsen
 `;
 
 const ALM=`vec3 stAlm(vec2 q){float a=sin(q.x*.23+2.1*sin(q.y*.071))*sin(q.y*.19+1.7*sin(q.x*.089)),b=sin(dot(q,vec2(.61,.44))+1.9*sin(q.y*.23))*sin(dot(q,vec2(-.39,.67))+1.5*sin(q.x*.27)),c=sin(q.x*.047+q.y*.031+1.6*sin(q.y*.022));
@@ -82,11 +111,10 @@ ${KALK}${ALM}`);
     float band=smoothstep(.35,.8,sin((vW.y+vW.x*.16+vW.z*.07)*.27+n1.r*9.+n3.g*2.))*smoothstep(.62,.76,an.y+(g1-.5)*.25);fr*=1.-band*.92;
     // Nah zählt die wirkliche Flächenneigung: die gemittelten Normalen am Wandfuß zögen die Textur in Streifen
     vec3 fn=mix(abs(no),abs(normalize((vec4(cross(dFdx(vViewPosition),dFdy(vViewPosition)),0.)*viewMatrix).xyz)),1.-smoothstep(30.,90.,dist));
-    vec3 fels=fr>.003?stFels(vW,normalize(vec3(an.x,an.y*.55,an.z)), // glatte Normale, seitliche Projektion bevorzugt: je Dreieck gäbe harte Platten und am Steilhang Streifen
-    dX,dY,fein,dist,bu):vec3(0.);
+    vec3 fels=fr>.003?stFels(vW,fn,dX,dY,fein,dist,bu):vec3(0.);
     // Schutt: unter den Wänden, in Zungen die Rinnen hinunter
     float zunge=smoothstep(.48,.62,n1.g*.45+n3.r*.3+n2.g*.25+hohl*.18+(g1-.5)*.25*nearK);
-    float su=smoothstep(.93,.86,an.y+nz*.4)*zunge*(1.-fr);su=max(su,kw*.8*(1.-fr));
+    float su=smoothstep(.93,.86,an.y+nz*.4)*zunge*(1.-fr);su=max(su,kw*.8*(1.-fr));su*=smoothstep(.45,.68,fn.y); // am Steilhang kein Schutt, er sähe aus wie Pflaster
     vec3 s1=textureGrad(stS,q/1.7,dX.xz/1.7,dY.xz/1.7).rgb,s2=textureGrad(stS,q/19.+.3,dX.xz/19.,dY.xz/19.).rgb;
     vec3 schut=max(vec3(.34)+(s1-.35)*.7,vec3(.08))*(.45+1.6*dot(s2,vec3(.33)))*vec3(1.02,1.,.96);
     schut*=mix(vec3(.42,.40,.34),vec3(1.),smoothstep(.55,1.,vFu+(n3.g-.5)*.3+(n1.g-.5)*.2+(g1-.4)*.2*nearK)); // zur Straße hin dunkler, die helle Halde gäbe dort einen Saum
@@ -96,14 +124,15 @@ ${KALK}${ALM}`);
     vec3 alm=mix(stAlm(q),vec3(.265,.245,.078),trk*.6),tx=mix(w1,w2,smoothstep(.1,.5,trk+(n3.r-.5)*.5));
     alm=mix(alm*(.9+.2*n2.r),tx*(.7+1.6*dot(alm,vec3(.3,.6,.1))),.35*(1.-.75*smoothstep(40.,230.,dist)));
     alm*=mix(vec3(.74,.84,.86),vec3(1.34,1.19,.82),smoothstep(.36,.66,n3.g*.55+n1.r*.45))*(.86+.28*smoothstep(.3,.7,n1.g*.5+n3.r*.5)); // große Flecken: sattgrün bis trocken
+    { float st_=1.-smoothstep(.62,.93,fn.y); alm=mix(alm,vec3(dot(alm,vec3(.3,.6,.1)))*vec3(.98,.93,.8),st_*.7)*(1.-.28*st_); } // am Steilhang gedämpft olivgrau, kein Gelbstich
     alm=mix(alm,schut*.75,smoothstep(.72,.82,n3.g*.5+n1.r*.5+(g1-.5)*.4)*.4*smoothstep(.97,.90,an.y)); // Steiniges
     vec3 bs=mix(alm,schut,su),kp=vec3(0.);
     if(fr>.003)kp=bu*.9;
     // Wandfuß an der Straße: dunkle, unregelmäßige Kante aus Schutt und Grasbüscheln
-    float fu=max(1.-smoothstep(.88,.97,fn.y),smoothstep(.1,.45,su+fr))*(1.-smoothstep(.0,.16,vFu+(n3.g-.5)*.22+(n1.g-.5)*.14+(g1-.4)*.16*nearK));
-    if(fu>.003){float sf=dot(stTri(stS,vW,dX,dY,stBlend(fn),1.1),vec3(.33));
-     vec3 fc=mix(vec3(.028,.027,.022),vec3(.27,.245,.19),smoothstep(.1,.62,sf));
-     fc=mix(fc,vec3(.075,.12,.022)*(.55+1.1*g1),smoothstep(.56,.70,n3.r*.55+g1*.4+(sf-.33)*.4)+.45*(1.-smoothstep(.0,.05,vFu)));
+    float fu=max(1.-smoothstep(.88,.97,fn.y),smoothstep(.1,.45,su+fr))*(1.-smoothstep(.02,.26,vFu+(n3.g-.5)*.22+(n1.g-.5)*.14+(g1-.4)*.16*nearK));
+    if(fu>.003){float sf=dot(stTri(stK,vW,dX,dY,stBlend(fn),5.),vec3(.33));
+     vec3 fc=mix(vec3(.028,.027,.022),vec3(.27,.245,.19),smoothstep(.07,.45,sf));
+     fc=mix(fc,vec3(.075,.12,.022)*(.55+1.1*g1),smoothstep(.56,.70,n3.r*.55+g1*.4+(sf-.25)*.5)+.45*(1.-smoothstep(.0,.05,vFu)));
      fels=mix(fels,fc,fu);bs=mix(bs,fc,fu);kp*=1.-fu*.7;}
     float k=smoothstep(.0,.6,vSt);bo=mix(bo,bs,k);fe=mix(fe,fels,k);rw=mix(rw,fr,k);kipp=mix(kipp*1.,mix(kipp*(1.-su*.5),kp,fr),k);}
    diffuseColor.rgb*=mix(mix(bo,fe,rw),sd,sw);
@@ -158,8 +187,8 @@ const start=o=>{const{S,ground,away,frei,snowy,snowU,GL,Fein,feinU}=o;if(!self.P
   vW=(modelMatrix*f).xyz;vN=mat3(modelMatrix)*m;}`);
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vW,vN;uniform float fein;'+GL.snow+KALK).replace('#include <color_fragment>',`#include <color_fragment>
   vec3 stB,stn=normalize(vN);{vec3 dx=dFdx(vW),dy=dFdy(vW);float dist=length(vW-cameraPosition);
-  diffuseColor.rgb*=stFels(vW,stn,dx,dy,fein,dist,stB)*1.04;
-  float sn=snowOf(vW,0.)*smoothstep(.72,.95,stn.y+stB.y*.3)*.8;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.83,.91),sn);
+  diffuseColor.rgb*=stFels(vW,stn,dx,dy,0.,dist,stB)*1.04;
+  float sn=snowOf(vW,0.)*smoothstep(.45,.75,stn.y+stB.y*.3);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.83,.91),sn);
   float moos=smoothstep(.72,.95,stn.y+stB.y*.4)*(1.-sn)*smoothstep(.35,.65,sin(vW.x*.19+vW.z*.11)*sin(vW.z*.23-vW.x*.07)*.5+.5);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.10,.14,.035),moos*.85);}`)
   .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(normal+(viewMatrix*vec4(stB*.9,0.)).xyz);')};felsM.customProgramCacheKey=()=>'stfels';
  /* Karten aus den Atlanten: Gras und Kraut als gekreuzte Rechtecke, je Instanz ein Feld des Atlas */
@@ -193,10 +222,14 @@ const start=o=>{const{S,ground,away,frei,snowy,snowU,GL,Fein,feinU}=o;if(!self.P
  /* ---- Sorten: je eine InstancedMesh ---- */
  const sorten={},neu=(name,g,m,max,schatten,feld)=>{const I=new T.InstancedMesh(g,m,max);I.frustumCulled=false;I.count=0;I.visible=false;I.castShadow=schatten;I.receiveShadow=true;I.instanceMatrix.setUsage(T.DynamicDrawUsage);I.setColorAt(0,C.set(0xffffff));
   if(feld){const a=new T.InstancedBufferAttribute(new Float32Array(max*4),4);g.setAttribute('feld',a)}I.matrixAutoUpdate=false;S.add(I);return sorten[name]={I,max,n:0,feld}};
- const SCHIENEN=['planke','plankeA','plankeE'],WAENDE=['wanda','wandb'],LATSCHEN=['latsche0','latsche2'],BROCKEN=['brocken1','brocken2','brocken3'],KARTEN={};
+ const SCHIENEN=['planke','plankeA','plankeE'],WAENDE=['wand1','wand2'],LATSCHEN=['latsche0','latsche2'],BROCKEN=['brocken1','brocken2','brocken3'],KARTEN={};
  let gebaut=false,zink=null;const baue=()=>{gebaut=true;const s=gruppe,g=gemein;
-  for(const f of WAENDE){neu(f+'n',s.netz(f,0),felsM,10,true);neu(f+'f',s.netz(f,1),felsM,45,false)}
-  for(const f of BROCKEN)neu(f+'n',s.netz(f,0),felsM,30,true);
+  // Wandfelsen: Normalen je Ecke teilweise mitteln, sonst stehen sie facettiert vor der Wand
+  const weich=g=>{const P=g.attributes.position,N_=g.attributes.normal,sum=new Map(),k=i=>Math.round(P.getX(i)*50)+','+Math.round(P.getY(i)*50)+','+Math.round(P.getZ(i)*50),v=new T.Vector3(),w=new T.Vector3();
+   for(let i=0;i<P.count;i++){const s_=sum.get(k(i))||sum.set(k(i),new T.Vector3()).get(k(i));s_.add(v.fromBufferAttribute(N_,i))}
+   for(let i=0;i<P.count;i++){w.copy(sum.get(k(i))).normalize();v.fromBufferAttribute(N_,i).lerp(w,.65).normalize();N_.setXYZ(i,v.x,v.y,v.z)}N_.needsUpdate=true;return g};
+  for(const f of WAENDE){neu(f+'n',weich(s.netz(f,0)),felsM,30,true);neu(f+'f',weich(s.netz(f,1)),felsM,130,false)}
+  for(const f of BROCKEN)neu(f+'n',s.netz(f,0),felsM,30,f===BROCKEN[0]); // nur eine Sorte wirft Schatten (Aufrufe)
   const std=(n,o)=>{const m=new T.MeshStandardMaterial({map:n,...o});return m};
   neu('brocken4n',s.netz('brocken1',1),felsM,600,false); // auch die fernen b und c: in der Ferne sieht man die Form nicht
   zink=std(s.bild('schiene'),{color:0xd8d8d4,metalness:.3,roughness:.45,envMapIntensity:.8});
@@ -212,23 +245,24 @@ const start=o=>{const{S,ground,away,frei,snowy,snowU,GL,Fein,feinU}=o;if(!self.P
 
  /* ---- Zellen: feste Plätze, aus dem Ort allein gewürfelt ---- */
  const neigung=(x,z,e)=>{const gx=(ground(x+e,z)-ground(x-e,z))/(2*e),gz=(ground(x,z+e)-ground(x,z-e))/(2*e);return[gx,gz,Math.hypot(gx,gz)]};
- const MASS={wanda:[10,3.7,10.4],wandb:[10,4.2,10.9],wandc:[7,3.5,7.8],fuss:[9,4.6,6.7],brocken1:[.53,.5,.87],brocken2:[1.03,.84,1.3],brocken3:[1.37,1.3,1.9]},E_=new T.Vector3(),FAK={brocken1:1.3,brocken2:.8,brocken3:.62,brocken4:1.1,brocken1f:1.3};
+ const MASS={wand1:[5.2,2.2,6.8],wand2:[7.3,2.6,8.8],brocken1:[.53,.5,.87],brocken2:[1.03,.84,1.3],brocken3:[1.37,1.3,1.9]},E_=new T.Vector3(),FAK={brocken1:1.3,brocken2:.8,brocken3:.62,brocken4:1.1,brocken1f:1.3};
  const satz=(f,x,y,z,drehung,sx,sy,sz,kipp=0,roll=0,farbe=1,extra)=>{const fk=FAK[f]||1;sx*=fk;sy*=fk;sz*=fk;Q.setFromEuler(E.set(kipp,drehung,roll,'YXZ'));M.compose(V.set(x,y,z),Q,SK.set(sx,sy,sz));
   const m_=MASS[f];let weg=false;if(m_){let hoch_=-1e9;const prob=(a,h,c,darf)=>{E_.set(a*m_[0],h*m_[2],c*m_[1]).applyMatrix4(M);if(away(E_.x,E_.z)<5.5)weg=true;hoch_=Math.max(hoch_,E_.y-ground(E_.x,E_.z)-darf)},wand=f[0]==='w';
    for(const a of[-.85,0,.85]){prob(a,0,-.8,-.2*sy);prob(a,0,.8,wand?.25*sy:-.2*sy);if(wand){prob(a,.55,0,.9*sy);prob(a,.95,-.5,1.3*sy)}}
    if(hoch_>0){y-=Math.min(hoch_,m_[2]*sy*.75);M.compose(V.set(x,y,z),Q,SK)}}
   let m2;const um={brocken2:[MASS.brocken2,MASS.brocken1],brocken3:[MASS.brocken3,MASS.brocken1],latsche2:[[1.92,2.3,.9],[1.05,1.05,.56]]}[f];if(um){const[a_,b_]=um;m2=M.clone().scale(new T.Vector3(a_[0]/b_[0],a_[2]/b_[2],a_[1]/b_[1])).toArray(new Float32Array(16))}
-  return{m2,weg,f,x,z,gr:MASS[f]&&MASS[f][0]>5?sx*1.9:sx/fk,m:M.toArray(new Float32Array(16)),c:farbe,...extra}};
+  if(f.startsWith('brocken')){const g_=MASS[f]||MASS.brocken1,rr=Math.max(.2,Math.max(g_[0],g_[1])*sx*.9),h=[ground(x,z),ground(x+rr,z),ground(x-rr,z),ground(x,z+rr),ground(x,z-rr)],lo=Math.min(...h);
+   if(Math.max(Math.abs(h[1]-h[2]),Math.abs(h[3]-h[4]),Math.max(...h)-lo)/(2*rr)>.7)weg=true;else if(y>lo-.15*g_[2]*sy){y=lo-.15*g_[2]*sy;M.compose(V.set(x,y,z),Q,SK)}}
+  return{m2,weg,f,x,z,gr:sx/fk,m:M.toArray(new Float32Array(16)),c:farbe,...extra}};
  /* Fels: Zellen von 96 m, ein Versuch je 11 m. Die Wand steht längs zum Hang, mit der Vorderseite talwärts, und steckt tief drin */
- const felsZelle=function*(ci,cj){const L=[],G=96,a=16,n=Math.ceil(G/a);
+ const felsZelle=function*(ci,cj){const L=[],G=96,a=10.5,n=Math.ceil(G/a);
   for(let j=0;j<n;j++){for(let i=0;i<n;i++){const X=ci*n+i,Z=cj*n+j,r=k=>h2(X,Z,k),x=ci*G+(i+r(1))*G/n,z=cj*G+(j+r(2))*G/n;if(anteil(x,z)<r(3)*.6+.3)continue;const w=away(x,z);if(w<8.5||w>45&&(X+Z&1))continue; // fern reicht jeder zweite Platz
     const[gx,gz,s]=neigung(x,z,7);if(s<.34)continue;const ux=gx/(s||1),uz=gz/(s||1),dreh=Math.atan2(-ux,-uz),y=ground(x,z);
     const wand=vn(x/74,z/74,21)*.65+vn(x/27,z/27,22)*.35; // Felsbänder und Wiese dazwischen
     if(s>.6&&wand>(w<40?.22:.3)&&(ground(x+ux*14,z+uz*14)-ground(x-ux*5,z-uz*5))/19>.5){const oben=(ground(x+ux*16,z+uz*16)-y)/16,krone=oben<s*.55;if(oben<0&&s<.9)continue; // Kante: dort größer und höher, damit die Silhouette bricht
-      const f=WAENDE[r(20)*2|0];let k=.65+r(5)*r(5)*.65+(krone?.1:0)+(wand-.4)*.5;k=Math.min(k,(w-5.6)/5.2,1.55);if(k<.42)continue;
-      const lehne=(1.5708-Math.atan(s))*.6;if(!frei(x,z,k*3))continue;
-      const ende=Math.min(ground(x-uz*k*8,z+ux*k*8),ground(x+uz*k*8,z-ux*k*8)),ab_=Math.max(0,y-ende-1.5*k);if(ab_>5*k)continue; // die Enden sind offen: fällt der Hang dort weg, tiefer setzen oder weglassen
-      L.push(satz(f,x,y-k*(krone?.8:1.8)-ab_,z,dreh+(r(6)-.5)*.4,k*1.05,k*(.85+r(7)*.45),k*(.9+r(8)*.25),-lehne*(.8+r(9)*.4),(r(10)-.5)*.1-.08,.9+r(11)*.2));
+      const f=WAENDE[(r(4)*3|0)%2],halb=f==='wand2'?7.3:f==='wand1'?5.2:4.1;let k=1.25+r(5)*r(5)*1.5+(krone?.1:0)+(wand-.4)*.9;k=Math.min(k,(w-5.6)/2.7,2.5);if(k<.45)continue;
+      const lehne=(1.5708-Math.atan(s))*.72;if(!frei(x,z,k*1.5))continue;
+      L.push(satz(f,x,y-k*(krone?.6:1.6),z,dreh+(r(6)-.5)*.45,k*1.1,k*(.8+r(7)*.55),k*(.85+r(8)*.35),-lehne*(.8+r(9)*.4),(r(10)-.5)*.16-.1,.86+r(11)*.28));
       for(let q=0;q<3;q++){const d=(r(100+q)-.5)*15,h=(r(110+q)-.35)*13,bx=x-uz*d+ux*h/Math.max(s,.7),bz=z+ux*d+uz*h/Math.max(s,.7),bk=.8+r(120+q)*r(120+q)*2,bw=away(bx,bz);if(bw<6.8+bk*1.1||!frei(bx,bz,bk*1.5))continue;const[,,bs]=neigung(bx,bz,3);if(bs<.5)continue;const tf=Math.min(bs,2.2);
         L.push(satz(BROCKEN[r(130+q)*3|0],bx+ux*bk*.45,ground(bx,bz)-bk*(.45+.4*tf),bz+uz*bk*.45,dreh+(r(140+q)-.5)*.9,bk*1.25,bk*(.8+r(150+q)*.7),bk*.9,-.25-r(160+q)*.3,(r(170+q)-.5)*.5-.15,.88+r(180+q)*.25))}
       if(w<34){let t=2,fx=x,fz=z;while(t<=24){fx=x-ux*t;fz=z-uz*t;if(away(fx,fz)<7.6||neigung(fx,fz,2)[2]<.5)break;t+=2.5} // Geröll, wo die Wand aufsetzt
@@ -246,9 +280,9 @@ const start=o=>{const{S,ground,away,frei,snowy,snowU,GL,Fein,feinU}=o;if(!self.P
  /* Latschen: Nester am Hang und hinter der Leitplanke. Zellen wie beim Fels */
  const buschZelle=function*(ci,cj){const L=[],G=96,n=22;
   for(let j=0;j<n;j++){for(let i=0;i<n;i++){const X=ci*n+i,Z=cj*n+j,r=k=>h2(X,Z,k+100),x=ci*G+(i+r(1))*G/n,z=cj*G+(j+r(2))*G/n;
-    const nest=vn(x/38,z/38,23)*.7+vn(x/13,z/13,24)*.3;if(nest<.42||anteil(x,z)<.5)continue;const w=away(x,z),ab=w<20?.43:.50;if(w<7.2||nest<ab||r(3)>(nest-ab)*8)continue;const[gx,gz,s]=neigung(x,z,3);if(s>1.15)continue;const y=ground(x,z);if(snowy(x,z,y)>.45)continue;
-    const k=Math.min(.85+r(4)*1.3,(w-5.4)/1.6);if(!frei(x,z,k))continue;const v=r(8)*2|0,m=k*[1.05,.6][v];
-    L.push(satz(LATSCHEN[v],x,y-.05-s*.25*k,z,r(5)*6.3,m,m*(.85+r(6)*.35),m,0,0,.8+r(7)*.35))}yield}
+    const nest=vn(x/38,z/38,23)*.7+vn(x/13,z/13,24)*.3;if(nest<.30||anteil(x,z)<.5)continue;const w=away(x,z),[fx_,fz_,fs]=neigung(x,z,3),fuss=fs<.7&&neigung(x+fx_/(fs||1)*7,z+fz_/(fs||1)*7,3)[2]>.8,ab=fuss?.30:w<20?.39:.43;if(w<7.2||nest<ab||r(3)>(nest-ab)*10)continue;if(fs>.7)continue;const s=fs;let y=ground(x,z);if(snowy(x,z,y)>.45)continue;
+    const k=Math.min(.85+r(4)*1.3,(w-5.4)/1.6);if(!frei(x,z,k))continue;const v=r(8)*2|0,m=k*[1.12,.66][v]*(fuss?1.25:1),rr=m*[1,1.9][v],h_=[ground(x+rr,z),ground(x-rr,z),ground(x,z+rr),ground(x,z-rr),y];if(Math.max(...h_)-Math.min(...h_)>rr*1.3)continue;y=(y+Math.min(...h_))/2;
+    L.push(satz(LATSCHEN[v],x,y-.08,z,r(5)*6.3,m,m*(.85+r(6)*.35),m,0,0,.8+r(7)*.35))}yield}
   return L};
  /* Gras und Blumen: Zellen von 24 m, nur nah */
  const grasZelle=function*(ci,cj){const L=[],G=24,a=Fein.detail>1?.7:1.25,n=Math.ceil(G/a),kg=KARTEN.gras,kk=KARTEN.blumen,art=(l,s)=>l.filter(c=>c.name.startsWith(s)),
@@ -267,9 +301,9 @@ const start=o=>{const{S,ground,away,frei,snowy,snowU,GL,Fein,feinU}=o;if(!self.P
 
  /* ---- Beiwerk (Gruppe stelvio2): wenige erzählende Orte entlang der Straße. Lädt erst nach der Hauptgruppe, die Plätze werden einmal aus der Straße bestimmt. Fehlt die Gruppe, bleibt es ohne ---- */
  const dinge=[],gesperrt=new Set(),feld5=(x,z)=>Math.round(x/4)+','+Math.round(z/4);let bei2=0;
- const beiwerk=async()=>{bei2=1;const B=await ASSETS.hole('stelvio2');if(!B)return;for(const n of['huette','zaun','vieh','kapelle','schild','wild','mauer','schnee'])B.bild(n);if(!await B.bereit())return;
+ const beiwerk=async()=>{bei2=1;const B=await ASSETS.hole('stelvio2');if(!B)return;for(const n of['huette','zaun','vieh','kapelle','schild','mauer','schnee'])B.bild(n);if(!await B.bereit())return;
   const R=[...wegpunkte.values()],hoeh=(x,z)=>ground(x,z),nah=new Map();for(const p of R){const k=Math.floor(p.x/64)+','+Math.floor(p.z/64);nah.has(k)||nah.set(k,[]);nah.get(k).push(p)}
-  const stoff=(n,o)=>new T.MeshLambertMaterial({map:B.bild(n),...o}),M_={huette:stoff('huette'),zaun:stoff('zaun'),vieh:stoff('vieh'),kapelle:stoff('kapelle'),schild:stoff('schild'),wild:stoff('wild'),mauer:stoff('mauer'),
+  const stoff=(n,o)=>new T.MeshLambertMaterial({map:B.bild(n),...o}),M_={huette:stoff('huette'),zaun:stoff('zaun'),vieh:stoff('vieh'),kapelle:stoff('kapelle'),schild:stoff('schild'),mauer:stoff('mauer'),
    schutt:B.stoff('geroell',{welt:1,mass:2.6,normal:0}),halde:B.stoff('geroell',{welt:1,mass:2,normal:0,color:0x9c9a90}),schnee:stoff('schnee',{alphaTest:.35,color:0xe8eef8,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})};
   /* Sorte: Name -> [Form, Material (s), Nur-Netz, Anzahl, wirft Schatten, fern ab, weg ab] */
   const arten={},art=(n,f,m,filt,max,schatten,lodNah,lodFern,fern,weit)=>{const netz=l=>{if(!filt)return B.netz(f,l);return B.form(f,l).find(t=>t.s===filt).g.clone()};neu(n+'n',netz(lodNah),m,max,schatten);if(lodNah!==lodFern)neu(n+'f',netz(lodFern),m,max,false);arten[n]={fern,weit}};
@@ -278,7 +312,6 @@ const start=o=>{const{S,ground,away,frei,snowy,snowU,GL,Fein,feinU}=o;if(!self.P
   for(const n of['zaun','tor','bruch'])art(n,n,M_.zaun,0,n==='zaun'?80:8,false,1,1,0,220);
   for(const n of['kuh','kuhliegt','schaf'])art(n,n,M_.vieh,0,14,false,1,1,0,260);
   for(const n of['tafel','passschild','wegweiser'])art(n,n,M_.schild,0,30,false,0,0,0,220);
-  art('gams','gams',M_.wild,0,8,false,1,1,0,260);
   art('mauer','mauer',M_.mauer,0,100,false,1,1,0,300);
   art('cairn','cairn',M_.schutt,0,20,false,1,1,0,160);art('bankstein','bank',M_.schutt,'st002_limestone',10,false,0,0,0,120);art('bankholz','bank',M_.zaun,'st044_fence',10,false,0,0,0,120);art('marke','marke',M_.zaun,0,20,false,1,1,0,120);
   for(const n of['geroella'])art(n,n,M_.halde,0,40,false,1,1,0,260);
@@ -318,12 +351,11 @@ const start=o=>{const{S,ground,away,frei,snowy,snowU,GL,Fein,feinU}=o;if(!self.P
    if(w===0){stell('cairn',o.x,o.y-.05,o.z,i,1.25);stell('cairn',o.x+1.4,hoeh(o.x+1.4,o.z+.6)-.05,o.z+.6,i*2,.75)}else if(w===1){stell('bankstein',o.x,o.y,o.z,o.dreh);stell('bankholz',o.x,o.y,o.z,o.dreh);const x=o.x+Math.cos(o.dreh)*1.6,z=o.z-Math.sin(o.dreh)*1.6;stell('marke',x,hoeh(x,z),z,o.dreh)}else stell('wegweiser',o.x,o.y-.03,o.z,o.dreh+1.6)}
   /* Geröllfelder dort, wo der Hang von flach auf steil geht */
   const halden=[];for(let i=5;i<R.length&&halden.length<60;i+=5){const p=R[i];if(!weit_(halden,p.x,p.z,90))continue;
-   for(const s of[1,-1]){let d=9,ok=0;for(;d<42;d+=3){const x=p.x+p.nx*d*s,z=p.z+p.nz*d*s;if((hoeh(x+p.nx*7*s,z+p.nz*7*s)-hoeh(x,z))/7>.75){ok=1;break}}if(!ok)continue;const x=p.x+p.nx*(d-1)*s,z=p.z+p.nz*(d-1)*s;if(away(x,z)<9||!frei(x,z,3)||snowy(x,z,hoeh(x,z))>.3)continue;halden.push({x,z});
+   for(const s of[1,-1]){let d=9,ok=0;for(;d<42;d+=3){const x=p.x+p.nx*d*s,z=p.z+p.nz*d*s;if((hoeh(x+p.nx*7*s,z+p.nz*7*s)-hoeh(x,z))/7>.75){ok=1;break}}if(!ok)continue;const x=p.x+p.nx*(d-4)*s,z=p.z+p.nz*(d-4)*s;if(!eben(x,z,3,.45))continue;if(away(x,z)<9||!frei(x,z,3)||snowy(x,z,hoeh(x,z))>.3)continue;halden.push({x,z});
     for(let q=0;q<2;q++){const a=x-p.nz*q*5*(i&1?1:-1),b=z+p.nx*q*5*(i&1?1:-1),k=1-q*.35;if(away(a,b)>5.6+k*3)stell('geroella',a,hoeh(a,b)-.08,b,Math.atan2(-p.nx*s,-p.nz*s),k,3)}break}}
   /* Schneefelder in Mulden unterhalb der Schneegrenze, Gämsen auf steilen Hängen */
   const felder=[],gams=[];for(let i=2;i<R.length;i+=3){const p=R[i];if(p.y<pass.y*.55)continue;const r=k=>h2(i,k,91),d=(14+r(1)*70)*(r(2)<.5?-1:1),x=p.x+p.nx*d,z=p.z+p.nz*d,y=hoeh(x,z),w=away(x,z),sn=snowy(x,z,y);
-   if(felder.length<70&&sn<.35&&(sn>.12||p.y>pass.y*.85)&&!belegt.some(b=>Math.hypot(b[0]-x,b[1]-z)<b[2]+9)&&w>12&&weit_(felder,x,z,45)&&(hoeh(x+7,z)+hoeh(x-7,z)+hoeh(x,z+7)+hoeh(x,z-7))/4-y>.25&&eben(x,z,6,.45)){const f=r(3)<.5?'schneea':'schneeb';if(w>11&&frei(x,z,4)){felder.push({x,z});stell(f,x,y+.06,z,r(4)*6.3,1,5)}}
-   if(gams.length<7&&w>16&&w<60&&y>p.y+4&&weit_(gams,x,z,600)&&!eben(x,z,3,.3)&&eben(x,z,3,.8)&&frei(x,z,2)){gams.push({x,z});stell('gams',x,y-.08,z,Math.atan2(p.x-x,p.z-z)+(r(5)-.5)*2)}}
+   if(felder.length<70&&sn<.35&&(sn>.12||p.y>pass.y*.85)&&!belegt.some(b=>Math.hypot(b[0]-x,b[1]-z)<b[2]+9)&&w>12&&weit_(felder,x,z,45)&&(hoeh(x+7,z)+hoeh(x-7,z)+hoeh(x,z+7)+hoeh(x,z-7))/4-y>.25&&eben(x,z,6,.45)){const f=r(3)<.5?'schneea':'schneeb';if(w>11&&frei(x,z,4)){felder.push({x,z});stell(f,x,y+.06,z,r(4)*6.3,1,5)}}}
   /* Felstürme als Landmarken: auf Kuppen abseits der Straße */
   const tuerme=[];for(let i=20;i<R.length&&tuerme.length<5;i+=29){const p=R[i];if(!weit_(tuerme,p.x,p.z,900))continue;let best=null,b=8;for(let d=170;d<=330;d+=40)for(const s of[1,-1]){const x=p.x+p.nx*d*s,z=p.z+p.nz*d*s;if(anteil(x,z)<.8||away(x,z)<130)continue;const y=hoeh(x,z),v=y-(hoeh(x+60,z)+hoeh(x-60,z)+hoeh(x,z+60)+hoeh(x,z-60))/4;if(v>b&&y>p.y+10){b=v;best={x,y,z}}}
    if(best){tuerme.push(best);const k=.32+h2(i,1,5)*.18;stell(tuerme.length&1?'turm':'nadeln',best.x,best.y-22*k-6,best.z,h2(i,2,5)*6.3,k)}}
@@ -338,13 +370,13 @@ const start=o=>{const{S,ground,away,frei,snowy,snowU,GL,Fein,feinU}=o;if(!self.P
    such(lagen[2],40);if(!b)for(const L of lagen)if(!frisch||L!==lagen[2])such(L,1e9);
    if(b)b.g=b.L.bau(b.i,b.j);return b};
  const schreibe=(s,t,farbe,m=t.m)=>{if(!s||s.n>=s.max)return;const o=s.n++;s.I.instanceMatrix.array.set(m,o*16);const F=s.I.instanceColor.array;F[o*3]=farbe[0];F[o*3+1]=farbe[1];F[o*3+2]=farbe[2];if(s.feld)s.I.geometry.attributes.feld.array.set(t.feld,o*4)};
- const knapp={wand:[8,30],brocken:[20,60],latsche:[14,40]};
+ const knapp={wand:[8,45],brocken:[20,60],latsche:[14,40]};
  const vergraben=t=>t.weg??=ground(t.ex,t.ez)>t.ey+1.6; // eine Straße, die im Hang steckt, lässt ihre Planken nicht herausragen
  const fuelle=e=>{const teil=[.12,.22,.3,.7,1][Fein.detail],karten=[.2,.35,.45,.8,1][Fein.detail],eng=snowy(e.x,e.z,ground(e.x,e.z))>.4;for(const n in sorten){const o=sorten[n],k=knapp[/^(wand|fuss)/.test(n)?'wand':/^brocken/.test(n)?'brocken':/^latsche/.test(n)?'latsche':n];o.n=0;o.voll??=o.max;const w=Math.ceil(o.voll*(k?teil:n==='gras'||n==='kraut'?karten:1));o.max=eng&&k?Math.min(w,k[n.endsWith('f')?1:0]):w} /* kleine Stufen: die nächsten Plätze genügen */
   const det=Fein.detail,[rocks,busch,gras]=lagen;
   for(const L of[rocks,busch,gras]){const w=L.weit();const nach=[];for(const[k,z]of L.Z){const d=abstand(L,z.i,z.j,e);if(d>w+120)L.Z.delete(k);else if(d<=w)nach.push([Math.hypot((z.i+.5)*L.G-e.x,(z.j+.5)*L.G-e.z),z])}
    nach.sort((a,b)=>a[0]-b[0]);for(const[,z]of nach){for(const t of z.l){const q=Math.hypot(t.x-e.x,t.z-e.z);if(L===rocks&&gesperrt.has(feld5(t.x,t.z)))continue;
-     if(L===rocks){if(q>w||q>90&&t.gr<.75||q>150&&t.gr<.9||q>330&&t.gr<1.7)continue;const nah=q<(t.f[0]==='w'||t.f==='fuss'?[0,30,45,90,110]:[0,25,40,140,170])[det];if(t.f[0]==='b'&&!nah||t.f==='brocken4')schreibe(sorten.brocken4n,t,[t.c,t.c,t.c],t.m2);else schreibe(sorten[t.f+(nah?'n':'f')],t,[t.c,t.c,t.c])}
+     if(L===rocks){if(q>w||q>90&&t.gr<.75||q>150&&t.gr<.9||q>330&&t.gr<1.7)continue;const nah=q<[0,25,40,140,170][det];if(t.f[0]==='b'&&!nah||t.f==='brocken4')schreibe(sorten.brocken4n,t,[t.c,t.c,t.c],t.m2);else schreibe(sorten[t.f+(nah?'n':'f')],t,[t.c,t.c,t.c])}
      else if(q<w){const c=t.c,lt=t.f[0]==='l',f=t.f==='gras'?[c,c,c]:t.f[0]==='l'?[c*.8,c*.95,c*.72]:t.f==='kraut'?[1,1,1]:[c,c,c];
       if(t.f[0]!=='l'&&q>w*(.6+.4*h2(t.x*8|0,t.z*8|0,7)))continue;if(lt&&q>=[0,0,30,45,55][det])schreibe(sorten.latsche0f,t,f,t.m2);else schreibe(sorten[lt?t.f+'n':t.f],t,f)}}}}
   const von=new Set(),bis=new Set();for(const t of planken.values()){von.add(t.von);bis.add(t.bis)} // wo die Kette beginnt oder endet, taucht die Planke ab (lokal -x beim Anfangsstück)

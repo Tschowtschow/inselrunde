@@ -48,10 +48,6 @@
    "stelvio/ST-042/st-042_waypost_v1_lod0.glb",
    "stelvio/ST-042/st-042_waypost_v1_lod1.glb"
   ],
-  "gams": [
-   "stelvio/ST-052/st-052_chamois_v1_lod1.glb",
-   "stelvio/ST-052/st-052_chamois_v1_lod2.glb"
-  ],
   "mauer": [
    "stelvio/ST-032/st-032_wall_low_v1_lod0.glb",
    "stelvio/ST-032/st-032_wall_low_v1_lod1.glb"
@@ -121,13 +117,6 @@
    "g": [
     512,
     512
-   ]
-  },
-  "wild": {
-   "f": "stelvio/ST-052/st-052_wildlife_v1_f.png",
-   "g": [
-    256,
-    256
    ]
   },
   "mauer": {

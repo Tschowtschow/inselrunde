@@ -1,13 +1,5 @@
 {
  "formen": {
-  "wanda": [
-   "stelvio/ST-003/st-003_wall_a_v2_lod1.glb",
-   "stelvio/ST-003/st-003_wall_a_v2_lod2.glb"
-  ],
-  "wandb": [
-   "stelvio/ST-003/st-003_wall_b_v2_lod1.glb",
-   "stelvio/ST-003/st-003_wall_b_v2_lod2.glb"
-  ],
   "brocken1": [
    "stelvio/ST-004/st-004_boulder_a_v2_lod1.glb",
    "stelvio/ST-004/st-004_boulder_a_v2_lod2.glb"
@@ -42,13 +34,21 @@
   "pfostenR": [
    "stelvio/ST-031/st-031_delineator_right_v2_lod0.glb",
    "stelvio/ST-031/st-031_delineator_right_v2_lod1.glb"
+  ],
+  "wand1": [
+   "stelvio/rocks/cliff_1_lod1.glb",
+   "stelvio/rocks/cliff_1_lod2.glb"
+  ],
+  "wand2": [
+   "stelvio/rocks/cliff_2_lod1.glb",
+   "stelvio/rocks/cliff_2_lod2.glb"
   ]
  },
  "bilder": {
   "kalk": {
-   "f": "stelvio/ST-002/st-002_limestone_v2_f.png",
-   "n": "stelvio/ST-002/st-002_limestone_v2_n.png",
-   "r": "stelvio/ST-002/st-002_limestone_v2_r.png",
+   "f": "stelvio/ST-002/strata.png",
+   "n": "stelvio/ST-002/strata_normal_gl.png",
+   "r": "stelvio/ST-002/strata_roughness.png",
    "g": [
     1024,
     1024
@@ -114,6 +114,13 @@
     512
    ],
    "karten": "stelvio/ST-021/st-021_flowers_v2.json"
+  },
+  "kalk2": {
+   "f": "stelvio/ST-002/st-002_limestone_v2_f.png",
+   "g": [
+    1024,
+    1024
+   ]
   }
  }
 }
