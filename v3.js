@@ -35,6 +35,7 @@ const licht=(name,t,w,fein)=>{gesetzt=hier[3];const k=hier[3],Z=ZEITEN[name];
   nebel=mit('luft')?mix((name==='morgen'?.0075:name==='abend'?.0022:0)*hier[2],.034*f,m):0;nebelH=mix(4,6,m);
   if(m>.001&&mit('luft')){const q=m*f;w={...w,sun:mix(w.sun,.72,q),fill:mix(w.fill,.95,q),grey:mix(w.grey,.22,q),murk:mix(w.murk,.3,q),dim:mix(w.dim,1,q),cover:mix(w.cover,.46,q),fog:[mix(w.fog[0],20,q),mix(w.fog[1],950,q)]}}}
  if(!mit('licht')||!Z||k<=0)return[t,w];
+ if(w.rain)w={...w,fill:w.fill*(1+.25*k*w.rain*(1-t.night))}; // bei Regen fehlt die Sonne, die Schatten würden sonst zulaufen
  const o={...t},ad=(s,q)=>{for(const n in s)o[n]=Array.isArray(s[n])?o[n].map((v,i)=>mix(v,s[n][i],q)):mix(o[n],s[n],q)};
  ad(Z.alle,k);if(!fein)o.fill=mix(o.fill,o.fill*1.3,k); // ohne Spiegelung fehlt auf Stufe 0 ein Teil des Himmelslichts
  ['stelvio','hafen','herbst'].forEach((n,i)=>{if(Z[n]&&hier[i])ad(Z[n],hier[i])});
@@ -114,7 +115,10 @@ const strasse=(P,von,bis,breit)=>{if(!mit('strasse'))return null;let da=false,o=
 const asphalt=s=>{if(!mit('strasse'))return;Object.assign(s.uniforms,uniforms);
  s.vertexShader='attribute vec4 pilot;varying vec4 vPi;\n'+tausch(s.vertexShader,'#include <begin_vertex>','#include <begin_vertex>\nvPi=pilot*step(.002,pilot.x+pilot.y+pilot.z);');
  s.fragmentShader=tausch(s.fragmentShader,'{vec2 m=vec2(vMapUv.x*8.,mod(','if(vPi.w<.996){vec2 m=vec2(vMapUv.x*8.,mod('); // der bisherige Belag wird nur gerechnet, wo man ihn noch sieht
- s.fragmentShader='varying vec4 vPi;uniform sampler2D v3D;uniform float v3W;vec4 v3K;\n'+tausch(s.fragmentShader,'#include <color_fragment>',`v3K=vec4(0.);
+ s.fragmentShader='varying vec4 vPi;uniform sampler2D v3D;uniform float v3W;vec4 v3K;float v3Env;\n'+tausch(s.fragmentShader,'#include <color_fragment>',`v3K=vec4(0.);v3Env=0.;
+#ifdef USE_ENVMAP
+ v3Env=envMapIntensity;
+#endif
  if(vPi.w>.004){vec2 m=vMapUv*vec2(8.,16.);float nah=length(vAs-cameraPosition),fern=1.-smoothstep(25.,110.,nah),e=min(m.x,8.-m.x),px=fwidth(m.x)+.012;
   vec4 d1=texture2D(v3D,m/1.1),d2=texture2D(v3D,m.yx/vec2(9.7,6.1)+.3);vec3 roh=texture2D(map,vMapUv).rgb;
   float linie=smoothstep(.24,.46,roh.g),gross=vn(vec2(m.x*.23+3.,m.y*.037)),spur=exp(-pow((abs(abs(m.x-4.)-2.)-.72)/.34,2.));
@@ -142,8 +146,9 @@ const asphalt=s=>{if(!mit('strasse'))return;Object.assign(s.uniforms,uniforms);
   float pf=smoothstep(.50,.66,vn(vec2(m.x*.55+1.,m.y*.16))*.62+d2.a*.30+spur*.13)*v3W;
   v3K.xyz=vec3(vPi.w,pf,spur*(1.-linie));
   b*=1.-.35*pf;if(fein<.5)b*=1.+.6*v3W; // ohne Spiegelung wäre die nasse Straße schwarz
-  diffuseColor.rgb=mix(diffuseColor.rgb,diffuse*b/.86,vPi.w);}
+  diffuseColor.rgb=mix(diffuseColor.rgb,b*mix(1.16,.64,v3W),vPi.w);v3Env=mix(v3Env,mix(.45,1.1,v3W),vPi.w);} // nicht über die Farbe des Materials: Straßen der weiten Welt behalten die Nässe, bei der sie entstanden sind
  #include <color_fragment>`);
+ s.fragmentShader=tausch(s.fragmentShader,'#include <envmap_physical_pars_fragment>',T.ShaderChunk.envmap_physical_pars_fragment.replace(/\* envMapIntensity/g,'* v3Env'));
  s.fragmentShader=tausch(s.fragmentShader,'#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
  if(v3K.x>0.){float r=mix(.90-.13*v3K.z,.46-.12*v3K.z,v3W);roughnessFactor=mix(roughnessFactor,mix(r,.10,v3K.y),v3K.x);}`);
  s.fragmentShader=tausch(s.fragmentShader,'#include <lights_physical_fragment>',`#include <lights_physical_fragment>
