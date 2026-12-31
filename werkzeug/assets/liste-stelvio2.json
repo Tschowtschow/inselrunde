@@ -1,0 +1,156 @@
+{
+ "formen": {
+  "huette": [
+   "stelvio/ST-043/st-043_hut_v1_lod1.glb",
+   "stelvio/ST-043/st-043_hut_v1_lod2.glb"
+  ],
+  "scheune": [
+   "stelvio/ST-043/st-043_barn_v1_lod1.glb",
+   "stelvio/ST-043/st-043_barn_v1_lod2.glb"
+  ],
+  "kapelle": [
+   "stelvio/ST-050/st-050_chapel_v1_lod1.glb",
+   "stelvio/ST-050/st-050_chapel_v1_lod2.glb"
+  ],
+  "zaun": [
+   "stelvio/ST-044/st-044_straight_v1_lod0.glb",
+   "stelvio/ST-044/st-044_straight_v1_lod1.glb"
+  ],
+  "tor": [
+   "stelvio/ST-044/st-044_gate_v1_lod0.glb",
+   "stelvio/ST-044/st-044_gate_v1_lod1.glb"
+  ],
+  "bruch": [
+   "stelvio/ST-044/st-044_broken_v1_lod0.glb",
+   "stelvio/ST-044/st-044_broken_v1_lod1.glb"
+  ],
+  "kuh": [
+   "stelvio/ST-045/st-045_cow_standing_v1_lod1.glb",
+   "stelvio/ST-045/st-045_cow_standing_v1_lod2.glb"
+  ],
+  "kuhliegt": [
+   "stelvio/ST-045/st-045_cow_lying_v1_lod1.glb",
+   "stelvio/ST-045/st-045_cow_lying_v1_lod2.glb"
+  ],
+  "schaf": [
+   "stelvio/ST-045/st-045_sheep_v1_lod1.glb",
+   "stelvio/ST-045/st-045_sheep_v1_lod2.glb"
+  ],
+  "tafel": [
+   "stelvio/ST-042/st-042_hairpin_v1_lod0.glb",
+   "stelvio/ST-042/st-042_hairpin_v1_lod1.glb"
+  ],
+  "passschild": [
+   "stelvio/ST-042/st-042_pass_v1_lod0.glb",
+   "stelvio/ST-042/st-042_pass_v1_lod1.glb"
+  ],
+  "wegweiser": [
+   "stelvio/ST-042/st-042_waypost_v1_lod0.glb",
+   "stelvio/ST-042/st-042_waypost_v1_lod1.glb"
+  ],
+  "gams": [
+   "stelvio/ST-052/st-052_chamois_v1_lod1.glb",
+   "stelvio/ST-052/st-052_chamois_v1_lod2.glb"
+  ],
+  "mauer": [
+   "stelvio/ST-032/st-032_wall_low_v1_lod0.glb",
+   "stelvio/ST-032/st-032_wall_low_v1_lod1.glb"
+  ],
+  "cairn": [
+   "stelvio/ST-051/st-051_cairn_v1_lod0.glb",
+   "stelvio/ST-051/st-051_cairn_v1_lod1.glb"
+  ],
+  "bank": [
+   "stelvio/ST-051/st-051_bench_v1_lod0.glb",
+   "stelvio/ST-051/st-051_bench_v1_lod1.glb"
+  ],
+  "marke": [
+   "stelvio/ST-051/st-051_marker_v1_lod0.glb",
+   "stelvio/ST-051/st-051_marker_v1_lod1.glb"
+  ],
+  "geroella": [
+   "stelvio/ST-006/st-006_scree_a_v1_lod1.glb",
+   "stelvio/ST-006/st-006_scree_a_v1_lod2.glb"
+  ],
+  "turm": [
+   "stelvio/ST-005/st-005_castle_v1_lod1.glb"
+  ],
+  "nadeln": [
+   "stelvio/ST-005/st-005_needles_v1_lod1.glb"
+  ],
+  "schneea": [
+   "stelvio/ST-040/st-040_snow_a_v1_lod1.glb",
+   "stelvio/ST-040/st-040_snow_a_v1_lod2.glb"
+  ],
+  "schneeb": [
+   "stelvio/ST-040/st-040_snow_b_v1_lod1.glb",
+   "stelvio/ST-040/st-040_snow_b_v1_lod2.glb"
+  ]
+ },
+ "bilder": {
+  "huette": {
+   "f": "stelvio/ST-043/st-043_hut_v1_f.png",
+   "g": [
+    512,
+    512
+   ]
+  },
+  "zaun": {
+   "f": "stelvio/ST-044/st-044_fence_v1_f.png",
+   "g": [
+    256,
+    256
+   ]
+  },
+  "vieh": {
+   "f": "stelvio/ST-045/st-045_livestock_v1_f.png",
+   "g": [
+    512,
+    512
+   ]
+  },
+  "kapelle": {
+   "f": "stelvio/ST-050/st-050_chapel_v1_f.png",
+   "g": [
+    512,
+    512
+   ]
+  },
+  "schild": {
+   "f": "stelvio/ST-042/st-042_signs_v1_f.png",
+   "g": [
+    512,
+    512
+   ]
+  },
+  "wild": {
+   "f": "stelvio/ST-052/st-052_wildlife_v1_f.png",
+   "g": [
+    256,
+    256
+   ]
+  },
+  "mauer": {
+   "f": "stelvio/ST-032/st-032_wall_v1_f.png",
+   "g": [
+    512,
+    512
+   ]
+  },
+  "schnee": {
+   "f": "stelvio/ST-040/st-040_snow_v1_f.png",
+   "g": [
+    256,
+    256
+   ],
+   "a": 1
+  },
+  "geroell": {
+   "f": "stelvio/ST-007/st-007_coarse_v1_f.png",
+   "g": [
+    512,
+    512
+   ]
+  }
+ }
+}

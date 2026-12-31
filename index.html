@@ -538,8 +538,8 @@ body:not(.lobby) #note{left:max(12px,env(safe-area-inset-left));transform:none;g
 <script src="beruehmt-daten.js?v=20270104c"></script>
 <script src="beruehmt.js?v=20270112b"></script>
 <script src="v3.js?v=20271232b"></script>
-<script src="v3-assets.js?v=2027130020271302"></script>
-<script src="v3-stelvio.js?v=20271252"></script>
+<script src="v3-assets.js?v=20271310a"></script>
+<script src="v3-stelvio.js?v=20271310j"></script>
 <script src="v3-hafen.js?v=20271300"></script>
 <script src="v3-herbst.js?v=20271302"></script>
 <script src="welt.js?v=20270112b"></script>
@@ -2287,6 +2287,7 @@ const atlas=new T.WebGLRenderTarget(BILD[0]*16,BILD[1]*REIHEN,{colorSpace:T.SRGB
  teil(q.holz,new T.MeshLambertMaterial({map:k==='birch'?birchT:barkT,color:k==='pine'?0xffb890:k==='dead'?0x6a625e:0xffffff}),false);
  teil(q.laub,new T.MeshLambertMaterial({map:k==='fir'?firT:k==='palm'?palmT:pale?paleT:leafT,alphaTest:.42,side:T.DoubleSide,color:k==='cypress'?0x9fb58c:k==='fir'||pale?0xffffff:0xfafff0}),true)}}
 herbst?.nah(NAH,ZELLE,{S,CAP:640,nearT,frost,melt,ruht,GL,clock:clock_,wehen,fein:feinU,DURCH,C,stufe:()=>Fein.detail});
+self.STELVIO?.nah(NAH,{nearT,frost,melt,ruht}); // V3: nahe Fichten am Stelvio
 const portray=nur=>{const rt=new T.WebGLRenderTarget(BILD[0]*4,BILD[1],{type:T.HalfFloatType,samples:4}),s=new T.Scene(),nt=nearT.value.clone(),M=new T.Matrix4(),wh=wehen.value,cc=R.getClearColor(new T.Color()),ca=R.getClearAlpha(),dran=ZELLE.map((z,n)=>[z,n]).filter(([z])=>!nur||nur(z.k));lights(s);nearT.value.set(0,0,1e6);wehen.value=0;R.setClearColor(0,0);R.autoClear=false;rt.scissorTest=true;atlas.texture.generateMipmaps=false;
  copy.material.uniforms.a.value=rt.texture;dran.forEach(([z,n],i_)=>{const x=(z.f+.5)/32,voll=NAH[z.k].teile.map(I=>{const D=I.geometry.drawRange,w=D.count;D.count=1/0;return()=>{D.count=w}}),/* nach einem Grafikverlust steht hier sonst die sparsame Form der Stufe */l=NAH[z.k].teile.map(I=>{const q=new T.InstancedMesh(I.geometry,I.material,1);q.setColorAt(0,new T.Color(1,1,1));q.setMatrixAt(0,M.makeTranslation(x,0,0));q.frustumCulled=false;s.add(q);return q}),cam=new T.OrthographicCamera(-z.w/2,z.w/2,z.h,0,.1,80);
   for(let i=0;i<4;i++){rt.viewport.set(i*BILD[0],0,...BILD);rt.scissor.set(i*BILD[0],0,...BILD);cam.position.set(x+Math.sin(i*PI/2)*40,0,Math.cos(i*PI/2)*40);cam.lookAt(x,0,0);R.setRenderTarget(rt);R.clear();R.render(s,cam)}
@@ -2318,7 +2319,7 @@ const sortTrees=e=>{const c=sun.target.position,sr=shadeR*1.42+22,A=[],v=C.getWo
  /* erst alle, die in die Schattenkarte fallen, dann der Rest: So zeichnet die Schattenkarte nur den Anfang */
  for(let gang=0;gang<2;gang++)for(const p of A)for(let i=0;i<p.n;i++){const o=i*16,x=p.mx[o+12],z=p.mx[o+14],dx=x-e.x,dz=z-e.z;if(dx*dx+dz*dz>=nearR*nearR)continue;const q=dx*vx+dz*vz;if(q<-26&&q-sv*12*p.mx[o+5]<-14)continue; // hinter der Kamera, und auch der Schatten fällt nicht nach vorn
   const nah=(x-c.x)**2+(z-c.z)**2<sr*sr;if(nah===gang>0)continue;
-  let N=NAH[ARTEN_[p.art[i]]];if(N.mittel&&dx*dx+dz*dz>mr*mr)N=N.mittel;const a=N.n;if(a>=640)continue;for(const I of N.teile){const m=I.instanceMatrix.array;for(let k=0;k<16;k++)m[a*16+k]=p.mx[o+k];if(I.laub){const q=I.instanceColor.array;for(let k=0;k<3;k++)q[a*3+k]=p.cl[i*3+k]}}N.n++;if(nah)N.schatten=N.n}
+  let N=NAH[ARTEN_[p.art[i]]];if(N===NAH.fir&&NAH.st_fir&&STELVIO.tanne(x,z))N=NAH.st_fir;if(N.mittel&&dx*dx+dz*dz>mr*mr)N=N.mittel;const a=N.n;if(a>=640)continue;for(const I of N.teile){const m=I.instanceMatrix.array;for(let k=0;k<16;k++)m[a*16+k]=p.mx[o+k];if(I.laub){const q=I.instanceColor.array;for(let k=0;k<3;k++)q[a*3+k]=p.cl[i*3+k]}}N.n++;if(nah)N.schatten=N.n}
  for(const k in NAH)for(const N of[NAH[k],NAH[k].mittel])if(N){for(const I of N.teile){I.count=N.n;I.visible=N.n>0;if(N.n)for(const[b,n]of I.laub?[[I.instanceMatrix,16],[I.instanceColor,3]]:[[I.instanceMatrix,16]]){b.clearUpdateRanges();b.addUpdateRange(0,N.n*n);b.needsUpdate=true}}}};
 /* Kontaktschatten: Unter allem, was nah am Fahrer steht (Stämme, Büsche, Laternen, Bänke, Steine), liegt eine kleine weiche Abdunklung, sonst scheint es zu schweben.
    Alle Flecke zusammen sind ein Zeichenaufruf und werden alle halbe Sekunde neu eingesammelt. mass: halbe Breite, halbe Tiefe, Auslauf in Metern, Stärke. Über weit wachsen sie heran */
