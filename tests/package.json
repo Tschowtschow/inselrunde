@@ -1,0 +1,7 @@
+{
+  "name": "inselrunde-tests",
+  "private": true,
+  "type": "module",
+  "description": "Nur für die automatischen Tests. Das Spiel selbst braucht keinen Build-Schritt und keine Pakete.",
+  "devDependencies": { "playwright": "^1.63.0" }
+}

@@ -242,10 +242,10 @@ const paint=(id,J,A,size)=>{const c=document.createElement('canvas');c.width=c.h
 const colours=(id,J,A)=>(LIST[id]?.[1]||[J,A]).map(hex);
 const cache=new Map();let big_=[];
 const texture=(id,J,A,big)=>{if(!LIST[id])id='uni';const key=[id,...colours(id,J,A),big?1:0].join();let t=cache.get(key);
- if(!t){t=new T.CanvasTexture(paint(id,J,A,big?mobile?1024:1536:mobile?256:512));t.wrapS=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=big?ani:2;t.id_=[id,J,A,big];cache.set(key,t)}
+ if(!t){const size=big?mobile?1024:1536:mobile?256:512,male=()=>paint(id,J,A,size);t=new T.CanvasTexture(null);self.ressourcen.fluechtig(t,male); /* der Canvas lebt nur bis zum Hochladen */t.wrapS=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=big?ani:2;cache.set(key,t)}
  if(big){big_=[...big_.filter(q=>q!==key),key];while(big_.length>4){const k=big_.shift();cache.get(k)?.dispose();cache.delete(k)}}return t}; // höchstens vier große gleichzeitig
 /* Sobald die Schriften da sind, noch einmal malen */
-document.fonts?.load&&Promise.all([document.fonts.load('700 40px "Saira Semi Condensed"','A'),document.fonts.load('400 40px Yesteryear','A')]).then(()=>{for(const t of cache.values()){const[id,J,A,big]=t.id_;t.image=paint(id,J,A,t.image.width);t.needsUpdate=true}}).catch(()=>{});
+document.fonts?.load&&Promise.all([document.fonts.load('700 40px "Saira Semi Condensed"','A'),document.fonts.load('400 40px Yesteryear','A')]).then(()=>{for(const t of cache.values()){t.image=null;t.needsUpdate=true}}).catch(()=>{});
 /* Trikot flach hingelegt, für Karten in Shop und Garage: hinten in ganzer Größe */
 const flat=(id,J,A,w=360,h=300)=>{if(!LIST[id])id='uni';const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),s=paint(id,J,A,1024),k=Math.min(w/330,h/290),E=edgeOf(id,...colours(id,J,A)),o=.5;
  g.translate(w/2,h/2+4*k);g.scale(k,k);g.lineJoin='round';

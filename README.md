@@ -33,7 +33,7 @@ Jede Datei beginnt mit einem Kommentar, der erklärt, was sie tut und wie `index
 | Bereich | Dateien |
 | --- | --- |
 | Oberfläche, Fahrphysik, Bluetooth, Hauptschleife | `index.html` |
-| Welt und Städte | `welt.js`, `welt-strassen.js`, `welt-deko.js`, `beruehmt.js`, `beruehmt-daten.js`, `nordstadt.js`, `frankfurt.js`, `unterwasser.js`, `meerestiere.js`, `riff.js`, `publikum.js` |
+| Welt und Städte | `welt.js`, `welt-strassen.js`, `welt-deko.js`, `natur.js`, `beruehmt.js`, `beruehmt-daten.js`, `nordstadt.js`, `frankfurt.js`, `unterwasser.js`, `meerestiere.js`, `riff.js`, `publikum.js` |
 | Tasten, Wischgesten, Karten zum Zoomen | `bedienung.js` |
 | Fahrer, Räder, Trikots, Emotes | `fahrer.js`, `raeder.js`, `trikots.js`, `emotes.js` |
 | Ladebildschirm, Shop-Kulisse | `ladebild.js`, `radladen.js` |
@@ -50,9 +50,21 @@ Jede Datei beginnt mit einem Kommentar, der erklärt, was sie tut und wie `index
 | Power-ups an Torbögen | `powerups.js` |
 | Accounts und Fahrten löschen | `accounts.js`, `loeschen.js` |
 | Grafikstufen und Leistung | `leistung.js` |
+| Speicher zurückgeben: ferne Geometrie, Canvas nach dem Hochladen | `ressourcen.js` |
 | Leistungstest: Orte, Grafikstufen, Auswertung | `leistungstest.js` |
+| Automatische Tests: ausführen und was sie prüfen | [`tests/`](tests/README.md) |
+| Stand für den Bericht des Leistungstests: Commit und Prüfsumme | `stand.js`, siehe unten |
 | Weglassen, was hinter Hügeln liegt | `sicht.js` |
+| Schriften Saira Semi Condensed und Yesteryear, frei nach OFL-1.1 | `schriften/` |
 | Strava | [`strava-relay/`](strava-relay/README.md) |
 | Skripte, die Dateien erzeugen | `werkzeug/` |
 
 `tiere-formen.js`, `welt-strassen.js` und `beruehmt-daten.js` werden von Skripten in `werkzeug/` erzeugt. Bitte nicht von Hand ändern.
+
+## Welcher Stand wurde gemessen?
+
+Der Bericht des Leistungstests beginnt mit einer Kennung, zum Beispiel „Visual V2, Phase 2, Prüfsumme 1a2b3c4d, Commit abc123456 vom 2026-12-29 (visual-v2)“.
+
+- Der Name steht als `VERSION` in `leistung.js`.
+- Die Prüfsumme entsteht im Browser aus der geladenen Seite und den `?v=`-Nummern ihrer Skripte. Wer eine `.js`-Datei ändert, ohne die Nummer zu erhöhen, ändert auch die Prüfsumme nicht. Zu einem Commit nennt sie `node werkzeug/stand.mjs --pruef <Commit>`.
+- Den Commit liefert `stand.js`. Vor dem Veröffentlichen, nach dem Erhöhen der `?v=`-Nummern und dem Einchecken, `node werkzeug/stand.mjs [Name]` aufrufen und die Datei als eigenen Commit nachreichen. Passt sie nicht mehr zur Seite, steht im Bericht „seitdem geändert“. Fehlt sie, steht dort „Commit unbekannt“, sonst ändert sich nichts.

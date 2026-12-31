@@ -71,7 +71,7 @@ function standing(){const t=now.end?{me:{t:now.total}}:state().tour,l=now.opp.ma
 let shown=null,shownAt=-9;
 const fresh=()=>{if(!shown||Math.abs(ride.t-shownAt)>.9){shown=standing();shownAt=ride.t}return shown};
 /* Liste rechts im Bild und Zeile unter dem Höhenprofil */
-const board=()=>{if(!now)return null;const s=fresh();return[['Abstand in Minuten',''],...[...s.l,{n:'Du',g:0,me:1}].sort((a,b)=>b.g-a.g||(a.me?-1:1)).map((o,i)=>({...o,i:i+1})).sort((a,b)=>Math.abs(a.g)-Math.abs(b.g)).slice(0,7).sort((a,b)=>a.i-b.i).map(o=>[o.i+'. '+o.n,o.me?'':gap(-o.g),o.me])]};
+const board=()=>{if(!now)return null;const s=fresh();return[['Abstand in Minuten',''],...[...s.l,{n:'Du',g:0,me:1}].sort((a,b)=>b.g-a.g||(a.me?-1:1)).map((o,i)=>({...o,i:i+1})).sort((a,b)=>Math.abs(a.g)-Math.abs(b.g)).slice(0,7).sort((a,b)=>a.i-b.i).map(o=>[o.i+'. '+String(o.n).replace(/[<>&]/g,' '),o.me?'':gap(-o.g),o.me])]};
 const status=()=>{if(!now)return null;const s=fresh();if(now.end)return now.title+': Platz '+s.place+(s.all?' · Gesamt: Platz '+s.all:' von '+(now.opp.length+1));return'Etappe '+(now.stage+1)+': Platz '+s.place+' · Gesamt: Platz '+s.all};
 function tick(dt){
  if(!now){if(!armed)return;const id=api.way();if(id!==armed){armed=null;return}if(ride.test||ride.d>40)return;begin()}

@@ -32,8 +32,8 @@ const back=(now,d,key,open,sums)=>{
  if(typeof now==='number'&&typeof d.a==='number'&&(sums||SUMS.includes(key)))return Math.max(0,now-(d.a-(d.b||0)))||undefined;
  return now};
 
-const parse=s=>{try{return JSON.parse(s||'{}')}catch{return{}}};
-const grab=()=>{flush();const o={own:copy(local.get()),konto:konto.stand()};for(const k of KEYS)o[k]=parse(localStorage.getItem(accounts.key(k)));return o};
+const parse=s=>{try{return JSON.parse(s||'{}')??{}}catch{return{}}},lese=k=>{try{return parse(localStorage.getItem(accounts.key(k)))}catch{return{}}}; // auch ohne Speicher muss die Fahrt weitergehen
+const grab=()=>{flush();const o={own:copy(local.get()),konto:konto.stand()};for(const k of KEYS)o[k]=lese(k);return o};
 const put=(k,v)=>{const key=accounts.key(k);localStorage.setItem(key,JSON.stringify(v));dispatchEvent(new StorageEvent('storage',{key}))}; // das Ereignis kommt sonst nur in anderen Tabs an
 let base=null;
 const changes=id=>{if(base?.id!==id)return;
@@ -48,7 +48,7 @@ return{
   if(c?.parts.own)local.set(undo('own')); // zuerst Bestzeiten und Konto: Schon beim ersten put rechnen die Aufgaben neu
   const lost=konto.revoke(r,c?.konto);
   if(c)for(const k in c.parts)if(k!=='own')put(k,undo(k));
-  {const k='inselrunde-gefuehl',q=parse(localStorage.getItem(accounts.key(k)));if(q.log?.some?.(e=>e?.ride===r.id))put(k,{...q,log:q.log.filter(e=>e?.ride!==r.id)})} // die Antwort kommt erst nach dem Speichern, sie steht deshalb nicht sicher in booked
+  {const k='inselrunde-gefuehl',q=lese(k);if(q.log?.some?.(e=>e?.ride===r.id))put(k,{...q,log:q.log.filter(e=>e?.ride!==r.id)})} // die Antwort kommt erst nach dem Speichern, sie steht deshalb nicht sicher in booked
   recheck();return{lost,open,old:!c}},
  state:()=>{const s=grab();s.konto=konto.raw();return s},
  restore(s){local.set(s.own);konto.restore(s.konto);for(const k of KEYS)put(k,s[k])}};
