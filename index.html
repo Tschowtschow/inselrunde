@@ -3052,7 +3052,7 @@ const treesAt=(x,z)=>{for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)if(woods.get(Mat
 const settle=(kind,d,n,off,spread,k=1)=>{ // sucht rund um d eine freie, flache Wiese
  for(let tr=0,q=0;tr<n*60&&q<n;tr++){const dd=d+(rnd()-.5)*spread,s=tr%60<30?1:-1,p=at(dd),t=dirAt(dd,new V3()),o=s*(off+Math.pow(rnd(),1.4)*22),x=p.x-t.z*o,z=p.z+t.x*o,y=ground(x,z);
   if(y<3.6||!beast[kind].snow&&snowy(x,z,y)>.2||wet(x,z,y)||tilled.has(plot(x,z))||away(x,z)<off*.8||Math.abs(ground(x+3,z)-y)>1.5||!free(x,z,9)||treesAt(x,z)||herd.some(h=>Math.hypot(h.x-x,h.z-z)<1.7))continue;
-  const[px,pz]=self.HERBST?.weg(x,z)?herbst.frei(x,z):[x,z],m=beast[kind].make(!q?'m':Math.random()<.25?'k':'w'),sz=k*(.92+rnd()*.16),h={...m,kind,x:px,z:pz,hx:px,hz:pz,a:rnd()*6.28,v:0,sz,ph:rnd()*6,w:rnd()*8,graze:1,g0:0,d:dd,dip:1}; // höchstens ein Männchen je Herde, etwa jedes vierte Tier ein Jungtier
+  const[px,pz]=herbst&&self.HERBST.weg(x,z)?herbst.frei(x,z):[x,z],m=beast[kind].make(!q?'m':Math.random()<.25?'k':'w'),sz=k*(.92+rnd()*.16),h={...m,kind,x:px,z:pz,hx:px,hz:pz,a:rnd()*6.28,v:0,sz,ph:rnd()*6,w:rnd()*8,graze:1,g0:0,d:dd,dip:1}; // höchstens ein Männchen je Herde, etwa jedes vierte Tier ein Jungtier
   m.g.scale.setScalar(sz);m.bereit(f=>h.dip=f.fress[0]/1.29);herd.push(h);q++}};
 /* Setzt an Kilometer d der laufenden Straße eine Herde, die zur Landschaft passt. Reihum kommt jede Art der Landschaft dran, damit keine fehlt */
 const SIZE={schaf:8,kuh:6,reh:4,ziege:7},turnBy={},herdAt=d=>{const p=at(d),l=landAt(p.x,p.z),cold=snowy(p.x,p.z,p.y)>.45,list=cold?SNOWY:l.herds,key=cold?'schnee':l.id,i=turnBy[key]=(turnBy[key]??-1)+1,k=list[i%list.length],b=beast[k];settle(k,d,b.n||SIZE[k],b.off||(k==='ziege'?8:k==='schaf'?9:10),70)};

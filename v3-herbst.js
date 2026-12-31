@@ -86,7 +86,7 @@ const baumstoff=(blatt,rinde,tiefe,grau,moos=1)=>{const m=tiefe?new T.MeshDepthM
 /* ================= Nahe Bäume: in die Liste von index.html einhängen ================= */
 const nah=(NAH,ZELLE,k_)=>{kit=Object.assign(kit||{},k_);const{S,CAP,nearT}=kit,laubK=G.karten('laub'),nadelK=GG.karten('zweige').filter(k=>k.name==='spruce'),weiss=new T.Color(1,1,1);
  const nimm=(f,blatt,rinde,cap,grau,moos)=>{const m=baumstoff(blatt,rinde,false,grau,moos);kit.frost(m,'leaf');kit.melt(m,nearT);const I=new T.InstancedMesh(f.g,m,cap);I.setColorAt(0,weiss);I.instanceColor.array.fill(1);I.frustumCulled=false;I.count=0;I.visible=false;I.castShadow=true;I.receiveShadow=true;I.laub=true;
-  I.customDepthMaterial=baumstoff(blatt,rinde,true,grau,moos);const n=f.g.index.count;I.eigen=k=>f.g.setDrawRange(0,k>=1?1e9:f.nHolz+Math.ceil((n-f.nHolz)*mix(k,1,.25)/12)*12);
+  I.customDepthMaterial=baumstoff(blatt,rinde,true,grau,moos);const n=f.g.index.count;I.eigen=k=>f.g.setDrawRange(0,k>=1?1e9:f.nHolz+Math.ceil((n-f.nHolz)*mix(k,1,.04)/12)*12);
   I.onBeforeShadow=()=>{I.alle=I.count;I.count=I.wirft.schatten};I.onAfterShadow=()=>{I.count=I.alle};S.add(kit.ruht(I));return I};
  let seed=11;for(const[k,art]of Object.entries(ARTEN)){const blatt=art.nadel?GG.bild('zweige'):G.bild('laub'),rinde=G.bild(art.rinde),f=[0,1].map(s=>art.nadel?fichte(nadelK,s,seed):laubbaum(G,laubK,art,s,seed));seed+=7;
   const N=NAH[k]={kind:k,q:{B:0},teile:[],n:0,schatten:0,erste:ZELLE.length},M=N.mittel={teile:[],n:0,schatten:0};const g=!art.nadel,mo=art.rinde==='birke'?.45:1;N.teile.push(nimm(f[0],blatt,rinde,CAP,g,mo));M.teile.push(nimm(f[1],blatt,rinde,CAP,g,mo));N.teile[0].wirft=N;M.teile[0].wirft=M;
