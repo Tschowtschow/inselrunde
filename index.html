@@ -538,10 +538,10 @@ body:not(.lobby) #note{left:max(12px,env(safe-area-inset-left));transform:none;g
 <script src="beruehmt-daten.js?v=20270104c"></script>
 <script src="beruehmt.js?v=20270112b"></script>
 <script src="v3.js?v=20271233"></script>
-<script src="v3-assets.js?v=20271332"></script>
-<script src="v3-stelvio.js?v=20271330"></script>
-<script src="v3-hafen.js?v=20271320"></script>
-<script src="v3-herbst.js?v=20271321"></script>
+<script src="v3-assets.js?v=20271403"></script>
+<script src="v3-stelvio.js?v=20271405"></script>
+<script src="v3-hafen.js?v=20271321"></script>
+<script src="v3-herbst.js?v=20271322"></script>
 <script src="welt.js?v=20270112b"></script>
 <script src="natur.js?v=20270116a"></script>
 <script src="welt-deko.js?v=20270112b"></script>
@@ -1997,7 +1997,7 @@ let tarmac;const saum={transparent:true,depthWrite:false,userData:{zuerst:true}}
   plainT=tex(paint(256,256,(g,w,h)=>{const gross=wolke(3,3,31),mittel=wolke(15,13,32),klein=wolke(64,64,33); // Kreuzungen: derselbe Ton ohne Spuren und Striche
    belag(g,w,h,34,(x,y,n,c)=>{const u=x/w,v=y/h,a=102+(gross(u,v)-.5)*13+(mittel(u,v)-.5)*7+(klein(u,v)-.5)*5+n*9;c[0]=c[1]=a;c[2]=a+1});weiter(65776)})),plain=roads.map((_,k)=>std(0xffffff,{map:plainT,roughness:.86,...under(2*k+1)}));
  tarmac=function*(r){const far=r.north?2600:r.closed?4700:r.bridge?3500:2200,hue=r.whole&&hues(r.P),tone=hue?hued:m=>m;const pf=(r.whole||r).pflaster,p0=r.P[r.P.length>>1],fahrbahn=tone(self.STELVIO?.ist(p0.x,p0.z)?STELVIO.strasse(side[r.rank]):side[r.rank]),steine=pf&&tone(stein(r.rank)); // stein würfelt beim ersten Mal, deshalb vor der ersten Pause
- yield*stripG(face,fahrbahn,16,{max:far,sink:.03*r.rank,hue,...pf&&{keep:i=>!steinig(r,i)}},r);if(pf){yield;yield*stripG(face,steine,16,{max:far,sink:.03*r.rank,hue,keep:i=>steinig(r,i)},r)}yield;yield*stripG(edges,tone(r.closed||r.whole?.closed?grav:low),2,{max:1500,sink:.09,hue,keep:(i,k)=>!mouth(r.whole||r,(i+(r.first||0))*r.STEP,k?1:-1,13)},r); // vor einer Einmündung kein Bankett, sonst läge es quer über der Fahrbahn
+ yield*stripG(face,fahrbahn,16,{max:far,sink:.03*r.rank,hue,...pf&&{keep:i=>!steinig(r,i)}},r);if(pf){yield;yield*stripG(face,steine,16,{max:far,sink:.03*r.rank,hue,keep:i=>steinig(r,i)},r)}yield;yield*stripG(edges,(m=>self.STELVIO?.ist(p0.x,p0.z)?STELVIO.kante(m):m)(tone(r.closed||r.whole?.closed?grav:low)),2,{max:1500,sink:.09,hue,keep:(i,k)=>!mouth(r.whole||r,(i+(r.first||0))*r.STEP,k?1:-1,13)},r); // vor einer Einmündung kein Bankett, sonst läge es quer über der Fahrbahn
  
  for(const J of Object.values(joints))if(r.whole?J===r.a||J===r.b:J.road===r)for(const s of[-1,1]){yield;const P=bow(J,s),r={P,N:P.length,LEN:32,closed:false,J};r.right=P.map((_,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)];return new V3(-(b.z-a.z),0,b.x-a.x).normalize()});
   strip([[-4,0,0],[4,0,1]],plain[J.host.rank],8,{max:1500,sink:.03*J.host.rank+.015},r);strip(edges,low,2,{max:900,sink:.1},r)}}}
@@ -2053,10 +2053,10 @@ const WALL=[[5,0],[5.45,.5],[6.1,.78],[7.2,.6],[9.4,.0]],bank=(x,z,y,o)=>{const 
 const snowM=new T.MeshLambertMaterial({color:new T.Color(.80,.85,.92)});
 let stange=null; // Form und Material der Schneestangen, einmal für alle Pässe
 const banks=function*(r){const{P,N,right}=r,cold=P.map(p=>snowy(p.x,p.z,p.y)>.25&&!atJoint(p,45)),poles=[];
- for(const s of[-1,1])for(let a=0;a<N-1;a+=200){yield;const v=[],ix=[];for(let i=a;i<=Math.min(N-1,a+200);i++){const p=P[i],n=right[i],q=(i-a)*WALL.length;for(const[o]of WALL){const x=p.x+n.x*s*o,z=p.z+n.z*s*o;v.push(x,p.y-(o<5.2||o>9?.42:.24)+bank(x,z,p.y,o),z)}
+ for(const s of[-1,1])for(let a=0;a<N-1;a+=200){yield;const v=[],ix=[],fu=[];for(let i=a;i<=Math.min(N-1,a+200);i++){const p=P[i],n=right[i],q=(i-a)*WALL.length;for(const[o]of WALL){let x=p.x+n.x*s*o,z=p.z+n.z*s*o;const[hk,ow]=self.STELVIO?.wall(x,z,o)??[1,o];x=p.x+n.x*s*ow;z=p.z+n.z*s*ow;v.push(x,p.y-(o<5.2||o>9?.42:.24)+bank(x,z,p.y,o)*hk,z);fu.push(o<5.2?1:o<5.6?.55:0)}
    if(i%9===0&&cold[i])poles.push({x:p.x+n.x*s*5.3,y:p.y-.3,z:p.z+n.z*s*5.3});
    if(i<Math.min(N-1,a+200)&&cold[i]&&cold[i+1])for(let k=0;k<WALL.length-1;k++){const b=q+k,c=b+WALL.length;s<0?ix.push(b,c,b+1,b+1,c,c+1):ix.push(b,b+1,c,b+1,c+1,c)}}
-  if(!ix.length)continue;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();g.computeBoundingSphere();
+  if(!ix.length)continue;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('stf',new T.Float32BufferAttribute(fu,1));g.setIndex(ix);g.computeVertexNormals();g.computeBoundingSphere();
   const q=new T.Mesh(g,self.STELVIO?.ist(P[a].x,P[a].z)?STELVIO.schnee(snowM):snowM),b=g.boundingSphere;q.receiveShadow=true;S.add(q);watch(q,b.center.x,b.center.z,b.radius,900)}
  if(poles.length)place(stange??=[[tint(new T.CylinderGeometry(.035,.045,2.9,6,6).translate(0,1.2,0),(x,y)=>Math.floor(y/.48)%2?'#1d1d1f':'#ff6a1a'),std(0xffffff,{vertexColors:true})]],poles,false,500,400)};
 /* Felsen */
@@ -2124,7 +2124,7 @@ const amSchild=nahBei(signs,'x','z');
 /* Wahrzeichen der weiten Welt: signs merkt sich ihre Plätze, damit dort keine Bäume wachsen. Gebaut werden sie mit ihrem Straßenstück */
 const meer=self.unterwasser?.({T,S,byId,ground,rnd:dice(4242),strip,place,merge,tint,noise,clock:clock_,HAZE,U,deko:self.WELT?.deko&&deko,joints,surf,watch,Fein,feinU})||null;for(const r of meer?.strassen||[])for(const q of r.cuts||[])soon(q,()=>meer.bau(q),300);
 if(self.WELT?.deko)[...WELT.MARKEN,...self.BERUEHMT?.marken||[]].forEach(([id,f,kind,off,r,k=1,up=0],n)=>{const R=byId[id],i=Math.round(f*(R.N-1)),p=R.P[i],w=R.right[i],s=n%2?1:-1,x=p.x+w.x*off*s,z=p.z+w.z*off*s,name=kind==='ballon'?'ballon'+n%4:kind,q=R.cuts?R.cuts.find(c=>i>=c.first&&i<c.first+c.N):R;if(r)signs.push({x,z,r:r*k});
- soon(q,()=>{const y=!off?p.y:kind==='pfahlhaus'?Math.max(.2,ground(x,z)):kind==='pyramiden'?Math.min(...[-80,0,80].map(o=>ground(x+o,z+o))):ground(x,z)+up;place(deko().teile[name],[{x,y,z,k,r:Math.atan2(-w.z,w.x)+(off?(s>0?-PI/2:PI/2):0)}],true,deko().sicht[name])})});
+ soon(q,()=>{const y=!off?p.y:kind==='pfahlhaus'?Math.max(.2,ground(x,z)):kind==='pyramiden'?Math.min(...[-80,0,80].map(o=>ground(x+o,z+o))):ground(x,z)+up;const vor=S.children.length;place(deko().teile[name],[{x,y,z,k,r:Math.atan2(-w.z,w.x)+(off?(s>0?-PI/2:PI/2):0)}],true,deko().sicht[name]);if(id==='stelvio'&&(name==='huette'||name==='chalet'))self.STELVIO?.huette(S.children.slice(vor),{x,z},{x:p.x,z:p.z},()=>lampM)})}); // V3: die Hütte am Stilfser Joch ersetzt das Asset, sobald es geladen ist
 /* Wasserfälle im Fjordland: wo neben der Straße eine hohe Wand steht, läuft ein weißes Band den Hang hinunter */
 const fallT=tex(paint(128,256,(g,w,h)=>{g.fillStyle='#7fb0cc';g.fillRect(0,0,w,h);for(let i=0;i<420;i++){const x=rnd()*w,y=rnd()*h,l=20+rnd()*70;g.fillStyle=`rgba(255,255,255,${.15+rnd()*.5})`;for(const o of[0,-h])g.fillRect(x,y+o,1+rnd()*4,l)}})),fallM=new T.MeshLambertMaterial({map:fallT,emissive:0x5a7480,emissiveIntensity:.22,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8});
 const falls=r=>{let best=null;for(let i=30;i<r.N-30;i+=30){const p=r.P[i],w=r.right[i];if(!['fjordland','b-troll'].includes(landAt(p.x,p.z).id))continue;for(const s of[-1,1]){let lo=0,hi=0;const y=[];for(let o=30;o<=430;o+=20)y.push(ground(p.x+w.x*s*o,p.z+w.z*s*o));y.forEach((h,k)=>{if(h-p.y>8&&!lo)lo=k;if(h>y[hi])hi=k});const e=y[hi]-p.y;if(lo<1||e<55||hi<=lo||y.slice(lo,hi).some((h,k)=>h>y[lo+k+1]+6))continue;if(!best||e>best.e)best={e,p,w,s,a:30+(lo-1)*20,b:30+hi*20}}}

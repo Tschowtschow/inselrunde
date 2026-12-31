@@ -35,13 +35,28 @@
    "stelvio/ST-031/st-031_delineator_right_v2_lod0.glb",
    "stelvio/ST-031/st-031_delineator_right_v2_lod1.glb"
   ],
-  "wand1": [
-   "stelvio/rocks/cliff_1_lod1.glb",
-   "stelvio/rocks/cliff_1_lod2.glb"
+  "wandA": [
+   "stelvio/ST-003/st-003_wall_a_v2_lod1.glb",
+   "stelvio/ST-003/st-003_wall_a_v2_lod2.glb"
   ],
-  "wand2": [
-   "stelvio/rocks/cliff_2_lod1.glb",
-   "stelvio/rocks/cliff_2_lod2.glb"
+  "wandB": [
+   "stelvio/ST-003/st-003_wall_b_v2_lod1.glb"
+  ],
+  "wandC": [
+   "stelvio/ST-003/st-003_wall_c_v2_lod1.glb",
+   "stelvio/ST-003/st-003_wall_c_v2_lod2.glb"
+  ],
+  "fuss": [
+   "stelvio/ST-003/st-003_foot_v2_lod1.glb"
+  ],
+  "grat": [
+   "stelvio/ST-005/st-005_ridge_v1_lod2.glb"
+  ],
+  "zahn": [
+   "stelvio/ST-005/st-005_tooth_v1_lod2.glb"
+  ],
+  "latsche1": [
+   "stelvio/ST-020/st-020_mugo_b_v2_lod1.glb"
   ]
  },
  "bilder": {
