@@ -538,8 +538,8 @@ body:not(.lobby) #note{left:max(12px,env(safe-area-inset-left));transform:none;g
 <script src="beruehmt-daten.js?v=20270104c"></script>
 <script src="beruehmt.js?v=20270112b"></script>
 <script src="v3.js?v=20271233"></script>
-<script src="v3-assets.js?v=20271401"></script>
-<script src="v3-stelvio.js?v=20271400"></script>
+<script src="v3-assets.js?v=20271403"></script>
+<script src="v3-stelvio.js?v=20271404"></script>
 <script src="v3-hafen.js?v=20271302"></script>
 <script src="v3-herbst.js?v=20271314"></script>
 <script src="welt.js?v=20270112b"></script>
@@ -1997,7 +1997,7 @@ let tarmac;const saum={transparent:true,depthWrite:false,userData:{zuerst:true}}
   plainT=tex(paint(256,256,(g,w,h)=>{const gross=wolke(3,3,31),mittel=wolke(15,13,32),klein=wolke(64,64,33); // Kreuzungen: derselbe Ton ohne Spuren und Striche
    belag(g,w,h,34,(x,y,n,c)=>{const u=x/w,v=y/h,a=102+(gross(u,v)-.5)*13+(mittel(u,v)-.5)*7+(klein(u,v)-.5)*5+n*9;c[0]=c[1]=a;c[2]=a+1});weiter(65776)})),plain=roads.map((_,k)=>std(0xffffff,{map:plainT,roughness:.86,...under(2*k+1)}));
  tarmac=function*(r){const far=r.north?2600:r.closed?4700:r.bridge?3500:2200,hue=r.whole&&hues(r.P),tone=hue?hued:m=>m;const pf=(r.whole||r).pflaster,p0=r.P[r.P.length>>1],fahrbahn=tone(self.STELVIO?.ist(p0.x,p0.z)?STELVIO.strasse(side[r.rank]):side[r.rank]),steine=pf&&tone(stein(r.rank)); // stein würfelt beim ersten Mal, deshalb vor der ersten Pause
- yield*stripG(face,fahrbahn,16,{max:far,sink:.03*r.rank,hue,...pf&&{keep:i=>!steinig(r,i)}},r);if(pf){yield;yield*stripG(face,steine,16,{max:far,sink:.03*r.rank,hue,keep:i=>steinig(r,i)},r)}yield;yield*stripG(edges,tone(r.closed||r.whole?.closed?grav:low),2,{max:1500,sink:.09,hue,keep:(i,k)=>!mouth(r.whole||r,(i+(r.first||0))*r.STEP,k?1:-1,13)},r); // vor einer Einmündung kein Bankett, sonst läge es quer über der Fahrbahn
+ yield*stripG(face,fahrbahn,16,{max:far,sink:.03*r.rank,hue,...pf&&{keep:i=>!steinig(r,i)}},r);if(pf){yield;yield*stripG(face,steine,16,{max:far,sink:.03*r.rank,hue,keep:i=>steinig(r,i)},r)}yield;yield*stripG(edges,(m=>self.STELVIO?.ist(p0.x,p0.z)?STELVIO.kante(m):m)(tone(r.closed||r.whole?.closed?grav:low)),2,{max:1500,sink:.09,hue,keep:(i,k)=>!mouth(r.whole||r,(i+(r.first||0))*r.STEP,k?1:-1,13)},r); // vor einer Einmündung kein Bankett, sonst läge es quer über der Fahrbahn
  
  for(const J of Object.values(joints))if(r.whole?J===r.a||J===r.b:J.road===r)for(const s of[-1,1]){yield;const P=bow(J,s),r={P,N:P.length,LEN:32,closed:false,J};r.right=P.map((_,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)];return new V3(-(b.z-a.z),0,b.x-a.x).normalize()});
   strip([[-4,0,0],[4,0,1]],plain[J.host.rank],8,{max:1500,sink:.03*J.host.rank+.015},r);strip(edges,low,2,{max:900,sink:.1},r)}}}
