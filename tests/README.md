@@ -39,6 +39,7 @@ Firefox und WebKit überspringt der Test mit einem Hinweis, wenn sie fehlen. And
 
 - Ohne Grafikkarte sagen Bildrate und Bildzeiten nichts aus. Safari, iOS, echte Trainer und echte Internetverbindungen ersetzt kein Test.
 - `dauer` erlaubt je Runde etwas Wachstum, weil Vorräte sich erst füllen. Kleine Lecks fände er nicht.
+- `dauer-welt` füllt die Vorräte vorher und misst deshalb enger. Warum, steht in `DAUERTEST.md`.
 - Kampagne, Liga, Rennen bis ins Ziel und der Abschnittsgeist sind nicht abgedeckt.
 - Bekannte kleine Mängel der Bedienung stehen in `BEKANNT` in `ansicht.mjs` und lassen den Test nicht scheitern.
 - Bei vielen gleichzeitigen Läufen können Zeitgrenzen reißen. Dann den Test einzeln wiederholen.
