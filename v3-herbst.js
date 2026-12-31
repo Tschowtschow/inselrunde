@@ -198,7 +198,7 @@ let WALD;const lege2=async()=>{const g=await ASSETS.hole('herbst2');if(!g)return
 /* ================= Boden: Laubdecke und Moosgrün ================= */
 const einfarbig=(r,g,b)=>{const t=new T.DataTexture(new Uint8Array([r,g,b,255]),1,1);t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;return{value:t}};
 /* Bis die Bilder da sind, steht ihre mittlere Farbe */
-const BODEN={hbD:einfarbig(1,1,1),hbM:einfarbig(1,1,1),hbW:einfarbig(1,1,1)};
+const BODEN={hbD:einfarbig(135,90,48),hbM:einfarbig(113,98,52),hbW:einfarbig(135,121,60)};
 const boden=s=>{if(!karteT)return;Object.assign(s.uniforms,{hbK:{value:karteT},hbD:BODEN.hbD,hbM:BODEN.hbM,hbW:BODEN.hbW});
  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D hbK,hbW,hbD,hbM;').replace('#include <normal_fragment_maps>',`{vec2 hu=(vW.xz-vec2(${KASTEN[0]}.,${KASTEN[1]}.))/vec2(${KW*RASTER_}.,${KH*RASTER_}.);
   if(hu.x>0.&&hu.y>0.&&hu.x<1.&&hu.y<1.){vec4 hk=texture2D(hbK,hu);if(hk.r>.004){vec2 q=vW.xz;
