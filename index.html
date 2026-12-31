@@ -538,10 +538,10 @@ body:not(.lobby) #note{left:max(12px,env(safe-area-inset-left));transform:none;g
 <script src="beruehmt-daten.js?v=20270104c"></script>
 <script src="beruehmt.js?v=20270112b"></script>
 <script src="v3.js?v=20271232b"></script>
-<script src="v3-assets.js?v=20271231b"></script>
-<script src="v3-stelvio.js?v=20271243"></script>
-<script src="v3-hafen.js?v=20271232e"></script>
-<script src="v3-herbst.js?v=20271231e"></script>
+<script src="v3-assets.js?v=20271250"></script>
+<script src="v3-stelvio.js?v=20271250"></script>
+<script src="v3-hafen.js?v=20271250"></script>
+<script src="v3-herbst.js?v=20271250"></script>
 <script src="welt.js?v=20270112b"></script>
 <script src="natur.js?v=20270116a"></script>
 <script src="welt-deko.js?v=20270112b"></script>
@@ -2006,7 +2006,9 @@ const out=samp(D,P[0].x+right[0].x*40,P[0].z+right[0].z*40)<0?1:-1; // Seite, di
 const steel=frost(std(0xc3c8c8,{metalness:.75,roughness:.42,side:T.DoubleSide,envMapIntensity:.9}),'top');
 const fence=function*(r){const{P,N,right}=r,rails=[];for(const s of[-1,1]){const steep=[];for(let i=0;i<N;i++){if(i%100===99)yield;const p=P[i];steep.push(p.y>30&&p.y-ground(p.x+right[i].x*s*45,p.z+right[i].z*s*45)>2.2?1:0)}rails.push(steep.map((_,i)=>{let n=0;for(let k=-12;k<=12;k++)n+=r.closed?steep[(i+k+N)%N]:steep[i+k]||0;return n>9&&!atJoint(P[i],38)}));yield}r.rails=rails;
  if(r.bridge){const off=P.map((p,i)=>i>8&&i<N-8&&p.y-ground(p.x,p.z)>1.6);r.deck=[off.indexOf(true)-2,off.lastIndexOf(true)+2];for(const l of r.rails)for(let i=r.deck[0]-4;i<=r.deck[1]+4;i++)l[i]=true}
- yield*stripG([-1,1].map(s=>{const o=s*4.85;return[[o,.42,0],[o+.05,.47,.2],[o,.56,.4],[o,.6,.5],[o+.05,.68,.7],[o,.74,1]]}),steel,4,{keep:(i,k)=>rail(r,i,k?1:-1)&&!self.STELVIO?.planke(r,i,k?1:-1),shadow:true,max:900},r)};
+ let neu=false;const zaun=keep=>stripG([-1,1].map(s=>{const o=s*4.85;return[[o,.42,0],[o+.05,.47,.2],[o,.56,.4],[o,.6,.5],[o+.05,.68,.7],[o,.74,1]]}),steel,4,{keep,shadow:true,max:900},r),planke=(i,k)=>self.STELVIO?.planke(r,i,k?1:-1)&&(neu=true);
+ yield*zaun((i,k)=>rail(r,i,k?1:-1)&&!planke(i,k));
+ if(neu&&!STELVIO.da()){const g=zaun((i,k)=>rail(r,i,k?1:-1)&&planke(i,k));for(let q;;){STELVIO.vorlaeufig(S,()=>q=g.next());if(q.done)break;yield}}}; // am Stelvio steht die alte Planke, bis die neue geladen ist
 for(const r of home){durch(tarmac(r));durch(fence(r))}
 /* Brücke: Fahrbahnkasten, Pfeiler und zwei Pylone mit Schrägseilen */
 for(const r of roads)if(r.bridge){const con=std(0xd9d6cc,{roughness:.9,side:T.DoubleSide}),keep=i=>i>=r.deck[0]&&i<r.deck[1],{P,right}=r,[i0,i1]=r.deck,parts=[],put=(g,i,o=0,y=0)=>parts.push(g.rotateY(Math.atan2(-right[i].z,right[i].x)).translate(P[i].x+right[i].x*o,P[i].y+y,P[i].z+right[i].z*o));
@@ -2034,8 +2036,10 @@ const place=(parts,spots,shadow=true,max=2600,size=500,ab=0)=>{const f0=size<100
 /* Neue Materialien schon übersetzen, solange sie noch weit weg sind. Sonst steht das Bild still, wenn sie zum ersten Mal zu sehen sind */
 const bekannt=new WeakSet(),neu=o=>{if(!built_||bekannt.has(o.material))return;bekannt.add(o.material);R.compile(o,C,S)};let built_=false;
 const postG=[[new T.BoxGeometry(.09,1.2,.12).translate(0,.2,0),steel]],reflectG=[[tint(new T.CylinderGeometry(.06,.07,1.1,8).translate(0,.4,0),(x,y)=>y>.8?'#c8321e':'#f3f1ea'),std(0xffffff,{vertexColors:true})]];
-const posts=list=>{place(postG,list.flatMap(r=>r.P.flatMap((p,i)=>[-1,1].filter(s=>rail(r,i,s)&&!self.STELVIO?.ist(p.x,p.z)).map(s=>({x:p.x+r.right[i].x*s*4.93,y:p.y,z:p.z+r.right[i].z*s*4.93,r:Math.atan2(r.right[i].x,r.right[i].z)})))),false,450,250);
-place(reflectG,list.flatMap(r=>r.P.flatMap((p,i)=>i%10||atJoint(p,30)||paved(p.x,p.z)>.3?[]:[-5,5].filter(o=>!rail(r,i,o)&&!self.STELVIO?.pfahl(p,r.right[i],o,p.y)).map(o=>({x:p.x+r.right[i].x*o,y:p.y-.2,z:p.z+r.right[i].z*o})))),false,600,300)};
+/* teile: was am Stelvio ersetzt wird, steht dort nur, bis das Neue geladen ist */
+const teile=(spots,setzen,neu)=>self.STELVIO?STELVIO.teile(S,spots,setzen,neu):setzen(spots);
+const posts=list=>{teile(list.flatMap(r=>r.P.flatMap((p,i)=>[-1,1].filter(s=>rail(r,i,s)).map(s=>({x:p.x+r.right[i].x*s*4.93,y:p.y,z:p.z+r.right[i].z*s*4.93,r:Math.atan2(r.right[i].x,r.right[i].z),st:self.STELVIO?.rand(p.x,p.z)})))),l=>place(postG,l,false,450,250),t=>t.st);
+teile(list.flatMap(r=>r.P.flatMap((p,i)=>i%10||atJoint(p,30)||paved(p.x,p.z)>.3?[]:[-5,5].filter(o=>!rail(r,i,o)).map(o=>({x:p.x+r.right[i].x*o,y:p.y-.2,z:p.z+r.right[i].z*o,st:self.STELVIO?.pfahl(p,r.right[i],o,p.y)})))),l=>place(reflectG,l,false,600,300),t=>t.st)};
 posts(home);
 /* Was im Norden an den Straßen steht, entsteht erst, wenn der Fahrer in die Nähe der Straße r kommt, oder nach und nach auf der Startseite */
 const later=[],soon=(r,f,sofort=1500,erst)=>later.push({r,f,sofort,erst}),reach=(r,e)=>r.P.reduce((m,p,i)=>i%40?m:Math.min(m,Math.hypot(p.x-e.x,p.z-e.z)),1/0), // reach: Abstand eines Orts zur Straße. erst: Nebensächliches, das erst ab dieser Entfernung und nach dem Boden an die Reihe kommt
@@ -2093,7 +2097,7 @@ const brocken={};
 const FEUCHT=/^(tann|herbst|dschungel|riesenwald|pilzwald|fjord|fjordland|kegelberge|nebelberge|b-troll|gold|b-karnien|b-valtellina)$/;
 const lagern=function*(x0,z0,weite,n,r,innen,wege=[]){const viel=Fein.detail,L={kopf:[],platte:[],block:[],scherbe:[],kies:[]};let feucht=0,alle=0;
  const farbe=(x,z)=>{const c=new T.Color(0,0,0),q=.15+r()*.5;for(const[l,w]of lands(x,z)){const s=l.stoff_??=(f=>[new T.Color(f.hell),new T.Color(f.dunkel)])(l.natur.fels),a=l.r,[h,d]=s;c.r+=a.r*mix(h.r,d.r,q)*w;c.g+=a.g*mix(h.g,d.g,q)*w;c.b+=a.b*mix(h.b,d.b,q)*w}return c.multiplyScalar(1.75)},
-  frei=(x,z,k)=>innen(x,z)&&!self.STELVIO?.ist(x,z)&&away(x,z)>7.5+k*1.7&&free(x,z,k*1.6+3)&&!amSchild(x,z,k)&&!(mainstadt&&mainstadt.built(x,z,6)),
+  frei=(x,z,k)=>innen(x,z)&&!(self.STELVIO?.da()&&STELVIO.ist(x,z))&&away(x,z)>7.5+k*1.7&&free(x,z,k*1.6+3)&&!amSchild(x,z,k)&&!(mainstadt&&mainstadt.built(x,z,6)),
   leg=(art,x,z,k,c,tief)=>{if(!frei(x,z,k))return;const y=ground(x,z);if(y<3.2||wet(x,z,y))return;const t=Math.min(y,ground(x+k,z),ground(x-k,z),ground(x,z+k),ground(x,z-k));L[art].push({x,y:mix(y,t,.6)-k*tief,z,k,r:r()*6.28,c})};
  for(let i=0;i<n+wege.length;i++){if(i%6===5)yield;const e=wege[i-n],q=r(),q1=r(),w=r(),v=r()*(e?.8:1),d=e&&(q<.5?-1:1)*(13+q1*q1*60),b=e&&Math.sqrt(e.l),x=e?e.x-e.uz/b*d:x0+q*weite,z=e?e.z+e.ux/b*d:z0+q1*weite;if(!innen(x,z)||e&&e.y<3.4)continue;const y=ground(x,z);if(y<4)continue;const l=landAt(x,z,.5),g=l.natur.fels.geroell;alle++;if(FEUCHT.test(l.id))feucht++;if(w>g*1.25)continue;
   const gx=(ground(x+8,z)-ground(x-8,z))/16,gz=(ground(x,z+8)-ground(x,z-8))/16,s=Math.hypot(gx,gz)||1e-6,ux=gx/s,uz=gz/s;if(s>1.25||v>.5&&snowy(x,z,y)>.6)continue; // zu steil, da hält nichts. Unter Schnee schaut nur noch die Hälfte heraus
@@ -3312,9 +3316,9 @@ let hn=null;const herdNah=()=>hn??=herd.filter(h=>h.hx>x0-5&&h.hx<x0+GROVE+5&&h.
   const p=kind==='bush'?.9:kind==='cypress'?1.3:2*s.k;if(!steht.frei(x,z,p))continue;steht.belege(x,z,p);list[kind].push(s)}}
  for(let i=0;i<2600;i++){if(i%150===149)yield;const x=x0+r()*GROVE,z=z0+r()*GROVE,k=r(),a=r(),b=block[Math.floor((z-z0)/B)*N+Math.floor((x-x0)/B)];if(!b.da||k>=.012&&k<.96&&k>=Math.max(...b.l.map(([l])=>(self.WELT?.DEKO?.[l.id]||[]).reduce((s,e)=>s+e[1],0))))continue; // hier fällt nichts
   if(!draussen(x,z)&&samp(fremd,x,z)<=.5)continue;const y=ground(x,z);if(y<3.4||marks.some(m=>Math.hypot(m.x-x,m.z-z)<m.r)||mainstadt&&mainstadt.built(x,z,6)||!steht.frei(x,z,1.5))continue;const v=village(x,z),l=landAt(x,z,r());
-  if(k<.012&&away(x,z)>12&&!self.STELVIO?.ist(x,z)&&(!v||free(x,z,6)))rocks.push({x,y:y-.25,z,r:a*6,k:.5+a*2.4,c:stoneTint(x,z)});else if(!v)decor(l,x,z,y,k,a,extra)}
+  if(k<.012&&away(x,z)>12&&!(self.STELVIO?.da()&&STELVIO.ist(x,z))&&(!v||free(x,z,6)))rocks.push({x,y:y-.25,z,r:a*6,k:.5+a*2.4,c:stoneTint(x,z)});else if(!v)decor(l,x,z,y,k,a,extra)}
  yield;const weg=()=>groves.get(gi+','+gj)!==g;if(weg())return;const p=pflanzung(list);if(p){p.north=true;if(!tiles.still&&wild_<=0){p.far.position.y=-18;p.far.updateMatrixWorld(true);jung.add(p)}p.trees=Object.values(list).flat();g.wald=p;yield;if(weg())return;p.trees.forEach(root)} // schon weggeräumt, während es noch wuchs? Dann bleibt nichts liegen
- const schutt=yield*geroell(g,dice(gi*6151+gj*98317));if(weg())return;bag=g.views;try{for(const a of schutt)place(...a);if(rocks.length)place(rocks.length%3?brocken.fels.block:boulder,rocks,true,1100,900);for(const n in extra)if(extra[n].length)!props[n]?place(deko().teile[n],extra[n],true,deko().sicht[n],300):place(props[n],extra[n],true,n==='tower'?3200:700,900)}finally{bag=null}};
+ const schutt=yield*geroell(g,dice(gi*6151+gj*98317));if(weg())return;bag=g.views;try{for(const[a,l,...b]of schutt)teile(l,l=>place(a,l,...b));if(rocks.length){const f=rocks.length%3?brocken.fels.block:boulder;teile(rocks,l=>place(f,l,true,1100,900))}for(const n in extra)if(extra[n].length)!props[n]?place(deko().teile[n],extra[n],true,deko().sicht[n],300):place(props[n],extra[n],true,n==='tower'?3200:700,900)}finally{bag=null}};
 const uproot=g=>{if(g.wald){const p=g.wald;wald.patches.splice(wald.patches.indexOf(p),1);S.remove(p.far);jung.delete(p);leistung.frei(p.far.geometry);p.far.dispose();for(const t of p.trees)woods.delete(woodKey(t))}for(const v of g.views){views.splice(views.indexOf(v),1);S.remove(v.o);v.o.dispose()}};
 let jobs=[],grove=null; // grove: das Waldstück, das gerade entsteht, in kleinen Schritten
 const gapTo=(v,a,len)=>Math.max(0,a-v,v-a-len);
@@ -3362,6 +3366,8 @@ const shine=p=>{const c=sun.target.position;C.getWorldDirection(c).setY(0).norma
 let wT=9,level=0,cap=60; // level: 0 ist volle Pracht, 5 am sparsamsten. cap: Bilder pro Sekunde, die gerade höchstens gezeichnet werden
 let baumT=0; // Die Bäume um den Fahrer werden öfter sortiert als der Rest, damit der weiche Wechsel vom Bild zum Baum mitkommt
 let wild_=0; // so viele Sekunden lang darf nach einem Sprung mehr nachgebaut werden
+/* Ist die Stelvio-Welt erst jetzt geladen und der Fahrer schon darin: Wiese neu säen, sonst stehen dort die alten Halme */
+if(self.STELVIO)STELVIO.nachsaeen=()=>{if(!auge||!STELVIO.anteil(auge.x,auge.z))return;for(const c of chunks)c.k=undefined;for(const q of wiesen)q.i=undefined;sow=maht=null;wT=9};
 const world=(dt,e,d)=>{auge=e;clock_.value+=dt;fallT.offset.y=-clock_.value*.55%1;fauna(dt,e);alley.step(dt);strollers(dt,e);haven?.tick(clock_.value,e);weather(dt,e);if(meer)tauchen(dt,e);stelvio?.tick(e,wT>5);sea.position.set(e.x,0,e.z);for(const r of rotors)r.r.rotation.z-=dt*r.s;drift();let sprung=false;if((wT+=dt)>.5){const jump=sprung=wT>5;wT=0;tiles.still=jump;if(jump)wild_=2;stream(e,jump);sortTrees(e);kontakte(e);showGrass(d,jump,e);showWiese(e,jump);herbst?.tick(e,jump);leistung.frist(jump?60:3);tiles.update(e);raeumeTafeln(e);for(const b of[...BOTS,...COME])if(b.r?.g.visible)leistung.leute(b.r.g,b.r.g.position.distanceTo(e));if(lobby&&!jump&&!jobs.length)raise(e);fold(e)}nearT.value.set(e.x,e.z,nearR);tiles.blend(dt);unter.pflege(e,sprung);tend(wild_>0?3:1,e);steigen(dt);wachsen(dt);if((baumT+=dt)>.1){baumT=0;sortTrees(e);unter.sammle(e)}toil(lobby||wild_>0?9:clamp((1000/cap-last_)*.35,1.5,4));if(wild_>0)wild_-=dt;verdeckung?.frame(e,d,ride.v,.6,sprung)};
 /* Damit die Fahrer nicht schweben, liegt unter jedem ein weicher Fleck, am dunkelsten unter den beiden Rädern. Mit Schattenkarte ist er zurückhaltend, auf der untersten Stufe ersetzt er sie */
 const flecken=new T.InstancedMesh(new T.PlaneGeometry(1.1,2.3).rotateX(-PI/2).translate(0,.035,0),new T.MeshBasicMaterial({map:tex(paint(64,64,(g,w)=>{const q=g.createRadialGradient(32,32,2,32,32,31);q.addColorStop(0,'rgba(0,0,0,.62)');q.addColorStop(.5,'rgba(0,0,0,.3)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(0,0,w,w);for(const y of[18,46]){g.save();g.translate(32,y);g.scale(.75,1);const e=g.createRadialGradient(0,0,0,0,0,11);e.addColorStop(0,'rgba(0,0,0,.6)');e.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=e;g.fillRect(-16,-16,32,32);g.restore()}})),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-20}),110);

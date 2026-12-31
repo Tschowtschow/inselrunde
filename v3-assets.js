@@ -2,6 +2,7 @@
    Die Dateien macht werkzeug/assets/uebernehmen.py aus dem Asset-Studio, was drin ist, steht in werkzeug/assets/liste.json. Ein Asset austauschen heißt: dort den Pfad ändern, hier und im Spiel ändert sich nichts.
 
    ASSETS.hole('hafen')            Promise der Gruppe, lädt Formen und Verzeichnis einmal. null, wenn etwas fehlt: dann bleibt es beim alten Aussehen
+   gruppe.bereit()                 Promise: true, wenn alle bisher verlangten Bilder da sind (je Datei höchstens 30 s)
    ASSETS.da('hafen')              die Gruppe, wenn sie schon da ist, sonst undefined
    gruppe.form('palme1', 0)        Liste der Netze [{g: BufferGeometry, m: Nummer des Materials im Modell}] einer LOD-Stufe. Gibt es die Stufe nicht, gilt die gröbste
    gruppe.netz('bank', 0)          dasselbe zusammengelegt, eine BufferGeometry. Immer eine neue Kopie, darf also verändert werden
@@ -13,14 +14,15 @@
    Am Handy sind die Bilder halb so groß, und die Karte -n fehlt */
 self.ASSETS=(()=>{
 const T=self.THREE,ORT='v3/',klein=!!self.leistung?.geraet?.handy,G={},da={};let V=null,offen=0,warten=[];
+const FRIST=30000; // ms, danach gilt eine Datei als nicht ladbar
 const zaehle=p=>{offen++;const f=()=>{if(!--offen){const w=warten;warten=[];w.forEach(g=>g())}};p.then(f,f);return p};
-const hole_=async(d,art)=>{const r=await fetch(ORT+d);if(!r.ok)throw Error(d+': '+r.status);return r[art]()};
+const hole_=async(d,art)=>{const a=new AbortController(),u=setTimeout(()=>a.abort(),FRIST);try{const r=await fetch(ORT+d,{signal:a.signal});if(!r.ok)throw Error(d+': '+r.status);return await r[art]()}finally{clearTimeout(u)}};
 const lies=(B,t)=>{const n=t.v,D=new DataView(B,t.o,n*20),p=new Float32Array(n*3),r=new Float32Array(n*3),u=new Float32Array(n*2),c=new Float32Array(n*3);
  for(let i=0,o=0;i<n;i++,o+=20){for(let k=0;k<3;k++){p[i*3+k]=D.getInt16(o+k*2,true)*t.mp;r[i*3+k]=D.getInt8(o+8+k)/127;c[i*3+k]=D.getUint8(o+16+k)/255}u[i*2]=D.getInt16(o+12,true)*t.mu;u[i*2+1]=D.getInt16(o+14,true)*t.mu}
  const g=new T.BufferGeometry(),a=(k,x,z)=>g.setAttribute(k,new T.BufferAttribute(x,z));a('position',p,3);a('normal',r,3);a('uv',u,2);a('color',c,3);g.setIndex(new T.BufferAttribute(new Uint16Array(B.slice(t.i,t.i+t.d*6)),1));return g};
 /* Bilder bleiben als gepackte Datei im Browser, die ausgepackten Bildpunkte darf er nach dem Hochladen wegwerfen. Nach einem Grafikverlust lädt three.js aus demselben Bild neu */
-const lade=(b,k)=>{const t=new T.Texture();t.wrapS=t.wrapT=T.RepeatWrapping;t.flipY=false;t.anisotropy=klein?2:8;if(k==='f')t.colorSpace=T.SRGBColorSpace;
- zaehle(new Promise((ok,no)=>{const i=new Image();i.onload=()=>{if(klein&&b.g[0]>256){const c=document.createElement('canvas');c.width=b.g[0]>>1;c.height=b.g[1]>>1;c.getContext('2d').drawImage(i,0,0,c.width,c.height);t.image=c}else t.image=i;t.needsUpdate=true;ok()};i.onerror=()=>no(Error('Bild fehlt: '+b[k]));i.src=ORT+b[k]+'?v='+b.v})).catch(e=>console.warn('Assets:',e.message));return t};
+const lade=(b,k,W)=>{const t=new T.Texture();t.wrapS=t.wrapT=T.RepeatWrapping;t.flipY=false;t.anisotropy=klein?2:8;if(k==='f')t.colorSpace=T.SRGBColorSpace;
+ W.push(zaehle(new Promise((ok,no)=>{const i=new Image(),u=setTimeout(()=>no(Error('Bild hängt: '+b[k])),FRIST);i.onload=()=>{clearTimeout(u);if(klein&&b.g[0]>256){const c=document.createElement('canvas');c.width=b.g[0]>>1;c.height=b.g[1]>>1;c.getContext('2d').drawImage(i,0,0,c.width,c.height);t.image=c}else t.image=i;t.needsUpdate=true;ok()};i.onerror=()=>{clearTimeout(u);no(Error('Bild fehlt: '+b[k]))};i.src=ORT+b[k]+'?v='+b.v}).then(()=>true,e=>{console.warn('Assets:',e.message);return false})));return t};
 /* Normale aus RG, Rauheit aus B derselben Karte. Der Einbau hängt sich vor das, was schon an onBeforeCompile hängt */
 const packe=(m,welt,mass)=>{const alt=m.onBeforeCompile,key=m.customProgramCacheKey.bind(m);
  m.onBeforeCompile=(s,r)=>{alt.call(m,s,r);
@@ -39,15 +41,17 @@ vNormalMapUv=wu;
 #endif
 }`)};
  m.customProgramCacheKey=()=>key()+'|v3'+(m.normalMap?'n':'')+(welt?'w'+mass:'');return m};
-const gruppe=(id,E,B)=>{const F={},T_={},q={id,E,
+const gruppe=(id,E,B)=>{const F={},T_={},W=[],q={id,E,
+ /* true, wenn alle bisher verlangten Bilder da sind. Sonst verfällt die Gruppe: der Aufrufer bleibt beim alten Aussehen, ein späteres hole() lädt neu */
+ bereit:()=>Promise.all(W).then(l=>{const ok=l.every(Boolean);if(!ok&&da[id]===q){delete da[id];delete G[id]}return ok}),
  form(n,s=0){const e=E.formen[n];if(!e)throw Error('Form fehlt: '+n);s=Math.min(s,e.lod.length-1);return F[n+s]??=e.lod[s].map(t=>({g:lies(B,t),m:t.m}))},
  netz(n,s=0){const l=q.form(n,s);if(l.length===1)return l[0].g.clone();const g=new T.BufferGeometry(),N=l.reduce((a,t)=>a+t.g.attributes.position.count,0),I=[];let o=0;for(const k of['position','normal','uv','color']){const z=k==='uv'?2:3,x=new Float32Array(N*z);let p=0;for(const t of l){x.set(t.g.attributes[k].array,p);p+=t.g.attributes[k].array.length}g.setAttribute(k,new T.BufferAttribute(x,z))}for(const t of l){for(const i of t.g.index.array)I.push(i+o);o+=t.g.attributes.position.count}g.setIndex(I);return g},
  dreiecke:(n,s=0)=>E.formen[n].lod[Math.min(s,E.formen[n].lod.length-1)].reduce((a,t)=>a+t.d,0),
  anker:E.anker||{},karten:n=>E.bilder[n].karten,
- bild(n,k='f'){const b=E.bilder[n];if(!b)throw Error('Bild fehlt: '+n);return b[k]&&(k==='f'||!klein)?T_[n+k]??=lade(b,k):null},
+ bild(n,k='f'){const b=E.bilder[n];if(!b)throw Error('Bild fehlt: '+n);return b[k]&&(k==='f'||!klein)?T_[n+k]??=lade(b,k,W):null},
  stoff(n,{welt=0,mass=1,normal=1,...o}={}){const m=new T.MeshStandardMaterial({map:q.bild(n),normalMap:normal?q.bild(n,'n'):null,roughness:E.bilder[n].n&&!klein?1:.85,metalness:0,...o});if(m.normalMap&&normal)m.normalScale.setScalar(normal);return packe(m,welt,mass)},
  /* Grafikspeicher der Gruppe zurückgeben. Wer die Texturen noch zeichnet, lädt sie einfach wieder hoch */
  frei(){for(const k in T_)T_[k].dispose()}};return q};
-const hole=id=>G[id]??=zaehle((async()=>{try{V??=hole_('verzeichnis.json?v='+hole.v,'json');const E=(await V)[id];if(!E)throw Error('Gruppe fehlt: '+id);const B=E.bin?await hole_(E.bin[0]+'?v='+E.bin[1],'arrayBuffer'):null;return da[id]=gruppe(id,E,B)}catch(e){console.warn('Assets:',e.message);return null}})());
+const hole=id=>G[id]??=zaehle((async()=>{try{V??=hole_('verzeichnis.json?v='+hole.v,'json').catch(e=>{V=null;throw e});const E=(await V)[id];if(!E)throw Error('Gruppe fehlt: '+id);const B=E.bin?await hole_(E.bin[0]+'?v='+E.bin[1],'arrayBuffer'):null;return da[id]=gruppe(id,E,B)}catch(e){console.warn('Assets:',e.message);delete G[id];return null}})());
 hole.v='4652cba0'; // mit dem Verzeichnis erhöhen, uebernehmen.py ändert es
-return{hole,da:id=>da[id],klein,ruhig:()=>offen?new Promise(r=>warten.push(r)):Promise.resolve()}})();
+return{hole,zaehle,da:id=>da[id],klein,ruhig:()=>offen?new Promise(r=>warten.push(r)):Promise.resolve()}})();

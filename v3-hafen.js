@@ -122,7 +122,7 @@ const laden_=(m,fern)=>{const alt_=m.onBeforeCompile,key=m.customProgramCacheKey
  m.customProgramCacheKey=()=>key()+'|laden'+(fern?1:0)};
 
 /* ================= Aufbau ================= */
-const bau=(G,Gem)=>{const{T,S,lots,quarter,square,off,on,at,dirAt,mouth,ground,walk,gh}=K,R=wuerfel(91177),mobil=ASSETS.klein,stufe=K.fein.detail;
+const bau=function*(G,Gem){const{T,S,lots,quarter,square,off,on,at,dirAt,mouth,ground,walk,gh}=K,R=wuerfel(91177),mobil=ASSETS.klein,stufe=K.fein.detail;
  O=new T.Object3D();col=new T.Color();va=new T.Vector3();vb=new T.Vector3();vn=new T.Vector3();scharen=[];
  /* ---------- Stoffe ---------- */
  const vc={vertexColors:true},zwei={vertexColors:true,side:T.DoubleSide};
@@ -149,6 +149,7 @@ const bau=(G,Gem)=>{const{T,S,lots,quarter,square,off,on,at,dirAt,mouth,ground,w
  K.glowM.push(M.lit);
  const form=(n,s,m)=>{const l=G.form(n,s);return l.map(t=>[t.g,Array.isArray(m)?m[t.m]||m[0]:m])};
  const scharForm=(name,m,stufen)=>Schar(name,stufen.map(([lod,bis,schatten])=>({bis,schatten,teile:form(name.split('.')[0],lod,m)})));
+ yield;
  /* ---------- Baukasten-Scharen: aus der Nähe reicht fast überall die zweite Stufe, die Feinheiten trägt das Bild ---------- */
  const nah=mobil||stufe<2?0:34,scharForm1=(n,m,bis,schatten)=>scharForm(n,m,[[1,bis,schatten]]);
  const fensterG=scharForm1('fensterG',M.lit,95),fensterB=scharForm1('fensterB',M.lit,95),zuG=scharForm1('fensterGzu',M.fas,95),zuB=zuG,
@@ -173,6 +174,7 @@ const bau=(G,Gem)=>{const{T,S,lots,quarter,square,off,on,at,dirAt,mouth,ground,w
   return Schar('pflanze',[{bis:110,teile:[[g,M.moebel],[geo(h),M.laub]]}])})();
  const pflanztopf=(x,y,z,k=1)=>lege(pflanze,x,y,z,R()*6,k);
  const holzAll=netz();
+ yield;
  /* ---------- Häuser: ein breites Grundstück wird zu zwei schmalen Häusern mit eigener Farbe, Höhe, Fensterteilung und Dach ---------- */
  const WAND=['#e8d9b4','#dfb28c','#d2a598','#e2cd9d','#d6c09a','#e5d7ba','#dbb796','#b87b63'], // Creme, Apricot, Altrosa; das letzte, ein Ziegelrot, nur vereinzelt
  koerper=[],zellen=new Map(),zelle=(x,z)=>{const k=0;let c=zellen.get(k);if(!c)zellen.set(k,c={dach:netz(),giebel:netz(),innen:netz(),deko:netz(),gruen:netz()});return c};
@@ -231,21 +233,23 @@ const bau=(G,Gem)=>{const{T,S,lots,quarter,square,off,on,at,dirAt,mouth,ground,w
  }
  function blumen(b,F,x,y,z,sx){const k=Gem.karten('zweige')[7],[u0,v0,u1,v1]=k.uv;for(let j=0;j<3;j++)zweig(b,{m:k.m,uv:[u0,v0,u1,v0+(v1-v0)*.68]},rahmen(F,x+(j-1)*.34*sx,y-.05,z),[(R()-.5)*F.c,.9,-(R()-.5)*F.s],.3+R()*.14,Math.atan2(-F.s,F.c),null,'#ffffff')}
  function zweigKarte(b,q){const k=Gem.karten('zweige')[7];zweig(b,{uv:k.uv,m:k.m},q,[R()-.5,.8+R()*.4,.25],.55+R()*.3,R()*6,null,'#ffffff')}
+ yield;
  /* ---------- Körper, Sockel, Gesimse: je ein instanziertes Netz pro Viertel ---------- */
  const einheit=new T.BoxGeometry(1,1,1).translate(0,.5,-.5);
  const bloecke=(list,mat,wirft)=>{for(const c of K.cells(list.map(q=>({...q,x:q.p[0],z:q.p[2]})),4000)){const I=new T.InstancedMesh(einheit,mat,c.length),C=new T.Color();c.forEach((q,n)=>{O.position.set(...q.p);O.rotation.set(0,q.r,0);O.scale.set(...q.s);O.updateMatrix();I.setMatrixAt(n,O.matrix);I.setColorAt(n,C.set(q.c))});
    I.castShadow=wirft;I.receiveShadow=true;S.add(I);I.computeBoundingSphere();const q=I.boundingSphere;K.watch(I,q.center.x,q.center.z,q.radius,3000)}};
  const fest=(b,mat,wirft,max=3000)=>{if(!b.p.length)return;const g=geo(b),m=new T.Mesh(g,mat),q=g.boundingSphere;m.castShadow=wirft;m.receiveShadow=true;S.add(m);K.watch(m,q.center.x,q.center.z,q.radius,max);return m};
 
+ yield;
  /* ================= Alte Teile: Böden und Mauer bekommen die neuen Stoffe ================= */
- for(const m of ALT.boden)m.material=m.userData.platz?M.platz:M.pflaster;
- for(const m of ALT.mauer)m.material=M.stein;
+ // getauscht wird erst beim Umschalten, siehe raeume
 
  /* ================= Bordstein, Deckplatten, Poller ================= */
  const c0=quarter[0],imViertel=(r,c,i)=>{let d=i*r.STEP;if(r.closed&&d>r.LEN/2)d-=r.LEN;return d>=c.a&&d<=c.b?d:null};
  for(const c of quarter)for(const s of[-1,1]){const rows=[[3.975,.018,-.1],[4.08,.018,-.06],[4.085,-.02,0],[4.1,.17,.2],[4.13,.175,.22],[4.46,.175,.33],[4.485,.11,.36]].map(([a,y,u])=>[s*a,y,u]);K.strip(s>0?rows:rows.reverse(),M.kante,2,{keep:i=>{const d=imViertel(c.r,c,i);return d!==null&&!mouth(c.r,d,s,21.5)},max:700,sink:0},c.r)}
  {const rows=[[12.34,.82,0],[12.34,.99,.2],[13.14,.99,.6],[13.14,.82,.8]];K.strip(rows,M.deck,2,{keep:i=>imViertel(c0.r,c0,i)!==null,max:1200,sink:0,shadow:true},c0.r)}
 
+ yield;
  /* ================= Möbel, Grün, Palmen ================= */
  K.strip([[6.9,7.5],[9.4,9.8],[11.9,12.3]].map(([a,b])=>[[a,.128,0],[b,.128,(b-a)/2]]),M.bord,2,{keep:i=>{const d=imViertel(c0.r,c0,i);return d!==null&&!mouth(c0.r,d,1,21.5)},max:1200,sink:0},c0.r);
  K.strip([[13,-1.1,0],[15,-1.9,2],[19.5,-5.2,7]],M.boeschung,2,{keep:i=>{const d=imViertel(c0.r,c0,i);return d!==null&&d>c0.a+250},max:1200,sink:0},c0.r);
@@ -295,6 +299,7 @@ const bau=(G,Gem)=>{const{T,S,lots,quarter,square,off,on,at,dirAt,mouth,ground,w
  {const Q=square,y=Q.y+.1;let n=0;for(let v=8;v<Q.deep-3;v+=8.6)for(let u=-Q.half+4+((n++)%2)*3.5;u<=Q.half-4;u+=8.4){const uu=u+(R()-.5)*1.6,vv=v+(R()-.5)*1.5;
    if(Math.hypot(uu,vv-34)<8||[[-15,19],[-15,51],[15,19],[15,51],[-15,26],[15,44]].some(([a,b])=>Math.hypot(uu-a,vv-b)<3.6))continue;const p=Q.at(uu,vv),k=R();
    if(k<.34)baumInsel(p.x,y,p.z,R()<.6?'olive':'citrus',.85+R()*.3);else if(k<.55)hochbeet(p.x,y,p.z,Q.a+(R()<.5?0:Math.PI/2),1.1);else if(k<.8){lege(cafe,p.x,y,p.z,R()*6);lege(cafe,p.x+1.9,y,p.z+1.1,R()*6);lege(schirm,p.x+.9,y,p.z+.5,R()*6,.9)}else if(k<.9)lege(bank,p.x,y,p.z,Q.a+(R()<.5?0:Math.PI),1.1);else{pflanztopf(p.x,y,p.z,1.2);pflanztopf(p.x+.9,y,p.z+.3,.9)}}}
+ yield;
  /* Was die alte Stadt an diesen Stellen hatte */
  for(const q of lampen)lege(laterne,q.x,q.y,q.z,q.r||0);
  for(const q of K.tables)lege(cafe,q.x,q.y,q.z,q.r);
@@ -309,6 +314,7 @@ const bau=(G,Gem)=>{const{T,S,lots,quarter,square,off,on,at,dirAt,mouth,ground,w
   const sch=[1].map(n=>Schar('bougain'+n,[{bis:240,teile:ranke(n*11)}]));let n=0,letzt_=-9;
   lots.forEach((l,i)=>{if(i-letzt_<5)return;letzt_=i;const s=Math.sin(l.a),co=Math.cos(l.a),m=n++%2?-1:1,x=-m*(l.w/2-.55),vor=.45;lege(sch[0],l.x+co*x+s*vor,l.y,l.z-s*x+co*vor,l.a,m,.9+R()*.25,1)})}
 
+ yield;
  /* ================= Hafen: Poller und Boote am Kai ================= */
  {const r=c0.r,boote=['kutter','segler'].map(n=>scharForm(n,M.boot,[[1,120,0],[2,1600,0]]));let n=0;
   for(let d=c0.a+40;d<c0.b-10;d+=7.5){const p=off(r,d,12.75);lege(poller,p.x,p.y+.98,p.z,0,1.15)}
@@ -347,17 +353,27 @@ const bau=(G,Gem)=>{const{T,S,lots,quarter,square,off,on,at,dirAt,mouth,ground,w
 
 /* ================= Umschalten ================= */
 const raeume=()=>{const{S,views,wald}=K,weg=new Set();
+ for(const m of ALT.boden)m.material=m.userData.platz?M_.platz:M_.pflaster;
+ for(const m of ALT.mauer)m.material=M_.stein;
  for(const o of[...ALT.haus,...ALT.moebel]){S.remove(o);weg.add(o);if(o.isInstancedMesh)o.dispose();else o.geometry.dispose()}
  let n=0;for(const v of views)if(!weg.has(v.o))views[n++]=v;views.length=n;ALT.haus.length=ALT.moebel.length=0;
  /* die gemalten Bäume und Palmen der Stadt aus den Waldstücken nehmen */
  const orte=new Set(K.baeume.map(q=>Math.round(q.x)+','+Math.round(q.z)));
  for(const p of wald.patches){let t=false;for(let i=0;i<p.n;i++){const o=i*16;if(orte.has(Math.round(p.mx[o+12])+','+Math.round(p.mx[o+14]))){for(const k of[0,1,2,4,5,6,8,9,10])p.mx[o+k]=0;t=true}}if(t)p.far.instanceMatrix.needsUpdate=true}
 };
-let G_=null,fern_=false;
+/* Erst alle Bilder, dann je Schritt ein Teil, noch unsichtbar, zuletzt auf einmal umschalten. Bis dahin und wenn etwas fehlt, bleibt die alte Stadt */
+let G_=null,fern_=false,sperre=0;
+const laden=async()=>{const[G,Gem]=await Promise.all([ASSETS.hole('hafen'),ASSETS.hole('gemeinsam')]);let ok=!!G&&!!Gem;
+ if(ok){for(const n in G.E.bilder){G.bild(n);G.bild(n,'n')}Gem.bild('zweige');Gem.bild('kraut');ok=(await Promise.all([G.bereit(),Gem.bereit()])).every(Boolean)}
+ if(!ok){console.warn('Hafenstadt: Assets fehlen, die alte Stadt bleibt');stand=0;sperre=performance.now()+60000;return} // später noch einmal
+ const{S,views,glowM}=K,neu=[],lampen=glowM.length;
+ try{const schritte=bau(G,Gem);for(;;){const n=S.children.length,r=schritte.next();for(const o of S.children.slice(n)){S.remove(o);neu.push(o)}if(r.done)break;await new Promise(o=>setTimeout(o))}
+  for(const o of neu)S.add(o);G_=G;raeume();stand=2;letzt=null;K.licht()}
+ catch(x){stand=-1;M_=null;glowM.length=lampen;const weg=new Set(neu);let i=0;for(const v of views)if(!weg.has(v.o))views[i++]=v;views.length=i;for(const o of neu){S.remove(o);o.geometry?.dispose()}
+  console.error('Hafenstadt:',x);self.leistung?.notiere?.('Hafenstadt',x)}};
 const tick=e=>{if(!K||stand<0)return;
  if(stand===2){const w=Math.hypot(e.x+60,e.z-2055);if(w>4200&&!fern_){fern_=true;G_.frei()}else if(w<3900)fern_=false} // Texturen der Stadt aus dem Grafikspeicher, beim Zurückkommen lädt three.js sie wieder hoch
- if(!stand){if(Math.hypot(e.x+60,e.z-2055)>1500)return;stand=1;
-  Promise.all([ASSETS.hole('hafen'),ASSETS.hole('gemeinsam')]).then(([G,Gem])=>{if(!G||!Gem){stand=-1;return}try{G_=G;bau(G,Gem);raeume();stand=2;letzt=null;K.licht()}catch(x){stand=-1;console.error('Hafenstadt:',x);self.leistung?.notiere?.('Hafenstadt',x)}});return}
+ if(!stand){if(Math.hypot(e.x+60,e.z-2055)>1500||performance.now()<sperre)return;stand=1;ASSETS.zaehle(laden());return}
  if(stand<2)return;if(M_){const n=1-.85*Math.min(1,M_.innen.emissiveIntensity);M_.laub.emissiveIntensity=M_.oliv.emissiveIntensity=.17*n;M_.borke.emissive.setScalar(.022*n)}
  const d=K.fein.detail;if(letzt&&letzt.d===d&&Math.hypot(e.x-letzt.x,e.z-letzt.z)<6)return;letzt={x:e.x,z:e.z,d};fuelle(e,[.55,.7,.85,1,1.15][d])};
 const asphalt=s=>{if(!an)return;const tausch=(a,b)=>{if(s.fragmentShader.includes(a))s.fragmentShader=s.fragmentShader.replace(a,b+a)};

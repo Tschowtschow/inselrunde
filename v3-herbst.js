@@ -237,8 +237,11 @@ const W=WEIT[kit.stufe()]||0;if(!flur){if(!W)return;flur=flurBau()}
 /* ================= Laden ================= */
 const rosa=(c,x,z)=>{const h=c.getHSL({},T.SRGBColorSpace);if(!G||h.h<.78||h.h>.995||h.s<.2)return;
  for(const[a,b]of[[0,0],[150,0],[-150,0],[0,150],[0,-150],[110,110],[-110,110],[110,-110],[-110,-110]])if(anteil(x+a,z+b)>.5){c.set('#8f7a32').multiplyScalar(.8+h.l*.5);return}};
-const lade=async()=>{if(!self.PILOT.mit('herbst')||!self.ASSETS)return null;const[h,g]=await Promise.all([ASSETS.hole('herbst'),ASSETS.hole('gemeinsam')]);if(!h||!g)return null;G=h;GG=g;
- try{h.bild('laub');for(const r of['eiche','ahorn','birke','buche','moos'])h.bild(r);for(const b of['zweige','gras','kraut','waldboden'])g.bild(b)}catch(e){console.warn(e);return null}await ASSETS.ruhig();
+const holen=async()=>{const[h,g]=await Promise.all([ASSETS.hole('herbst'),ASSETS.hole('gemeinsam')]);if(!h||!g)return null;
+ try{h.bild('laub');for(const r of['eiche','ahorn','birke','buche','moos'])h.bild(r);for(const b of['zweige','gras','kraut','waldboden'])g.bild(b)}catch(e){console.warn(e);return null}
+ return(await Promise.all([h.bereit(),g.bereit()])).every(Boolean)?[h,g]:null};
+/* Der Spielstart wartet auf diese Gruppe, auf jeder Strecke: nach FRIST ms bleibt der bisherige Wald */
+const FRIST=8000,lade=async()=>{if(!self.PILOT.mit('herbst')||!self.ASSETS)return null;const da=await Promise.race([holen(),new Promise(ok=>setTimeout(ok,FRIST,null))]);if(!da){console.warn('Herbstwald: Assets fehlen oder sind zu langsam, es bleibt beim alten Wald');return null}[G,GG]=da;
  return{sorten:()=>Object.fromEntries(Object.keys(ARTEN).map(k=>[k,[]])),STAMM:Object.fromEntries(Object.entries(ARTEN).map(([k,a])=>[k,a.stamm])),zellen:Object.keys(ARTEN).length,
   /* Ein Platz für ein Tier neben den Stämmen: sucht rundum, ohne Zufall */
   frei:(x,z)=>{const nah_=(X,Z,m)=>{for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const t of STAND.get((Math.floor(X/8)+a)*9973+Math.floor(Z/8)+b)||[])if(Math.hypot(t[0]-X,t[1]-Z)<m+t[2])return true;return false};

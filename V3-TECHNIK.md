@@ -37,3 +37,13 @@ Keine zusätzlichen Vollbildpässe.
 Neue Fassung übernehmen: Asset-Repository klonen, in `werkzeug/assets/liste.json` den Pfad eintragen, dann
 `python3 -I werkzeug/assets/uebernehmen.py <Klon> <CC0-Ordner> [Gruppe]`. Das Spiel braucht den Schritt nicht.
 Boote, Schirme, Markisen und Karten mit `side: DoubleSide` zeichnen.
+
+## Ladeverhalten und Rückfall
+
+- Jede Datei aus `v3/` hat 30 s. `gruppe.bereit()` liefert erst `true`, wenn alle verlangten Bilder da sind, sonst verfällt die Gruppe und ein späteres `ASSETS.hole` lädt neu.
+- Herbstwald: Der Spielstart wartet höchstens 8 s (auf jeder Strecke), danach bleibt für diese Sitzung der alte Wald.
+- Hafenstadt: erst alle Bilder, dann Aufbau in Schritten (noch unsichtbar), zuletzt auf einmal umschalten. Bei Fehlern bleibt die alte Stadt (Bildfehler: neuer Versuch nach 60 s).
+- Stelvio: Alte Planken, Pfosten, Brocken und Gras stehen, bis alles geladen ist (`STELVIO.teile`, `STELVIO.vorlaeufig`). Fels-Shader, Bergketten und Schneewälle hängen an `stDa`.
+- Unabhängig von den Assets bleiben auch beim Rückfall: Licht, Stimmung, Himmel, Straße und die Geländeformen.
+- Hafenbecken: `ground()` behält bis 10 m neben der Straße die alte Höhe (`HAFEN.zurueck`), `HAFEN.tiefer` ist der Rest zur alten Höhe.
+- Prüfen: `node robust.mjs <Spielordner> <Ausgabe> 404|einzeln|haengt|gut|hoehen` (Arbeitsordner, nicht im Repository).
