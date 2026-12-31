@@ -116,18 +116,18 @@ const bau=(G,Gem)=>{const{T,S,lots,quarter,square,off,on,at,dirAt,mouth,ground,w
  const scharForm=(name,m,stufen)=>Schar(name,stufen.map(([lod,bis,schatten])=>({bis,schatten,teile:form(name.split('.')[0],lod,m)})));
  /* ---------- Baukasten-Scharen: aus der Nähe reicht fast überall die zweite Stufe, die Feinheiten trägt das Bild ---------- */
  const nah=mobil||stufe<2?0:34,scharForm1=(n,m,bis,schatten)=>scharForm(n,m,[[1,bis,schatten]]);
- const fensterG=scharForm1('fensterG',M.lit,95),fensterB=scharForm1('fensterB',M.lit,95),zuG=scharForm1('fensterGzu',M.fas,95),zuB=scharForm1('fensterBzu',M.fas,95),
+ const fensterG=scharForm1('fensterG',M.lit,95),fensterB=scharForm1('fensterB',M.lit,95),zuG=scharForm1('fensterGzu',M.fas,95),zuB=zuG,
   balkon=scharForm1('balkon',M.fas,140),tuer=scharForm1('tuer',M.fas,120),bogen=scharForm('bogen',M.fas,[[0,nah,1],[1,170,0]]),laden=scharForm1('laden',M.lit,120),
-  markise=scharForm1('markise',M.tuch,380,1),markiseS=scharForm1('markiseS',M.tuch,380,1),traufe=scharForm1('traufe',M.fas,150),kamin=scharForm1('schornstein',M.fas,240);
+  markise=scharForm1('markise',M.tuch,380,1),markiseS=scharForm1('markiseS',M.tuch,380,0),traufe=scharForm1('traufe',M.fas,150),kamin=scharForm1('schornstein',M.fas,240);
  /* Fern: Fenster als zwei Dreiecke Glas mit Läden davor */
  const fern=laeden=>{const b=netz(),F={x:0,y:0,z:0,s:0,c:1},q=(x0,x1,y0,y1,z,c)=>quad(b,F,[[x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z]],[[0,0],[1,0],[1,1],[0,1]],c);
   q(-.55,.55,0,1.6,.04,'#efe6d2');q(-.44,.44,.1,1.5,.05,'#34495a');if(laeden){q(-.92,-.55,.03,1.57,.05,laeden);q(.55,.92,.03,1.57,.05,laeden)}else{q(-.46,.46,.08,1.52,.06,'#4a6a68')}return geo(b)};
- const fm=K.std(0xffffff,{vertexColors:true,roughness:.8}),fernS=(n,l)=>Schar(n,[{bis:95,teile:[]},{bis:900,teile:[[fern(l),fm]]}]),
+ const fm=K.std(0xffffff,{vertexColors:true,roughness:.8}),fernS=(n,l)=>Schar(n,[{bis:95,teile:[]},{bis:560,teile:[[fern(l),fm]]}]),
   fernZ=fernS('fern','#46604f');
  const fenster=(x,y,z,r,blau,zu,sx=1,sy=1)=>{lege(zu?(blau?zuB:zuG):blau?fensterB:fensterG,x,y,z,r,sx,sy,1);lege(fernZ,x,y,z,r,sx,sy,1)};
  const bank=scharForm('bank',M.moebel,[[1,200,0]]),poller=scharForm('poller',M.moebel,[[1,110,0]]),cafe=scharForm1('cafe',M.moebel,95),
-  laterne=scharForm('laterne',[M.moebel,M.glas],[[1,210,0]]),schirm=scharForm('schirm',M.moebel,[[1,260,1]]),beet=scharForm('beet',M.moebel,[[1,220,0]]),
-  palme=scharForm('palme1',[M.rinde,M.wedel],[[1,stufe<2?35:46,1]]),palmeFern=Schar('palmeFern',[{bis:stufe<2?35:46,teile:[]},{bis:900,teile:form('palme1',2,[M.rinde,M.wedel])}]);
+  laterne=scharForm('laterne',[M.moebel,M.glas],[[1,190,0]]),schirm=scharForm('schirm',M.moebel,[[1,260,1]]),beet=scharForm('beet',M.moebel,[[1,220,0]]),
+  palme=scharForm('palme1',[M.rinde,M.wedel],[[1,stufe<2?35:42,1]]),palmeFern=Schar('palmeFern',[{bis:stufe<2?35:42,teile:[]},{bis:900,teile:form('palme1',2,[M.rinde,M.wedel])}]);
  const palmeSetzen=(p,k)=>{const a=R()*6;lege(palme,p.x,p.y+.1,p.z,a,k);lege(palmeFern,p.x,p.y+.1,p.z,a,k);lege(scheibe,p.x,p.y-.19,p.z,0,.8)};
  const pflanze=(()=>{const g=G.netz('oleander',1),P=g.attributes.position,I=g.index.array,n=[];for(let i=0;i<I.length;i+=3)if([0,1,2].every(k=>P.getY(I[i+k])<.47))n.push(I[i],I[i+1],I[i+2]);g.setIndex(n);
   const k=Gem.karten('zweige'),oliv=k.find(q=>q.name==='olive'),bl=k.find(q=>q.name==='bougainvillea'),r=wuerfel(271),h=netz(),[u0,v0,u1,v1]=bl.uv;
@@ -135,8 +135,9 @@ const bau=(G,Gem)=>{const{T,S,lots,quarter,square,off,on,at,dirAt,mouth,ground,w
   for(let i=0;i<9;i++){const a=i*2.4+1,q=.06+.2*Math.sqrt(i/9);zweig(h,{m:bl.m,uv:[u0,v0,u1,v0+(v1-v0)*.68]},[Math.cos(a)*q,.6+r()*.32-q*.5,Math.sin(a)*q],[Math.cos(a)*.5,.8,Math.sin(a)*.5],.22+r()*.12,r()*6,[0,.4,0])}
   return Schar('pflanze',[{bis:110,teile:[[g,M.moebel],[geo(h),M.laub]]}])})();
  const pflanztopf=(x,y,z,k=1)=>lege(pflanze,x,y,z,R()*6,k);
+ const holzAll=netz();
  /* ---------- Häuser: ein breites Grundstück wird zu zwei schmalen Häusern mit eigener Farbe, Höhe, Fensterteilung und Dach ---------- */
- const WAND=['#e9dcbc','#d9a883','#cd9890','#b4735c','#d2ba8b','#ece4d0','#dcc0a2'],koerper=[],zellen=new Map(),zelle=(x,z)=>{const k=Math.floor(x/640)+','+Math.floor(z/640);let c=zellen.get(k);if(!c)zellen.set(k,c={dach:netz(),giebel:netz(),innen:netz(),deko:netz(),gruen:netz()});return c};
+ const WAND=['#e9dcbc','#d9a883','#cd9890','#b4735c','#d2ba8b','#ece4d0','#dcc0a2'],koerper=[],zellen=new Map(),zelle=(x,z)=>{const k=0;let c=zellen.get(k);if(!c)zellen.set(k,c={dach:netz(),giebel:netz(),innen:netz(),deko:netz(),gruen:netz()});return c};
  const reihe={};for(const l of lots)(reihe[l.street]??=[]).push(l);
  const haeuser=[];
  for(const L of Object.values(reihe)){let a=-1,b=-1,fa=0,n=0;for(const l of L){const zwei_=l.w>9.4,q=zwei_?.4+R()*.2:1,sn=Math.sin(l.a),co=Math.cos(l.a);
@@ -194,7 +195,7 @@ const bau=(G,Gem)=>{const{T,S,lots,quarter,square,off,on,at,dirAt,mouth,ground,w
  function zweigKarte(b,q){const k=Gem.karten('zweige')[7];zweig(b,{uv:k.uv,m:k.m},q,[R()-.5,.8+R()*.4,.25],.55+R()*.3,R()*6,null,'#ffffff')}
  /* ---------- Körper, Sockel, Gesimse: je ein instanziertes Netz pro Viertel ---------- */
  const einheit=new T.BoxGeometry(1,1,1).translate(0,.5,-.5);
- const bloecke=(list,mat,wirft)=>{for(const c of K.cells(list.map(q=>({...q,x:q.p[0],z:q.p[2]})),640)){const I=new T.InstancedMesh(einheit,mat,c.length),C=new T.Color();c.forEach((q,n)=>{O.position.set(...q.p);O.rotation.set(0,q.r,0);O.scale.set(...q.s);O.updateMatrix();I.setMatrixAt(n,O.matrix);I.setColorAt(n,C.set(q.c))});
+ const bloecke=(list,mat,wirft)=>{for(const c of K.cells(list.map(q=>({...q,x:q.p[0],z:q.p[2]})),4000)){const I=new T.InstancedMesh(einheit,mat,c.length),C=new T.Color();c.forEach((q,n)=>{O.position.set(...q.p);O.rotation.set(0,q.r,0);O.scale.set(...q.s);O.updateMatrix();I.setMatrixAt(n,O.matrix);I.setColorAt(n,C.set(q.c))});
    I.castShadow=wirft;I.receiveShadow=true;S.add(I);I.computeBoundingSphere();const q=I.boundingSphere;K.watch(I,q.center.x,q.center.z,q.radius,3000)}};
  const fest=(b,mat,wirft,max=3000)=>{if(!b.p.length)return;const g=geo(b),m=new T.Mesh(g,mat),q=g.boundingSphere;m.castShadow=wirft;m.receiveShadow=true;S.add(m);K.watch(m,q.center.x,q.center.z,q.radius,max);return m};
 
@@ -208,7 +209,7 @@ const bau=(G,Gem)=>{const{T,S,lots,quarter,square,off,on,at,dirAt,mouth,ground,w
  {const rows=[[12.34,.82,0],[12.34,.99,.2],[13.14,.99,.6],[13.14,.82,.8]];K.strip(rows,M.deck,2,{keep:i=>imViertel(c0.r,c0,i)!==null,max:1200,sink:0,shadow:true},c0.r)}
 
  /* ================= Möbel, Grün, Palmen ================= */
- for(const[x0,x1,mat]of[[6.9,7.5,M.bord],[9.7,12.3,M.platz],[9.4,9.7,M.bord]])K.strip([[x0,.128,0],[x1,.128,(x1-x0)/2]],mat,2,{keep:i=>{const d=imViertel(c0.r,c0,i);return d!==null&&!mouth(c0.r,d,1,21.5)},max:600,sink:0},c0.r);
+ K.strip([[6.9,7.5],[9.4,9.8],[11.9,12.3]].map(([a,b])=>[[a,.128,0],[b,.128,(b-a)/2]]),M.bord,2,{keep:i=>{const d=imViertel(c0.r,c0,i);return d!==null&&!mouth(c0.r,d,1,21.5)},max:1200,sink:0},c0.r);
  K.strip([[13,-1.1,0],[15,-1.9,2],[19.5,-5.2,7]],M.boeschung,2,{keep:i=>{const d=imViertel(c0.r,c0,i);return d!==null&&d>c0.a+250},max:1200,sink:0},c0.r);
 
  /* Lavendel: gekreuzte Karten, je Beet eine Form */
@@ -226,7 +227,7 @@ const bau=(G,Gem)=>{const{T,S,lots,quarter,square,off,on,at,dirAt,mouth,ground,w
    zweig(b,k,p,[d[0]+(r()-.5)*.8,d[1]*.7+(r()-.3)*.9,d[2]+(r()-.5)*.8],len*(.8+r()*.4),r()*6,[0,my,0],'#'+hell+hell+hell)}
   return[[geo(h),M.holz],[geo(b),M.laub]]};
  const arten={olive:Schar('olive',[{bis:stufe<2?30:55,schatten:1,teile:baum('olive',mobil?90:150,.95,3)},{bis:320,teile:[]}]),citrus:Schar('citrus',[{bis:stufe<2?30:55,schatten:1,teile:baum('citrus',mobil?80:130,.85,7)},{bis:320,teile:[]}]),
-  fern:Schar('baumFern',[{bis:stufe<2?30:55,teile:[]},{bis:320,teile:baum('olive',40,1.55,8)}])};
+  fern:Schar('baumFern',[{bis:stufe<2?30:55,teile:[]},{bis:300,teile:baum('olive',36,1.62,8)}])};
  const hochbeet=(x,y,z,r,k=1)=>{lege(beet,x,y,z,r,k,1,k);lege(lavendel,x,y,z,r,k,1,k)};
  const baumInsel=(x,y,z,art,k=1)=>{lege(scheibe,x,y,z,0,k);{const a_=R()*6;lege(arten[art],x,y+.12,z,a_,k);lege(arten.fern,x,y+.12,z,a_,k)}lege(lavendel,x,y-.22,z,R()*6,k*.8,.95,k*2.2)};
  /* Gehwege: Bordseite und Hausseite alle paar Meter etwas, die Mitte bleibt für die Fußgänger */
@@ -240,12 +241,12 @@ const bau=(G,Gem)=>{const{T,S,lots,quarter,square,off,on,at,dirAt,mouth,ground,w
     const q=P_(4,walk-.6);if(!(n%2))pflanztopf(q.x,q.y+.12,q.z,1.1)}}}
  /* Promenade: alle 9 m eine große Palme an der Mauer, dazwischen abwechselnd Sitzplatz, Beetgruppe und freie Sicht. Am Bordstein selten ein Beet, die Mitte bleibt frei */
  for(const c of quarter)if(c.sea){const r=c.r;let n=0;const P_=(d,o)=>off(r,d,o),
-   dreh=(d,quer)=>{const t=on(r,()=>dirAt(d,new T.Vector3()));return Math.atan2(-t.x,-t.z)+Math.PI/2+quer};
+   laengs=d=>{const t=on(r,()=>dirAt(d,new T.Vector3()));return Math.atan2(-t.z,t.x)}; // Möbel stehen längs der Straße, die Bank schaut aufs Wasser
   for(let d=c.a+7;d<c.b-6;d+=9.2,n++){if(mouth(r,d,1,22))continue;
    palmeSetzen(P_(d,10.9+(n%2)*.25),1+((n*7)%5)*.05);
-   const a=dreh(d,0),g=n%4,m=d+4.6;if(mouth(r,m,1,22))continue;
-   const beetG=(dd,o,k)=>{const q=P_(dd,o),rl=dreh(dd,Math.PI/2);lege(beet,q.x,q.y+.12,q.z,rl,k,1,k);lege(lavendel,q.x,q.y+.12,q.z,rl,k,1,k);for(const v of[-.55,.5]){const f=P_(dd+v*k,o+(R()-.5)*.2);pflanztopf(f.x,f.y+.34,f.z,.8+R()*.3)}};
-   if(g===0||g===2){const q=P_(m,11.55),b=Math.atan2(-on(r,()=>dirAt(m,new T.Vector3())).x,-on(r,()=>dirAt(m,new T.Vector3())).z);lege(bank,q.x,q.y+.12,q.z,b,1.15);
+   const g=n%4,m=d+4.6;if(mouth(r,m,1,22))continue;
+   const beetG=(dd,o,k)=>{const q=P_(dd,o),rl=laengs(dd);lege(beet,q.x,q.y+.12,q.z,rl,k,1,k);lege(lavendel,q.x,q.y+.12,q.z,rl,k,1,k);for(const v of[-.55,.5]){const f=P_(dd+v*k,o+(R()-.5)*.2);pflanztopf(f.x,f.y+.2,f.z,.85+R()*.3)}};
+   if(g===0||g===2){const q=P_(m,11.55);lege(bank,q.x,q.y+.12,q.z,laengs(m),1.15);
     const f=P_(m+1.7,11.7);pflanztopf(f.x,f.y+.12,f.z,1.15);if(g===2){const h=P_(m-1.9,11.6);pflanztopf(h.x,h.y+.12,h.z,.9)}}
    else if(g===1){beetG(m,11.4,1.15)}
    else{const k=P_(m,5.2);if(!beiLampe(k,2.2))for(const v of[0,.9]){const f=P_(m+v,5.2+v*.3);pflanztopf(f.x,f.y+.12,f.z,1.1-v*.25)}}
@@ -278,7 +279,7 @@ const bau=(G,Gem)=>{const{T,S,lots,quarter,square,off,on,at,dirAt,mouth,ground,w
   {const fr=(x,z)=>ground(x,z)>.3&&!K.roads.some(q=>q.P.some((v,i)=>!(i%4)&&(v.x-x)**2+(v.z-z)**2<900)),
     ufer=d=>{for(let o=75;o<420;o+=5){const p=off(r,d,o);if(ground(p.x,p.z)>.3)return o}return 0};
    const hain=(()=>{const b=netz(),k=Gem.karten('zweige').find(q=>q.name==='stone-pine'),q=wuerfel(57);for(let i=0;i<7;i++){const a=i*2.4,x=Math.cos(a)*1.6*(i%3),z=Math.sin(a)*1.6*(i%3);zweig(b,k,[x,.3+q()*1.2,z],[(q()-.5)*.5,1,(q()-.5)*.5],3+q()*1.6,i*1.1,[0,1.5,0],'#d8e4d0')}return Schar('hain',[{bis:1400,teile:[[geo(b),M.laub]]}])})();
-   const h=netz(),reihe_=[];let n_=0;
+   const h=holzAll,reihe_=[];let n_=0;
    for(let d=c0.a+160;d<c0.b+120;d+=16){const o=ufer(Math.min(d,c0.b+40))||0;if(!o){reihe_.push(null);continue}const t=on(r,()=>dirAt(Math.min(d,c0.b+40),new T.Vector3()));
     for(let j=0;j<4;j++){const p=off(r,d+R()*16,o+8+j*19+R()*14);if(fr(p.x,p.z))lege(hain,p.x,ground(p.x,p.z)-.3,p.z,R()*6,1.1+R()*1.3)}
     if(n_++%3<2)for(let j=0;j<3;j++){const p=off(r,d+j*6+R()*3,o+5+R()*16);if(!fr(p.x,p.z))continue;const y=ground(p.x,p.z),w=5+R()*4,hh=3.2+R()*3.4,a=Math.atan2(t.z,-t.x)+(R()-.5)*.3,F={x:p.x,y,z:p.z,s:Math.sin(a),c:Math.cos(a)},Z=zelle(p.x,p.z),ton=['#ffffff','#e6b6a0','#cf9277'][j];
@@ -292,13 +293,15 @@ const bau=(G,Gem)=>{const{T,S,lots,quarter,square,off,on,at,dirAt,mouth,ground,w
    const farbe=['#5f7048','#6c7d4c','#7d8a58','#66764c'];
    for(let i=0;i<pts.length-1;i++)for(let j=0;j<4;j++){const A=pts[i][j],B=pts[i+1][j],C=pts[i+1][j+1],D=pts[i][j+1];if(!(A.ok&&B.ok&&C.ok&&D.ok))continue;flaeche(h,[A.p,B.p,C.p,D.p],[[0,0],[1,0],[1,1],[0,1]],farbe[(i*3+j)%4]);
      for(let k=0;k<3;k++){const u=hz(),v=hz(),p=[0,1,2].map(m=>(A.p[m]*(1-u)+B.p[m]*u)*(1-v)+(D.p[m]*(1-u)+C.p[m]*u)*v);lege(hain,p[0],p[1]-1,p[2],hz()*6,1.3+hz()*1.3)}}
-   const m=fest(h,M.holz,false,2600);if(m)m.receiveShadow=false}
+  }
   /* Stege vom Kai ins Wasser, mit Pollern */
-  const steg=netz();for(let d=c0.a+300;d<c0.b-30;d+=74){const t=on(r,()=>dirAt(d,new T.Vector3())),p=off(r,d,13),q=off(r,d,34),F={x:(p.x+q.x)/2,y:0,z:(p.z+q.z)/2,s:Math.sin(Math.atan2(-t.z,t.x)),c:Math.cos(Math.atan2(-t.z,t.x))};kasten(steg,F,0,.45,0,3,.35,21,'#b08a62');
-    for(let z=-9;z<=9;z+=6)for(const x of[-1.35,1.35]){kasten(steg,F,x,-2.5,z,.28,3.55,.28,'#7a5c40')}}
-  fest(steg,M.holz,true,1600)}
- bloecke([...koerper,...stein,...sims],M.putz,true);
- for(const z of zellen.values()){fest(z.dach,M.ziegel,true);fest(z.giebel,M.giebel,false);{const m=fest(z.innen,M.innen,false,350);if(m){m.receiveShadow=false;m.onBeforeRender=()=>{M.innen.userData.nacht.value=Math.min(1,M.innen.emissiveIntensity)}}};fest(z.deko,M.holz,false,600);fest(z.gruen,M.laub,false,200)}
+  const steg=holzAll;for(let d=c0.a+300;d<c0.b-30;d+=74){const t=on(r,()=>dirAt(d,new T.Vector3())),p=off(r,d,13),q=off(r,d,34),F={x:(p.x+q.x)/2,y:0,z:(p.z+q.z)/2,s:Math.sin(Math.atan2(-t.z,t.x)),c:Math.cos(Math.atan2(-t.z,t.x))};kasten(steg,F,0,.45,0,3,.35,21,'#b08a62');
+    for(let z=-9;z<=9;z+=6)for(const x of[-1.35,1.35]){kasten(steg,F,x,-2.5,z,.28,3.55,.28,'#7a5c40')}}}
+ /* alles Holzfarbene (Dachkanten, Stege, Höhenzug) ist ein Netz */
+ for(const z of zellen.values())for(const k of['p','n','u','c'])for(const v of z.deko[k])holzAll[k].push(v);
+ fest(holzAll,M.holz,false,2600);
+ bloecke([...koerper,...stein],M.putz,true);bloecke(sims,M.putz,false);
+ for(const z of zellen.values()){fest(z.dach,M.ziegel,true);fest(z.giebel,M.giebel,false);{const m=fest(z.innen,M.innen,false,350);if(m){m.receiveShadow=false;m.onBeforeRender=()=>{M.innen.userData.nacht.value=Math.min(1,M.innen.emissiveIntensity)}}};fest(z.gruen,M.laub,false,200)}
  K.glowM.push(M.innen,M.glas);
  baueScharen()};
 
@@ -318,5 +321,5 @@ const tick=e=>{if(!K||stand<0)return;
  if(stand<2)return;const d=K.fein.detail;if(letzt&&letzt.d===d&&Math.hypot(e.x-letzt.x,e.z-letzt.z)<6)return;letzt={x:e.x,z:e.z,d};fuelle(e,[.55,.7,.85,1,1.15][d])};
 const asphalt=s=>{if(!an)return;const tausch=(a,b)=>{if(s.fragmentShader.includes(a))s.fragmentShader=s.fragmentShader.replace(a,b+a)};
  tausch('diffuseColor.rgb*=k;}','k=mix(k,1.,.72*(1.-smoothstep(500.,750.,length((vAs.xz-vec2(-60.,2055.))*vec2(.85,1.)))));');
- tausch('t*=mix(1.,o<.6?.80:1.10,fl*fern)','fl*=1.-.85*clamp(vPi.y,0.,1.);')}; // Flicken der neuen Fahrbahn in der Stadt kaum sichtbar
+ s.fragmentShader=s.fragmentShader.replace('if(h2(vec2(c,19.))<.34)','if(h2(vec2(c,19.))<.34*(1.-step(.3,vPi.y)))')}; // keine Flicken der neuen Fahrbahn in der Stadt
 return{an,asphalt,baeume,becken,tiefer,alt,start,tick,stand:()=>stand}})();
