@@ -538,10 +538,10 @@ body:not(.lobby) #note{left:max(12px,env(safe-area-inset-left));transform:none;g
 <script src="beruehmt-daten.js?v=20270104c"></script>
 <script src="beruehmt.js?v=20270112b"></script>
 <script src="v3.js?v=20271232b"></script>
-<script src="v3-assets.js?v=20271300"></script>
+<script src="v3-assets.js?v=2027130020271302"></script>
 <script src="v3-stelvio.js?v=20271252"></script>
 <script src="v3-hafen.js?v=20271300"></script>
-<script src="v3-herbst.js?v=20271250"></script>
+<script src="v3-herbst.js?v=20271302"></script>
 <script src="welt.js?v=20270112b"></script>
 <script src="natur.js?v=20270116a"></script>
 <script src="welt-deko.js?v=20270112b"></script>
@@ -2146,7 +2146,6 @@ if(self.WELT?.deko){let nr=0;const marken=signs.slice();for(const R of[...home,.
 {const L=[];for(let i=0;i<2600&&L.length<170;i++){const x=2750+rnd()*2230,z=rnd()*2300-350,y=ground(x,z);if(y<5||samp(D,x,z)<18||landAt(x,z).id!=='asche'||!free(x,z,12)||Math.hypot(x-VOLCANO.x,z-VOLCANO.z)<150||fbm(x/90,z/90)<.5||Math.abs(ground(x+4,z)-y)+Math.abs(ground(x,z+4)-y)>2.4)continue;L.push({x,y:y-.6,z,r:rnd()*6,k:.45+rnd()*1.1})}place(props.basalt,L,true,1500,500)}
 {const innen=(x,z)=>!draussen(x,z)&&samp(fremd,x,z)<=.5,r=dice(8128);let k=0;for(let z=-EXT;z<EXT;z+=900)for(let x=-EXT;x<EAST;x+=900){const g=lagern(x,z,900,[24,24,40,110,110][Fein.detail],r,innen);let q;while(!(q=g.next()).done);for(const a of legen(q.value,900))place(...a);if(++k%6===0)await breathe()}} // auf der Hauptinsel gleich beim Start
 
-if(herbst){herbst.kit({frost});for(const a of herbst.lege())place(...a)}
 await breathe();seed=1360492730; // Naht
 /* ================= Bäume: nah als Blattwerk, fern als vorgerendertes Bild ================= */
 const leafC=(cols,f)=>paint(256,256,(g,w,h)=>f(g,w,h,()=>cols[rnd()*cols.length|0]));
@@ -2288,11 +2287,11 @@ const atlas=new T.WebGLRenderTarget(BILD[0]*16,BILD[1]*REIHEN,{colorSpace:T.SRGB
  teil(q.holz,new T.MeshLambertMaterial({map:k==='birch'?birchT:barkT,color:k==='pine'?0xffb890:k==='dead'?0x6a625e:0xffffff}),false);
  teil(q.laub,new T.MeshLambertMaterial({map:k==='fir'?firT:k==='palm'?palmT:pale?paleT:leafT,alphaTest:.42,side:T.DoubleSide,color:k==='cypress'?0x9fb58c:k==='fir'||pale?0xffffff:0xfafff0}),true)}}
 herbst?.nah(NAH,ZELLE,{S,CAP:640,nearT,frost,melt,ruht,GL,clock:clock_,wehen,fein:feinU,DURCH,C,stufe:()=>Fein.detail});
-const portray=()=>{const rt=new T.WebGLRenderTarget(BILD[0]*4,BILD[1],{type:T.HalfFloatType,samples:4}),s=new T.Scene(),nt=nearT.value.clone(),M=new T.Matrix4();lights(s);nearT.value.set(0,0,1e6);wehen.value=0;R.setClearColor(0,0);R.autoClear=false;rt.scissorTest=true;atlas.texture.generateMipmaps=false;
- copy.material.uniforms.a.value=rt.texture;ZELLE.forEach((z,n)=>{const x=(z.f+.5)/32,voll=NAH[z.k].teile.map(I=>{const D=I.geometry.drawRange,w=D.count;D.count=1/0;return()=>{D.count=w}}),/* nach einem Grafikverlust steht hier sonst die sparsame Form der Stufe */l=NAH[z.k].teile.map(I=>{const q=new T.InstancedMesh(I.geometry,I.material,1);q.setColorAt(0,new T.Color(1,1,1));q.setMatrixAt(0,M.makeTranslation(x,0,0));q.frustumCulled=false;s.add(q);return q}),cam=new T.OrthographicCamera(-z.w/2,z.w/2,z.h,0,.1,80);
+const portray=nur=>{const rt=new T.WebGLRenderTarget(BILD[0]*4,BILD[1],{type:T.HalfFloatType,samples:4}),s=new T.Scene(),nt=nearT.value.clone(),M=new T.Matrix4(),wh=wehen.value,cc=R.getClearColor(new T.Color()),ca=R.getClearAlpha(),dran=ZELLE.map((z,n)=>[z,n]).filter(([z])=>!nur||nur(z.k));lights(s);nearT.value.set(0,0,1e6);wehen.value=0;R.setClearColor(0,0);R.autoClear=false;rt.scissorTest=true;atlas.texture.generateMipmaps=false;
+ copy.material.uniforms.a.value=rt.texture;dran.forEach(([z,n],i_)=>{const x=(z.f+.5)/32,voll=NAH[z.k].teile.map(I=>{const D=I.geometry.drawRange,w=D.count;D.count=1/0;return()=>{D.count=w}}),/* nach einem Grafikverlust steht hier sonst die sparsame Form der Stufe */l=NAH[z.k].teile.map(I=>{const q=new T.InstancedMesh(I.geometry,I.material,1);q.setColorAt(0,new T.Color(1,1,1));q.setMatrixAt(0,M.makeTranslation(x,0,0));q.frustumCulled=false;s.add(q);return q}),cam=new T.OrthographicCamera(-z.w/2,z.w/2,z.h,0,.1,80);
   for(let i=0;i<4;i++){rt.viewport.set(i*BILD[0],0,...BILD);rt.scissor.set(i*BILD[0],0,...BILD);cam.position.set(x+Math.sin(i*PI/2)*40,0,Math.cos(i*PI/2)*40);cam.lookAt(x,0,0);R.setRenderTarget(rt);R.clear();R.render(s,cam)}
-  for(const q of l){s.remove(q);q.dispose()}for(const f of voll)f();atlas.texture.generateMipmaps=n===ZELLE.length-1;atlas.viewport.set(n%4*4*BILD[0],(n>>2)*BILD[1],BILD[0]*4,BILD[1]);R.setRenderTarget(atlas);R.render(copy,cam)});
- R.setRenderTarget(null);R.autoClear=true;nearT.value.copy(nt);wehen.value=1;rt.dispose()};
+  for(const q of l){s.remove(q);q.dispose()}for(const f of voll)f();atlas.texture.generateMipmaps=i_===dran.length-1;atlas.viewport.set(n%4*4*BILD[0],(n>>2)*BILD[1],BILD[0]*4,BILD[1]);R.setRenderTarget(atlas);R.render(copy,cam)});
+ R.setRenderTarget(null);R.autoClear=true;nearT.value.copy(nt);wehen.value=wh;R.setClearColor(cc,ca);rt.dispose()};
 {const fm=farM.wald=new T.MeshBasicMaterial();fm.onBeforeCompile=s=>{Object.assign(s.uniforms,snowU);s.uniforms.at={value:atlas.texture};s.uniforms.nearT=nearT;
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 karte;varying vec2 vU;varying float vS,vK;uniform vec3 nearT;'+GL.snow).replace('#include <project_vertex>',`vec4 wp=instanceMatrix*vec4(0.,0.,0.,1.);vS=snowOf(wp.xyz,0.);float sc=length(instanceMatrix[1].xyz)*(1.-smoothstep(weit*.75,weit,distance(wp.xz,cameraPosition.xz)));wp.y+=modelMatrix[3].y;vec2 f=normalize(cameraPosition.xz-wp.xz);
    wp.xyz+=vec3(f.y,0.,-f.x)*position.x*karte.y*sc+vec3(0.,position.y*karte.z*sc,0.);vec4 mvPosition=viewMatrix*wp;gl_Position=projectionMatrix*mvPosition;
@@ -2309,7 +2308,7 @@ const karteG=new T.PlaneGeometry(1,1).translate(0,.5,0),wald={patches:[]},forest
   if(s.x<x0)x0=s.x;if(s.x>x1)x1=s.x;if(s.z<z0)z0=s.z;if(s.z>z1)z1=s.z;if(s.y<y0)y0=s.y;if(s.y+z.h*s.k>y1)y1=s.y+z.h*s.k});
  g.setAttribute('karte',new T.InstancedBufferAttribute(ka,3));g.boundingBox=new T.Box3(V(-4,0,-4),V(4,12,4));g.boundingSphere=new T.Sphere(V(0,6,0),8);const m=V((x0+x1)/2,(y0+y1)/2,(z0+z1)/2),r=Math.hypot(x1-x0,y1-y0,z1-z0)/2+8;far.boundingSphere=new T.Sphere(m,r);S.add(ruht(far));
  const p={far,mx,cl,art,form,n,x:m.x,z:m.z,r,north:nord,weit:g.attributes.weit.array};wald.patches.push(p);return p};
-portray();
+portray(k=>!herbst||!k.startsWith('h_'));herbst?.spaet({portray,place,R}); // die Herbstbäume kommen nach, siehe v3-herbst.js
 {const m=new Map();for(const k in kinds)for(const s of kinds[k]){const q=Math.floor(s.x/1200)+','+Math.floor(s.z/1200);m.has(q)||m.set(q,{});(m.get(q)[k]??=[]).push(s)}for(const l of m.values())pflanzung(l,false)}
 let nearR=95;
 /* Auf den unteren Stufen haben nahe Bäume weniger Karten und Äste, die Kerne halten die Kronen trotzdem dicht */
