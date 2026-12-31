@@ -539,8 +539,8 @@ body:not(.lobby) #note{left:max(12px,env(safe-area-inset-left));transform:none;g
 <script src="beruehmt.js?v=20270112b"></script>
 <script src="v3.js?v=20271232b"></script>
 <script src="v3-assets.js?v=20271250"></script>
-<script src="v3-stelvio.js?v=20271250"></script>
-<script src="v3-hafen.js?v=20271250"></script>
+<script src="v3-stelvio.js?v=20271251"></script>
+<script src="v3-hafen.js?v=20271251"></script>
 <script src="v3-herbst.js?v=20271250"></script>
 <script src="welt.js?v=20270112b"></script>
 <script src="natur.js?v=20270116a"></script>
@@ -1829,11 +1829,11 @@ vec3 bank(float y,float fw){float L=y+.24*sin(y*1.7+.5)+.11*sin(y*4.3),i=floor(L
  const c=new T.Color();
  /* Was der Boden von einer Landschaft wissen muss, einmal je Landschaft ausgerechnet: heller und dunkler Fels, Erde, Kies, Moos und die Zahlen aus natur.js */
  const M=new Float32Array(22),stoff=l=>{const{boden:b,fels:f}=l.natur,C=h=>new T.Color(h),x=(p,q)=>[p.r*q.r,p.g*q.g,p.b*q.b],A=h=>C(h).toArray(),m=A(b.moos);return[...x(l.r,C(f.hell)),...x(l.r,C(f.dunkel)),...A(b.erde),...A(b.kies),f.geroell,m[0],m[1],f.schicht,b.flecken,f.riss,clamp(f.band/32,0,1),f.neigung,m[2],.2*clamp(((l.dens??1)-.55)/.5,0,1)]};
- turfG=function*(n,cell,x0,z0,h,dim,skirt,tief){let top=-99,low=0;const W=n+1,V=W*W+4*W,pos=new Float32Array(V*3),nor=new Float32Array(V*3),col=new Float32Array(V*3),rkA=new Uint8Array(V*4),duA=new Uint8Array(V*4),erA=new Uint8Array(V*4),kiA=new Uint8Array(V*4),geA=new Uint8Array(V*4),stA=new Uint8Array(V);let stB=0;
+ turfG=function*(n,cell,x0,z0,h,dim,skirt,tief){let top=-99,low=0;const W=n+1,V=W*W+4*W,pos=new Float32Array(V*3),nor=new Float32Array(V*3),col=new Float32Array(V*3),rkA=new Uint8Array(V*4),duA=new Uint8Array(V*4),erA=new Uint8Array(V*4),kiA=new Uint8Array(V*4),geA=new Uint8Array(V*4),stA=new Uint8Array(V*2);let stB=0;
   const put=(k,i,j,drop)=>{const x=x0+i*cell,z=z0+j*cell,y=h(i,j),nx=h(i-1,j)-h(i+1,j),nz=h(i,j-1)-h(i,j+1),l=Math.hypot(nx,2*cell,nz);if(y>top)top=y;if(y<low)low=y;
    pos[k*3]=x;pos[k*3+1]=y-drop;pos[k*3+2]=z;nor[k*3]=nx/l;nor[k*3+1]=2*cell/l;nor[k*3+2]=nz/l;if(y<-3)return;
    meadow(x,z,y,c);M.fill(0);let a=0;for(const[q,w]of mixed){const l=q.stoff||=stoff(q);for(let e=0;e<22;e++)M[e]+=l[e]*w;if(q.lava)a+=w}
-   for(const[q,w]of mixed)if(q.id==='b-stelvio'){stA[k]=Math.min(255,w*600);stB=1}
+   for(const[q,w]of mixed)if(q.id==='b-stelvio'){stA[k*2]=Math.min(255,w*600);stA[k*2+1]=255*smooth(away(x,z),5.6,8.4);stB=1} // zweiter Wert: 0 am Straßenrand, für den Wandfuß
    const dicht_=Math.min(1,dim(i,j,x,z,y)),e=k*4,k_=(h(i-1,j)+h(i+1,j)+h(i,j-1)+h(i,j+1)-4*y)/(cell*cell),fest=!draussen(x,z)?samp(pave,x,z):haven||mainstadt?paved(x,z):0; // k_: hohl oder gewölbt, unabhängig von der Rasterweite
    for(let q=0;q<3;q++){rkA[e+q]=Math.sqrt(M[q])*255;duA[e+q]=Math.sqrt(M[3+q])*255;erA[e+q]=Math.sqrt(M[6+q])*255;kiA[e+q]=Math.sqrt(M[9+q])*255}
    rkA[e+3]=a>.6?smooth(a,.6,1)*255*smooth(away(x,z),12,30):0;duA[e+3]=M[15]*255;erA[e+3]=M[16]*255*(1-fest);kiA[e+3]=M[17]*255;geA[e]=M[18]*255;geA[e+1]=clamp(M[19]*2,0,1)*255;geA[e+2]=M[12]*255*(1-fest);geA[e+3]=clamp(.5+k_*16,0,1)*255;
@@ -1842,7 +1842,7 @@ vec3 bank(float y,float fw){float L=y+.24*sin(y*1.7+.5)+.11*sin(y*4.3),i=floor(L
   for(let j=0;j<W;j++){if(j%6===5)yield;for(let i=0;i<W;i++)put(j*W+i,i,j,0)}
   if(top<-2&&!(tief&&low<-16.5))return null; // nur Meeresgrund. In der Unterwasserwelt ist auch der zu sehen
   for(let k=0;k<W;k++)edge(n,k).forEach((q,e)=>put(W*W+e*W+k,q%W,q/W|0,skirt));
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('normal',new T.BufferAttribute(nor,3));g.setAttribute('color',new T.BufferAttribute(col,3));for(const[k,A]of[['rk',rkA],['du',duA],['er',erA],['ki',kiA],['ge',geA]])g.setAttribute(k,new T.BufferAttribute(A,4,true));g.setIndex(n===50?LOD[2]:LOW);dicht(g);if(stB)g.setAttribute('st',new T.BufferAttribute(stA,1,true));
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('normal',new T.BufferAttribute(nor,3));g.setAttribute('color',new T.BufferAttribute(col,3));for(const[k,A]of[['rk',rkA],['du',duA],['er',erA],['ki',kiA],['ge',geA]])g.setAttribute(k,new T.BufferAttribute(A,4,true));g.setIndex(n===50?LOD[2]:LOW);dicht(g);if(stB)g.setAttribute('st',new T.BufferAttribute(stA,2,true));
   const t=new T.Mesh(g,m);t.receiveShadow=true;S.add(ruht(t));return t};
  turf=(...a)=>{const g=turfG(...a);for(;;){const q=g.next();if(q.done)return q.value}};
  for(let J=0;J<G;J+=B)for(let I=0;I<GX;I+=B){

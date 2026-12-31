@@ -50,8 +50,10 @@ const kasten=(b,F,x,y,z,w,h,d,c)=>{const x0=x-w/2,X=x+w/2,Y=y+h,z0=z-d/2,Z=z+d/2
 const zweig=(b,k,p,d,len,dreh,mitte,ton='#fff')=>{const T=K.T,D=new T.Vector3(...d).normalize(),Q=new T.Vector3().crossVectors(D,new T.Vector3(Math.cos(dreh),.3,Math.sin(dreh))).normalize().multiplyScalar(len*k.m[0]/2),[u0,v0,u1,v1]=k.uv,
  A=[p[0]-Q.x,p[1]-Q.y,p[2]-Q.z],B=[p[0]+Q.x,p[1]+Q.y,p[2]+Q.z],E=B.map((v,i)=>v+D.getComponent(i)*len),F=A.map((v,i)=>v+D.getComponent(i)*len);
  flaeche(b,[A,B,E,F],[[u0,v1],[u1,v1],[u1,v0],[u0,v0]],ton,mitte&&(q=>{vn.set(q[0]-mitte[0],(q[1]-mitte[1])*.8+.9,q[2]-mitte[2]).normalize();return[vn.x,vn.y,vn.z]}))};
-const stamm=(b,pts,r0,r1,c,n=7)=>{for(let i=0;i<pts.length-1;i++){const A=new K.T.Vector3(...pts[i]),B=new K.T.Vector3(...pts[i+1]),D=B.clone().sub(A).normalize(),Q=new K.T.Vector3(1,0,0).cross(D).normalize(),R=D.clone().cross(Q),a=r0+(r1-r0)*i/(pts.length-1),e=r0+(r1-r0)*(i+1)/(pts.length-1);
-  for(let j=0;j<n;j++){const q=(M,r,w)=>{const s=Math.sin(w),o=Math.cos(w);return[M.x+(Q.x*o+R.x*s)*r,M.y+(Q.y*o+R.y*s)*r,M.z+(Q.z*o+R.z*s)*r]},w=j/n*6.2832,v=(j+1)/n*6.2832;const P_=[q(A,a,w),q(A,a,v),q(B,e,v),q(B,e,w)];flaeche(b,P_,[[0,0],[1,0],[1,1],[0,1]],c,p=>{const M=P_.indexOf(p)<2?A:B,x=p[0]-M.x,y=p[1]-M.y,z=p[2]-M.z,l=Math.hypot(x,y,z)||1;return[x/l,y/l,z/l]})}}};
+/* An Knicken teilen sich beide Abschnitte denselben Ring (Richtung gemittelt), sonst klafft dort ein Spalt */
+const stamm=(b,pts,r0,r1,c,n=7)=>{const V=K.T.Vector3,P=pts.map(p=>new V(...p)),L=P.length-1,ringe=P.map((M,i)=>{const D=new V();if(i>0)D.add(M.clone().sub(P[i-1]).normalize());if(i<L)D.add(P[i+1].clone().sub(M).normalize());D.normalize();
+  const Q=new V(1,0,0).cross(D).normalize(),R=D.clone().cross(Q),r=r0+(r1-r0)*i/L;return Array.from({length:n},(_,j)=>{const w=j/n*6.2832,s=Math.sin(w),o=Math.cos(w);return[M.x+(Q.x*o+R.x*s)*r,M.y+(Q.y*o+R.y*s)*r,M.z+(Q.z*o+R.z*s)*r]})});
+ for(let i=0;i<L;i++)for(let j=0;j<n;j++){const k=(j+1)%n,P_=[ringe[i][j],ringe[i][k],ringe[i+1][k],ringe[i+1][j]];flaeche(b,P_,[[0,0],[1,0],[1,1],[0,1]],c,p=>{const M=P[P_.indexOf(p)<2?i:i+1],x=p[0]-M.x,y=p[1]-M.y,z=p[2]-M.z,l=Math.hypot(x,y,z)||1;return[x/l,y/l,z/l]})}};
 
 /* ================= Erdgeschoss: ein Raum hinter der Öffnung, im Shader verfolgt. uv: Lage in der Öffnung in Metern, color: Breite, Höhe, Zufall ================= */
 const innenStoff=()=>{const T=K.T,m=new T.MeshBasicMaterial({side:T.DoubleSide}),nacht={value:0};m.emissiveIntensity=0;m.userData.nacht=nacht;

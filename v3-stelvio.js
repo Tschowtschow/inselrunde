@@ -58,7 +58,7 @@ vec4 stBank(float u,float h,vec2 M,float fw){
  float we=max(fw/M.x,.085),wf=max(fw/M.y,.11);
  float kluft=(1.-smoothstep(0.,we*1.7,e))*(.45+.55*step(.3,r))+(1.-smoothstep(0.,we*1.3,1.-e))*.35;
  float fuge=(1.-smoothstep(wf*.6,wf*2.4,f+(r-.5)*.05))*smoothstep(.1,.5,r2),kante=smoothstep(.76-wf,.9,f)*(1.-smoothstep(1.-wf*.4,1.,f));
- float hell=(.86+.28*r)*(.92+.14*f)*(1.+.2*kante)*(1.-.40*fuge)*(1.-.34*min(kluft,1.));
+ float hell=mix(.97,(.86+.28*r)*(.92+.14*f)*(1.+.2*kante),smoothstep(0.,wf*1.6,min(f,1.-f)))*(1.-.40*fuge)*(1.-.34*min(kluft,1.));
  float seit=(r2-.5)*1.3+(1.-smoothstep(0.,.24,e))*-.6+smoothstep(.74,1.,e)*.6;
  float hoch=kante*.7-(1.-smoothstep(.04,.3,f))*.7*smoothstep(.1,.5,r2)+(r-.5)*.5;
  return vec4(hell,seit,hoch,max(fuge,min(kluft,1.)));}
@@ -73,7 +73,7 @@ vec3 stFels(vec3 w,vec3 n,vec3 dx,vec3 dy,float fein,float dist,out vec3 bump){v
   bump=bump*1.5+(b.x*vec3(0.,-mx.y,mx.x)+b.z*vec3(mz.x,-mz.y,0.))*nah;}
  // Wand: Bänder, Klötze, Klüfte und Schattenfugen. Zwei Größen, in der Nähe kommt die kleine dazu
  float sims=0.,muster=1.,fest=(1.-smoothstep(.80,.93,abs(n.y)))*(1.-smoothstep(320.,750.,dist));
- if(fest>.004){float wx=smoothstep(.35,.65,b.x/max(b.x+b.z,.001)),fw=dist*.0017,h=p.y+sin(p.x*.13+p.z*.09)*1.1+sin(p.x*.033-p.z*.047)*2.6+(dot(f,vec3(.33))-.3)*.9,dw=sin(p.y*.23+p.x*.05)*2.6+sin(p.y*.71+p.z*.11)*.9+sin(p.y*.09-p.z*.06)*4.+(dot(f,vec3(.33))-.3)*.6;
+ if(fest>.004){float wx=smoothstep(.35,.65,b.x/max(b.x+b.z,.001)),fw=dist*.0017,h=p.y+sin(p.x*.13+p.z*.09)*1.1+sin(p.x*.033-p.z*.047)*2.6+(dot(g,vec3(.33))-.3)*.9,dw=sin(p.y*.23+p.x*.05)*2.6+sin(p.y*.71+p.z*.11)*.9+sin(p.y*.09-p.z*.06)*4.+(dot(g,vec3(.33))-.3)*.6;
   vec4 A=vec4(0.),B=vec4(1.,0.,0.,0.);
   if(wx>.001)A+=wx*stBank(p.z+dw,h,vec2(10.5,6.4),fw);if(wx<.999)A+=(1.-wx)*stBank(p.x+dw+131.,h,vec2(10.5,6.4),fw);
   float nb=fein>.5?1.-smoothstep(45.,110.,dist):0.;
@@ -98,19 +98,22 @@ const ALM=`vec3 stAlm(vec2 q){float a=sin(q.x*.23+2.1*sin(q.y*.071))*sin(q.y*.19
  float t=smoothstep(-.45,.55,a*.6+b*.35+c*.45);vec3 f=mix(vec3(.150,.210,.047),vec3(.285,.262,.073),t);return mix(f,vec3(.112,.172,.040),smoothstep(.25,.75,b*.7-a*.4-c*.2));}
 `;
 const boden=s=>{if(!an('fels'))return;Object.assign(s.uniforms,U);const tausch=(a,b)=>{if(!s.fragmentShader.includes(a))console.warn('Stelvio: Stelle fehlt: '+a.slice(0,50));s.fragmentShader=s.fragmentShader.replace(a,()=>b)};
- s.vertexShader='attribute float st;varying float vSt;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvSt=st;');
- tausch('varying vec3 vW,vN;',`varying vec3 vW,vN;varying float vSt;uniform sampler2D stS,stW;uniform float stHier,stDa;
+ s.vertexShader='attribute vec2 st;varying float vSt,vFu;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvSt=st.x;vFu=st.y;');
+ tausch('varying vec3 vW,vN;',`varying vec3 vW,vN;varying float vSt,vFu;uniform sampler2D stS,stW;uniform float stHier,stDa;
 ${KALK}${ALM}`);
  tausch('diffuseColor.rgb*=mix(mix(bo,fe,rw),sd,sw);',`if(vSt*stDa>.004){vec3 bu;float nz=(n3.r-.5)*.2+(n1.g-.5)*.16+(n3.g-.5)*.1;
     // Fels ab etwa 40 Grad, dazwischen schräge Wiesenbänder
     float fr=smoothstep(.80,.72,an.y+nz-max(-hohl,0.)*.1);
     float band=smoothstep(.35,.8,sin((vW.y+vW.x*.16+vW.z*.07)*.27+n1.r*9.+n3.g*2.))*smoothstep(.62,.76,an.y+(g1-.5)*.25);fr*=1.-band*.92;
-    vec3 fels=fr>.003?stFels(vW,no,dX,dY,fein,dist,bu):vec3(0.);
+    // Nah zählt die wirkliche Flächenneigung: die gemittelten Normalen am Wandfuß zögen die Textur in Streifen
+    vec3 fn=mix(abs(no),abs(normalize((vec4(cross(dFdx(vViewPosition),dFdy(vViewPosition)),0.)*viewMatrix).xyz)),1.-smoothstep(30.,90.,dist));
+    vec3 fels=fr>.003?stFels(vW,fn,dX,dY,fein,dist,bu):vec3(0.);
     // Schutt: unter den Wänden, in Zungen die Rinnen hinunter
     float zunge=smoothstep(.48,.62,n1.g*.45+n3.r*.3+n2.g*.25+hohl*.18+(g1-.5)*.25*nearK);
     float su=smoothstep(.93,.86,an.y+nz*.4)*zunge*(1.-fr);su=max(su,kw*.8*(1.-fr));
     vec3 s1=textureGrad(stS,q/4.3,dX.xz/4.3,dY.xz/4.3).rgb,s2=textureGrad(stS,q/17.+.3,dX.xz/17.,dY.xz/17.).rgb;
     float sl=dot(s1,vec3(.33))*.6+dot(s2,vec3(.33))*.4;vec3 schut=mix(vec3(.08,.085,.085),vec3(.56,.53,.47),smoothstep(.04,.42,sl));
+    schut*=mix(vec3(.42,.40,.34),vec3(1.),smoothstep(.55,1.,vFu+(n3.g-.5)*.3+(n1.g-.5)*.2+(g1-.4)*.2*nearK)); // zur Straße hin dunkler, die helle Halde gäbe dort einen Saum
     // Almwiese: Grün nach der Art Direction, Zeichnung aus der Wiesentextur in zwei Größen
     vec3 w1=textureGrad(stW,q/2.6,dX.xz/2.6,dY.xz/2.6).rgb,w2=textureGrad(stW,mat2(.8,.6,-.6,.8)*q/14.,mat2(.8,.6,-.6,.8)*dX.xz/14.,mat2(.8,.6,-.6,.8)*dY.xz/14.).rgb;
     float wl=mix(1.,.55+dot(w1,vec3(.33))*2.4,.7*(1.-smoothstep(50.,220.,dist)))*(.5+dot(w2,vec3(.33))*2.8);
@@ -119,6 +122,12 @@ ${KALK}${ALM}`);
     alm=mix(alm,schut*.75,smoothstep(.72,.82,n3.g*.5+n1.r*.5+(g1-.5)*.4)*.4*smoothstep(.97,.90,an.y)); // Steiniges
     vec3 bs=mix(alm,schut,su),kp=vec3(0.);
     if(fr>.003)kp=bu*.9;
+    // Wandfuß an der Straße: dunkle, unregelmäßige Kante aus Schutt und Grasbüscheln
+    float fu=max(1.-smoothstep(.88,.97,fn.y),smoothstep(.1,.45,su+fr))*(1.-smoothstep(.02,.26,vFu+(n3.g-.5)*.22+(n1.g-.5)*.14+(g1-.4)*.16*nearK));
+    if(fu>.003){float sf=dot(stTri(stS,vW,dX,dY,stBlend(fn),2.6),vec3(.33));
+     vec3 fc=mix(vec3(.028,.027,.022),vec3(.27,.245,.19),smoothstep(.07,.45,sf));
+     fc=mix(fc,vec3(.075,.12,.022)*(.55+1.1*g1),smoothstep(.56,.70,n3.r*.55+g1*.4+(sf-.25)*.5)+.45*(1.-smoothstep(.0,.05,vFu)));
+     fels=mix(fels,fc,fu);bs=mix(bs,fc,fu);kp*=1.-fu*.7;}
     float k=smoothstep(.0,.6,vSt);bo=mix(bo,bs,k);fe=mix(fe,fels,k);rw=mix(rw,fr,k);kipp=mix(kipp*1.,mix(kipp*(1.-su*.5),kp,fr),k);}
    diffuseColor.rgb*=mix(mix(bo,fe,rw),sd,sw);
    if(stDa>.5&&(vSt>.004||stHier>.004)){ // Talhang in der Ferne: dunkler Nadelwald in großen Flächen, dazwischen Matten
