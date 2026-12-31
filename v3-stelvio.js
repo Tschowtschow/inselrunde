@@ -31,7 +31,7 @@ const leer=(r,g,b,a=255)=>{const t=new T.DataTexture(new Uint8Array([r,g,b,a]),1
 const U={stDa:{value:0},stHier:{value:0},stK:leer(140,134,122),stKn:leer(128,128,230),stS:leer(130,120,100),stW:leer(100,110,50),stW2:leer(120,115,60)};
 /* Bis alles da ist (und wenn etwas fehlt, auf Dauer) bleibt das alte Bild: stDa schaltet Fels, Ketten und Schneewälle erst dann ein, die alten Teile (vorlaeufig) verschwinden erst dann.
    Nach einem Fehlschlag ein neuer Versuch nach einer Minute */
-let natur=null,baumkit=null,gruppe=null,gemein=null,laedt=null,sperre=0,nachsaeen=null;const alt=[];
+let feinheit=0,natur=null,baumkit=null,gruppe=null,gemein=null,laedt=null,sperre=0,nachsaeen=null;const alt=[];
 const weg=o=>{o.layers.disableAll();o.userData.fuss=null}; // Ebenen statt visible: das schalten andere bei jedem Bild um
 const vorlaeufig=(S,setzen)=>{const n=S.children.length;setzen();for(const o of S.children.slice(n))gruppe?weg(o):alt.push(o)};
 const teile=(S,spots,setzen,neu=t=>ist(t.x,t.z))=>{const a=[],n=[];for(const t of spots)(neu(t)?a:n).push(t);if(n.length)setzen(n);if(a.length&&!gruppe)vorlaeufig(S,()=>setzen(a))};
@@ -346,15 +346,15 @@ const start=o=>{const{S,ground,away,frei,snowy,snowU,GL,Fein,feinU}=o;if(!self.P
      else if(q<w){const c=t.c,lt=t.f[0]==='l',f=t.f==='gras'?[c,c,c]:t.f[0]==='l'?[c*.8,c*.95,c*.72]:t.f==='kraut'?[1,1,1]:[c,c,c];
       if(t.f[0]!=='l'&&q>w*(.6+.4*h2(t.x*8|0,t.z*8|0,7)))continue;if(lt&&q>=[0,0,30,45,55][det])schreibe(sorten.latsche0f,t,f,t.m2);else schreibe(sorten[lt?t.f+'n':t.f],t,f)}}}}
   const von=new Set(),bis=new Set();for(const t of planken.values()){von.add(t.von);bis.add(t.bis)} // wo die Kette beginnt oder endet, taucht die Planke ab (lokal -x beim Anfangsstück)
-  for(const t of planken.values()){if(vergraben(t))continue;const q=Math.hypot(t.x-e.x,t.z-e.z);if(q<[120,180,260,500,600][det]){const f=!bis.has(t.von)?(t.s>0?'plankeA':'plankeE'):!von.has(t.bis)?(t.s>0?'plankeE':'plankeA'):'planke';schreibe(sorten[q<[0,0,25,45,45][det]?f:'plankeF'],t,[1,1,1])}}
-  for(const t of pfosten.values()){if(vergraben(t))continue;const q=Math.hypot(t.x-e.x,t.z-e.z);if(q<400)schreibe(sorten[t.f],t,[1,1,1])}
-  if(bei2.arten)for(const t of dinge){const a=bei2.arten[t.f],q=Math.hypot(t.x-e.x,t.z-e.z);if(q<a.weit*[.4,.5,.7,1,1][det])schreibe(q<a.fern&&det>1?sorten[t.f+'n']:sorten[t.f+'f']||sorten[t.f+'n'],t,[t.c,t.c,t.c])}
+  for(const t of planken.values()){if(vergraben(t))continue;const q=Math.hypot(t.x-e.x,t.z-e.z);if(q<[120,180,260,500,600][det]){const f=det<2?'planke':!bis.has(t.von)?(t.s>0?'plankeA':'plankeE'):!von.has(t.bis)?(t.s>0?'plankeE':'plankeA'):'planke';schreibe(sorten[q<[0,0,25,45,45][det]?f:'plankeF'],t,[1,1,1])}}
+  for(const t of pfosten.values()){if(vergraben(t))continue;const q=Math.hypot(t.x-e.x,t.z-e.z);if(q<400)schreibe(sorten[det<2?'pfostenR':t.f],t,[1,1,1])}
+  if(bei2.arten&&det>1)for(const t of dinge){const a=bei2.arten[t.f],q=Math.hypot(t.x-e.x,t.z-e.z);if(q<a.weit*[.4,.5,.7,1,1][det])schreibe(q<a.fern&&det>1?sorten[t.f+'n']:sorten[t.f+'f']||sorten[t.f+'n'],t,[t.c,t.c,t.c])}
   aktiv=false;for(const n in sorten){const{I,n:c,feld}=sorten[n];I.count=c;I.visible=c>0;if(!c)continue;aktiv=true;for(const[a,z]of[[I.instanceMatrix,16],[I.instanceColor,3],...feld?[[I.geometry.attributes.feld,4]]:[]]){a.clearUpdateRanges();a.addUpdateRange(0,c*z);a.needsUpdate=true}}};
  let dreckig=false,uhr=0;
  api.dbg={sorten,lagen,ground,away,neigung};
  return{tick(e,sprung){const w=anteil(e.x,e.z);U.stHier.value=w;const nah=w>0||anteil(e.x+400,e.z)>0||anteil(e.x-400,e.z)>0||anteil(e.x,e.z+400)>0||anteil(e.x,e.z-400)>0;
    if(!nah){if(aktiv){for(const n in sorten)sorten[n].I.visible=false;aktiv=false;ox=1e9}sprang=false;return}
-   sprang||=sprung;lade();if(!gruppe)return;if(!gebaut)baue();if(!bei2&&w>0)beiwerk().catch(x=>console.warn('Stelvio Beiwerk:',x.message));
+   sprang||=sprung;feinheit=Fein.detail;lade();if(!gruppe)return;if(!gebaut)baue();if(!bei2&&w>0&&Fein.detail>1)beiwerk().catch(x=>console.warn('Stelvio Beiwerk:',x.message));
    if(Fein.detail!==stufe){stufe=Fein.detail;zink.metalness=stufe?.3:0; // ohne Spiegelung wäre Metall dunkel
     lagen[2].Z.clear();arbeit=null} // nur das Gras hängt an der Stufe, Fels und Büsche bleiben stehen
    if(sprang){frisch=true;sprang=false;arbeit=null} // viel Zeit je Bild nur nach einem Sprung, sonst stockt das Fahren
@@ -390,4 +390,4 @@ let schnee_=null;const schnee=basis=>{if(schnee_)return schnee_;const m=basis.cl
   diffuseColor.rgb*=.66+.46*smoothstep(.2,.52,a*.6+b*.4)+.25*(c-.35);
   float dreck=smoothstep(.42,.62,a*.55+c*.45);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.29,.27),dreck*.55);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.20,.19,.175),smoothstep(.7,.92,b+c*.5)*.8);}`)
   .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nif(stDa>.5){vec3 n_=texture2D(stKn,vW.xz/5.7).xyz*2.-1.;normal=normalize(normal+(viewMatrix*vec4(n_.x,0.,n_.y,0.)).xyz*.35);}')};m.customProgramCacheKey=()=>'stschnee';return schnee_=m};
-return api={nah:(NAH,k)=>{if(self.PILOT?.mit('stelvio'))baumkit={NAH,...k}},tanne:(x,z)=>ist(x,z),da:()=>!!gruppe,vorlaeufig,teile,rand:(x,z)=>an('rand')&&ist(x,z),set nachsaeen(f){nachsaeen=f},lande,strasse,himmel,anteil,ist,form,boden,start,planke,pfahl,ohne,schnee}})();
+return api={nah:(NAH,k)=>{if(self.PILOT?.mit('stelvio'))baumkit={NAH,...k}},tanne:(x,z)=>feinheit>1&&ist(x,z),da:()=>!!gruppe,vorlaeufig,teile,rand:(x,z)=>an('rand')&&ist(x,z),set nachsaeen(f){nachsaeen=f},lande,strasse,himmel,anteil,ist,form,boden,start,planke,pfahl,ohne,schnee}})();
