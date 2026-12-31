@@ -169,15 +169,15 @@ const pflanze=({kinds,stones,shade,GX,EXT,CELL,home,k})=>{kit=Object.assign(kit|
  for(let j=0;j<KH;j++)for(let i=0;i<KW;i++){const x=KASTEN[0]+(i+.5)*RASTER_,z=KASTEN[1]+(j+.5)*RASTER_,o=(j*KW+i)*4;karteD[o]=255*klemm((anteil(x,z)-.15)/.7,0,1);karteD[o+3]=255}
  karteT=new T.DataTexture(karteD,KW,KH);karteT.magFilter=karteT.minFilter=T.LinearFilter;karteT.needsUpdate=true;
  /* Moosige Steine, Stümpfe und liegende Stämme */
- const rs=dice(3117),dinge={stein1:[],stein2:[],stein3:[],stein4:[],stumpf:[],stamm:[],wurzel:[],tot:[],haufen:[]},pilze=[];
+ const rs=dice(3117),dinge={stein2:[],stein4:[],stumpf:[],stamm:[],wurzel:[],tot:[],haufen:[]},pilze=[];
  home.forEach(R=>{for(let i=0;i<R.P.length;i+=3){const p=R.P[i],v=R.right[i];if(!weg(p.x,p.z))continue;for(const seite of[-1,1]){if(rs()>.5)continue;const d=6.6+rs()**2*24,x=p.x+v.x*d*seite+(rs()-.5)*5,z=p.z+v.z*d*seite+(rs()-.5)*5,y=ground(x,z);if(!eben(x,z,y)||away(x,z)<6.5||!free(x,z,7)||!steht.frei(x,z,.4))continue;
-   const q=rs();if(q<.78){const n='stein'+(1+(rs()*3|0)),k=.75+rs()*rs()*1.1;dinge[n].push({x,y:y-.12*k,z,r:rs()*6,k});if(rs()<.6)for(let e=0;e<2;e++){const X=x+(rs()-.5)*3.4,Z=z+(rs()-.5)*3.4;if(away(X,Z)>6)dinge['stein'+(1+(rs()*3|0))].push({x:X,y:ground(X,Z)-.08,z:Z,r:rs()*6,k:k*(.25+rs()*.3)})}}
+   const q=rs();if(q<.78){const n=rs()<.5?'stein2':'stein4',k=.75+rs()*rs()*1.1;dinge[n].push({x,y:y-.12*k,z,r:rs()*6,k});if(rs()<.6)for(let e=0;e<2;e++){const X=x+(rs()-.5)*3.4,Z=z+(rs()-.5)*3.4;if(away(X,Z)>6)dinge[rs()<.5?'stein2':'stein4'].push({x:X,y:ground(X,Z)-.08,z:Z,r:rs()*6,k:k*(.25+rs()*.3)})}}
    else if(d>10){const t=q<.9?'stumpf':q<.965?'stamm':'tot',e={x,y:y-.08,z,r:rs()*6,k:.8+rs()*.5};if(t!=='tot'||d>13)dinge[t].push(e);if(t==='stumpf'&&rs()<.6)pilze.push({x:x+.8*e.k,y:ground(x+.8*e.k,z+.2)-.02,z:z+.2,r:rs()*6,k:1.6+rs()})}}}});
  /* Waldsaum: wo dahinter Bäume stehen, bündeln sich Farne, rote Sträucher und Moosfelsen */
  const rw_=dice(2929);home.forEach(R=>{for(const seite of[-1,1]){let naechste=rw_()*10;for(let i=0;i<R.P.length;i++){const s=i*R.STEP;if(s<naechste)continue;naechste=s+9+rw_()*9;const p=R.P[i],v=R.right[i];if(!weg(p.x,p.z))continue;
    const d=8+rw_()*3.5,x=p.x+v.x*d*seite,z=p.z+v.z*d*seite,y=ground(x,z);if(!eben(x,z,y)||away(x,z)<7.4||village(x,z)||deckung(x+v.x*9*seite,z+v.z*9*seite)<.4)continue;
    const k=Math.floor(x/BEET)*9973+Math.floor(z/BEET);SAUM.has(k)||SAUM.set(k,[]);SAUM.get(k).push([x,z,rw_()]);
-   if(rw_()<.3){const X=x+v.x*1.4*seite,Z=z+v.z*1.4*seite,g=.7+rw_()*.6;dinge['stein'+(1+(rw_()*3|0))].push({x:X,y:ground(X,Z)-.15*g,z:Z,r:rw_()*6,k:g})}}}});
+   if(rw_()<.3){const X=x+v.x*1.4*seite,Z=z+v.z*1.4*seite,g=.7+rw_()*.6;dinge[rw_()<.5?'stein2':'stein4'].push({x:X,y:ground(X,Z)-.15*g,z:Z,r:rw_()*6,k:g})}}}});
  const rm=dice(5353);for(const e of eichen)dinge.wurzel.push({x:e.x,y:ground(e.x,e.z)-.1,z:e.z,r:rm()*6,k:.85*e.k});
  /* Laub am Straßenrand: Streifen (HE-024) im Takt entlang der Straße, hier und da ein Haufen */
  RAND.clear();home.forEach(R=>{let naechste=0;for(let i=0;i<R.P.length;i++){const s=i*R.STEP;if(s<naechste)continue;naechste=s+2.9;const p=R.P[i],v=R.right[i];if(!weg(p.x,p.z))continue;for(const seite of[-1,1]){const d=5.32+rm()*.3,x=p.x+v.x*d*seite,z=p.z+v.z*d*seite;
@@ -187,13 +187,13 @@ const pflanze=({kinds,stones,shade,GX,EXT,CELL,home,k})=>{kit=Object.assign(kit|
  STEIN.push(dinge);Object.assign(BEIWERK,beiwerk,{pilz:pilze});return alt};
 const alpha=(map,o)=>new T.MeshLambertMaterial({map,alphaTest:.45,vertexColors:true,...o});
 const lege=()=>{const wald=G.stoff('wald',{vertexColors:true,normal:0,color:new T.Color(.82,.8,.76)}),D=STEIN[0]||{};kit.frost(wald,'top');WALD=wald;
- for(const[n,L]of Object.entries(D)){if(!L.length||n==='haufen')continue;const grob=G.E.formen[n].lod.length>1;kit.place([[G.netz(n,0),wald,grob?G.netz(n,1):null,.12]],L,n!=='wurzel',n.startsWith('stein')||n==='tot'?340:220,200)}
+ for(const[n,L]of Object.entries(D)){if(!L.length||n==='haufen')continue;const grob=G.E.formen[n].lod.length>1;kit.place([[G.netz(n,0),wald,grob?G.netz(n,1):null,.12]],L,n!=='wurzel',n.startsWith('stein')||n==='tot'?340:220,200,n==='wurzel'||n==='tot'?1:0)}
  /* Laubhaufen: Kuppe mit der Bodentextur, loser Rand mit den Blattstreifen */
- if(D.haufen?.length)for(const t of G.form('haufen'))kit.place([[t.g,t.s==='he024_loose'?alpha(G.bild('rand')):new T.MeshLambertMaterial({map:G.bild('bodendicht'),vertexColors:true})]],D.haufen,false,140,200)};
+ if(D.haufen?.length)for(const t of G.form('haufen'))kit.place([[t.g,t.s==='he024_loose'?alpha(G.bild('rand')):new T.MeshLambertMaterial({map:G.bild('bodendicht'),vertexColors:true})]],D.haufen,false,140,200,1)};
 /* Beiwerk (zweite Gruppe): erst nach der Hauptgruppe, fehlt es, läuft alles ohne */
 let WALD;const lege2=async()=>{const g=await ASSETS.hole('herbst2');if(!g)return;try{g.bild('pilz')}catch(e){return}if(!await g.bereit())return;
- for(const n of['holzstapel','hochsitz'])if(BEIWERK[n]?.length)kit.place([[g.netz(n,0),WALD,g.netz(n,1),.12]],BEIWERK[n],true,420,300);
- if(BEIWERK.pilz?.length)kit.place([[g.netz('pilz',0),new T.MeshLambertMaterial({map:g.bild('pilz'),vertexColors:true})]],BEIWERK.pilz,false,70,120)};
+ for(const n of['holzstapel','hochsitz'])if(BEIWERK[n]?.length)kit.place([[g.netz(n,0),WALD,g.netz(n,1),.12]],BEIWERK[n],true,420,300,1);
+ if(BEIWERK.pilz?.length)kit.place([[g.netz('pilz',0),new T.MeshLambertMaterial({map:g.bild('pilz'),vertexColors:true})]],BEIWERK.pilz,false,70,120,2)};
 
 /* ================= Boden: Laubdecke und Moosgrün ================= */
 const einfarbig=(r,g,b)=>{const t=new T.DataTexture(new Uint8Array([r,g,b,255]),1,1);t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;return{value:t}};
@@ -219,16 +219,16 @@ const flurBau=()=>{const{S,clock,wehen,GL}=kit;
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setAttribute('wind',new T.Float32BufferAttribute(w,1));g.setIndex(ix);return g};
  /* Fertige Form aus den Assets (Farn, Strauch): nur die Blätter, Wind wächst mit der Höhe */
  const fertig=(name,stoff)=>{const g=(G.form(name).find(t=>t.s===stoff)||G.form(name)[0]).g.clone();g.computeBoundingBox();const P=g.attributes.position,H=g.boundingBox.max.y||1;g.setAttribute('wind',new T.Float32BufferAttribute(Array.from({length:P.count},(_,i)=>klemm(P.getY(i)/H,0,1)*.6),1));return g};
- const netz_=(art,g,map,cap)=>{const feld=new T.InstancedBufferAttribute(new Float32Array(cap*4),4),ganz=art==='farnG'||art==='farnH'||art==='strR'||art==='strA',flach=art==='laub'||art==='rand';g.setAttribute('feld',feld);
+ const netz_=(art,g,map,cap)=>{const feld=new T.InstancedBufferAttribute(new Float32Array(cap*4),4),ganz=art==='farn'||art==='strauch',flach=art==='laub'||art==='rand';g.setAttribute('feld',feld);
   const m=new T.MeshLambertMaterial({map,alphaTest:art==='laub'?.45:.36,side:ganz?T.FrontSide:T.DoubleSide,vertexColors:ganz});
   if(flach){m.polygonOffset=true;m.polygonOffsetFactor=-1;m.polygonOffsetUnits=art==='rand'?-6:-8}
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,{t:clock,wehen});s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 feld;attribute float wind;varying vec2 vLok;\n'+GL.wind).replace('#include <uv_vertex>','#include <uv_vertex>\nvMapUv=feld.xy+uv*feld.zw;vLok=uv-.5;').replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\n{vec2 o=instanceMatrix[3].xz;transformed.xz+=wind*wehen*(.04+.1*boe(o))*vec2(sin(t*2.1+o.x*1.7),cos(t*1.8+o.y*1.3));}\n#endif');
     s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vLok;').replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;').replace('#include <alphatest_fragment>',art==='laub'?'if(length(vLok)>.36+.14*sin(atan(vLok.y,vLok.x)*5.+vMapUv.x*90.))discard;\n#include <alphatest_fragment>':'{vec2 px=vMapUv*vec2(textureSize(map,0));float st=max(0.,.5*log2(max(dot(dFdx(px),dFdx(px)),dot(dFdy(px),dFdy(px)))));diffuseColor.a*=1.+st*.3;}\n#include <alphatest_fragment>')};m.customProgramCacheKey=()=>'herbstflur '+(art==='laub'?art:ganz?'form':'karte');
   const I=new T.InstancedMesh(g,m,cap);I.setColorAt(0,new T.Color(1,1,1));I.frustumCulled=false;I.count=0;I.visible=false;I.receiveShadow=true;S.add(kit.ruht(I));I.feld=feld;return I};
  return{gras:netz_('gras',form('gras'),GG.bild('gras'),11000),kraut:netz_('kraut',form('kraut'),GG.bild('kraut'),1800),laub:netz_('laub',form('laub'),G.bild('laub'),3000),rand:netz_('rand',form('rand'),G.bild('rand'),260),heide:netz_('heide',form('kraut'),G.bild('heide'),500),
-  farnG:netz_('farnG',fertig('farnG','he020_fronds'),G.bild('farn'),150),farnH:netz_('farnH',fertig('farnH','he020_fronds'),G.bild('farn'),120),strR:netz_('strR',fertig('strauchR','he021_leaves'),G.bild('strauch'),60),strA:netz_('strA',fertig('strauchA','he021_leaves'),G.bild('strauch'),50),beete:new Map(),ort:null}};
+  farn:netz_('farn',fertig('farnG','he020_fronds'),G.bild('farn'),220),strauch:netz_('strauch',fertig('strauchR','he021_leaves'),G.bild('strauch'),90),beete:new Map(),ort:null}};
 const BEET=24;
-const saeen=(i,j)=>{const{ground,away,free,wet,noise,snowy,tilled,plot,paved}=kit,r=dice(i*7349+j*9967+5),L={gras:[],kraut:[],laub:[],rand:[],heide:[],farnG:[],farnH:[],strR:[],strA:[]};if(!weg((i+.5)*BEET,(j+.5)*BEET)&&!weg(i*BEET,j*BEET)&&!weg((i+1)*BEET,(j+1)*BEET))return L;
+const saeen=(i,j)=>{const{ground,away,free,wet,noise,snowy,tilled,plot,paved}=kit,r=dice(i*7349+j*9967+5),L={gras:[],kraut:[],laub:[],rand:[],heide:[],farn:[],strauch:[]};if(!weg((i+.5)*BEET,(j+.5)*BEET)&&!weg(i*BEET,j*BEET)&&!weg((i+1)*BEET,(j+1)*BEET))return L;
  const GK=GG.karten('gras'),KK=GG.karten('kraut'),von=n=>GK.filter(k=>k.name.startsWith(n)),trocken=von('dry'),frisch=von('lush'),heide=G.karten('heide').slice(2),kurz=KK.filter(k=>/grass/.test(k.name)),blatt=G.karten('laub');
  const nimm=(liste,x,y,z,k,h,w,c,teil)=>{let[l,o,re,u]=k.uv;if(teil){const a=re-l,b=u-o;l+=a*teil[0];re=l+a*.6;o+=b*teil[1];u=o+b*.3}liste.push({x,y,z,r:r()*6.283,w,h,uv:[l,o,re-l,u-o],c})},form=(liste,x,z,k,c,sink=.06)=>liste.push({x,y:ground(x,z)-sink,z,r:r()*6.283,w:k,h:k*(.85+r()*.3),uv:[0,0,1,1],c});
  const d0=away((i+.5)*BEET,(j+.5)*BEET),stufe=d0<34?.66:1.4;
@@ -241,13 +241,13 @@ const saeen=(i,j)=>{const{ground,away,free,wet,noise,snowy,tilled,plot,paved}=ki
    if(saum&&stufe<1){const X=x+(r()-.5)*.8,Z=z+(r()-.5)*.8;if(away(X,Z)>4.9)nimm(L.gras,X,ground(X,Z)-.05,Z,GL_[r()*4|0]||trocken[0],h*.75,h*2.6,tt)}}
   const f=noise(x/11+9,z/11)*.7+noise(x/4,z/4+3)*.3;
   /* Farn und rote Sträucher als räumliche Formen (HE-020, HE-021), Heidekraut als Karten (HE-025, ohne die violetten) */
-  if(d>6.6&&f>.48&&schatten>.2&&r()<.05+.14*schatten){const t=1.5+r()*.5,braun=noise(x/17,z/17)>.55;form(braun?L.farnH:L.farnG,x,z,.6+r()*.35,braun?[t,t*.95,t*.8]:[t,t*1.12,t*.8],.02)}
-  else if(d>8&&f<.36&&r()<.016){const t=1.1+r()*.35;form(r()<.6?L.strR:L.strA,x,z,.48+r()*.25,[t,t,t],.04)}
+  if(d>6.6&&f>.48&&schatten>.2&&r()<.05+.14*schatten){const t=1.5+r()*.5,braun=noise(x/17,z/17)>.55;form(L.farn,x,z,.6+r()*.35,braun?[t*1.35,t*.85,t*.55]:[t,t*1.12,t*.8],.02)}
+  else if(d>8&&f<.36&&r()<.016){const t=1.1+r()*.35;form(L.strauch,x,z,.48+r()*.25,r()<.6?[t,t,t]:[t*1.1,t*1.5,t*.8],.04)}
   else if(d>6&&f>.34&&f<.5&&schatten<.5&&r()<.03){const h=.32+r()*.25,t=.9+r()*.3;nimm(L.heide,x,y-.04,z,heide[r()*heide.length|0],h,h*1.4,[t,t,t*.85])}
   /* Laub: am Bankett dicht, unter Bäumen in Flecken */
   const lb=d<6.4?.1+.9*smoothstep_(noise(x/6,z/6),.4,.62):schatten*.85*smoothstep_(noise(x/3.5+5,z/3.5),.45,.66)+.01;for(let n=0;n<(d<6.4?2:2);n++){if(r()>lb)continue;const X=x+(r()-.5)*1.6,Z=z+(r()-.5)*1.6;if(away(X,Z)<4.85)continue;const gr=.28+r()*.34,hy=ground(X,Z)+.035+r()*.03,t=.5+r()*.45;nimm(L.laub,X,hy,Z,blatt[[0,0,3,5,6,6,7][r()*7|0]],1,gr,[t,t*1.02,t*.75],[.2,.15+r()*.4])}}
 for(const[x,z,q]of SAUM.get(i*9973+j)||[]){const braun=q>.55;for(let n=0;n<6;n++){const busch=n>3&&q<.7,w=r()*6.283,a=Math.sqrt(r())*(busch?2.4:1.8),X=x+Math.cos(w)*a,Z=z+Math.sin(w)*a;if(away(X,Z)<6.6)continue;const t=1.45+r()*.5;
-   if(busch)form(q<.45?L.strR:L.strA,X,Z,.5+r()*.25,[t*.85,t*.85,t*.85],.05);else form(braun?L.farnH:L.farnG,X,Z,.65+r()*.35,braun?[t,t*.95,t*.8]:[t,t*1.12,t*.8],.02)}}
+   if(busch)form(L.strauch,X,Z,.5+r()*.25,q<.45?[t*.85,t*.85,t*.85]:[t,t*1.3,t*.7],.05);else form(L.farn,X,Z,.65+r()*.35,braun?[t*1.35,t*.85,t*.55]:[t,t*1.12,t*.8],.02)}}
  /* Laubstreifen am Rand: dichte Seite zur Straße, der Neigung des Bodens angelegt */
  for(const[x,z,a,q,py]of RAND.get(i*9973+j)||[]){const c=Math.cos(a),s=Math.sin(a),h=Math.max(ground(x,z),Math.min(py,ground(x,z)+.25)),t=1.05+q*.4;L.rand.push({x,y:h+.05,z,r:a,w:3.1,h:.95,uv:[0,(q*97|0)%4*.25+.004,1,.242],c:[t,t,t*.9],sx:(ground(x+c*1.5,z-s*1.5)-ground(x-c*1.5,z+s*1.5))/3,sz:(ground(x+s*.45,z+c*.45)-ground(x-s*.45,z-c*.45))/.9})}
  return L};
@@ -264,8 +264,9 @@ const W=WEIT[kit.stufe()]||0;if(!flur){if(!W)return;flur=flurBau()}
  /* Bis zu 11 000 Matrizen neu nur, wenn sich sichtbar etwas geändert hat: Beete, Stufe, 3,5 m Weg oder etwa 15 Grad Drehung */
  const z=flur.ort;if(!sprung&&!gesaet&&z&&z.W===W&&Math.hypot(e.x-z.x,e.z-z.z)<3.5&&vx*z.vx+vz*z.vz>.966)return;flur.ort={x:e.x,z:e.z,vx,vz,W};
  const O=new T.Object3D(),c=new T.Color(),nahe=[...flur.beete.values()].map(b=>[abst(b.i,b.j),b]).filter(q=>q[0]<W).sort((a,b)=>a[0]-b[0]);
- for(const art of['gras','kraut','laub','rand','heide','farnG','farnH','strR','strA']){const I=flur[art],flach=art==='laub'||art==='rand',weit=art==='gras'||art==='kraut'?W:flach?Math.min(W,42):Math.min(W,art.startsWith('str')?60:44),cap=I.instanceMatrix.count;let n=0;
-  for(const[,b]of nahe)for(const t of b.L[art]){const dx=t.x-e.x,dz=t.z-e.z,q=Math.hypot(dx,dz);if(n>=cap||q>weit||dx*vx+dz*vz<-8)continue;const aus=1-smoothstep_(q,weit*.78,weit);
+ const sparsam=!kit.stufe(); /* Stufe 0 ohne die neuen Schichten: keine zusätzlichen Zeichenaufrufe */
+ for(const art of['gras','kraut','laub','rand','heide','farn','strauch']){const I=flur[art],flach=art==='laub'||art==='rand',weit=art==='gras'||art==='kraut'?W:flach?Math.min(W,42):Math.min(W,art==='strauch'?60:44),cap=I.instanceMatrix.count;let n=0;
+  for(const[,b]of nahe)for(const t of b.L[art]){const dx=t.x-e.x,dz=t.z-e.z,q=Math.hypot(dx,dz);if(n>=cap||q>weit||dx*vx+dz*vz<-8||sparsam&&art!=='gras'&&art!=='kraut'&&art!=='laub')continue;const aus=1-smoothstep_(q,weit*.78,weit);
    O.position.set(t.x,t.y,t.z);O.rotation.set(0,t.r,0);art==='laub'?O.scale.set(t.w*aus,1,t.w*.8*aus):art==='rand'?O.scale.set(t.w*aus,1,t.h*aus):O.scale.set(t.w,t.h*aus,t.w);O.updateMatrix();if(art==='rand'){O.matrix.elements[1]=t.sx*t.w*aus;O.matrix.elements[9]=t.sz*t.h*aus}I.setMatrixAt(n,O.matrix);I.setColorAt(n,c.setRGB(...t.c));I.feld.array.set(t.uv,n*4);n++}
   I.count=n;I.visible=n>0;if(n)for(const b of[I.instanceMatrix,I.instanceColor,I.feld]){b.clearUpdateRanges();b.addUpdateRange(0,n*b.itemSize);b.needsUpdate=true}}};
 
