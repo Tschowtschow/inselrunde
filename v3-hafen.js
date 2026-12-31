@@ -186,7 +186,7 @@ const bau=function*(G,Gem){const{T,S,lots,quarter,square,off,on,at,dirAt,mouth,g
  const holzAll=netz();
  yield;
  /* ---------- Häuser: ein breites Grundstück wird zu zwei schmalen Häusern mit eigener Farbe, Höhe, Fensterteilung und Dach ---------- */
- const WAND=['#e8d9b4','#dfb28c','#d2a598','#e2cd9d','#d6c09a','#e5d7ba','#dbb796','#b87b63'], // Creme, Apricot, Altrosa; das letzte, ein Ziegelrot, nur vereinzelt
+ const WAND=['#ecdcb2','#da9268','#d9969a','#e3bb68','#d8ba8c','#ebdcbc','#e2a577','#b96a50'], // Creme, Terrakotta, Rosé, Ocker; das letzte, ein Ziegelrot, nur vereinzelt
  koerper=[],zellen=new Map(),zelle=(x,z)=>{const k=0;let c=zellen.get(k);if(!c)zellen.set(k,c={dach:netz(),giebel:netz(),deko:netz()});return c};
  const reihe={};for(const l of lots)(reihe[l.street]??=[]).push(l);
  const haeuser=[];
@@ -240,8 +240,8 @@ const bau=function*(G,Gem){const{T,S,lots,quarter,square,off,on,at,dirAt,mouth,g
   if(l.lebt){const n=Math.max(1,Math.round((w-.3)/2.9)),eb=(w-.3)/n,sx=Math.min(1.12,eb/3),bogig=(ni++)%5<3,laden=['ladenB','ladenC','ladenU'][(i+c)%3],
      farbe=['creme','blau','creme','creme','blau','rot','creme','gruen'][(ni*3+c)%8],tuchAn=l.cafe||R()<.6;l.bogig=bogig;l.tuch=tuchAn;l.nb=n;l.eb=eb;
    for(let j=0;j<n;j++){const x=(j-(n-1)/2)*eb;
-    S_(bogig?'bogen':laden,x,.04,bogig?.02:.05,sx,bogig?1.04:1.08,1);
-    if(tuchAn){const q=P(x,2.68,bogig?.6:.28),k=Math.min(1.02,eb/3.02),tz=l.cafe?1.15:.85;stell(bkH,'markise_'+farbe,q[0],q[1],q[2],l.a,k,1,tz);}
+    S_(bogig?'bogen':laden,x,.04,bogig?.02:.05,sx,bogig?1.04:tuchAn?.9:1.08,1); // unter der Markise niedriger, sonst ragt das Holz durchs Tuch
+    if(tuchAn){const q=P(x,2.68,bogig?.6:.28),k=Math.min(1.02,eb/3.02),tz=l.cafe?.45:.85; /* vor den Lokalen stehen Schirme: kurz, damit sich die Tücher nicht durchdringen */stell(bkH,'markise_'+farbe,q[0],q[1],q[2],l.a,k,1,tz);}
     else if(j===0&&!bogig){const p=P(x-eb/2+.02,2.5,.02);stell(bkH,'wandlampe',p[0],p[1],p[2],l.a)}}
    for(const q of[-1,1])if(R()<.45){const p=P(q*(w/2-.3),.1,.9);topf(p[0],p[1],p[2],.8+R()*.25)}}
   else{const n=Math.max(2,Math.floor((w-.3)/2.3)),eb=(w-.4)/n,tj=R()*n|0;for(let j=0;j<n;j++){const x=(j-(n-1)/2)*eb;
@@ -258,9 +258,8 @@ const bau=function*(G,Gem){const{T,S,lots,quarter,square,off,on,at,dirAt,mouth,g
  yield;
  /* ================= Bordstein, Deckplatten, Poller ================= */
  const c0=quarter[0],imViertel=(r,c,i)=>{let d=i*r.STEP;if(r.closed&&d>r.LEN/2)d-=r.LEN;return d>=c.a&&d<=c.b?d:null};
- /* Rinne als Band, der Bordstein selbst aus Steinen (HA-016) */
- for(const c of quarter)for(const s of[-1,1]){const rows=[[3.975,.018,-.1],[4.08,.018,-.06],[4.085,-.02,0],[4.1,.02,.1]].map(([a,y,u])=>[s*a,y,u]);K.strip(s>0?rows:rows.reverse(),M.kante,2,{keep:i=>{const d=imViertel(c.r,c,i);return d!==null&&!mouth(c.r,d,s,21.5)},max:700,sink:0},c.r);
-  for(let d=c.a+.75;d<c.b;d+=1.5){if(mouth(c.r,d,s,21.5))continue;const p=off(c.r,d-.75,s*4.24),q=off(c.r,d+.75,s*4.24),dx=q.x-p.x,dz=q.z-p.z,L=Math.hypot(dx,dz);O.position.set((p.x+q.x)/2,(p.y+q.y)/2+.01,(p.z+q.z)/2);O.rotation.set(0,Math.atan2(-dz,dx),Math.atan2(q.y-p.y,L),'YZX');O.scale.set(L/1.5,1.22,1.15);O.updateMatrix();bkB.add(teile(G,'bord'),O.matrix,null);O.rotation.order='XYZ'}}
+ /* Rinne und heller Bordstein mit Fugen als ein Band */
+ for(const c of quarter)for(const s of[-1,1]){const rows=[[3.975,.018,-.1],[4.08,.018,-.06],[4.085,-.02,0],[4.1,.17,.2],[4.13,.175,.22],[4.46,.175,.33],[4.485,.11,.36]].map(([a,y,u])=>[s*a,y,u]);K.strip(s>0?rows:rows.reverse(),M.kante,2,{keep:i=>{const d=imViertel(c.r,c,i);return d!==null&&!mouth(c.r,d,s,21.5)},max:700,sink:0},c.r);}
  {const rows=[[12.34,.82,0],[12.34,.99,.2],[13.14,.99,.6],[13.14,.82,.8]];K.strip(rows,M.deck,2,{keep:i=>imViertel(c0.r,c0,i)!==null,max:1200,sink:0,shadow:true},c0.r)}
  yield;
  /* ================= Kai: Absatz unter der Promenade, darunter die Mauer ins Wasser (HA-023) ================= */
@@ -292,13 +291,19 @@ const bau=function*(G,Gem){const{T,S,lots,quarter,square,off,on,at,dirAt,mouth,g
   for(let d=c.a+7;d<c.b-6;d+=9.2,n++){if(mouth(r,d,1,22))continue;
    const h=(n*137%101)/101,k=.84+h*.34,dd=d+((n*59%11)/11-.5)*1.8;
    palmeSetzen(O2(dd,10.8+(n*31%7)*.07),k,.88+((n*83%13)/13)*.26);
+   /* vorn in lockerer Folge Bank oder Blumenkübel, die Gehmitte bleibt frei */
+   {const v=d+2.2+(n*47%5)*.5,q=O2(v,6.3),art=n*5%7;if(!mouth(r,v,1,22)&&!beiLampe(q,2.4)){
+     if(art<3){stell(bkM,'bank',q.x,q.y+.12,q.z,laengs(v),1.1,1.1,1.1);const f=O2(v+1.6,6.2);topf(f.x,f.y+.12,f.z,1.05)}
+     else if(art<6)for(const[dd_,oo,kk_]of[[0,6.2,1.3],[.85,6.55,.9],[-.7,6.45,.75]].slice(0,art-2)){const f=O2(v+dd_,oo);topf(f.x,f.y+.12,f.z,kk_)}}}
    const g=n%4,m=d+4.6;if(mouth(r,m,1,22))continue;
    if(g===0)sitz(m,11.55,true);else if(g===2){beetG(m,11.4,1.05);if(n%8===2)for(const v of[-2.2,1.4]){const q=O2(m+v,7.6);sitzgruppe(q.x,q.y+.12,q.z,laengs(m),true)}}}
   for(const q of lampen){let best=null,e=1e9;for(let d=c.a+10;d<c.b-10;d+=2){const p=O2(d,5.5),x=Math.hypot(p.x-q.x,p.z-q.z);if(x<e){e=x;best=d}}
    if(e>2.5||mouth(r,best,1,22))continue;const p=O2(best+.8,5.4);topf(p.x,p.y+.12,p.z,1.05)}}
  /* Marktplatz: Bauminseln, Beete, Bänke und Schirme im Raster mit Versatz, frei bleiben Brunnen und Stände */
+ /* Das Dreirad braucht Platz: die erste Stelle am Rand ohne Schirm, Tisch oder Insel, das Raster lässt sie frei */
+ const dreiradOrt=(()=>{const Q=square,belegt=[...K.shades,...K.tables,...inseln,...cafes];for(let v=8.5;v<Q.deep-6;v+=2.5)for(const u of[-Q.half+3,Q.half-3,-Q.half+7,Q.half-7]){const p=Q.at(u,v);if(Math.hypot(u,v-34)>10&&!(Math.abs(u)>Q.half-5&&v<12&&u>0)&&![[-15,19],[-15,51],[15,19],[15,51],[-15,26],[15,44],[-15,35],[-15,41],[15,31],[Q.half-7,30]].some(([a,b])=>Math.hypot(u-a,v-b)<4)&&!belegt.some(q=>Math.hypot(q.x-p.x,q.z-p.z)<3.6))return[u,v]}return null})();
  {const Q=square,y=Q.y+.1;let n=0;for(let v=8;v<Q.deep-3;v+=8.6)for(let u=-Q.half+4+((n++)%2)*3.5;u<=Q.half-4;u+=8.4){const uu=u+(R()-.5)*1.6,vv=v+(R()-.5)*1.5;
-   if(Math.hypot(uu,vv-34)<8||[[-15,19],[-15,51],[15,19],[15,51],[-15,26],[15,44],[-15,35],[-15,41],[15,31],[Q.half-7,30]].some(([a,b])=>Math.hypot(uu-a,vv-b)<3.6))continue;const p=Q.at(uu,vv),k=R();
+   if(Math.hypot(uu,vv-34)<8||[[-15,19],[-15,51],[15,19],[15,51],[-15,26],[15,44],[-15,35],[-15,41],[15,31],[Q.half-7,30]].some(([a,b])=>Math.hypot(uu-a,vv-b)<3.6)||dreiradOrt&&Math.hypot(uu-dreiradOrt[0],vv-dreiradOrt[1])<3.8)continue;const p=Q.at(uu,vv),k=R();
    if(k<.36)insel(p.x,y,p.z,1.25+R()*.3);else if(k<.52)hochbeet(p.x,y,p.z,Q.a+(R()<.5?0:Math.PI/2),1.1);else if(k<.8){sitzgruppe(p.x,y,p.z,R()*6);stell(bkM,'tisch2',p.x+2.1,y,p.z+1.2,R()*6)}else if(k<.9)stell(bkM,'bank',p.x,y,p.z,Q.a+(R()<.5?0:Math.PI),1.1,1.1,1.1);else{topf(p.x,y,p.z,1.2);topf(p.x+.9,y,p.z+.3,.9)}}}
  yield;
  /* Was die alte Stadt an diesen Stellen hatte */
@@ -327,9 +332,13 @@ const bau=function*(G,Gem){const{T,S,lots,quarter,square,off,on,at,dirAt,mouth,g
   /* Höhenzug */
   const hz=wuerfel(8),pts=[];for(let d=c0.a+60;d<=c0.b+400;d+=36){const e=Math.min(d,c0.b),t=on(r,()=>dirAt(e,new T.Vector3())),p=off(r,e,330),ex=d-e,q={x:p.x+t.x*ex,z:p.z+t.z*ex},nx=-t.z,nz=t.x,k=Math.min(1,(d-c0.a-60)/150,(c0.b+400-d)/150),H=(16+22*hz()+9*Math.sin(d*.011))*k;
    pts.push([[-70,0],[-30,.45],[10,1],[75,.55],[150,0]].map(([o,f],i)=>{const x=q.x+nx*(o+(hz()-.5)*22),z=q.z+nz*(o+(hz()-.5)*22),g=ground(x,z);return{p:[x,Math.max(g,0)-1.5+H*f*(i===2?1:.85+hz()*.3),z],ok:fr(x,z),f}}))}
-  const farbe=['#59767a','#678488','#78929a','#617d80'];
-  for(let i=0;i<pts.length-1;i++)for(let j=0;j<4;j++){const A=pts[i][j],B=pts[i+1][j],C=pts[i+1][j+1],D=pts[i][j+1];if(!(A.ok&&B.ok&&C.ok&&D.ok))continue;flaeche(h,[A.p,B.p,C.p,D.p],[[0,0],[1,0],[1,1],[0,1]],farbe[(i*3+j)%4]);
-    for(let k=0;k<6;k++){const u=hz(),v=hz(),p=[0,1,2].map(m=>(A.p[m]*(1-u)+B.p[m]*u)*(1-v)+(D.p[m]*(1-u)+C.p[m]*u)*v);lege(hainBlau,p[0],p[1]-1,p[2],hz()*6,1.3+hz()*1.3)}}}
+  const farbe=['#59767a','#678488','#78929a','#617d80'],zug=netz();
+  for(let i=0;i<pts.length-1;i++)for(let j=0;j<4;j++){const A=pts[i][j],B=pts[i+1][j],C=pts[i+1][j+1],D=pts[i][j+1];if(!(A.ok&&B.ok&&C.ok&&D.ok))continue;
+    /* beide Seiten mit der Normalen nach oben: wo ein Stück des Hangs fehlt, stünde sonst die Rückseite als fast schwarzes Dreieck darin */
+    const u_=[0,1,2].map(m=>C.p[m]-A.p[m]),v_=[0,1,2].map(m=>D.p[m]-B.p[m]),nx=u_[1]*v_[2]-u_[2]*v_[1],ny=u_[2]*v_[0]-u_[0]*v_[2],nz=u_[0]*v_[1]-u_[1]*v_[0],l_=Math.hypot(nx,ny,nz)*(ny<0?-1:1)||1,nrm=()=>[nx/l_,ny/l_,nz/l_],uv=[[0,0],[1,0],[1,1],[0,1]];
+    flaeche(zug,[A.p,B.p,C.p,D.p],uv,farbe[(i*3+j)%4],nrm);flaeche(zug,[D.p,C.p,B.p,A.p],uv,farbe[(i*3+j)%4],nrm);
+    for(let k=0;k<6;k++){const u=hz(),v=hz(),p=[0,1,2].map(m=>(A.p[m]*(1-u)+B.p[m]*u)*(1-v)+(D.p[m]*(1-u)+C.p[m]*u)*v);lege(hainBlau,p[0],p[1]-1,p[2],hz()*6,1.3+hz()*1.3)}}
+  const zugStoff=M.holz.clone();zugStoff.side=T.FrontSide;zugStoff.name='zug';fest(zug,zugStoff,false,2600)}
  yield;
  /* alles Holzfarbene (Dachkanten, Höhenzug) ist ein Netz */
  for(const z of zellen.values())for(const k of['p','n','u','c'])for(const v of z.deko[k])holzAll[k].push(v);
@@ -339,9 +348,9 @@ const bau=function*(G,Gem){const{T,S,lots,quarter,square,off,on,at,dirAt,mouth,g
  yield;
  for(const b of[bkH,bkF,bkU]){b.fertig();yield}
  baueScharen();
- P_={haeuser,inseln,cafes,palmOrte,M,kaiAb,kaiO,waehle,ufer:ufer_}};
+ P_={haeuser,inseln,cafes,palmOrte,M,kaiAb,kaiO,waehle,dreiradOrt,ufer:ufer_}};
 /* ================= Zweiter Teil (hafen2): Bäume, Blumen, Beiwerk, Boote, Mole. Lädt erst, wenn die Stadt steht ================= */
-const bau2=function*(G2,G,Gem){const{T,off,on,dirAt,mouth,quarter,square,ground}=K,R=wuerfel(52911),{haeuser,inseln,cafes,palmOrte,M,kaiAb,kaiO,waehle}=P_;neuT={};
+const bau2=function*(G2,G,Gem){const{T,off,on,dirAt,mouth,quarter,square,ground}=K,R=wuerfel(52911),{haeuser,inseln,cafes,palmOrte,M,kaiAb,kaiO,waehle,dreiradOrt}=P_;neuT={};
  const vc={vertexColors:true},st=(n,o={})=>Object.assign(G2.stoff(n,{...vc,...o}),{name:n});
  const N={oliv:st('olivrinde'),plat:st('platrinde'),platlaub:st('platlaub',{alphaTest:.45}),zyp:st('zypresse',{alphaTest:.4,color:0xc8d8c0}),agave:st('agave'),boot:st('boot'),zeug:st('hafenzeug',{alphaTest:.45}),markt:st('markt',{alphaTest:.45}),brunnen:st('brunnen'),
   auto:st('fahrzeug'),tier:st('tiere'),steg:st('steg'),fels:st('fels'),turm:st('turm'),kletter:st('kletter',{alphaTest:.45}),decal:st('decal',{alphaTest:.45,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6})};
@@ -376,8 +385,10 @@ const bau2=function*(G2,G,Gem){const{T,off,on,dirAt,mouth,quarter,square,ground}
   if(l.balkon){const[x,y,bw]=l.balkon;for(const q of bw>2.1?[-1,1]:[1])at_(bkB,kasten_,x+q*bw*.24,y+.84,.9,.8)}
   if(i%3===0)for(const[x,y,sx]of l.sims)if(R()<.6)at_(bkB,kasten_,x,y-.2,.12,sx*.95,.9,.8);
   /* Bougainvillea: an jedem fünften Haus die Wand hoch, an manchen Bögen darüber */
-  if(i-letzt_>=(l.lebt?3:5)){letzt_=i;const m=nb++%2?-1:1;
-   if(l.lebt&&l.bogig&&nb%3===0){const p=P((0-(l.nb-1)/2)*l.eb,.02,.62);bkP.add(bougi('bougiBogen'),lage(p[0],p[1],p[2],l.a,.9,.92,.8),null)}
+  const frei=x=>{const p=P(x,0,.3);return!inseln.some(q=>Math.hypot(q.x-p[0],q.z-p[2])<6.5)}; // auch im Blick getrennt von den Olivenkronen (Inseln stehen rund 4 m vor der Wand)
+  const seite=nb%2?-1:1,m=frei(seite*(w/2-.55))?seite:frei(-seite*(w/2-.55))?-seite:0;
+  if(i-letzt_>=(l.lebt?3:5)&&m){letzt_=i;nb++;
+   if(l.lebt&&l.bogig&&nb%3===0&&frei((0-(l.nb-1)/2)*l.eb)){const p=P((0-(l.nb-1)/2)*l.eb,.02,.62);bkP.add(bougi('bougiBogen'),lage(p[0],p[1],p[2],l.a,.9,.92,.8),null)}
    else{const p=P(m*(w/2-.55),.02,.1);bkP.add(bougi('bougiWand'),lage(p[0],p[1],p[2],l.a,m*.95,Math.min(1.25,(h-.5)/4.9),.85),null)}}
   else if(!l.lebt&&i%7===2&&kk.length){const k=kk[(i>>1)%Math.min(3,kk.length)],[u0,v0,u1,v1]=k.uv,x=(i%2?1:-1)*(w/2-.55),hh=Math.min(h-.7,3.6+R()*2),bb=.95;let b=kletterB.get(0);if(!b)kletterB.set(0,b=netz());
    karte(b,[P(x-bb/2,.05,.1),P(x+bb/2,.05,.1),P(x+bb/2,hh,.1),P(x-bb/2,hh,.1)],[[u0,v1],[u1,v1],[u1,v0],[u0,v0]],[F.s,0,F.c])}
@@ -388,8 +399,8 @@ const bau2=function*(G2,G,Gem){const{T,off,on,dirAt,mouth,quarter,square,ground}
   if(!l.lebt&&i%4===1)for(const q of[-1,1])for(let f=0;f*3.18<h-3.3;f++)at_(bkH,'quader',q*(w/2),.55+f*3.18,.0,q,1,1);
   if(l.tuerX!==undefined&&i%2)at_(bkB,'hausnr',l.tuerX+.78,1.75,.02);
   if(l.open?.[1]&&i%2)at_(bkB,'luefter',w/2,1.2,-t*.5,1,1,1,Math.PI/2);
-  /* Lichterkette unter dem Gesims der Lokale */
-  if(l.cafe&&l.lebt){const name=w>7?'lichter10':'lichter6',voll=w>7?10:6;at_(bkH,name,0,l.tuch?2.74:3.45,l.tuch?(l.bogig?.6:.28)+1.74:.3,(w-.5)/voll,.7,1)}
+  /* Lichterkette flach an der Fassade über der Markise, nicht frei vor den Schirmen */
+  if(l.cafe&&l.lebt){const name=w>7?'lichter10':'lichter6',voll=w>7?10:6;at_(bkH,name,0,3.86,.16,(w-.5)/voll,.3,1)}
   /* Zitrus und Töpfe am Eingang, Rad oder Roller an der Wand */
   if(l.lebt&&i%5===1)at_(bkM,i%2?'zitrone':'orange',-w/2+.5,.1,1.15,.82);
   if(!l.lebt&&i%5===3){const x=(l.tuerX||0)>0?-w*.27:w*.27;at_(bkM,i%2?'rad':'roller',x,.12,.62,1,1,1,Math.PI/2)}
@@ -404,7 +415,7 @@ const bau2=function*(G2,G,Gem){const{T,off,on,dirAt,mouth,quarter,square,ground}
   /* in der Mitte steht schon der Brunnen der Stadt: HA-054 als zweiter am Rand, Wasser dazu */
   an_('brunnen',Q.half-7,30,0,.8);{const p=Q.at(Q.half-7,30),w=new T.Mesh(new T.CircleGeometry(1.35,28).rotateX(-Math.PI/2),K.std(0x5fa9b8,{roughness:.1}));w.name='h:wasser';w.position.set(p.x,y+.36,p.z);K.S.add(w);K.watch(w,p.x,p.z,2,200)}
   an_('standB',-15,35,Math.PI/2,1);an_('standO',-15,41,Math.PI/2,1);an_('standO',15,31,-Math.PI/2,1);
-  an_('radstand',Math.min(16,Q.half-3),9,0);an_('rad',Math.min(16,Q.half-3)-.45,9,0);an_('rad',Math.min(16,Q.half-3)+.45,9,.06);an_('zapf',-6,27,0);an_('dreirad',-Q.half+3,8.5,Math.PI/2+.2);an_('roller',11,11,1.2);an_('eimer',5.5,29,0,1,bkB);an_('eimer',-5.5,40,0,1,bkB);an_('katzeS',Q.half-5.2,29.2,2.2,1,bkB);an_('moewe',Q.half-8.6,30.6,.5,1,bkB);
+  an_('radstand',Math.min(16,Q.half-3),9,0);an_('rad',Math.min(16,Q.half-3)-.45,9,0);an_('rad',Math.min(16,Q.half-3)+.45,9,.06);an_('zapf',-6,27,0);if(dreiradOrt)an_('dreirad',...dreiradOrt,Math.PI/2+.2);an_('roller',11,11,1.2);an_('eimer',5.5,29,0,1,bkB);an_('eimer',-5.5,40,0,1,bkB);an_('katzeS',Q.half-5.2,29.2,2.2,1,bkB);an_('moewe',Q.half-8.6,30.6,.5,1,bkB);
   const rg=quarter[0].r;for(let u=-Q.half+2;u<=Q.half-2;u+=6.5){if(mouth(rg,square.d+u,-1,22))continue;const p=off(rg,square.d+u,-5.4);stell(bkB,'pfosten',p.x,y,p.z)}}
  yield;
  /* ---------- Decals: Kranz unter den Palmen, Schachtdeckel ---------- */
