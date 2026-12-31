@@ -34,7 +34,7 @@ const baueScharen=()=>{for(const s of scharen){if(!s.l.length)continue;for(const
 const fuelle=(e,weit)=>{for(const s of scharen){if(!s.l.length)continue;for(const st of s.stufen)st.n=0;
   for(const q of s.l){const d=Math.hypot(q.x-e.x,q.z-e.z);let st=null;for(const t of s.stufen)if(d<t.bis*weit){st=t;break}if(!st)continue;const n=st.n++;for(const I of st.netze){I.instanceMatrix.array.set(q.m,n*16);if(I.instanceColor)I.instanceColor.array.set(q.c||GRUEN,n*3)}}
   for(const st of s.stufen)for(const I of st.netze){I.count=st.n;I.visible=st.n>0;for(const b of[I.instanceMatrix,I.instanceColor])if(b){b.needsUpdate=true}}};
- for(const q of stuecke){const d=Math.hypot(q.x-e.x,q.z-e.z);q.m.visible=d>=q.von*weit&&d<q.bis*weit;q.m.castShadow=q.wirft&&d<150}};
+ for(const q of stuecke){const d=Math.hypot(q.x-e.x,q.z-e.z);q.m.visible=d>=q.von*weit&&d<q.bis*weit;q.m.castShadow=q.wirft&&d<150;if(q.grob)q.m.geometry=Math.hypot(Math.max(0,Math.abs(q.x-e.x)-q.h),Math.max(0,Math.abs(q.z-e.z)-q.h))<28*weit?q.g:q.grob}};
 /* ================= Eigene kleine Geometrien ================= */
 const netz=()=>({p:[],n:[],u:[],c:[]});
 const geo=b=>{const T=K.T,g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(b.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(b.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(b.u,2));g.setAttribute('color',new T.Float32BufferAttribute(b.c,3));g.computeBoundingSphere();return g};
@@ -97,22 +97,25 @@ const laden_=(m,fern)=>{m.userData.ton=1;const alt_=m.onBeforeCompile,key=m.cust
 
 /* ================= Backer: feste Dinge je Zelle und Stoff zu einem Netz. Ein Zeichenaufruf je Stoff statt je Form ================= */
 let stuecke=[],neuT=null;
-const teile=(G,name,lod=0)=>{const key=G.id+name+lod;return neuT[key]??=G.form(name,lod).map(t=>({g:t.g,s:t.s||''}))};
+/* Jede Form bringt, wo es sie gibt, die gröbere Stufe als g2 mit: das Netz der Zelle tauscht in der Ferne nur die Geometrie */
+const teile=(G,name)=>{const key=G.id+name;return neuT[key]??=(()=>{const zwei=G.E.formen[name].lod.length>1,fern=zwei?G.form(name,1):null;return G.form(name,0).map(t=>({g:t.g,g2:fern?fern.find(f=>f.s===t.s)?.g||null:t.g,s:t.s||''}))})()};
 /* Materialname des Modells -> Stoff. Doppelseitige Stoffe ohne eigene Rückseite bekommen sie hier mit gleicher Richtung, wie es die Blattkarten schon haben */
 const beidseitig=s=>/double|canvas|_alpha/.test(s);
 const Backer=(M,waehle,{zelle=100,von=0,bis=200,nah=false}={})=>{const Z=new Map();
  const rein=(stoff,x,z,rec)=>{const k=Math.floor(x/zelle)+','+Math.floor(z/zelle);let c=Z.get(k);if(!c)Z.set(k,c={x:(Math.floor(x/zelle)+.5)*zelle,z:(Math.floor(z/zelle)+.5)*zelle,s:new Map()});let l=c.s.get(stoff);if(!l)c.s.set(stoff,l=[]);l.push(rec)};
  return{
-  add(t,m,ton){const x=m.elements[12],z=m.elements[14];for(const q of t){const st=q.stoff||waehle(q.s);if(st)rein(st,x,z,{g:q.g,m:m.clone(),ton,dbl:beidseitig(q.s)})}},
+  add(t,m,ton){const x=m.elements[12],z=m.elements[14];for(const q of t){const st=q.stoff||waehle(q.s);if(st)rein(st,x,z,{g:q.g,g2:q.g2===undefined?q.g:q.g2,m:m.clone(),ton,dbl:beidseitig(q.s)})}},
   /* je Zelle und Stoff ein Netz, sichtbar zwischen von und bis (Meter zur Zellmitte) */
-  fertig(){const T=K.T,v=new T.Vector3(),n=new T.Matrix3();for(const c of Z.values())for(const[stoff,l]of c.s){let V=0,I=0;for(const r of l){const N=r.g.attributes.position.count,F=r.g.index?r.g.index.count:N;V+=N;I+=F*(r.dbl?2:1)}
+  fertig(){const T=K.T,v=new T.Vector3(),n=new T.Matrix3();
+   const bau_=(L,stoff)=>{let V=0,I=0;for(const r of L){const N=r.g.attributes.position.count,F=r.g.index?r.g.index.count:N;V+=N;I+=F*(r.dbl?2:1)}
     const P=new Float32Array(V*3),Nn=new Float32Array(V*3),U=new Float32Array(V*2),C=new Float32Array(V*3),A=new Float32Array(V*3),X=V>65535?new Uint32Array(I):new Uint16Array(I);let o=0,i=0;
-    for(const r of l){const a=r.g.attributes,p=a.position.array,q=a.normal.array,u=a.uv?.array,f=a.color?.array,N=a.position.count,e=r.m.elements,spiegel=r.m.determinant()<0,t=r.ton||EINS;n.getNormalMatrix(r.m);
+    for(const r of L){const a=r.g.attributes,p=a.position.array,q=a.normal.array,u=a.uv?.array,f=a.color?.array,N=a.position.count,e=r.m.elements,spiegel=r.m.determinant()<0,t=r.ton||EINS;n.getNormalMatrix(r.m);
      for(let k=0;k<N;k++){const j=o+k;v.set(p[k*3],p[k*3+1],p[k*3+2]).applyMatrix4(r.m);P[j*3]=v.x;P[j*3+1]=v.y;P[j*3+2]=v.z;v.set(q[k*3],q[k*3+1],q[k*3+2]).applyMatrix3(n).normalize();Nn[j*3]=v.x;Nn[j*3+1]=v.y;Nn[j*3+2]=v.z;if(u){U[j*2]=u[k*2];U[j*2+1]=u[k*2+1]}
       C[j*3]=f?f[k*3]:1;C[j*3+1]=f?f[k*3+1]:1;C[j*3+2]=f?f[k*3+2]:1;A[j*3]=t[0];A[j*3+1]=t[1];A[j*3+2]=t[2]}
      const F=r.g.index?r.g.index.array:null,M_=F?F.length:N;for(let k=0;k<M_;k+=3){const d=F?F[k]:k,b=F?F[k+1]:k+1,h=F?F[k+2]:k+2;X[i++]=o+d;X[i++]=o+(spiegel?h:b);X[i++]=o+(spiegel?b:h);if(r.dbl){X[i++]=o+d;X[i++]=o+(spiegel?b:h);X[i++]=o+(spiegel?h:b)}}o+=N}
-    const g=new T.BufferGeometry(),att=(k,x,z)=>g.setAttribute(k,new T.BufferAttribute(x,z));att('position',P,3);att('normal',Nn,3);att('uv',U,2);att('color',C,3);if(stoff.userData.ton)att('ton',A,3);g.setIndex(new T.BufferAttribute(X,1));g.computeBoundingSphere();
-    const m=new T.Mesh(g,stoff),wirft=!!stoff.userData.wirft&&von===0;m.castShadow=wirft;m.receiveShadow=true;m.matrixAutoUpdate=false;m.name='hb:'+(stoff.name||'');K.S.add(m);stuecke.push({m,x:c.x,z:c.z,von,bis:Math.min(bis,stoff.userData.bis||1e9),wirft})}
+    const g=new T.BufferGeometry(),att=(k,x,z)=>g.setAttribute(k,new T.BufferAttribute(x,z));att('position',P,3);att('normal',Nn,3);att('uv',U,2);att('color',C,3);if(stoff.userData.ton)att('ton',A,3);g.setIndex(new T.BufferAttribute(X,1));g.computeBoundingSphere();return g};
+   for(const c of Z.values())for(const[stoff,l]of c.s){const g=bau_(l,stoff),grob=l.some(r=>r.g2!==r.g)?bau_(l.filter(r=>r.g2).map(r=>({...r,g:r.g2})),stoff):null;
+    const m=new T.Mesh(g,stoff),wirft=!!stoff.userData.wirft&&von===0;m.castShadow=wirft;m.receiveShadow=true;m.matrixAutoUpdate=false;m.name='hb:'+(stoff.name||'');K.S.add(m);stuecke.push({m,x:c.x,z:c.z,h:zelle/2,von,bis:Math.min(bis,stoff.userData.bis||1e9),wirft,g,grob})}
    Z.clear()}}};
 const EINS=[1,1,1];
 let O_,matrix;
@@ -142,9 +145,9 @@ const bau=function*(G,Gem){const{T,S,lots,quarter,square,off,on,at,dirAt,mouth,g
  const hell=m=>{m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\n#ifdef DOUBLE_SIDED\nnormal*=faceDirection;\n#endif')};m.customProgramCacheKey=()=>'haf-karte'};hell(M.laub);
  M.oliv=M.laub.clone();M.oliv.onBeforeCompile=s=>{M.laub.onBeforeCompile(s);s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n{float l=dot(diffuseColor.rgb,vec3(.3,.55,.15));diffuseColor.rgb=mix(diffuseColor.rgb,l*vec3(1.22,1.34,1.22),.55);}')};M.oliv.customProgramCacheKey=()=>'haf-oliv';
  M.laubV=M.laub.clone();M.laubV.side=T.FrontSide;M.laubV.onBeforeCompile=M.laub.onBeforeCompile;M.laubV.customProgramCacheKey=M.laub.customProgramCacheKey;
- for(const n of['tuch','moebel','laubV','bluete'])M[n].userData.wirft=1;
+ for(const n of['tuch','moebel','laubV'])M[n].userData.wirft=1;
  K.glowM.push(M.lit,M.laden,M.glas);
- const waehle=s=>/canvas|_alpha/.test(s)?M.tuch:/ha012/.test(s)?M.lit:/ha007/.test(s)?M.laden:/ha013/.test(s)?M.ziegel:/ha015/.test(s)?M.kerb:/ha022/.test(s)?M.rubble:/ha023/.test(s)?M.kai:/glass/.test(s)?M.glas:/ha040/.test(s)?M.moebel:/ge001/.test(s)?M.laubV:/stem|core/.test(s)?M.borke:null;
+ const waehle=s=>/canvas|_alpha/.test(s)?M.tuch:/ha012/.test(s)?M.lit:/ha007/.test(s)?M.laden:/ha013/.test(s)?M.ziegel:/ha015/.test(s)?M.kerb:/ha022/.test(s)?M.rubble:/ha023/.test(s)?M.kai:/glass/.test(s)?M.glas:/ha040/.test(s)?M.moebel:/ge001/.test(s)?M.laubV:null; // Stiele und Kerne (ohne Bild) bleiben weg, sie kosteten je einen eigenen Aufruf
  /* ---------- Fern: Fenster als zwei Dreiecke Glas mit Läden davor ---------- */
  const fernG=(()=>{const b=netz(),F={x:0,y:0,z:0,s:0,c:1},q=(x0,x1,y0,y1,z,c)=>quad(b,F,[[x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z]],[[0,0],[1,0],[1,1],[0,1]],c);
   q(-.55,.55,0,1.6,.04,'#efe6d2');q(-.44,.44,.1,1.5,.05,'#34495a');q(-.92,-.55,.03,1.57,.05,'#46604f');q(.55,.92,.03,1.57,.05,'#46604f');return geo(b)})();
@@ -242,8 +245,8 @@ const bau=function*(G,Gem){const{T,S,lots,quarter,square,off,on,at,dirAt,mouth,g
  {const rows=[[12.34,.82,0],[12.34,.99,.2],[13.14,.99,.6],[13.14,.82,.8]];K.strip(rows,M.deck,2,{keep:i=>imViertel(c0.r,c0,i)!==null,max:1200,sink:0,shadow:true},c0.r)}
  yield;
  /* ================= Kai: Absatz unter der Promenade, darunter die Mauer ins Wasser (HA-023) ================= */
- const kaiAb=c0.a+252,kaiO=14.7;
- K.strip([[13,-1.1,0],[kaiO,-1.1,.8]],M.deck,2,{keep:i=>{const d=imViertel(c0.r,c0,i);return d!==null&&d>kaiAb},max:1200,sink:0},c0.r);
+ const kaiAb=c0.a+252,kaiO=17.4;
+ K.strip([[13,-1.1,0],[kaiO,-1.1,2.2]],M.deck,2,{keep:i=>{const d=imViertel(c0.r,c0,i);return d!==null&&d>kaiAb},max:1200,sink:0},c0.r);
  {const r=c0.r;let n=0;for(let d=kaiAb;d<c0.b+6;d+=6,n++){const art=n%9===4?'kaiL':n%17===8?'kaiT':'kai',o=kaiO+(art==='kaiT'?1.15:0),p=off(r,d,o),q=off(r,d+6,o),dx=q.x-p.x,dz=q.z-p.z,L=Math.hypot(dx,dz),oben=(p.y+q.y)/2-1.1,unten=-.9;
    const a=off(r,d+3,o),b=off(r,d+3,o+1),ry=Math.atan2(b.x-a.x,b.z-a.z);stell(bkM,art,(p.x+q.x)/2,unten,(p.z+q.z)/2,ry,L/6+.015,(oben-unten)/3,1)}
   n=0;for(let d=c0.a+40;d<c0.b-10;d+=7.5,n++){const p=off(r,d,12.74);stell(bkM,'poller',p.x,p.y+.98,p.z,0,1,1,1);
@@ -276,7 +279,7 @@ const bau=function*(G,Gem){const{T,S,lots,quarter,square,off,on,at,dirAt,mouth,g
    if(e>2.5||mouth(r,best,1,22))continue;const p=O2(best+.8,5.4);topf(p.x,p.y+.12,p.z,1.05)}}
  /* Marktplatz: Bauminseln, Beete, Bänke und Schirme im Raster mit Versatz, frei bleiben Brunnen und Stände */
  {const Q=square,y=Q.y+.1;let n=0;for(let v=8;v<Q.deep-3;v+=8.6)for(let u=-Q.half+4+((n++)%2)*3.5;u<=Q.half-4;u+=8.4){const uu=u+(R()-.5)*1.6,vv=v+(R()-.5)*1.5;
-   if(Math.hypot(uu,vv-34)<8||[[-15,19],[-15,51],[15,19],[15,51],[-15,26],[15,44]].some(([a,b])=>Math.hypot(uu-a,vv-b)<3.6))continue;const p=Q.at(uu,vv),k=R();
+   if(Math.hypot(uu,vv-34)<8||[[-15,19],[-15,51],[15,19],[15,51],[-15,26],[15,44],[-15,35],[-15,41],[15,31],[Q.half-7,30]].some(([a,b])=>Math.hypot(uu-a,vv-b)<3.6))continue;const p=Q.at(uu,vv),k=R();
    if(k<.36)insel(p.x,y,p.z,1.25+R()*.3);else if(k<.52)hochbeet(p.x,y,p.z,Q.a+(R()<.5?0:Math.PI/2),1.1);else if(k<.8){sitzgruppe(p.x,y,p.z,R()*6);stell(bkM,'tisch2',p.x+2.1,y,p.z+1.2,R()*6)}else if(k<.9)stell(bkM,'bank',p.x,y,p.z,Q.a+(R()<.5?0:Math.PI),1.1,1.1,1.1);else{topf(p.x,y,p.z,1.2);topf(p.x+.9,y,p.z+.3,.9)}}}
  yield;
  /* Was die alte Stadt an diesen Stellen hatte */
@@ -323,13 +326,13 @@ const bau2=function*(G2,G,Gem){const{T,off,on,dirAt,mouth,quarter,square,ground}
  const vc={vertexColors:true},st=(n,o={})=>Object.assign(G2.stoff(n,{...vc,...o}),{name:n});
  const N={oliv:st('olivrinde'),plat:st('platrinde'),platlaub:st('platlaub',{alphaTest:.45}),zyp:st('zypresse',{alphaTest:.4,color:0xc8d8c0}),agave:st('agave'),boot:st('boot'),zeug:st('hafenzeug',{alphaTest:.45}),markt:st('markt',{alphaTest:.45}),brunnen:st('brunnen'),
   auto:st('fahrzeug'),tier:st('tiere'),steg:st('steg'),fels:st('fels'),turm:st('turm'),kletter:st('kletter',{alphaTest:.45}),decal:st('decal',{alphaTest:.45,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6})};
- for(const[n,b]of[['tier',100],['agave',120],['zeug',140],['markt',150],['auto',140],['steg',190]])N[n].userData.bis=b;
- for(const n of['platlaub','zyp','platrinde'])N[n==='platrinde'?'plat':n].userData.wirft=1;
+ for(const[n,b]of[['tier',80],['agave',120],['zeug',140],['markt',150],['auto',140],['steg',190]])N[n].userData.bis=b;
+ N.platlaub.userData.wirft=1;
  /* Boote schaukeln im Shader, jedes nach seinem Liegeplatz (ton.x) */
  {const m=N.boot,alt_=m.onBeforeCompile,key=m.customProgramCacheKey.bind(m);m.userData.ton=1;m.onBeforeCompile=(s,r)=>{alt_.call(m,s,r);s.uniforms.uhr=K.clock;s.vertexShader='uniform float uhr;attribute vec3 ton;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.y+=sin(uhr*1.1+ton.x*6.283)*.07;')};m.customProgramCacheKey=()=>key()+'|boot'}
- const w2=s=>/ha030/.test(s)?N.oliv:/ha034_leaves/.test(s)?N.platlaub:/ha034_plane/.test(s)?N.plat:/ha035_cypress/.test(s)?N.zyp:/ha037/.test(s)?N.agave:/ha060/.test(s)?N.boot:/ha061/.test(s)?N.zeug:/ha053/.test(s)?N.markt:/ha054/.test(s)?N.brunnen:/ha055/.test(s)?N.auto:/ha063/.test(s)?N.tier:/ha018/.test(s)?N.steg:/ha024/.test(s)?N.fels:/ha062_light/.test(s)?N.turm:waehle(s);
+ const w2=s=>/ha030/.test(s)?N.oliv:/ha034_leaves/.test(s)?N.platlaub:/ha034_plane/.test(s)?N.oliv:/ha035_cypress/.test(s)?N.zyp:/ha037/.test(s)?N.agave:/ha060/.test(s)?N.boot:/ha061/.test(s)?N.zeug:/ha053/.test(s)?N.markt:/ha054/.test(s)?N.brunnen:/ha055/.test(s)?N.auto:/ha063/.test(s)?N.tier:/ha018/.test(s)?N.steg:/ha024/.test(s)?N.fels:/ha062_light/.test(s)?N.turm:waehle(s);
  const bkH=Backer(M,w2,{zelle:190,bis:195}),bkM=bkH,bkB=bkH,bkBaum=bkH,
-  bkBoot=Backer(M,w2,{zelle:200,bis:260}),bkBootF=Backer(M,w2,{zelle:200,von:260,bis:1600}),bkFern=Backer(M,w2,{zelle:400,bis:1600});
+  bkBoot=Backer(M,w2,{zelle:400,bis:330}),bkBootF=Backer(M,w2,{zelle:400,von:330,bis:1600}),bkFern=Backer(M,w2,{zelle:400,bis:1600});
  const lage=(x,y,z,r=0,sx=1,sy=sx,sz=sx)=>{O.position.set(x,y,z);O.rotation.set(0,r,0);O.scale.set(sx,sy,sz);O.updateMatrix();return O.matrix};
  const stell=(bk,name,x,y,z,r=0,sx=1,sy=sx,sz=sx,ton=null,lod=0)=>bk.add(teile(G2,name,lod),lage(x,y,z,r,sx,sy,sz),ton);
  const karte=(b,q,uv,nrm)=>flaeche(b,q,uv,'#ffffff',nrm&&(()=>nrm));
@@ -345,7 +348,7 @@ const bau2=function*(G2,G,Gem){const{T,off,on,dirAt,mouth,quarter,square,ground}
   for(const[u,v]of[[-24,30],[24,30],[-9,56],[9,56]]){if(Math.abs(u)>Q.half-2||v>Q.deep-2)continue;const p=Q.at(u,v);stell(bkBaum,'platane'+(u<0?1:2),p.x,y,p.z,R()*6,.95);stell(bkB,'gitter',p.x,y+.02,p.z,0,1)}}
  yield;
  /* ---------- Häuser: Blumen, Bougainvillea, Kletterpflanzen, Gauben, Kleinigkeiten ---------- */
- const bougi=n=>teile(G2,n).map(t=>({...t,stoff:/ge001/.test(t.s)?M.bluete:M.borke})),bkP=bkH;
+ const bougi=n=>teile(G2,n).map(t=>({...t,stoff:/ge001/.test(t.s)?M.bluete:null})).filter(t=>t.stoff),bkP=bkH;
  const kk=G2.karten('kletter'),kletterB=new Map();
  let nl=0,nb=0,letzt_=-9;
  for(const l of haeuser){const{F,w,t,h,i,sh,fl}=l,P=(x,y,z)=>rahmen(F,x,y,z),at_=(bk,name,x,y,z,sx=1,sy=sx,sz=sx,dreh=0)=>{const p=P(x,y,z);stell(bk,name,p[0],p[1],p[2],l.a+dreh,sx,sy,sz)};
@@ -379,8 +382,10 @@ const bau2=function*(G2,G,Gem){const{T,off,on,dirAt,mouth,quarter,square,ground}
  {let n=0,z_=[];for(const q of cafes){if(z_.some(p=>Math.abs(p.x-q.x)+Math.abs(p.z-q.z)<6))continue;z_.push(q);const s=Math.sin(q.r),c=Math.cos(q.r),P=(x,z)=>[q.x+x*c+z*s,q.z-x*s+z*c],art=['tafel','hecke','tafel','heizer','wagen','tafel'][n++%6],p=art==='hecke'?P(2.1,0):P(1.45,.7);stell(bkB,art,p[0],q.y,p[1],q.r+(art==='hecke'?Math.PI/2:0),art==='hecke'?.9:1)}}
  /* ---------- Marktplatz: Brunnen, zwei Stände, Räder, Wasserzapfstelle; Poller zur Straße ---------- */
  {const Q=square,y=Q.y+.1,an_=(name,u,v,r,k=1,bk=bkM)=>{const p=Q.at(u,v);stell(bk,name,p.x,y,p.z,Q.a+r,k)};
-  an_('brunnen',0,34,0,.95,bkBaum);an_('standB',-13,19,Math.PI/2,1);an_('standO',-13.4,25,Math.PI/2,1);an_('standO',14,46,-Math.PI/2,1);
-  an_('radstand',Math.min(16,Q.half-3),9,0);an_('rad',Math.min(16,Q.half-3)-.45,9,0);an_('rad',Math.min(16,Q.half-3)+.45,9,.06);an_('zapf',-6,27,0);an_('dreirad',-Q.half+3,8.5,Math.PI/2+.2);an_('roller',11,11,1.2);an_('eimer',5.5,29,0,1,bkB);an_('eimer',-5.5,40,0,1,bkB);an_('katzeS',2.4,32.2,2.2,1,bkB);an_('moewe',-1.6,31.9,.5,1,bkB);
+  /* in der Mitte steht schon der Brunnen der Stadt: HA-054 als zweiter am Rand, Wasser dazu */
+  an_('brunnen',Q.half-7,30,0,.8);{const p=Q.at(Q.half-7,30),w=new T.Mesh(new T.CircleGeometry(1.35,28).rotateX(-Math.PI/2),K.std(0x5fa9b8,{roughness:.1}));w.position.set(p.x,y+.36,p.z);K.S.add(w);K.watch(w,p.x,p.z,2,200)}
+  an_('standB',-15,35,Math.PI/2,1);an_('standO',-15,41,Math.PI/2,1);an_('standO',15,31,-Math.PI/2,1);
+  an_('radstand',Math.min(16,Q.half-3),9,0);an_('rad',Math.min(16,Q.half-3)-.45,9,0);an_('rad',Math.min(16,Q.half-3)+.45,9,.06);an_('zapf',-6,27,0);an_('dreirad',-Q.half+3,8.5,Math.PI/2+.2);an_('roller',11,11,1.2);an_('eimer',5.5,29,0,1,bkB);an_('eimer',-5.5,40,0,1,bkB);an_('katzeS',Q.half-5.2,29.2,2.2,1,bkB);an_('moewe',Q.half-8.6,30.6,.5,1,bkB);
   for(let u=-Q.half+2;u<=Q.half-2;u+=6.5){const p=Q.at(u,1.2);if(mouth(quarter[0].r,square.d+u,-1,22))continue;stell(bkB,'pfosten',p.x,y,p.z)}}
  yield;
  /* ---------- Decals: Kranz unter den Palmen, Schachtdeckel ---------- */
@@ -397,22 +402,22 @@ const bau2=function*(G2,G,Gem){const{T,off,on,dirAt,mouth,quarter,square,ground}
  const boot=(nr,x,z,r_,k=1)=>{const ph=[R(),0,0];stell(bkBoot,'boot'+nr,x,0,z,r_,k,k,k,ph);stell(bkBootF,'boot'+nr,x,0,z,r_,k,k,k,ph,1)};
  const stege=[];for(let d=c0.a+296;d<c0.b-30;d+=74)stege.push(d);
  {let n=0;for(let d=kaiAb+8;d<c0.b+10;d+=8+R()*6,n++){const t=tang(d),laengs=Math.atan2(t.x,t.z);
-   for(const[o,p_]of[[16.8+R()*.8,.8],[30+R()*14,.4],[55+R()*35,.25]]){if(R()>p_)continue;const dd=d+R()*5,p=off(r,dd,o);if(ground(p.x,p.z)>-1.4||o<20&&stege.some(s=>Math.abs(s-dd)<7))continue;
-    const nr=o>25?[4,5,3,5,4][n%5]:[0,2,1,3,0,2,4][n%7];boot(nr,p.x,p.z,laengs+(o>25?R()*6:(R()<.5?0:Math.PI)+(R()-.5)*.18),(nr>3?.82:.92)+R()*.12)}}}
+   for(const[o,p_]of[[19.5+R()*.8,.8],[33+R()*14,.4],[57+R()*35,.25]]){if(R()>p_)continue;const dd=d+R()*5,p=off(r,dd,o);if(ground(p.x,p.z)>-1.4||o<23&&stege.some(s=>Math.abs(s-dd)<7))continue;
+    const nr=o>28?[4,5,3,5,4][n%5]:[0,2,1,3,0,2,4][n%7];boot(nr,p.x,p.z,laengs+(o>28?R()*6:(R()<.5?0:Math.PI)+(R()-.5)*.18),(nr>3?.82:.92)+R()*.12)}}}
  for(const[n,d]of stege.entries()){const ry=nach(d,kaiO);for(let j=0;j<5;j++){const p=off(r,d,kaiO+2+j*4);stell(bkM,j===4?'stegEnde':'steg',p.x,.55,p.z,ry)}
-   for(const[o,v,nr]of[[21,3,0],[27,-3,2],[31,3.4,1]]){const p=off(r,d+v,o);if(ground(p.x,p.z)<-1.4)boot((nr+n)%4,p.x,p.z,ry+(o>25?Math.PI:0),.85)}}
+   for(const[o,v,nr]of[[24,3,0],[30,-3,2],[34,3.4,1]]){const p=off(r,d+v,o);if(ground(p.x,p.z)<-1.4)boot((nr+n)%4,p.x,p.z,ry+(o>28?Math.PI:0),.85)}}
  {let n=0;for(let d=kaiAb;d<c0.b+6;d+=4.6,n++){if(R()<.45)continue;const p=off(r,d+R()*3,kaiO+.5+R()*.9);stell(bkM,'fels'+(n*7%3),p.x,-.45,p.z,R()*6,.7+R()*.6,.6+R()*.5,.7+R()*.6)}
   /* wo der Kai beginnt, läuft das Ufer in Felsen aus */
-  for(let i=0;i<16;i++){const p=off(r,kaiAb-1-R()*14,13.6+R()*4.5);stell(bkM,'fels'+(i%4),p.x,Math.max(ground(p.x,p.z),-.6)-.2,p.z,R()*6,.7+R()*.8)}
-  n=0;for(let d=kaiAb+5;d<c0.b;d+=13,n++){const p=off(r,d,13.55+R()*.5),y=p.y-1.1,art=['kisten','netze','tau','reuse','kisten','ring'][n%6];if(art==='ring'){const q=off(r,d,13.22);stell(bkB,art,q.x,q.y+.05,q.z,nach(d,13.22),.9)}else stell(bkB,art,p.x,y,p.z,R()*6,art==='netze'?.8:1)}
-  for(let d=kaiAb+20,i=0;d<c0.b;d+=41,i++){const p=off(r,d,19+i%3*2);if(ground(p.x,p.z)<-1.4)stell(bkM,'boje',p.x,0,p.z,0,.9)}}
+  for(let i=0;i<16;i++){const p=off(r,kaiAb-1-R()*14,13.6+R()*6);stell(bkM,'fels'+(i%4),p.x,Math.max(ground(p.x,p.z),-.6)-.2,p.z,R()*6,.7+R()*.8)}
+  n=0;for(let d=kaiAb+5;d<c0.b;d+=13,n++){const p=off(r,d,13.6+R()*2.6),y=p.y-1.1,art=['kisten','netze','tau','reuse','kisten','ring'][n%6];if(art==='ring'){const q=off(r,d,13.22);stell(bkB,art,q.x,q.y+.05,q.z,nach(d,13.22),.9)}else stell(bkB,art,p.x,y,p.z,R()*6,art==='netze'?.8:1)}
+  for(let d=kaiAb+20,i=0;d<c0.b;d+=41,i++){const p=off(r,d,22+i%3*2);if(ground(p.x,p.z)<-1.4)stell(bkM,'boje',p.x,0,p.z,0,.9)}}
  yield;
  /* ---------- Mole mit Leuchtturm: Landmarke am Ende der Bucht ---------- */
- {const d=Math.min(c0.b-45,kaiAb+215),a=off(r,d,kaiO),b=off(r,d,62),dx=b.x-a.x,dz=b.z-a.z,L=Math.hypot(dx,dz),ry=Math.atan2(dx,dz),F={x:a.x,y:0,z:a.z,s:Math.sin(ry),c:Math.cos(ry)},m=netz(),P=(x,y,z)=>rahmen(F,x,y,z);
+ {const d=Math.min(c0.b-45,kaiAb+215),a=off(r,d,kaiO),b=off(r,d,64),dx=b.x-a.x,dz=b.z-a.z,L=Math.hypot(dx,dz),ry=Math.atan2(dx,dz),F={x:a.x,y:0,z:a.z,s:Math.sin(ry),c:Math.cos(ry)},m=netz(),P=(x,y,z)=>rahmen(F,x,y,z);
   kasten(m,F,0,-3,L/2,5,4,L,'#ffffff');kasten(m,F,0,-3,L+1.6,8,4,6,'#ffffff');
   {const g=geo(m),o=new T.Mesh(g,M.stein);o.castShadow=o.receiveShadow=true;K.S.add(o);K.watch(o,g.boundingSphere.center.x,g.boundingSphere.center.z,g.boundingSphere.radius,3000)}
   for(let z=1.5;z<L-2;z+=3){const q=P(-2.25,1,z);bkFern.add(teile(G,'mauer'),lage(q[0],q[1],q[2],ry+Math.PI/2),null)}
-  for(let z=2;z<L+5;z+=2.6)for(const s of[-1,1]){const p=P(s*((z>L-1?4.3:2.8)+R()*.6),-.6,z+R());stell(bkFern,'fels'+((z*3+s+4|0)%3),p[0],p[1],p[2],R()*6,.9+R()*.7)}
+  for(let z=2;z<L+5;z+=2.6)for(const s of[-1,1]){const p=P(s*((z>L-1?4.3:2.8)+R()*.6),-.6,z+R());stell(bkH,'fels'+((z*3+s+4|0)%3),p[0],p[1],p[2],R()*6,.9+R()*.7)}
   const tp=P(0,1,L+1.8);bkFern.add(teile(G2,'turm'),lage(tp[0],tp[1],tp[2],ry+Math.PI,.95),null);
   for(const[x,z,nr]of[[1.2,9,'tau'],[1.5,16,'kisten'],[1.6,L-6,'moewe']]){const p=P(x,1,z);stell(bkM,nr,p[0],p[1],p[2],R()*6)}}
   yield;
