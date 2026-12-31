@@ -218,11 +218,17 @@ const saeen=(i,j)=>{const{ground,away,free,wet,noise,snowy,tilled,plot,paved}=ki
  return L};
 const smoothstep_=(v,a,b)=>{const t=klemm((v-a)/(b-a),0,1);return t*t*(3-2*t)};
 const WEIT=[26,34,46,66,78];
-const tick=(e,sprung)=>{if(!karteT)return;const W=WEIT[kit.stufe()]||0;if(!flur){if(!W)return;flur=flurBau()}
+let fern=false;
+const tick=(e,sprung)=>{if(!karteT)return;
+ {const w=Math.hypot(Math.max(0,KASTEN[0]-e.x,e.x-KASTEN[2]),Math.max(0,KASTEN[1]-e.z,e.z-KASTEN[3]));if(w>2500&&!fern){fern=true;G.frei()}else if(w<1500)fern=false} // Rinde und Laub aus dem Grafikspeicher, beim Zurückkommen lädt three.js sie wieder hoch
+const W=WEIT[kit.stufe()]||0;if(!flur){if(!W)return;flur=flurBau()}
  const abst=(i,j)=>Math.hypot(Math.max(0,i*BEET-e.x,e.x-(i+1)*BEET),Math.max(0,j*BEET-e.z,e.z-(j+1)*BEET));
- let neu=sprung?999:3;if(W)for(let ring=0;ring<=Math.ceil(W/BEET)+1&&neu>0;ring++){const I=Math.floor(e.x/BEET),J=Math.floor(e.z/BEET);for(let i=I-ring;i<=I+ring;i++)for(let j=J-ring;j<=J+ring;j++)if(neu>0&&Math.max(Math.abs(i-I),Math.abs(j-J))===ring&&abst(i,j)<W+10&&!flur.beete.has(i+','+j)){const L=saeen(i,j);flur.beete.set(i+','+j,{i,j,L});if(L.gras.length)neu--}}
+ let neu=sprung?999:1,gesaet=false; /* ohne Sprung höchstens ein Beet je Durchlauf */ if(W)for(let ring=0;ring<=Math.ceil(W/BEET)+1&&neu>0;ring++){const I=Math.floor(e.x/BEET),J=Math.floor(e.z/BEET);for(let i=I-ring;i<=I+ring;i++)for(let j=J-ring;j<=J+ring;j++)if(neu>0&&Math.max(Math.abs(i-I),Math.abs(j-J))===ring&&abst(i,j)<W+10&&!flur.beete.has(i+','+j)){const L=saeen(i,j);flur.beete.set(i+','+j,{i,j,L});gesaet=true;if(L.gras.length)neu--}}
  for(const[k,b]of flur.beete)if(abst(b.i,b.j)>W+60)flur.beete.delete(k);
- const C=kit.C,v=C.getWorldDirection(V()),l=Math.hypot(v.x,v.z)||1,vx=v.x/l,vz=v.z/l,O=new T.Object3D(),c=new T.Color(),nahe=[...flur.beete.values()].map(b=>[abst(b.i,b.j),b]).filter(q=>q[0]<W).sort((a,b)=>a[0]-b[0]);
+ const C=kit.C,v=C.getWorldDirection(V()),l=Math.hypot(v.x,v.z)||1,vx=v.x/l,vz=v.z/l;
+ /* Bis zu 11 000 Matrizen neu nur, wenn sich sichtbar etwas geändert hat: Beete, Stufe, 3,5 m Weg oder etwa 15 Grad Drehung */
+ const z=flur.ort;if(!sprung&&!gesaet&&z&&z.W===W&&Math.hypot(e.x-z.x,e.z-z.z)<3.5&&vx*z.vx+vz*z.vz>.966)return;flur.ort={x:e.x,z:e.z,vx,vz,W};
+ const O=new T.Object3D(),c=new T.Color(),nahe=[...flur.beete.values()].map(b=>[abst(b.i,b.j),b]).filter(q=>q[0]<W).sort((a,b)=>a[0]-b[0]);
  for(const art of['gras','kraut','laub']){const I=flur[art],weit=art==='laub'?Math.min(W,42):W,cap=I.instanceMatrix.count;let n=0;
   for(const[,b]of nahe)for(const t of b.L[art]){const dx=t.x-e.x,dz=t.z-e.z,q=Math.hypot(dx,dz);if(n>=cap||q>weit||dx*vx+dz*vz<-8)continue;const aus=1-smoothstep_(q,weit*.78,weit);
    O.position.set(t.x,t.y,t.z);O.rotation.set(0,t.r,0);art==='laub'?O.scale.set(t.w*aus,1,t.w*.8*aus):O.scale.set(t.w,t.h*aus,t.w);O.updateMatrix();I.setMatrixAt(n,O.matrix);I.setColorAt(n,c.setRGB(...t.c));I.feld.array.set(t.uv,n*4);n++}

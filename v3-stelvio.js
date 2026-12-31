@@ -9,7 +9,7 @@ const glatt=(v,a,b)=>{const t=Math.min(1,Math.max(0,(v-a)/(b-a)));return t*t*(3-
 const h2=(i,j,s=0)=>{let h=Math.imul(i|0,374761393)+Math.imul(j|0,668265263)+Math.imul(s,2246822519)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
 const vn=(x,z,s=0)=>{const i=Math.floor(x),j=Math.floor(z);let u=x-i,v=z-j;u*=u*(3-2*u);v*=v*(3-2*v);return mix(mix(h2(i,j,s),h2(i+1,j,s),u),mix(h2(i,j+1,s),h2(i+1,j+1,s),u),v)};
 /* Anteil Stelvio, auf einem Raster von 64 m gemerkt: PILOT.bei rechnet die Landschaften, das ist je Geländepunkt zu teuer */
-const W=new Map(),ecke=(i,j)=>{const k=i*65536+j;let v=W.get(k);if(v===undefined){v=self.PILOT.bei(i*64,j*64)[0];if(v>0||W.size<20000)W.set(k,v)}return v};
+const W=new Float32Array(256*254).fill(-1),ecke=(i,j)=>{const k=(j-156)*256+i+126;let v=W[k];if(v<0){self.PILOT.bei(i*64,j*64,o_);v=W[k]=o_[0]}return v},o_=[0,0,0,0]; // ein Platz je Ecke im Kasten von anteil
 let bereit=false; // erst wenn PILOT die Landschaften kennt
 const anteil=(x,z)=>{if(!bereit||z<10000||z>26000||x<-8000||x>8000)return 0;const i=Math.floor(x/64),j=Math.floor(z/64),u=x/64-i,v=z/64-j;return mix(mix(ecke(i,j),ecke(i+1,j),u),mix(ecke(i,j+1),ecke(i+1,j+1),u),v)};
 const ist=(x,z)=>anteil(x,z)>.5;
@@ -261,10 +261,12 @@ const start=o=>{const{S,ground,away,frei,snowy,snowU,GL,Fein,feinU}=o;bereit=tru
 
  /* ---- Verwalten ---- */
  const lagen=[{G:96,weit:()=>[260,380,600,850,950][Fein.detail],bau:felsZelle,Z:new Map()},{G:96,weit:()=>[90,130,230,340,380][Fein.detail],bau:buschZelle,Z:new Map()},{G:24,weit:()=>[26,34,55,75,88][Fein.detail],bau:grasZelle,Z:new Map()}];
- let arbeit=null,ox=1e9,oz=0,stufe=-1,frisch=true,aktiv=false;
+ let arbeit=null,ox=1e9,oz=0,stufe=-1,frisch=false,sprang=false,aktiv=false;
  const abstand=(L,i,j,e)=>Math.hypot(Math.max(0,i*L.G-e.x,e.x-(i+1)*L.G),Math.max(0,j*L.G-e.z,e.z-(j+1)*L.G));
- const nur=[lagen[2],()=>40],naechste=e=>{for(const[L,weit]of[nur,...lagen.map(l=>[l,l.weit])]){const w=Math.min(weit(),L.weit());let m=w,b=null; /* das Gras zu Füßen zuerst, dann die großen Formen */for(let i=Math.floor((e.x-w)/L.G);i<=(e.x+w)/L.G;i++)for(let j=Math.floor((e.z-w)/L.G);j<=(e.z+w)/L.G;j++){const d=abstand(L,i,j,e);if(d<m&&!L.Z.has(i+','+j)){m=d;b=[i,j]}}
-   if(b)return{L,k:b[0]+','+b[1],i:b[0],j:b[1],d:m,g:L.bau(...b)}}return null};
+ /* Das Gras zu Füßen zuerst, dann über alle Lagen das Nächste. Nach einem Sprung (frisch) wartet das fernere Gras */
+ const naechste=e=>{let b=null,m=1e9;const such=(L,weit)=>{const w=Math.min(weit,L.weit());for(let i=Math.floor((e.x-w)/L.G);i<=(e.x+w)/L.G;i++)for(let j=Math.floor((e.z-w)/L.G);j<=(e.z+w)/L.G;j++){const d=abstand(L,i,j,e);if(d<w&&d<m&&!L.Z.has(i+','+j)){m=d;b={L,k:i+','+j,i,j,d}}}};
+   such(lagen[2],40);if(!b)for(const L of lagen)if(!frisch||L!==lagen[2])such(L,1e9);
+   if(b)b.g=b.L.bau(b.i,b.j);return b};
  const schreibe=(s,t,farbe)=>{if(!s||s.n>=s.max)return;const o=s.n++;s.I.instanceMatrix.array.set(t.m,o*16);const F=s.I.instanceColor.array;F[o*3]=farbe[0];F[o*3+1]=farbe[1];F[o*3+2]=farbe[2];if(s.feld)s.I.geometry.attributes.feld.array.set(t.feld,o*4)};
  const knapp={wand:[8,45],brocken:[20,60],latsche:[90]};
  const vergraben=t=>t.weg??=ground(t.ex,t.ez)>t.ey+1.6; // eine Straße, die im Hang steckt, lässt ihre Planken nicht herausragen
@@ -281,14 +283,14 @@ const start=o=>{const{S,ground,away,frei,snowy,snowU,GL,Fein,feinU}=o;bereit=tru
  let dreckig=false,uhr=0;
  api.dbg={sorten,lagen,ground,away,neigung};
  return{tick(e,sprung){const w=anteil(e.x,e.z);U.stHier.value=w;const nah=w>0||anteil(e.x+400,e.z)>0||anteil(e.x-400,e.z)>0||anteil(e.x,e.z+400)>0||anteil(e.x,e.z-400)>0;
-   if(!nah){if(aktiv){for(const n in sorten)sorten[n].I.visible=false;aktiv=false;ox=1e9}return}
-   lade();if(!gruppe)return;if(!gebaut)baue();
+   if(!nah){if(aktiv){for(const n in sorten)sorten[n].I.visible=false;aktiv=false;ox=1e9}sprang=false;return}
+   sprang||=sprung;lade();if(!gruppe)return;if(!gebaut)baue();
    if(Fein.detail!==stufe){stufe=Fein.detail;zink.metalness=stufe?.3:0; // ohne Spiegelung wäre Metall dunkel
-    for(const L of lagen)L.Z.clear();arbeit=null;frisch=true}
-   if(sprung||Math.hypot(e.x-ox,e.z-oz)>60)frisch=true;
-   const t0=performance.now(),zeit=frisch?250:1.5;
-   while(performance.now()-t0<zeit){arbeit??=naechste(e);if(!arbeit){frisch=false;break}
-    const r=arbeit.g.next();if(r.done){arbeit.L.Z.set(arbeit.k,{i:arbeit.i,j:arbeit.j,l:r.value});dreckig=true;if(frisch&&arbeit.d>(arbeit.L===lagen[2]?30:220))frisch=false;arbeit=null}}
+    lagen[2].Z.clear();arbeit=null} // nur das Gras hängt an der Stufe, Fels und Büsche bleiben stehen
+   if(sprang){frisch=true;sprang=false;arbeit=null} // viel Zeit je Bild nur nach einem Sprung, sonst stockt das Fahren
+   const t0=performance.now(),zeit=frisch?250:3.5;
+   while(performance.now()-t0<zeit){arbeit??=naechste(e);if(!arbeit){if(!frisch)break;frisch=false;continue}
+    const r=arbeit.g.next();if(r.done){arbeit.L.Z.set(arbeit.k,{i:arbeit.i,j:arbeit.j,l:r.value});dreckig=true;if(frisch&&arbeit.d>220)frisch=false;arbeit=null}}
    uhr++;if(Math.hypot(e.x-ox,e.z-oz)>8||dreckig&&uhr>12){ox=e.x;oz=e.z;dreckig=false;uhr=0;fuelle(e)}}}};
 
 /* Farben der Landschaft: Fichten dunkel und abwechslungsreich, Sträucher grün statt rot, Blüten weiß, gelb, blau. Nur Farben, die Plätze bleiben */
