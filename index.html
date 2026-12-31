@@ -537,10 +537,11 @@ body:not(.lobby) #note{left:max(12px,env(safe-area-inset-left));transform:none;g
 <script src="leistungstest.js?v=20270120a"></script>
 <script src="beruehmt-daten.js?v=20270104c"></script>
 <script src="beruehmt.js?v=20270112b"></script>
-<script src="v3.js?v=20270201i"></script>
-<script src="v3-assets.js?v=20271231a"></script>
-<script src="v3-stelvio.js?v=8"></script>
-<script src="v3-hafen.js?v=20271231a"></script>
+<script src="v3.js?v=20271231b"></script>
+<script src="v3-assets.js?v=20271231b"></script>
+<script src="v3-stelvio.js?v=20271231b"></script>
+<script src="v3-hafen.js?v=20271231b"></script>
+<script src="v3-herbst.js?v=20271231b"></script>
 <script src="welt.js?v=20270112b"></script>
 <script src="natur.js?v=20270116a"></script>
 <script src="welt-deko.js?v=20270112b"></script>
@@ -1659,6 +1660,7 @@ const dice=s=>()=>{s=s+0x6d2b79f5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(
 /* Bewuchs zuerst verteilen, damit der Boden darunter dunkler wird */
 const near0=TOWNS.filter(t=>t.x+t.r>-EXT&&t.x-t.r<EAST&&t.z+t.r>-EXT&&t.z-t.r<EXT),village=(x,z)=>{const L=!draussen(x,z)?near0:TOWNS;for(let i=0;i<L.length;i++){const t=L[i],dx=x-t.x,dz=z-t.z,r=t.r;if(dx<r&&dx>-r&&dz<r&&dz>-r&&Math.hypot(dx,dz)<r)return true}return false}; // near0: Orte der Hauptinsel, dort wird beim Start sehr oft gefragt
 const kinds={leaf:[],fir:[],cypress:[],palm:[],bunt:[],birch:[],pine:[],bush:[],dead:[]},stones=[],houses=[],shade=new Float32Array((GX+1)*(G+1));
+const herbst=await self.HERBST?.lade();if(herbst)Object.assign(kinds,herbst.sorten()); // V3 Herbstwald, siehe v3-herbst.js
 haven=self.nordstadt?.({T,S,byId,on,at,dirAt,off,mouth,ground,rnd:dice(4711),pond:POND,tree:(k,o)=>kinds[k].push(o),kit:()=>({std,tex,paint,grain,merge,dicht,tint,strip,place,watch,bow,glowM,bulbM,poolM,water:harbour,night:()=>nightNow})})||null;
 /* Frankfurt in der weiten Welt, siehe frankfurt.js: genauso, erst nur der Plan */
 if(byId.mainring)mainstadt=self.frankfurt?.({T,S,byId,ground,rnd:dice(6969),tree:(k,o)=>kinds[k].push(o),kit:()=>({std,vertieft,tex,paint,merge,dicht,tint,strip,watch,place,bulbM,poolM,glowM,night:()=>nightNow,join:(x,z,o)=>strollers.join(x,z,[],o)})})||null;
@@ -1709,6 +1711,8 @@ for(const[X0,X1,Z0,Z1]of[[-2580,2580,-2580,2580],[2750,4980,-350,1950]])for(let 
   kinds[ort].push(s);const gi=Math.round((x+EXT)/CELL),gj=Math.round((z+EXT)/CELL);if(ort!=='bush')shade[gj*(GX+1)+gi]=1}
 const amTunnel=(x,z)=>Math.sqrt((byId.tunnel?.P||[]).reduce((m,p)=>Math.min(m,(p.x-x)**2+(p.z-z)**2),1e12)); // Am Glastunnel liegen Ufersteine auf dem Grund, in der Röhre keine
 for(let i=0;i<13500;i++){const x=rnd()*(EAST+EXT)-EXT,z=(rnd()*2-1)*EXT,y1=ground(x,z),tief=HAFEN.tiefer(samp,x,z),y=y1+tief;if(y>-5&&y<1.5){const s={x,y:Math.max(y,-1),z,r:rnd()*6,k:1.5+rnd()*3.5,c:stoneTint(x,z)},d=amTunnel(x,z);if(d<250)s.y=y;if(d>9+s.k*1.5&&tief<.3)stones.push(s)}} // im Hafenbecken liegen keine Steine, gewürfelt wird trotzdem wie ohne Becken
+
+const herbstAlt=herbst?.pflanze({kinds,stones,shade,GX,EXT,CELL,home,k:{ground,away,free,wet,noise,snowy:(x,z,y)=>snowy(x,z,y),village,tilled,plot,paved,platz}});
 
 /* Naht: Hier steht der Zufall immer am selben Punkt, egal wie oft davor gewürfelt wurde. So dürfen Bewuchs, Boden und Felsen sich ändern, ohne dass danach Häuser, Texturen oder Tiere verrutschen */
 seed=1438247094;
@@ -1819,7 +1823,7 @@ vec3 bank(float y,float fw){float L=y+.24*sin(y*1.7+.5)+.11*sin(y*4.3),i=floor(L
    diffuseColor.rgb*=mix(mix(bo,fe,rw),sd,sw);kipp*=1.-sw;kipp+=riffel*sw;
    if(sn>0.){vec3 we=vec3(.80,.85,.92)*(.95+.07*g2);if(fein>.5){vec2 wi=mat2(.86,.5,-.5,.86)*q;float w=texture2D(nT,wi/vec2(74.,17.)).r,v=texture2D(nT,wi/vec2(19.,4.6)+.4).g*nearK+.5*(1.-nearK);w=mix(.25+n2.r*.5,w,1.-smoothstep(200.,900.,dist));we*=mix(vec3(.80,.88,.985),vec3(1.05,1.035,1.01),smoothstep(.2,.8,w*.65+v*.35)); // vom Wind geformt: flache Wellen, bläulich im Windschatten
      kipp=mix(kipp,vec3((w-.5)*.34+(v-.5)*.3*nearK,0.,(w-.5)*-.2),sn);}else kipp*=1.-sn;diffuseColor.rgb=mix(diffuseColor.rgb,we,sn);}
-   if(vR.a>.02&&fein>.5){float cr=1.-abs(vn(q/7.)*2.-1.),big=smoothstep(.56,.74,vn(q/46.+9.));float gl=smoothstep(.9,.99,cr*(.94+.1*g1))*big*vR.a*(1.-smoothstep(250.,900.,dist));diffuseColor.rgb*=1.-.5*big*vR.a;totalEmissiveRadiance+=vec3(2.6,.42,.05)*gl;}`).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(normal+(viewMatrix*vec4(kipp,0.)).xyz);')};
+   if(vR.a>.02&&fein>.5){float cr=1.-abs(vn(q/7.)*2.-1.),big=smoothstep(.56,.74,vn(q/46.+9.));float gl=smoothstep(.9,.99,cr*(.94+.1*g1))*big*vR.a*(1.-smoothstep(250.,900.,dist));diffuseColor.rgb*=1.-.5*big*vR.a;totalEmissiveRadiance+=vec3(2.6,.42,.05)*gl;}`).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(normal+(viewMatrix*vec4(kipp,0.)).xyz);');herbst?.boden(s)};
  {const was=m.onBeforeCompile;m.onBeforeCompile=s=>{was(s);self.STELVIO?.boden(s)}}m.customProgramCacheKey=()=>blend?'boden ueber':'boden';return m},m=soil();
  const c=new T.Color();
  /* Was der Boden von einer Landschaft wissen muss, einmal je Landschaft ausgerechnet: heller und dunkler Fels, Erde, Kies, Moos und die Zahlen aus natur.js */
@@ -2124,7 +2128,7 @@ for(const id of['fjorde','troll','fjordtal','schaeren','kante','sund'])for(const
 /* Kleines am Weg, siehe DEKO und GRUPPE in welt-deko.js. Kleine Szenen brauchen ebenen Boden, und manche blicken zur Straße: Dorthin wird der Abstand kleiner. Jede Art hat Stellen, an denen sie gehäuft vorkommt, und dazwischen fast keine. weg: gerufen vom Durchlauf am Straßenrand (unten), der die Szenen aufstellt, sonst vom Waldstück für alles, was auch weiter draußen steht */
 const decor=(l,x,z,y,k,a,out,weg)=>{const own=self.WELT?.DEKO?.[l.id];if(own){let q=k;for(const[n,p,min,lo,hi,top=1e4,nah=1e4]of own){const G=WELT.GRUPPE[n];if(weg?!G&&draussen(x,z):G&&(n!=='krummholz'||Fein.detail<3))continue;if((q-=p*(weg&&G?2.6:1)*(.35+2.5*smooth(noise(x/42+n.length*5,z/42+p*900),.42,.7)))<0){if(y>=top)return;const d=away(x,z),s=lo+(hi-lo)*a*a,u=G?G[0]*s:hi>2?a*8:0;if(d<min+u||d>nah)return;let r=a*97%6.28,t=y;
   if(G){for(let i=0;i<4;i++){const e=ground(x+(i<2?i*2-1:0)*u,z+(i>1?i*2-5:0)*u);if(Math.abs(e-y)>G[1]*u)return;t=Math.min(t,e+(y-e)*.55)}if(snowy(x,z,y)>.5)return;if(G[2])r=Math.atan2(away(x-3,z)-away(x+3,z),away(x,z-3)-away(x,z+3))}
-  (out[n]??=[]).push({x,y:t-.06,z,r,k:s});return u||.8}}return}
+  if(!herbst?.ohne(n,x,z))(out[n]??=[]).push({x,y:t-.06,z,r,k:s});return u||.8}}return}
  if(l.id!=='rot'&&!l.fields)return;const d=away(x,z);if(l.id==='rot'&&k>.99&&d>26)out.tower.push({x,y:y-.4,z,r:a*6,k:.5+a*a*2.1});else if(l.fields&&k>.965&&d>15&&y<90)out.bale.push({x,y:y-.05,z,r:a*6})};
 /* Der Straßenrand: Die kleinen Szenen stehen nur dort, wo man sie im Vorbeifahren sieht. Je Straßenstück ein eigener Zufall und kleine Schritte, auf der Hauptinsel kommt auch alles Übrige aus DEKO von hier, denn sie hat keine Waldstücke.
    Die Plätze werden einmal gesucht und gemerkt (out), signs hält dort die Bäume fern, die später wachsen. Gebaut und weggeräumt wird mit dem Straßenstück. Auf niedrigen Stufen sind es weniger, sie sind nur aus der Nähe zu sehen und werfen keinen Schatten */
@@ -2136,6 +2140,7 @@ if(self.WELT?.deko){let nr=0;const marken=signs.slice();for(const R of[...home,.
 {const L=[];for(let i=0;i<2600&&L.length<170;i++){const x=2750+rnd()*2230,z=rnd()*2300-350,y=ground(x,z);if(y<5||samp(D,x,z)<18||landAt(x,z).id!=='asche'||!free(x,z,12)||Math.hypot(x-VOLCANO.x,z-VOLCANO.z)<150||fbm(x/90,z/90)<.5||Math.abs(ground(x+4,z)-y)+Math.abs(ground(x,z+4)-y)>2.4)continue;L.push({x,y:y-.6,z,r:rnd()*6,k:.45+rnd()*1.1})}place(props.basalt,L,true,1500,500)}
 {const innen=(x,z)=>!draussen(x,z)&&samp(fremd,x,z)<=.5,r=dice(8128);let k=0;for(let z=-EXT;z<EXT;z+=900)for(let x=-EXT;x<EAST;x+=900){const g=lagern(x,z,900,[24,24,40,110,110][Fein.detail],r,innen);let q;while(!(q=g.next()).done);for(const a of legen(q.value,900))place(...a);if(++k%6===0)await breathe()}} // auf der Hauptinsel gleich beim Start
 
+if(herbst){herbst.kit({frost});for(const a of herbst.lege())place(...a)}
 await breathe();seed=1360492730; // Naht
 /* ================= Bäume: nah als Blattwerk, fern als vorgerendertes Bild ================= */
 const leafC=(cols,f)=>paint(256,256,(g,w,h)=>f(g,w,h,()=>cols[rnd()*cols.length|0]));
@@ -2266,9 +2271,9 @@ const geformt=(m,x,art,laub,tiefe)=>{const was=m.onBeforeCompile;m.onBeforeCompi
 const farM={},nearT={value:new V3(1e6,0,0)}; // Mitte und Radius, in dem statt der Bilder echte Bäume stehen
 /* Alle fernen Bilder liegen in einem gemeinsamen Atlas: je Sorte und Form vier Ansichten nebeneinander, 128 mal 256 Punkte. So ist ein ganzes Waldstück ein einziger Zeichenaufruf, egal wie viele Sorten darin stehen.
    Die Bilder entstehen mit Kantenglättung auf einer kleinen Staffelei, die danach wieder frei wird */
-const ARTEN_=Object.keys(kinds),NAH={},ZELLE=[],BILD=[128,256],REIHEN=8,copy=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:{a:{value:null}},depthTest:false,depthWrite:false,blending:T.NoBlending,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 u;uniform sampler2D a;void main(){gl_FragColor=texture2D(a,u);}'}));copy.frustumCulled=false;
+const ARTEN_=Object.keys(kinds),NAH={},ZELLE=[],BILD=[128,256],REIHEN=herbst?10:8,copy=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:{a:{value:null}},depthTest:false,depthWrite:false,blending:T.NoBlending,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 u;uniform sampler2D a;void main(){gl_FragColor=texture2D(a,u);}'}));copy.frustumCulled=false;
 const atlas=new T.WebGLRenderTarget(BILD[0]*16,BILD[1]*REIHEN,{colorSpace:T.SRGBColorSpace,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,depthBuffer:false});
-{const CAP=640;for(const k of ARTEN_){const q=baue(k),pale=k==='bunt'||k==='birch'||k==='pine'||k==='bush',N=NAH[k]={kind:k,q,teile:[],n:0,schatten:0,erste:ZELLE.length};for(const[f,m]of q.mass.entries())ZELLE.push({k,f,w:m[0],h:m[1]});
+{const CAP=640;for(const k of ARTEN_){if(k.startsWith('h_'))continue;const q=baue(k),pale=k==='bunt'||k==='birch'||k==='pine'||k==='bush',N=NAH[k]={kind:k,q,teile:[],n:0,schatten:0,erste:ZELLE.length};for(const[f,m]of q.mass.entries())ZELLE.push({k,f,w:m[0],h:m[1]});
  const teil=(b,m,laub)=>{if(!b)return;const{map,alphaTest}=m;geformt(m,b.x,k,laub);if(k!=='palm'||!laub)frost(m,laub?'leaf':'wood');melt(m,nearT);const I=new T.InstancedMesh(b.g,m,CAP);I.setColorAt(0,new T.Color(1,1,1));I.instanceColor.array.fill(1);I.frustumCulled=false;I.count=0;I.castShadow=true;I.receiveShadow=laub;
   I.customDepthMaterial=geformt(new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:laub?map:null,alphaTest}),b.x,k,laub,true);
   /* Für den Schatten genügen die Karten ohne Kerne, die Hälfte der Zweige und die dicken Äste */
@@ -2276,6 +2281,7 @@ const atlas=new T.WebGLRenderTarget(BILD[0]*16,BILD[1]*REIHEN,{colorSpace:T.SRGB
   I.onBeforeShadow=()=>{I.alle=I.count;I.count=N.schatten;a=D.start;z=D.count;D.start=von;D.count=bis-bis%3};I.onAfterShadow=()=>{I.count=I.alle;D.start=a;D.count=z};S.add(ruht(I));N.teile.push(I);I.laub=laub};
  teil(q.holz,new T.MeshLambertMaterial({map:k==='birch'?birchT:barkT,color:k==='pine'?0xffb890:k==='dead'?0x6a625e:0xffffff}),false);
  teil(q.laub,new T.MeshLambertMaterial({map:k==='fir'?firT:k==='palm'?palmT:pale?paleT:leafT,alphaTest:.42,side:T.DoubleSide,color:k==='cypress'?0x9fb58c:k==='fir'||pale?0xffffff:0xfafff0}),true)}}
+herbst?.nah(NAH,ZELLE,{S,CAP:640,nearT,frost,melt,ruht,GL,clock:clock_,wehen,fein:feinU,DURCH,C,stufe:()=>Fein.detail});
 const portray=()=>{const rt=new T.WebGLRenderTarget(BILD[0]*4,BILD[1],{type:T.HalfFloatType,samples:4}),s=new T.Scene(),nt=nearT.value.clone(),M=new T.Matrix4();lights(s);nearT.value.set(0,0,1e6);wehen.value=0;R.setClearColor(0,0);R.autoClear=false;rt.scissorTest=true;atlas.texture.generateMipmaps=false;
  copy.material.uniforms.a.value=rt.texture;ZELLE.forEach((z,n)=>{const x=(z.f+.5)/32,voll=NAH[z.k].teile.map(I=>{const D=I.geometry.drawRange,w=D.count;D.count=1/0;return()=>{D.count=w}}),/* nach einem Grafikverlust steht hier sonst die sparsame Form der Stufe */l=NAH[z.k].teile.map(I=>{const q=new T.InstancedMesh(I.geometry,I.material,1);q.setColorAt(0,new T.Color(1,1,1));q.setMatrixAt(0,M.makeTranslation(x,0,0));q.frustumCulled=false;s.add(q);return q}),cam=new T.OrthographicCamera(-z.w/2,z.w/2,z.h,0,.1,80);
   for(let i=0;i<4;i++){rt.viewport.set(i*BILD[0],0,...BILD);rt.scissor.set(i*BILD[0],0,...BILD);cam.position.set(x+Math.sin(i*PI/2)*40,0,Math.cos(i*PI/2)*40);cam.lookAt(x,0,0);R.setRenderTarget(rt);R.clear();R.render(s,cam)}
@@ -2293,7 +2299,7 @@ const reicht_=(k,rang,nord)=>k==='bush'?1700-900*rang:rang>.5?2600-(rang-.5)*260
 /* Ein Waldstück: alle Bäume aus list {Sorte: Plätze} als Bilder. mx, cl: Lage und Farbe, art und form: Sorte und Form je Baum, aus denen nah das Blattwerk entsteht */
 const karteG=new T.PlaneGeometry(1,1).translate(0,.5,0),wald={patches:[]},forests=[wald],pflanzung=(list,nord=true)=>{const L=[];for(const k in list)for(const s of list[k])L.push([s,k,reicht_(k,hash(s.x*.37,s.z*.41),nord)]);const n=L.length;if(!n)return null;L.sort((a,b)=>b[2]-a[2]);
  const g=reaching(karteG,Float32Array.from(L,e=>e[2])),ka=new Float32Array(n*3),art=new Uint8Array(n),form=new Uint8Array(n),far=new T.InstancedMesh(g,farM.wald,n);far.setColorAt(0,new T.Color());const mx=far.instanceMatrix.array,cl=far.instanceColor.array;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,z0=1e9,z1=-1e9;
- L.forEach(([s,k],i)=>{const N=NAH[k],f=s.f??(k==='leaf'?1:0),z=ZELLE[N.erste+f],a=((s.r*7.31%1+1)%1-.5)*1.2,c=Math.cos(a)*s.k,w=Math.sin(a)*s.k;mx.set([c,0,-w,0,0,s.k,0,0,w,0,c,0,formX(s.x,f),s.y,s.z,1],i*16);s.c.toArray(cl,i*3);ka.set([N.erste+f,z.w,z.h],i*3);art[i]=ARTEN_.indexOf(k);form[i]=f; // wenig gedreht, damit das ferne Bild zur nahen Form passt, für Abwechslung sorgen die Formen
+ L.forEach(([s,k],i)=>{const N=NAH[k],f=s.f??(k==='leaf'?1:0),z=ZELLE[N.erste+f],a=s.a??((s.r*7.31%1+1)%1-.5)*1.2,c=Math.cos(a)*s.k,w=Math.sin(a)*s.k;mx.set([c,0,-w,0,0,s.k,0,0,w,0,c,0,formX(s.x,f),s.y,s.z,1],i*16);s.c.toArray(cl,i*3);ka.set([N.erste+f,z.w,z.h],i*3);art[i]=ARTEN_.indexOf(k);form[i]=f; // wenig gedreht, damit das ferne Bild zur nahen Form passt, für Abwechslung sorgen die Formen
   if(s.x<x0)x0=s.x;if(s.x>x1)x1=s.x;if(s.z<z0)z0=s.z;if(s.z>z1)z1=s.z;if(s.y<y0)y0=s.y;if(s.y+z.h*s.k>y1)y1=s.y+z.h*s.k});
  g.setAttribute('karte',new T.InstancedBufferAttribute(ka,3));g.boundingBox=new T.Box3(V(-4,0,-4),V(4,12,4));g.boundingSphere=new T.Sphere(V(0,6,0),8);const m=V((x0+x1)/2,(y0+y1)/2,(z0+z1)/2),r=Math.hypot(x1-x0,y1-y0,z1-z0)/2+8;far.boundingSphere=new T.Sphere(m,r);S.add(ruht(far));
  const p={far,mx,cl,art,form,n,x:m.x,z:m.z,r,north:nord,weit:g.attributes.weit.array};wald.patches.push(p);return p};
@@ -2301,14 +2307,14 @@ portray();
 {const m=new Map();for(const k in kinds)for(const s of kinds[k]){const q=Math.floor(s.x/1200)+','+Math.floor(s.z/1200);m.has(q)||m.set(q,{});(m.get(q)[k]??=[]).push(s)}for(const l of m.values())pflanzung(l,false)}
 let nearR=95;
 /* Auf den unteren Stufen haben nahe Bäume weniger Karten und Äste, die Kerne halten die Kronen trotzdem dicht */
-const sparsam=k=>{for(const a in NAH)for(const I of NAH[a].teile){const g=I.geometry,n=g.index.count,B=NAH[a].q.B;g.setDrawRange(0,k>=1?1e9:I.laub?LAUBKARTEN[a]?B*(60+6*Math.ceil(LAUBKARTEN[a]*k)):a==='fir'?Math.ceil(n/12*mix(k,1,.3))*12:n:a==='dead'||a==='palm'?n:Math.min(n,84+Math.ceil((n-84)/24*k*.6)*24))}};
-const sortTrees=e=>{const c=sun.target.position,sr=shadeR*1.42+22,A=[],v=C.getWorldDirection(_d),vl=Math.hypot(v.x,v.z)||1,vx=v.x/vl,vz=v.z/vl,sv=(SUN.x*vx+SUN.z*vz)/Math.max(.12,SUN.y);for(const k in NAH)NAH[k].n=NAH[k].schatten=0;
+const sparsam=k=>{for(const a in NAH)for(const I of NAH[a].teile){const g=I.geometry,n=g.index.count,B=NAH[a].q.B;if(I.eigen){I.eigen(k);continue}g.setDrawRange(0,k>=1?1e9:I.laub?LAUBKARTEN[a]?B*(60+6*Math.ceil(LAUBKARTEN[a]*k)):a==='fir'?Math.ceil(n/12*mix(k,1,.3))*12:n:a==='dead'||a==='palm'?n:Math.min(n,84+Math.ceil((n-84)/24*k*.6)*24))}};
+const sortTrees=e=>{const c=sun.target.position,sr=shadeR*1.42+22,A=[],v=C.getWorldDirection(_d),vl=Math.hypot(v.x,v.z)||1,vx=v.x/vl,vz=v.z/vl,sv=(SUN.x*vx+SUN.z*vz)/Math.max(.12,SUN.y);for(const k in NAH)for(const N of[NAH[k],NAH[k].mittel])if(N)N.n=N.schatten=0;const mr=Math.min(46,nearR*.6);
  for(const p of wald.patches){const dist=Math.hypot(p.x-e.x,p.z-e.z)-p.r;if(p.far.visible=dist<Math.min(4400,sicht+40)){let a=0,b=p.n;const w=p.weit,d=dist-10;while(a<b){const m=a+b>>1;w[m]>d?a=m+1:b=m}p.far.count=a;if(!a)p.far.visible=false}if(dist<nearR)A.push(p)}
  /* erst alle, die in die Schattenkarte fallen, dann der Rest: So zeichnet die Schattenkarte nur den Anfang */
  for(let gang=0;gang<2;gang++)for(const p of A)for(let i=0;i<p.n;i++){const o=i*16,x=p.mx[o+12],z=p.mx[o+14],dx=x-e.x,dz=z-e.z;if(dx*dx+dz*dz>=nearR*nearR)continue;const q=dx*vx+dz*vz;if(q<-26&&q-sv*12*p.mx[o+5]<-14)continue; // hinter der Kamera, und auch der Schatten fällt nicht nach vorn
   const nah=(x-c.x)**2+(z-c.z)**2<sr*sr;if(nah===gang>0)continue;
-  const N=NAH[ARTEN_[p.art[i]]],a=N.n;if(a>=640)continue;for(const I of N.teile){const m=I.instanceMatrix.array;for(let k=0;k<16;k++)m[a*16+k]=p.mx[o+k];if(I.laub){const q=I.instanceColor.array;for(let k=0;k<3;k++)q[a*3+k]=p.cl[i*3+k]}}N.n++;if(nah)N.schatten=N.n}
- for(const k in NAH){const N=NAH[k];for(const I of N.teile){I.count=N.n;I.visible=N.n>0;if(N.n)for(const[b,n]of I.laub?[[I.instanceMatrix,16],[I.instanceColor,3]]:[[I.instanceMatrix,16]]){b.clearUpdateRanges();b.addUpdateRange(0,N.n*n);b.needsUpdate=true}}}};
+  let N=NAH[ARTEN_[p.art[i]]];if(N.mittel&&dx*dx+dz*dz>mr*mr)N=N.mittel;const a=N.n;if(a>=640)continue;for(const I of N.teile){const m=I.instanceMatrix.array;for(let k=0;k<16;k++)m[a*16+k]=p.mx[o+k];if(I.laub){const q=I.instanceColor.array;for(let k=0;k<3;k++)q[a*3+k]=p.cl[i*3+k]}}N.n++;if(nah)N.schatten=N.n}
+ for(const k in NAH)for(const N of[NAH[k],NAH[k].mittel])if(N){for(const I of N.teile){I.count=N.n;I.visible=N.n>0;if(N.n)for(const[b,n]of I.laub?[[I.instanceMatrix,16],[I.instanceColor,3]]:[[I.instanceMatrix,16]]){b.clearUpdateRanges();b.addUpdateRange(0,N.n*n);b.needsUpdate=true}}}};
 /* Kontaktschatten: Unter allem, was nah am Fahrer steht (Stämme, Büsche, Laternen, Bänke, Steine), liegt eine kleine weiche Abdunklung, sonst scheint es zu schweben.
    Alle Flecke zusammen sind ein Zeichenaufruf und werden alle halbe Sekunde neu eingesammelt. mass: halbe Breite, halbe Tiefe, Auslauf in Metern, Stärke. Über weit wachsen sie heran */
 const KON=700,STAMM={leaf:.34,bunt:.34,birch:.19,pine:.27,fir:.3,cypress:.42,palm:.22,dead:.27,bush:.5},DICK={leaf:[1,.8,1.2,.5,2.2],fir:[1,1.1,1.1,.6,2.6],birch:[1,1.5,.6],pine:[1,1,.5]},kontaktG=reaching(new T.PlaneGeometry(2,2).rotateX(-PI/2),[]),kontaktA=new T.InstancedBufferAttribute(new Float32Array(KON*4),4);kontaktG.setAttribute('mass',kontaktA);
@@ -2316,6 +2322,7 @@ const kontaktM=new T.MeshBasicMaterial({color:0,transparent:true,depthWrite:fals
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 mass;varying vec4 vM;varying vec2 vP;').replace('#include <begin_vertex>','vM=mass;vP=position.xz*(mass.xy+mass.z);vec3 transformed=vec3(vP.x,0.,vP.y);');
  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vM;varying vec2 vP;').replace('#include <color_fragment>','{float a=1.-min(length(max(abs(vP)-vM.xy,0.))/vM.z,1.);diffuseColor.a*=a*a*(3.-2.*a)*vM.w;}')};kontaktM.customProgramCacheKey=()=>'kontakt';
 const kontakt=new T.InstancedMesh(kontaktG,kontaktM,KON);kontakt.frustumCulled=false;kontakt.count=0;S.add(ruht(kontakt));
+Object.assign(STAMM,herbst?.STAMM);
 const kontakte=e=>{const W=Fein.detail>1?70:46,r=W*.85-6,A=kontaktA.array,q0=new T.Quaternion(),q1=new T.Quaternion(),nn=new V3(),auf=new V3(0,1,0),st=(sun.castShadow?.55:.62)*PILOT.kontakt();let n=0;kontaktG.attributes.weit.array[0]=W;kontaktG.attributes.weit.needsUpdate=true;
  const leg=(M,o,hx,hz,lo,aus)=>{const x=M[o+12],z=M[o+14],dx=x-e.x,dz=z-e.z;if(n>=KON||dx*dx+dz*dz>r*r)return;const g=ground(x,z),k=Math.hypot(M[o],M[o+1],M[o+2]),b=M[o+13]+lo*k,frei=b-g; // steht es über dem Gelände, ist dort ein Gehweg oder ein Platz, und der ist eben
   if(frei>1.2||Math.max(b,g)<.3)return;if(frei>.02)nn.copy(auf);else nn.set(ground(x-.6,z)-ground(x+.6,z),1.2,ground(x,z-.6)-ground(x,z+.6)).normalize();
@@ -2354,7 +2361,7 @@ const unter=(()=>{const FELDER={blatt:[0,0],wedel:[.5,0],halm:[0,.5],blume:[.5,.
  const BEET=24,beete=new Map(),c=new T.Color();let W=0,nah=0,luecke=true;I.onBeforeShadow=()=>{I.alle=I.count;I.count=nah};I.onAfterShadow=()=>{I.count=I.alle};
  /* Ein Beet: Liste von [x, y, z, Matrix, Farbe]. Am Waldrand am dichtesten, im Wald Farn, auf der Wiese nur Inseln aus hohem Gras und Blumen */
  const saeen=(i,j)=>{const r=dice(i*7351+j*9973),L=[],a=2.1;for(let v=0;v<BEET;v+=a)for(let u=0;u<BEET;u+=a){const X=i*BEET+u+r()*a,Z=j*BEET+v+r()*a,q=r(),l=landAt(X,Z,r()),U=l.natur.wald.unterholz,h=hain(X,Z,l,1),kern=kern_,rand=h>.15?4*h*(1-h)*.6+(1-kern)*h*.45:0,insel=smooth(noise(X/9+l.n,Z/9),.68,.8)*(1-h)*(l.halm??1);
-   if(q>=U*(rand+h*kern*.34)+insel*.5*(.4+U))continue;const y=ground(X,Z);if(y<3.4||snowy(X,Z,y)>.6||tilled.has(plot(X,Z))||wet(X,Z,y))continue;const w=away(X,Z);if(w<8.2||Math.hypot(ground(X+2,Z)-y,ground(X,Z+2)-y)>1.7||!free(X,Z,7)||paved(X,Z)>.1||baumgrenze(X,Z,y)<.4||self.STELVIO?.ohne(X,Z))continue;
+   if(q>=U*(rand+h*kern*.34)+insel*.5*(.4+U))continue;const y=ground(X,Z);if(y<3.4||snowy(X,Z,y)>.6||tilled.has(plot(X,Z))||wet(X,Z,y)||self.HERBST?.weg(X,Z))continue;const w=away(X,Z);if(w<8.2||Math.hypot(ground(X+2,Z)-y,ground(X,Z+2)-y)>1.7||!free(X,Z,7)||paved(X,Z)>.1||baumgrenze(X,Z,y)<.4||self.STELVIO?.ohne(X,Z))continue;
    const e=r(),gras=insel>.2&&h<.4||l.halm<.4&&e<.5;let f;if(gras)f=noise(X/26+3,Z/26)>l.bloom*.8&&e<.62?3:2;else{const S=l.sorten||(pflanze(l,X,Z,h,kern,r,{}),l.sorten),nadel=S.b.some(e=>e[0]==='fir'),feucht=l.natur.wald.unterholz>.45;f=kern>.35&&feucht?e<.62?0:e<.8?1:e<.9?2:nadel?5:4:e<.3?1:e<.5?2:e<.62&&feucht?0:e<.78?3:nadel&&e<.92?5:4}
    if((f===4||f===5)&&w<11.5)f=2;
    if(f===3)c.set(l.flowers[(noise(X/30+4,Z/30)*l.flowers.length+r()*.9)%l.flowers.length|0]);else if(f===2)meadow(X,Z,y,c).multiplyScalar(1.5+r()*.3);else{const s={k:1,c:null},k=pflanze(l,X,Z,h,.2,r,s);if(f===0)meadow(X,Z,y,c).lerp(farn,.45).multiplyScalar(1+r()*.3);else if(f===5)c.set(0x5f8a52).multiplyScalar(.8+r()*.35);else if(s.c&&(k==='bunt'||k==='bush'||k==='birch'||k==='pine'))c.copy(s.c).multiplyScalar(.9+r()*.2);else meadow(X,Z,y,c).lerp(strauch,.5).multiplyScalar(.9+r()*.35)}
@@ -2389,7 +2396,7 @@ const CH=40,STUECKE=9,BREIT=50,chunks=[],FELD=80,WIESE=1000,wiesen=[];let dense=
     if(y<3.2+noise(x/9,z/9)*1.6||aus>.2&&noise(x/13+5,z/13)<aus*.75||wet(x,z,y)||!free(x,z,7.5)||atJoint(p,60)&&atJoint({x,z},34)||snowy(x,z,y)>.25+rnd()*.3)continue;
     if(away(x,z)<4.2||aus>.12&&Math.hypot(ground(x+2,z)-y,ground(x,z+2)-y)>1.7)continue; // in Kehren und neben anderen Straßen liegt dort Asphalt, weiter draußen manchmal ein Felshang
     const l=landAt(x,z,rnd());if(!flower&&l.halm<1&&rnd()>l.halm)continue;if(flower&&noise(x/22,z/22)<l.bloom)continue;const wu=flower?1:wuchs(x,z,l,rnd());if(!wu||self.STELVIO?.ohne(x,z))continue;O.position.set(x,y,z);O.rotation.set(0,rnd()*6.28,0);O.scale.setScalar((.7+rnd()*.7)*(flower?1:l.high*wu)*(1-.35*aus));O.updateMatrix();s.lage.set(O.matrix.elements,q*16);
-    if(flower)c.set(l.flowers[(noise(x/30+4,z/30)*l.flowers.length+rnd()*.9)%l.flowers.length|0]);else meadow(x,z,y,c).multiplyScalar(1.12+rnd()*.25);c.toArray(s.farbe,q*3);s.weit[q++]=mix(w0,w1,rnd())}
+    if(flower)c.set(l.flowers[(noise(x/30+4,z/30)*l.flowers.length+rnd()*.9)%l.flowers.length|0]);else meadow(x,z,y,c).multiplyScalar(1.12+rnd()*.25);c.toArray(s.farbe,q*3);s.weit[q]=mix(w0,w1,rnd());if(!self.HERBST?.weg(x,z))q++}
    s.n=q};
  for(let i=0;i<STUECKE;i++){const q=[mkI(grob,m,1100,0),mkI(fein,m,1000,1),mkI(fg,fmat,130,2)];q.fill=function*(k){for(const[i,n]of[1100*dense,1000*dense,130].entries())yield*plant(q[i],k,n|0,i);
    q.weg=[0,.25,.5,.75,1].flatMap(f=>{const d=(k+f)*CH,p=at(d),t=dirAt(d,new V3());return[-1,-.45,0,.45,1].map(b=>[p.x-t.z*b*BREIT,p.z+t.x*b*BREIT])});const p=at((k+.5)*CH);for(const I of q)I.boundingSphere.set(new V3(p.x,p.y,p.z),CH/2+BREIT+20);thin(q)};chunks.push(q)}
@@ -2399,7 +2406,7 @@ const CH=40,STUECKE=9,BREIT=50,chunks=[],FELD=80,WIESE=1000,wiesen=[];let dense=
  locker.setAttribute('position',new T.Float32BufferAttribute(v,3));locker.setAttribute('normal',new T.Float32BufferAttribute(no,3));locker.setAttribute('color',new T.Float32BufferAttribute(cl,3));locker.setIndex(v.slice(0,27).map((_,i)=>i));
  neuesFeld=()=>{const I=mkI(locker,m,WIESE,3),q=[I];q.fill=function*(){const s=I.saat,[w0,w1]=SICHT.gras[3];let n=0,tief=1/0,hoch=-1/0;for(let i=0;i<WIESE;i++){if(i%60===59)yield;const x=(q.i+rnd())*FELD,z=(q.j+rnd())*FELD,y=ground(x,z);
     if(y<3.2+noise(x/9,z/9)*1.6||noise(x/13+5,z/13)<.18||wet(x,z,y)||tilled.has(plot(x,z))||rnd()>smooth(away(x,z),8,34)||!free(x,z,7.5)||snowy(x,z,y)>.25+rnd()*.3||Math.hypot(ground(x+2,z)-y,ground(x,z+2)-y)>1.7)continue;
-    const l=landAt(x,z,rnd());if(l.halm<1&&rnd()>l.halm)continue;const wu=wuchs(x,z,l,rnd());if(!wu||self.STELVIO?.ohne(x,z))continue;O.position.set(x,y,z);O.rotation.set(0,rnd()*6.28,0);O.scale.setScalar((.8+rnd()*.7)*l.high*wu*1.1);O.updateMatrix();s.lage.set(O.matrix.elements,n*16);meadow(x,z,y,c).multiplyScalar(1.12+rnd()*.25);c.toArray(s.farbe,n*3);s.weit[n++]=mix(w0,w1,rnd());if(y<tief)tief=y;if(y>hoch)hoch=y}
+    const l=landAt(x,z,rnd());if(l.halm<1&&rnd()>l.halm)continue;const wu=wuchs(x,z,l,rnd());if(!wu||self.STELVIO?.ohne(x,z))continue;O.position.set(x,y,z);O.rotation.set(0,rnd()*6.28,0);O.scale.setScalar((.8+rnd()*.7)*l.high*wu*1.1);O.updateMatrix();s.lage.set(O.matrix.elements,n*16);meadow(x,z,y,c).multiplyScalar(1.12+rnd()*.25);c.toArray(s.farbe,n*3);s.weit[n]=mix(w0,w1,rnd());if(self.HERBST?.weg(x,z))continue;n++;if(y<tief)tief=y;if(y>hoch)hoch=y}
    s.n=n;const h=n?(hoch-tief)/2:0;I.boundingSphere.set(new V3((q.i+.5)*FELD,n?tief+h:0,(q.j+.5)*FELD),Math.hypot(FELD*.71,h)+4);yield;thin(q)};wiesen.push(q);return q}}
 let lush=[1,1,1,1];const thin=q=>q.forEach(I=>{const s=I.saat,n=I.full=s.n*lush[I.art]|0,w=I.geometry.attributes.weit,M=I.instanceMatrix,F=I.instanceColor,l=Array.from({length:n},(_,k)=>k).sort((a,b)=>s.weit[b]-s.weit[a]);
  l.forEach((k,j)=>{w.array[j]=s.weit[k]*grasW;for(let e=0;e<16;e++)M.array[j*16+e]=s.lage[k*16+e];for(let e=0;e<3;e++)F.array[j*3+e]=s.farbe[k*3+e]});w.needsUpdate=M.needsUpdate=F.needsUpdate=true;I.count=Math.min(I.count,n)});
@@ -3040,7 +3047,7 @@ const beast={
  ziege:{name:'Ziege',wo:'Im Rebenland und auf den Almen',leg:.45,len:.66,r:.21,nh:.32},
  hund:{name:'Hund',wo:'In den Orten der Hauptinsel',leg:.29,len:.5,r:.125,nh:.2}};
 const zoo=self.tiere({T,C});for(const k in beast)beast[k].make=role=>zoo.make(k,role);
-const woods=new Map(),woodKey=t=>Math.round(t.x/5)+','+Math.round(t.z/5),root=t=>{const k=woodKey(t);woods.has(k)?woods.get(k).push(t):woods.set(k,[t])};Object.values(kinds).flat().forEach(root);
+const woods=new Map(),woodKey=t=>Math.round(t.x/5)+','+Math.round(t.z/5),root=t=>{const k=woodKey(t);woods.has(k)?woods.get(k).push(t):woods.set(k,[t])};Object.entries(kinds).flatMap(([k,l])=>k.startsWith('h_')?[]:l).concat(herbstAlt||[]).forEach(root);
 const treesAt=(x,z)=>{for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)if(woods.get(Math.round(x/5)+i+','+(Math.round(z/5)+j))?.some(t=>Math.abs(t.x-x)<2.4&&Math.abs(t.z-z)<2.4))return true;return false};
 const settle=(kind,d,n,off,spread,k=1)=>{ // sucht rund um d eine freie, flache Wiese
  for(let tr=0,q=0;tr<n*60&&q<n;tr++){const dd=d+(rnd()-.5)*spread,s=tr%60<30?1:-1,p=at(dd),t=dirAt(dd,new V3()),o=s*(off+Math.pow(rnd(),1.4)*22),x=p.x-t.z*o,z=p.z+t.x*o,y=ground(x,z);
@@ -3353,7 +3360,7 @@ const shine=p=>{const c=sun.target.position;C.getWorldDirection(c).setY(0).norma
 let wT=9,level=0,cap=60; // level: 0 ist volle Pracht, 5 am sparsamsten. cap: Bilder pro Sekunde, die gerade höchstens gezeichnet werden
 let baumT=0; // Die Bäume um den Fahrer werden öfter sortiert als der Rest, damit der weiche Wechsel vom Bild zum Baum mitkommt
 let wild_=0; // so viele Sekunden lang darf nach einem Sprung mehr nachgebaut werden
-const world=(dt,e,d)=>{auge=e;clock_.value+=dt;fallT.offset.y=-clock_.value*.55%1;fauna(dt,e);alley.step(dt);strollers(dt,e);haven?.tick(clock_.value,e);weather(dt,e);if(meer)tauchen(dt,e);stelvio?.tick(e,wT>5);sea.position.set(e.x,0,e.z);for(const r of rotors)r.r.rotation.z-=dt*r.s;drift();let sprung=false;if((wT+=dt)>.5){const jump=sprung=wT>5;wT=0;tiles.still=jump;if(jump)wild_=2;stream(e,jump);sortTrees(e);kontakte(e);showGrass(d,jump,e);showWiese(e,jump);leistung.frist(jump?60:3);tiles.update(e);raeumeTafeln(e);for(const b of[...BOTS,...COME])if(b.r?.g.visible)leistung.leute(b.r.g,b.r.g.position.distanceTo(e));if(lobby&&!jump&&!jobs.length)raise(e);fold(e)}nearT.value.set(e.x,e.z,nearR);tiles.blend(dt);unter.pflege(e,sprung);tend(wild_>0?3:1,e);steigen(dt);wachsen(dt);if((baumT+=dt)>.1){baumT=0;sortTrees(e);unter.sammle(e)}toil(lobby||wild_>0?9:clamp((1000/cap-last_)*.35,1.5,4));if(wild_>0)wild_-=dt;verdeckung?.frame(e,d,ride.v,.6,sprung)};
+const world=(dt,e,d)=>{auge=e;clock_.value+=dt;fallT.offset.y=-clock_.value*.55%1;fauna(dt,e);alley.step(dt);strollers(dt,e);haven?.tick(clock_.value,e);weather(dt,e);if(meer)tauchen(dt,e);stelvio?.tick(e,wT>5);sea.position.set(e.x,0,e.z);for(const r of rotors)r.r.rotation.z-=dt*r.s;drift();let sprung=false;if((wT+=dt)>.5){const jump=sprung=wT>5;wT=0;tiles.still=jump;if(jump)wild_=2;stream(e,jump);sortTrees(e);kontakte(e);showGrass(d,jump,e);showWiese(e,jump);herbst?.tick(e,jump);leistung.frist(jump?60:3);tiles.update(e);raeumeTafeln(e);for(const b of[...BOTS,...COME])if(b.r?.g.visible)leistung.leute(b.r.g,b.r.g.position.distanceTo(e));if(lobby&&!jump&&!jobs.length)raise(e);fold(e)}nearT.value.set(e.x,e.z,nearR);tiles.blend(dt);unter.pflege(e,sprung);tend(wild_>0?3:1,e);steigen(dt);wachsen(dt);if((baumT+=dt)>.1){baumT=0;sortTrees(e);unter.sammle(e)}toil(lobby||wild_>0?9:clamp((1000/cap-last_)*.35,1.5,4));if(wild_>0)wild_-=dt;verdeckung?.frame(e,d,ride.v,.6,sprung)};
 /* Damit die Fahrer nicht schweben, liegt unter jedem ein weicher Fleck, am dunkelsten unter den beiden Rädern. Mit Schattenkarte ist er zurückhaltend, auf der untersten Stufe ersetzt er sie */
 const flecken=new T.InstancedMesh(new T.PlaneGeometry(1.1,2.3).rotateX(-PI/2).translate(0,.035,0),new T.MeshBasicMaterial({map:tex(paint(64,64,(g,w)=>{const q=g.createRadialGradient(32,32,2,32,32,31);q.addColorStop(0,'rgba(0,0,0,.62)');q.addColorStop(.5,'rgba(0,0,0,.3)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(0,0,w,w);for(const y of[18,46]){g.save();g.translate(32,y);g.scale(.75,1);const e=g.createRadialGradient(0,0,0,0,0,11);e.addColorStop(0,'rgba(0,0,0,.6)');e.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=e;g.fillRect(-16,-16,32,32);g.restore()}})),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-20}),110);
 flecken.frustumCulled=false;flecken.visible=false;S.add(ruht(flecken));
