@@ -60,8 +60,8 @@ const fichte=(karten,stufe,seed)=>{const r=dice(seed),S=sammler(),H=13,stamm=new
 /* ================= Material der Bäume ================= */
 let kit,G,GG;
 const baumstoff=(blatt,rinde,tiefe,grau,moos=1)=>{const m=tiefe?new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:blatt,alphaTest:.4}):new T.MeshLambertMaterial({map:blatt,alphaTest:.4,side:T.DoubleSide,vertexColors:true});
- m.onBeforeCompile=s=>{Object.assign(s.uniforms,{rindeT:{value:rinde},t:kit.clock,wehen:kit.wehen,fein:kit.fein});
-  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 holz;varying float vHolz;varying vec3 vMoos;\n'+kit.GL.wind).replace('#include <color_vertex>',`#include <color_vertex>
+ /* Holz und Moos je Eckpunkt. Die Tiefenfassung von three.js hat keinen color_vertex, dort steht es nach begin_vertex */
+ const moosig=`
   vHolz=holz.x;
   #if defined(USE_INSTANCING_COLOR)&&defined(USE_COLOR)
   if(holz.x>.5)vColor=color;
@@ -70,7 +70,9 @@ const baumstoff=(blatt,rinde,tiefe,grau,moos=1)=>{const m=tiefe?new T.MeshDepthM
   #ifdef USE_INSTANCING
   mn=normalize(mat3(instanceMatrix)*mn);
   #endif
-  float schatt=smoothstep(.1,.85,dot(mn.xz,vec2(.6,-.8)));vMoos=vec3(schatt*(1.-smoothstep(.2,2.6,position.y)),position.y,atan(position.z,position.x));}`).replace('#include <begin_vertex>',`#include <begin_vertex>
+  float schatt=smoothstep(.1,.85,dot(mn.xz,vec2(.6,-.8)));vMoos=vec3(schatt*(1.-smoothstep(.2,2.6,position.y)),position.y,atan(position.z,position.x));}`;
+ m.onBeforeCompile=s=>{Object.assign(s.uniforms,{rindeT:{value:rinde},t:kit.clock,wehen:kit.wehen,fein:kit.fein});
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 holz;varying float vHolz;varying vec3 vMoos;\n'+kit.GL.wind).replace('#include <color_vertex>','#include <color_vertex>'+(tiefe?'':moosig)).replace('#include <begin_vertex>','#include <begin_vertex>'+(tiefe?moosig:'')+`
   #ifdef USE_INSTANCING
   {vec2 o=instanceMatrix[3].xz;float ph=dot(position,vec3(1.3,2.1,1.7))+o.x;transformed.xz+=wiegen(o,transformed.y)*.8;transformed+=holz.y*wehen*(.25+boe(o))*vec3(.05*sin(t*3.3+ph),.035*sin(t*2.9+ph*1.3),.05*cos(t*3.1+ph));}
   #endif`);
