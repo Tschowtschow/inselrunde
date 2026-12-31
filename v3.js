@@ -87,10 +87,10 @@ const himmel=({sky,LUFT,LUFT_FARBE,U,SUN})=>{const m=sky.material;Object.assign(
  vec3 v3Berge(vec3 c,vec3 n,float d){vec2 kr=normalize(n.xz);float w=max(fwidth(n.y),.0004)*.9,kl=(1.-v3M)*(1.-.6*v3G);vec3 dunst=luftFarbe(d);
   for(int i=0;i<5;i++){float f=float(i)*.25;vec2 k=kr*(2.7+f*3.6)+vec2(9.+f*61.,2.+f*23.);
    float g=1.-abs(v3v(k*2.7+f)*2.-1.),z=1.-abs(v3v(k*6.9+4.)*2.-1.),e=1.-abs(v3v(k*17.+9.)*2.-1.),zug=v3v(k)*.7+v3v(k*1.9+3.)*.3,gr=smoothstep(.2,.8,zug);
-   float h=mix(.018,-.062,f)+mix(.098,.058,f)*(gr*(.42+.62*g)+(.15*z*g+.05*e*z)*(1.-.55*f)+.02*v3v(k*41.));
+   float h=mix(.02,-.062,f)+mix(.135,.066,f)*(gr*(.42+.62*g)+(.15*z*g+.05*e*z)*(1.-.55*f)+.02*v3v(k*41.));
    float da=smoothstep(h+w,h-w,n.y);if(da<=0.)continue;float tief=h-n.y;
    vec2 q=k*4.+vec2(n.y*31.,-n.y*23.);float hang=v3v(q)*.6+v3v(q*2.7+5.)*.4,seite=smoothstep(.3,.7,hang);
-   vec3 b=v3F*mix(1.0,.38,f)*mix(.76,1.2,seite);float schnee=smoothstep(.055,.08,h)*smoothstep(.045+.03*hang,.0,tief)*smoothstep(.3,.6,hang+z*.2);
+   vec3 b=v3F*mix(1.0,.38,f)*mix(.76,1.2,seite);float schnee=smoothstep(.052,.082,h)*smoothstep(.052+.035*hang,.0,tief)*smoothstep(.3,.6,hang+z*.2);
    b=mix(b,v3R*.62+v3F*.35,schnee*(.75-.4*f)*(.35+.65*seite));
    float tal=mix(.03,-.055,f),kraft=(.46+.42*f)*smoothstep(tal-.05,tal+.045,n.y)*kl;c=mix(c,mix(dunst,b,kraft),da);} // Dunst steht im Tal, seine Höhe hängt nicht am Grat
   return c;}
