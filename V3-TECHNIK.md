@@ -24,6 +24,9 @@ Feste Dinge richten sich nach `bei`, sonst ändern sie sich beim Vorbeifahren.
 - **Bodennebel**: im Nebel-Baustein, je Punkt gerechnet. Gilt für alle Materialien aus `THREE.ShaderLib` mit `fog`. Eigene ShaderMaterials bekommen ihn nur mit den Uniforms `v3N` und `luft`.
 - **Bergketten** und Nebel am Horizont: im Material der Himmelskugel, nur im Streifen über dem Horizont.
 - **Straße**: Attribut `pilot` (4 Byte je Punkt) an Straßenstücken in Pilotlandschaften. Fehlt es, liest der Shader (0,0,0,1), das zählt als 0.
+- **Bankett**: die Randstreifen bekommen in den Piloten dasselbe Attribut `pilot`; `PILOT.bankett` macht daraus ein schmales, unregelmäßiges Band aus Kies und Grasbüscheln.
+- **Himmel**: Die Uniform `pk` (nur tagsüber und bei klarem Wetter in den Piloten) zieht das Blau tiefer herunter und zeichnet klarere Wolken in die Himmelstextur.
+- **Hafenwasser**: mit `v3P.y` kräftiger blau, zum Horizont heller.
 - **Lichtbahnen**: ein Zeichenaufruf, nur bei Bodennebel im Herbstwald, ab Grafikstufe 2.
 
 Keine zusätzlichen Vollbildpässe.

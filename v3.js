@@ -25,9 +25,9 @@ const ZEITEN={
  morgen:{alle:{ray:[1,.79,.56],power:3.5,sky:[.62,.73,.88],soil:[.30,.30,.22],fill:1.12,haze:[.72,.74,.77],mid:[.33,.53,.80],lit:[1.3,1.1,.94],dark:[.48,.54,.65],far:[.34,.43,.56],glow:[1,.68,.38],day:[.84,.80,.76]},
   herbst:{sun:[.86,.27,.38],haze:[.80,.76,.70]},hafen:{haze:[.78,.76,.74]}},
  tag:{alle:{ray:[1,.83,.60],power:4.1,sky:[.60,.71,.88],soil:[.25,.22,.14],fill:1.08},
-  stelvio:{ray:[1,.86,.67],mid:[.16,.40,.78],zen:[.045,.17,.50],haze:[.47,.63,.80],far:[.20,.34,.54]},hafen:{power:3.6,ray:[1,.82,.58],mid:[.17,.44,.80],haze:[.56,.68,.76]},
-  herbst:{fill:1.25,sun:[-.68,.47,.5],ray:[1,.78,.50],haze:[.60,.66,.70],mid:[.22,.45,.76]}},
- abend:{alle:{sun:[-.84,.25,.40],ray:[1,.65,.35],power:6,sky:[.66,.63,.66],soil:[.50,.36,.20],fill:1.5,haze:[.90,.47,.19],mid:[.50,.47,.50],zen:[.11,.22,.46],lit:[1.5,.84,.42],dark:[.42,.38,.42],far:[.34,.32,.38],glow:[1.5,.66,.20],day:[.76,.62,.48],expo:1.08}},
+  stelvio:{ray:[1,.86,.67],mid:[.09,.30,.76],zen:[.022,.11,.46],haze:[.45,.62,.82],far:[.20,.34,.54]},hafen:{power:3.6,ray:[1,.82,.58],mid:[.10,.34,.78],zen:[.028,.13,.48],haze:[.52,.67,.80]},
+  herbst:{fill:1.25,sun:[-.68,.47,.5],ray:[1,.78,.50],haze:[.57,.66,.74],mid:[.12,.34,.74],zen:[.03,.13,.46]}},
+ abend:{alle:{sun:[-.84,.25,.40],ray:[1,.64,.34],power:6,sky:[.42,.56,.86],soil:[.30,.24,.18],fill:1.6,haze:[.66,.50,.44],mid:[.17,.32,.66],zen:[.04,.11,.40],lit:[1.55,.90,.50],dark:[.30,.32,.48],far:[.25,.30,.46],glow:[1.6,.68,.20],day:[.72,.66,.64],expo:1.06}},
  nacht:{alle:{sky:[.25,.33,.56]}}};
 /* misch: von t zu den Werten der Piloten, anteilig */
 const licht=(name,t,w,fein)=>{gesetzt=hier[3];const k=hier[3],Z=ZEITEN[name];
@@ -122,19 +122,19 @@ const asphalt=s=>{if(!mit('strasse'))return;Object.assign(s.uniforms,uniforms);
  if(vPi.w>.004){vec2 m=vMapUv*vec2(8.,16.);float nah=length(vAs-cameraPosition),fern=1.-smoothstep(25.,110.,nah),e=min(m.x,8.-m.x),px=fwidth(m.x)+.012;
   vec4 d1=texture2D(v3D,m/1.1),d2=texture2D(v3D,m.yx/vec2(9.7,6.1)+.3);vec3 roh=texture2D(map,vMapUv).rgb;
   float linie=smoothstep(.24,.46,roh.g),gross=vn(vec2(m.x*.23+3.,m.y*.037)),spur=exp(-pow((abs(abs(m.x-4.)-2.)-.72)/.34,2.));
-  float t=.128*(.80+.40*gross)*(1.+(d2.a-.5)*.42)*(1.-.17*spur*(.6+.8*d2.a));
+  float t=.128*(.91+.18*gross)*(1.+(d2.a-.5)*.15)*(1.-.13*spur*(.85+.3*d2.a));
   t*=1.-.10*exp(-pow((m.x-4.)/.16,2.))*(1.-linie);                              // Naht zwischen den beiden Fertigerbahnen
   // Flicken: selten, mit weichem, leicht welligem Rand, im Ton kaum abgesetzt
   float c=floor(m.y/19.),h=h2(vec2(c,7.)),o=h2(vec2(c,31.));float fl=0.;
-  if(h2(vec2(c,19.))<.34){vec2 a=vec2(h<.5?.62:4.35,c*19.+3.+o*7.),b=a+vec2(1.5+1.4*o,2.6+h*5.);vec2 w=min(m-a,b-m)+(d2.a-.5)*.10;float i=min(w.x,w.y);fl=smoothstep(-px,px+.02,i);
-   t*=mix(1.,o<.6?.80:1.10,fl*fern);t*=1.-.22*fern*(1.-smoothstep(.0,.03+px,abs(i)));}
-  float korn=mix(.5,d1.b,fern);t*=.79+.42*korn;
+  if(h2(vec2(c,19.))<.2){vec2 a=vec2(h<.5?.62:4.35,c*19.+3.+o*7.),b=a+vec2(1.5+1.4*o,2.6+h*5.);vec2 w=min(m-a,b-m)+(d2.a-.5)*.10;float i=min(w.x,w.y);fl=smoothstep(-px,px+.02,i);
+   t*=mix(1.,o<.6?.91:1.05,fl*fern);t*=1.-.08*fern*(1.-smoothstep(.0,.03+px,abs(i)));}
+  float korn=mix(.5,d1.b*.62+texture2D(v3D,m/.43+.37).b*.38,fern);t*=.66+.68*korn;
   vec3 b=t*vec3(1.,.985,.96);
   // Markierung: Farbe liegt auf den Körnern, in den Vertiefungen ist sie abgefahren
-  float ab=smoothstep(.16,.5,korn*.55+d2.a*.62-.12-.16*spur-.07*vPi.x);b=mix(b,vec3(.60,.59,.56)*(.86+.22*korn),linie*mix(.42,.95,ab));
+  float stelle=smoothstep(.64,.86,vn(vec2(m.y*.09,step(4.,m.x)*7.+2.)));b=mix(b,vec3(.60,.59,.56)*(.91+.14*korn),linie*(.95-.34*stelle*smoothstep(.62,.3,korn)));
   // Rand: heller Staub, dann bröckelt der Belag unregelmäßig in das Bankett. In der Stadt sammelt sich dort Schmutz
-  float rag=vn(vec2(m.y*.55,3.+step(4.,m.x)*9.))*.24+vn(vec2(m.y*2.7,8.))*.13+(korn-.5)*.10,land=1.-vPi.y/max(vPi.w,.01);
-  float staub=smoothstep(.95,.08,e+(d2.a-.5)*.5),kante=smoothstep(rag+px+.02,rag-px-.02,e);
+  float land=1.-vPi.y/max(vPi.w,.01),rag=(vn(vec2(m.y*.55,3.+step(4.,m.x)*9.))*.24+vn(vec2(m.y*2.7,8.))*.13+(korn-.5)*.10)*mix(1.,.6,land);
+  float staub=smoothstep(mix(.95,.42,land),.06,e+(d2.a-.5)*mix(.5,.22,land)),kante=smoothstep(rag+px+.02,rag-px-.02,e);
   b=mix(b,mix(vec3(.105,.100,.090),vec3(.27,.235,.18),land)*(.75+.5*korn),staub*mix(.5,.42,land)*(1.-linie*.7));
   b=mix(b,mix(vec3(.085,.08,.07),mix(vec3(.30,.26,.20),vec3(.21,.15,.085),vPi.z)*(.45+1.1*korn),land),kante*mix(.45,.95,land));
   // Herbstlaub: am Rand dicht, in der Mitte einzelne Blätter
@@ -156,6 +156,17 @@ const asphalt=s=>{if(!mit('strasse'))return;Object.assign(s.uniforms,uniforms);
  s.fragmentShader=tausch(s.fragmentShader,'#include <normal_fragment_maps>',`#include <normal_fragment_maps>
  if(v3K.x>0.){vec2 g=(texture2D(v3D,vMapUv*vec2(8.,16.)/1.1).rg-.5)*(1.-smoothstep(12.,60.,length(vAs-cameraPosition)))*(1.-.92*v3K.y)*mix(1.,.55,v3W);normal=normalize(mix(normal,normalize(vNormal)+(viewMatrix*vec4(g.x*.7,0.,g.y*.7,0.)).xyz,v3K.x));}`)};
 
+/* Bankett in den Piloten: schmal und unregelmäßig, Kies mit Grasbüscheln darin. q: Meter vom Asphaltrand, siehe edges in index.html */
+const bankett=s=>{if(!mit('strasse'))return;Object.assign(s.uniforms,uniforms);
+ s.vertexShader='attribute vec4 pilot;varying vec4 vPi;\n'+tausch(s.vertexShader,'#include <begin_vertex>','#include <begin_vertex>\nvPi=pilot*step(.002,pilot.x+pilot.y+pilot.z);');
+ s.fragmentShader='varying vec4 vPi;uniform sampler2D v3D;\n'+tausch(s.fragmentShader,'#include <color_fragment>',`#include <color_fragment>
+ if(vPi.w>.004){float u=vMapUv.x,q=u>.6?(1.-u)*1.25:.5+(.6-u)*1.833;vec2 m=vec2(q,vMapUv.y*2.);
+  float korn=texture2D(v3D,m/1.3+.11).b,fein_=texture2D(v3D,m/.47+.61).b,weit=texture2D(v3D,m/vec2(5.,8.3)+.37).a,horst=texture2D(v3D,m/2.1+.19).a*.55+fein_*.45;
+  float breit=.08+.6*smoothstep(.25,.8,weit),rand=q-breit+(fein_-.5)*.5,gras=smoothstep(.50,.62,horst+.22*smoothstep(.05,.55,q));
+  vec3 kies=mix(vec3(.11,.095,.07),vec3(.36,.33,.27),korn*.6+fein_*.4),g=mix(vec3(.085,.14,.025),vec3(.19,.135,.035),vPi.z/max(vPi.w,.01))*(.45+1.15*fein_);
+  float da=max(smoothstep(.08,-.08,rand),gras*smoothstep(.42,.05,rand));da=max(da,1.-smoothstep(.03,.09,q));
+  diffuseColor=mix(diffuseColor,vec4(mix(kies,g,gras*smoothstep(.02,.1,q)),da),vPi.w);}`)};
+
 /* ================= Lichtbahnen im Herbstwald ================= */
 /* Weiche Streifen, die schräg aus den Kronen fallen: 44 Rechtecke in einem Zeichenaufruf, nur bei Bodennebel und ab Grafikstufe 2. Sie stehen neben Bäumen, abseits der Straße */
 const strahlen=({S,SUN,U,baum,ground,away})=>{if(!mit('strahlen'))return()=>{};const M=44,g=new T.InstancedBufferGeometry(),ort=new T.InstancedBufferAttribute(new Float32Array(M*4),4);
@@ -174,4 +185,4 @@ const strahlen=({S,SUN,U,baum,ground,away})=>{if(!mit('strahlen'))return()=>{};c
   l.sort((a,b)=>a[0]-b[0]);for(const[,x,z,w]of l){if(n===M)break;let nah=false;for(const[p,r]of[[0,0],[3,0],[-3,0],[0,3],[0,-3]])if(baum(x+p,z+r)){nah=true;break}if(nah)ort.setXYZW(n++,x,ground(x,z)-.3,z,w)}
   g.instanceCount=n;ort.needsUpdate=true}};
 
-return{an,mit,strahlen,bei,hier,uniforms,start,licht,folge,luft,belichtung,schatten,kontakt,strasse,asphalt,ZEITEN,RAUSCH}})();
+return{an,mit,strahlen,bei,hier,uniforms,start,licht,folge,luft,belichtung,schatten,kontakt,strasse,asphalt,bankett,ZEITEN,RAUSCH}})();
