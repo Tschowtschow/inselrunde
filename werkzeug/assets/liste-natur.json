@@ -1,18 +1,10 @@
 {"formen":{
  "fichte5":["gemeinsam/GE-010/ge-010_spruce_5m_v1_lod0.glb","gemeinsam/GE-010/ge-010_spruce_5m_v1_lod1.glb","gemeinsam/GE-010/ge-010_spruce_5m_v1_lod2.glb"],
  "fichte14":["gemeinsam/GE-010/ge-010_spruce_14m_v1_lod0.glb","gemeinsam/GE-010/ge-010_spruce_14m_v1_lod1.glb","gemeinsam/GE-010/ge-010_spruce_14m_v1_lod2.glb"],
- "fichte20":["gemeinsam/GE-010/ge-010_spruce_20m_v1_lod0.glb","gemeinsam/GE-010/ge-010_spruce_20m_v1_lod1.glb","gemeinsam/GE-010/ge-010_spruce_20m_v1_lod2.glb"],
- "buscha":["gemeinsam/GE-023/ge-023_bush_a_v1_lod0.glb","gemeinsam/GE-023/ge-023_bush_a_v1_lod1.glb","gemeinsam/GE-023/ge-023_bush_a_v1_lod2.glb"],
- "buschb":["gemeinsam/GE-023/ge-023_bush_b_v1_lod0.glb","gemeinsam/GE-023/ge-023_bush_b_v1_lod1.glb","gemeinsam/GE-023/ge-023_bush_b_v1_lod2.glb"],
- "buschc":["gemeinsam/GE-023/ge-023_bush_c_v1_lod0.glb","gemeinsam/GE-023/ge-023_bush_c_v1_lod1.glb","gemeinsam/GE-023/ge-023_bush_c_v1_lod2.glb"],
- "kiesela":["gemeinsam/GE-022/ge-022_pebbles_a_v1_lod0.glb","gemeinsam/GE-022/ge-022_pebbles_a_v1_lod1.glb"],
- "kieselb":["gemeinsam/GE-022/ge-022_pebbles_b_v1_lod0.glb","gemeinsam/GE-022/ge-022_pebbles_b_v1_lod1.glb"],
- "kieselc":["gemeinsam/GE-022/ge-022_pebbles_c_v1_lod0.glb","gemeinsam/GE-022/ge-022_pebbles_c_v1_lod1.glb"],
- "kieseld":["gemeinsam/GE-022/ge-022_pebbles_d_v1_lod0.glb","gemeinsam/GE-022/ge-022_pebbles_d_v1_lod1.glb"]},
+ "fichte20":["gemeinsam/GE-010/ge-010_spruce_20m_v1_lod0.glb","gemeinsam/GE-010/ge-010_spruce_20m_v1_lod1.glb","gemeinsam/GE-010/ge-010_spruce_20m_v1_lod2.glb"]},
 "anker":{
  "fichte5":"gemeinsam/GE-010/ge-010_spruce_5m_v1.json",
  "fichte14":"gemeinsam/GE-010/ge-010_spruce_14m_v1.json",
  "fichte20":"gemeinsam/GE-010/ge-010_spruce_20m_v1.json"},
 "bilder":{
- "fichtenrinde":{"f":"gemeinsam/GE-010/ge-010_spruce_v1_f.png","n":"gemeinsam/GE-010/ge-010_spruce_v1_n.png","g":[256,512]},
- "laubgruen":{"f":"hafenstadt/HA-034/ha-034_branches_v1_f.png","a":1,"g":[512,512],"karten":"hafenstadt/HA-034/ha-034_branches_v1.json"}}}
+ "fichtenrinde":{"f":"gemeinsam/GE-010/ge-010_spruce_v1_f.png","n":"gemeinsam/GE-010/ge-010_spruce_v1_n.png","g":[256,512]}}}

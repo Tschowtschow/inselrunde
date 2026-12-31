@@ -32,6 +32,8 @@ Feste Dinge richten sich nach `bei`, sonst ändern sie sich beim Vorbeifahren.
 Keine zusätzlichen Vollbildpässe.
 
 ## Assets
+Formen (`.bin.gz`) lädt das Spiel gepackt, ohne `DecompressionStream` die ungepackte `.bin`. Neben den Hauptgruppen gibt es `hafen2`, `stelvio2` und `herbst2`: sie folgen nach dem Aufbau und dürfen fehlen.
+
 `v3-assets.js` stellt `ASSETS` bereit, die Benutzung steht im Kopf der Datei. Bilder und Formen liegen in `v3/`, je Pilot eine Gruppe, geladen erst beim Bedarf. Quelle, Commit und Prüfsumme jedes Assets stehen in `v3/verzeichnis.json`.
 
 Neue Fassung übernehmen: Asset-Repository klonen, in `werkzeug/assets/liste-<gruppe>.json` den Pfad eintragen, dann
@@ -41,7 +43,7 @@ Boote, Schirme, Markisen und Karten mit `side: DoubleSide` zeichnen.
 ## Ladeverhalten und Rückfall
 
 - Jede Datei aus `v3/` hat 30 s. `gruppe.bereit()` liefert erst `true`, wenn alle verlangten Bilder da sind, sonst verfällt die Gruppe und ein späteres `ASSETS.hole` lädt neu.
-- Herbstwald: Beim Start wird nur `v3/verzeichnis.json` gelesen (Astpunkte, daraus die Maße der fernen Bilder; höchstens 8 s, sonst bleibt der alte Wald). Formen und Bilder (Gruppen `herbst`, `gemeinsam`, `natur`) laden erst näher als 1500 m am Kasten des Herbstwalds, dann entstehen Nahbäume, Fernbilder, Steine und Unterwuchs; bis dahin fehlen die Herbstbäume in der Ferne. Scheitert das Laden, stehen für die Sitzung die Kugelbäume der übrigen Insel als Ersatz (ohne Unterwuchs und Gras im Herbstwald). Die Gruppe `herbst2` (Holzstapel, Hochsitz, Pilze) folgt danach und darf fehlen.
+- Herbstwald: Beim Start wird nur `v3/verzeichnis.json` gelesen (Astpunkte, daraus die Maße der fernen Bilder; höchstens 8 s, sonst bleibt der alte Wald). Formen und Bilder (Gruppen `herbst`, `gemeinsam`, `natur` (Fichten)) laden erst näher als 1500 m am Kasten des Herbstwalds, dann entstehen Nahbäume, Fernbilder, Steine und Unterwuchs; bis dahin fehlen die Herbstbäume in der Ferne. Scheitert das Laden, stehen für die Sitzung die Kugelbäume der übrigen Insel als Ersatz (ohne Unterwuchs und Gras im Herbstwald). Die Gruppe `herbst2` (Holzstapel, Hochsitz, Pilze) folgt danach und darf fehlen.
 - Hafenstadt: erst alle Bilder, dann Aufbau in Schritten (noch unsichtbar), zuletzt auf einmal umschalten. Bei Fehlern bleibt die alte Stadt (Bildfehler: neuer Versuch nach 60 s).
 - Stelvio: Alte Planken, Pfosten, Brocken und Gras stehen, bis alles geladen ist (`STELVIO.teile`, `STELVIO.vorlaeufig`). Fels-Shader, Bergketten und Schneewälle hängen an `stDa`.
 - Unabhängig von den Assets bleiben auch beim Rückfall: Licht, Stimmung, Himmel, Straße und die Geländeformen.
