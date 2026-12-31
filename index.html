@@ -538,8 +538,8 @@ body:not(.lobby) #note{left:max(12px,env(safe-area-inset-left));transform:none;g
 <script src="beruehmt-daten.js?v=20270104c"></script>
 <script src="beruehmt.js?v=20270112b"></script>
 <script src="v3.js?v=20271232b"></script>
-<script src="v3-assets.js?v=20271250"></script>
-<script src="v3-stelvio.js?v=20271251"></script>
+<script src="v3-assets.js?v=20271251"></script>
+<script src="v3-stelvio.js?v=20271252"></script>
 <script src="v3-hafen.js?v=20271251"></script>
 <script src="v3-herbst.js?v=20271250"></script>
 <script src="welt.js?v=20270112b"></script>
@@ -1304,7 +1304,7 @@ const dirAt=(d,o)=>{at(d-4,_a);at(d+4,_b);return o.subVectors(_b,_a).normalize()
 const Fein=leistung.jetzt,R=new T.WebGLRenderer({canvas:$('view'),antialias:leistung.vorab(cfg.grafik).glatt,stencil:false,powerPreference:'high-performance'});leistung.an(T,R);
 R.debug.checkShaderErrors=false; // die Prüfung hält bei jedem neuen Material das Bild an
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.92;
-const ANI=Math.min([2,2,4,8,8][Fein.detail],R.capabilities.getMaxAnisotropy());
+const ANI=Math.min([2,2,4,8,8][Fein.detail],R.capabilities.getMaxAnisotropy());if(self.ASSETS)ASSETS.ani=ANI;
 const S=new T.Scene(),HAZE=new T.Color(0xb9d3e2);S.fog=new T.Fog(HAZE,140,4300);
 /* Luftperspektive: Vor dem eigentlichen Nebel, der das Ende der Sicht verdeckt, liegt ein zarter Dunst. Er beginnt nach 60 m, ist über Wasser und in Tälern dichter als auf Höhen und zur Sonne hin wärmer.
    LUFT teilen sich alle Materialien, das Meer und die Bausteine unten: [Dunstfarbe, Stärke, Sonnenschein im Dunst, Dichte je Meter, Richtung zur Sonne, 1 = mit Tonwertkurve wie der Himmel, 0 = ohne wie unter Wasser] */

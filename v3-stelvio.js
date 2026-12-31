@@ -50,6 +50,9 @@ vec3 stTri(sampler2D t,vec3 p,vec3 dx,vec3 dy,vec3 b,float m){vec3 c=vec3(0.);
  if(b.z>.02)c+=b.z*textureGrad(t,p.xy/m+.37,dx.xy/m,dy.xy/m).rgb;else c+=b.z*vec3(.55);
  if(b.y>.02)c+=b.y*textureGrad(t,p.xz/(m*1.7)+.61,dx.xz/(m*1.7),dy.xz/(m*1.7)).rgb;else c+=b.y*vec3(.55);
  return c;}
+/* Dasselbe ohne anisotrope Filterung, für die großen Flecken und das feine Korn: dort sieht man sie nicht, sie kostet aber das Doppelte. Schwache Richtungen fallen früher weg */
+vec3 stTriL(sampler2D t,vec3 p,vec3 dx,vec3 dy,vec3 b,float m){float l=.5*log2(max(max(dot(dx,dx),dot(dy,dy)),1e-12))+log2(float(textureSize(t,0).x)/m);vec3 q=max(b-.07,0.);q/=q.x+q.y+q.z;vec3 c=vec3(0.);
+ if(q.x>0.)c+=q.x*textureLod(t,p.zy/m,l).rgb;if(q.z>0.)c+=q.z*textureLod(t,p.xy/m+.37,l).rgb;if(q.y>0.)c+=q.y*textureLod(t,p.xz/(m*1.7)+.61,l-.77).rgb;return c;}
 /* Wandbau: Lagen und Klötze. u längs der Wand, h über die Schichten, M = Klotz breit, hoch. Gibt [Helligkeit, seitliche Neigung, Neigung nach oben, Fuge] */
 float stH(vec2 p){p=mod(p,289.);return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 vec4 stBank(float u,float h,vec2 M,float fw){
@@ -65,8 +68,8 @@ vec4 stBank(float u,float h,vec2 M,float fw){
 /* Farbe und Störung der Normalen in Weltrichtungen. fein: unter .5 nur ein Maßstab */
 vec3 stFels(vec3 w,vec3 n,vec3 dx,vec3 dy,float fein,float dist,out vec3 bump){vec3 p=stSchicht(w),a=stSchicht(dx),c=stSchicht(dy),b=stBlend(n);bump=vec3(0.);
  vec3 f=stTri(stK,p,a,c,b,27.);float l=dot(f,vec3(.33));
- vec3 g=stTri(stK,p.zyx+vec3(31.,7.,13.),a.zyx,c.zyx,b.zyx,109.);l*=.45+1.9*dot(g,vec3(.33));
- if(fein>.5){float nah=1.-smoothstep(40.,160.,dist);if(nah>0.){float d=dot(stTri(stK,p+vec3(5.,2.,9.),a,c,b,6.3),vec3(.33));l*=mix(1.,-.05+4.2*d,nah*.85);float e_=dot(stTri(stK,p.zyx+vec3(2.,11.,5.),a.zyx,c.zyx,b.zyx,2.3),vec3(.33));l*=mix(1.,.5+2.*e_,nah*nah);}
+ vec3 g=stTriL(stK,p.zyx+vec3(31.,7.,13.),a.zyx,c.zyx,b.zyx,109.);l*=.45+1.9*dot(g,vec3(.33));
+ if(fein>.5){float nah=1.-smoothstep(40.,160.,dist);if(nah>0.){float d=dot(stTri(stK,p+vec3(5.,2.,9.),a,c,b,6.3),vec3(.33));l*=mix(1.,-.05+4.2*d,nah*.85);float e_=dot(stTriL(stK,p.zyx+vec3(2.,11.,5.),a.zyx,c.zyx,b.zyx,2.3),vec3(.33));l*=mix(1.,.5+2.*e_,nah*nah);}
   vec3 nx=textureGrad(stKn,p.zy/27.,a.zy/27.,c.zy/27.).xyz*2.-1.,nz=textureGrad(stKn,p.xy/27.+.37,a.xy/27.,c.xy/27.).xyz*2.-1.;
   bump=b.x*vec3(0.,-nx.y,nx.x)+b.z*vec3(nz.x,-nz.y,0.);
   vec3 mx=textureGrad(stKn,p.zy/6.3,a.zy/6.3,c.zy/6.3).xyz*2.-1.,mz=textureGrad(stKn,p.xy/6.3+.2,a.xy/6.3,c.xy/6.3).xyz*2.-1.;
@@ -86,11 +89,11 @@ vec3 stFels(vec3 w,vec3 n,vec3 dx,vec3 dy,float fein,float dist,out vec3 bump){v
  // Kalk: helles Grau, in den Fugen kühl, stellenweise ockrig
  l=pow(clamp(l*2.7,0.,1.5),1.1);
  vec3 farbe=mix(vec3(.155,.162,.170),vec3(.43,.41,.36),clamp(l,0.,1.));farbe=mix(farbe,vec3(.52,.50,.45),clamp((l-1.)*2.5,0.,1.));
- float fl=dot(stTri(stK,p.yzx*vec3(1.,1.,.6)+vec3(3.,41.,17.),a.yzx*vec3(1.,1.,.6),c.yzx*vec3(1.,1.,.6),b,61.),vec3(.33));
+ float fl=dot(stTriL(stK,p.yzx*vec3(1.,1.,.6)+vec3(3.,41.,17.),a.yzx*vec3(1.,1.,.6),c.yzx*vec3(1.,1.,.6),b,61.),vec3(.33));
  farbe*=mix(vec3(.74,.77,.82),vec3(1.14,1.11,1.04),smoothstep(.12,.46,fl));
  farbe=mix(farbe,farbe*vec3(1.14,1.,.80),smoothstep(.44,.72,dot(g,vec3(.33))));
  farbe*=muster;
- if(fein>.5){float n2=1.-smoothstep(12.,45.,dist);if(n2>0.){float d=dot(stTri(stK,p+vec3(1.,3.,7.),a,c,b,1.9),vec3(.33));farbe*=mix(1.,.62+1.25*d,n2*.8);}} // ganz nah: Korn und Risse, sonst wirkt die Wand verwaschen
+ if(fein>.5){float n2=1.-smoothstep(12.,45.,dist);if(n2>0.){float d=dot(stTriL(stK,p+vec3(1.,3.,7.),a,c,b,1.9),vec3(.33));farbe*=mix(1.,.62+1.25*d,n2*.8);}} // ganz nah: Korn und Risse, sonst wirkt die Wand verwaschen
  return mix(farbe,vec3(.115,.165,.045)*(.6+1.5*dot(f,vec3(.33))),sims*.9);} // Bewuchs auf den Simsen
 `;
 
