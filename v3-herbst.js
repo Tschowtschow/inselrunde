@@ -48,8 +48,8 @@ const laubbaum=(G,karten,art,stufe,seed)=>{const r=dice(seed),S=sammler(),[sx,sy
 const fichte=(karten,stufe,seed)=>{const r=dice(seed),S=sammler(),H=14;holz(S,GG_N.netz('fichte14',stufe?2:1),.75);const nHolz=S.i.length;
  const A=GG_N.anker.fichte14.map(a=>({p:V(a[0],a[1],a[2]),d:V(a[3],a[4],a[5]).normalize()}));
  const licht=p=>{const q=klemm((p.y-1.5)/H,0,1),w=Math.hypot(p.x,p.z)/(3.2*(1-q)+.5);return[V(p.x*.7,1.1,p.z*.7).normalize(),klemm(.45+.6*w,.5,1.05)*mix(.8,1.2,q)]};
- A.forEach((q,i)=>{if(stufe&&i%3)return;const h=klemm(q.p.y/H,0,1),a=q.d.clone();a.y=a.y*.4-.12;a.normalize();const s=V(-a.z,0,a.x).normalize(),L=mix(1.9,.9,h)*(.85+r()*.3)*(stufe?1.6:1),b=q.p.clone().addScaledVector(a,-L*.65),k=karten[r()<.5?0:1];
-  karte(S,k,b,a,s.clone().applyAxisAngle(a,(r()-.5)*.6),L,.1,licht,stufe?2:3);if(!stufe&&i%2===0)karte(S,k,b.clone().multiply(V(.45,1,.45)),a,s.applyAxisAngle(a,1.2+r()*.5),L*.9,.16,licht,2)});
+ A.forEach((q,i)=>{if(stufe&&i%2)return;const h=klemm(q.p.y/H,0,1),a=q.d.clone();a.y=a.y*.4-.12;a.normalize();const s=V(-a.z,0,a.x).normalize(),L=mix(2.7,1.25,h)*(.85+r()*.3)*(stufe?1.35:1),b=q.p.clone().addScaledVector(a,-L*.68),k=karten[r()<.5?0:1];
+  karte(S,k,b,a,s.clone().applyAxisAngle(a,(r()-.5)*.6),L,.1,licht,stufe?2:3);if(!stufe)karte(S,k,b.clone().multiply(V(.4,1,.4)),a,s.applyAxisAngle(a,1.2+r()*.5),L*.9,.16,licht,2)});
  for(let k=0;k<3;k++){const w=k*1.05;karte(S,karten[0],V(0,H-2.2,0),V(0,1,0),V(Math.cos(w),0,Math.sin(w)),2.4,0,licht,2)}
  return{g:netz(S),nHolz}};
 
@@ -181,7 +181,7 @@ const pflanze=({kinds,stones,shade,GX,EXT,CELL,home,k})=>{kit=Object.assign(kit|
  const rm=dice(5353);for(const e of eichen)dinge.wurzel.push({x:e.x,y:ground(e.x,e.z)-.1,z:e.z,r:rm()*6,k:.85*e.k});
  /* Laub am Straßenrand: Streifen (HE-024) im Takt entlang der Straße, hier und da ein Haufen */
  RAND.clear();home.forEach(R=>{let naechste=0;for(let i=0;i<R.P.length;i++){const s=i*R.STEP;if(s<naechste)continue;naechste=s+2.9;const p=R.P[i],v=R.right[i];if(!weg(p.x,p.z))continue;for(const seite of[-1,1]){const d=5.32+rm()*.3,x=p.x+v.x*d*seite,z=p.z+v.z*d*seite;
-   if(rm()<.2||away(x,z)<5.2||Math.abs(ground(x,z)-p.y)>1||village(x,z))continue;const k=Math.floor(x/BEET)*9973+Math.floor(z/BEET);RAND.has(k)||RAND.set(k,[]);RAND.get(k).push([x,z,Math.atan2(-v.x*seite,-v.z*seite),rm()]);
+   if(rm()<.2||away(x,z)<5.2||Math.abs(ground(x,z)-p.y)>1||village(x,z))continue;const k=Math.floor(x/BEET)*9973+Math.floor(z/BEET);RAND.has(k)||RAND.set(k,[]);RAND.get(k).push([x,z,Math.atan2(-v.x*seite,-v.z*seite),rm(),p.y]);
    if(rm()<.035){const g=.55+rm()*.35,X=p.x+v.x*(d+1.1)*seite,Z=p.z+v.z*(d+1.1)*seite;if(away(X,Z)>6)dinge.haufen.push({x:X,y:ground(X,Z)-.03,z:Z,r:rm()*6,k:g})}}}});
  for(const q in kinds)if(q.startsWith('h_'))for(const t of kinds[q]){const k=Math.floor(t.x/8)*9973+Math.floor(t.z/8);STAND.has(k)||STAND.set(k,[]);STAND.get(k).push([t.x,t.z,ARTEN[q].stamm*t.k])}
  STEIN.push(dinge);Object.assign(BEIWERK,beiwerk,{pilz:pilze});return alt};
@@ -241,15 +241,15 @@ const saeen=(i,j)=>{const{ground,away,free,wet,noise,snowy,tilled,plot,paved}=ki
    if(saum&&stufe<1){const X=x+(r()-.5)*.8,Z=z+(r()-.5)*.8;if(away(X,Z)>4.9)nimm(L.gras,X,ground(X,Z)-.05,Z,GL_[r()*4|0]||trocken[0],h*.75,h*2.6,tt)}}
   const f=noise(x/11+9,z/11)*.7+noise(x/4,z/4+3)*.3;
   /* Farn und rote Sträucher als räumliche Formen (HE-020, HE-021), Heidekraut als Karten (HE-025, ohne die violetten) */
-  if(d>6.4&&f>.52&&schatten>.25&&r()<.035+.09*schatten){const t=.95+r()*.3;form(noise(x/17,z/17)>.52?L.farnH:L.farnG,x,z,.42+r()*.3,[t,t,t*.9])}
-  else if(d>7.5&&f<.3&&r()<.009){const t=.9+r()*.25;form(r()<.6?L.strR:L.strA,x,z,.4+r()*.25,[t,t,t])}
+  if(d>6.6&&f>.48&&schatten>.2&&r()<.05+.14*schatten){const t=1.5+r()*.5,braun=noise(x/17,z/17)>.55;form(braun?L.farnH:L.farnG,x,z,.6+r()*.35,braun?[t,t*.95,t*.8]:[t,t*1.12,t*.8],.02)}
+  else if(d>8&&f<.36&&r()<.016){const t=1.1+r()*.35;form(r()<.6?L.strR:L.strA,x,z,.48+r()*.25,[t,t,t],.04)}
   else if(d>6&&f>.34&&f<.5&&schatten<.5&&r()<.03){const h=.32+r()*.25,t=.9+r()*.3;nimm(L.heide,x,y-.04,z,heide[r()*heide.length|0],h,h*1.4,[t,t,t*.85])}
   /* Laub: am Bankett dicht, unter Bäumen in Flecken */
   const lb=d<6.4?.1+.9*smoothstep_(noise(x/6,z/6),.4,.62):schatten*.85*smoothstep_(noise(x/3.5+5,z/3.5),.45,.66)+.01;for(let n=0;n<(d<6.4?2:2);n++){if(r()>lb)continue;const X=x+(r()-.5)*1.6,Z=z+(r()-.5)*1.6;if(away(X,Z)<4.85)continue;const gr=.28+r()*.34,hy=ground(X,Z)+.035+r()*.03,t=.5+r()*.45;nimm(L.laub,X,hy,Z,blatt[[0,0,3,5,6,6,7][r()*7|0]],1,gr,[t,t*1.02,t*.75],[.2,.15+r()*.4])}}
-for(const[x,z,q]of SAUM.get(i*9973+j)||[]){const braun=q>.55;for(let n=0;n<6;n++){const busch=n>3&&q<.7,w=r()*6.283,a=Math.sqrt(r())*(busch?2.4:1.8),X=x+Math.cos(w)*a,Z=z+Math.sin(w)*a;if(away(X,Z)<6.4)continue;const t=.95+r()*.3;
-   if(busch)form(q<.45?L.strR:L.strA,X,Z,.45+r()*.3,[t,t,t],.1);else form(braun?L.farnH:L.farnG,X,Z,.45+r()*.35,[t,t,t*.9])}}
+for(const[x,z,q]of SAUM.get(i*9973+j)||[]){const braun=q>.55;for(let n=0;n<6;n++){const busch=n>3&&q<.7,w=r()*6.283,a=Math.sqrt(r())*(busch?2.4:1.8),X=x+Math.cos(w)*a,Z=z+Math.sin(w)*a;if(away(X,Z)<6.6)continue;const t=1.45+r()*.5;
+   if(busch)form(q<.45?L.strR:L.strA,X,Z,.5+r()*.25,[t*.85,t*.85,t*.85],.05);else form(braun?L.farnH:L.farnG,X,Z,.65+r()*.35,braun?[t,t*.95,t*.8]:[t,t*1.12,t*.8],.02)}}
  /* Laubstreifen am Rand: dichte Seite zur Straße, der Neigung des Bodens angelegt */
- for(const[x,z,a,q]of RAND.get(i*9973+j)||[]){const c=Math.cos(a),s=Math.sin(a),h=ground(x,z),t=.8+q*.35;L.rand.push({x,y:h+.05,z,r:a,w:3.1,h:.85,uv:[0,(q*97|0)%4*.25+.004,1,.242],c:[t,t,t*.9],sx:(ground(x+c*1.5,z-s*1.5)-ground(x-c*1.5,z+s*1.5))/3,sz:(ground(x+s*.45,z+c*.45)-ground(x-s*.45,z-c*.45))/.9})}
+ for(const[x,z,a,q,py]of RAND.get(i*9973+j)||[]){const c=Math.cos(a),s=Math.sin(a),h=Math.max(ground(x,z),Math.min(py,ground(x,z)+.25)),t=1.05+q*.4;L.rand.push({x,y:h+.05,z,r:a,w:3.1,h:.95,uv:[0,(q*97|0)%4*.25+.004,1,.242],c:[t,t,t*.9],sx:(ground(x+c*1.5,z-s*1.5)-ground(x-c*1.5,z+s*1.5))/3,sz:(ground(x+s*.45,z+c*.45)-ground(x-s*.45,z-c*.45))/.9})}
  return L};
 const smoothstep_=(v,a,b)=>{const t=klemm((v-a)/(b-a),0,1);return t*t*(3-2*t)};
 const WEIT=[26,34,46,66,78];
