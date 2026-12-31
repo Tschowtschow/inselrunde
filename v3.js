@@ -15,7 +15,7 @@ const HAFEN={x:-60,z:2055,a:450,b:620}; // TOWNS[0]
 /* ================= Wo gilt was ================= */
 const bei=(x,z,o=[0,0,0,0])=>{o[0]=o[1]=o[2]=o[3]=0;if(!an||!lands)return o;
  for(const[l,w]of lands(x,z)){if(l.id==='b-stelvio')o[0]+=w;else if(l.id==='herbst')o[2]+=w}
- o[0]=glatt(o[0],.08,.6);o[2]=glatt(o[2],.08,.6); // im Übergang zählt früh die Pilotlandschaft, sonst bleibt sie an den Rändern halb
+ o[0]=glatt(o[0],.04,.42);o[2]=glatt(o[2],.03,.26); // im Übergang zählt früh die Pilotlandschaft, sonst bleibt sie an den Rändern halb
  if(!draussen(x,z)){const h=1-glatt(Math.hypot((x-HAFEN.x)/HAFEN.a,(z-HAFEN.z)/HAFEN.b),1.2,1.65);o[1]=h;o[2]*=1-h}
  o[3]=Math.min(1,o[0]+o[1]+o[2]);return o};
 
@@ -27,7 +27,7 @@ const ZEITEN={
  tag:{alle:{ray:[1,.83,.60],power:4.1,sky:[.60,.71,.88],soil:[.25,.22,.14],fill:1.08},
   stelvio:{ray:[1,.86,.67],mid:[.16,.40,.78],zen:[.045,.17,.50],haze:[.47,.63,.80],far:[.20,.34,.54]},hafen:{power:3.6,ray:[1,.82,.58],mid:[.17,.44,.80],haze:[.56,.68,.76]},
   herbst:{fill:1.25,sun:[-.68,.47,.5],ray:[1,.78,.50],haze:[.60,.66,.70],mid:[.22,.45,.76]}},
- abend:{alle:{sun:[-.88,.21,-.36],ray:[1,.60,.27],power:6.6,sky:[.66,.63,.66],soil:[.50,.36,.20],fill:1.5,haze:[.92,.57,.31],mid:[.44,.50,.60],zen:[.13,.24,.46],lit:[1.5,.92,.54],dark:[.42,.38,.42],far:[.34,.32,.38],glow:[1.4,.70,.26],day:[.76,.62,.48],expo:1.08}},
+ abend:{alle:{sun:[-.84,.25,.40],ray:[1,.65,.35],power:6,sky:[.66,.63,.66],soil:[.50,.36,.20],fill:1.5,haze:[.90,.47,.19],mid:[.50,.47,.50],zen:[.11,.22,.46],lit:[1.5,.84,.42],dark:[.42,.38,.42],far:[.34,.32,.38],glow:[1.5,.66,.20],day:[.76,.62,.48],expo:1.08}},
  nacht:{alle:{sky:[.25,.33,.56]}}};
 /* misch: von t zu den Werten der Piloten, anteilig */
 const licht=(name,t,w,fein)=>{gesetzt=hier[3];const k=hier[3],Z=ZEITEN[name];
@@ -41,7 +41,7 @@ const licht=(name,t,w,fein)=>{gesetzt=hier[3];const k=hier[3],Z=ZEITEN[name];
  return[o,w]};
 /* Bei jedem Bild. e: Ort des Fahrers, sprung: nach einem Sprung sofort. true heißt: das Licht muss neu gesetzt werden */
 let uhr=9;const folge=(dt,e,sprung)=>{if(!an)return false;N[0]=sprung?e.y:mix(N[0],e.y,1-Math.exp(-dt/1.5));N[1]+=(nebel-N[1])*(sprung?1:1-Math.exp(-dt/4));N[2]=1/nebelH;N[3]+=dt;
- if((uhr+=dt)<.5&&!sprung)return false;bei(e.x,e.z,ziel);const q=sprung?1:1-Math.exp(-uhr/3);uhr=0;let d=0;
+ if((uhr+=dt)<.25&&!sprung)return false;bei(e.x,e.z,ziel);const q=sprung?1:1-Math.exp(-uhr/6);uhr=0;let d=0;
  for(let i=0;i<4;i++){hier[i]+=(ziel[i]-hier[i])*q;if(Math.abs(ziel[i]-hier[i])<.004)hier[i]=ziel[i];d=Math.max(d,Math.abs(hier[i]-P[i]))}
  if(d<.015&&!(d&&hier.every((v,i)=>v===ziel[i])))return false;P.set(hier);return true};
 /* Dunst: in den Alpen kräftiger und blauer, damit sich die Grate staffeln */
@@ -106,16 +106,17 @@ const koernung=()=>{const n=256,r=(z=>()=>(z=z*16807%2147483647)/2147483647)(471
  for(let i=0;i<5200;i++){const x=r()*n,y=r()*n,g=1.1+r()*r()*2.6,v=.45+r()*.55;for(let b=-4;b<5;b++)for(let a=-4;a<5;a++){const X=Math.floor(x)+a,Y=Math.floor(y)+b,d=Math.hypot(X+.5-x,Y+.5-y)/g;if(d<1){const k=(Y+n)%n*n+(X+n)%n;h[k]=Math.max(h[k],v*(1-d*d*.6))}}} // Splitt
  const d=new Uint8Array(n*n*4);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const k=y*n+x,dx=h[y*n+(x+1)%n]-h[y*n+(x+n-1)%n],dy=h[(y+1)%n*n+x]-h[(y+n-1)%n*n+x];d.set([127.5-dx*110,127.5-dy*110,255*Math.min(1,h[k]*.8+C(x,y)*.2),255*(A(x,y)*.6+B(x,y)*.4)],k*4)}
  const t=new T.DataTexture(d,n,n);t.wrapS=t.wrapT=T.RepeatWrapping;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=8;t.needsUpdate=true;return t};
-/* Anteile je Straßenpunkt als Attribut „pilot“. null, wenn das Stück ganz außerhalb liegt: ohne Attribut liest der Shader 0 und zeichnet die Straße wie bisher */
+/* Anteile je Straßenpunkt als Attribut „pilot“. null, wenn das Stück ganz außerhalb liegt: ohne Attribut liest der Shader (0,0,0,1), das zählt als 0, und die Straße bleibt wie bisher */
 const kontakt=()=>1+.3*hier[3]*(mit('schatten')?1:0);
 const strasse=(P,von,bis,breit)=>{if(!mit('strasse'))return null;let da=false,o=[],v=null;const l=[];for(let i=von;i<=bis;i++){const p=P[i%P.length];if(!v||(i-von)%4===0){v=bei(p.x,p.z,[0,0,0,0]).map(a=>Math.round(a*255));if(v[3])da=true}for(let b=0;b<breit;b++)l.push(...v)}
  return da?new T.BufferAttribute(new Uint8Array(l),4,true):null};
 /* Baut den Belag um, siehe asphalt in index.html. m: Meter quer (0 bis 8) und längs */
 const asphalt=s=>{if(!mit('strasse'))return;Object.assign(s.uniforms,uniforms);
- s.vertexShader='attribute vec4 pilot;varying vec4 vPi;\n'+tausch(s.vertexShader,'#include <begin_vertex>','#include <begin_vertex>\nvPi=pilot;');
+ s.vertexShader='attribute vec4 pilot;varying vec4 vPi;\n'+tausch(s.vertexShader,'#include <begin_vertex>','#include <begin_vertex>\nvPi=pilot*step(.002,pilot.x+pilot.y+pilot.z);');
+ s.fragmentShader=tausch(s.fragmentShader,'{vec2 m=vec2(vMapUv.x*8.,mod(','if(vPi.w<.996){vec2 m=vec2(vMapUv.x*8.,mod('); // der bisherige Belag wird nur gerechnet, wo man ihn noch sieht
  s.fragmentShader='varying vec4 vPi;uniform sampler2D v3D;uniform float v3W;vec4 v3K;\n'+tausch(s.fragmentShader,'#include <color_fragment>',`v3K=vec4(0.);
  if(vPi.w>.004){vec2 m=vMapUv*vec2(8.,16.);float nah=length(vAs-cameraPosition),fern=1.-smoothstep(25.,110.,nah),e=min(m.x,8.-m.x),px=fwidth(m.x)+.012;
-  vec4 d1=texture2D(v3D,m/1.45),d2=texture2D(v3D,m.yx/vec2(9.7,6.1)+.3);vec3 roh=texture2D(map,vMapUv).rgb;
+  vec4 d1=texture2D(v3D,m/1.1),d2=texture2D(v3D,m.yx/vec2(9.7,6.1)+.3);vec3 roh=texture2D(map,vMapUv).rgb;
   float linie=smoothstep(.24,.46,roh.g),gross=vn(vec2(m.x*.23+3.,m.y*.037)),spur=exp(-pow((abs(abs(m.x-4.)-2.)-.72)/.34,2.));
   float t=.128*(.80+.40*gross)*(1.+(d2.a-.5)*.42)*(1.-.17*spur*(.6+.8*d2.a));
   t*=1.-.10*exp(-pow((m.x-4.)/.16,2.))*(1.-linie);                              // Naht zwischen den beiden Fertigerbahnen
@@ -123,7 +124,7 @@ const asphalt=s=>{if(!mit('strasse'))return;Object.assign(s.uniforms,uniforms);
   float c=floor(m.y/19.),h=h2(vec2(c,7.)),o=h2(vec2(c,31.));float fl=0.;
   if(h2(vec2(c,19.))<.34){vec2 a=vec2(h<.5?.62:4.35,c*19.+3.+o*7.),b=a+vec2(1.5+1.4*o,2.6+h*5.);vec2 w=min(m-a,b-m)+(d2.a-.5)*.10;float i=min(w.x,w.y);fl=smoothstep(-px,px+.02,i);
    t*=mix(1.,o<.6?.80:1.10,fl*fern);t*=1.-.22*fern*(1.-smoothstep(.0,.03+px,abs(i)));}
-  float korn=mix(.5,d1.b,fern);t*=.70+.60*korn;
+  float korn=mix(.5,d1.b,fern);t*=.79+.42*korn;
   vec3 b=t*vec3(1.,.985,.96);
   // Markierung: Farbe liegt auf den Körnern, in den Vertiefungen ist sie abgefahren
   float ab=smoothstep(.16,.5,korn*.55+d2.a*.62-.12-.16*spur-.07*vPi.x);b=mix(b,vec3(.60,.59,.56)*(.86+.22*korn),linie*mix(.42,.95,ab));
@@ -140,14 +141,15 @@ const asphalt=s=>{if(!mit('strasse'))return;Object.assign(s.uniforms,uniforms);
   // Nässe: die Spuren halten den Film, in flachen Mulden steht das Wasser
   float pf=smoothstep(.50,.66,vn(vec2(m.x*.55+1.,m.y*.16))*.62+d2.a*.30+spur*.13)*v3W;
   v3K.xyz=vec3(vPi.w,pf,spur*(1.-linie));
-  b*=1.-.35*pf;diffuseColor.rgb=mix(diffuseColor.rgb,diffuse*b/.86,vPi.w);}
+  b*=1.-.35*pf;if(fein<.5)b*=1.+.6*v3W; // ohne Spiegelung wäre die nasse Straße schwarz
+  diffuseColor.rgb=mix(diffuseColor.rgb,diffuse*b/.86,vPi.w);}
  #include <color_fragment>`);
  s.fragmentShader=tausch(s.fragmentShader,'#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
- if(v3K.x>0.){float r=mix(.90-.13*v3K.z,.34-.10*v3K.z,v3W);roughnessFactor=mix(roughnessFactor,mix(r,.07,v3K.y),v3K.x);}`);
+ if(v3K.x>0.){float r=mix(.90-.13*v3K.z,.46-.12*v3K.z,v3W);roughnessFactor=mix(roughnessFactor,mix(r,.10,v3K.y),v3K.x);}`);
  s.fragmentShader=tausch(s.fragmentShader,'#include <lights_physical_fragment>',`#include <lights_physical_fragment>
- if(v3K.x>0.)material.specularColor=mix(material.specularColor,vec3(mix(.075,.17,v3K.y)),v3K.x*v3W);`);
+ if(v3K.x>0.)material.specularColor=mix(material.specularColor,vec3(mix(.05,.14,v3K.y)),v3K.x*v3W);`);
  s.fragmentShader=tausch(s.fragmentShader,'#include <normal_fragment_maps>',`#include <normal_fragment_maps>
- if(v3K.x>0.){vec2 g=(texture2D(v3D,vMapUv*vec2(8.,16.)/1.45).rg-.5)*(1.-smoothstep(12.,60.,length(vAs-cameraPosition)))*(1.-.92*v3K.y)*mix(1.,.55,v3W);normal=normalize(mix(normal,normalize(vNormal)+(viewMatrix*vec4(g.x*.9,0.,g.y*.9,0.)).xyz,v3K.x));}`)};
+ if(v3K.x>0.){vec2 g=(texture2D(v3D,vMapUv*vec2(8.,16.)/1.1).rg-.5)*(1.-smoothstep(12.,60.,length(vAs-cameraPosition)))*(1.-.92*v3K.y)*mix(1.,.55,v3W);normal=normalize(mix(normal,normalize(vNormal)+(viewMatrix*vec4(g.x*.7,0.,g.y*.7,0.)).xyz,v3K.x));}`)};
 
 /* ================= Lichtbahnen im Herbstwald ================= */
 /* Weiche Streifen, die schräg aus den Kronen fallen: 44 Rechtecke in einem Zeichenaufruf, nur bei Bodennebel und ab Grafikstufe 2. Sie stehen neben Bäumen, abseits der Straße */
