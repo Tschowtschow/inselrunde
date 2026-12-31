@@ -20,12 +20,11 @@ Alle Dateien liegen im Spiel, zur Laufzeit wird nichts von fremden Servern gelad
 | Asset-Repository [inselrunde-assets](https://github.com/TiTan0n/inselrunde-assets), Commit `5895793` | 302 Modelldateien, 99 Bildquellen | Eigenproduktion (ChatGPT Asset Studio und Claude), KI-gestützt, laut `QUELLEN.txt` ohne Fremdassets, keine allgemeine Nutzungslizenz (`LicenseRef-Inselrunde-No-General-Grant`) |
 | Poly Haven: `rocky_trail`, `forrest_ground_01`, `leafy_grass` | 6 Bilder | CC0 1.0 |
 
-Die Wunschliste umfasst 107 Assets, alle sind geliefert. Im Spiel sind 86 davon (Liste je Gruppe: `werkzeug/assets/liste-<gruppe>.json`). Nicht im Spiel:
+Die Wunschliste umfasst 107 Assets, alle sind geliefert. Im Spiel sind 87 davon (Liste je Gruppe: `werkzeug/assets/liste-<gruppe>.json`). Nicht im Spiel:
 
 | ID | Grund |
 | --- | --- |
 | ST-001 v2 | Gipfel blasser und weicher als die Bergkette des Spiels |
-| ST-003 | im Hang entstehen schräge Platten und offene Enden, die Felsbänke des Spiels wirken plastischer. ST-002 dient dort nur als Nahdetail |
 | ST-041, ST-046 | Aufwand zu groß für den Nutzen, am Pass gibt es kein Wasser |
 | ST-052, HE-032, HE-034 | Gämse schwebte am Steilhang, Reh und Fuchs gibt es im Spiel schon, Eichhörnchen aus Fahrhöhe nicht zu sehen |
 | HA-016 | Kante ging im Pflaster unter, der helle Bordstein bleibt |
@@ -40,7 +39,7 @@ Neue Lieferung übernehmen: Asset-Repository klonen, `werkzeug/assets/liste-<gru
 
 | ID | Wunsch |
 | --- | --- |
-| ST-003 | ohne flache Platte am Fuß, geschlossene Enden, tiefe Klüfte und Bänke |
+| ST-003 | rundum geschlossene Stücke, dazu ein flaches Böschungsrelief (etwa 12 × 5 × 1,5 m, Ränder laufen flach aus) für steile Wände direkt an der Straße |
 | ST-001 | kräftiger, blauer, schärfer, klarer Schnee |
 | ST-002 | weniger warm, senkrechte Klüfte statt Rissnetz |
 | ST-032 | niedriges Endstück |
@@ -50,8 +49,19 @@ Neue Lieferung übernehmen: Asset-Repository klonen, `werkzeug/assets/liste-<gru
 | HA-009 | Ortgang in zwei Dachneigungen |
 | HA-016 | hellere, klar abgesetzte Kante |
 | HA-024 | größere Brocken |
-| HA-033 | pinker (im Spiel umgefärbt) |
+| HA-033 | pinker (im Spiel umgefärbt), zwei bis drei weitere Rankenformen |
 | HE-020 | dunklere, feinere Wedel (im Spiel umgefärbt) |
 | HE-024 | größere, kräftigere Blätter |
 | HE-030 | dunkleres Moos, mehr Struktur im Fels |
 | HE-010 bis HE-013 | kleinere, rundere Blattbüschel für nahe Kronen |
+
+Noch nicht in der Wunschliste, für das Asset-Studio gesammelt: Eiskiosk oder Imbisswagen für die Hafenpromenade.
+
+## Phase 9A (Feinschliff nach Tims Rückmeldung)
+
+Ausgangspunkt `9caff70`, gesichert als `backup/visual-v3-phase9a-start`.
+
+- Stelvio: Die einfachen Bauten am Pass kamen aus `beruehmt.js` (`huette`, `chalet`) und wurden nie ersetzt. Jetzt steht dort ST-043 mit Scheune; fehlt die Asset-Gruppe, bleibt der Altbau. Felsbänder aus ST-003, Türme aus ST-005, Fichten in Gruppen, aufgelöster Schneerand.
+- Hafenstadt: Palmen, Bougainvillea, Fassadenschatten, Promenade in Abschnitten.
+- Herbstwald: Mischung und Farben der Bäume, abgesenkte Steine und Stämme.
+- Offen: glatte Felswand direkt neben der Straße (Kilometer 7), Schneeflächen aus der Nähe, erster Download über 4 MB (`laden.mjs`), knapp verfehlter Dauertest (`dauer.mjs`). Die volle Testreihe folgt nach Tims Abnahme.
