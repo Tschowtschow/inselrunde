@@ -9,12 +9,16 @@ const an=self.PILOT?.an&&PILOT.mit('hafen'),ALT={haus:[],boden:[],mauer:[],moebe
 let delta=null,K=null,stand=0,samp_=null,M_=null; // stand: 0 wartet, 1 lädt, 2 fertig, -1 Fehler
 
 /* ================= Hafenbecken: Wasser statt breitem Sand, am Westende bleibt der Strand ================= */
-const becken=({H,D,GX,G,EXT,CELL,pts})=>{if(!an)return;delta=new Float32Array(H.length);const a=pts[0].d,b=pts.at(-1).d;
+const becken=({H,D,GX,G,EXT,CELL,pts})=>{if(!an)return;D_=D;delta=new Float32Array(H.length);const a=pts[0].d,b=pts.at(-1).d;
  for(let j=0;j<=G;j++)for(let i=0;i<=GX;i++){const n=j*(GX+1)+i,x=-EXT+i*CELL,z=-EXT+j*CELL;if(D[n]>=0||x<-640||x>740||z<1600||z>2200)continue;
   let m=1e9,q;for(const p of pts){const e=(p.x-x)**2+(p.z-z)**2;if(e<m){m=e;q=p}}m=Math.sqrt(m);if(m<13.5||m>110)continue;
   const k=Math.min(1,Math.max(0,(q.d-a-230)/50))*Math.min(1,Math.max(0,(b+30-q.d)/60))*Math.min(1,(110-m)/30);if(k<=0)continue;
   const neu=Math.min(H[n],H[n]+(-3.4-H[n])*k);delta[n]=H[n]-neu;H[n]=neu}};
-const tiefer=(samp,x,z)=>delta?samp(delta,x,z):0;
+/* Gelände ab 13,5 m wird abgesenkt. Die Eckpunkte liegen 9 m auseinander, dazwischen sänke ground() auch näher an der Straße: bis 10 m Abstand gilt deshalb die alte Höhe, bis 11,5 m weich.
+   zurueck: was ground() aufschlägt. tiefer: was danach noch zur alten Höhe fehlt, ground()+tiefer() ist also überall wie ohne Becken */
+const nahe=(samp,D,x,z)=>Math.min(1,Math.max(0,(11.5-Math.abs(samp(D,x,z)))/1.5));let D_=null;
+const zurueck=(samp,D,x,z)=>{if(!delta)return 0;const t=samp(delta,x,z);return t&&t*nahe(samp,D,x,z)};
+const tiefer=(samp,x,z)=>{if(!delta)return 0;const t=samp(delta,x,z);return t&&t*(1-nahe(samp,D_,x,z))};
 const alt=(art,...o)=>{if(an)ALT[art].push(...o)};
 const start=kit=>{if(an)K=kit};
 
@@ -359,4 +363,4 @@ const tick=e=>{if(!K||stand<0)return;
 const asphalt=s=>{if(!an)return;const tausch=(a,b)=>{if(s.fragmentShader.includes(a))s.fragmentShader=s.fragmentShader.replace(a,b+a)};
  tausch('diffuseColor.rgb*=k;}','k=mix(k,1.,.72*(1.-smoothstep(500.,750.,length((vAs.xz-vec2(-60.,2055.))*vec2(.85,1.)))));');
  s.fragmentShader=s.fragmentShader.replace('if(h2(vec2(c,19.))<.34)','if(h2(vec2(c,19.))<.34*(1.-step(.3,vPi.y)))')}; // keine Flicken der neuen Fahrbahn in der Stadt
-return{an,asphalt,baeume,becken,tiefer,alt,start,tick,stand:()=>stand}})();
+return{an,asphalt,baeume,becken,tiefer,zurueck,alt,start,tick,stand:()=>stand}})();
