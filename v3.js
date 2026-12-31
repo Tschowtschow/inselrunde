@@ -90,9 +90,9 @@ const himmel=({sky,LUFT,LUFT_FARBE,U,SUN})=>{const m=sky.material;Object.assign(
    float h=mix(.018,-.062,f)+mix(.098,.058,f)*(gr*(.42+.62*g)+(.15*z*g+.05*e*z)*(1.-.55*f)+.02*v3v(k*41.));
    float da=smoothstep(h+w,h-w,n.y);if(da<=0.)continue;float tief=h-n.y;
    vec2 q=k*4.+vec2(n.y*31.,-n.y*23.);float hang=v3v(q)*.6+v3v(q*2.7+5.)*.4,seite=smoothstep(.3,.7,hang);
-   vec3 b=v3F*mix(1.02,.5,f)*mix(.86,1.1,seite);float schnee=smoothstep(.055,.08,h)*smoothstep(.045+.03*hang,.0,tief)*smoothstep(.3,.6,hang+z*.2);
+   vec3 b=v3F*mix(1.0,.38,f)*mix(.76,1.2,seite);float schnee=smoothstep(.055,.08,h)*smoothstep(.045+.03*hang,.0,tief)*smoothstep(.3,.6,hang+z*.2);
    b=mix(b,v3R*.62+v3F*.35,schnee*(.75-.4*f)*(.35+.65*seite));
-   float tal=mix(.03,-.055,f),kraft=(.36+.40*f)*smoothstep(tal-.05,tal+.045,n.y)*kl;c=mix(c,mix(dunst,b,kraft),da);} // Dunst steht im Tal, seine Höhe hängt nicht am Grat
+   float tal=mix(.03,-.055,f),kraft=(.46+.42*f)*smoothstep(tal-.05,tal+.045,n.y)*kl;c=mix(c,mix(dunst,b,kraft),da);} // Dunst steht im Tal, seine Höhe hängt nicht am Grat
   return c;}
  void main(){`);
  m.fragmentShader=tausch(m.fragmentShader,'#include <tonemapping_fragment>',`{float d_=dot(n,s);
