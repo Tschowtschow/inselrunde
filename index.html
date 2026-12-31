@@ -541,7 +541,7 @@ body:not(.lobby) #note{left:max(12px,env(safe-area-inset-left));transform:none;g
 <script src="v3-assets.js?v=20271231b"></script>
 <script src="v3-stelvio.js?v=20271231b"></script>
 <script src="v3-hafen.js?v=20271231b"></script>
-<script src="v3-herbst.js?v=20271231b"></script>
+<script src="v3-herbst.js?v=20271231d"></script>
 <script src="welt.js?v=20270112b"></script>
 <script src="natur.js?v=20270116a"></script>
 <script src="welt-deko.js?v=20270112b"></script>
@@ -2364,7 +2364,7 @@ const unter=(()=>{const FELDER={blatt:[0,0],wedel:[.5,0],halm:[0,.5],blume:[.5,.
    if(q>=U*(rand+h*kern*.34)+insel*.5*(.4+U))continue;const y=ground(X,Z);if(y<3.4||snowy(X,Z,y)>.6||tilled.has(plot(X,Z))||wet(X,Z,y)||self.HERBST?.weg(X,Z))continue;const w=away(X,Z);if(w<8.2||Math.hypot(ground(X+2,Z)-y,ground(X,Z+2)-y)>1.7||!free(X,Z,7)||paved(X,Z)>.1||baumgrenze(X,Z,y)<.4||self.STELVIO?.ohne(X,Z))continue;
    const e=r(),gras=insel>.2&&h<.4||l.halm<.4&&e<.5;let f;if(gras)f=noise(X/26+3,Z/26)>l.bloom*.8&&e<.62?3:2;else{const S=l.sorten||(pflanze(l,X,Z,h,kern,r,{}),l.sorten),nadel=S.b.some(e=>e[0]==='fir'),feucht=l.natur.wald.unterholz>.45;f=kern>.35&&feucht?e<.62?0:e<.8?1:e<.9?2:nadel?5:4:e<.3?1:e<.5?2:e<.62&&feucht?0:e<.78?3:nadel&&e<.92?5:4}
    if((f===4||f===5)&&w<11.5)f=2;
-   if(f===3)c.set(l.flowers[(noise(X/30+4,Z/30)*l.flowers.length+r()*.9)%l.flowers.length|0]);else if(f===2)meadow(X,Z,y,c).multiplyScalar(1.5+r()*.3);else{const s={k:1,c:null},k=pflanze(l,X,Z,h,.2,r,s);if(f===0)meadow(X,Z,y,c).lerp(farn,.45).multiplyScalar(1+r()*.3);else if(f===5)c.set(0x5f8a52).multiplyScalar(.8+r()*.35);else if(s.c&&(k==='bunt'||k==='bush'||k==='birch'||k==='pine'))c.copy(s.c).multiplyScalar(.9+r()*.2);else meadow(X,Z,y,c).lerp(strauch,.5).multiplyScalar(.9+r()*.35)}
+   if(f===3)c.set(l.flowers[(noise(X/30+4,Z/30)*l.flowers.length+r()*.9)%l.flowers.length|0]);else if(f===2)meadow(X,Z,y,c).multiplyScalar(1.5+r()*.3);else{const s={k:1,c:null},k=pflanze(l,X,Z,h,.2,r,s);if(f===0)meadow(X,Z,y,c).lerp(farn,.45).multiplyScalar(1+r()*.3);else if(f===5)c.set(0x5f8a52).multiplyScalar(.8+r()*.35);else if(s.c&&(k==='bunt'||k==='bush'||k==='birch'||k==='pine'))c.copy(s.c).multiplyScalar(.9+r()*.2);else meadow(X,Z,y,c).lerp(strauch,.5).multiplyScalar(.9+r()*.35);if(k==='bush')self.HERBST?.rosa?.(c,X,Z)}
    const k=(f===2?.8:f===3?.75:f===4?.9:f===5?.7:.75)+r()*.55,b=r()*6.28;L.push({x:formX(X,f),y:y-.03,z:Z,c:Math.cos(b)*k,s:Math.sin(b)*k,k,r:c.r,g:c.g,b:c.b})}return L};
  const farn=new T.Color(0x6f9a3c),strauch=new T.Color(0x7fa348),dist=(i,j,e)=>Math.hypot(Math.max(0,i*BEET-e.x,e.x-(i+1)*BEET),Math.max(0,j*BEET-e.z,e.z-(j+1)*BEET));
  return{mesh:I,set weite(w){W=w;I.visible=w>0;G.attributes.weit.array[0]=w+12;G.attributes.weit.needsUpdate=true;if(!w)beete.clear();luecke=true},
@@ -3052,7 +3052,7 @@ const treesAt=(x,z)=>{for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)if(woods.get(Mat
 const settle=(kind,d,n,off,spread,k=1)=>{ // sucht rund um d eine freie, flache Wiese
  for(let tr=0,q=0;tr<n*60&&q<n;tr++){const dd=d+(rnd()-.5)*spread,s=tr%60<30?1:-1,p=at(dd),t=dirAt(dd,new V3()),o=s*(off+Math.pow(rnd(),1.4)*22),x=p.x-t.z*o,z=p.z+t.x*o,y=ground(x,z);
   if(y<3.6||!beast[kind].snow&&snowy(x,z,y)>.2||wet(x,z,y)||tilled.has(plot(x,z))||away(x,z)<off*.8||Math.abs(ground(x+3,z)-y)>1.5||!free(x,z,9)||treesAt(x,z)||herd.some(h=>Math.hypot(h.x-x,h.z-z)<1.7))continue;
-  const m=beast[kind].make(!q?'m':Math.random()<.25?'k':'w'),sz=k*(.92+rnd()*.16),h={...m,kind,x,z,hx:x,hz:z,a:rnd()*6.28,v:0,sz,ph:rnd()*6,w:rnd()*8,graze:1,g0:0,d:dd,dip:1}; // höchstens ein Männchen je Herde, etwa jedes vierte Tier ein Jungtier
+  const[px,pz]=self.HERBST?.weg(x,z)?herbst.frei(x,z):[x,z],m=beast[kind].make(!q?'m':Math.random()<.25?'k':'w'),sz=k*(.92+rnd()*.16),h={...m,kind,x:px,z:pz,hx:px,hz:pz,a:rnd()*6.28,v:0,sz,ph:rnd()*6,w:rnd()*8,graze:1,g0:0,d:dd,dip:1}; // höchstens ein Männchen je Herde, etwa jedes vierte Tier ein Jungtier
   m.g.scale.setScalar(sz);m.bereit(f=>h.dip=f.fress[0]/1.29);herd.push(h);q++}};
 /* Setzt an Kilometer d der laufenden Straße eine Herde, die zur Landschaft passt. Reihum kommt jede Art der Landschaft dran, damit keine fehlt */
 const SIZE={schaf:8,kuh:6,reh:4,ziege:7},turnBy={},herdAt=d=>{const p=at(d),l=landAt(p.x,p.z),cold=snowy(p.x,p.z,p.y)>.45,list=cold?SNOWY:l.herds,key=cold?'schnee':l.id,i=turnBy[key]=(turnBy[key]??-1)+1,k=list[i%list.length],b=beast[k];settle(k,d,b.n||SIZE[k],b.off||(k==='ziege'?8:k==='schaf'?9:10),70)};
