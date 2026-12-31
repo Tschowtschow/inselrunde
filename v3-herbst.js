@@ -32,7 +32,10 @@ const laubbaum=(G,karten,art,stufe,seed)=>{const r=dice(seed),S=sammler(),A=G.an
  if(stufe){A.forEach((q,i)=>{if(i%2===0)eine(q.p,q.d,1.65,2)});for(let i=0;i<14;i++){const q=A[i*7%A.length];eine(q.p.clone().lerp(K.m,.4),q.d,1.9,2)}}
  else{A.forEach(q=>eine(q.p,q.d,1.02,3)); // erst je Astpunkt eine Karte, so bleibt die Krone auch mit weniger Karten geschlossen
   A.forEach((q,i)=>{if(i%2===0){const n=A.reduce((b,o)=>{if(o===q)return b;const d=o.p.distanceToSquared(q.p);return d<b[0]?[d,o]:b},[1e9,q])[1];eine(q.p.clone().lerp(n.p,.5).lerp(K.m,.12),q.d,1.05,3)}});
-  A.forEach((q,i)=>{if(i%3===0)eine(q.p.clone().lerp(K.m,.34),q.d,1.15,3);else if(i%3===1)eine(q.p.clone().addScaledVector(zufall(r),.8),q.d,.8,3,true)})}
+  A.forEach((q,i)=>{if(i%3===0)eine(q.p.clone().lerp(K.m,.34),q.d,1.15,3);else if(i%3===1)eine(q.p.clone().addScaledVector(zufall(r),.8),q.d,.8,3,true)});
+  /* Zwischenpunkte entlang der Äste: wo das Holz am weitesten von jeder Karte entfernt ist, kommt noch eine hin */
+  const H=G.netz(art.m,1).attributes.position,unten=Math.max(4,Math.min(...A.map(q=>q.p.y))-2),C=[],da=A.map(q=>q.p);for(let i=0;i<H.count;i++){const p=V().fromBufferAttribute(H,i);if(p.y>unten&&Math.hypot(p.x,p.z)>1.1)C.push([p,Math.min(...da.map(o=>o.distanceToSquared(p)))])}
+  for(let n=0;n<56&&C.length;n++){let b=C[0];for(const c of C)if(c[1]>b[1])b=c;if(b[1]<.5)break;const p=b[0];eine(p.clone().addScaledVector(hoch,.25),p.clone().sub(K.m).normalize(),.9,3);for(const c of C)c[1]=Math.min(c[1],c[0].distanceToSquared(p))}}
  return{g:netz(S),nHolz,A}};
 /* Fichte: gestufte Äste aus Nadelzweigen um einen geraden Stamm, 13 m */
 const fichte=(karten,stufe,seed)=>{const r=dice(seed),S=sammler(),H=13,stamm=new T.CylinderGeometry(.04,.34,H*.93,stufe?5:8,4,true).translate(0,H*.465-.3,0);{const u=stamm.attributes.uv;for(let i=0;i<u.count;i++)u.setY(i,u.getY(i)*5)}holz(S,stamm,.6);const nHolz=S.i.length;
@@ -88,7 +91,7 @@ const pflanze=({kinds,stones,shade,GX,EXT,CELL,home,k})=>{kit=Object.assign(kit|
  KW=Math.ceil((KASTEN[2]-KASTEN[0])/RASTER_);KH=Math.ceil((KASTEN[3]-KASTEN[1])/RASTER_);karteD=new Uint8Array(KW*KH*4);
  const klecks=(x,z,rad,kan,wert)=>{const ci=(x-KASTEN[0])/RASTER_,cj=(z-KASTEN[1])/RASTER_,n=Math.ceil(rad/RASTER_);for(let j=Math.max(0,cj-n|0);j<=Math.min(KH-1,cj+n);j++)for(let i=Math.max(0,ci-n|0);i<=Math.min(KW-1,ci+n);i++){const d=Math.hypot(i+.5-ci,j+.5-cj)*RASTER_/rad;if(d<1){const o=(j*KW+i)*4+kan;karteD[o]=Math.max(karteD[o],255*wert*Math.min(1,(1-d)*2.2))}}};
  const eben=(x,z,y)=>y>4.2&&!wet(x,z,y)&&snowy(x,z,y)<.4&&!tilled.has(plot(x,z))&&Math.hypot(ground(x+4,z)-y,ground(x,z+4)-y)<3.4;
- const farbe=(r,art)=>{const c=new T.Color(1,1,1),q=r();if(art.startsWith('h_eiche'))q<.3?c.setRGB(1.05,1.12,.85):q<.5?c.setRGB(.86,.74,.7):c.setRGB(1,.97,.95);else if(art.startsWith('h_ahorn'))q<.35?c.setRGB(1.05,1.18,.9):c.setRGB(1,1,1);else if(art.startsWith('h_birke'))c.setRGB(1.04,1.02,.9);else if(art.startsWith('h_buche'))q<.4?c.setRGB(1.05,.95,.9):c.setRGB(1,1,1);else c.setRGB(.92,1,.95);return c.multiplyScalar(.9+r()*.22)};
+ const farbe=(r,art)=>{const c=new T.Color(1,1,1),q=r();if(art.startsWith('h_eiche'))q<.34?c.setRGB(.95,1.22,.9):q<.56?c.setRGB(.74,.76,.7):q<.68?c.setRGB(.62,1.12,.75):c.setRGB(.9,.92,.85);else if(art.startsWith('h_ahorn'))q<.4?c.setRGB(.95,1.5,1):q<.55?c.setRGB(.7,1.55,.85):c.setRGB(.86,.92,.9);else if(art.startsWith('h_birke'))q<.2?c.setRGB(.78,1.02,.85):c.setRGB(1,1,.9);else if(art.startsWith('h_buche'))q<.35?c.setRGB(.95,1.12,.85):c.setRGB(.8,.84,.8);else c.setRGB(.92,1,.95);return c.multiplyScalar(.88+r()*.24)};
  const setze=(art,x,z,k,r,a)=>{const y=ground(x,z),s={x,y:y-.3*k,z,r:r()*6,k,f:0,c:farbe(r,art),a:a??(r()*6.283)};kinds[art].push(s);if(k>.6){shade[zelle(x,z)]=1;klecks(x,z,7.5*k,1,1)}return s};
  /* Alte Eichen als Blickfang: nah an der Straße, der weiteste Ast über der Fahrbahn */
  const arm={};for(const n of['h_eiche1','h_eiche2']){let b=null,w=0;for(const a of G.anker[ARTEN[n].m]){const d=Math.hypot(a[0],a[2]);if(d>w&&a[1]<11){w=d;b=a}}arm[n]=Math.atan2(b[0],b[2])}
@@ -110,8 +113,8 @@ const pflanze=({kinds,stones,shade,GX,EXT,CELL,home,k})=>{kit=Object.assign(kit|
  karteT=new T.DataTexture(karteD,KW,KH);karteT.magFilter=karteT.minFilter=T.LinearFilter;karteT.needsUpdate=true;
  /* Moosige Steine, Stümpfe und liegende Stämme */
  const rs=dice(3117),dinge={stein1:[],stein2:[],stein3:[],stein4:[],stumpf:[],stamm:[]};
- home.forEach(R=>{for(let i=0;i<R.P.length;i+=3){const p=R.P[i],v=R.right[i];if(!weg(p.x,p.z))continue;for(const seite of[-1,1]){if(rs()>.3)continue;const d=7+rs()**1.6*26,x=p.x+v.x*d*seite+(rs()-.5)*5,z=p.z+v.z*d*seite+(rs()-.5)*5,y=ground(x,z);if(!eben(x,z,y)||away(x,z)<6.5||!free(x,z,7)||!steht.frei(x,z,.4))continue;
-   const q=rs();if(q<.78){const n='stein'+(1+(rs()*4|0)),k=.35+rs()*rs()*1.1;dinge[n].push({x,y:y-.12*k,z,r:rs()*6,k});if(rs()<.6)for(let e=0;e<2;e++){const X=x+(rs()-.5)*3.4,Z=z+(rs()-.5)*3.4;if(away(X,Z)>6)dinge['stein'+(1+(rs()*4|0))].push({x:X,y:ground(X,Z)-.08,z:Z,r:rs()*6,k:k*(.25+rs()*.3)})}}
+ home.forEach(R=>{for(let i=0;i<R.P.length;i+=3){const p=R.P[i],v=R.right[i];if(!weg(p.x,p.z))continue;for(const seite of[-1,1]){if(rs()>.5)continue;const d=6.6+rs()**2*24,x=p.x+v.x*d*seite+(rs()-.5)*5,z=p.z+v.z*d*seite+(rs()-.5)*5,y=ground(x,z);if(!eben(x,z,y)||away(x,z)<6.5||!free(x,z,7)||!steht.frei(x,z,.4))continue;
+   const q=rs();if(q<.78){const n='stein'+(1+(rs()*4|0)),k=1+rs()*rs()*2.4;dinge[n].push({x,y:y-.12*k,z,r:rs()*6,k});if(rs()<.6)for(let e=0;e<2;e++){const X=x+(rs()-.5)*3.4,Z=z+(rs()-.5)*3.4;if(away(X,Z)>6)dinge['stein'+(1+(rs()*4|0))].push({x:X,y:ground(X,Z)-.08,z:Z,r:rs()*6,k:k*(.25+rs()*.3)})}}
    else if(d>10)dinge[q<.9?'stumpf':'stamm'].push({x,y:y-.08,z,r:rs()*6,k:.8+rs()*.5})}}});
  STEIN.push(dinge);return alt};
 const lege=()=>{const moos=G.stoff('moos',{vertexColors:true,color:0xd8d8d0,normal:0}),out=[];kit.frost(moos,'top');for(const[n,L]of Object.entries(STEIN[0]||{}))if(L.length)out.push([[[G.netz(n,0),moos,G.netz(n,1),.12]],L,true,n.startsWith('stein')?340:220,200]);return out};
@@ -121,9 +124,9 @@ const boden=s=>{if(!karteT)return;Object.assign(s.uniforms,{hbK:{value:karteT},h
  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D hbK,hbW;').replace('#include <normal_fragment_maps>',`{vec2 hu=(vW.xz-vec2(${KASTEN[0]}.,${KASTEN[1]}.))/vec2(${KW*RASTER_}.,${KH*RASTER_}.);
   if(hu.x>0.&&hu.y>0.&&hu.x<1.&&hu.y<1.){vec4 hk=texture2D(hbK,hu);if(hk.r>.004){vec2 q=vW.xz;
    vec3 wb=texture2D(hbW,q/3.4).rgb,wc=texture2D(hbW,mat2(.8,.6,-.6,.8)*q/11.).rgb;float n1=texture2D(nT,q/31.).r,n2=texture2D(nT,q/8.3+.3).g,n3=texture2D(nT,q/2.1).r,h=dot(wb,vec3(.33));
-   vec3 moos=vec3(.158,.158,.042)*(.55+h*3.4)*mix(vec3(.82,.95,.8),vec3(1.3,1.12,.85),smoothstep(.3,.7,n1));
-   vec3 laub=wb*vec3(2.5,1.45,.8)*(.7+1.6*wc.r);laub=mix(laub,vec3(.36,.11,.02)*(.5+h*4.),smoothstep(.55,.72,n3)*.6);laub=mix(laub,vec3(.42,.23,.03)*(.5+h*4.),smoothstep(.62,.8,1.-n3)*.5);
-   float deck=smoothstep(.25,.75,hk.g*.85+(n2-.5)*1.15+(n3-.5)*.7+.06);
+   vec3 moos=vec3(.125,.14,.038)*(.55+h*3.4)*mix(vec3(.82,.95,.8),vec3(1.3,1.12,.85),smoothstep(.3,.7,n1));
+   vec3 laub=wb*vec3(1.65,1.02,.66)*(.7+1.6*wc.r);laub=mix(laub,vec3(.25,.08,.018)*(.5+h*4.),smoothstep(.55,.72,n3)*.55);laub=mix(laub,vec3(.3,.17,.03)*(.5+h*4.),smoothstep(.62,.8,1.-n3)*.45);
+   float deck=smoothstep(.3,.8,hk.g*.78+(n2-.5)*1.15+(n3-.5)*.7);
    float da=smoothstep(.0,.5,hk.r)*(1.-rw)*(1.-sw)*(1.-sn);diffuseColor.rgb=mix(diffuseColor.rgb,mix(moos,laub,deck),da);kipp*=1.-.5*da;}}}
   #include <normal_fragment_maps>`)};
 
@@ -133,26 +136,26 @@ const flurBau=()=>{const{S,clock,wehen,GL}=kit;
  const form=art=>{const p=[],n=[],u=[],ix=[],w=[];if(art==='laub'){for(const[x,z]of[[-.5,-.5],[.5,-.5],[-.5,.5],[.5,.5]]){p.push(x,0,z);n.push(0,1,0);u.push(x+.5,z+.5);w.push(0)}ix.push(0,2,1,1,2,3)}
    else for(let e=0;e<3;e++){const a=e*1.047+.3,c=Math.cos(a),s=Math.sin(a),o=p.length/3,kipp=art==='kraut'?.28:.12;for(const t of[0,1])for(const q of[-.5,.5]){p.push(c*q-s*t*kipp,t*(1-kipp*.5),s*q+c*t*kipp);n.push(-s*.25,1,c*.25);u.push(q+.5,1-t);w.push(t)}ix.push(o,o+1,o+2,o+1,o+3,o+2)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setAttribute('wind',new T.Float32BufferAttribute(w,1));g.setIndex(ix);return g};
- const netz_=(art,map,cap)=>{const g=form(art),feld=new T.InstancedBufferAttribute(new Float32Array(cap*4),4);g.setAttribute('feld',feld);const m=new T.MeshLambertMaterial({map,alphaTest:art==='laub'?.5:.36,side:T.DoubleSide});
+ const netz_=(art,map,cap)=>{const g=form(art),feld=new T.InstancedBufferAttribute(new Float32Array(cap*4),4);g.setAttribute('feld',feld);const m=new T.MeshLambertMaterial({map,alphaTest:art==='laub'?.45:.36,side:T.DoubleSide});
   if(art==='laub'){m.polygonOffset=true;m.polygonOffsetFactor=-1;m.polygonOffsetUnits=-8}
-  m.onBeforeCompile=s=>{Object.assign(s.uniforms,{t:clock,wehen});s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 feld;attribute float wind;\n'+GL.wind).replace('#include <uv_vertex>','#include <uv_vertex>\nvMapUv=feld.xy+uv*feld.zw;').replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\n{vec2 o=instanceMatrix[3].xz;transformed.xz+=wind*wehen*(.04+.1*boe(o))*vec2(sin(t*2.1+o.x*1.7),cos(t*1.8+o.y*1.3));}\n#endif');
-    s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;').replace('#include <alphatest_fragment>','{vec2 px=vMapUv*vec2(textureSize(map,0));float st=max(0.,.5*log2(max(dot(dFdx(px),dFdx(px)),dot(dFdy(px),dFdy(px)))));diffuseColor.a*=1.+st*.3;}\n#include <alphatest_fragment>')};m.customProgramCacheKey=()=>'herbstflur '+art;
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,{t:clock,wehen});s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 feld;attribute float wind;varying vec2 vLok;\n'+GL.wind).replace('#include <uv_vertex>','#include <uv_vertex>\nvMapUv=feld.xy+uv*feld.zw;vLok=uv-.5;').replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\n{vec2 o=instanceMatrix[3].xz;transformed.xz+=wind*wehen*(.04+.1*boe(o))*vec2(sin(t*2.1+o.x*1.7),cos(t*1.8+o.y*1.3));}\n#endif');
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vLok;').replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;').replace('#include <alphatest_fragment>',art==='laub'?'if(length(vLok)>.36+.14*sin(atan(vLok.y,vLok.x)*5.+vMapUv.x*90.))discard;\n#include <alphatest_fragment>':'{vec2 px=vMapUv*vec2(textureSize(map,0));float st=max(0.,.5*log2(max(dot(dFdx(px),dFdx(px)),dot(dFdy(px),dFdy(px)))));diffuseColor.a*=1.+st*.3;}\n#include <alphatest_fragment>')};m.customProgramCacheKey=()=>'herbstflur '+art;
   const I=new T.InstancedMesh(g,m,cap);I.setColorAt(0,new T.Color(1,1,1));I.frustumCulled=false;I.count=0;I.visible=false;I.receiveShadow=true;S.add(kit.ruht(I));I.feld=feld;return I};
- return{gras:netz_('gras',GG.bild('gras'),5200),kraut:netz_('kraut',GG.bild('kraut'),900),laub:netz_('laub',G.bild('laub'),3200),beete:new Map(),ort:null}};
+ return{gras:netz_('gras',GG.bild('gras'),9000),kraut:netz_('kraut',GG.bild('kraut'),900),laub:netz_('laub',G.bild('laub'),4200),beete:new Map(),ort:null}};
 const BEET=24;
 const saeen=(i,j)=>{const{ground,away,free,wet,noise,snowy,tilled,plot,paved}=kit,r=dice(i*7349+j*9967+5),L={gras:[],kraut:[],laub:[]};if(!weg((i+.5)*BEET,(j+.5)*BEET)&&!weg(i*BEET,j*BEET)&&!weg((i+1)*BEET,(j+1)*BEET))return L;
  const GK=GG.karten('gras'),KK=GG.karten('kraut'),von=n=>GK.filter(k=>k.name.startsWith(n)),trocken=von('dry'),frisch=von('lush'),farn=KK.filter(k=>k.name==='fern'),rot=KK.filter(k=>/bilberry|autumn|red|shrub/.test(k.name)),kurz=KK.filter(k=>/grass/.test(k.name)),blatt=G.karten('laub');
  const nimm=(liste,x,y,z,k,h,w,c,teil)=>{let[l,o,re,u]=k.uv;if(teil){const a=re-l,b=u-o;l+=a*teil[0];re=l+a*.6;o+=b*teil[1];u=o+b*.3}liste.push({x,y,z,r:r()*6.283,w,h,uv:[l,o,re-l,u-o],c})};
- const d0=away((i+.5)*BEET,(j+.5)*BEET),stufe=d0<34?1.05:1.9;
+ const d0=away((i+.5)*BEET,(j+.5)*BEET),stufe=d0<34?.66:1.4;
  for(let v=0;v<BEET;v+=stufe)for(let u=0;u<BEET;u+=stufe){const x=i*BEET+u+r()*stufe,z=j*BEET+v+r()*stufe,q=r(),e=r(),d=away(x,z);if(d<4.85||!weg(x,z))continue;const y=ground(x,z);if(y<3.6||paved(x,z)>.1||snowy(x,z,y)>.5||wet(x,z,y)||tilled.has(plot(x,z))||!free(x,z,6))continue;
   const fleck=noise(x/7+2,z/7)*.65+noise(x/2.7,z/2.7)*.35,rand=klemm((d-4.8)/3,0,1),schatten=karteD[(((z-KASTEN[1])/RASTER_|0)*KW+((x-KASTEN[0])/RASTER_|0))*4+1]/255||0;
-  if(q<(.3+.9*fleck)*(1-.5*schatten)){const k=(e<.62?trocken:frisch)[r()*4|0]||trocken[0],h=mix(.16,.42+.3*smoothstep_(fleck,.45,.75),rand)*(.75+r()*.5),c=e<.62?[1.02,.98,.78]:[.95,.98,.7];nimm(L.gras,x,y-.03,z,k,h,h*1.45*(stufe>1.5?1.5:1),c.map(q=>q*(.88+r()*.24)))}
+  if(q<(.45+.9*fleck)*(1-.4*schatten)){const k=(e<.55?trocken:frisch)[r()*4|0]||trocken[0],h=mix(.17,.4+.28*smoothstep_(fleck,.45,.75),rand)*(.75+r()*.5),c=e<.55?[.86,.82,.62]:[.9,.76,.42];nimm(L.gras,x,y-.03,z,k,h,h*2.1*(stufe>1.2?1.6:1),c.map(q=>q*(.88+r()*.24)))}
   const f=noise(x/11+9,z/11)*.7+noise(x/4,z/4+3)*.3;
-  if(d>5.6&&f>.6&&r()<.3){const h=.65+r()*.6;nimm(L.kraut,x+r()-.5,y-.1,z+r()-.5,farn[r()*farn.length|0],h*1.35,h*1.5,[1,.98,.75])}
-  else if(d>6&&f<.37&&r()<.22&&rot.length){const h=.8+r()*.9;nimm(L.kraut,x,y-.08,z,rot[r()*rot.length|0],h,h*1.15,[1,.9+r()*.3,.85])}
+  if(d>5.4&&f>.54&&r()<.3){const h=.75+r()*.7;nimm(L.kraut,x+r()-.5,y-.1,z+r()-.5,farn[r()*farn.length|0],h*1.35,h*1.5,[1,.98,.75])}
+  else if(d>6.5&&f<.34&&r()<.09&&rot.length){const h=1+r()*.9;nimm(L.kraut,x,y-.08,z,rot[r()*rot.length|0],h,h*1.15,[.82,.85+r()*.45,.8])}
   else if(r()<.05&&kurz.length){const h=.5+r()*.3;nimm(L.kraut,x,y-.05,z,kurz[r()*kurz.length|0],h,h*1.2,[1.1,1,.7])}
   /* Laub: am Bankett dicht, unter Bäumen in Flecken */
-  const lb=d<6.4?.85:schatten*.55*fleck+.04;for(let n=0;n<(d<6.4?3:2);n++){if(r()>lb)continue;const X=x+(r()-.5)*1.6,Z=z+(r()-.5)*1.6;if(away(X,Z)<4.85)continue;const gr=.45+r()*.6,hy=ground(X,Z)+.035+r()*.03,t=.75+r()*.5;nimm(L.laub,X,hy,Z,blatt[[0,0,1,2,3,5,6][r()*7|0]],1,gr,[t,t*.9,t*.85],[.2,.2+r()*.3])}}
+  const lb=d<6.4?.8:schatten*.6*fleck+.05;for(let n=0;n<(d<6.4?4:2);n++){if(r()>lb)continue;const X=x+(r()-.5)*1.6,Z=z+(r()-.5)*1.6;if(away(X,Z)<4.85)continue;const gr=.28+r()*.34,hy=ground(X,Z)+.035+r()*.03,t=.5+r()*.45;nimm(L.laub,X,hy,Z,blatt[[0,0,1,3,5,6,7][r()*7|0]],1,gr,[t,t*1.05,t*.8],[.2,.15+r()*.4])}}
  return L};
 const smoothstep_=(v,a,b)=>{const t=klemm((v-a)/(b-a),0,1);return t*t*(3-2*t)};
 const WEIT=[0,0,46,66,78];
