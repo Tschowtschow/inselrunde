@@ -202,7 +202,7 @@ const start=o=>{const{S,ground,away,frei,snowy,snowU,GL,Fein,feinU}=o;if(!self.P
   diffuseColor.rgb*=stFels(vW,stn,dx,dy,0.,fein,dist,stB)*1.04;
   float sk=sin(vW.x*1.7+sin(vW.z*.9)*2.)*sin(vW.z*1.3+sin(vW.x*.7)*2.),sn=snowOf(vW,0.)*smoothstep(.80,.95,stn.y+stB.y*.35+sk*.09);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.70,.76,.87),sn*.95);
   float moos=smoothstep(.72,.95,stn.y+stB.y*.4)*(1.-sn)*smoothstep(.35,.65,sin(vW.x*.19+vW.z*.11)*sin(vW.z*.23-vW.x*.07)*.5+.5);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.10,.14,.035),moos*.85);}`)
-  .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(normal+(viewMatrix*vec4(stB*.9,0.)).xyz);')};felsM.customProgramCacheKey=()=>'stfels';
+  .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(normal+(viewMatrix*vec4(stB*.9+vec3(0.,max(-stn.y,0.)*1.2,0.),0.)).xyz);')};felsM.customProgramCacheKey=()=>'stfels';
  /* Karten aus den Atlanten: Gras und Kraut als gekreuzte Rechtecke, je Instanz ein Feld des Atlas */
  const kreuz=()=>{const p=[],u=[],n=[],ix=[];for(let k=0;k<2;k++){const a=k*Math.PI/2,c=Math.cos(a)*.5,s=Math.sin(a)*.5,o=p.length/3;p.push(-c,0,-s,c,0,s,-c,1,-s,c,1,s);u.push(0,1,1,1,0,0,1,0);for(let i=0;i<4;i++)n.push(0,1,0);ix.push(o,o+1,o+2,o+1,o+3,o+2)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setIndex(ix);return g};
@@ -229,7 +229,7 @@ const start=o=>{const{S,ground,away,frei,snowy,snowU,GL,Fein,feinU}=o;if(!self.P
    if(wirft){if(m===laubM)I.customDepthMaterial=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:m.map,alphaTest:.36,side:T.DoubleSide});I.onBeforeShadow=()=>{I.alle=I.count;I.count=N.schatten};I.onAfterShadow=()=>{I.count=I.alle}}S.add(ruht(I));N.teile.push(I)};
   const stamm=l=>{const g=G.netz('fichte14',l);g.scale(sk,sk,sk);return g};
   {const lj=laubM.clone(),rj=rinde.clone();lj.onBeforeCompile=laubM.onBeforeCompile;lj.customProgramCacheKey=()=>'stfichtej';frost(lj,'leaf');frost(rj,'wood');
-   const st=stamm(2);if(!st.attributes.color)st.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(st.attributes.position.count*3).fill(1),3));neu('jfS',st,rj,520,false);neu('jfK',kronen(2,1.3),lj,520,false)}
+   const st=stamm(2);if(!st.attributes.color)st.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(st.attributes.position.count*3).fill(1),3));neu('jfS',st,rj,340,false);neu('jfK',kronen(2,1.3),lj,340,false)}
   const N={kind:'st_fir',q:{B:0},teile:[],n:0,schatten:0}; // eine Stufe für alle Entfernungen: zwei Zeichenaufrufe und ein Schatten
   teile(N,stamm(1),rinde,false,false);const kr1=kronen(1,1),kr2=kronen(2,.8);{const g=new T.BufferGeometry(),n=kr1.attributes.position.count;kr2.rotateY(.55);kr2.translate(0,.35,0);for(const q of['position','uv','normal','color']){const a=kr1.attributes[q],b=kr2.attributes[q],x=new Float32Array(a.array.length+b.array.length);x.set(a.array);x.set(b.array,a.array.length);g.setAttribute(q,new T.BufferAttribute(x,a.itemSize))}g.setIndex([...kr1.index.array,...Array.from(kr2.index.array,i=>i+n)]);teile(N,g,laubM,false,true);N.teile[N.teile.length-1].receiveShadow=false}NAH.st_fir=N};
 
@@ -245,14 +245,14 @@ const start=o=>{const{S,ground,away,frei,snowy,snowU,GL,Fein,feinU}=o;if(!self.P
   /* Die Wandstücke sind hinten und an den Enden offen: die offenen Ränder nach hinten und unten in den Hang ziehen, dann sieht man nirgends hinein */
   const zu=g=>{if(g.userData.zu)return g;const P=g.attributes.position,ix=g.index.array,id=new Map(),w=[];for(let i=0;i<P.count;i++){const k=Math.round(P.getX(i)*20)+','+Math.round(P.getY(i)*20)+','+Math.round(P.getZ(i)*20);id.has(k)||id.set(k,i);w[i]=id.get(k)}
    const kanten=new Map();for(let t=0;t<ix.length;t+=3)for(let e=0;e<3;e++){const a=w[ix[t+e]],b=w[ix[t+(e+1)%3]];if(kanten.has(b+'_'+a))kanten.delete(b+'_'+a);else kanten.set(a+'_'+b,[a,b])}
-   const p=Array.from(P.array),nr=Array.from(g.attributes.normal.array),uv=Array.from(g.attributes.uv.array),col=Array.from(g.attributes.color.array),neu_=Array.from(ix),A=new T.Vector3(),B=new T.Vector3(),n=new T.Vector3(),hin=i=>P.getY(i)<.6?[P.getX(i)*(.8+.25*h2(i,3,7)),P.getY(i)-7-3*h2(i,4,7),P.getZ(i)*.35-1.5+h2(i,5,7)*1.5]:[P.getX(i)*.82,Math.max(-.5,P.getY(i)-4.5),Math.min(P.getZ(i),0)-7];
+   const p=Array.from(P.array),nr=Array.from(g.attributes.normal.array),uv=Array.from(g.attributes.uv.array),col=Array.from(g.attributes.color.array),neu_=Array.from(ix),A=new T.Vector3(),B=new T.Vector3(),n=new T.Vector3(),hin=i=>P.getY(i)<.6?[P.getX(i)*.9,P.getY(i)-4,-5]:[P.getX(i)*.82,Math.max(-.5,P.getY(i)-4.5),Math.min(P.getZ(i),0)-7];
    for(const[a,b]of kanten.values()){const q=[[P.getX(b),P.getY(b),P.getZ(b)],[P.getX(a),P.getY(a),P.getZ(a)],hin(a),hin(b)],o=p.length/3;
     A.set(...q[1]).sub(n.set(...q[0]));B.set(...q[2]).sub(n);n.crossVectors(A,B).normalize();for(const v of q){p.push(...v);nr.push(n.x,n.y,n.z);uv.push(0,0);col.push(1,1,1)}neu_.push(o,o+1,o+2,o,o+2,o+3)}
    const h=new T.BufferGeometry();for(const[k,d,z]of[['position',p,3],['normal',nr,3],['uv',uv,2],['color',col,3]])h.setAttribute(k,new T.Float32BufferAttribute(d,z));h.setIndex(neu_);h.userData.zu=1;return h};
-  for(const f of WAENDE)neu(f+'n',zu(weich(s.netz(f,0))),felsM,f==='wand2'?16:30,f!=='fuss'&&f!=='wand2');
-  for(const f of['wandA','wandC','wand2'])neu(f+'f',zu(weich(s.netz(f,1))),felsM,150,false);
+  for(const f of WAENDE)neu(f+'n',zu(weich(s.netz(f,0))),felsM,f==='wand2'?14:f==='fuss'?20:28,f==='wandA'||f==='wandB');
+  for(const f of['wandA','wandC','wand2'])neu(f+'f',zu(weich(s.netz(f,1))),felsM,f==='wand2'?60:100,false);
   for(const f of['grat','zahn'])neu(f,weich(s.netz(f,0)),felsM,40,false);
-  for(const f of BROCKEN)neu(f+'n',s.netz(f,0),felsM,30,f===BROCKEN[0]); // nur eine Sorte wirft Schatten (Aufrufe)
+  for(const f of BROCKEN)neu(f+'n',s.netz(f,0),felsM,f===BROCKEN[0]?30:60,f===BROCKEN[0]); // nur eine Sorte wirft Schatten (Aufrufe)
   const std=(n,o)=>{const m=new T.MeshStandardMaterial({map:n,...o});return m};
   neu('brocken4n',s.netz('brocken1',1),felsM,600,false); // auch die fernen b und c: in der Ferne sieht man die Form nicht
   zink=std(s.bild('schiene'),{color:0xd8d8d4,metalness:.3,roughness:.45,envMapIntensity:.8});
@@ -271,12 +271,17 @@ const start=o=>{const{S,ground,away,frei,snowy,snowU,GL,Fein,feinU}=o;if(!self.P
  const MASS={wandA:[10,4.9,10.3,2.5],wandB:[10,5.9,11,2.6],wandC:[7,4.7,7.8,2.3],fuss:[9,6.8,6.7,2.4],wand2:[7.3,2.6,8.8,2.6],grat:[120,50,121,50],zahn:[42,35,71,35],brocken1:[.53,.5,.87],brocken2:[1.03,.84,1.3],brocken3:[1.37,1.3,1.9]},E_=new T.Vector3(),FAK={brocken1:1.3,brocken2:.8,brocken3:.62,brocken4:1.1,brocken1f:1.3};
  const satz=(f,x,y,z,drehung,sx,sy,sz,kipp=0,roll=0,farbe=1,extra)=>{const fk=FAK[f]||1;sx*=fk;sy*=fk;sz*=fk;Q.setFromEuler(E.set(kipp,drehung,roll,'YXZ'));M.compose(V.set(x,y,z),Q,SK.set(sx,sy,sz));
   const m_=MASS[f];let weg=false;if(m_&&!f.startsWith('brocken')){const tief=m_[3],fels=f==='grat'||f==='zahn';let hoch_=-1e9;const prob=(a,h,c,darf)=>{E_.set(a*m_[0],h*m_[2],c*(c<0?tief:m_[1])).applyMatrix4(M);if(away(E_.x,E_.z)<5.6)weg=true;hoch_=Math.max(hoch_,E_.y-ground(E_.x,E_.z)-darf)};
-   for(const a of[-.95,0,.95]){prob(a,0,-.9,fels?-.3:1.2*sy);prob(a,0,fels?.6:.75,fels?-.25:1.8*sy)} // Sockel und Rücken schließt die Schürze, sie reicht 8 m tief
+   for(const a of[-.95,-.5,0,.5,.95]){prob(a,0,-.9,fels?-.3:.6*sy);prob(a,0,fels?.6:.75,fels?-.25:.7*sy)} // Sockel und Rücken schließt die Schürze, sie reicht 8 m tief
    if(hoch_>0){if(hoch_>m_[2]*sy*.7)weg=true;y-=Math.min(hoch_,m_[2]*sy*.7);M.compose(V.set(x,y,z),Q,SK)}}
   let m2;const um={brocken2:[MASS.brocken2,MASS.brocken1],brocken3:[MASS.brocken3,MASS.brocken1],latsche2:[[1.92,2.3,.9],[1.05,1.05,.56]],latsche1:[[1.6,1.7,.75],[1.05,1.05,.56]],wandB:[MASS.wandB,MASS.wandA],fuss:[MASS.fuss,MASS.wandC]}[f];if(um){const[a_,b_]=um;m2=M.clone().scale(new T.Vector3(a_[0]/b_[0],a_[2]/b_[2],a_[1]/b_[1])).toArray(new Float32Array(16))}
   if(f.startsWith('brocken')){const g_=MASS[f]||MASS.brocken1,rr=Math.max(.2,Math.max(g_[0],g_[1])*sx*.9),h=[ground(x,z),ground(x+rr,z),ground(x-rr,z),ground(x,z+rr),ground(x,z-rr)],lo=Math.min(...h);
    if(Math.max(Math.abs(h[1]-h[2]),Math.abs(h[3]-h[4]),Math.max(...h)-lo)/(2*rr)>.7)weg=true;else if(y>lo-.15*g_[2]*sy){y=lo-.15*g_[2]*sy;M.compose(V.set(x,y,z),Q,SK)}}
   return{m2,weg,f,x,z,gr:sx/fk,m:M.toArray(new Float32Array(16)),c:farbe,...extra}};
+ /* Felsrippe dicht an der Straße: geschlossener Brocken, mit der Unterseite in den Steilhang gelegt, breit längs der Höhenlinie. So schwebt nichts und nichts ist hohl */
+ const rippe=(f,x,z,hx,hz,hs,k,a,b,c)=>{const n=new T.Vector3(-hx,1,-hz).normalize(),q=new T.Vector3(-hz,0,hx).normalize(),v=new T.Vector3().crossVectors(q,n),m=new T.Matrix4().makeBasis(q,n,v),g=MASS[f];
+  m.multiply(new T.Matrix4().makeRotationFromEuler(new T.Euler((a-.5)*.35,(b-.5)*.8,(c-.5)*.35)));const sk=1/Math.max(g[0],g[1]);m.scale(new T.Vector3(k*sk*(1.3+a*.8),k*(1.5+b*1.3)/g[2],k*sk*(.9+c*.5))).setPosition(new T.Vector3(x,ground(x,z),z).addScaledVector(n,-k*.35));
+  const e=MASS.brocken1;const tip=new T.Vector3(0,g[2],0).applyMatrix4(m);
+  return{weg:away(tip.x,tip.z)<5.6,f,x,z,gr:Math.max(k,1),m:m.toArray(new Float32Array(16)),m2:m.clone().scale(new T.Vector3(g[0]/e[0],g[2]/e[2],g[1]/e[1])).toArray(new Float32Array(16)),c:.78+c*.22}};
  /* Fels: Zellen von 96 m, ein Versuch je 11 m. Die Wand steht längs zum Hang, mit der Vorderseite talwärts, und steckt tief drin */
  const felsZelle=function*(ci,cj){const L=[],G=96,a=10.5,n=Math.ceil(G/a);
   /* Fichten in Gruppen: eine große alte, mittlere, am Rand Jungwuchs, 3 bis 9 Stück. Zur Baumgrenze kleiner und lockerer */
@@ -287,18 +292,18 @@ const start=o=>{const{S,ground,away,frei,snowy,snowU,GL,Fein,feinU}=o;if(!self.P
   for(let j=0;j<n;j++){for(let i=0;i<n;i++){const X=ci*n+i,Z=cj*n+j,r=k=>h2(X,Z,k),x=ci*G+(i+r(1))*G/n,z=cj*G+(j+r(2))*G/n;if(anteil(x,z)<r(3)*.6+.3)continue;const w=away(x,z);if(w<8.5||w>45&&(X+Z&1))continue; // fern reicht jeder zweite Platz
     const[gx,gz,s]=neigung(x,z,7);if(s<.34)continue;const ux=gx/(s||1),uz=gz/(s||1),dreh=Math.atan2(-ux,-uz),y=ground(x,z);
     const wand=vn(x/74,z/74,21)*.65+vn(x/27,z/27,22)*.35; // Felsbänder und Wiese dazwischen
-    if(s>.55&&wand>(w<40?.20:.3)&&(ground(x+ux*14,z+uz*14)-ground(x-ux*5,z-uz*5))/19>.45){const oben=(ground(x+ux*16,z+uz*16)-y)/16;if(oben<0&&s<.9)continue;
+      if(w<26)for(let q=0;q<6;q++){const px=x+(r(720+q)-.5)*13,pz=z+(r(730+q)-.5)*13,pw=away(px,pz);if(pw<6.6||pw>20)continue;const[hx,hz,hs]=neigung(px,pz,2.5);if(hs<.6)continue;const k=Math.min(.55+r(740+q)*r(750+q)*1.3,(pw-5.7)/2.4);if(k<.4||!frei(px,pz,k))continue;
+        L.push(rippe(BROCKEN[1+(r(760+q)*2|0)],px,pz,hx,hz,hs,k,r(770+q),r(780+q),r(800+q)))}
+    if(s>.55&&(w>60||away(x-ux*6,z-uz*6)<w)&&wand>(w<40?.20:.3)&&(ground(x+ux*14,z+uz*14)-ground(x-ux*5,z-uz*5))/19>.45){const oben=(ground(x+ux*16,z+uz*16)-y)/16;if(oben<0&&s<.9)continue;
       /* Ein Felsband: 2 bis 5 überlappende Stücke längs der Höhenlinie, auf verschiedenen Höhen. Anker auf jedem zweiten Platz, an der Straße auf jedem */
       if(!((X+Z)&1)||w<34){const n=2+(r(4)*4|0),kb=(.55+r(5)*r(5)*.95+(wand-.4)*.5)*(oben<s*.55?1.15:1);
-       for(let q=0;q<n;q++){const quer=(q-(n-1)/2)*kb*11.5+(r(520+q)-.5)*5,auf=(r(530+q)-.5)*kb*9+(q&1?kb*2.5:0),px=x-uz*quer+ux*auf/Math.max(s,.8),pz=z+ux*quer+uz*auf/Math.max(s,.8),pw=away(px,pz),[hx,hz,hs]=neigung(px,pz,6);if(hs<.45)continue;
+       for(let q=0;q<n;q++){const quer=(q-(n-1)/2)*kb*11.5+(r(520+q)-.5)*5,auf=(r(530+q)-.5)*kb*9+(q&1?kb*2.5:0),px=x-uz*quer+ux*auf/Math.max(s,.8),pz=z+ux*quer+uz*auf/Math.max(s,.8),pw=away(px,pz),[hx,hz,hs]=neigung(px,pz,6);if(hs<.45||pw<60&&away(px+hx/hs*5,pz+hz/hs*5)<pw&&away(px-hx/hs*5,pz-hz/hs*5)>=pw)continue;
         const f=WAENDE[r(540+q)<.07?4:(r(510+q)*4|0)],k=Math.min(2.2,kb*(.65+r(500+q)*.7),(pw-5.8)/(f==='fuss'?7:5.4));if(k<.24||!frei(px,pz,k*1.5))continue;
-        const lehne=(1.5708-Math.atan(hs))*(.3+r(550+q)*.25);
-        L.push(satz(f,px,ground(px,pz)-k*(.4+r(560+q)*1.2),pz,Math.atan2(-hx,-hz)+(r(570+q)-.5)*.5,k*(.95+r(580+q)*.2),k*(.8+r(590+q)*.5),k*(.8+r(600+q)*.35),-lehne,(r(610+q)-.5)*.2-.07,.8+r(620+q)*.24))
+        const lehne=(1.5708-Math.atan(hs))*(.25+r(550+q)*.3+glatt(hs,1,1.6)*.3);
+        L.push(satz(f,px,ground(px,pz)-k*(.4+r(560+q)*1.2),pz,Math.atan2(-hx,-hz)+(r(570+q)-.5)*.5,k*(.95+r(580+q)*.2),k*(.8+r(590+q)*.5),k*(.48+r(600+q)*.3),-lehne,(r(610+q)-.5)*.2-.07,.8+r(620+q)*.24))
         /* Latschen auf den Absätzen und über der Kante */
         for(let t=0;t<2;t++){if(r(630+q*3+t)>.55)continue;const d=(r(650+q*3+t)-.5)*14*k,v=k*(t?7:2.5),lx=px-hx/hs*v-hz/hs*d,lz=pz-hz/hs*v+hx/hs*d,ly=ground(lx,lz);if(away(lx,lz)<8||snowy(lx,lz,ly)>.3)continue;const m=.9+r(670+q*3+t)*1.1;L.push(satz('latsche0',lx,ly-.15,lz,r(690+q*3+t)*6.3,m,m*.8,m,0,0,.75+r(710+q)*.3))}}
        if(r(14)<.3){const f=r(15)<.55?'zahn':'grat',k=(f==='zahn'?.11:.065)*(.7+r(16)*.8),bx=x+ux*(r(17)*10-2),bz=z+uz*(r(17)*10-2);if(away(bx,bz)>9+k*(f==='zahn'?45:125)&&frei(bx,bz,3))L.push(satz(f,bx,ground(bx,bz)-k*(f==='zahn'?30:52),bz,dreh+(r(18)-.5)*.6,k,k*(.8+r(19)*.5),k,-.1,(r(20)-.5)*.2,.9+r(21)*.2))}}
-      if(w<22)for(let q=0;q<4;q++){const px=x+(r(720+q)-.5)*14,pz=z+(r(730+q)-.5)*14,pw=away(px,pz);if(pw<7||pw>18)continue;const[hx,hz,hs]=neigung(px,pz,3);if(hs<.6)continue;const k=Math.min(.55,(pw-5.7)/5.4)*(.75+r(740+q)*.35);if(k<.22||!frei(px,pz,k))continue;
-        L.push(satz(WAENDE[r(750+q)*4|0],px,ground(px,pz)-k*(1+r(760+q)*2),pz,Math.atan2(-hx,-hz)+(r(770+q)-.5)*.6,k*1.1,k*(.8+r(780+q)*.5),k*.8,-(1.5708-Math.atan(hs))*.4,(r(790+q)-.5)*.35,.78+r(800+q)*.24))}
       for(let q=0;q<2;q++){const d=(r(100+q)-.5)*15,h=(r(110+q)-.35)*13,bx=x-uz*d+ux*h/Math.max(s,.7),bz=z+ux*d+uz*h/Math.max(s,.7),bk=.6+r(120+q)*r(120+q)*1.3,bw=away(bx,bz);if(bw<6.8+bk*1.1||!frei(bx,bz,bk*1.5))continue;const[,,bs]=neigung(bx,bz,3);if(bs<.5)continue;const tf=Math.min(bs,2.2);
         L.push(satz(BROCKEN[r(130+q)*3|0],bx+ux*bk*.45,ground(bx,bz)-bk*(.45+.4*tf),bz+uz*bk*.45,dreh+(r(140+q)-.5)*.9,bk*1.2,bk*(.7+r(150+q)*.6),bk*.9,-.25-r(160+q)*.3,(r(170+q)-.5)*.5-.15,.88+r(180+q)*.25))}
       if(w<34){let t=2,fx=x,fz=z;while(t<=24){fx=x-ux*t;fz=z-uz*t;if(away(fx,fz)<7.6||neigung(fx,fz,2)[2]<.5)break;t+=2.5} // Geröll, wo die Wand aufsetzt
@@ -428,8 +433,10 @@ const start=o=>{const{S,ground,away,frei,snowy,snowU,GL,Fein,feinU}=o;if(!self.P
  const fuelle=e=>{const teil=[.12,.22,.3,.7,1][Fein.detail],karten=[.2,.35,.45,.8,1][Fein.detail],eng=snowy(e.x,e.z,ground(e.x,e.z))>.4;for(const n in sorten){const o=sorten[n],k=knapp[/^(wand|fuss)/.test(n)?'wand':/^(grat|zahn)/.test(n)?n:/^brocken/.test(n)?'brocken':/^latsche/.test(n)?'latsche':n];o.n=0;o.voll??=o.max;const w=Math.ceil(o.voll*(k?teil:n==='gras'||n==='kraut'?karten:1));o.max=eng&&k?Math.min(w,k[n.endsWith('f')?1:0]):w} /* kleine Stufen: die nächsten Plätze genügen */
   const det=Fein.detail,[rocks,busch,gras]=lagen;
   for(const L of[rocks,busch,gras]){const w=L.weit();const nach=[];for(const[k,z]of L.Z){const d=abstand(L,z.i,z.j,e);if(d>w+120)L.Z.delete(k);else if(d<=w)nach.push([Math.hypot((z.i+.5)*L.G-e.x,(z.j+.5)*L.G-e.z),z])}
-   nach.sort((a,b)=>a[0]-b[0]);for(const[,z]of nach){for(const t of z.l){const q=Math.hypot(t.x-e.x,t.z-e.z);if(L===rocks&&gesperrt.has(feld5(t.x,t.z)))continue;
-     if(L===rocks&&t.f==='baum'){if(q<[0,0,260,430,600][det]){const c=[t.c,t.c,t.c];schreibe(sorten.jfS,t,c);schreibe(sorten.jfK,t,c)}continue}
+   nach.sort((a,b)=>a[0]-b[0]);
+   const reihe=nach.flatMap(([,z])=>z.l);if(L===rocks)reihe.sort((a,b)=>Math.hypot(a.x-e.x,a.z-e.z)-Math.hypot(b.x-e.x,b.z-e.z)); // Fels nach Abstand: bei vollen Sorten fallen die fernsten weg, nicht zufällige
+   {for(const t of reihe){const q=Math.hypot(t.x-e.x,t.z-e.z);if(L===rocks&&gesperrt.has(feld5(t.x,t.z)))continue;
+     if(L===rocks&&t.f==='baum'){if(q<[0,0,220,340,480][det]){const c=[t.c,t.c,t.c];schreibe(sorten.jfS,t,c);schreibe(sorten.jfK,t,c)}continue}
      if(L===rocks){const wd=t.f[0]!=='b';if(q>w||!wd&&(q>90&&t.gr<.75||q>150&&t.gr<.9||q>330&&t.gr<1.7)||wd&&q>420&&t.gr<.8)continue;const nah=q<[0,25,40,95,120][det];if(t.f[0]==='b'&&!nah||t.f==='brocken4')schreibe(sorten.brocken4n,t,[t.c,t.c,t.c],t.m2);else if(t.f==='grat'||t.f==='zahn')schreibe(sorten[t.f],t,[t.c,t.c,t.c]);else{const fern={wandB:'wandA',fuss:'wandC'}[t.f];schreibe(sorten[nah?t.f+'n':(fern||t.f)+'f'],t,[t.c,t.c,t.c],!nah&&fern?t.m2:t.m)}}
      else if(q<w){const c=t.c,lt=t.f[0]==='l',f=t.f==='gras'?[c,c,c]:t.f[0]==='l'?[c*.8,c*.95,c*.72]:t.f==='kraut'?[1,1,1]:[c,c,c];
       if(t.f[0]!=='l'&&q>w*(.6+.4*h2(t.x*8|0,t.z*8|0,7)))continue;if(lt&&q>=[0,0,30,45,55][det])schreibe(sorten.latsche0f,t,f,t.m2);else schreibe(sorten[lt?t.f+'n':t.f],t,f)}}}}
