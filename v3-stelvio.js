@@ -411,7 +411,9 @@ const start=o=>{const{S,ground,away,frei,snowy,snowU,GL,Fein,feinU}=o;if(!self.P
   /* Passhütte: ersetzt die alte Schutzhütte am Königspass. Giebel mit Tür zur Straße, Sockel im Hang, drei Stufen bis 1800 m. Abends leuchten die Fenster */
   const hausM=B.stoff('huette',{emissiveMap:B.bild('huettee'),emissive:0xffffff,emissiveIntensity:.05});
 
-  const setze=([A,p,q,lampe])=>{if(!ist(p.x,p.z))return;
+  // Die Straße baut ihre Hütte bei jeder Rückkehr neu, unsere steht dann schon: nur die alte ausblenden
+  const steht=new Set();
+  const setze=([A,p,q,lampe])=>{if(!ist(p.x,p.z))return;const ort=Math.round(p.x)+','+Math.round(p.z);if(steht.has(ort)){A.forEach(o=>o.traverse(weg));return}steht.add(ort);
    const dreh=Math.atan2(q.x-p.x,q.z-p.z),c=Math.cos(dreh),sn=Math.sin(dreh),lage=(u,v)=>({x:p.x+c*u+sn*v,z:p.z-sn*u+c*v}); // v zeigt zur Straße
    const fuss=(o,hw,hl)=>{let lo=1e9,hi=-1e9;for(const a of[-1,0,1])for(const b of[-1,0,1]){const x=o.x+c*a*hw+sn*b*hl,z=o.z-sn*a*hw+c*b*hl,y=hoeh(x,z);lo=Math.min(lo,y);hi=Math.max(hi,y)}return Math.min(lo+.8,(lo+hi)/2+.3)};
    const bau=(o,y,dr,namen)=>{const L=new T.LOD();[[0,namen[0],0,hausM],[55,namen[1],0,M_.huette],[220,namen[1],1,M_.huette],[2000,null]].forEach(([d,n,l,m])=>{let e=new T.Object3D();if(n){e=new T.Mesh(B.netz(n,l),m);e.castShadow=d<220;e.receiveShadow=true}if(m===hausM)e.onBeforeRender=()=>{hausM.emissiveIntensity=.05+Math.max(0,lampe().emissiveIntensity-.7)*.3};L.addLevel(e,d)});

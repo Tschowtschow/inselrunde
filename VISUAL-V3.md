@@ -81,5 +81,5 @@ Gemessen ohne Grafikkarte (SwiftShader) und als gezählte WebGL-Aufrufe, also im
 | Bildzeit Stelvio Pass | 460 ms | 2011 ms | 1607 ms |
 | Bildzeit Hafenstadt | 728 ms | 1053 ms | 805 ms |
 
-Im Dauertest kamen je Runde 8,3 Formen dazu (Grenze 40, 9 Runden). Es ist der begrenzte Vorrat an Fahrern und Rädern, den auch V2 hat; ab Runde 6 bleibt die Zahl stehen. Die früheren 40,2 entstanden in einem Lauf über 5 Runden, der das Auffüllen mitzählte.
+Dauertests: Bei der Bedienung (`dauer.mjs`) kommen je Runde 8,3 Formen dazu (Grenze 40, 9 Runden), es ist der begrenzte Vorrat an Fahrern und Rädern, den auch V2 hat; ab Runde 6 bleibt die Zahl stehen. In der Spielwelt (`dauer-welt.mjs`) gab es ein echtes Leck: Die Passhütten am Stelvio entstanden bei jeder Rückkehr noch einmal (30 Objekte je Runde). Sie stehen jetzt nur einmal.
 
