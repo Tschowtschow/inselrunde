@@ -23,6 +23,9 @@ await schritt('Trainingsplan',async()=>{const r=await p.evaluate(async()=>{const
   document.querySelector('#dWork .pcard:not([hidden])')&&[...document.querySelectorAll('#dWork .pcard')].find(b=>/Trainingsplan/.test(b.textContent)).click();await w(300);
   const d=$('dPlan');if(!d?.open)return{offen:false};d.querySelector('.goals button').click();await w(200);
   for(let i=0;i<7;i++){const g=[...d.querySelectorAll('.pchips')].find(g=>g.getAttribute('aria-label')==='Tage'),n=g.querySelectorAll('[aria-pressed=true]').length;if(n>=3)break;g.querySelector('[aria-pressed=false]:not(:disabled)').click();await w(100)}
+  // Ab Freitag schlägt das Spiel den nächsten Montag vor, dann gäbe es noch keinen Wochenplan. Sonntag dazu und „Diese Woche“: so läuft der Test an jedem Wochentag gleich
+  const tage=()=>[...d.querySelectorAll('.pchips')].find(g=>g.getAttribute('aria-label')==='Tage'),so=tage().lastElementChild;if(so.getAttribute('aria-pressed')!=='true'){if(so.disabled){tage().querySelector('[aria-pressed=true]').click();await w(100)}tage().lastElementChild.click();await w(100)}
+  [...d.querySelectorAll('.pchips button')].find(b=>b.textContent==='Diese Woche')?.click();await w(100);
   const go=[...d.querySelectorAll('button')].find(b=>b.textContent==='Plan starten');if(!go||go.disabled)return{offen:true,start:false};go.click();await w(400);
   const t=d.textContent,o={offen:true,start:true,woche:/Woche 1 von \d+/.exec(t)?.[0],einheiten:d.querySelectorAll('button[aria-label*="starten"]').length,gespeichert:Object.keys(localStorage).some(k=>/plan/.test(k))};__zu();return o});
  pruefe('Trainingsplan: Fragebogen, Start, Wochenplan',r.start&&!!r.woche&&r.einheiten>0&&r.gespeichert,JSON.stringify(r))});
