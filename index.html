@@ -532,15 +532,15 @@ body:not(.lobby) #note{left:max(12px,env(safe-area-inset-left));transform:none;g
 <script src="three.min.js?v=0.160.0"></script>
 <script src="sicht.js?v=20270104c"></script>
 <script src="leistung.js?v=20271231a"></script>
-<script src="ressourcen.js?v=20270120a"></script>
+<script src="ressourcen.js?v=20270201a"></script>
 <script src="leistungstest.js?v=20270120a"></script>
 <script src="beruehmt-daten.js?v=20270104c"></script>
 <script src="beruehmt.js?v=20270112b"></script>
 <script src="v3.js?v=20271233"></script>
 <script src="v3-assets.js?v=20270130a"></script>
-<script src="v3-stelvio.js?v=20271405"></script>
-<script src="v3-hafen.js?v=20270130a"></script>
-<script src="v3-herbst.js?v=20270130a"></script>
+<script src="v3-stelvio.js?v=20271406"></script>
+<script src="v3-hafen.js?v=20270201a"></script>
+<script src="v3-herbst.js?v=20270201a"></script>
 <script src="welt.js?v=20270112b"></script>
 <script src="natur.js?v=20270116a"></script>
 <script src="welt-deko.js?v=20270112b"></script>
@@ -1301,10 +1301,16 @@ const dirAt=(d,o)=>{at(d-4,_a);at(d+4,_b);return o.subVectors(_b,_a).normalize()
 /* ================= Licht, Himmel, Renderer ================= */
 /* Was gezeichnet wird und wie fein, entscheidet leistung.js. Fein.detail geht von 0 (Minimal) bis 4 (Sehr hoch) */
 const Fein=leistung.jetzt,R=new T.WebGLRenderer({canvas:$('view'),antialias:leistung.vorab(cfg.grafik).glatt,stencil:false,powerPreference:'high-performance'});leistung.an(T,R);
+/* Reihenfolge der deckenden Flächen. Alle Netze der Welt stehen im Ursprung, three.js hielte sie deshalb für gleich weit weg. Hier zählt der Mittelpunkt ihrer Form, nahe zuerst.
+   Der Boden kommt zum Schluss: sein Shader ist der teuerste, und was Häuser, Bäume und Straße verdecken, muss er dann nicht mehr rechnen. Das Bild bleibt dasselbe */
+const reihe=(()=>{const c=new T.Vector3(),k=new T.Vector3();let bild=0;const weit=o=>{if(o.tiefeBild===bild)return o.tiefe;const g=o.boundingSphere||o.geometry.boundingSphere;o.tiefeBild=bild;return o.tiefe=(g?c.copy(g.center).applyMatrix4(o.matrixWorld):c.setFromMatrixPosition(o.matrixWorld)).distanceToSquared(k)};
+ R.setOpaqueSort((a,b)=>a.groupOrder-b.groupOrder||a.renderOrder-b.renderOrder||(a.material.userData.boden|0)-(b.material.userData.boden|0)||a.material.id-b.material.id||weit(a.object)-weit(b.object)||a.id-b.id);
+ return(r,s,cam)=>{bild++;k.setFromMatrixPosition(cam.matrixWorld)}})();
 R.debug.checkShaderErrors=false; // die Prüfung hält bei jedem neuen Material das Bild an
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.92;
 const ANI=Math.min([2,2,4,8,8][Fein.detail],R.capabilities.getMaxAnisotropy());if(self.ASSETS)ASSETS.ani=ANI;
 const S=new T.Scene(),HAZE=new T.Color(0xb9d3e2);S.fog=new T.Fog(HAZE,140,4300);
+S.onBeforeRender=reihe;
 /* Luftperspektive: Vor dem eigentlichen Nebel, der das Ende der Sicht verdeckt, liegt ein zarter Dunst. Er beginnt nach 60 m, ist über Wasser und in Tälern dichter als auf Höhen und zur Sonne hin wärmer.
    LUFT teilen sich alle Materialien, das Meer und die Bausteine unten: [Dunstfarbe, Stärke, Sonnenschein im Dunst, Dichte je Meter, Richtung zur Sonne, 1 = mit Tonwertkurve wie der Himmel, 0 = ohne wie unter Wasser] */
 const LUFT=new Float32Array([0,0,0,0,0,0,0,0,0,1,0,1]),
@@ -1824,7 +1830,7 @@ vec3 bank(float y,float fw){float L=y+.24*sin(y*1.7+.5)+.11*sin(y*4.3),i=floor(L
    if(sn>0.){vec3 we=vec3(.80,.85,.92)*(.95+.07*g2);if(fein>.5){vec2 wi=mat2(.86,.5,-.5,.86)*q;float w=texture2D(nT,wi/vec2(74.,17.)).r,v=texture2D(nT,wi/vec2(19.,4.6)+.4).g*nearK+.5*(1.-nearK);w=mix(.25+n2.r*.5,w,1.-smoothstep(200.,900.,dist));we*=mix(vec3(.80,.88,.985),vec3(1.05,1.035,1.01),smoothstep(.2,.8,w*.65+v*.35)); // vom Wind geformt: flache Wellen, bläulich im Windschatten
      kipp=mix(kipp,vec3((w-.5)*.34+(v-.5)*.3*nearK,0.,(w-.5)*-.2),sn);}else kipp*=1.-sn;diffuseColor.rgb=mix(diffuseColor.rgb,we,sn);}
    if(vR.a>.02&&fein>.5){float cr=1.-abs(vn(q/7.)*2.-1.),big=smoothstep(.56,.74,vn(q/46.+9.));float gl=smoothstep(.9,.99,cr*(.94+.1*g1))*big*vR.a*(1.-smoothstep(250.,900.,dist));diffuseColor.rgb*=1.-.5*big*vR.a;totalEmissiveRadiance+=vec3(2.6,.42,.05)*gl;}`).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(normal+(viewMatrix*vec4(kipp,0.)).xyz);');herbst?.boden(s)};
- {const was=m.onBeforeCompile;m.onBeforeCompile=s=>{was(s);self.STELVIO?.boden(s)}}m.customProgramCacheKey=()=>blend?'boden ueber':'boden';return m},m=soil();
+ {const was=m.onBeforeCompile;m.onBeforeCompile=s=>{was(s);self.STELVIO?.boden(s)}}m.customProgramCacheKey=()=>blend?'boden ueber':'boden';m.userData.boden=1;return m},m=soil();
  const c=new T.Color();
  /* Was der Boden von einer Landschaft wissen muss, einmal je Landschaft ausgerechnet: heller und dunkler Fels, Erde, Kies, Moos und die Zahlen aus natur.js */
  const M=new Float32Array(22),stoff=l=>{const{boden:b,fels:f}=l.natur,C=h=>new T.Color(h),x=(p,q)=>[p.r*q.r,p.g*q.g,p.b*q.b],A=h=>C(h).toArray(),m=A(b.moos);return[...x(l.r,C(f.hell)),...x(l.r,C(f.dunkel)),...A(b.erde),...A(b.kies),f.geroell,m[0],m[1],f.schicht,b.flecken,f.riss,clamp(f.band/32,0,1),f.neigung,m[2],.2*clamp(((l.dens??1)-.55)/.5,0,1)]};

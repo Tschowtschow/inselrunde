@@ -72,10 +72,9 @@ vec3 stFels(vec3 w,vec3 n,vec3 dx,vec3 dy,float fein,float scharf,float dist,out
  vec3 f=stTri(stK,p,a,c,b,27.);float l=dot(f,vec3(.33));
  vec3 g=stTriL(stK,p.zyx+vec3(31.,7.,13.),a.zyx,c.zyx,b.zyx,109.);l*=.45+1.9*dot(g,vec3(.33));
  if(fein>.5){float nah=1.-smoothstep(40.,160.,dist);if(nah>0.){float d=dot(stTri(stK2,p+vec3(5.,2.,9.),a,c,b,9.),vec3(.33));l*=mix(1.,.42+1.8*d,nah*.8);}
-  vec3 nx=textureGrad(stKn,p.zy/27.,a.zy/27.,c.zy/27.).xyz*2.-1.,nz=textureGrad(stKn,p.xy/27.+.37,a.xy/27.,c.xy/27.).xyz*2.-1.;
-  bump=b.x*vec3(0.,-nx.y,nx.x)+b.z*vec3(nz.x,-nz.y,0.);
-  vec3 mx=textureGrad(stKn,p.zy/6.3,a.zy/6.3,c.zy/6.3).xyz*2.-1.,mz=textureGrad(stKn,p.xy/6.3+.2,a.xy/6.3,c.xy/6.3).xyz*2.-1.;
-  bump=bump*1.5+(b.x*vec3(0.,-mx.y,mx.x)+b.z*vec3(mz.x,-mz.y,0.))*nah;}
+  // Richtungen, die kaum zählen, und die kleine Körnung in der Ferne sieht man nicht: dort wird auch nichts gelesen
+  if(b.x>.02){vec3 x=textureGrad(stKn,p.zy/27.,a.zy/27.,c.zy/27.).xyz*2.-1.;if(nah>0.)x=x*1.5+(textureGrad(stKn,p.zy/6.3,a.zy/6.3,c.zy/6.3).xyz*2.-1.)*nah;else x*=1.5;bump+=b.x*vec3(0.,-x.y,x.x);}
+  if(b.z>.02){vec3 z=textureGrad(stKn,p.xy/27.+.37,a.xy/27.,c.xy/27.).xyz*2.-1.;if(nah>0.)z=z*1.5+(textureGrad(stKn,p.xy/6.3+.2,a.xy/6.3,c.xy/6.3).xyz*2.-1.)*nah;else z*=1.5;bump+=b.z*vec3(z.x,-z.y,0.);}}
  // Wand: Bänder, Klötze, Klüfte und Schattenfugen. Zwei Größen, in der Nähe kommt die kleine dazu
  float sims=0.,muster=1.,fest=(1.-smoothstep(.80,.93,abs(n.y)))*(1.-smoothstep(320.,750.,dist));
  if(fest>.004){float wx=smoothstep(.35,.65,b.x/max(b.x+b.z,.001)),fw=dist*.0017,h=p.y+sin(p.x*.13+p.z*.09)*1.1+sin(p.x*.033-p.z*.047)*2.6+(dot(g,vec3(.33))-.3)*.9,dw=sin(p.y*.23+p.x*.05)*2.6+sin(p.y*.71+p.z*.11)*.9+sin(p.y*.09-p.z*.06)*4.+(dot(g,vec3(.33))-.3)*.6;
@@ -99,8 +98,8 @@ vec3 stFels(vec3 w,vec3 n,vec3 dx,vec3 dy,float fein,float scharf,float dist,out
    float d=dot(stTri(stK,p+vec3(1.,3.,7.),a,c,b,2.6),vec3(.33)),d2=dot(stTriL(stK2,p.zyx+vec3(4.,1.,9.),a.zyx,c.zyx,b.zyx,6.7),vec3(.33));
    farbe*=mix(1.,clamp(.30+2.2*d,.45,1.6)*(.72+.8*d2),n2*.85);farbe*=1.-.5*n2*smoothstep(.17,.07,d);
    float schicht=fract(p.y/1.35+d2*1.7+sin(p.x*.19+p.z*.23)*.6);farbe*=1.-.34*n2*(1.-smoothstep(.02,.13,schicht))*(1.-abs(n.y));farbe*=1.+.16*n2*smoothstep(.82,.95,schicht)*(1.-abs(n.y));
-   vec3 ex=textureGrad(stKn,p.zy/2.6,a.zy/2.6,c.zy/2.6).xyz*2.-1.,ez=textureGrad(stKn,p.xy/2.6+.4,a.xy/2.6,c.xy/2.6).xyz*2.-1.;
-   bump+=(b.x*vec3(0.,-ex.y,ex.x)+b.z*vec3(ez.x,-ez.y,0.))*n2*1.3;}}
+   if(b.x>.02){vec3 x=textureGrad(stKn,p.zy/2.6,a.zy/2.6,c.zy/2.6).xyz*2.-1.;bump+=b.x*vec3(0.,-x.y,x.x)*n2*1.3;}
+   if(b.z>.02){vec3 z=textureGrad(stKn,p.xy/2.6+.4,a.xy/2.6,c.xy/2.6).xyz*2.-1.;bump+=b.z*vec3(z.x,-z.y,0.)*n2*1.3;}}}
  float gr=smoothstep(.34,.42,sims*(.35+1.5*dot(g,vec3(.33))+.9*(dot(f,vec3(.33))-.25)));return mix(farbe,vec3(.105,.160,.040)*(.6+1.5*dot(f,vec3(.33))),gr*.55);} // Bewuchs auf den Simsen
 `;
 
@@ -111,6 +110,7 @@ const boden=s=>{if(!an('fels'))return;Object.assign(s.uniforms,U);const tausch=(
  s.vertexShader='attribute vec2 st;varying float vSt,vFu;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvSt=st.x;vFu=st.y;');
  tausch('varying vec3 vW,vN;',`varying vec3 vW,vN;varying float vSt,vFu;uniform sampler2D stS,stW,stW2;uniform float stHier,stDa;
 ${KALK}${ALM}`);
+ tausch('if(rw>.003){float fw=','if(rw>.003&&vSt*stDa<.6){float fw='); // ab .6 ersetzt der Kalk den alten Fels ganz
  tausch('diffuseColor.rgb*=mix(mix(bo,fe,rw),sd,sw);',`if(vSt*stDa>.004){vec3 bu;float nz=(n3.r-.5)*.2+(n1.g-.5)*.16+(n3.g-.5)*.1;
     // Fels ab etwa 40 Grad, dazwischen schräge Wiesenbänder
     float fr=smoothstep(.80,.72,an.y+nz-max(-hohl,0.)*.1);
@@ -122,6 +122,8 @@ ${KALK}${ALM}`);
     // Schutt: unter den Wänden, in Zungen die Rinnen hinunter
     float zunge=smoothstep(.48,.62,n1.g*.45+n3.r*.3+n2.g*.25+hohl*.18+(g1-.5)*.25*nearK);
     float su=smoothstep(.93,.86,an.y+nz*.4)*zunge*(1.-fr);su=max(su,kw*.8*(1.-fr));su*=smoothstep(.45,.68,fn.y); // am Steilhang kein Schutt, er sähe aus wie Pflaster
+    vec3 bs=vec3(.2),kp=vec3(0.);
+    if(fr<.999||vSt<.6){ // reiner Fels: Schutt und Wiese darunter sieht niemand
     vec3 s1=textureGrad(stS,q/1.7,dX.xz/1.7,dY.xz/1.7).rgb,s2=textureGrad(stS,q/19.+.3,dX.xz/19.,dY.xz/19.).rgb;
     vec3 schut=max(vec3(.34)+(s1-.35)*.7,vec3(.08))*(.45+1.6*dot(s2,vec3(.33)))*vec3(1.02,1.,.96);
     schut*=mix(vec3(.42,.40,.34),vec3(1.),smoothstep(.55,1.,vFu+(n3.g-.5)*.3+(n1.g-.5)*.2+(g1-.4)*.2*nearK)); // zur Straße hin dunkler, die helle Halde gäbe dort einen Saum
@@ -133,7 +135,7 @@ ${KALK}${ALM}`);
     alm*=mix(vec3(.74,.84,.86),vec3(1.34,1.19,.82),smoothstep(.36,.66,n3.g*.55+n1.r*.45))*(.86+.28*smoothstep(.3,.7,n1.g*.5+n3.r*.5)); // große Flecken: sattgrün bis trocken
     { float st_=1.-smoothstep(.62,.93,fn.y); alm=mix(alm,vec3(dot(alm,vec3(.3,.6,.1)))*vec3(.88,.92,.90),st_*.85)*(1.-.28*st_); } // am Steilhang gedämpft olivgrau, kein Gelbstich
     alm=mix(alm,schut*.75,smoothstep(.72,.82,n3.g*.5+n1.r*.5+(g1-.5)*.4)*.4*smoothstep(.97,.90,an.y)); // Steiniges
-    vec3 bs=mix(alm,schut,su),kp=vec3(0.);
+    bs=mix(alm,schut,su);}
     if(fr>.003)kp=bu*.9;
     // Wandfuß an der Straße: dunkle, unregelmäßige Kante aus Schutt und Grasbüscheln
     float fu=max(1.-smoothstep(.88,.97,fn.y),smoothstep(.1,.45,su+fr))*(1.-smoothstep(.02,.26,vFu+(n3.g-.5)*.22+(n1.g-.5)*.14+(g1-.4)*.16*nearK));

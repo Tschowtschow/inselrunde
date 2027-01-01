@@ -44,6 +44,13 @@ Neue Fassung übernehmen: Asset-Repository klonen, in `werkzeug/assets/liste-<gr
 `python3 -I werkzeug/assets/uebernehmen.py <Klon> <CC0-Ordner> [Gruppe]`. Das Spiel braucht den Schritt nicht.
 Boote, Schirme, Markisen und Karten mit `side: DoubleSide` zeichnen.
 
+## Speicher und Reihenfolge beim Zeichnen
+
+- Jede Landschaft gibt beim Verlassen frei, was nur sie braucht. Hafenstadt: Bilder, und die gebackenen Netze liegen ab 4200 m gepackt im Speicher (`lager` in `ressourcen.js`), unter 3900 m packt sie das Spiel wieder aus. Herbstwald: Bilder ab 2500 m, zurück unter 1500 m. Stelvio: Bilder, sobald im Umkreis von 5 km kein Stelvio liegt. Die Uniforms zeigen dann auf einfarbige Ersatzbilder. Neue Landschaften sollen es ebenso halten.
+- `strassenNetz()` in `v3-hafen.js` darf nur die Straßen um die Stadt aufnehmen; die ganze Insel kostete rund 120 MB.
+- Deckende Flächen zeichnet `reihe` in `index.html`: alles andere zuerst, dann der Boden, je Material von vorn nach hinten nach dem Mittelpunkt der Form. Teure Materialien können mit `material.userData.boden=1` ebenfalls ans Ende rücken.
+- Im Kalkfels liest der Shader nur Richtungen mit Gewicht über 0,02; unter reinem Fels rechnet er weder Wiese und Schutt noch den alten Fels.
+
 ## Ladeverhalten und Rückfall
 
 - Jede Datei aus `v3/` hat 30 s. `gruppe.bereit()` liefert erst `true`, wenn alle verlangten Bilder da sind, sonst verfällt die Gruppe und ein späteres `ASSETS.hole` lädt neu.

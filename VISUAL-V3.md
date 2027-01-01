@@ -64,4 +64,22 @@ Ausgangspunkt `9caff70`, gesichert als `backup/visual-v3-phase9a-start`.
 - Stelvio: Die einfachen Bauten am Pass kamen aus `beruehmt.js` (`huette`, `chalet`) und wurden nie ersetzt. Jetzt steht dort ST-043 mit Scheune; fehlt die Asset-Gruppe, bleibt der Altbau. Felsbänder aus ST-003, Türme aus ST-005, Fichten in Gruppen, aufgelöster Schneerand.
 - Hafenstadt: Palmen, Bougainvillea, Fassadenschatten, Promenade in Abschnitten.
 - Herbstwald: Mischung und Farben der Bäume, abgesenkte Steine und Stämme.
-- Offen: glatte Felswand direkt neben der Straße (Kilometer 7), Schneeflächen aus der Nähe, knapp verfehlter Dauertest (`dauer.mjs`). Die volle Testreihe folgt nach Tims Abnahme.
+- Abgenommen von Tim am 1. Januar 2027, gesichert als `backup/visual-v3-phase9a-abnahme`. Für später vorgemerkt: glatte Felswand direkt neben der Straße (Kilometer 7), flache Schneeflächen aus der Nähe, leere Pflasterflächen an der Promenade.
+
+### Technischer Abschluss
+
+Gemessen ohne Grafikkarte (SwiftShader) und als gezählte WebGL-Aufrufe, also im Vergleich aussagekräftig, nicht als Bilder je Sekunde auf einem Gerät. V2 ist 2b840a3.
+
+| | V2 | V3 zur Abnahme | V3 jetzt |
+|---|---|---|---|
+| Erster Download (`laden.mjs`, Grenze 4) | 3,36 MB | 6,37 MB | 3,69 MB |
+| JS-Speicher (Heap) am Start, Stufe 4 | 128 MB | 264 MB | 139 MB |
+| Texturen Hafenstadt, zweite Runde | 228 MB | 362 MB | 301 MB |
+| Texturen außerhalb der Piloten, zweite Runde | rund 220 MB | rund 260 MB | rund 202 MB |
+| Geometrie Hafenstadt, zweite Runde | 95 MB | 119 MB | 104 MB |
+| Bildzeit Stelvio Kehren | 681 ms | 3926 ms | 1717 ms |
+| Bildzeit Stelvio Pass | 460 ms | 2011 ms | 1607 ms |
+| Bildzeit Hafenstadt | 728 ms | 1053 ms | 805 ms |
+
+Im Dauertest kamen je Runde 8,3 Formen dazu (Grenze 40, 9 Runden). Es ist der begrenzte Vorrat an Fahrern und Rädern, den auch V2 hat; ab Runde 6 bleibt die Zahl stehen. Die früheren 40,2 entstanden in einem Lauf über 5 Runden, der das Auffüllen mitzählte.
+
