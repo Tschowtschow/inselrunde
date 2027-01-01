@@ -1,6 +1,7 @@
 /* Ressourcen: gibt Speicher zurück, ohne dass sich das Bild ändert.
    1. Geometrie, die lange außer Reichweite war, verlässt die Grafikkarte, sobald mehr als „grenze“ MB dort liegen, das am längsten Ferne zuerst.
       Die Zahlen bleiben im Arbeitsspeicher, three.js lädt beim nächsten Zeichnen von selbst wieder hoch.
+   Ganze Gegenden legt lager() gepackt beiseite.
    2. Bilder verlieren nach dem Hochladen ihren Canvas. fluechtig() malt bei Bedarf neu, das geht nur ohne Zufall. schone() merkt sie sich als PNG,
       das taugt nur für deckende Bilder und weiße Schrift, und holt sie nach einem Grafikverlust zurück, bevor wieder gezeichnet wird */
 self.ressourcen=(()=>{
@@ -35,7 +36,23 @@ const schone=t=>{let png=null,von=null,w=0,h=0,laeuft=false,oben=-1; // oben: se
  /* dispose() statt nur needsUpdate: Wurde das leere Canvas doch schon hochgeladen, legt three.js den Speicher der Textur sonst nicht neu an */
  SPAR.push(async()=>{const c=von;if(!c||t.image!==c||c.width)return;const b=await oeffne(png);if(c.width)return;c.width=w;c.height=h;c.getContext('2d').drawImage(b,0,0);b.close?.();t.dispose();t.needsUpdate=true});return t};
 
-const g_=self.leistung?.geraet||{},api={grenze:g_.handy?32:g_.tablet?64:160, // grenze: MB Geometrie aus tiles und views, die auf der Karte bleiben dürfen
+/* ================= Einlagern ================= */
+/* lager(Formen): was eine weit entfernte Gegend an gebauten Formen im Arbeitsspeicher hält, gepackt beiseitelegen und beim Zurückkommen wieder auspacken.
+   ein() und aus() dürfen jederzeit kommen, das Letzte gilt. da() sagt, ob gezeichnet werden darf: solange eingelagert ist, müssen die Netze unsichtbar bleiben, denn ihre Felder sind leer.
+   Ohne CompressionStream geschieht nichts. */
+const fluss=async(d,S)=>new Response(new Blob([d]).stream().pipeThrough(new S('gzip')));
+const lager=formen=>{const F=[];let soll=false,ist=false,laeuft=null,da=true;
+ const felder=()=>{const s=new Set();for(const g of formen())for(const a of[...Object.values(g.attributes),g.index])if(a)s.add(a.data||a);return[...s]};
+ /* in Paketen von etwa 4 MB: einzeln gepackt dauerten tausend kleine Felder viel zu lange */
+ const packen=async()=>{const B=[];let P=null;for(const a of felder()){const n=a.array.byteLength;if(n<4e3)continue;if(!P||P.n>4e6)B.push(P={n:0,l:[]});P.l.push([a,a.array.constructor,P.n,a.array.length]);P.n+=n+3&~3}
+  for(const P of B){if(!soll)return;const z=new Uint8Array(P.n);for(const[a,,o]of P.l){const A=a.array;z.set(new Uint8Array(A.buffer,A.byteOffset,A.byteLength),o)}P.b=await(await fluss(z,CompressionStream)).blob()}if(!soll)return; // bis hierher ist alles noch benutzbar
+  da=false;for(const g of formen())los(g);for(const P of B){for(const q of P.l)q[0].array=new q[1](0);F.push(P)}ist=true};
+ const auspacken=async()=>{for(const P of F.splice(0)){const z=await(await fluss(P.b,DecompressionStream)).arrayBuffer();for(const[a,K,o,n]of P.l)a.array=new K(z.slice(o,o+n*K.BYTES_PER_ELEMENT))}ist=false;da=true};
+ const lauf=()=>laeuft??=(async()=>{try{while(soll!==ist){if(soll)await packen();else await auspacken()}}catch(e){console.warn('Lager:',e.message);soll=ist}finally{laeuft=null}})();
+ const geht=!!self.CompressionStream&&!!self.DecompressionStream;
+ return{ein(){if(geht&&!soll){soll=true;lauf()}},aus(){if(soll){soll=false;return lauf()}},da:()=>da}};
+
+const g_=self.leistung?.geraet||{},api={lager,grenze:g_.handy?32:g_.tablet?64:160, // grenze: MB Geometrie aus tiles und views, die auf der Karte bleiben dürfen
  stand,kehre,fest:(...a)=>a.forEach(x=>FEST.add(x)),fluechtig,schone,
  verloren(){weg=true;verluste++;AUF=new WeakSet();lade=Promise.allSettled(SPAR.map(f=>f())).then(r=>{const q=r.find(x=>x.status==='rejected');if(q)throw q.reason});lade.catch(()=>{})},holen:()=>lade,zurueck(){weg=false}};
 return api})();

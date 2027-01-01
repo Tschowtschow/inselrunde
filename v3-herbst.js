@@ -282,7 +282,7 @@ const smoothstep_=(v,a,b)=>{const t=klemm((v-a)/(b-a),0,1);return t*t*(3-2*t)};
 const WEIT=[26,34,46,66,78];
 let fern=false;
 const tick=(e,sprung)=>{if(!karteT)return;
- {const w=Math.hypot(Math.max(0,KASTEN[0]-e.x,e.x-KASTEN[2]),Math.max(0,KASTEN[1]-e.z,e.z-KASTEN[3]));if(!stand&&w<1500){stand='laedt';ASSETS.zaehle(laden())}if(stand!=='da')return;if(w>2500&&!fern){fern=true;G.frei()}else if(w<1500)fern=false} // Rinde und Laub aus dem Grafikspeicher, beim Zurückkommen lädt three.js sie wieder hoch
+ {const w=Math.hypot(Math.max(0,KASTEN[0]-e.x,e.x-KASTEN[2]),Math.max(0,KASTEN[1]-e.z,e.z-KASTEN[3]));if(!stand&&w<1500){stand='laedt';ASSETS.zaehle(laden())}if(stand!=='da')return;if(w>2500&&!fern){fern=true;G.frei();GG.frei();GG_N.frei();for(const k in BODEN)BODEN[k].value=MITTE[k]}else if(w<1500&&fern){fern=false;belege()}} // Rinde und Laub aus dem Grafikspeicher, beim Zurückkommen lädt three.js sie wieder hoch
 const W=WEIT[kit.stufe()]||0;if(!flur){if(!W)return;flur=flurBau()}
  const abst=(i,j)=>Math.hypot(Math.max(0,i*BEET-e.x,e.x-(i+1)*BEET),Math.max(0,j*BEET-e.z,e.z-(j+1)*BEET));
  let neu=sprung?999:1,gesaet=false; /* ohne Sprung höchstens ein Beet je Durchlauf */ if(W)for(let ring=0;ring<=Math.ceil(W/BEET)+1&&neu>0;ring++){const I=Math.floor(e.x/BEET),J=Math.floor(e.z/BEET);for(let i=I-ring;i<=I+ring;i++)for(let j=J-ring;j<=J+ring;j++)if(neu>0&&Math.max(Math.abs(i-I),Math.abs(j-J))===ring&&abst(i,j)<W+10&&!flur.beete.has(i+','+j)){const L=saeen(i,j);flur.beete.set(i+','+j,{i,j,L});gesaet=true;if(L.gras.length)neu--}}
@@ -304,7 +304,8 @@ const rosa=(c,x,z)=>{const h=c.getHSL({},T.SRGBColorSpace);if(!an||h.h<.78||h.h>
 let stand='';const holen=async()=>{const[h,g,n]=await Promise.all([ASSETS.hole('herbst'),ASSETS.hole('gemeinsam'),ASSETS.hole('natur')]);if(!h||!g||!n)return false;
  try{for(const b of['laub','wald','farn','strauch','heide','bodendicht','bodenmoos','bodenwiese','rand'])h.bild(b);for(const r of['eiche','ahorn','birke','buche'])h.bild(r);for(const b of['zweige','gras','kraut'])g.bild(b);n.bild('fichtenrinde')}catch(e){console.warn(e);return false}
  if(!(await Promise.all([h.bereit(),g.bereit(),n.bereit()])).every(Boolean))return false;[G,GG,GG_N]=[h,g,n];return true};
-const laden=async()=>{try{if(!await holen())throw Error('Assets fehlen');await baeume();BODEN.hbD.value=G.bild('bodendicht');BODEN.hbM.value=G.bild('bodenmoos');BODEN.hbW.value=G.bild('bodenwiese');fern_();lege();stand='da';await lege2()}
+const MITTE=Object.fromEntries(Object.entries(BODEN).map(([k,u])=>[k,u.value])),belege=()=>{BODEN.hbD.value=G.bild('bodendicht');BODEN.hbM.value=G.bild('bodenmoos');BODEN.hbW.value=G.bild('bodenwiese')}; // MITTE: einfarbig, solange der Wald weit weg ist. Der Geländeshader hielte die Bilder sonst überall fest
+const laden=async()=>{try{if(!await holen())throw Error('Assets fehlen');await baeume();belege();fern_();lege();stand='da';await lege2()}
  catch(e){console.warn('Herbstwald:',e.message,'- es stehen Ersatzbäume');if(stand!=='da'){stand='aus';try{ersatz();fern_()}catch(f){console.warn(f)}}}};
 /* Zum Pflanzen genügen Astpunkte und Maße aus dem Verzeichnis */
 const FRIST=8000,lade=async()=>{if(!self.PILOT.mit('herbst')||!self.ASSETS)return null;

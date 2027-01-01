@@ -34,7 +34,7 @@ const baueScharen=()=>{for(const s of scharen){if(!s.l.length)continue;for(const
 const fuelle=(e,weit)=>{for(const s of scharen){if(!s.l.length)continue;for(const st of s.stufen)st.n=0;
   for(const q of s.l){const d=Math.hypot(q.x-e.x,q.z-e.z);let st=null;for(const t of s.stufen)if(d<t.bis*weit){st=t;break}if(!st)continue;const n=st.n++;for(const I of st.netze){I.instanceMatrix.array.set(q.m,n*16);if(I.instanceColor)I.instanceColor.array.set(q.c||GRUEN,n*3)}}
   for(const st of s.stufen)for(const I of st.netze){I.count=st.n;I.visible=st.n>0;for(const b of[I.instanceMatrix,I.instanceColor])if(b){b.needsUpdate=true}}};
- for(const q of stuecke){const d=Math.hypot(q.x-e.x,q.z-e.z);q.m.visible=d>=q.von*weit&&d<q.bis*weit;q.m.castShadow=q.wirft&&d<150;if(q.grob)q.m.geometry=Math.hypot(Math.max(0,Math.abs(q.x-e.x)-q.h),Math.max(0,Math.abs(q.z-e.z)-q.h))<28*weit&&weit>=.85?q.g:q.grob}};
+ const offen=!lager_||lager_.da();for(const q of stuecke){const d=Math.hypot(q.x-e.x,q.z-e.z);q.m.visible=offen&&d>=q.von*weit&&d<q.bis*weit;q.m.castShadow=q.wirft&&d<150;if(q.grob)q.m.geometry=Math.hypot(Math.max(0,Math.abs(q.x-e.x)-q.h),Math.max(0,Math.abs(q.z-e.z)-q.h))<28*weit&&weit>=.85?q.g:q.grob}};
 /* ================= Eigene kleine Geometrien ================= */
 const netz=()=>({p:[],n:[],u:[],c:[]});
 const geo=b=>{const T=K.T,g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(b.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(b.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(b.u,2));g.setAttribute('color',new T.Float32BufferAttribute(b.c,3));g.computeBoundingSphere();return g};
@@ -98,12 +98,12 @@ const laden_=(m,fern)=>{m.userData.ton=1;const alt_=m.onBeforeCompile,key=m.cust
  m.customProgramCacheKey=()=>key()+'|laden'+(fern?1:0)};
 
 /* ================= Backer: feste Dinge je Zelle und Stoff zu einem Netz. Ein Zeichenaufruf je Stoff statt je Form ================= */
-let stuecke=[],neuT=null;
+let stuecke=[],neuT=null,lager_=null; // lager_: die Netze der Stadt, gepackt, solange der Fahrer weit weg ist
 /* Jede Form bringt, wo es sie gibt, die gröbere Stufe als g2 mit: das Netz der Zelle tauscht in der Ferne nur die Geometrie */
 const teile=(G,name)=>{const key=G.id+name;return neuT[key]??=(()=>{const zwei=G.E.formen[name].lod.length>1,fern=zwei?G.form(name,1):null;return G.form(name,0).map(t=>({g:t.g,g2:fern?fern.find(f=>f.s===t.s)?.g||null:t.g,s:t.s||''}))})()};
 /* Fahrbahn freihalten: kein Punkt eines gebackenen Dings näher als die halbe Fahrbahn (4 m, alle Straßen) an einer Straßenmitte, zwischen Belag und 4,5 m Höhe */
 const HALB=4;let strassen=null;
-const strassenNetz=()=>{const H=new Map();for(const r of K.roads)for(let i=0;i<r.P.length;i++){const a=r.P[i],b=r.P[i+1]||(r.closed?r.P[0]:null);if(!b)continue;const L=Math.hypot(b.x-a.x,b.z-a.z);
+const strassenNetz=()=>{const H=new Map();for(const r of K.roads)for(let i=0;i<r.P.length;i++){const a=r.P[i],b=r.P[i+1]||(r.closed?r.P[0]:null);if(!b)continue;if(Math.min(a.x,b.x)>1500||Math.max(a.x,b.x)<-1500||Math.min(a.z,b.z)>3300||Math.max(a.z,b.z)<800)continue;const L=Math.hypot(b.x-a.x,b.z-a.z); // nur die Gegend der Stadt: alle Straßen der Insel kosteten über 100 MB
  for(let t=0;t<=1;t+=Math.min(1,.5/Math.max(L,.01))){const x=a.x+(b.x-a.x)*t,z=a.z+(b.z-a.z)*t,k=Math.floor(x/12)+','+Math.floor(z/12);(H.get(k)||H.set(k,[]).get(k)).push(x,a.y+(b.y-a.y)*t,z)}}return H};
 const abstand=(x,y,z)=>{let d=99;const i=Math.floor(x/12),j=Math.floor(z/12);for(let u=-1;u<2;u++)for(let v=-1;v<2;v++){const l=strassen.get((i+u)+','+(j+v));if(l)for(let n=0;n<l.length;n+=3){const h=y-l[n+1];if(h<.06||h>4.5)continue;const e=(x-l[n])**2+(z-l[n+2])**2;if(e<d*d)d=Math.sqrt(e)}}return d};
 const aufFahrbahn=(t,m)=>{const e=m.elements,gross=Math.max(Math.hypot(e[0],e[1],e[2]),Math.hypot(e[4],e[5],e[6]),Math.hypot(e[8],e[9],e[10]));
@@ -122,12 +122,13 @@ const Backer=(M,waehle,{zelle=100,von=0,bis=200,nah=false}={})=>{const Z=new Map
   /* je Zelle und Stoff ein Netz, sichtbar zwischen von und bis (Meter zur Zellmitte) */
   fertig(){const T=K.T,v=new T.Vector3(),n=new T.Matrix3();
    const bau_=(L,stoff)=>{let V=0,I=0;for(const r of L){const N=r.g.attributes.position.count,F=r.g.index?r.g.index.count:N;V+=N;I+=F*(r.dbl?2:1)}
-    const P=new Float32Array(V*3),Nn=new Float32Array(V*3),U=new Float32Array(V*2),C=new Float32Array(V*3),A=new Float32Array(V*3),X=V>65535?new Uint32Array(I):new Uint16Array(I);let o=0,i=0;
+    const P=new Float32Array(V*3),Nn=new Int8Array(V*4),U=new Float32Array(V*2),hell=L.some(r=>{const f=r.g.attributes.color?.array;return f&&(r.g.userData.hell??=f.some(v=>v>1.002))}),C=hell?new Float32Array(V*4):new Uint8Array(V*4),W=hell?1:255,A=stoff.userData.ton?new Uint16Array(V*4):null,X=V>65535?new Uint32Array(I):new Uint16Array(I);let o=0,i=0;
     for(const r of L){const a=r.g.attributes,p=a.position.array,q=a.normal.array,u=a.uv?.array,f=a.color?.array,N=a.position.count,e=r.m.elements,spiegel=r.m.determinant()<0,t=r.ton||EINS;n.getNormalMatrix(r.m);
-     for(let k=0;k<N;k++){const j=o+k;v.set(p[k*3],p[k*3+1],p[k*3+2]).applyMatrix4(r.m);P[j*3]=v.x;P[j*3+1]=v.y;P[j*3+2]=v.z;v.set(q[k*3],q[k*3+1],q[k*3+2]).applyMatrix3(n).normalize();Nn[j*3]=v.x;Nn[j*3+1]=v.y;Nn[j*3+2]=v.z;if(u){U[j*2]=u[k*2];U[j*2+1]=u[k*2+1]}
-      C[j*3]=f?f[k*3]:1;C[j*3+1]=f?f[k*3+1]:1;C[j*3+2]=f?f[k*3+2]:1;A[j*3]=t[0];A[j*3+1]=t[1];A[j*3+2]=t[2]}
+     for(let k=0;k<N;k++){const j=o+k;v.set(p[k*3],p[k*3+1],p[k*3+2]).applyMatrix4(r.m);P[j*3]=v.x;P[j*3+1]=v.y;P[j*3+2]=v.z;v.set(q[k*3],q[k*3+1],q[k*3+2]).applyMatrix3(n).normalize();Nn[j*4]=Math.round(v.x*127);Nn[j*4+1]=Math.round(v.y*127);Nn[j*4+2]=Math.round(v.z*127);if(u){U[j*2]=u[k*2];U[j*2+1]=u[k*2+1]}
+      C[j*4]=f?f[k*3]*W+(hell?0:.5):W;C[j*4+1]=f?f[k*3+1]*W+(hell?0:.5):W;C[j*4+2]=f?f[k*3+2]*W+(hell?0:.5):W;if(A){A[j*4]=t[0]*65535;A[j*4+1]=t[1]*65535;A[j*4+2]=t[2]*65535}}
      const F=r.g.index?r.g.index.array:null,M_=F?F.length:N;for(let k=0;k<M_;k+=3){const d=F?F[k]:k,b=F?F[k+1]:k+1,h=F?F[k+2]:k+2;X[i++]=o+d;X[i++]=o+(spiegel?h:b);X[i++]=o+(spiegel?b:h);if(r.dbl){X[i++]=o+d;X[i++]=o+(spiegel?b:h);X[i++]=o+(spiegel?h:b)}}o+=N}
-    const g=new T.BufferGeometry(),att=(k,x,z)=>g.setAttribute(k,new T.BufferAttribute(x,z));att('position',P,3);att('normal',Nn,3);att('uv',U,2);att('color',C,3);if(stoff.userData.ton)att('ton',A,3);g.setIndex(new T.BufferAttribute(X,1));g.computeBoundingSphere();return g};
+    const g=new T.BufferGeometry(),att=(k,x,z,norm)=>g.setAttribute(k,new T.BufferAttribute(x,z,norm));att('position',P,3);att('normal',Nn,4,true);att('uv',U,2);g.setAttribute('color',new T.InterleavedBufferAttribute(new T.InterleavedBuffer(C,4),3,0,!hell));if(A)att('ton',A,4,true); // gepackt wie in den Dateien: dieselbe Genauigkeit, ein Drittel des Speichers
+    g.setIndex(new T.BufferAttribute(X,1));g.computeBoundingSphere();return g};
    for(const c of Z.values())for(const[stoff,l]of c.s){const g=bau_(l,stoff),grob=l.some(r=>r.g2!==r.g)?bau_(l.filter(r=>r.g2).map(r=>({...r,g:r.g2})),stoff):null;
     const m=new T.Mesh(g,stoff),wirft=!!stoff.userData.wirft&&von===0;m.castShadow=wirft;m.receiveShadow=!stoff.userData.ohneEmpfang;m.matrixAutoUpdate=false;m.name='hb:'+(stoff.name||'');K.S.add(m);stuecke.push({m,x:c.x,z:c.z,h:zelle/2,von,bis:Math.min(bis,stoff.userData.bis||1e9),wirft,g,grob})}
    Z.clear()}}};
@@ -512,7 +513,7 @@ const laden=async()=>{const[G,Gem]=await Promise.all([ASSETS.hole('hafen'),ASSET
 /* Zweite Welle: erst die Normalkarten, dann das Beiwerk. Fehlt es, läuft alles ohne */
 const laden2=async()=>{await ASSETS.spaeter();const G2=await ASSETS.hole('hafen2'),Gem=self.HAFEN_GEM;if(!G2||!await bilderDa(G2,Gem))return;if(await schrittweise(bau2(G2,G_,Gem),()=>{}))G2_=G2};
 const tick=e=>{if(!K||stand<0)return;
- if(stand===2){const w=Math.hypot(e.x+60,e.z-2055);if(w>4200&&!fern_){fern_=true;G_.frei();G2_?.frei()}else if(w<3900)fern_=false; // Texturen der Stadt aus dem Grafikspeicher, beim Zurückkommen lädt three.js sie wieder hoch
+ if(stand===2){const w=Math.hypot(e.x+60,e.z-2055);if(w>4200&&!fern_){fern_=true;G_.frei();G2_?.frei();self.HAFEN_GEM?.frei();if(stand2!==1||G2_){lager_??=self.ressourcen?.lager(()=>stuecke.flatMap(q=>q.grob?[q.g,q.grob]:[q.g]));lager_?.ein()}}else if(w<3900&&fern_){fern_=false;const p=lager_?.aus();if(p)ASSETS.zaehle(p.then(()=>{letzt=null}))} // Texturen der Stadt aus dem Grafikspeicher, beim Zurückkommen lädt three.js sie wieder hoch
   if(!stand2&&w<1200&&letzt){if(!seit){if(document.getElementById('sGo')?.disabled===false)seit=performance.now()}else if(performance.now()-seit>4000)ASSETS.welle()}} // erst wenn das Spiel bedienbar ist und die Stadt 4 s steht
  if(!stand){if(Math.hypot(e.x+60,e.z-2055)>1500||performance.now()<sperre)return;stand=1;ASSETS.zaehle(laden());return}
  if(stand<2)return;if(M_){const n=1-.85*Math.min(1,M_.lit.emissiveIntensity);M_.laub.emissiveIntensity=M_.laubV.emissiveIntensity=.17*n;M_.oliv.emissiveIntensity=.5*n;M_.ladenNacht.value=1-n;M_.borke.emissive.setScalar(.022*n)}

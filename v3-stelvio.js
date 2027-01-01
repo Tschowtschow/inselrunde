@@ -31,6 +31,7 @@ const leer=(r,g,b,a=255)=>{const t=new T.DataTexture(new Uint8Array([r,g,b,a]),1
 const U={stDa:{value:0},stHier:{value:0},stK:leer(140,134,122),stK2:leer(150,140,125),stKn:leer(128,128,230),stS:leer(130,120,100),stW:leer(100,110,50),stW2:leer(120,115,60)};
 /* Bis alles da ist (und wenn etwas fehlt, auf Dauer) bleibt das alte Bild: stDa schaltet Fels, Ketten und Schneewälle erst dann ein, die alten Teile (vorlaeufig) verschwinden erst dann.
    Nach einem Fehlschlag ein neuer Versuch nach einer Minute */
+let BILD=null,LEER=null,fort=false,takt=0; // Bilder in Uniforms, ihre einfarbigen Vertreter
 let feinheit=0,natur=null,baumkit=null,gruppe=null,gemein=null,laedt=null,sperre=0,nachsaeen=null;const alt=[];
 const weg=o=>{o.layers.disableAll();o.userData.fuss=null}; // Ebenen statt visible: das schalten andere bei jedem Bild um
 const vorlaeufig=(S,setzen)=>{const n=S.children.length;setzen();for(const o of S.children.slice(n))gruppe?weg(o):alt.push(o)};
@@ -39,7 +40,7 @@ const lade=()=>{if(laedt||performance.now()<sperre)return;laedt=(async()=>{const
  const b=[s.bild('kalk'),s.bild('kalk','n'),s.bild('schutt'),s.bild('lush'),s.bild('dry'),s.bild('kalk2')],k=[1,2,3].map(n=>s.bild('kette'+n));for(const n of['schiene','blumen'])s.bild(n);for(const n of['gras','zweige'])g.bild(n);
  if(!(await Promise.all([s.bereit(),g.bereit()])).every(Boolean))throw Error('Bilder fehlen');
  let nat=await ASSETS.hole('natur');if(nat){nat.bild('fichtenrinde');if(!await nat.bereit())nat=null}natur=nat; // ohne die Gruppe natur bleiben die gebauten Tannen
- k.forEach((t,i)=>{t.wrapT=T.ClampToEdgeWrapping;K['stP'+(i+1)].value=t});U.stK.value=b[0];if(b[1])U.stKn.value=b[1];U.stS.value=b[2];U.stW.value=b[3];U.stW2.value=b[4];U.stK2.value=b[5];U.stDa.value=1;gruppe=s;gemein=g;for(const o of alt)weg(o);alt.length=0;nachsaeen?.()})()
+ k.forEach((t,i)=>{t.wrapT=T.ClampToEdgeWrapping;K['stP'+(i+1)].value=t});U.stK.value=b[0];if(b[1])U.stKn.value=b[1];U.stS.value=b[2];U.stW.value=b[3];U.stW2.value=b[4];U.stK2.value=b[5];U.stDa.value=1;BILD=[...Object.entries(U),...Object.entries(K)].filter(([k])=>k!=='stDa'&&k!=='stHier').map(([k,u])=>[u,u.value,LEER[k]]);gruppe=s;gemein=g;for(const o of alt)weg(o);alt.length=0;nachsaeen?.()})()
  .catch(e=>{console.warn('Stelvio:',e.message);laedt=null;sperre=performance.now()+60000})};
 
 /* ================= Kalkfels im Shader: von drei Seiten, eine gemeinsame Schichtneigung für Gelände und Blöcke ================= */
@@ -177,6 +178,7 @@ ${KALK}${ALM}`);
 
 /* ================= Berge am Himmel: ersetzt für das Stelvio die Ketten aus v3.js (v3P.x ist der Anteil Stelvio). Die gemalten Ketten aus dem Asset-Studio, vier Staffeln in verschiedenen Größen, mit Dunst gestaffelt ================= */
 const K={stDa:U.stDa,stP1:leer(0,0,0,0),stP2:leer(0,0,0,0),stP3:leer(0,0,0,0)};
+LEER=Object.fromEntries([...Object.entries(U),...Object.entries(K)].map(([k,u])=>[k,u.value]));
 const BERGE=`uniform sampler2D stP1,stP2,stP3;uniform float stDa;
  vec3 stKette(vec3 m,sampler2D t,float ph,float y,float wdh,float ver,float b0,float H,float fern,float top,vec3 dunst,float hell){
   H*=.8+.4*v3v(vec2(cos(ph),sin(ph))*2.3+ver*9.); float f=(y-b0)/H; if(f>1.)return m;
@@ -484,6 +486,9 @@ const start=o=>{const{S,ground,away,frei,snowy,snowU,GL,Fein,feinU}=o;if(!self.P
  let dreckig=false,uhr=0;
  api.dbg={planken,sorten,lagen,ground,away,neigung};
  return{tick(e,sprung){const w=anteil(e.x,e.z);U.stHier.value=w;const nah=w>0||anteil(e.x+400,e.z)>0||anteil(e.x-400,e.z)>0||anteil(e.x,e.z+400)>0||anteil(e.x,e.z-400)>0;
+   /* Ganz weit weg (kein Stelvio im Umkreis von 5 km) gehen die Bilder aus dem Grafikspeicher. Gelände und Himmel lesen sie überall, darum bekommen sie so lange einfarbige */
+   if(gruppe&&(sprung||++takt%90===0)){let f=!nah;if(f)for(let r=1500;f&&r<=5000;r+=1100)for(let i=0;f&&i<12;i++)if(anteil(e.x+Math.cos(i*.5236)*r,e.z+Math.sin(i*.5236)*r)>0)f=false;
+    if(f!==fort){fort=f;for(const[u,bild,leer_]of BILD)u.value=f?leer_:bild;if(f){gruppe.frei();gemein.frei();natur?.frei();ASSETS.da('stelvio2')?.frei()}}}
    if(!nah){if(aktiv){for(const n in sorten)sorten[n].I.visible=false;aktiv=false;ox=1e9}sprang=false;return}
    sprang||=sprung;feinheit=Fein.detail;lade();if(!gruppe)return;if(!gebaut)baue();if(!bei2&&w>0&&Fein.detail>1)beiwerk().catch(x=>console.warn('Stelvio Beiwerk:',x.message));
    if(Fein.detail!==stufe){stufe=Fein.detail;zink.metalness=stufe?.3:0; // ohne Spiegelung wäre Metall dunkel
