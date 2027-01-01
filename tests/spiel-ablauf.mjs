@@ -32,7 +32,10 @@ await schritt('Fahrt',async()=>{
  await zu();await klick('#bProgress');await p.waitForTimeout(500);await p.evaluate(()=>{const t=[...document.querySelectorAll('dialog[open] button')].find(b=>/^Fahrten$/.test(b.textContent.trim()));t?.click()});await p.waitForTimeout(500);
  const[dl]=await Promise.all([p.waitForEvent('download',{timeout:15000}),knopf('dialog[open] button','Als TCX speichern')]),x=fs.readFileSync(await dl.path(),'utf8');
  const tp=x.match(/<Trackpoint>/g)?.length||0,dist=+/<DistanceMeters>([\d.]+)/.exec(x)[1],xmlOk=await p.evaluate(x=>!new DOMParser().parseFromString(x,'application/xml').querySelector('parsererror'),x);
- pruefe('TCX: gültiges XML, ein Punkt je Sekunde, Strecke und Watt',xmlOk&&tp===f.log.length&&Math.abs(dist-f.d)<1&&x.includes('>230<'),`${tp} Punkte, ${dist} m, ${dl.suggestedFilename()}`);await zu()});
+ pruefe('TCX: gültiges XML, ein Punkt je Sekunde, Strecke und Watt',xmlOk&&tp===f.log.length&&Math.abs(dist-f.d)<1&&x.includes('>230<'),`${tp} Punkte, ${dist} m, ${dl.suggestedFilename()}`);
+ const[fit]=await Promise.all([p.waitForEvent('download',{timeout:15000}),p.evaluate(()=>{const a=[...document.querySelectorAll('dialog[open] a')].find(a=>a.textContent==='Zu Garmin');a.addEventListener('click',e=>e.preventDefault());a.click()})]),b=fs.readFileSync(await fit.path()); // ohne Garmin zu öffnen
+ let n=0,i=14,sub=-1;const def={};while(i<b.length-2){const h=b[i++],l=h&15;if(h&64){const f=[];const nr=b.readUInt16LE(i+2);for(let k=0,z=b[i+4];k<z;k++)f.push([b[i+5+3*k],b[i+6+3*k]]);i+=5+3*f.length;def[l]={nr,f}}else{if(def[l].nr===20)n++;let j=i;for(const[q,z]of def[l].f){if(def[l].nr===18&&q===6)sub=b[j];j+=z}i=j}}
+ pruefe('Zu Garmin: FIT-Datei, Indoor-Radfahren (Subsport 6), ein Punkt je Sekunde',fit.suggestedFilename().endsWith('.fit')&&b.toString('latin1',8,12)==='.FIT'&&sub===6&&n===f.log.length,`${n} Punkte, Subsport ${sub}, ${fit.suggestedFilename()}`);if(process.env.FITZIEL)fs.writeFileSync(process.env.FITZIEL,b);await zu()});
 
 /* Training: die Vorgabe je Abschnitt muss Anteil × FTP sein, am Ende steht es in der Zusammenfassung */
 await schritt('Training',async()=>{

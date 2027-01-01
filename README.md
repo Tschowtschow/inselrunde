@@ -35,6 +35,8 @@ Jede Datei beginnt mit einem Kommentar, der erklärt, was sie tut und wie `index
 | Oberfläche, Fahrphysik, Bluetooth, Hauptschleife | `index.html` |
 | Welt und Städte | `welt.js`, `welt-strassen.js`, `welt-deko.js`, `natur.js`, `beruehmt.js`, `beruehmt-daten.js`, `nordstadt.js`, `frankfurt.js`, `unterwasser.js`, `meerestiere.js`, `riff.js`, `publikum.js` |
 | Tasten, Wischgesten, Karten zum Zoomen | `bedienung.js` |
+| Schaltcontroller am Lenker (Zwift Click, Play, Ride), Tastentest, Diagnose | `schalter.js` |
+| Fahrt als FIT-Datei für Garmin | `fit.js` |
 | Fahrer, Räder, Trikots, Emotes | `fahrer.js`, `raeder.js`, `trikots.js`, `emotes.js` |
 | Ladebildschirm, Shop-Kulisse | `ladebild.js`, `radladen.js` |
 | Tiere | `tiere.js`, `tiere-formen.js` |

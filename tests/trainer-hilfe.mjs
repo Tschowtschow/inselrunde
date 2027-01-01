@@ -9,14 +9,14 @@ export const WATT={name:'Test Wattmesser',services:{0x1818:[0x2A63]}};
 export const PULS={name:'Test Gurt',services:{0x180D:[0x2A37]}};
 export const RIDE={name:'Zwift Ride',services:{0xFC82:['00000002-19ca-4651-86e5-fa29dcdd09d1','00000003-19ca-4651-86e5-fa29dcdd09d1','00000004-19ca-4651-86e5-fa29dcdd09d1']}};
 export const CSC={name:'Test Kadenz',services:{0x1816:[0x2A5B]}};
-const NR={trainer:0,meter:1,hr:2,keys:3};
+const NR={trainer:0,meter:1,hr:2,keys:3,keys2:4}, SUCHEN={keys:'Schaltcontroller verbinden'};
 export async function spiel(geraete,opt={}){
   const s=await starte({davor:NACHBAU,ansicht:{viewport:{width:480,height:320}},...opt});const p=s.p;
   for(const g of geraete)await p.evaluate(g=>__bt.add(g),g);
   s.zeile=k=>p.evaluate(i=>{const e=document.querySelectorAll('#gear .dev')[i];return{state:e.dataset.state,text:e.querySelector('small').textContent,wert:e.querySelector('output').textContent,knoepfe:[...e.querySelectorAll('button')].map(b=>b.textContent)}},NR[k]);
   s.klick=(k,knopf)=>p.evaluate(([i,t])=>{const b=[...document.querySelectorAll('#gear .dev')[i].querySelectorAll('button')].find(b=>b.textContent===t);b.click()},[NR[k],knopf]);
   s.warteAuf=(k,state,ms=15000)=>p.waitForFunction(([i,z])=>document.querySelectorAll('#gear .dev')[i].dataset.state===z,[NR[k],state],{timeout:ms,polling:100});
-  s.verbinde=async(k,name,soll='on')=>{await p.evaluate(n=>__bt.choose=n,name);await s.klick(k,'Suchen');await s.warteAuf(k,soll)};
+  s.verbinde=async(k,name,soll='on')=>{await p.evaluate(n=>__bt.choose=n,name);await s.klick(k,SUCHEN[k]||'Suchen');await s.warteAuf(k,soll)};
   s.sende=(name,char,data)=>p.evaluate(([n,c,d])=>__bt.get(n).emit(c,d),[name,char,data]);
   s.live=()=>p.evaluate(()=>({...__sim.live}));
   s.hud=()=>p.evaluate(()=>{__sim.tick(.4);const z=i=>document.getElementById(i);return{w:z('nW').textContent,cad:z('nC').textContent,hr:z('nH').textContent}});
