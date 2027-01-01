@@ -1,11 +1,11 @@
-/* Backt die Tierformen aus formen.mjs und arten.mjs in ../../tiere-formen.js.
+/* Backt die Tierformen aus formen.mjs und arten.mjs, je Art in eine Datei ../../tiere/<art>.js, und trägt deren Fassung in ../../tiere.js ein.
      npm install && node backen.mjs            alle Arten
-     node backen.mjs kuh,schaf                 nur diese, der Rest der Datei bleibt
+     node backen.mjs kuh,schaf                 nur diese, die übrigen Dateien bleiben
    Je Variante: Abstandsfunktion, daraus ein feines Netz, dann vereinfacht auf TRI Dreiecke (nah) und FERN Dreiecke (aus denselben Punkten).
-   Die App liest die Datei mit tiere.js, das Format steht dort bei `lies`. */
-import{MeshoptSimplifier as MS,MeshoptEncoder as ME}from'meshoptimizer';import*as T from'three';import fs from'fs';import os from'os';import{Worker,isMainThread,workerData,parentPort}from'worker_threads';
+   Die App liest die Dateien mit tiere.js, das Format steht dort bei `lies`. */
+import{MeshoptSimplifier as MS,MeshoptEncoder as ME}from'meshoptimizer';import*as T from'three';import fs from'fs';import{createHash}from'crypto';import os from'os';import{Worker,isMainThread,workerData,parentPort}from'worker_threads';
 import{cl,mix,ss,hex,field,tagAt,dist,nets}from'./sdf.mjs';import{V,quad}from'./formen.mjs';
-const TRI=2900,FERN=650,OUT=new URL('../../tiere-formen.js',import.meta.url);
+const TRI=2900,FERN=650,OUT=new URL('../../tiere/',import.meta.url),LADER=new URL('../../tiere.js',import.meta.url);
 const HEAD=['head','nose','ear'],UP=['neck','mane','beard',...HEAD],LEG=['leg','hoof'];
 
 const bake=async q=>{const o=q.o||q,K=q.o?quad(o):q,ps=K.ps,f=field(ps,q.wool),lo=[9,9,9],hi=[-9,-9,-9],h=q.h;
@@ -59,8 +59,11 @@ const bake=async q=>{const o=q.o||q,K=q.o?quad(o):q,ps=K.ps,f=field(ps,q.wool),l
  return{n:used,lo:R(LO),k:+(span/4095).toFixed(7),i:pack(perm.x),f:abs(F.map(i=>perm.r[i])),...Object.fromEntries(Object.entries(S).map(([k,a])=>[k,a.join('')])),
   hals:R(pv),kopf:R(s),bein:[+leg.y.toFixed(4),...R(leg.z)],knie:+(leg.kn||0).toFixed(4),x:+(X||o.ch*(o.w||.8)*.5).toFixed(4),seit:X?1:0,schwanz:tail.length?R(tail[0].a):null,fress:R([th,back,sink],3),auge:R(E),rumpf:mid,tri:[I.length/3,F.length/3]}};
 
-if(isMainThread){const only=process.argv[2]?.split(','),old=fs.existsSync(OUT)?JSON.parse(fs.readFileSync(OUT,'utf8').replace(/^[^{]*/,'').replace(/;\s*(self\.tiereDa.*)?\s*$/,'')):{},jobs=Object.keys(V).filter(k=>!only||only.includes(k)).flatMap(k=>V[k].map((_,i)=>[k,i])),out={},t0=Date.now();let bad=0;
+if(isMainThread){const only=process.argv[2]?.split(','),jobs=Object.keys(V).filter(k=>!only||only.includes(k)).flatMap(k=>V[k].map((_,i)=>[k,i])),out={},t0=Date.now();let bad=0;
  await Promise.all(Array.from({length:Math.min(jobs.length,Math.max(1,os.cpus().length-1))},()=>new Promise((ok,no)=>{const w=new Worker(new URL(import.meta.url),{workerData:1}),next=()=>{const j=jobs.shift();if(j)w.postMessage(j);else{w.terminate();ok()}};w.on('message',([k,i,d,ms,err])=>{if(err){bad++;console.log(k,i,'FEHLER',err)}else{(out[k]??=[])[i]=d;console.log(k,i,'Dreiecke',...d.tri,'Punkte',d.n,'Fressen',...d.fress,ms+' ms')}next()});w.on('error',no);next()})));
- if(bad)process.exit(1);const all={};for(const k in V)if(out[k]||old[k])all[k]=out[k]||old[k];
- fs.writeFileSync(OUT,'/* Von werkzeug/tiere/backen.mjs erzeugt, nicht von Hand ändern */\nself.TIERFORMEN='+JSON.stringify(all)+';self.tiereDa?.();\n');console.log(Object.keys(all).length,'Arten,',(fs.statSync(OUT).size/1e6).toFixed(2),'MB,',((Date.now()-t0)/1000).toFixed(0),'s')}
+ if(bad)process.exit(1);fs.mkdirSync(OUT,{recursive:true});let mb=0;
+ for(const k in V)if(out[k]){const t='/* Von werkzeug/tiere/backen.mjs erzeugt, nicht von Hand ändern */\n(self.TIERFORMEN??={}).'+k+'='+JSON.stringify(out[k])+';\n';fs.writeFileSync(new URL(k+'.js',OUT),t);mb+=t.length/1e6}
+ const h=createHash('sha256');for(const n of fs.readdirSync(OUT).sort())h.update(fs.readFileSync(new URL(n,OUT)));
+ fs.writeFileSync(LADER,fs.readFileSync(LADER,'utf8').replace(/FV='[^']*'/,"FV='"+h.digest('hex').slice(0,8)+"'"));
+ console.log(Object.keys(out).length,'Arten,',mb.toFixed(2),'MB,',((Date.now()-t0)/1000).toFixed(0),'s')}
 else{await MS.ready;await ME.ready;MS.useExperimentalFeatures=true;parentPort.on('message',async([k,i])=>{const t=Date.now();try{parentPort.postMessage([k,i,await bake(V[k][i]),Date.now()-t])}catch(e){parentPort.postMessage([k,i,null,0,String(e?.stack||e)])}})}

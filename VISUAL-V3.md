@@ -13,7 +13,7 @@ Stand: drei Pilotlandschaften auf dem Branch `visual-v3`, Ausgangspunkt ist die 
 
 ## Assets und Lizenzen
 
-Alle Dateien liegen im Spiel, zur Laufzeit wird nichts von fremden Servern geladen. `v3/verzeichnis.json` nennt je Datei Quelle, Prüfsumme und Commit.
+Alle Dateien liegen im Spiel, zur Laufzeit wird nichts von fremden Servern geladen. `v3/verzeichnis.json` nennt je Datei Quelle, Prüfsumme und Commit (das Spiel lädt stattdessen die kleinen `v3/<gruppe>.json`).
 
 | Quelle | Umfang | Lizenz |
 | --- | --- | --- |
@@ -64,4 +64,4 @@ Ausgangspunkt `9caff70`, gesichert als `backup/visual-v3-phase9a-start`.
 - Stelvio: Die einfachen Bauten am Pass kamen aus `beruehmt.js` (`huette`, `chalet`) und wurden nie ersetzt. Jetzt steht dort ST-043 mit Scheune; fehlt die Asset-Gruppe, bleibt der Altbau. Felsbänder aus ST-003, Türme aus ST-005, Fichten in Gruppen, aufgelöster Schneerand.
 - Hafenstadt: Palmen, Bougainvillea, Fassadenschatten, Promenade in Abschnitten.
 - Herbstwald: Mischung und Farben der Bäume, abgesenkte Steine und Stämme.
-- Offen: glatte Felswand direkt neben der Straße (Kilometer 7), Schneeflächen aus der Nähe, erster Download über 4 MB (`laden.mjs`), knapp verfehlter Dauertest (`dauer.mjs`). Die volle Testreihe folgt nach Tims Abnahme.
+- Offen: glatte Felswand direkt neben der Straße (Kilometer 7), Schneeflächen aus der Nähe, knapp verfehlter Dauertest (`dauer.mjs`). Die volle Testreihe folgt nach Tims Abnahme.

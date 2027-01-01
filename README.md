@@ -37,7 +37,7 @@ Jede Datei beginnt mit einem Kommentar, der erklärt, was sie tut und wie `index
 | Tasten, Wischgesten, Karten zum Zoomen | `bedienung.js` |
 | Fahrer, Räder, Trikots, Emotes | `fahrer.js`, `raeder.js`, `trikots.js`, `emotes.js` |
 | Ladebildschirm, Shop-Kulisse | `ladebild.js`, `radladen.js` |
-| Tiere | `tiere.js`, `tiere-formen.js` |
+| Tiere | `tiere.js`, `tiere/` |
 | Karriere und Rennen | `karriere.js`, `kampagne.js`, `kapitel.js`, `faehigkeiten.js`, `jochen.js`, `liga.js`, `rundfahrt.js`, `rennen.js` |
 | Strecken und Streckenauswahl | `strecken.js`, `auswahl.js` |
 | Trainings | `workouts.js`, Trainingsplan in `plan.js`, FTP-Tests in `ftptest.js`, Anpassung nach Rückmeldung in `mitwachsen.js`, Formkurve in `formkurve.js`, Leistungskurve und Fahrertyp in `leistungskurve.js` |
@@ -59,7 +59,7 @@ Jede Datei beginnt mit einem Kommentar, der erklärt, was sie tut und wie `index
 | Strava | [`strava-relay/`](strava-relay/README.md) |
 | Skripte, die Dateien erzeugen | `werkzeug/` |
 
-`tiere-formen.js`, `welt-strassen.js` und `beruehmt-daten.js` werden von Skripten in `werkzeug/` erzeugt. Bitte nicht von Hand ändern.
+`tiere/`, `welt-strassen.js` und `beruehmt-daten.js` werden von Skripten in `werkzeug/` erzeugt. Bitte nicht von Hand ändern.
 
 ## Welcher Stand wurde gemessen?
 

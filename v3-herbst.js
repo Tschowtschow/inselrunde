@@ -308,7 +308,7 @@ const laden=async()=>{try{if(!await holen())throw Error('Assets fehlen');await b
  catch(e){console.warn('Herbstwald:',e.message,'- es stehen Ersatzbäume');if(stand!=='da'){stand='aus';try{ersatz();fern_()}catch(f){console.warn(f)}}}};
 /* Zum Pflanzen genügen Astpunkte und Maße aus dem Verzeichnis */
 const FRIST=8000,lade=async()=>{if(!self.PILOT.mit('herbst')||!self.ASSETS)return null;
- const a=new AbortController(),u=setTimeout(()=>a.abort(),FRIST);try{const r=await fetch('v3/verzeichnis.json?v='+ASSETS.hole.v,{signal:a.signal});const j=await r.json();ANK={...j.herbst.anker,...j.natur.anker};for(const q of Object.values(ARTEN))if(!ANK[q.m])throw Error('Astpunkte fehlen')}
+ let u;try{const[h,n]=await Promise.race([Promise.all(['herbst','natur'].map(ASSETS.verzeichnis)),new Promise((_,no)=>u=setTimeout(()=>no(Error('Zeit um')),FRIST))]);ANK={...h.anker,...n.anker};for(const q of Object.values(ARTEN))if(!ANK[q.m])throw Error('Astpunkte fehlen')}
  catch(e){console.warn('Herbstwald: Verzeichnis fehlt, es bleibt beim alten Wald',e.message);return null}finally{clearTimeout(u)}
  an=true;
  return{sorten:()=>Object.fromEntries(Object.keys(ARTEN).map(k=>[k,[]])),STAMM:Object.fromEntries(Object.entries(ARTEN).map(([k,a])=>[k,a.stamm])),zellen:Object.keys(ARTEN).length,

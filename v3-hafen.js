@@ -498,7 +498,7 @@ const raeume=()=>{const{S,views,wald}=K,weg=new Set();
  for(const p of wald.patches){let t=false;for(let i=0;i<p.n;i++){const o=i*16;if(orte.has(Math.round(p.mx[o+12])+','+Math.round(p.mx[o+14]))){for(const k of[0,1,2,4,5,6,8,9,10])p.mx[o+k]=0;t=true}}if(t)p.far.instanceMatrix.needsUpdate=true}
 };
 /* Erst alle Bilder, dann je Schritt ein Teil, noch unsichtbar, zuletzt auf einmal umschalten. Bis dahin und wenn etwas fehlt, bleibt die alte Stadt */
-let G_=null,G2_=null,fern_=false,sperre=0,stand2=0;
+let G_=null,G2_=null,fern_=false,sperre=0,stand2=0,seit=0;
 const bilderDa=async(G,Gem)=>{for(const n in G.E.bilder){G.bild(n);G.bild(n,'n')}Gem.bild('zweige');return(await Promise.all([G.bereit(),Gem.bereit()])).every(Boolean)};
 /* je Schritt neu Dazugekommenes wieder aus der Szene nehmen, erst am Ende alles zeigen. Bei Fehlern alles zurück */
 const schrittweise=async(gen,wenn)=>{const{S,views,glowM}=K,neu=[],lampen=glowM.length,st=stuecke.length;
@@ -508,12 +508,12 @@ const schrittweise=async(gen,wenn)=>{const{S,views,glowM}=K,neu=[],lampen=glowM.
   console.error('Hafenstadt:',x);self.leistung?.notiere?.('Hafenstadt',x);return false}};
 const laden=async()=>{const[G,Gem]=await Promise.all([ASSETS.hole('hafen'),ASSETS.hole('gemeinsam')]);
  if(!G||!Gem||!await bilderDa(G,Gem)){console.warn('Hafenstadt: Assets fehlen, die alte Stadt bleibt');stand=0;sperre=performance.now()+60000;return} // später noch einmal
- if(await schrittweise(bau(G,Gem),()=>{G_=G;raeume();stand=2}))self.HAFEN_GEM=Gem;else{stand=-1;M_=null}};
-/* Beiwerk: fehlt es, läuft alles ohne */
-const laden2=async()=>{const G2=await ASSETS.hole('hafen2'),Gem=self.HAFEN_GEM;if(!G2||!await bilderDa(G2,Gem))return;if(await schrittweise(bau2(G2,G_,Gem),()=>{}))G2_=G2};
+ if(await schrittweise(bau(G,Gem),()=>{G_=G;raeume();stand=2})){self.HAFEN_GEM=Gem;ASSETS.spaet(()=>{stand2=1;ASSETS.zaehle(laden2())})}else{stand=-1;M_=null}};
+/* Zweite Welle: erst die Normalkarten, dann das Beiwerk. Fehlt es, läuft alles ohne */
+const laden2=async()=>{await ASSETS.spaeter();const G2=await ASSETS.hole('hafen2'),Gem=self.HAFEN_GEM;if(!G2||!await bilderDa(G2,Gem))return;if(await schrittweise(bau2(G2,G_,Gem),()=>{}))G2_=G2};
 const tick=e=>{if(!K||stand<0)return;
  if(stand===2){const w=Math.hypot(e.x+60,e.z-2055);if(w>4200&&!fern_){fern_=true;G_.frei();G2_?.frei()}else if(w<3900)fern_=false; // Texturen der Stadt aus dem Grafikspeicher, beim Zurückkommen lädt three.js sie wieder hoch
-  if(!stand2&&w<1200&&letzt){stand2=1;ASSETS.zaehle(laden2())}} // erst wenn die Stadt steht und gezeigt wurde
+  if(!stand2&&w<1200&&letzt){if(!seit){if(document.getElementById('sGo')?.disabled===false)seit=performance.now()}else if(performance.now()-seit>4000)ASSETS.welle()}} // erst wenn das Spiel bedienbar ist und die Stadt 4 s steht
  if(!stand){if(Math.hypot(e.x+60,e.z-2055)>1500||performance.now()<sperre)return;stand=1;ASSETS.zaehle(laden());return}
  if(stand<2)return;if(M_){const n=1-.85*Math.min(1,M_.lit.emissiveIntensity);M_.laub.emissiveIntensity=M_.laubV.emissiveIntensity=.17*n;M_.oliv.emissiveIntensity=.5*n;M_.ladenNacht.value=1-n;M_.borke.emissive.setScalar(.022*n)}
  const d=K.fein.detail;if(letzt&&letzt.d===d&&Math.hypot(e.x-letzt.x,e.z-letzt.z)<6)return;letzt={x:e.x,z:e.z,d};fuelle(e,[.55,.7,.85,1,1.15][d])};

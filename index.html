@@ -528,8 +528,7 @@ body:not(.lobby) #note{left:max(12px,env(safe-area-inset-left));transform:none;g
   <header><div class="gh"><h2 id="gTitle" tabindex="-1" autofocus></h2><p id="gPurse"></p><button id="gOther"></button><button data-close class="x" aria-label="Schließen">✕</button></div><div class="tabs" id="gTabs" role="tablist"></div><dl id="gStats"></dl></header>
   <div id="gBody" role="tabpanel"></div><div id="gBuy" hidden><p id="gBuyText" role="status"></p><button id="gBuyGo" class="go"></button></div></div></dialog>
 
-<script src="tiere.js?v=20270104c"></script>
-<script src="tiere-formen.js?v=20270104c" async></script>
+<script src="tiere.js?v=20270130a"></script>
 <script src="three.min.js?v=0.160.0"></script>
 <script src="sicht.js?v=20270104c"></script>
 <script src="leistung.js?v=20271231a"></script>
@@ -538,10 +537,10 @@ body:not(.lobby) #note{left:max(12px,env(safe-area-inset-left));transform:none;g
 <script src="beruehmt-daten.js?v=20270104c"></script>
 <script src="beruehmt.js?v=20270112b"></script>
 <script src="v3.js?v=20271233"></script>
-<script src="v3-assets.js?v=20271403"></script>
+<script src="v3-assets.js?v=20270130a"></script>
 <script src="v3-stelvio.js?v=20271405"></script>
-<script src="v3-hafen.js?v=20271321"></script>
-<script src="v3-herbst.js?v=20271322"></script>
+<script src="v3-hafen.js?v=20270130a"></script>
+<script src="v3-herbst.js?v=20270130a"></script>
 <script src="welt.js?v=20270112b"></script>
 <script src="natur.js?v=20270116a"></script>
 <script src="welt-deko.js?v=20270112b"></script>
@@ -3135,7 +3134,7 @@ const pods=[];{const f=(w,l,x,y,z,rx,rz)=>tint(new T.SphereGeometry(1,10,6).scal
  for(const d of[60,420,1500,3300,TOWNS[1].d-220,TOWNS[1].d+160,LEN-250]){const p=at(d),t=dirAt(d,new V3());for(const s of[1,-1]){let o=20;while(o<220&&ground(p.x-t.z*o*s,p.z+t.x*o*s)>-3.5)o+=4;if(o>=220)continue;o+=8;for(let i=0;i<3;i++){const q=new T.Mesh(g,m);q.scale.setScalar(1.25);q.visible=false;S.add(q);pods.push({q,x:p.x-t.z*(o+i*3.5)*s,z:p.z+t.x*(o+i*3.5)*s,a:Math.atan2(t.x,t.z),p:d*.07+i*.55})}break}}}
 const flee=new V3();
 const fauna=(dt,e)=>{const now=clock_.value,m=me.g.position;
- for(const h of herd){const dx=h.x-m.x,dz=h.z-m.z,far=dx*dx+dz*dz;const gap=Math.hypot(h.x-e.x,h.z-e.z),on=gap<SICHT.tiere[0];if(on!==!!h.g.parent)on?S.add(h.g):S.remove(h.g);if(!on){if(far>90000){h.x=h.hx;h.z=h.hz;h.run=0;h.v=0}continue}
+ for(const h of herd){const dx=h.x-m.x,dz=h.z-m.z,far=dx*dx+dz*dz;const gap=Math.hypot(h.x-e.x,h.z-e.z),on=gap<SICHT.tiere[0];if(gap<SICHT.tiere[0]+250)zoo.laden(h.kind);if(on!==!!h.g.parent)on?S.add(h.g):S.remove(h.g);if(!on){if(far>90000){h.x=h.hx;h.z=h.hz;h.run=0;h.v=0}continue}
   h.g.scale.setScalar(h.sz*mix(1,.02,smooth(gap,SICHT.tiere[1],SICHT.tiere[0]))); // wächst in der Ferne heran
   const dist=Math.sqrt(far);let goal=0,graze=0;h.w-=dt;
   const b=beast[h.kind],shy=h.kind==='reh'?7.5:b.shy;if(shy){if(dist<26&&!h.run)h.run=5+rnd()*2;if(h.run>0){h.run-=dt;goal=shy;const q=6;flee.set(away(h.x+q,h.z)-away(h.x-q,h.z),0,away(h.x,h.z+q)-away(h.x,h.z-q));h.a=turn(h.a,Math.atan2(flee.x,flee.z)+h.ph*.12-.35,dt*5);if(h.run<=0)h.run=-1}}

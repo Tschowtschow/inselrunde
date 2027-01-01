@@ -1,4 +1,5 @@
-"""Übernimmt Assets ins Spiel: GLB -> v3/<gruppe>.bin, PNG/JPG -> v3/<gruppe>-<name>-f.webp und -n.webp, Verzeichnis v3/verzeichnis.json.
+"""Übernimmt Assets ins Spiel: GLB -> v3/<gruppe>.bin, PNG/JPG -> v3/<gruppe>-<name>-f.webp und -n.webp, Verzeichnis v3/verzeichnis.json und je Gruppe v3/<gruppe>.json.
+   Das Spiel lädt nur die Dateien je Gruppe. verzeichnis.json behält zusätzlich die Herkunft und wird von ihm nicht geladen.
    python3 -I werkzeug/assets/uebernehmen.py <Asset-Repository> <CC0-Ordner> [Gruppe ...]      braucht Pillow und numpy
    Das Spiel lädt nur, was hier entsteht, nie direkt aus dem Asset-Repository. Quelle, Commit und Prüfsumme jeder Datei stehen im Verzeichnis.
    Formen: je Material ein Netz, gleiche Punkte verschweißt. Punkt = 20 Byte: Lage i16x3 + frei, Richtung i8x3 + frei, uv f16x2 -> hier f32 als i16 mit Maßstab, Farbe u8x4.
@@ -84,6 +85,12 @@ for g,e in L.items():
     V[g]=E;print(g,'bin',round(len(buf)/1e6,2),'MB, Bilder',round(sum(os.path.getsize(os.path.join(ZIEL,b[k])) for b in E['bilder'].values() for k in('f','n') if k in b)/1e6,2),'MB')
 json.dump(V,open(vz,'w'),ensure_ascii=False,separators=(',',':'))
 
-# Neue Fassung des Verzeichnisses im Lader eintragen, sonst nimmt der Browser das alte
+
+# Je Gruppe eine Datei ohne Herkunft (quelle, commit) für das Spiel. Ihre Fassungen stehen im Lader, sonst nimmt der Browser die alte
 import re
-js=os.path.join(HIER,'../../v3-assets.js');s=open(js).read();open(js,'w').write(re.sub(r"hole\.v='[^']*'","hole.v='"+sha(vz)[:8]+"'",s))
+H={}
+for g,E in V.items():
+    K={k:v for k,v in E.items() if k!='commit'}
+    for art in('formen','bilder'):K[art]={n:{k:v for k,v in e.items() if k!='quelle'} for n,e in E[art].items()}
+    ziel=os.path.join(ZIEL,g+'.json');json.dump(K,open(ziel,'w'),ensure_ascii=False,separators=(',',':'));H[g]=sha(ziel)[:8]
+js=os.path.join(HIER,'../../v3-assets.js');s=open(js).read();open(js,'w').write(re.sub(r"hole\.v=\{[^}]*\}","hole.v={"+",".join(f"{g}:'{h}'" for g,h in H.items())+"}",s))

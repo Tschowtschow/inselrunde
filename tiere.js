@@ -1,4 +1,5 @@
-/* Tiere: ein Netz je Tier mit Gelenken. Die Formen backt werkzeug/tiere/backen.mjs vorab in tiere-formen.js. Die Datei darf nach dem Start eintreffen, bis dahin bleiben die Tiere unsichtbar.
+/* Tiere: ein Netz je Tier mit Gelenken. Die Formen backt werkzeug/tiere/backen.mjs vorab, je Art eine Datei tiere/<art>.js. Sie wird erst geladen, wenn ein Tier der Art in Reichweite kommt,
+   bis dahin (und solange das Laden scheitert) bleiben die Tiere unsichtbar. zoo.laden(art) fordert sie schon vorher an.
    tiere({T,C}) liefert {ROLLEN, make(art,rolle)}. make gibt {g,hd,legs} zurück: hd ist der Hals, legs sind vorn links, vorn rechts, hinten links, hinten rechts (Vögel nur zwei).
    Wer hd und legs dreht, bewegt das Tier. Knie, Kopf und Schwanz folgen von selbst. Zusatz am Tier: m.bereit(d=>…) ruft auf, sobald die Form da ist, d siehe backen.mjs. */
 self.tiere=({T,C})=>{
@@ -31,6 +32,12 @@ const lies=d=>{const n=d.n,p=new Float32Array(n*3),N=new Int8Array(n*4),A=new Fl
  const geo=ix=>{const g=new T.BufferGeometry();for(const k in at)g.setAttribute(k,at[k]);g.setIndex(new T.BufferAttribute(new Uint16Array(ix),1));g.boundingSphere=ball;return g},ball=new T.Sphere();new T.Box3().setFromBufferAttribute(at.position).getBoundingSphere(ball);ball.radius*=1.25;
  const X=d.x,[ly,zf,zb]=d.bein,two=zb===undefined,H=d.hals,O=[[0,0,0],H,d.kopf,[-X,ly,zf],[X,ly,zf],[-X,ly,zb??zf],[X,ly,zb??zf]];for(let i=0;i<4;i++)O.push(d.seit?O[3+i]:[O[3+i][0],d.knie,O[3+i][2]]);O.push(d.schwanz||[0,0,0]);
  return{d,near:geo(near),far:geo(far),ball,O,two,inv:O.map(o=>new T.Matrix4().makeTranslation(-o[0],-o[1],-o[2]))}};
+/* Fassung der Artdateien, backen.mjs ändert sie */
+const FV='c0736947',WEIT=480,holt={};
+/* Datei einer Art anfordern. Scheitert es, frühestens nach 5 s wieder, dann immer seltener. ASSETS.ruhig() wartet sie mit ab */
+const laden=art=>{const q=holt[art]??={laeuft:0,ab:0,pause:5000};if(q.laeuft||self.TIERFORMEN?.[art]||performance.now()<q.ab)return;q.laeuft=1;
+ const p=new Promise(ok=>{const s=document.createElement('script'),u=setTimeout(ok,30000),ende=()=>{clearTimeout(u);if(!self.TIERFORMEN?.[art]){s.remove();q.laeuft=0;q.ab=performance.now()+q.pause;q.pause=Math.min(q.pause*2,120000);console.warn('Tierform fehlt:',art)}ok()};
+  s.onload=s.onerror=ende;s.async=true;s.src=`tiere/${art}.js?v=${FV}`;document.head.append(s)});self.ASSETS?.zaehle(p)};
 const lager=new Map();let frei=0;
 const hole=(art,i)=>{const k=art+i;let f=lager.get(k);if(f)return f;const d=self.TIERFORMEN?.[art]?.[i],t=performance.now();if(!d||t<frei)return null;f=lies(d);lager.set(k,f);d.i=d.f=d.c=d.p0=d.p1=d.o='';frei=performance.now()+12;return f}; // höchstens eine neue Form je Bild
 
@@ -41,7 +48,9 @@ class Tier extends T.SkinnedMesh{
   this.wait=[];this.a=[0,0,0,0];this.amp=0;this.rate=0;this.t=0;this.takt=Math.random()*9}
  fertig(f){this.f=f;const b=this.b;f.O.forEach((o,j)=>{const p=PARENT[j]<0?[0,0,0]:f.O[PARENT[j]];b[j].position.set(o[0]-p[0],o[1]-p[1],o[2]-p[2])});this.halsY=b[1].position.y;
   this.bind(new T.Skeleton(b,f.inv),new T.Matrix4());this.boundingSphere=f.ball;this.geometry=f.near;this.visible=true;for(const w of this.wait)w(f.d);this.wait.length=0}
- updateMatrixWorld(force){const f=this.f||hole(this.art,this.nr);if(!f)return super.updateMatrixWorld(force);if(!this.f)this.fertig(f);
+ /* Formen erst laden und auspacken, wenn das Tier sichtbar geschaltet und näher als WEIT ist */
+ nahGenug(){for(let o=this.parent;o;o=o.parent)if(!o.visible)return false;return _p.setFromMatrixPosition(this.parent.matrixWorld).distanceTo(C.position)<WEIT}
+ updateMatrixWorld(force){let f=this.f;if(!f&&this.nahGenug()){laden(this.art);f=hole(this.art,this.nr);if(f)this.fertig(f)}if(!f)return super.updateMatrixWorld(force);
   const b=this.b,now=performance.now()/1000,dt=Math.min(.1,now-this.t)||.016,d=f.d;this.t=now;
   _p.setFromMatrixPosition(this.parent.matrixWorld);const w=_p.distanceTo(C.position)*(C.fov/50);this.geometry=w<(this.geometry===f.near?NAH+3:NAH)?f.near:f.far;
   // Knie: gebeugt, solange das Bein nach vorn schwingt
@@ -57,4 +66,4 @@ Tier.prototype.raycast=()=>{};
 
 const make=(art,rolle)=>{const R=[...ROLLEN[art]].map((r,i)=>[r,i]),l=[rolle,'w','m'].map(w=>R.filter(([r])=>r===w)).find(l=>l.length),i=(rolle?l:R)[Math.random()*(rolle?l:R).length|0][1],g=new T.Group(),t=new Tier(art,i,mats[Math.random()*3|0]),two=art==='flamingo'||art==='storch'||art==='strauss';
  t.scale.set(.94+Math.random()*.12,.97+Math.random()*.06,.96+Math.random()*.08);g.add(t);return{g,hd:t.b[1],legs:t.b.slice(3,two?5:7),bereit:w=>t.f?w(t.f.d):t.wait.push(w)}};
-return{ROLLEN,make,fress:(art,i=0)=>self.TIERFORMEN?.[art]?.[i]?.fress[0]}};
+return{ROLLEN,make,laden,fress:(art,i=0)=>self.TIERFORMEN?.[art]?.[i]?.fress[0]}};
