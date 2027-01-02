@@ -39,6 +39,7 @@ Jede Datei beginnt mit einem Kommentar, der erklärt, was sie tut und wie `index
 | Fahrt als FIT-Datei für Garmin | `fit.js` |
 | Fahrer, Räder, Trikots, Emotes | `fahrer.js`, `raeder.js`, `trikots.js`, `emotes.js` |
 | Ladebildschirm, Shop-Kulisse | `ladebild.js`, `radladen.js` |
+| Ladeansicht beim Ortswechsel, weiches Ein- und Ausblenden | `ortswechsel.js`, `weich.js` |
 | Tiere | `tiere.js`, `tiere/` |
 | Karriere und Rennen | `karriere.js`, `kampagne.js`, `kapitel.js`, `faehigkeiten.js`, `jochen.js`, `liga.js`, `rundfahrt.js`, `rennen.js` |
 | Strecken und Streckenauswahl | `strecken.js`, `auswahl.js` |

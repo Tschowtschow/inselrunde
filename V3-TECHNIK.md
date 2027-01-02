@@ -60,3 +60,13 @@ Boote, Schirme, Markisen und Karten mit `side: DoubleSide` zeichnen.
 - Unabhängig von den Assets bleiben auch beim Rückfall: Licht, Stimmung, Himmel, Straße und die Geländeformen.
 - Hafenbecken: `ground()` behält bis 10 m neben der Straße die alte Höhe (`HAFEN.zurueck`), `HAFEN.tiefer` ist der Rest zur alten Höhe.
 - Prüfen: `node robust.mjs <Spielordner> <Ausgabe> 404|einzeln|haengt|gut|hoehen` (Arbeitsordner, nicht im Repository).
+
+## Ruhige Fahrt: Einblenden, Ladeansicht, Uploads, Bildrate
+
+- **Weiches Erscheinen** (`weich.js`): Was im Bild auftaucht, verschwindet oder die Stufe wechselt, blendet über ein Punktmuster im Shader, auch im Schatten. Es gibt keine Transparenz und keinen Zusatzpass. Jedes Material bekommt dafür einen Zwilling, `vorrat()` übersetzt ihn vorab.
+- **Vorausladen:** `wegVor` in `index.html` ordnet die Bauaufträge nach dem Abstand zum Auge und zu den Punkten, an denen der Fahrer in 5, 10 und 20 s ist. Was gebaut und entfernt wird, hängt weiter nur am Auge, der Speicher wächst also nicht.
+- **Ladeansicht** (`ortswechsel.js`): erscheint nach einem Sprung über 250 m. Sie geht nach Umgebung, Assets, Shadern, Texturen und Probebildern von selbst, spätestens nach 30 s. Simulation und Trainer laufen weiter, nur der Leistungsregler pausiert. `LADEANSICHT=false` schaltet sie ab.
+- **Uploads:** Bewegte Instanzpuffer laden nur ihren benutzten Teil hoch, `teilweise(puffer, bis, von)` in `leistung.js`. Passanten ab 16 m bekommen 30 (gehend) oder 10 (sitzend, stehend) neue Haltungen je Sekunde.
+- **Straße in Kehren:** `bogen_` in `index.html` setzt Zwischenpunkte, wo die Linie stark knickt. Das gilt nur für Netze. Die Streckenlinie mit Länge, Höhen und Bestzeiten bleibt ein Vieleck.
+- **Bildrate:** `leistung.teiler(hz, soll)` bestimmt, jedes wievielte Bild des Bildschirms gezeichnet wird. Glättungen im Spiel rechnen mit `dt`, nie mit festen Anteilen je Bild. `tests/bildrate.mjs` prüft das.
+- **Messen ohne Grafikkarte:** `node werkzeug/lokal/trocken.mjs <Ordner> <Orte> <Sekunden> <Stufe>` zählt Sprünge, Uploads, Shader und Speicher. Bildzeiten sagt es nicht voraus.

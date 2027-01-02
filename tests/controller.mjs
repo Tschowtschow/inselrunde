@@ -18,16 +18,16 @@ try{
   await setze('riKg','');await setze('riKg','999');pruefe('Leer ändert nichts, zu viel wird begrenzt',await s.p.evaluate(()=>__sim.cfg.kg)===160);await setze('riKg','75');await s.p.evaluate(()=>document.getElementById('riGo').click());
 
   // Auswahl
-  await waehle(null);await s.klick('keys','Schaltcontroller verbinden');await warte(150);let l=await s.p.evaluate(()=>__bt.last);
+  await waehle(null);await s.klick('keys','Schaltcontroller verbinden');await s.p.waitForFunction(()=>__bt.last,null,{polling:50});let l=await s.p.evaluate(()=>__bt.last);
   pruefe('Suche zeigt Ride, Click und Play, aber keinen Trainer',['Zwift Click','Zwift Play L','Zwift SF2'].every(n=>l.includes(n))&&!l.includes('KICKR CORE')&&!l.includes('Test Rolle'),l.join(', '));
-  await waehle('KICKR CORE');await s.klick('keys','Alle Geräte zeigen');await s.warteAuf('keys','off');await warte(400);let z=await s.zeile('keys');pruefe('Trainer als Controller gewählt: verständliche Meldung',/ist ein Trainer/.test(z.text),z.text);
+  await waehle('KICKR CORE');await s.klick('keys','Alle Geräte zeigen');let z=await s.warteText('keys',/ist ein Trainer/);pruefe('Trainer als Controller gewählt: verständliche Meldung',/ist ein Trainer/.test(z.text),z.text);
 
   // Click V2, rechts und links getrennt
   const gegruesst=n=>s.p.waitForFunction(n=>__bt.writes.some(w=>w.dev===n),n,{polling:20});
   await waehle('Zwift Click R');await s.klick('keys','Andere suchen');await gegruesst('Zwift Click R');await schick('Zwift Click R',[0x52,0x69,0x64,0x65,0x4F,0x6E,2],Z(4));await s.warteAuf('keys','on');
   const gruss=await s.p.evaluate(()=>__bt.writes.filter(w=>w.dev==='Zwift Click R').map(w=>w.b.join()));pruefe('Click V2: ein Gruß, „RideOn“ 02 03',gruss.length===1&&gruss[0]==='82,105,100,101,79,110,2,3',gruss.join(' | '));
   await s.verbinde('trainer','Test Rolle');pruefe('Trainer und Controller zugleich verbunden',(await s.zeile('keys')).state==='on'&&(await s.zeile('trainer')).state==='on');
-  await waehle('Zwift Click R');await s.klick('keys2','Suchen');await warte(150);pruefe('Dasselbe Gerät nicht zweimal',/schon als/.test((await s.zeile('keys2')).text));
+  await waehle('Zwift Click R');await s.klick('keys2','Suchen');pruefe('Dasselbe Gerät nicht zweimal',/schon als/.test((await s.warteText('keys2',/schon als/)).text));
   await waehle('Zwift Click');await s.klick('keys2','Suchen');await gegruesst('Zwift Click');await schick('Zwift Click',[0x52,0x69,0x64,0x65,0x4F,0x6E,2],Z(4));await s.warteAuf('keys2','on');
   await setz(12);pruefe('Startseite: Schalttaste schaltet nicht',await diff(()=>druck('Zwift Click R',0x1000))===0);
   z=await s.zeile('keys');pruefe('Art und Seite erkannt',/Click V2, rechts/.test(z.text),z.text);

@@ -34,6 +34,10 @@ Ende 0 heißt bestanden. Jede Zeile beginnt mit `OK` oder `FEHLER`. Die Tests er
 | `ansicht`, `ansicht-verhalten` | Elf Fenstergrößen, Drehen, Tastatur, Hintergrund |
 | `dauer`, `dauer-welt`, `dauer-verlust` | Lange Fahrten, Leckprüfung, Grafikverlust |
 | `laden` | Übertragene Daten, Anfragen, Startzeit |
+| `ortswechsel` | Ladeansicht nach einem Sprung: erscheint, endet, Fahrzeit und Trainer laufen weiter |
+| `bildrate` | 30 bis 240 Bilder je Sekunde durch die echte Bildschleife: gleiche Strecke, gleiches Tempo, Automatik |
+
+Die Ladeansicht ist in allen anderen Tests aus (`LADEANSICHT=false`, `hilfe.mjs` setzt das), weil sie die Zeitschritte selbst vorgeben. `starte({reise:true})` schaltet sie ein.
 
 Firefox und WebKit überspringt der Test mit einem Hinweis, wenn sie fehlen. Andere Pfade setzen `FIREFOX`, `GECKODRIVER` und `XVFB`, siehe `browser-wd.mjs`.
 

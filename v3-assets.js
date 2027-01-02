@@ -14,6 +14,7 @@
    Zweite Welle: die Normalkarten der Hafenstadt beginnen flach (1×1) und kommen erst mit ASSETS.welle(), ebenso alles, was mit ASSETS.spaet(f) angemeldet ist
    ASSETS.spaeter()                Promise: die Normalkarten, die gerade nachkommen, sind da oder gescheitert (dann bleibt der Platzhalter)
    ASSETS.ruhig()                  Promise: löst die zweite Welle aus, danach lädt nichts mehr. Für Tests und Bilder
+   ASSETS.laedt()                  so viele Dateien sind unterwegs. ASSETS.eile: Die Ladeansicht steht (ortswechsel.js), die zweite Welle darf sofort kommen
    Am Handy sind die Bilder halb so groß, und die Karte -n fehlt */
 self.ASSETS=(()=>{
 const T=self.THREE,ORT='v3/',klein=!!self.leistung?.geraet?.handy,G={},da={},V={};let offen=0,warten=[],welle2=[],nach=[];
@@ -68,5 +69,5 @@ const gruppe=(id,E,B)=>{const F={},T_={},W=[],q={id,E,
 const verzeichnis=id=>V[id]??=hole_(id+'.json?v='+hole.v[id],'json').catch(e=>{delete V[id];throw e});
 const hole=id=>G[id]??=zaehle((async()=>{try{const E=await verzeichnis(id),B=E.bin?await formen_(E.bin):null;return da[id]=gruppe(id,E,B)}catch(e){console.warn('Assets:',e.message);delete G[id];return null}})());
 hole.v={stelvio:'c008b78d',hafen:'99445744',herbst:'51f067e3',gemeinsam:'8416ce19',natur:'209c3bc4',hafen2:'58f8244f',herbst2:'6a8fe1a0',stelvio2:'e3582e2e'}; // Fassungen der Verzeichnisse, uebernehmen.py ändert sie
-return{ani:8,hole,verzeichnis,zaehle,da:id=>da[id],klein,welle,spaet:f=>welle2.push(f),spaeter:()=>Promise.all(nach),
+return{ani:8,eile:false,laedt:()=>offen,hole,verzeichnis,zaehle,da:id=>da[id],klein,welle,spaet:f=>welle2.push(f),spaeter:()=>Promise.all(nach),
  ruhig:async()=>{do{welle();if(offen)await new Promise(r=>warten.push(r))}while(offen||welle2.length)}}})();
