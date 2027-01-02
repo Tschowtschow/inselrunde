@@ -6,8 +6,9 @@
 
    Nichts wird ausgelassen: Jeder Abschnitt zählt ab dem Ortswechsel. „Ankunft“ sind die ersten 6 s nach dem Wechsel, „Fahrt“ alles danach. Beide stehen getrennt im Bericht. */
 (()=>{
+{const s=document.currentScript;s.previousElementSibling?.remove();s.remove()} // sonst zählt die Prüfsumme des Stands sie mit
 const Q=new URLSearchParams(location.search),AUTO=Q.get('fahrt'),ANKUNFT=6,NS='rennrad-geraet';
-/* Eigenes Browserprofil: Beim ersten Start gilt „Sehr hoch“, 4,3 km, 100 %, 60 Bilder/s, wie in Tims Bericht. Danach gilt, was im Spiel eingestellt wird */
+/* Eigenes Browserprofil: Beim ersten Start gilt „Sehr hoch“, 4,3 km, 100 %, 60 Bilder/s, wie im PC-Bericht. Danach gilt, was im Spiel eingestellt wird */
 try{const st=Q.get('stufe'),v=JSON.parse(localStorage.getItem(NS)||'null');if(!v||st!==null){const d=st===null?4:+st;localStorage.setItem(NS,JSON.stringify({...(v||{v:3,ruhig30:0}),wahl:{takt:1,anzeige:false,...v?.wahl,detail:d,weite:[0,2,3,4,4][d],schaerfe:3}}))}}catch{}
 if(AUTO){let z=12345;Math.random=()=>{z=z*16807%2147483647;return z/2147483647}} // gleiche Mitfahrer und Passanten in jedem Lauf
 const ABSCHNITTE=[
