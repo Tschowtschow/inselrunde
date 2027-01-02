@@ -4,7 +4,9 @@
    - wird sichtbar: blendet ein. Wird unsichtbar: wird noch so lange gezeichnet, bis es ausgeblendet ist
    - andere Geometrie (gröbere oder feinere Stufe): Ein Doppel mit der alten Form blendet im Gegenmuster aus, jeder Bildpunkt gehört genau einer der beiden
    vor() tauscht die Materialien nur für das Zeichnen gegen Zwillinge mit Punktmuster, nach() macht es sofort rückgängig. Das übrige Spiel sieht davon nichts, und wer nicht blendet, zeichnet mit seinem alten Shader ohne discard.
-   Der Zwilling ist Object.create(Material): gleiche Farben, Bilder und Uniforms, auch wenn sie sich ändern, nur ein eigenes Programm. Er entsteht erst beim ersten Blenden. Solange der Treiber ihn übersetzt, wartet das Ding: unsichtbar, wenn es kommt, unverändert, wenn es geht.
+   Der Zwilling ist ein eigenes Material derselben Klasse und übernimmt in jedem Bild, in dem er zeichnet, alle Werte des Originals: gleiche Farben, Bilder und Uniforms, nur ein eigenes Programm. Er entsteht erst beim ersten Blenden.
+   Kein Object.create(Material) und kein Object.create(Mesh): Dient ein Objekt als Prototyp, bekommt es in V8 eine eigene innere Form. Nach der Ladeansicht hatten so alle Materialien und Dinge der Umgebung verschiedene Formen, und three.js brauchte für jedes Bild ein Drittel bis doppelt so lange, auch wenn nichts blendete. Aus demselben Grund löscht ruecke() keine Felder (delete macht ein Objekt dauerhaft langsam).
+   Solange der Treiber ihn übersetzt, wartet das Ding: unsichtbar, wenn es kommt, unverändert, wenn es geht.
    Der Anteil kommt als Vertexattribut ohne Puffer (gl.vertexAttrib1f auf Platz 15): So braucht kein Ding ein eigenes Material und kein Material eine neue Übertragung seiner Uniforms.
 
    Ausgenommen: Boden (blendet seine Stufen selbst, siehe tiles.cross), alles mit frustumCulled=false (wandert mit der Kamera), was sicht.js hinter Hügeln auf die andere Ebene legt, und was zu klein oder im Nebel ist.
@@ -15,11 +17,13 @@ const ZEIT=.4,ORT=15,gl=R.getContext(),FRIST=4; // FRIST: so viele Sekunden darf
 {const alt=gl.linkProgram;gl.linkProgram=p=>{gl.bindAttribLocation(p,ORT,'weichK');return alt.call(gl,p)}}
 
 /* ================= Zwillinge ================= */
-const ZW=new WeakMap(),TIEF=new WeakMap();
+let runde=0;const ZW=new WeakMap(),TIEF=new WeakMap();
 const muster=(m,s,r)=>{m.onBeforeCompile(s,r);
  s.vertexShader=s.vertexShader.replace(/void\s+main\s*\(\s*(void)?\s*\)\s*\{/,'attribute float weichK;varying float vWeich;\nvoid main(){vWeich=weichK;');
  s.fragmentShader=s.fragmentShader.replace(/void\s+main\s*\(\s*(void)?\s*\)\s*\{/,`varying float vWeich;\nvoid main(){if(vWeich>0.?vWeich<=${grain}:-vWeich>${grain})discard;`)};
-const zwilling=m=>{let z=ZW.get(m);if(z)return z;z=Object.create(m,{_listeners:{value:{},writable:true},zwillingVon:{value:m}});z.onBeforeCompile=(s,r)=>muster(m,s,r);z.customProgramCacheKey=()=>m.customProgramCacheKey()+'|weich';z.arten=new Map();
+/* Werte des Originals übernehmen, höchstens einmal je Bild */
+const gleich=z=>{if(z.stand!==runde){Object.assign(z,z.zwillingVon,z.eigen);z.stand=runde}return z};
+const zwilling=m=>{let z=ZW.get(m);if(z)return z;z=new m.constructor();z.eigen={uuid:z.uuid,_listeners:{},onBeforeCompile:(s,r)=>muster(m,s,r),customProgramCacheKey:()=>m.customProgramCacheKey()+'|weich'};z.zwillingVon=m;z.arten=new Map();z.stand=-1;gleich(z);
  m.addEventListener('dispose',()=>{z.arten.clear();z.dispose()});ZW.set(m,z);return z};
 /* Schattenfassung: die eigene des Dings, sonst eine mit Bild für ausgestanzte Blätter, sonst die gemeinsame */
 const schlicht=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});
@@ -27,11 +31,11 @@ const tiefe=(q,m)=>{if(q.customDepthMaterial)return zwilling(q.customDepthMateri
 let gebaut=0; // je Bild höchstens ein neues Programm, sonst stockt genau das, was hier weich werden soll
 const art=q=>(q.isInstancedMesh?q.instanceColor?'ic':'i':q.isSkinnedMesh?'h':'')+(q.receiveShadow?'s':'');
 /* true, wenn der Zwilling für dieses Ding fertig übersetzt ist */
-const bereit=(q,z,schatten)=>{const a=art(q);let p=z.arten.get(a);if(p===undefined){if(gebaut>=1)return false;gebaut++;const o=Object.create(q,{material:{value:z}});schatten?tief(o,z,q):R.compile({traverse:f=>f(o),traverseVisible(){}},C,S);p=R.properties.get(z).currentProgram||null;z.arten.set(a,p)}
+const bereit=(q,z,schatten)=>{const a=art(q);let p=z.arten.get(a);if(p===undefined){if(gebaut>=1)return false;gebaut++;const m=q.material;gleich(z);q.material=z;try{schatten?tief(q,z,m):R.compile({traverse:f=>f(q),traverseVisible(){}},C,S)}finally{q.material=m}p=R.properties.get(z).currentProgram||null;z.arten.set(a,p)}
  return!p||p.isReady()};
 
 /* ================= Merken, was da war ================= */
-let runde=0,anfang=true,sehen=[],davor=[],hoch=1;const AN=new Map(),_c=new T.Vector3(),stand={blendet:0,spaet:0,hart:0,ein:0,aus:0,stufe:0};
+let anfang=true,sehen=[],davor=[],hoch=1;const AN=new Map(),_c=new T.Vector3(),stand={blendet:0,spaet:0,hart:0,ein:0,aus:0,stufe:0};
 const mitte=o=>{const b=o.isMesh&&(o.boundingSphere||o.geometry.boundingSphere||(o.geometry.attributes.position&&(o.geometry.computeBoundingSphere(),o.geometry.boundingSphere)));if(b){_c.copy(b.center).applyMatrix4(o.matrixWorld);return b.radius*Math.max(1,o.matrixWorld.getMaxScaleOnAxis())}_c.setFromMatrixPosition(o.matrixWorld);return 10};
 /* Entfernung des nächsten Punkts, oder -1, wenn niemand einen Sprung sähe */
 const lohnt=o=>{const r=mitte(o),d=Math.max(0,_c.distanceTo(C.position)-r),f=S.fog;if(f?.far&&(d-f.near)/(f.far-f.near)>.96)return-1;const e=o.isInstancedMesh?Math.min(r,o.geometry.boundingSphere?.radius||r):r;return e/Math.max(1,d)*hoch<2?-1:d};
@@ -59,9 +63,9 @@ const frame=dt=>{runde++;gebaut=0;const neu=davor;davor=sehen;sehen=neu;let n=0;
 /* ================= Nur für das Zeichnen ================= */
 const M=T.Mesh.prototype,UM=[],SICHTBAR=[];
 const setz=function(){gl.vertexAttrib1f(ORT,this.weichK)},vorSch=function(...a){gl.vertexAttrib1f(ORT,this.weichK);M.onBeforeShadow.apply(this,a)};
-const male=(q,k,e)=>{const m=q.material;if(!m||Array.isArray(m)||!m.visible)return true;const z=zwilling(m),schatten=q.castShadow&&e.d<220,t=schatten?tiefe(q,m):null;if(!bereit(q,z)||t&&!bereit(q,t,true))return false;
+const male=(q,k,e)=>{const m=q.material;if(!m||Array.isArray(m)||!m.visible)return true;const z=gleich(zwilling(m)),schatten=q.castShadow&&e.d<220,t=schatten?gleich(tiefe(q,m)):null;if(!bereit(q,z)||t&&!bereit(q,t,true))return false;
  UM.push([q,m,t,q.customDepthMaterial,Object.hasOwn(q,'onBeforeRender')?q.onBeforeRender:null,Object.hasOwn(q,'onBeforeShadow')?q.onBeforeShadow:null]);q.weichK=k;q.material=z;if(t){q.customDepthMaterial=t;q.onBeforeShadow=vorSch}q.onBeforeRender=setz;return true};
-const ruecke=n=>{while(UM.length>n){const[q,m,t,d,r,s]=UM.pop();q.material=m;if(t){if(d)q.customDepthMaterial=d;else delete q.customDepthMaterial;if(s)q.onBeforeShadow=s;else delete q.onBeforeShadow}if(r)q.onBeforeRender=r;else delete q.onBeforeRender}};
+const ruecke=n=>{while(UM.length>n){const[q,m,t,d,r,s]=UM.pop();q.material=m;if(t){q.customDepthMaterial=d;q.onBeforeShadow=s||M.onBeforeShadow}q.onBeforeRender=r||M.onBeforeRender}};
 const teile=(o,f)=>{if(!o.visible)return true;if(o.isMesh&&!f(o))return false;for(const c of o.children)if(!teile(c,f))return false;return true};
 const vor=()=>{for(const e of AN.values()){const o=e.o,war=o.visible,k=Math.max(e.k,.004),n=UM.length;if(!war){o.visible=true;SICHTBAR.push(o)}
   if(e.geist){const q=e.geist;q.material=o.material;q.matrixWorld.copy(o.matrixWorld);if(o.isInstancedMesh){q.instanceMatrix=o.instanceMatrix;q.instanceColor=o.instanceColor;q.count=o.count;q.boundingSphere=o.boundingSphere}
