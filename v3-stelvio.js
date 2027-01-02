@@ -532,8 +532,8 @@ const kanten=new Map(),kante=m=>{if(!an('rand'))return m;let n=kanten.get(m);if(
 /* ================= Vom Straßenbau ================= */
 var api,haus_=null;const haus=[];const wegpunkte=new Map(),merke=(p,n)=>wegpunkte.set((p.x*2|0)+','+(p.z*2|0),{x:p.x,y:p.y,z:p.z,nx:n.x,nz:n.z}),planken=new Map(),pfosten=new Map(),nichts={tick(){},rest:()=>0};
 /* true: hier steht die neue Planke, das alte Band entfällt. L: Punkt i und der nächste, in engen Kurven mit den Zwischenpunkten der Fahrbahn (bogen_ in index.html). Je Abschnitt ein Stück, in der Länge angepasst */
-const planke=(r,i,s,L)=>{if(!an('rand'))return false;if(L.length<2||!ist(L[0][2].x,L[0][2].z))return false;merke(L[0][2],L[0][3]);
- for(let k=0;k<L.length-1;k++){const[,,p,n]=L[k],[,,q,m]=L[k+1],a=new T.Vector3(p.x+n.x*s*4.85,p.y,p.z+n.z*s*4.85),b=new T.Vector3(q.x+m.x*s*4.85,q.y,q.z+m.z*s*4.85),d=b.clone().sub(a),l=d.length();if(l<(k||L.length>2?.12:.5)||l>9)continue;
+const planke=(r,i,s,L,innen=o=>o)=>{if(!an('rand'))return false;if(L.length<2||!ist(L[0][2].x,L[0][2].z))return false;merke(L[0][2],L[0][3]);
+ for(let k=0;k<L.length-1;k++){const[,,p,n,kp]=L[k],[,,q,m,kq]=L[k+1],oa=innen(s*4.85,kp),ob=innen(s*4.85,kq),a=new T.Vector3(p.x+n.x*oa,p.y,p.z+n.z*oa),b=new T.Vector3(q.x+m.x*ob,q.y,q.z+m.z*ob),d=b.clone().sub(a),l=d.length();if(l<(k||L.length>2?.12:.5)||l>9)continue;
   // Die Vorderseite der Planke (lokal -z) zeigt zur Straße
   const x=d.clone().multiplyScalar(s<0?-1/l:1/l),z=new T.Vector3().crossVectors(x,new T.Vector3(0,1,0)).normalize(),y=new T.Vector3().crossVectors(z,x),M=new T.Matrix4().makeBasis(x,y,z);
   M.scale(new T.Vector3(l/4*1.01,1,1)).setPosition((a.x+b.x)/2,(a.y+b.y)/2-.04,(a.z+b.z)/2);planken.set((p.x*2|0)+','+(p.z*2|0)+s,{s,von:(a.x*8|0)+','+(a.z*8|0)+s,bis:(b.x*8|0)+','+(b.z*8|0)+s,x:p.x,z:p.z,ex:a.x,ez:a.z,ey:a.y,m:M.toArray(new Float32Array(16))})}

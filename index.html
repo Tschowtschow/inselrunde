@@ -1953,19 +1953,23 @@ const right=ring.right;
 const durch=g=>{while(!g.next().done);},strip=(...a)=>durch(stripG(...a));
 /* Die Strecke ist ein Vieleck aus Punkten alle 4 bis 5 m. In engen Kehren knickt sie an jedem Punkt um bis zu 51 Grad, und das sieht man am Asphalt. Nur das Netz der Straße bekommt dort Zwischenpunkte auf einer Kurve durch dieselben Punkte.
    Die Strecke selbst bleibt, wie sie ist: Länge, Höhen und Bestzeiten hängen an ihr. Die Höhe läuft auch hier gerade von Punkt zu Punkt.
-   bogen(r,a,b): Punkte von a bis b mit allen Zwischenpunkten als [i, Anteil bis i+1, Punkt, rechts] */
+   bogen(r,a,b): Punkte von a bis b mit allen Zwischenpunkten als [i, Anteil bis i+1, Punkt, rechts, Krümmung] */
 const eckig=(r,i)=>{const w=r.whole||r,f=r.first||0,n=w.N,j=i+f,q=k=>w.closed?w.P[(k%n+n)%n]:w.P[clamp(k,0,n-1)],a=q(j-1),b=q(j),c=q(j+1),x=b.x-a.x,z=b.z-a.z,u=c.x-b.x,v=c.z-b.z,l=Math.hypot(x,z)*Math.hypot(u,v);return l>.01?Math.acos(clamp((x*u+z*v)/l,-1,1))*180/PI:0};
-const bogen_=function(r,a,b){const{P,N,right}=r,w=r.whole||r,f=r.first||0,n=w.N,q=k=>w.closed?w.P[((k+f)%n+n)%n]:w.P[clamp(k+f,0,n-1)],L=[];let k0=eckig(r,a);
- for(let i=a;i<=b;i++){const p=P[i%N],m=right[i%N];L.push([i,0,p,m]);if(i===b)break;const k1=eckig(r,i+1),k=Math.max(k0,k1),T_=k>30?7:k>15?5:k>5?3:1;k0=k1;if(T_===1)continue;const A=q(i-1),B=q(i+1),D=q(i+2),bx=B.x-A.x,bz=B.z-A.z,dx=D.x-p.x,dz=D.z-p.z;
+/* Krümmung am Punkt i in 1 je Meter, positiv nach rechts. innen(o,k): seitlicher Abstand o auf der Innenseite einer engen Kehre. Liegt er weiter innen als der Mittelpunkt der Kehre, schlüge die Linie eine Schleife: Ränder, weiße Linie und Planken stachen dort ineinander.
+   Bis 60 % des Halbmessers bleibt alles, wie es ist, danach drängen sich die Linien sanft zusammen und erreichen den Mittelpunkt nie */
+const krumm=(r,i)=>{const w=r.whole||r,f=r.first||0,n=w.N,q=k=>w.closed?w.P[(k%n+n)%n]:w.P[clamp(k,0,n-1)],a=q(i+f-1),b=q(i+f),c=q(i+f+1),x=b.x-a.x,z=b.z-a.z,u=c.x-b.x,v=c.z-b.z,l=(Math.hypot(x,z)+Math.hypot(u,v))/2;return l>.1?Math.atan2(x*v-z*u,x*u+z*v)/l:0},
+ innen=(o,k)=>{if(o*k<=0)return o;const R=1/Math.abs(k),a=Math.abs(o),g=.6*R;if(a<=g)return o;const h=.35*R;return Math.sign(o)*(g+h*(1-Math.exp((g-a)/h)))};
+const bogen_=function(r,a,b){const{P,N,right}=r,w=r.whole||r,f=r.first||0,n=w.N,q=k=>w.closed?w.P[((k+f)%n+n)%n]:w.P[clamp(k+f,0,n-1)],L=[];let k0=eckig(r,a),c0=krumm(r,a);
+ for(let i=a;i<=b;i++){const p=P[i%N],m=right[i%N];L.push([i,0,p,m,c0]);if(i===b)break;const ca=c0,cb=c0=krumm(r,i+1),k1=eckig(r,i+1),k=Math.max(k0,k1),T_=k>30?9:k>15?6:k>5?4:1;k0=k1;if(T_===1)continue;const A=q(i-1),B=q(i+1),D=q(i+2),bx=B.x-A.x,bz=B.z-A.z,dx=D.x-p.x,dz=D.z-p.z;
   for(let t=1;t<T_;t++){const s=t/T_,s2=s*s,s3=s2*s,h1=2*s3-3*s2+1,h2=s3-2*s2+s,h3=3*s2-2*s3,h4=s3-s2,g1=6*s2-6*s,g2=3*s2-4*s+1,g4=3*s2-2*s,x=h1*p.x+h2*bx/2+h3*B.x+h4*dx/2,z=h1*p.z+h2*bz/2+h3*B.z+h4*dz/2,tx=g1*(p.x-B.x)+g2*bx/2+g4*dx/2,tz=g1*(p.z-B.z)+g2*bz/2+g4*dz/2,l=Math.hypot(tx,tz)||1;
-   L.push([i,s,{x,y:mix(p.y,B.y,s),z},{x:-tz/l,y:0,z:tx/l}])}}
+   L.push([i,s,{x,y:mix(p.y,B.y,s),z},{x:-tz/l,y:0,z:tx/l},mix(ca,cb,s)])}}
  return L};
 let face_,saum_;const stripG=function*(rows,m,per,{keep=()=>true,shadow=false,max=1/0,sink=.03,hue=null}={},r=ring){ // rows: [seitlicher Abstand, Höhe, Textur u], in Abschnitten von 200 Punkten. Mehrere Listen, etwa für beide Straßenränder, werden ein gemeinsames Stück und kosten nur einen Zeichenaufruf. keep(i,k): k ist die Nummer der Liste
   const{P,N,LEN,right,closed}=r,viele=Array.isArray(rows[0][0])?rows:[rows],whole=r.whole||r,first=r.first||0,rep=Math.round(whole.LEN/per)||1,last=closed?N:N-1;
   const high=(p,x,z,y,i)=>{if(r.J)return surf(r.J,x,z)+y-sink;if(!closed)for(const[J,s]of[[r.a,i*r.STEP],[r.b,(N-1-i)*r.STEP]])if(J&&s<80)return mix(surf(J,x,z)+Math.min(0,y)-sink,p.y+y,ease(s));return p.y+y};
   for(let s=0;s<last;s+=200){if(s)yield;const v=[],uv=[],ix=[],col=[],e=Math.min(last,s+200),L=bogen_(r,s,e);
    viele.forEach((rows,q)=>{const w=rows.length,v0=v.length/3;let zeigt=false;
-   L.forEach(([i,t,p,n],nr)=>{const h=hue&&(t?hue[i%N].map((c,k)=>mix(c,hue[(i+1)%N][k],t)):hue[i%N]);for(const[o,y,u]of rows){const x=p.x+n.x*o,z=p.z+n.z*o;v.push(x,high(p,x,z,y,i+t),z);uv.push(u,(i+t+first)/whole.N*rep);if(hue)col.push(...h)}
+   L.forEach(([i,t,p,n,kr],nr)=>{const h=hue&&(t?hue[i%N].map((c,k)=>mix(c,hue[(i+1)%N][k],t)):hue[i%N]);for(const[o_,y,u]of rows){const o=innen(o_,kr),x=p.x+n.x*o,z=p.z+n.z*o;v.push(x,high(p,x,z,y,i+t),z);uv.push(u,(i+t+first)/whole.N*rep);if(hue)col.push(...h)}
     if(!t)zeigt=i<e&&keep(i,q);if(zeigt)for(let k=0;k<w-1;k++){const a=v0+nr*w+k,b=a+1,c=a+w,d=c+1;ix.push(a,b,c,b,d,c)}})});
    if(!ix.length)continue;
    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));if(hue)g.setAttribute('color',new T.Float32BufferAttribute(col,3));if(rows===face_){const a=PILOT.strasse(L.map(q=>q[2]),0,L.length-1,rows.length);if(a)g.setAttribute('pilot',a)}else if(rows===saum_){const a=PILOT.strasse(L.map(q=>q[2]),0,L.length-1,3);if(a){const d=new Uint8Array(a.array.length*2);d.set(a.array);d.set(a.array,a.array.length);g.setAttribute('pilot',new T.BufferAttribute(d,4,true))}}g.setIndex(ix);g.computeVertexNormals();g.computeBoundingSphere();dicht(g);
@@ -2018,9 +2022,9 @@ let tarmac;const saum={transparent:true,depthWrite:false,userData:{zuerst:true}}
 /* Leitplanken, wo es neben der Straße steil bergab geht */
 const out=samp(D,P[0].x+right[0].x*40,P[0].z+right[0].z*40)<0?1:-1; // Seite, die zum Meer zeigt
 const steel=frost(std(0xc3c8c8,{metalness:.75,roughness:.42,side:T.DoubleSide,envMapIntensity:.9}),'top');
-const fence=function*(r){const{P,N,right}=r,rails=[];for(const s of[-1,1]){const steep=[];for(let i=0;i<N;i++){if(i%100===99)yield;const p=P[i];steep.push(p.y>30&&p.y-ground(p.x+right[i].x*s*45,p.z+right[i].z*s*45)>2.2?1:0)}rails.push(steep.map((_,i)=>{let n=0;for(let k=-12;k<=12;k++)n+=r.closed?steep[(i+k+N)%N]:steep[i+k]||0;return n>9&&!atJoint(P[i],38)}));yield}r.rails=rails;
+const fence=function*(r){const{P,N,right}=r,rails=[];for(const s of[-1,1]){const steep=[];for(let i=0;i<N;i++){if(i%100===99)yield;const p=P[i];steep.push(p.y>30&&p.y-ground(p.x+right[i].x*s*45,p.z+right[i].z*s*45)>2.2?1:0)}rails.push(steep.map((_,i)=>{let n=0;for(let k=-12;k<=12;k++)n+=r.closed?steep[(i+k+N)%N]:steep[i+k]||0;return n>9&&!atJoint(P[i],38)&&![-1,0,1].some(e=>krumm(r,i+e)*s>.09)}));const l=rails.at(-1);for(let i=0,a=0;i<=N;i++)if(!l[i]){if(i-a<5&&a>0&&i<N)l.fill(false,a,i);a=i+1}yield}r.rails=rails; // innen in engen Kehren (Halbmesser unter 11 m) steht wie in echt keine Planke, sie müsste dort in sich selbst knicken. Reste unter fünf Punkten entfallen mit
  if(r.bridge){const off=P.map((p,i)=>i>8&&i<N-8&&p.y-ground(p.x,p.z)>1.6);r.deck=[off.indexOf(true)-2,off.lastIndexOf(true)+2];for(const l of r.rails)for(let i=r.deck[0]-4;i<=r.deck[1]+4;i++)l[i]=true}
- let neu=false;const zaun=keep=>stripG([-1,1].map(s=>{const o=s*4.85;return[[o,.42,0],[o+.05,.47,.2],[o,.56,.4],[o,.6,.5],[o+.05,.68,.7],[o,.74,1]]}),steel,4,{keep,shadow:true,max:900},r),planke=(i,k)=>self.STELVIO?.planke(r,i,k?1:-1,bogen_(r,i,i+1))&&(neu=true);
+ let neu=false;const zaun=keep=>stripG([-1,1].map(s=>{const o=s*4.85;return[[o,.42,0],[o+.05,.47,.2],[o,.56,.4],[o,.6,.5],[o+.05,.68,.7],[o,.74,1]]}),steel,4,{keep,shadow:true,max:900},r),planke=(i,k)=>self.STELVIO?.planke(r,i,k?1:-1,bogen_(r,i,i+1),innen)&&(neu=true);
  yield*zaun((i,k)=>rail(r,i,k?1:-1)&&!planke(i,k));
  if(neu&&!STELVIO.da()){const g=zaun((i,k)=>rail(r,i,k?1:-1)&&planke(i,k));for(let q;;){STELVIO.vorlaeufig(S,()=>q=g.next());if(q.done)break;yield}}}; // am Stelvio steht die alte Planke, bis die neue geladen ist
 for(const r of home){durch(tarmac(r));durch(fence(r))}
@@ -2078,7 +2082,7 @@ const WALL=[[5,0],[5.45,.5],[6.1,.78],[7.2,.6],[9.4,.0]],bank=(x,z,y,o)=>{const 
 const snowM=new T.MeshLambertMaterial({color:new T.Color(.80,.85,.92)});
 let stange=null; // Form und Material der Schneestangen, einmal für alle Pässe
 const banks=function*(r){const{P,N,right}=r,cold=P.map(p=>snowy(p.x,p.z,p.y)>.25&&!atJoint(p,45)),poles=[];
- for(const s of[-1,1])for(let a=0;a<N-1;a+=200){yield;const v=[],ix=[],fu=[],bis=Math.min(N-1,a+200);bogen_(r,a,bis).forEach(([i,t,p,n],nr)=>{const q=nr*WALL.length;for(const[o]of WALL){let x=p.x+n.x*s*o,z=p.z+n.z*s*o;const[hk,ow]=self.STELVIO?.wall(x,z,o)??[1,o];x=p.x+n.x*s*ow;z=p.z+n.z*s*ow;v.push(x,p.y-(o<5.2||o>9?.42:.24)+bank(x,z,p.y,o)*hk,z);fu.push(o<5.2?1:o<5.6?.55:0)}
+ for(const s of[-1,1])for(let a=0;a<N-1;a+=200){yield;const v=[],ix=[],fu=[],bis=Math.min(N-1,a+200);bogen_(r,a,bis).forEach(([i,t,p,n,kr],nr)=>{const q=nr*WALL.length;for(const[o_]of WALL){const o=Math.abs(innen(s*o_,kr));let x=p.x+n.x*s*o,z=p.z+n.z*s*o;const[hk,ow]=self.STELVIO?.wall(x,z,o)??[1,o];x=p.x+n.x*s*ow;z=p.z+n.z*s*ow;v.push(x,p.y-(o<5.2||o>9?.42:.24)+bank(x,z,p.y,o)*hk,z);fu.push(o<5.2?1:o<5.6?.55:0)}
    if(!t&&i%9===0&&cold[i])poles.push({x:p.x+n.x*s*5.3,y:p.y-.3,z:p.z+n.z*s*5.3});
    if(i<bis&&cold[i]&&cold[i+1])for(let k=0;k<WALL.length-1;k++){const b=q+k,c=b+WALL.length;s<0?ix.push(b,c,b+1,b+1,c,c+1):ix.push(b,b+1,c,b+1,c+1,c)}})
   if(!ix.length)continue;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('stf',new T.Float32BufferAttribute(fu,1));g.setIndex(ix);g.computeVertexNormals();g.computeBoundingSphere();
@@ -3576,6 +3580,13 @@ const eye=new T.Vector3(),look=new T.Vector3(),want=new T.Vector3(),wl=new T.Vec
 /* Die Kamera folgt bei jeder Bildrate gleich: Zwischen zwei Bildern wandert das Ziel gleichmäßig, dafür ist die Dämpfung genau gerechnet */
 const wAlt=new T.Vector3(),lAlt=new T.Vector3(),_vk=new T.Vector3();let kamAlt=0;
 const folge=(x,soll,alt,dt,E)=>{_vk.subVectors(soll,alt).divideScalar(7*dt);x.sub(alt).add(_vk).multiplyScalar(E).add(soll).sub(_vk)};
+/* Kamera hinter dem Fahrer. Sie steht 6,2 m zurück auf der Fahrlinie und schaut 9 m voraus. In engen Kehren läge dieser Punkt schon auf der anderen Seite: Die Kamera risse herum und der Fahrer rutschte weit aus der Mitte.
+   Je enger die Kehre, desto näher liegt darum der Blickpunkt, und die Seitenrichtung wird über ein längeres Stück gemittelt. Steht eine Kuppe zwischen Kamera und Fahrer, hebt sie sich, bis die Räder zu sehen sind */
+const _k1=new V3(),_k2=new V3(),_k3=new V3();const hinterher=(d,p)=>{bahnDir(d-5,_k1);bahnDir(d+8,_k2);const eng_=smooth(Math.acos(clamp((_k1.x*_k2.x+_k1.z*_k2.z)/(Math.hypot(_k1.x,_k1.z)*Math.hypot(_k2.x,_k2.z)||1),-1,1)),.25,1.7);
+ _k3.set(0,0,0);for(const e of[-12,-8,-4,0,4,8])_k3.add(bahnDir(d+e,_k1));_k3.y=0;_k3.normalize();
+ bahn(d-6.2,want);const hoch=want.y;want.x+=(p.x-_k3.x*6.2-want.x)*eng_*.8;want.z+=(p.z-_k3.z*6.2-want.z)*eng_*.8;want.x-=_k3.z*2;want.z+=_k3.x*2;want.y+=2.35;
+ bahn(d+mix(9,4,eng_),wl);wl.x+=(p.x+_k3.x*4-wl.x)*eng_*.7;wl.z+=(p.z+_k3.z*4-wl.z)*eng_*.7;wl.x-=Rt.z*.7;wl.z+=Rt.x*.7;wl.y+=1.1;
+ let noetig=0;const unten=at(d,_k1).y+.15;for(const e of[1.6,3,4.5])noetig=Math.max(noetig,unten+(at(d-e,_k1).y+.1-unten)*6.2/e-hoch-2.35);if(noetig>0)want.y+=Math.min(2.2,noetig)};
 const tick=dt=>{
   if(garage)return parade(dt);
   finest?.step(dt,paused?0:ride.v);
@@ -3636,7 +3647,7 @@ const tick=dt=>{
   const p=me.g.position;bahnDir(hier,Rt);
   const kam=los&&cam===2?0:cam;
   if(lobby&&!amRand){const a=.6+(still?0:Math.sin(now/11000)*.3);want.set(p.x+Math.sin(a)*5.2,p.y+1.7,p.z+Math.cos(a)*5.2);want.y=Math.max(want.y,ground(want.x,want.z)+.8);wl.copy(p);wl.y+=.8} // Startseite: langsam vor dem Fahrer hin und her, das Starttor bleibt aus dem Bild
-  else if(kam===0){bahn(hier-6.2,want);want.x-=Rt.z*2;want.z+=Rt.x*2;want.y+=2.35;bahn(hier+9,wl);wl.x-=Rt.z*.7;wl.z+=Rt.x*.7;wl.y+=1.1}
+  else if(kam===0)hinterher(hier,p)
   else if(kam===1){want.set(p.x-Rt.z*5+Rt.x*2.5,p.y+1.5,p.z+Rt.x*5+Rt.z*2.5);want.y=Math.max(want.y,ground(want.x,want.z)+1);wl.copy(p);wl.y+=.9}
   else{want.copy(p).addScaledVector(Rt,.45);want.y+=1.7;bahn(ride.d+16,wl);wl.y+=1}
   crowdCam+=((pack?.drin&&!lobby?1:0)-crowdCam)*(first?1:Math.min(1,dt*1.5));if(crowdCam>.01&&!lobby&&cam<2){want.y+=(cam?2.2:1.7)*crowdCam;if(!cam)wl.addScaledVector(Rt,-3*crowdCam)} // mitten im Feld schaut die Kamera über die Köpfe
