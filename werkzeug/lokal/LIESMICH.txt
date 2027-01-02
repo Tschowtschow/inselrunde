@@ -3,7 +3,7 @@ INSELRUNDE, LOKALER TEST (Windows 11)
 1. ZIP vollständig entpacken (Rechtsklick, "Alle extrahieren"). Nicht direkt aus der ZIP starten.
 2. start.bat doppelklicken. Falls Windows warnt: "Weitere Informationen", "Trotzdem ausführen".
 3. 1 = Ausgangsstand (unverändert), 2 = verbesserter Stand. Chrome oder Edge öffnet sich im Vollbild.
-4. Auf der Startseite "Fahrbenchmark" drücken. Dauer etwa 7 Minuten. Währenddessen nichts bedienen.
+4. Auf der Startseite oben in der Mitte "Fahrbenchmark" drücken. Dauer rund 5 Minuten. Währenddessen nichts bedienen.
 5. Das Ergebnis liegt im Ordner "ergebnisse" (.txt zum Lesen, .json mit den Rohdaten).
 6. Schwarzes Fenster schließen, start.bat erneut starten, 2 wählen und wiederholen.
 
