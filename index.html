@@ -537,16 +537,16 @@ body:not(.lobby) #note{left:max(12px,env(safe-area-inset-left));transform:none;g
 <script src="tiere.js?v=20270130a"></script>
 <script src="three.min.js?v=0.160.0"></script>
 <script src="sicht.js?v=20270104c"></script>
-<script src="leistung.js?v=20271231a"></script>
+<script src="leistung.js?v=20280102a"></script>
 <script src="ressourcen.js?v=20270201a"></script>
 <script src="leistungstest.js?v=20270120a"></script>
 <script src="beruehmt-daten.js?v=20270104c"></script>
 <script src="beruehmt.js?v=20270112b"></script>
 <script src="v3.js?v=20271233"></script>
 <script src="v3-assets.js?v=20270130a"></script>
-<script src="v3-stelvio.js?v=20271407"></script>
+<script src="v3-stelvio.js?v=20280102"></script>
 <script src="v3-hafen.js?v=20270201a"></script>
-<script src="v3-herbst.js?v=20270201a"></script>
+<script src="v3-herbst.js?v=20280102a"></script>
 <script src="welt.js?v=20270112b"></script>
 <script src="natur.js?v=20270116a"></script>
 <script src="welt-deko.js?v=20270112b"></script>
@@ -2025,7 +2025,16 @@ const place=(parts,spots,shadow=true,max=2600,size=500,ab=0)=>{const f0=size<100
   c.forEach((s,i)=>{O.position.set(s.x,s.y,s.z);O.rotation.set(0,s.r||0,0);O.scale.setScalar(s.k||1);O.updateMatrix();I.setMatrixAt(i,O.matrix);if(s.c)I.setColorAt(i,new T.Color(s.c))});I.castShadow=shadow;I.receiveShadow=true;S.add(I);if(g===parts[0][0])I.userData.fuss=f0;
   I.computeBoundingSphere();const b=I.boundingSphere;watch(I,b.center.x,b.center.z,b.radius,max,ab);views.at(-1).fern={g,k:Math.max(...c.map(s=>s.k||1)),n:c.length};neu(I)}};
 /* Neue Materialien schon übersetzen, solange sie noch weit weg sind. Sonst steht das Bild still, wenn sie zum ersten Mal zu sehen sind */
-const bekannt=new WeakSet(),neu=o=>{if(!built_||bekannt.has(o.material))return;bekannt.add(o.material);R.compile(o,C,S)};let built_=false;
+const bekannt=new WeakSet(),neu=o=>{if(built_)vorwaermen(o)};let built_=false;
+/* Der Grafiktreiber übersetzt neben dem Spiel her. Gezeichnet wird ein neues Material erst, wenn er fertig ist: Vorher würde das Bild so lange stehen bleiben, auf Windows je Material oft 50 ms und mehr.
+   Dasselbe für die Schattenfassung (customDepthMaterial). Ist ein gleiches Programm schon da, geht es ohne Warten */
+let warten=[],prueft=false,tiefZiel=null;
+const einzeln=o=>({traverse:f=>f(o),traverseVisible(){}}),fertig_=m=>{const p=R.properties.get(m).currentProgram;return!p||p.isReady()},
+ schau_=()=>{prueft=false;warten=warten.filter(l=>{if(!l.every(fertig_))return true;l[0].visible=true});if(warten.length)pruefe()},pruefe=()=>{if(!prueft){prueft=true;setTimeout(schau_,8)}},
+ vorwaermen=self.vorwaermen=o=>o.traverse(q=>{const m=q.material;if(!m||Array.isArray(m)||!m.visible||bekannt.has(m))return;bekannt.add(m);R.compile(einzeln(q),C,S);const l=[m],t=q.customDepthMaterial;
+  if(t&&q.castShadow&&!bekannt.has(t)){bekannt.add(t);t.side=m.shadowSide??[T.BackSide,T.FrontSide,T.DoubleSide][m.side];t.alphaTest=m.alphaTest;t.map=m.map;const alt=R.getRenderTarget();R.setRenderTarget(sun.shadow.map||(tiefZiel??=new T.WebGLRenderTarget(1,1)));R.compile(einzeln(Object.create(q,{material:{value:t}})),C,Object.create(S,{fog:{value:null}}));R.setRenderTarget(alt);l.push(t)}
+  if(!l.every(fertig_)){m.visible=false;warten.push(l);pruefe()}});
+{const add=S.add;S.add=function(...l){add.apply(S,l);if(built_)for(const o of l)vorwaermen(o);return S}}
 const postG=[[new T.BoxGeometry(.09,1.2,.12).translate(0,.2,0),steel]],reflectG=[[tint(new T.CylinderGeometry(.06,.07,1.1,8).translate(0,.4,0),(x,y)=>y>.8?'#c8321e':'#f3f1ea'),std(0xffffff,{vertexColors:true})]];
 /* teile: was am Stelvio ersetzt wird, steht dort nur, bis das Neue geladen ist */
 const teile=(spots,setzen,neu)=>self.STELVIO?STELVIO.teile(S,spots,setzen,neu):setzen(spots);
@@ -3349,8 +3358,10 @@ const gitter=(A,W,u,v,s)=>{const a=Math.floor(u/s)*s,b=Math.floor(v/s)*s,n=b*W+a
 
 /* Pro Bild: Wind, Bäume, Gras. Ist das Gerät zu langsam, wird die Grafik stufenweise einfacher */
 /* Die Schattenkarte liegt vor der Kamera statt um den Fahrer, so reicht sie bei gleicher Größe doppelt so weit voraus. */
-let shadeR=0,shadeOn=0;const _sx=new V3(),_sy=new V3();
-const shadowBox=()=>{const q=sun.shadow;[shadeR,shadeOn,q.radius]=PILOT.schatten(SICHT.schatten[level>3?2:level>1?1:0],level);Object.assign(q.camera,{left:-shadeR,right:shadeR,top:shadeR,bottom:-shadeR});q.normalBias=.05;q.camera.updateProjectionMatrix()};
+let shadeR=0,shadeOn=0;
+/* Auf „Sehr hoch“ am PC reichen die Schatten 120 statt 74 m (in den Pilotlandschaften 104) weit, bei doppelter Karte und damit feinerem Raster. Ihr weicher Auslauf beginnt so erst bei 66 statt 41 m, das sind bei 50 km/h 5 statt 3 Sekunden Vorlauf */
+const weitSchatten=()=>Fein.detail>3&&!leistung.geraet.handy&&!leistung.geraet.tablet&&R.capabilities.maxTextureSize>=8192;const _sx=new V3(),_sy=new V3();
+const shadowBox=()=>{const q=sun.shadow;[shadeR,shadeOn,q.radius]=weitSchatten()?[66,54,120]:PILOT.schatten(SICHT.schatten[level>3?2:level>1?1:0],level);Object.assign(q.camera,{left:-shadeR,right:shadeR,top:shadeR,bottom:-shadeR});q.normalBias=.05;q.camera.updateProjectionMatrix()};
 const shine=p=>{const c=sun.target.position;C.getWorldDirection(c).setY(0).normalize().multiplyScalar(shadeOn).add(eye);c.y=p.y;
   _sx.crossVectors(UP,SUN).normalize();_sy.crossVectors(SUN,_sx);const t=2*shadeR/sun.shadow.mapSize.x;for(const a of[_sx,_sy]){const k=c.dot(a);c.addScaledVector(a,Math.round(k/t)*t-k)} // in ganzen Bildpunkten der Karte weiterrücken, sonst flimmern die Ränder
  sun.position.copy(c).addScaledVector(SUN,120)};
@@ -3365,7 +3376,7 @@ const flecken=new T.InstancedMesh(new T.PlaneGeometry(1.1,2.3).rotateX(-PI/2).tr
 flecken.frustumCulled=false;flecken.visible=false;S.add(ruht(flecken));
 const fleck=()=>{flecken.visible=true;flecken.material.opacity=sun.castShadow?.8:1;let n=0;for(const r of[me,...BOTS.map(b=>b.r),...COME.map(b=>b.r),...mannschaft?.freie||[]])if(r?.g.visible&&n<20){const{position:p,rotation:o,scale:s}=r.g;O.position.copy(p);O.rotation.set(o.x,o.y,0);O.scale.copy(s);O.updateMatrix();flecken.setMatrixAt(n++,O.matrix)/* ohne die Kurvenlage, sonst taucht der Schatten in die Straße */}if(pack)for(const[x,y,z,a,b]of pack.punkte)if(n<110){O.position.set(x,y,z);O.rotation.set(a,b,0,'YXZ');O.scale.setScalar(1);O.updateMatrix();flecken.setMatrixAt(n++,O.matrix);O.rotation.order='XYZ'}flecken.count=n;flecken.instanceMatrix.needsUpdate=true};
 /* Überträgt die Werte aus leistung.js auf die Szene. Läuft beim Start und immer, wenn sich eine Einstellung ändert oder die Automatik nachregelt */
-const detailTo=()=>{const d=Fein.detail,h=sun.shadow,m=[1024,1024,1536,2048,2048][d],full=d>3?1:.55;level=[5,4,2,0,0][d];
+const detailTo=()=>{const d=Fein.detail,h=sun.shadow,m=weitSchatten()?4096:[1024,1024,1536,2048,2048][d],full=d>3?1:.55;level=[5,4,2,0,0][d];
   feinU.value=[0,0,.7,1,1][d];grasW=[1,1,1,1.06,1.12][d];lush=[[.35,.18,.3,.18],[.5,.28,.42,.3],[.8,.6,.84,.55],[1,1,1,.8],[1,1,1,1]][d];chunks.forEach(thin);wiesen.forEach(thin);sun.castShadow=d>0;shadowBox();nearR=[36,46,66,95,100][d];sparsam([.25,.4,.5,.85,1][d]);unter.weite=[0,0,50,78,90][d];unter.mesh.castShadow=d>3;
   if(h.mapSize.x!==m){h.mapSize.set(m,m);h.map?.dispose();h.map=null}if(dense!==full){dense=full;for(const c of chunks)c.k=undefined}
   FINE=Math.min(1300,Fein.weite);WIDE=Math.min(4500,Fein.weite+300);BUSCH=Math.min(3900,Fein.weite+100);NIGH=WIDE+1100;
@@ -3627,8 +3638,12 @@ const size=()=>{const w=innerWidth,h=innerHeight;R.setSize(w,h,false);C.aspect=w
   if(garage){const r=document.querySelector('.gp').getBoundingClientRect(),tall=h>=w;return laden.groesse(w,h,tall?w:r.left,tall?r.top:h)} // freie Fläche neben dem Fenster
   C.fov=w<h?72:58;blick();eng=[3,2.4,1.8,1.2,1][Fein.detail]*2*Math.tan(C.fov*PI/360)/R.domElement.height};
 addEventListener('resize',size);detailTo();
+/* Bildtakt: Gezeichnet wird jedes n-te Bild des Bildschirms, mit festem n. Nach der Uhr ausgelassen kämen die Bilder bei 144 Hz abwechselnd nach 14 und 21 ms, das ruckelt trotz 60 Bildern je Sekunde.
+   hz: so schnell ist der Bildschirm, aus den kürzesten Abständen der letzten zwei Sekunden. Bis das feststeht, gilt die Uhr */
+let hz=0,tVor=0,abst=[];const messeHz=t=>{const d=t-tVor;tVor=t;if(d>2&&d<60)abst.push(d);if(abst.length<120)return;abst.sort((a,b)=>a-b);const n=1000/abst[24];abst=[];if(!hz||Math.abs(n/hz-1)>.03)hz=n};
 let prev=0,due=0,sick=0,dark=false;const loop=t=>{if(!self.__hold)requestAnimationFrame(loop); // zuerst das nächste Bild bestellen: Ein Fehler darf die Schleife nicht beenden
- if(dark||t<due-2)return;cap=Fein.fps===30||(paused||lobby)&&!drag&&!probe&&!jubel?30:60;due=Math.max(due,t-1000/cap)+1000/cap; // schnelle Bildschirme lassen Bilder aus
+ messeHz(t);if(dark)return;const soll=(paused||lobby)&&!drag&&!probe&&!jubel?30:Fein.fps,teiler=hz?Math.max(1,Math.floor(hz/soll+.2)):0; // schnelle Bildschirme lassen Bilder aus
+ if(teiler?Math.round((t-prev)*hz/1000)<teiler:t<due-2)return;cap=teiler?Math.min(soll,hz/teiler):Math.min(soll,60);due=Math.max(due,t-1000/cap)+1000/cap;
  const raw=(t-prev)/1000||0,dt=Math.min(.1,raw),a=performance.now();prev=t;leistung.ablesen();
  try{if(probe)film(dt);else tick(dt);if(garage){develop();laden.zeichne(me.g)}else leistung.messen(()=>R.render(S,C));sick=0}catch(e){leistung.notiere('Bild',e);if(!sick++)console.error(e);if(sick===30){setPause(true);keepRide();say('Da stimmt etwas nicht. Deine Fahrt ist gespeichert, bitte lade die Seite neu.',20000)}}
  const js=performance.now()-a;last_+=(js-bau_-last_)*.1;bau_=0;leistung.sammle(raw,js);if(!garage)leistung.bild(raw,js,cap,!paused&&!lobby)};
@@ -3894,7 +3909,7 @@ const satz=l=>({traverse:f=>l.forEach(f),traverseVisible(){}});
 await Promise.race([R.compileAsync(satz(jetzt_),C,S),new Promise(ok=>setTimeout(ok,6000))]).catch(e=>leistung.notiere('Material',e));
 for(const l=[...nachher.values()];l.length;){const t=performance.now();while(l.length&&performance.now()-t<12)R.compile(satz(l.splice(0,1)),C,S);await new Promise(ok=>setTimeout(ok))}
 await Promise.race([R.compileAsync(satz([...nachher.values()]),C,S),new Promise(ok=>setTimeout(ok,12000))]).catch(e=>leistung.notiere('Material',e));
-built_=true;entlaste();leistung.startzeit=performance.now();Object.assign(leistung.teile,{laden:tA,bauen:tB-tA,grafik:performance.now()-tB});
+S.traverse(o=>{for(const m of[o.material,o.customDepthMaterial].flat())if(m)bekannt.add(m)});built_=true;entlaste();leistung.startzeit=performance.now();Object.assign(leistung.teile,{laden:tA,bauen:tB-tA,grafik:performance.now()-tB});
 $('load').remove();requestAnimationFrame(loop);
 };
 

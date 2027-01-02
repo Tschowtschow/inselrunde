@@ -9,7 +9,7 @@ const lager=n=>{try{return self[n]}catch{return null}},LANG=lager('localStorage'
 
 /* ================= Stufen ================= */
 const DETAIL=['Minimal','Niedrig','Mittel','Hoch','Sehr hoch'],WEITE=[['Sehr nah',900],['Nah',1500],['Mittel',2300],['Weit',3200],['Sehr weit',4300]],
- SCHARF=[['Sehr niedrig',.5],['Niedrig',.7],['Mittel',.85],['Hoch',1],['Sehr hoch',1.25],['Voll',2]],TAKT=[['30',30],['60',60]];
+ SCHARF=[['Sehr niedrig',.5],['Niedrig',.7],['Mittel',.85],['Hoch',1],['Sehr hoch',1.25],['Voll',2]],TAKT=[['30',30],['60',60],['90',90],['Bildschirm',240]]; // der Bildtakt ist immer ein ganzer Teil des Bildschirmtakts, siehe loop in index.html
 /* Die Leiter der Automatik von der sparsamsten zur schönsten Stufe: [Detailtiefe, Sichtweite, Auflösung]. Stufe 8 entspricht dem früheren „Ausgewogen“.
    In der Mitte steigt die Sichtweite zuletzt, denn dort fahren Laptops ohne eigene Grafikkarte */
 const LEITER=[[0,0,0],[0,0,1],[0,1,1],[1,1,1],[1,1,2],[1,2,2],[2,2,2],[2,3,3],[3,4,4],[4,4,4]],TOP=LEITER.length-1;
