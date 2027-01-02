@@ -3033,7 +3033,7 @@ const faceMe=(dt,p)=>{const mit=jubel?null:mannschaft?.schau,frei=cfg.emoCam&&!s
  const k=smooth(paar.k,0,1),mx=p.x+paar.x*k,my_=p.y+paar.y*k,mz=p.z+paar.z*k,fern=mix(3.1,Math.max(3.4,.6+(paar.breit+.72)/(Math.tan(C.fov*PI/360)*C.aspect))+paar.tief,k); // so viel Abstand, dass auch im Hochformat alle ins Bild passen
  const q=smooth(faceCam,0,1),head=Math.atan2(Rt.x,Rt.z),dx=want.x-p.x,dz=want.z-p.z;let rel=(Math.atan2(dx,dz)-head+PI*4.75)%(2*PI)-PI*.75;if(cam===2)rel=.5;faceMe.seite=rel<0?-1:1;if(jubel&&rel>0)rel-=2*PI; // Zieljubel von rechts, dort schwingt die Faust; -135° bis 225°, damit der Weg nie durch den Fahrer führt
  const a=head+mix(rel,jubel?-.7:(rel<0?-1:1)*mix(.5,mix(.25,.6,paar.viele),k),q),l=mix(Math.hypot(dx,dz),fern,q),lag=jubel?jubel.v/7*q:cam===2||paused?0:ride.v/7*q;want.set(mix(p.x,mx,q)+Math.sin(a)*l+Rt.x*lag,mix(want.y,my_+1.55+.6*paar.viele*k,q),mix(p.z,mz,q)+Math.cos(a)*l+Rt.z*lag); // lag: die Kamera läuft dem Ziel sonst hinterher
- want.y=Math.max(want.y,ground(want.x,want.z)+.8);wl.lerp(_a2.set(mx,0,mz).addScaledVector(Rt,lag).setY(my_+1.02+(C.aspect<1?(.45+1.1*paar.viele)*k:0)),q)};
+ want.y=Math.max(want.y,ground(want.x,want.z)+.8);freieSicht(p);wl.lerp(_a2.set(mx,0,mz).addScaledVector(Rt,lag).setY(my_+1.02+(C.aspect<1?(.45+1.1*paar.viele)*k:0)),q)};
 const put=(r,d,x,lean,gier=0)=>{bahn(d,r.g.position);bahnDir(d,Rt);r.g.rotation.y=Math.atan2(Rt.x,Rt.z)-gier;r.g.rotation.x=-Math.asin(Rt.y);r.g.position.x-=Rt.z*x;r.g.position.z+=Rt.x*x;r.g.position.y+=.05*(1-Math.abs(x)/4);r.g.rotation.z=lean};
 /* Spurwechsel: Das Rad folgt der gewünschten Spur x weich, dreht sich dabei in die Fahrtrichtung (gier) und legt sich hinein (neig). o merkt sich den Verlauf.
    Springt ein Fahrer an eine andere Stelle, fängt er dort gerade an. Nach rechts sind x, gier und neig positiv */
@@ -3570,10 +3570,12 @@ const kameraPlan=()=>{const o=plan_,neu=o.d!==ride.d||o.way!==way||o.P!==P;if(!n
    for(const[ox,oz,m]of l){const u=(ox-q.x)*dx+(oz-q.z)*dz;if(u<.6||u>r+.5)continue;if(Math.abs((ox-q.x)*dz-(oz-q.z)*dx)<m+(u>r-.6?.5:.35)){n+=wert;break}}}
   if(!best||n<best.n_-1e-6)best={n_:n,ruck,a,eng}}
  return plan_={d:ride.d,way,P,n:views.length,ruck:best.ruck,a:best.a,eng:best.eng}};
+/* Hebt die Kamera (want), bis kein Hang und keine Kuppe mehr zwischen ihr und dem Fahrer liegt. Nicht im Tunnel, dort liegt der Boden über allem */
+const freieSicht=p=>{if(ground(p.x,p.z)>p.y+.6)return;let n=0;for(const e of[.3,.6,1]){const h=ground(mix(p.x,want.x,e),mix(p.z,want.z,e))+(e===1?.6:.15);n=Math.max(n,p.y+.3+(h-p.y-.3)/e-want.y)}want.y+=Math.min(3.5,n)};
 /* want und wl sind schon für die Fahrt berechnet und werden hier von der Startansicht aus eingeblendet */
 const startBlick=p=>{const k=los?smooth(los.k,0,1):0,h=Math.atan2(Rt.x,Rt.z),dx=want.x-p.x,dz=want.z-p.z,o=los?plan_:kameraPlan();
  let a1=(Math.atan2(dx,dz)-h)%(2*PI);if(a1>0)a1-=2*PI;const[a,l]=bogen(k,-o.a+(still?0:Math.sin(performance.now()/11000)*.05),a1,5,Math.hypot(dx,dz),o.eng);
- want.set(p.x+Math.sin(h+a)*l,mix(p.y+1.55,want.y,k),p.z+Math.cos(h+a)*l);want.y=Math.max(want.y,ground(want.x,want.z)+.8);wl.lerp(_a2.copy(p).setY(p.y+.85),1-smooth(k,.55,1))}; // der Blick löst sich erst vom Fahrer, wenn die Kamera hinter ihm ist, sonst rutscht er im Hochformat aus dem Bild
+ want.set(p.x+Math.sin(h+a)*l,mix(p.y+1.55,want.y,k),p.z+Math.cos(h+a)*l);want.y=Math.max(want.y,ground(want.x,want.z)+.8);freieSicht(p);wl.lerp(_a2.copy(p).setY(p.y+.85),1-smooth(k,.55,1))}; // der Blick löst sich erst vom Fahrer, wenn die Kamera hinter ihm ist, sonst rutscht er im Hochformat aus dem Bild
 /* ================= Schleife ================= */
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const eye=new T.Vector3(),look=new T.Vector3(),want=new T.Vector3(),wl=new T.Vector3();let first=true;
@@ -3586,7 +3588,8 @@ const _k1=new V3(),_k2=new V3(),_k3=new V3();const hinterher=(d,p)=>{bahnDir(d-5
  _k3.set(0,0,0);for(const e of[-12,-8,-4,0,4,8])_k3.add(bahnDir(d+e,_k1));_k3.y=0;_k3.normalize();
  bahn(d-6.2,want);const hoch=want.y;want.x+=(p.x-_k3.x*6.2-want.x)*eng_*.8;want.z+=(p.z-_k3.z*6.2-want.z)*eng_*.8;want.x-=_k3.z*2;want.z+=_k3.x*2;want.y+=2.35;
  bahn(d+mix(9,4,eng_),wl);wl.x+=(p.x+_k3.x*4-wl.x)*eng_*.7;wl.z+=(p.z+_k3.z*4-wl.z)*eng_*.7;wl.x-=Rt.z*.7;wl.z+=Rt.x*.7;wl.y+=1.1;
- let noetig=0;const unten=at(d,_k1).y+.15;for(const e of[1.6,3,4.5])noetig=Math.max(noetig,unten+(at(d-e,_k1).y+.1-unten)*6.2/e-hoch-2.35);if(noetig>0)want.y+=Math.min(2.2,noetig)};
+ let noetig=0;const unten=at(d,_k1).y+.15;for(const e of[1.6,3,4.5])noetig=Math.max(noetig,unten+(at(d-e,_k1).y+.1-unten)*6.2/e-hoch-2.35);
+ if(noetig>0)want.y+=Math.min(2.2,noetig);freieSicht(p)};
 const tick=dt=>{
   if(garage)return parade(dt);
   finest?.step(dt,paused?0:ride.v);
