@@ -2084,12 +2084,12 @@ const later=[],soon=(r,f,sofort=1500,erst)=>later.push({r,f,sofort,erst}),reach=
 const CUT=600;for(const r of north)if(r.far){const n=Math.max(1,Math.round((r.N-1)/CUT)),end=r.closed?r.N:r.N-1;r.cuts=Array.from({length:n},(_,k)=>{const i=Math.round(end*k/n),j=Math.round(end*(k+1)/n),P=[];for(let q=i;q<=j;q++)P.push(r.P[q%r.N]);
  const s={...r,whole:r,first:i,P,N:P.length,LEN:(P.length-1)*r.STEP,closed:false,cuts:null,a:!r.closed&&!k?r.a:null,b:!r.closed&&k===n-1?r.b:null};quer_.an(s,()=>P.map((_,q)=>querAn(r,(i+q)%r.N)));return s})}
 for(const r of north)for(const q of r.cuts||[r])soon(q,()=>[()=>tarmac(q),()=>fence(q),()=>posts([q]),()=>banks(q)]); // in Schritten, damit das Bild beim Fahren nicht stockt
-/* Schneewälle und Schneestangen an geräumten Passstraßen. bank: Höhe des Walls im Abstand o von der Straßenmitte */
+/* Schneewälle und Schneestangen an geräumten Passstraßen. Außen reicht der Wall zum Boden hinunter, höchstens 1,3 m, sonst schwebt seine Kante am Hang. bank: Höhe des Walls im Abstand o von der Straßenmitte */
 const WALL=[[5,0],[5.45,.5],[6.1,.78],[7.2,.6],[9.4,.0]],bank=(x,z,y,o)=>{const k=smooth(snowy(x,z,y),.25,.9);if(!k||o<5||o>9.4)return 0;let i=0;while(o>WALL[i+1][0])i++;const a=WALL[i],b=WALL[i+1];return k*(.65+.7*noise(x/9,z/9))*mix(a[1],b[1],(o-a[0])/(b[0]-a[0]))};
 const snowM=new T.MeshLambertMaterial({color:new T.Color(.80,.85,.92)});
 let stange=null; // Form und Material der Schneestangen, einmal für alle Pässe
 const banks=function*(r){const{P,N,right}=r,cold=P.map(p=>snowy(p.x,p.z,p.y)>.25&&!atJoint(p,45)),poles=[];
- for(const s of[-1,1])for(let a=0;a<N-1;a+=200){yield;const v=[],ix=[],fu=[],bis=Math.min(N-1,a+200);bogen_(r,a,bis).forEach(([i,t,p,n],nr)=>{const q=nr*WALL.length;for(const[o]of WALL){let x=p.x+n.x*s*o,z=p.z+n.z*s*o;const[hk,ow]=self.STELVIO?.wall(x,z,o)??[1,o];x=p.x+n.x*s*ow;z=p.z+n.z*s*ow;v.push(x,p.y-(o<5.2||o>9?.42:.24)+bank(x,z,p.y,o)*hk,z);fu.push(o<5.2?1:o<5.6?.55:0)}
+ for(const s of[-1,1])for(let a=0;a<N-1;a+=200){yield;const v=[],ix=[],fu=[],bis=Math.min(N-1,a+200);bogen_(r,a,bis).forEach(([i,t,p,n],nr)=>{const q=nr*WALL.length;for(const[o]of WALL){let x=p.x+n.x*s*o,z=p.z+n.z*s*o;const[hk,ow]=self.STELVIO?.wall(x,z,o)??[1,o];x=p.x+n.x*s*ow;z=p.z+n.z*s*ow;v.push(x,o>9?clamp(ground(x,z)-.25,p.y-1.3,p.y-.42):p.y-(o<5.2?.42:.24)+bank(x,z,p.y,o)*hk,z);fu.push(o<5.2?1:o<5.6?.55:0)}
    if(!t&&i%9===0&&cold[i])poles.push({x:p.x+n.x*s*5.3,y:p.y-.3,z:p.z+n.z*s*5.3});
    if(i<bis&&cold[i]&&cold[i+1])for(let k=0;k<WALL.length-1;k++){const b=q+k,c=b+WALL.length;s<0?ix.push(b,c,b+1,b+1,c,c+1):ix.push(b,b+1,c,b+1,c+1,c)}})
   if(!ix.length)continue;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('stf',new T.Float32BufferAttribute(fu,1));g.setIndex(ix);g.computeVertexNormals();g.computeBoundingSphere();
