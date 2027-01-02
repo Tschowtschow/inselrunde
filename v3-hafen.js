@@ -31,9 +31,9 @@ const Schar=(name,stufen)=>{const s={name,stufen,l:[]};scharen.push(s);return s}
 const GRUEN=[.027,.098,.059];let O,Cf;const lege=(s,x,y,z,r=0,sx=1,sy=sx,sz=sx,c=s.bunt?GRUEN:null)=>{O.position.set(x,y,z);O.rotation.set(0,r,0);O.scale.set(sx,sy,sz);O.updateMatrix();s.l.push({x,z,m:O.matrix.elements.slice(),c})};
 const baueScharen=()=>{for(const s of scharen){if(!s.l.length)continue;for(const st of s.stufen){st.netze=st.teile.map(([g,m])=>{const I=new K.T.InstancedMesh(g,m,s.l.length);I.frustumCulled=false;I.count=0;I.visible=false;I.castShadow=!!st.schatten&&!m.userData.ohneSchatten;I.receiveShadow=true;
   if(s.l[0].c)I.setColorAt(0,new K.T.Color(1,1,1));I.matrixAutoUpdate=false;I.name="h:"+s.name;I.userData.alle=s.l.map(q=>q.m);K.S.add(I);return I})}}};
-const fuelle=(e,weit)=>{for(const s of scharen){if(!s.l.length)continue;for(const st of s.stufen)st.n=0;
-  for(const q of s.l){const d=Math.hypot(q.x-e.x,q.z-e.z);let st=null;for(const t of s.stufen)if(d<t.bis*weit){st=t;break}if(!st)continue;const n=st.n++;for(const I of st.netze){I.instanceMatrix.array.set(q.m,n*16);if(I.instanceColor)I.instanceColor.array.set(q.c||GRUEN,n*3)}}
-  for(const st of s.stufen)for(const I of st.netze){I.count=st.n;I.visible=st.n>0;for(const b of[I.instanceMatrix,I.instanceColor])if(b){b.needsUpdate=true}}};
+const fuelle=(e,weit)=>{for(const s of scharen){if(!s.l.length)continue;for(const st of s.stufen)st.n=st.summe=0;
+  for(let i=0;i<s.l.length;i++){const q=s.l[i];const d=Math.hypot(q.x-e.x,q.z-e.z);let st=null;for(const t of s.stufen)if(d<t.bis*weit){st=t;break}if(!st)continue;const n=st.n++;st.summe=Math.imul(st.summe,31)+i+1|0;for(const I of st.netze){I.instanceMatrix.array.set(q.m,n*16);if(I.instanceColor)I.instanceColor.array.set(q.c||GRUEN,n*3)}}
+  for(const st of s.stufen){const gleich=st.summe===st.davor;st.davor=st.summe;for(const I of st.netze){I.count=st.n;I.visible=st.n>0;if(!gleich)for(const b of[I.instanceMatrix,I.instanceColor])if(b)teilweise(b,st.n)}}} // stehen dieselben Dinge in derselben Reihenfolge, liegt schon alles auf der Karte
  const offen=!lager_||lager_.da();for(const q of stuecke){const d=Math.hypot(q.x-e.x,q.z-e.z);q.m.visible=offen&&d>=q.von*weit&&d<q.bis*weit*(q.m.visible?1.08:1);q.m.castShadow=q.wirft&&d<175;if(q.grob)q.m.geometry=Math.hypot(Math.max(0,Math.abs(q.x-e.x)-q.h),Math.max(0,Math.abs(q.z-e.z)-q.h))<28*weit*(q.m.geometry===q.g?1.15:1)&&weit>=.85?q.g:q.grob}};
 /* ================= Eigene kleine Geometrien ================= */
 const netz=()=>({p:[],n:[],u:[],c:[]});

@@ -5,7 +5,7 @@
    ZUGLEICH=3 legt fest, wie viele nebeneinander laufen. PROTOKOLL=ordner hebt die ganzen Ausgaben auf. */
 import{spawn}from'child_process';import fs from'fs';import path from'path';import{fileURLToPath}from'url';
 const HIER=path.dirname(fileURLToPath(import.meta.url)),KEIN=/^(alle|hilfe|browser-wd|daten-hilfe|dauer-mess|mehrspieler-umgebung|trainer-hilfe)\.mjs$/,wahl=process.argv[2]||'';
-const SCHNELL=['trainer','trainer-steuerung','daten-hin-und-zurueck','daten-beschaedigt','daten-speicher','spiel-ablauf','spiel-fenster','mehrspieler','browser-chromium','sicherheit-relay'];
+const SCHNELL=['trainer','trainer-steuerung','daten-hin-und-zurueck','daten-beschaedigt','daten-speicher','spiel-ablauf','spiel-fenster','mehrspieler','browser-chromium','sicherheit-relay','ortswechsel'];
 const l=fs.readdirSync(HIER).filter(n=>n.endsWith('.mjs')&&!KEIN.test(n)&&(wahl==='schnell'?SCHNELL.includes(n.slice(0,-4)):n.startsWith(wahl))).map(n=>[n,{}]);
 /* alle elf Fenstergrößen in einem Lauf dauern zu lange */
 const i=l.findIndex(([n])=>n==='ansicht.mjs');if(i>=0&&!process.env.GROESSEN)l.splice(i,1,...['1280x720,1366x768,1440x900,1920x1080','2560x1080,768x1024,1024x768,820x1180','320x568,390x844,844x390'].map(g=>['ansicht.mjs',{GROESSEN:g}]));

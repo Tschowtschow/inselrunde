@@ -2,6 +2,8 @@
    Alles gilt für dieses Gerät und liegt deshalb unter eigenen Schlüsseln, nicht im Account oder in der Sicherung.
    Was jemand selbst einstellt, bleibt so. Nur was auf „Automatisch“ steht, wird geregelt.
    index.html fragt leistung.jetzt nach den gültigen Werten und bekommt über leistung.neu Bescheid, wenn sie sich ändern. */
+/* Instanzpuffer b nur so weit hochladen, wie er sich geändert hat: Einträge von bis n. Was vom letzten Mal noch aussteht, weil solange nicht gezeichnet wurde, geht mit */
+self.teilweise=(b,n,von=0)=>{const u=b.updateRanges[0],z=b.itemSize,a=Math.min(von*z,u?.start??1/0),e=Math.min(b.array.length,Math.max(n*z,u?u.start+u.count:0));if(e<=a)return;b.clearUpdateRanges();b.addUpdateRange(a,e-a);b.needsUpdate=true};
 self.leistung=(()=>{
 const KEY='rennrad-geraet',MARKE='rennrad-lauf',clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),coarse=matchMedia('(pointer:coarse)').matches;
 const lies=(s,k)=>{try{return JSON.parse(s.getItem(k))}catch{return null}},leg=(s,k,v)=>{try{s.setItem(k,JSON.stringify(v))}catch{}};

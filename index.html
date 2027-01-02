@@ -540,7 +540,7 @@ body:not(.lobby) #note{left:max(12px,env(safe-area-inset-left));transform:none;g
 <script src="sicht.js?v=20270104c"></script>
 <script src="weich.js?v=20280103a"></script>
 <script src="ortswechsel.js?v=20280103a"></script>
-<script src="leistung.js?v=20280103a"></script>
+<script src="leistung.js?v=20280103b"></script>
 <script src="ressourcen.js?v=20270201a"></script>
 <script src="leistungstest.js?v=20270120a"></script>
 <script src="beruehmt-daten.js?v=20270104c"></script>
@@ -560,7 +560,7 @@ body:not(.lobby) #note{left:max(12px,env(safe-area-inset-left));transform:none;g
 <script src="unterwasser.js?v=20270116a"></script>
 <script src="strecken.js?v=20270104c"></script>
 <script src="trikots.js?v=20270120a"></script>
-<script src="eastereggs.js?v=20270105b"></script>
+<script src="eastereggs.js?v=20280103a"></script>
 <script src="aufgaben.js?v=20270121a"></script>
 <script src="jochen.js?v=20270107a"></script>
 <script src="emotes.js?v=20270105b"></script>
@@ -2339,7 +2339,7 @@ const kontakte=e=>{const W=Fein.detail>1?70:46,r=W*.85-6,A=kontaktA.array,q0=new
   A[n*4]=hx*k;A[n*4+1]=hz*k;A[n*4+2]=aus*k;A[n*4+3]=st;n++};
  for(const v of views){const f=v.o.userData.fuss;if(!f||!v.o.visible||Math.hypot(v.x-e.x,v.z-e.z)-v.r>r)continue;const L=v.fern,M=L?.m||v.o.instanceMatrix.array,aus=clamp(.4+.5*Math.max(f[0],f[1]),.45,1);for(let i=0,N=L?.n??v.o.count;i<N;i++)leg(M,i*16,f[0],f[1],f[2],aus)}
  for(const p of wald.patches)if(Math.hypot(p.x-e.x,p.z-e.z)-p.r<r)for(let i=0;i<p.n;i++){const o=i*16,dx=p.mx[o+12]-e.x,dz=p.mx[o+14]-e.z;if(dx*dx+dz*dz>r*r)continue;const k=ARTEN_[p.art[i]],b=STAMM[k]*(DICK[k]?.[p.form[i]]||1)*.8;leg(p.mx,o,b,b,0,k==='bush'?.75:1.1+b*.6)}
- O.rotation.set(0,0,0);kontakt.count=n;kontakt.visible=n>0;kontakt.instanceMatrix.needsUpdate=kontaktA.needsUpdate=true};
+ O.rotation.set(0,0,0);kontakt.count=n;kontakt.visible=n>0;teilweise(kontakt.instanceMatrix,n);teilweise(kontaktA,n)};
 /* Entsteht ein Waldstück erst, wenn es schon in Sichtweite ist, wächst es aus dem Boden */
 const jung=new Set(),wachsen=dt=>{for(const p of jung){const o=p.far.position;o.y=Math.min(0,o.y+dt*5);p.far.updateMatrixWorld(true);if(!o.y)jung.delete(p)}};
 
@@ -3101,7 +3101,7 @@ const strollers=(()=>{const CAP=100,L=(pr,n=8)=>tint(new T.LatheGeometry(pr.map(
  for(let i=0;i<16;i++)folk.push({...look(),orbit:7+rnd()*7,d:rnd()*6.28,dir:rnd()<.5?-1:1,v:.8+rnd()*.5});
  for(const[u,v]of[[-6,16],[8,24],[-20,38],[19,33],[4,54]])for(const e of[-1,1]){const p=square.at(u+e*.5,v);folk.push({...look(),...p,y:square.y+.1,a:square.a+(e>0?-PI/2:PI/2),v:0,stand:1,chat:1})}
  const n={},set=(k,F,x,y,z,rx,c,yaw=F.a,sx=1)=>{const I=part[k],i=n[k]++,o=i*16,A=I.instanceMatrix.array,s=Math.sin(yaw),q=Math.cos(yaw),a=Math.sin(rx),b=Math.cos(rx),K=F.k,S0=Math.sin(F.a),C0=Math.cos(F.a);
-  A[o]=q*K*sx;A[o+1]=0;A[o+2]=-s*K*sx;A[o+3]=0;A[o+4]=s*a*K;A[o+5]=b*K;A[o+6]=q*a*K;A[o+7]=0;A[o+8]=s*b*K;A[o+9]=-a*K;A[o+10]=q*b*K;A[o+11]=0;A[o+12]=F.x+(x*C0+z*S0)*K;A[o+13]=F.y+y*K;A[o+14]=F.z+(-x*S0+z*C0)*K;A[o+15]=1;c.toArray(I.instanceColor.array,i*3)};
+  A[o]=q*K*sx;A[o+1]=0;A[o+2]=-s*K*sx;A[o+3]=0;A[o+4]=s*a*K;A[o+5]=b*K;A[o+6]=q*a*K;A[o+7]=0;A[o+8]=s*b*K;A[o+9]=-a*K;A[o+10]=q*b*K;A[o+11]=0;A[o+12]=F.x+(x*C0+z*S0)*K;A[o+13]=F.y+y*K;A[o+14]=F.z+(-x*S0+z*C0)*K;A[o+15]=1;const B=I.instanceColor.array,j=i*3,r_=Math.fround(c.r),g_=Math.fround(c.g),b_=Math.fround(c.b);if(B[j]!==r_||B[j+1]!==g_||B[j+2]!==b_){B[j]=r_;B[j+1]=g_;B[j+2]=b_;I.neu=Math.max(I.neu||0,i+1)}}; // Farben ändern sich nur, wenn jemand dazukommt oder geht
  const TH=.42,SN=.42,fw=new V3(),up=new V3(),q0=square.at(0,34);
  const draw=(f,now,m_)=>{const F=f,w=f.wide,go=f.v>0,p=f.ph;let hip,tl,tr,sl,sr,al,ar,fl,fr;const legC=f.dress?f.skin:f.leg,shinC=f.dress||f.shorts?f.skin:f.leg;
   if(go){const A=.4*Math.min(1.15,f.v/1.2),leg=q=>{const t=-(.04+A*Math.sin(q)),k=.07+.95*Math.max(0,Math.cos(q+.35))**2;return[t,t+k]};[tl,sl]=leg(p);[tr,sr]=leg(p+PI);al=A*.85*Math.sin(p);ar=-al;fl=al-.32;fr=ar-.32}
@@ -3110,22 +3110,28 @@ const strollers=(()=>{const CAP=100,L=(pr,n=8)=>tint(new T.LatheGeometry(pr.map(
   hip=f.sit?.53:.075+Math.max(TH*Math.cos(tl)+SN*Math.cos(sl),TH*Math.cos(tr)+SN*Math.cos(sr));
   // wer den Fahrer kommen sieht, schaut hin, manche winken
   const dx=m_.x-f.x,dz=m_.z-f.z,di=Math.hypot(dx,dz);let hy=0;if(di<24){let r=Math.atan2(dx,dz)-f.a;r=Math.atan2(Math.sin(r),Math.cos(r));hy=Math.abs(r)<1.9?clamp(r,-1.05,1.05):0;if(f.wave&&hy&&!f.sit){ar=-2.75;fr=-2.95+Math.sin(now*9+p)*.4}}
-  f.hy=(f.hy||0)+(hy-(f.hy||0))*.08;f.ar=f.ar===undefined||!f.wave?ar:mix(f.ar,ar,.12);f.fr=f.fr===undefined||!f.wave?fr:mix(f.fr,fr,.12);
+  const k1=1-.92**(f.dt*60),k2=1-.88**(f.dt*60);f.hy=(f.hy||0)+(hy-(f.hy||0))*k1;f.ar=f.ar===undefined||!f.wave?ar:mix(f.ar,ar,k2);f.fr=f.fr===undefined||!f.wave?fr:mix(f.fr,fr,k2);
   const lean=go?.05:f.sit?-.05:0,sy=hip+.45*Math.cos(lean),sz=.45*Math.sin(lean),hd=hip+.55;
   set('torso',F,0,hip+.02,0,lean,f.top,F.a,w);if(f.dress&&!f.sit)set('skirt',F,0,hip+.02,0,0,f.top,F.a,w);
   set('head',F,0,hd,sz+.005,0,f.skin,F.a+f.hy);if(f.scarf)set('scarf',F,0,hip+.02,0,lean,f.scarf);if(f.style==='hat'||f.style==='beanie'){set('short',F,0,hd,sz+.005,0,f.hair,F.a+f.hy);set(f.style,F,0,hd,sz+.005,-.06,f.hatC,F.a+f.hy)}else set(f.style,F,0,hd,sz+.005,0,f.hair,F.a+f.hy);
   for(const[s,t,h,u,e]of[[-1,tl,sl,al,fl],[1,tr,sr,f.ar,f.fr]]){const x=s*.082*w,ky=hip-TH*Math.cos(t),kz=-TH*Math.sin(t);set('thigh',F,x,hip,0,t,f.dress&&f.sit?f.top:legC,F.a,w);set('shin',F,x,ky,kz,h,shinC);set('shoe',F,x,ky-SN*Math.cos(h)-.005,kz-SN*Math.sin(h),f.sit?0:go?(h-t>.5?h*.8:Math.min(.25,Math.max(-.3,h*.6))):0,f.shoe);
    const X=s*.176*w,ey=sy-.27*Math.cos(u),ez=sz-.27*Math.sin(u);set('upper',F,X,sy,sz,u,f.top);set('fore',F,X,ey,ez,e,f.long?f.top:f.skin);set('hand',F,X,ey-.225*Math.cos(e),ez-.225*Math.sin(e),e,f.skin)}};
  const turnTo=(a,b,k)=>{const q=Math.atan2(Math.sin(b-a),Math.cos(b-a));return a+clamp(q,-k,k)};
- return Object.assign((dt,e)=>{const near_=level>3?60:level>1?95:140,now=clock_.value,show=1-.5*nightNow-.45*Math.min(1,drops);let c=0;seenT.value.set(e.x,e.z,near_+10);for(const k in part)n[k]=0;
-  for(const g of groups)if(Math.hypot(e.x-g.x,e.z-g.z)<1100){C.getWorldDirection(fw);const me_=me.g.position;
-   for(const f of g.folk){let a;
-    if(f.w){const w=f.w;f.d+=f.dir*f.v*dt;if(f.d>w.b&&f.dir>0||f.d<w.a&&f.dir<0)f.dir*=-1;f.turn+=clamp(f.dir-f.turn,-dt*2,dt*2);const i=clamp(Math.round((f.d<0?f.d+w.r.LEN:f.d)/w.r.STEP),0,w.r.N-1),P0=w.r.P[i];if(Math.abs(P0.x-e.x)>near_+8||Math.abs(P0.z-e.z)>near_+8)continue;
+ /* Wer nah ist, bewegt sich in jedem Bild. Weiter weg genügen für Gehende 30, für Sitzende und Stehende 10 Haltungen je Sekunde: Jede kostet je Körperteil 64 Byte zur Grafikkarte, und das sah man nur in der Rechnung.
+    Plätze in den Puffern: erst die Ruhigen, dann die Gehenden, dann die Nahen. So wird nur das Ende neu hochgeladen. Wer wohin gehört, entscheidet sich zehnmal je Sekunde */
+ const LIST=[[],[],[]],AB=[{},{},{}],NAH_=16;let tR=1,tG=1,alt_=null;
+ return Object.assign((dt,e)=>{const near_=level>3?60:level>1?95:140,now=clock_.value,show=1-.5*nightNow-.45*Math.min(1,drops),me_=me.g.position;seenT.value.set(e.x,e.z,near_+10);
+  const geh=f=>{const dt=Math.min(.5,now-(f.u??now));f.u=now;let a;
+    if(f.w){const w=f.w;f.d+=f.dir*f.v*dt;if(f.d>w.b&&f.dir>0||f.d<w.a&&f.dir<0)f.dir*=-1;f.turn+=clamp(f.dir-f.turn,-dt*2,dt*2);const i=clamp(Math.round((f.d<0?f.d+w.r.LEN:f.d)/w.r.STEP),0,w.r.N-1),P0=w.r.P[i];if(Math.abs(P0.x-e.x)>near_+8||Math.abs(P0.z-e.z)>near_+8)return false;
      const p=off(w.r,f.d,w.s*(f.o)),t=on(w.r,()=>dirAt(f.d,up));f.x=p.x;f.y=p.y+.12;f.z=p.z;a=Math.atan2(t.x*f.dir,t.z*f.dir);f.a=f.a===undefined?a:turnTo(f.a,a,dt*3)}
     else if(f.orbit){f.d+=f.dir*f.v*dt/f.orbit;f.x=q0.x+Math.cos(f.d)*f.orbit;f.z=q0.z+Math.sin(f.d)*f.orbit;f.y=square.y+.1;f.a=Math.atan2(-Math.sin(f.d)*f.dir,Math.cos(f.d)*f.dir)}
-    if(f.v)f.ph+=dt*PI*f.v/(.68*f.k*Math.min(1.15,f.v/1.2));
-    const dx=f.x-e.x,dz=f.z-e.z,l=Math.hypot(dx,dz);if(f.ph0>show||l>near_||l>12&&dx*fw.x+dz*fw.z<-6||c>=CAP)continue;c++;draw(f,now,me_)}}
-  for(const k in part){const I=part[k];I.count=n[k];I.visible=n[k]>0;if(n[k]){I.instanceMatrix.needsUpdate=I.instanceColor.needsUpdate=true}}},{folk,groups,part,join})})();
+    if(f.v)f.ph+=dt*PI*f.v/(.68*f.k*Math.min(1.15,f.v/1.2));f.dt=dt;return true};
+  tR+=dt;tG+=dt;const alle=tR>.095||!alt_||alt_.distanceToSquared(e)>25,gang=alle?0:tG>.032?1:2;
+  if(alle){tR=tG=0;(alt_??=new V3()).copy(e);C.getWorldDirection(fw);let c=0;for(const l of LIST)l.length=0;for(const k in part)n[k]=0;
+   for(const g of groups)if(Math.hypot(e.x-g.x,e.z-g.z)<1100)for(const f of g.folk){if(!geh(f))continue;const dx=f.x-e.x,dz=f.z-e.z,l=Math.hypot(dx,dz);if(f.ph0>show||l>near_||l>12&&dx*fw.x+dz*fw.z<-6||c>=CAP)continue;c++;LIST[l<NAH_?2:f.v?1:0].push(f)}}
+  else{if(gang===1)tG=0;for(let s=gang;s<3;s++)for(const f of LIST[s])geh(f);for(const k in part)n[k]=AB[gang][k]}
+  for(let s=gang;s<3;s++){for(const k in part)AB[s][k]=n[k];for(const f of LIST[s])draw(f,now,me_)}
+  for(const k in part){const I=part[k];I.count=n[k];I.visible=n[k]>0;if(n[k]>AB[gang][k])teilweise(I.instanceMatrix,n[k],AB[gang][k]);if(I.neu){teilweise(I.instanceColor,I.neu);I.neu=0}}},{folk,groups,part,join})})();
 
 const turn=(a,b,k)=>{let q=(b-a+PI)%(2*PI);if(q<0)q+=2*PI;return a+clamp(q-PI,-k,k)};
 /* Möwen */
@@ -3380,8 +3386,8 @@ if(self.STELVIO)STELVIO.nachsaeen=()=>{if(!auge||!STELVIO.anteil(auge.x,auge.z))
 const world=(dt,e,d)=>{auge=e;const halt=wechsel?.vor(e,wT+dt>.5&&wT+dt>5,{startseite:lobby||garage,sonst:!!probe})||false;clock_.value+=dt;fallT.offset.y=-clock_.value*.55%1;fauna(dt,e);alley.step(dt);strollers(dt,e);haven?.tick(clock_.value,e);weather(dt,e);if(meer)tauchen(dt,e);if(!halt)stelvio?.tick(e,wT>5);sea.position.set(e.x,0,e.z);for(const r of rotors)r.r.rotation.z-=dt*r.s;drift();let sprung=false;if((wT+=dt)>.5&&!halt){const jump=sprung=wT>5;wT=0;tiles.still=jump;if(jump)wild_=2;wegVor(d);stream(e,jump);sortTrees(e);kontakte(e);showGrass(d,jump,e);showWiese(e,jump);herbst?.tick(e,jump);leistung.frist(jump?60:3);tiles.update(e);raeumeTafeln(e);for(const b of[...BOTS,...COME])if(b.r?.g.visible)leistung.leute(b.r.g,b.r.g.position.distanceTo(e));if(lobby&&!jump&&!jobs.length)raise(e);fold(e)}nearT.value.set(e.x,e.z,nearR);tiles.blend(dt);unter.pflege(e,sprung);tend(wild_>0?3:1,e);steigen(dt);wachsen(dt);if((baumT+=dt)>.1){baumT=0;sortTrees(e);unter.sammle(e)}toil(wechsel?.an?22:lobby||wild_>0?9:clamp((1000/cap-last_)*.35,1.5,4));if(wild_>0)wild_-=dt;verdeckung?.frame(e,d,ride.v,.6,sprung);if(sprung)sanft?.hart();sanft_=dt;if(wechsel){if(wechsel.an)wechsel.nach(()=>{wT=9});else if(lobby&&!jobs.length&&!grove)wechsel.nebenher()}};
 /* Was dazukommt, geht oder die Form wechselt, blendet weich, siehe weich.js. Ohne die Datei springt es wie früher */
 const sanft=self.weich?.({T,S,C,R,grain:GRAIN,tief(o,z,q){const m=q.material;z.side=m.shadowSide??[T.BackSide,T.FrontSide,T.DoubleSide][m.side];z.map=m.map;z.alphaTest=m.alphaTest;tiefUebersetzen(o)}});let sanft_=0;
-/* Ladeansicht nach einem Sprung an einen anderen Ort, siehe ortswechsel.js */
-const wechsel=self.ladebild?.reise&&self.ortswechsel?.({T,S,C,R,bild:ladebild,sanft,offen:()=>warten.length,fps:()=>cap,
+/* Ladeansicht nach einem Sprung an einen anderen Ort, siehe ortswechsel.js. LADEANSICHT=false schaltet sie für Tests ab, die die Zeit selbst vorgeben */
+const wechsel=self.LADEANSICHT!==false&&self.ladebild?.reise&&self.ortswechsel?.({T,S,C,R,bild:ladebild,sanft,offen:()=>warten.length,fps:()=>cap,
  bau:{sammle(){stream(auge,false);jobs.sort((a,b)=>!!b[2]-!!a[2]||a[0]-b[0])},rest:nah=>(grove?1:0)+jobs.reduce((n,q)=>n+(q[2]||q[0]<(nah?900:2200)?1:0),0)}});
 const zeichne=()=>{if(wechsel?.an&&!wechsel.malt)return;if(!sanft)return R.render(S,C);sanft.frame(sanft_);sanft.vor();try{R.render(S,C)}finally{sanft.nach()}};
 /* Damit die Fahrer nicht schweben, liegt unter jedem ein weicher Fleck, am dunkelsten unter den beiden Rädern. Mit Schattenkarte ist er zurückhaltend, auf der untersten Stufe ersetzt er sie */
