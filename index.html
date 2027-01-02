@@ -1546,15 +1546,30 @@ risen=(e,x,z,list=e.near)=>{const w=wild(x,z);rD=999;if(e.dry)return w; // Höhe
  if(list.length&&d<110){lean(list,x,z);const k=smooth(nD,40,65);y=mix(nY,y,k);d=mix(nD,d,k)}
  rD=d;y-=.3;const o=Math.max(POND.x0-x,x-POND.x1,POND.z0-z,z-POND.z1);return y+(w-y)*smooth(d,17,mix(clamp(Math.abs(w-y)*1.3,150,650),70,self.BERUEHMT?.nah(x,z)||0))-(o<9?4*smooth(-o,-9,0):0)}; // o: Abstand zum Hafenbecken
 const MC=NC+3; // ein Rand von einer Zelle für die Normalen
+/* Höhe im Raster A (W Punkte breit) auf den beiden Dreiecken, aus denen eine Zelle gezeichnet wird. rund: gemittelt wie in ground() */
+const flach_=(A,W,u,v)=>{const a=Math.min(u|0,W-2),b=Math.min(v|0,W-2),n=b*W+a,s=u-a,t=v-b;return s+t<=1?A[n]+(A[n+1]-A[n])*s+(A[n+W]-A[n])*t:A[n+W+1]+(A[n+W]-A[n+W+1])*(1-s)+(A[n+1]-A[n+W+1])*(1-t)},
+ rund_=(A,W,u,v)=>{const a=Math.min(u|0,W-2),b=Math.min(v|0,W-2),n=b*W+a;return mix(mix(A[n],A[n+1],u-a),mix(A[n+W],A[n+W+1],u-a),v-b)},FEIN_=4; // FEIN_: so viele feine Zellen je Kante einer groben
+/* Senkt den Boden unter den Asphalt: L enthält je Stelle u, v und die erlaubte Höhe. fest: Punkte, die bleiben müssen, wo: nur dort */
+const senke_=(A,W,L,F,fest,wo)=>{for(let k=0;k<4;k++){let n_=0;for(let i=0;i<L.length;i+=3){const U=L[i],V=L[i+1];if(wo&&!wo(U,V))continue;const u=U*F,v=V*F,d=Math.max(flach_(A,W,u,v),rund_(A,W,u,v))-L[i+2];if(d<=.001)continue;n_++;const n=Math.min(v|0,W-2)*W+Math.min(u|0,W-2);for(const q of[n,n+1,n+W,n+W+1])if(!fest?.[q])A[q]-=d}if(!n_)break}};
 /* Die Höhen eines Felds. ground() darf sie erst sehen, wenn alle fertig sind, deshalb kommen sie erst am Ende nach e.h */
 const detailG=function*(e){if(e.h)return;const h=new Float32Array(MC*MC);
  for(let b=0;b<MC;b+=9)for(let a=0;a<MC;a+=9){const cx=e.x0+(a+3)*9,cz=e.z0+(b+3)*9,near=e.near.filter(s=>Math.hypot(s.x-cx,s.z-cz)<140);
   for(let j=b;j<Math.min(MC,b+9);j++)for(let i=a;i<Math.min(MC,a+9);i++)h[j*MC+i]=rise(e,e.x0+(i-1)*9,e.z0+(j-1)*9,near);if(a%27===18)yield}
- for(let k=0;k<3;k++)for(const s of e.near)for(let i=s.i;i<s.i+4;i++){const p=s.r.P[i%s.r.N],R=s.r.right[i%s.r.N];if(!p)continue;for(const o of[-4,-2,2,4]){const u=(p.x+R.x*o-e.x0)/9+1,v=(p.z+R.z*o-e.z0)/9+1,a=u|0,b=v|0;if(u<0||v<0||a>=MC-1||b>=MC-1)continue;
-  const n=b*MC+a,d=mix(mix(h[n],h[n+1],u-a),mix(h[n+MC],h[n+MC+1],u-a),v-b)-p.y+.12;if(d>0){h[n]-=d;h[n+1]-=d;h[n+MC]-=d;h[n+MC+1]-=d}}}
+ // Wo die gezeichneten Dreiecke durch den Asphalt kämen oder ihn weit in der Luft ließen, bekommt die Zelle samt Nachbarn feinere Dreiecke (e.f). Sonst reicht es, den Boden etwas abzusenken
+ const M=MC-1,stellen=[],eng=new Uint8Array(M*M);let zahl=0;for(const s of e.near){const r=s.r,L=bogen_(r,s.i,r.closed?s.i+4:Math.min(s.i+4,r.N-1));for(let q=1;q<L.length;q++){const[i,t,p,n]=L[q-1],[,,P,R]=L[q],T_=Math.max(1,Math.ceil(Math.hypot(P.x-p.x,P.z-p.z)/2));
+  for(let c=0;c<T_;c++){const k=c/T_,X=mix(p.x,P.x,k),Z=mix(p.z,P.z,k),Y=mix(p.y,P.y,k),nx=mix(n.x,R.x,k),nz=mix(n.z,R.z,k);if(X<e.x0-16||Z<e.z0-16||X>e.x0+LOT+16||Z>e.z0+LOT+16)continue;
+   for(const o of[-4.8,-4,-2,0,2,4,4.8]){const x=X+nx*o,z=Z+nz*o,u=(x-e.x0)/9+1,v=(z-e.z0)/9+1;if(u<0||v<0||u>=M||v>=M)continue;let y=Y;if(s.J){const l=(i+t)*r.STEP,w=s.J.end?r.LEN-l:l;if(w<80)y=mix(surf(s.J,x,z),y,ease(w))}y-=.12;stellen.push(u,v,y);
+    const d=flach_(h,MC,u,v,1)-y;if(d>.25||d<-1.2&&rise(e,x,z)>y+d+.8){const n=(v|0)*M+(u|0);if(!eng[n]){eng[n]=1;zahl++}}}}}}
+ yield;if(zahl){const F=FEIN_,W=M*F+1,g=new Float32Array(W*W),fest=new Uint8Array(W*W),c=new Uint8Array(M*M);for(let b=0;b<M;b++)for(let a=0;a<M;a++)if(eng[b*M+a])for(let v=-1;v<2;v++)for(let u=-1;u<2;u++)if(a+u>=0&&a+u<M&&b+v>=0&&b+v<M)c[(b+v)*M+a+u]=1;
+  senke_(h,MC,stellen,1);const offen=(a,b)=>a>=0&&b>=0&&a<M&&b<M&&!c[b*M+a];let mal=0; // am Rand zur groben Zelle liegen die feinen Punkte auf deren Kante, sonst klafft dort ein Spalt
+  for(let b=0;b<M;b++)for(let a=0;a<M;a++){if(!c[b*M+a])continue;if(mal++%8===7)yield;const cx=e.x0+(a-.5)*9,cz=e.z0+(b-.5)*9,near=e.near.filter(s=>Math.hypot(s.x-cx,s.z-cz)<110);
+   for(let q=0;q<=F;q++)for(let p=0;p<=F;p++){const n=(b*F+q)*W+a*F+p;if(fest[n])continue;const li=p===0,re=p===F,ob=q===0,un=q===F;
+    if(li&&offen(a-1,b)||re&&offen(a+1,b)||ob&&offen(a,b-1)||un&&offen(a,b+1)||li&&ob&&offen(a-1,b-1)||re&&ob&&offen(a+1,b-1)||li&&un&&offen(a-1,b+1)||re&&un&&offen(a+1,b+1)){g[n]=flach_(h,MC,a+p/F,b+q/F,1);fest[n]=1}
+    else g[n]=rise(e,e.x0+(a+p/F-1)*9,e.z0+(b+q/F-1)*9,near)}}
+  senke_(g,W,stellen,F,fest,(u,v)=>c[(v|0)*M+(u|0)]);e.f={c,g,W}}else{senke_(h,MC,stellen,1);e.f=null}
  e.h=h},detail=e=>{const g=detailG(e);while(!g.next().done);};
 const lotAt=(x,z)=>lot(Math.floor(x/LOT),Math.floor(z/LOT));
-const ground=(x,z)=>{if(!draussen(x,z))return samp(H,x,z)+(self.HAFEN?.zurueck(samp,D,x,z)||0);const e=lotAt(x,z);if(!e.h)return rise(e,x,z);const u=(x-e.x0)/9+1,v=(z-e.z0)/9+1,a=u|0,b=v|0,n=b*MC+a,h=e.h;return mix(mix(h[n],h[n+1],u-a),mix(h[n+MC],h[n+MC+1],u-a),v-b)};
+const ground=(x,z)=>{if(!draussen(x,z))return samp(H,x,z)+(self.HAFEN?.zurueck(samp,D,x,z)||0);const e=lotAt(x,z);if(!e.h)return rise(e,x,z);const u=(x-e.x0)/9+1,v=(z-e.z0)/9+1,a=u|0,b=v|0,n=b*MC+a,h=e.h;if(e.f?.c[b*(MC-1)+a])return rund_(e.f.g,e.f.W,u*FEIN_,v*FEIN_);return mix(mix(h[n],h[n+1],u-a),mix(h[n+MC],h[n+MC+1],u-a),v-b)};
 const away=(x,z)=>{if(!draussen(x,z))return Math.abs(samp(D,x,z));const e=lotAt(x,z);if(e.dry)return 999;lean(e.near,x,z);const d=nD,u=clamp((x-e.x0)/45,0,10.999),v=clamp((z-e.z0)/45,0,10.999),a=u|0,b=v|0,n=b*12+a,A=e.D;rD=mix(mix(A[n],A[n+1],u-a),mix(A[n+12],A[n+13],u-a),v-b);return Math.min(d,Math.max(rD,60))}; // Abstand zur nächsten Straße, überall. rD wie in risen, ohne die Höhe zu rechnen
 /* right zeigt an jedem Punkt einer Straße quer zur Fahrtrichtung. Beim Start bleibt alles liegen, danach nur für die zuletzt benutzten Straßen */
 const quer_={alle:true,liste:[],an(o,rechne){let t=null;const weg=()=>t=null;Object.defineProperty(o,'right',{configurable:true,enumerable:true,get(){if(!t){t=rechne();quer_.liste.push(weg);if(!quer_.alle&&quer_.liste.length>32)quer_.liste.shift()()}return t}})},
@@ -1823,8 +1838,8 @@ vec3 bank(float y,float fw){float L=y+.24*sin(y*1.7+.5)+.11*sin(y*4.3),i=floor(L
  const c=new T.Color();
  /* Was der Boden von einer Landschaft wissen muss, einmal je Landschaft ausgerechnet: heller und dunkler Fels, Erde, Kies, Moos und die Zahlen aus natur.js */
  const M=new Float32Array(22),stoff=l=>{const{boden:b,fels:f}=l.natur,C=h=>new T.Color(h),x=(p,q)=>[p.r*q.r,p.g*q.g,p.b*q.b],A=h=>C(h).toArray(),m=A(b.moos);return[...x(l.r,C(f.hell)),...x(l.r,C(f.dunkel)),...A(b.erde),...A(b.kies),f.geroell,m[0],m[1],f.schicht,b.flecken,f.riss,clamp(f.band/32,0,1),f.neigung,m[2],.2*clamp(((l.dens??1)-.55)/.5,0,1)]};
- turfG=function*(n,cell,x0,z0,h,dim,skirt,tief){let top=-99,low=0;const W=n+1,V=W*W+4*W,pos=new Float32Array(V*3),nor=new Float32Array(V*3),col=new Float32Array(V*3),rkA=new Uint8Array(V*4),duA=new Uint8Array(V*4),erA=new Uint8Array(V*4),kiA=new Uint8Array(V*4),geA=new Uint8Array(V*4),stA=new Uint8Array(V*2);let stB=0;
-  const put=(k,i,j,drop)=>{const x=x0+i*cell,z=z0+j*cell,y=h(i,j),nx=h(i-1,j)-h(i+1,j),nz=h(i,j-1)-h(i,j+1),l=Math.hypot(nx,2*cell,nz);if(y>top)top=y;if(y<low)low=y;
+ turfG=function*(n,cell,x0,z0,h,dim,skirt,tief,fein){let top=-99,low=0;const W=n+1,enge=[];if(fein)for(let j=0;j<n;j++)for(let i=0;i<n;i++)if(fein.c[(j+1)*(MC-1)+i+1])enge.push([i,j]);const FP=FEIN_+1,V=W*W+4*W+enge.length*FP*FP,pos=new Float32Array(V*3),nor=new Float32Array(V*3),col=new Float32Array(V*3),rkA=new Uint8Array(V*4),duA=new Uint8Array(V*4),erA=new Uint8Array(V*4),kiA=new Uint8Array(V*4),geA=new Uint8Array(V*4),stA=new Uint8Array(V*2);let stB=0;
+  const put=(k,i,j,drop,h_=h,w_=1)=>{const x=x0+i*cell,z=z0+j*cell,y=h_(i,j),nx=(h_(i-w_,j)-h_(i+w_,j))/w_,nz=(h_(i,j-w_)-h_(i,j+w_))/w_,l=Math.hypot(nx,2*cell,nz);if(y>top)top=y;if(y<low)low=y;
    pos[k*3]=x;pos[k*3+1]=y-drop;pos[k*3+2]=z;nor[k*3]=nx/l;nor[k*3+1]=2*cell/l;nor[k*3+2]=nz/l;if(y<-3)return;
    meadow(x,z,y,c);M.fill(0);let a=0;for(const[q,w]of mixed){const l=q.stoff||=stoff(q);for(let e=0;e<22;e++)M[e]+=l[e]*w;if(q.lava)a+=w}
    for(const[q,w]of mixed)if(q.id==='b-stelvio'){stA[k*2]=Math.min(255,w*600);stA[k*2+1]=255*smooth(away(x,z),5.6,8.4);stB=1} // zweiter Wert: 0 am Straßenrand, für den Wandfuß
@@ -1836,7 +1851,12 @@ vec3 bank(float y,float fw){float L=y+.24*sin(y*1.7+.5)+.11*sin(y*4.3),i=floor(L
   for(let j=0;j<W;j++){if(j%6===5)yield;for(let i=0;i<W;i++)put(j*W+i,i,j,0)}
   if(top<-2&&!(tief&&low<-16.5))return null; // nur Meeresgrund. In der Unterwasserwelt ist auch der zu sehen
   for(let k=0;k<W;k++)edge(n,k).forEach((q,e)=>put(W*W+e*W+k,q%W,q/W|0,skirt));
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('normal',new T.BufferAttribute(nor,3));g.setAttribute('color',new T.BufferAttribute(col,3));for(const[k,A]of[['rk',rkA],['du',duA],['er',erA],['ki',kiA],['ge',geA]])g.setAttribute(k,new T.BufferAttribute(A,4,true));g.setIndex(n===50?LOD[2]:LOW);dicht(g);if(stB)g.setAttribute('st',new T.BufferAttribute(stA,2,true));
+  /* Enge Kehren: dieselben Zellen noch einmal mit feineren Dreiecken, dazu ein eigener Index. Er gilt auf jeder Entfernung, sonst käme der Boden in der Ferne wieder durch die Straße */
+  let eng=null;if(enge.length){const q=fein,hf=(i,j)=>{const u=clamp(i+1,0,MC-1.001),v=clamp(j+1,0,MC-1.001);return q.c[(v|0)*(MC-1)+(u|0)]?rund_(q.g,q.W,u*FEIN_,v*FEIN_):rund_(q.h,MC,u,v)},ix=[],weg=new Set(enge.map(([i,j])=>j*W+i)),voll=LOD[0].array;let k=W*W+4*W,mal=0;
+   for(let a=0;a<voll.length;a+=6)if(a>=n*n*6||!weg.has(voll[a]))for(let b=0;b<6;b++)ix.push(voll[a+b]);
+   for(const[i,j]of enge){if(mal++%12===11)yield;const k0=k;for(let b=0;b<FP;b++)for(let a=0;a<FP;a++){const m=k++;put(m,i+a/FEIN_,j+b/FEIN_,0,hf,.5);pos[m*3+1]=q.g[((j+1)*FEIN_+b)*q.W+(i+1)*FEIN_+a]}
+    for(let b=0;b<FEIN_;b++)for(let a=0;a<FEIN_;a++){const m=k0+b*FP+a;ix.push(m,m+FP,m+1,m+1,m+FP,m+FP+1)}}eng=new T.BufferAttribute(V>65535?new Uint32Array(ix):new Uint16Array(ix),1)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('normal',new T.BufferAttribute(nor,3));g.setAttribute('color',new T.BufferAttribute(col,3));for(const[k,A]of[['rk',rkA],['du',duA],['er',erA],['ki',kiA],['ge',geA]])g.setAttribute(k,new T.BufferAttribute(A,4,true));g.setIndex(eng||(n===50?LOD[2]:LOW));if(eng)g.userData.eng=true;dicht(g);if(stB)g.setAttribute('st',new T.BufferAttribute(stA,2,true));
   const t=new T.Mesh(g,m);t.receiveShadow=true;S.add(ruht(t));return t};
  turf=(...a)=>{const g=turfG(...a);for(;;){const q=g.next();if(q.done)return q.value}};
  for(let J=0;J<G;J+=B)for(let I=0;I<GX;I+=B){
@@ -1847,7 +1867,7 @@ vec3 bank(float y,float fw){float L=y+.24*sin(y*1.7+.5)+.11*sin(y*4.3),i=floor(L
  {const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(9),3));const w=new T.Mesh(g,slots[0].in);w.frustumCulled=false;w.receiveShadow=true;S.add(w)} // unsichtbar klein: So wird das Material beim Start übersetzt und nicht mitten in der Fahrt
  tiles.cross=(old,t,end)=>{const q=!tiles.still&&slots.find(q=>!q.on);if(!q)return end();q.on={old,t,end,k:0};q.a.value=1e-4;q.b.value=-1e-4;old.material=q.out;t.material=q.in;t.busy=old.visible=old.userData.weich=true};
  tiles.blend=dt=>{for(const q of slots)if(q.on){const o=q.on;o.k+=dt;q.a.value=o.k;q.b.value=-o.k;if(o.k>=1){o.old.material=o.t.material=m;o.t.busy=false;q.on=null;o.end()}}};
- tiles.level=(t,d)=>{const g=t.geometry,was=g.index,bis=n=>SICHT.boden[n]*(t.set&&LOD.indexOf(was)<=n?1.15:1),i=LOD[d<bis(0)?0:d<bis(1)?1:2];if(t.busy||t.set&&was===i)return;g.setIndex(i);if(!t.set||tiles.still||!t.visible)return void(t.set=true);
+ tiles.level=(t,d)=>{const g=t.geometry,was=g.index,bis=n=>SICHT.boden[n]*(t.set&&LOD.indexOf(was)<=n?1.15:1),i=g.userData.eng?was:LOD[d<bis(0)?0:d<bis(1)?1:2];if(t.busy||t.set&&was===i)return;g.setIndex(i);if(!t.set||tiles.still||!t.visible)return void(t.set=true);
   if(!t.ghost){const q=new T.BufferGeometry();Object.assign(q.attributes,g.attributes);q.boundingSphere=g.boundingSphere;t.ghost=new T.Mesh(q,m);g.userData.doppel=q;t.ghost.receiveShadow=true;S.add(ruht(t.ghost))}
   t.ghost.geometry.setIndex(was);tiles.cross(t.ghost,t,()=>{t.ghost.visible=false})};
  self.ressourcen.fest(...LOD,LOW);let runde=0; // nah: letzte Runde in Reichweite oder knapp davor, auf: war zu sehen. Danach richtet sich, was die Grafikkarte wieder verlässt, siehe ressourcen.js
@@ -3311,7 +3331,7 @@ const wooded=(x,z,y)=>{const g=baumgrenze(x,z,y);if(g<=0)return 0;let s=0;for(co
 const bare=t=>{if(t){S.remove(t);t.geometry.dispose();if(t.ghost){S.remove(t.ghost);t.ghost.geometry.dispose()}}return null};
 const rough=e=>{const h=new Float32Array(169);for(let b=0;b<13;b++)for(let a=0;a<13;a++)h[b*13+a]=rise(e,e.x0+(a-1)*45,e.z0+(b-1)*45);e.grob=h;e.far=turf(10,45,e.x0,e.z0,(i,j)=>h[(clamp(j,-1,11)+1)*13+clamp(i,-1,11)+1],(i,j,x,z,y)=>wooded(x,z,y),60,true);e.sea=!e.far;e.on=true};
 const depth=(e,on)=>{const d=nd.image.data,a=((e.i%10)+10)%10*50,b=((e.j%10)+10)%10*50;for(let j=0;j<50;j++)for(let i=0;i<50;i++)d[(b+j)*500+a+i]=on?clamp((e.h[(j+1)*MC+i+1]+16)*12,0,255):0;nd.needsUpdate=true};
-const refine=function*(e){yield*detailG(e);const h=e.h;yield;const t=yield*turfG(NC,9,e.x0,e.z0,(i,j)=>h[(j+1)*MC+i+1],(i,j,x,z,y)=>wooded(x,z,y),30,true);if(e.h!==h)return void bare(t);e.close=t;depth(e,true)}; // Ist das Feld inzwischen weit weg, wird es nicht mehr gebraucht
+const refine=function*(e){yield*detailG(e);const h=e.h;yield;const t=yield*turfG(NC,9,e.x0,e.z0,(i,j)=>h[(j+1)*MC+i+1],(i,j,x,z,y)=>wooded(x,z,y),30,true,e.f&&{...e.f,h});if(e.h!==h)return void bare(t);e.close=t;depth(e,true)}; // Ist das Feld inzwischen weit weg, wird es nicht mehr gebraucht
 /* Zusätzliche Felsen und Schutt eines Waldstücks: Liste von [Teile, Plätze, Schatten, Sichtweite, Kachel] für place. Eigener Zufall r */
 const geroell=function*(g,r){const x0=g.gi*GROVE,z0=g.gj*GROVE,innen=(x,z)=>draussen(x,z)||samp(fremd,x,z)>.5,L=yield*lagern(x0,z0,GROVE,[14,14,22,60,60][Fein.detail],r,innen,(plots.get(g.gi+','+g.gj)||[]).filter((_,i)=>i%[12,12,8,3,3][Fein.detail]===0));
  // Kiesel nur am Straßenrand, wo der Fahrer sie sieht
