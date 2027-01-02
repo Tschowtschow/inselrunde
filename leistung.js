@@ -11,7 +11,10 @@ const lager=n=>{try{return self[n]}catch{return null}},LANG=lager('localStorage'
 
 /* ================= Stufen ================= */
 const DETAIL=['Minimal','Niedrig','Mittel','Hoch','Sehr hoch'],WEITE=[['Sehr nah',900],['Nah',1500],['Mittel',2300],['Weit',3200],['Sehr weit',4300]],
- SCHARF=[['Sehr niedrig',.5],['Niedrig',.7],['Mittel',.85],['Hoch',1],['Sehr hoch',1.25],['Voll',2]],TAKT=[['30',30],['60',60],['90',90],['Bildschirm',240]]; // der Bildtakt ist immer ein ganzer Teil des Bildschirmtakts, siehe loop in index.html
+ SCHARF=[['Sehr niedrig',.5],['Niedrig',.7],['Mittel',.85],['Hoch',1],['Sehr hoch',1.25],['Voll',2]],TAKT=[['30',30],['60',60],['90',90],['Bildschirm',240],['120',120]],TAKTE=[0,1,2,4,3]; // gespeichert ist der Platz in der Liste, deshalb kommt Neues ans Ende. TAKTE: Reihenfolge in den Einstellungen
+/* Jedes wievielte Bild des Bildschirms wird gezeichnet? Der Bildtakt ist immer ein ganzer Teil des Bildschirmtakts, sonst ruckelt es. Bis 60 darf es etwas schneller sein als gewünscht (75 statt 37,5).
+   Darüber gilt, was im Verhältnis näher liegt: 120 sind auf 180 Hz also 90 und nicht 180, auf 144 Hz 144. 240 steht für alles, was der Bildschirm hergibt */
+const teiler=(hz,soll)=>{if(!hz)return 0;const n=Math.max(1,Math.floor(hz/soll+.2));return soll>60&&soll<240&&hz/n>soll*1.05&&hz/n/soll>soll/(hz/(n+1))?n+1:n};let hz=0;
 /* Die Leiter der Automatik von der sparsamsten zur schönsten Stufe: [Detailtiefe, Sichtweite, Auflösung]. Stufe 8 entspricht dem früheren „Ausgewogen“.
    In der Mitte steigt die Sichtweite zuletzt, denn dort fahren Laptops ohne eigene Grafikkarte */
 const LEITER=[[0,0,0],[0,0,1],[0,1,1],[1,1,1],[1,1,2],[1,2,2],[2,2,2],[2,3,3],[3,4,4],[4,4,4]],TOP=LEITER.length-1;
@@ -50,7 +53,7 @@ addEventListener('pagehide',ab);document.addEventListener('visibilitychange',()=
 /* ================= Gültige Werte ================= */
 const jetzt={detail:3,weite:4300,schaerfe:1,fps:60};let hoeren=()=>{};
 let vorgabe=null,testet=false; // Der Leistungstest gibt Stufen vor, ohne die eigene Auswahl zu ändern. Solange er läuft, regelt die Automatik nicht
-const rechne=()=>{if(vorgabe)return{detail:vorgabe[0],weite:WEITE[vorgabe[1]][1],schaerfe:Math.min(devicePixelRatio||1,SCHARF[vorgabe[2]][1]*(coarse?1.4:1)),fps:60};const s=LEITER[q??6],w=k=>wahl[k]==='auto'?s[['detail','weite','schaerfe'].indexOf(k)]:wahl[k],fein=coarse?1.4:1; // Handys haben sehr feine Bildschirme, dort wirkt dieselbe Auflösung sonst unscharf
+const rechne=()=>{if(vorgabe)return{detail:vorgabe[0],weite:WEITE[vorgabe[1]][1],schaerfe:Math.min(devicePixelRatio||1,SCHARF[vorgabe[2]][1]*(coarse?1.4:1)),fps:wahl.takt==='auto'?60:TAKT[wahl.takt][1]};const s=LEITER[q??6],w=k=>wahl[k]==='auto'?s[['detail','weite','schaerfe'].indexOf(k)]:wahl[k],fein=coarse?1.4:1; // Handys haben sehr feine Bildschirme, dort wirkt dieselbe Auflösung sonst unscharf
  return{detail:w('detail'),weite:WEITE[w('weite')][1],schaerfe:Math.min(devicePixelRatio||1,SCHARF[w('schaerfe')][1]*fein),fps:wahl.takt==='auto'?ruhig30?30:60:TAKT[wahl.takt][1]}};
 const setze=()=>{const n=rechne(),anders=Object.keys(n).some(k=>n[k]!==jetzt[k]);Object.assign(jetzt,n);if(anders){pause(2.5);hoeren(jetzt)}return anders};
 const stufe=n=>{q=clamp(n,0,TOP);merke();return setze()};
@@ -186,7 +189,7 @@ const zaehl=(dt,js)=>{fenster.push(dt*1000);jsF.push(js);zT+=dt;if(zT<1)return;c
 let info=()=>({});const zahl=(v,n=0)=>v.toFixed(n).replace('.',','),km=m=>zahl(m/1000,1)+' km';
 const male=()=>{if(!feld){feld=document.createElement('div');feld.id='perf';feld.setAttribute('aria-hidden','true');document.body.append(feld)}feld.hidden=!wahl.anzeige;const i=info();
  feld.textContent=`${zahl(letzte.fps)} Bilder/s, längstes ${zahl(letzte.schlecht)} ms\nRechnen ${zahl(letzte.js,1)} ms${gpu?', Zeichnen '+zahl(gpu,1)+' ms':''}\n${DETAIL[jetzt.detail]}, ${km(jetzt.weite)}, ${i.breite}×${i.hoehe}\n${zahl((i.dreiecke||0)/1000)} Tsd. Dreiecke, ${i.aufrufe} Aufrufe`};
-const zeile=()=>`Detailtiefe ${DETAIL[jetzt.detail]}, Sichtweite ${km(jetzt.weite)}, Auflösung ${zahl(jetzt.schaerfe*100)} %, bis ${jetzt.fps} Bilder/s`;
+const zeile=()=>`Detailtiefe ${DETAIL[jetzt.detail]}, Sichtweite ${km(jetzt.weite)}, Auflösung ${zahl(jetzt.schaerfe*100)} %, bis ${rate()} Bilder/s`;
 const kurz=()=>[geraet.karte||'Grafikkarte unbekannt',geraet.kerne&&geraet.kerne+' Kerne',geraet.speicher&&(geraet.speicher>=8?'8 GB oder mehr':geraet.speicher+' GB')+' Speicher'].filter(Boolean).join(', ');
 /* Ein Messabschnitt: sammelt die Bildabstände, bis er abgeholt wird */
 const beginn=()=>{messung={d:[],j:[],gpu:[]}},sammle=(dt,js)=>{if(!messung)return;messung.d.push(dt*1000);messung.j.push(js);if(gpu)messung.gpu.push(gpu)},
@@ -210,11 +213,14 @@ let startzeit=0;const startteile={}; // wie lange die Abschnitte des Starts geda
 
 /* ================= Einstellungen ================= */
 const NAMEN={detail:['Detailtiefe','Schatten, Gras, Formen und Boden',DETAIL],weite:['Sichtweite','Wie weit du die Landschaft siehst',WEITE.map(w=>w[0])],schaerfe:['Auflösung','Wirkt am stärksten, wenn es ruckelt',SCHARF.map(w=>w[0])],takt:['Bilder pro Sekunde','30 hält das Gerät kühl und leise',TAKT.map(w=>w[0])]};
-const einstellungen=({box,el,dialog})=>{const p=el('p',{}),jetzt_=el('p',{className:'fine'}),teile={},det=el('details',{},el('summary',{textContent:'Selbst einstellen'}));
- for(const[k,[titel,text,namen]]of Object.entries(NAMEN)){const id='gfx-'+k,g=el('div',{className:'opts gfx',role:'group'});g.setAttribute('aria-labelledby',id);det.append(el('p',{id},el('b',{textContent:titel}),el('small',{textContent:text})),g);
-  teile[k]=['auto',...namen.keys()].map(v=>{const b=el('button',{type:'button',textContent:v==='auto'?'Automatisch':namen[v],onclick(){api.waehle(k,v);zeige()}});g.append(b);return[v,b]})}
+/* So viele Bilder je Sekunde gibt es mit der jetzigen Wahl auf diesem Bildschirm */
+const rate=()=>hz?Math.round(hz/teiler(hz,jetzt.fps)):jetzt.fps;
+const einstellungen=({box,el,dialog})=>{let taktText;const p=el('p',{}),jetzt_=el('p',{className:'fine'}),teile={},det=el('details',{},el('summary',{textContent:'Selbst einstellen'}));
+ for(const[k,[titel,text,namen]]of Object.entries(NAMEN)){const id='gfx-'+k,g=el('div',{className:'opts gfx',role:'group'});g.setAttribute('aria-labelledby',id);const s=el('small',{textContent:text});if(k==='takt')taktText=s;det.append(el('p',{id},el('b',{textContent:titel}),s),g);
+  teile[k]=['auto',...k==='takt'?TAKTE:namen.keys()].map(v=>{const b=el('button',{type:'button',textContent:v==='auto'?'Automatisch':namen[v],onclick(){api.waehle(k,v);zeige()}});g.append(b);return[v,b]})}
  const an_=el('input',{type:'checkbox',id:'gfxPerf',checked:wahl.anzeige,onchange(){api.waehle('anzeige',an_.checked)}});
  const zeige=()=>{const selbst=Object.keys(NAMEN).filter(k=>wahl[k]!=='auto').map(k=>NAMEN[k][0]);p.textContent=selbst.length?'Selbst eingestellt: '+selbst.join(', ')+'. Der Rest passt sich an dein Gerät an.':'Die Grafik passt sich an dein Gerät an und regelt beim Fahren nach.';jetzt_.textContent=`Erkannt: ${kurz()}. Gerade: ${zeile()}.`;
+  if(hz)taktText.textContent=`${NAMEN.takt[1]}. Dein Bildschirm zeigt ${Math.round(hz)}, gezeichnet werden ${rate()}`;
   for(const k in teile)for(const[v,b]of teile[k])b.setAttribute('aria-pressed',wahl[k]===v)};
  const w=el('label',{className:'set'},el('span',{},el('b',{textContent:'Leistung anzeigen'}),el('small',{textContent:'Bilder pro Sekunde und Rechenzeit oben links'})),an_);
  box.replaceChildren(p,jetzt_,det,w);zeige();new MutationObserver(()=>dialog.open&&zeige()).observe(dialog,{attributes:true,attributeFilter:['open']})};
@@ -234,7 +240,7 @@ const buendeln=(g,los=[])=>{const arten=new Map();
   neu.setIndex(new T.BufferAttribute(ix,1));let mat=erst.material;if(bunt&&!(mat=FARBIG.get(k))){mat=erst.material.clone();mat.color.set(0xffffff);mat.vertexColors=true;FARBIG.set(k,mat)}
   const o=new T.Mesh(neu,mat);o.castShadow=erst.castShadow;o.receiveShadow=erst.receiveShadow;g.add(o)}return g};
 
-const api={ohne,schalter,buendeln,einmal,jetzt,wahl,geraet,fehler,get stufe(){return q},get sturz(){return sturz},get gpu(){return gpu},get letzte(){return letzte},DETAIL,WEITE,SCHARF,TAKT,vorab,an,schutz,notiere,bild,messen,ablesen,pause,stufen,ordne,leute,leuteVorab,frei,frist:ms=>{frist=performance.now()+ms},beginn,sammle,ende,get verluste(){return verlust},zeile,version:VERSION,kennung,rahmen,groesse:()=>info(),selbst:()=>Object.keys(NAMEN).some(k=>wahl[k]!=='auto'),get testet(){return testet},set testet(v){testet=v;mark();pause(4)},set vorgabe(v){vorgabe=v;setze()},kurz,hinweis,einstellungen,set startzeit(v){startzeit=v},teile:startteile,
+const api={teiler,get hz(){return hz},set hz(v){hz=v},ohne,schalter,buendeln,einmal,jetzt,wahl,geraet,fehler,get stufe(){return q},get sturz(){return sturz},get gpu(){return gpu},get letzte(){return letzte},DETAIL,WEITE,SCHARF,TAKT,vorab,an,schutz,notiere,bild,messen,ablesen,pause,stufen,ordne,leute,leuteVorab,frei,frist:ms=>{frist=performance.now()+ms},beginn,sammle,ende,get verluste(){return verlust},zeile,version:VERSION,kennung,rahmen,groesse:()=>info(),selbst:()=>Object.keys(NAMEN).some(k=>wahl[k]!=='auto'),get testet(){return testet},set testet(v){testet=v;mark();pause(4)},set vorgabe(v){vorgabe=v;setze()},kurz,hinweis,einstellungen,set startzeit(v){startzeit=v},teile:startteile,
  set neu(f){hoeren=f},set info(f){info=f},
  waehle(k,v){if(k==='anzeige'){wahl.anzeige=!!v;merke();v?male():feld&&(feld.hidden=true);return}if(!gut(k,v))return;wahl[k]=v;if(k==='takt'&&v==='auto')ruhig30=false;ruhigSeit=0;grenze=0;vor=null;deckel=TOP;sperre=0;sturzT=-1e9;letzt=null;heim=her=-1;merke();setze()}};return api
 })();

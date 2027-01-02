@@ -540,7 +540,7 @@ body:not(.lobby) #note{left:max(12px,env(safe-area-inset-left));transform:none;g
 <script src="sicht.js?v=20270104c"></script>
 <script src="weich.js?v=20280103a"></script>
 <script src="ortswechsel.js?v=20280103a"></script>
-<script src="leistung.js?v=20280103b"></script>
+<script src="leistung.js?v=20280103c"></script>
 <script src="ressourcen.js?v=20270201a"></script>
 <script src="leistungstest.js?v=20270120a"></script>
 <script src="beruehmt-daten.js?v=20270104c"></script>
@@ -3668,9 +3668,9 @@ const size=()=>{const w=innerWidth,h=innerHeight;R.setSize(w,h,false);C.aspect=w
 addEventListener('resize',size);detailTo();
 /* Bildtakt: Gezeichnet wird jedes n-te Bild des Bildschirms, mit festem n. Nach der Uhr ausgelassen kämen die Bilder bei 144 Hz abwechselnd nach 14 und 21 ms, das ruckelt trotz 60 Bildern je Sekunde.
    hz: so schnell ist der Bildschirm, aus den kürzesten Abständen der letzten zwei Sekunden. Bis das feststeht, gilt die Uhr */
-let hz=0,tVor=0,abst=[];const messeHz=t=>{const d=t-tVor;tVor=t;if(d>2&&d<60)abst.push(d);if(abst.length<120)return;abst.sort((a,b)=>a-b);const n=1000/abst[24];abst=[];if(!hz||Math.abs(n/hz-1)>.03)hz=n};
+let hz=0,tVor=0,abst=[];const messeHz=t=>{const d=t-tVor;tVor=t;if(d>2&&d<60)abst.push(d);if(abst.length<120)return;abst.sort((a,b)=>a-b);const n=1000/abst[24];abst=[];if(!hz||Math.abs(n/hz-1)>.03)leistung.hz=hz=n};
 let prev=0,due=0,sick=0,dark=false;const loop=t=>{if(!self.__hold)requestAnimationFrame(loop); // zuerst das nächste Bild bestellen: Ein Fehler darf die Schleife nicht beenden
- messeHz(t);if(dark)return;const soll=(paused||lobby)&&!drag&&!probe&&!jubel?30:Fein.fps,teiler=hz?Math.max(1,Math.floor(hz/soll+.2)):0; // schnelle Bildschirme lassen Bilder aus
+ messeHz(t);if(dark)return;const soll=(paused||lobby)&&!drag&&!probe&&!jubel?30:Fein.fps,teiler=leistung.teiler(hz,soll); // schnelle Bildschirme lassen Bilder aus
  if(teiler?Math.round((t-prev)*hz/1000)<teiler:t<due-2)return;cap=teiler?Math.min(soll,hz/teiler):Math.min(soll,60);due=Math.max(due,t-1000/cap)+1000/cap;
  const raw=(t-prev)/1000||0,dt=Math.min(.1,raw),a=performance.now();prev=t;leistung.ablesen();
  try{if(probe)film(dt);else tick(dt);if(garage){develop();laden.zeichne(me.g)}else leistung.messen(zeichne);sick=0}catch(e){leistung.notiere('Bild',e);if(!sick++)console.error(e);if(sick===30){setPause(true);keepRide();say('Da stimmt etwas nicht. Deine Fahrt ist gespeichert, bitte lade die Seite neu.',20000)}}
