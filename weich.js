@@ -69,6 +69,10 @@ const vor=()=>{for(const e of AN.values()){const o=e.o,war=o.visible,k=Math.max(
    if(da){e.da=true;q.visible=true}else{ruecke(n);q.visible=false}continue}
   if(teile(o,x=>male(x,k,e)))e.da=true;else{ruecke(n);if(e.ziel){o.visible=false;if(war)SICHTBAR.push([o])}}}}; // noch nicht übersetzt: Neues wartet, Altes bleibt stehen
 const nach=()=>{if(!AN.size)return;ruecke(0);if(doppel)for(const e of AN.values())if(e.geist)e.geist.visible=false;for(const o of SICHTBAR)if(Array.isArray(o))o[0].visible=true;else o.visible=false;SICHTBAR.length=0;gl.vertexAttrib1f(ORT,0)};
-return{frame,vor,nach,stand,hart(){anfang=true},ruhig:()=>!AN.size,
+ /* Alles, was im Umkreis später blenden könnte und noch keinen Zwilling hat, als Liste kleiner Aufgaben. Für die Ladeansicht und die Startseite, siehe ortswechsel.js */
+const vorrat=(weit=900)=>{const l=[],da=new Set();for(const o of S.children){if(!passt(o))continue;o.traverse(q=>{const m=q.material;if(!q.isMesh||!m||Array.isArray(m)||!m.visible)return;if(!o.geist)mitte(q);if(_c.distanceTo(C.position)-(q.geometry.boundingSphere?.radius||0)>weit)return;
+ for(const[z,s]of[[zwilling(m),false],...q.castShadow?[[tiefe(q,m),true]]:[]]){const k=z.zwillingVon.id+art(q)+s;if(z.arten.has(art(q))||da.has(k))continue;da.add(k);l.push(()=>{gebaut=0;bereit(q,z,s);if(z.arten.get(art(q)))unfertig.push(z.arten.get(art(q)))})}})}return l};
+let unfertig=[];const offen=()=>(unfertig=unfertig.filter(p=>!p.isReady())).length;
+return{frame,vor,nach,stand,vorrat,offen,hart(){anfang=true},ruhig:()=>!AN.size,
  /* Anteil 0 bis 1, wenn das Ding gerade blendet, sonst undefined. Für den Fahrbenchmark */
  blende:o=>AN.get(o)?.k}};

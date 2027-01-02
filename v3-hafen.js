@@ -514,7 +514,7 @@ const laden=async()=>{const[G,Gem]=await Promise.all([ASSETS.hole('hafen'),ASSET
 const laden2=async()=>{await ASSETS.spaeter();const G2=await ASSETS.hole('hafen2'),Gem=self.HAFEN_GEM;if(!G2||!await bilderDa(G2,Gem))return;if(await schrittweise(bau2(G2,G_,Gem),()=>{}))G2_=G2};
 const tick=e=>{if(!K||stand<0)return;
  if(stand===2){const w=Math.hypot(e.x+60,e.z-2055);if(w>4200&&!fern_){fern_=true;G_.frei();G2_?.frei();self.HAFEN_GEM?.frei();if(stand2!==1||G2_){lager_??=self.ressourcen?.lager(()=>stuecke.flatMap(q=>q.grob?[q.g,q.grob]:[q.g]));lager_?.ein()}}else if(w<3900&&fern_){fern_=false;const p=lager_?.aus();if(p)ASSETS.zaehle(p.then(()=>{letzt=null}))} // Texturen der Stadt aus dem Grafikspeicher, beim Zurückkommen lädt three.js sie wieder hoch
-  if(!stand2&&w<1200&&letzt){if(!seit){if(document.getElementById('sGo')?.disabled===false)seit=performance.now()}else if(performance.now()-seit>4000)ASSETS.welle()}} // erst wenn das Spiel bedienbar ist und die Stadt 4 s steht
+  if(!stand2&&w<1200&&letzt){if(!seit){if(document.getElementById('sGo')?.disabled===false)seit=performance.now()}else if(ASSETS.eile||performance.now()-seit>4000)ASSETS.welle()}} // erst wenn das Spiel bedienbar ist und die Stadt 4 s steht
  if(!stand){if(Math.hypot(e.x+60,e.z-2055)>1500||performance.now()<sperre)return;stand=1;ASSETS.zaehle(laden());return}
  if(stand<2)return;if(M_){const n=1-.85*Math.min(1,M_.lit.emissiveIntensity);M_.laub.emissiveIntensity=M_.laubV.emissiveIntensity=.17*n;M_.oliv.emissiveIntensity=.5*n;M_.ladenNacht.value=1-n;M_.borke.emissive.setScalar(.022*n)}
  const d=K.fein.detail;if(letzt&&letzt.d===d&&Math.hypot(e.x-letzt.x,e.z-letzt.z)<6)return;letzt={x:e.x,z:e.z,d};fuelle(e,[.55,.7,.85,1,1.15][d])};

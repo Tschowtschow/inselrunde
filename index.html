@@ -163,7 +163,8 @@ dialog .bar{margin-top:14px}dialog .bar button{background:#f3dfbd}dialog .bar .g
 .broad .bar button[aria-pressed=true]{background:var(--ink);color:#fff}
 #load{position:fixed;inset:0;background:#8fd0d6}
 /* Ladebildschirm, siehe ladebild.js. laedt: die Insel fehlt noch */
-#lade{position:fixed;inset:0;z-index:70;display:grid;place-content:center;justify-items:center;gap:clamp(28px,6dvh,56px);background:radial-gradient(circle at 50% 42%,#1d5160,#10303a 62%);color:var(--paper);transition:opacity .5s}#lade.weg{opacity:0;pointer-events:none}
+#lade{position:fixed;inset:0;z-index:70;display:grid;place-content:center;justify-items:center;gap:clamp(28px,6dvh,56px);background:radial-gradient(circle at 50% 42%,#1d5160,#10303a 62%);color:var(--paper);transition:opacity .5s}#lade.weg{opacity:0;pointer-events:none}#lade.reise{transition:none}#lade.reise.weg{transition:opacity .4s}
+#ladeB{width:min(70vw,360px);height:10px;border-radius:5px;background:#fff6e62e;overflow:hidden}#ladeB i{display:block;height:100%;border-radius:5px;background:#ff5a3c;transform-origin:0 0;transform:scaleX(0);transition:transform .25s}
 #ladeR{position:relative;width:min(78vw,440px,84dvh);aspect-ratio:400/236}#ladeR svg{position:absolute;display:block;fill:none;stroke-linecap:round;stroke-linejoin:round}#ladeR>svg:not([class]){inset:0;width:100%;height:100%}
 #ladeR .rund{width:34%;aspect-ratio:1;top:41.1%;will-change:transform;animation:ladeD 1.5s linear infinite}#ladeR .kurbel{width:18%;aspect-ratio:1;left:35.5%;top:57.63%;will-change:transform;animation:ladeD 3.6s linear infinite}
 #ladeT{position:relative;width:min(92vw,620px);height:1.4em;font-size:clamp(19px,2.4vw,25px);letter-spacing:.02em;text-align:center}#ladeT p{position:absolute;inset:0;margin:0;opacity:0;will-change:opacity,transform;animation:ladeS 31.2s infinite both}
@@ -391,7 +392,7 @@ body:not(.lobby) #note{left:max(12px,env(safe-area-inset-left));transform:none;g
 </main>
 <script src="accounts.js?v=20270104c"></script>
 <div id="lade" role="status" aria-label="Die Insel wird geladen"><div id="ladeR" aria-hidden="true"><svg class="rund" style="left:6.75%" viewBox="0 0 136 136"><path d="M68,68L125.0,68.0M68,68L120.7,89.8M68,68L108.3,108.3M68,68L89.8,120.7M68,68L68.0,125.0M68,68L46.2,120.7M68,68L27.7,108.3M68,68L15.3,89.8M68,68L11.0,68.0M68,68L15.3,46.2M68,68L27.7,27.7M68,68L46.2,15.3M68,68L68.0,11.0M68,68L89.8,15.3M68,68L108.3,27.7M68,68L120.7,46.2" stroke="#fff6e6" stroke-opacity=".3" stroke-width="1.2"/><circle cx="68" cy="68" r="62" stroke="#fff6e6" stroke-width="5"/><path d="M68,6A62,62 0 0 1 121.700,37" stroke="#ff5a3c" stroke-width="5"/><circle cx="68" cy="68" r="5" fill="#fff6e6"/></svg><svg class="rund" style="left:59.25%" viewBox="0 0 136 136"><path d="M68,68L125.0,68.0M68,68L120.7,89.8M68,68L108.3,108.3M68,68L89.8,120.7M68,68L68.0,125.0M68,68L46.2,120.7M68,68L27.7,108.3M68,68L15.3,89.8M68,68L11.0,68.0M68,68L15.3,46.2M68,68L27.7,27.7M68,68L46.2,15.3M68,68L68.0,11.0M68,68L89.8,15.3M68,68L108.3,27.7M68,68L120.7,46.2" stroke="#fff6e6" stroke-opacity=".3" stroke-width="1.2"/><circle cx="68" cy="68" r="62" stroke="#fff6e6" stroke-width="5"/><path d="M68,6A62,62 0 0 1 121.700,37" stroke="#ff5a3c" stroke-width="5"/><circle cx="68" cy="68" r="5" fill="#fff6e6"/></svg><svg viewBox="0 0 400 236"><path d="M20,233H380" stroke="#fff6e6" stroke-opacity=".25" stroke-width="2"/><path d="M95,157L179,151M95,173L179,185" stroke="#fff6e6" stroke-opacity=".55" stroke-width="2"/><circle cx="95" cy="165" r="8" stroke="#fff6e6" stroke-width="3"/><path d="M279,94C283,120 290,138 305,165" stroke="#fff6e6" stroke-width="6"/><path d="M95,165L179,168L157,82L95,165M179,168L278,92M159,88L272,76" stroke="#ff5a3c" stroke-width="7"/><path d="M271,70L279,97" stroke="#ff5a3c" stroke-width="9"/><path d="M157,82L151,58" stroke="#fff6e6" stroke-width="5"/><path d="M129,53Q138,57 152,55L178,54" stroke="#fff6e6" stroke-width="8"/><path d="M271,68L268,58L291,53" stroke="#fff6e6" stroke-width="6"/><path d="M291,53H305C325,53 330,84 303,88H294" stroke="#fff6e6" stroke-width="6"/><path d="M311,55L322,42M318,59Q325,70 318,82" stroke="#fff6e6" stroke-width="5"/></svg><svg class="kurbel" viewBox="0 0 72 72"><circle cx="36" cy="36" r="17" stroke="#fff6e6" stroke-width="4"/><path d="M36,36L36,6M36,36L36,66M28,6H44M28,66H44" stroke="#fff6e6" stroke-width="5"/><circle cx="36" cy="36" r="4" fill="#fff6e6"/></svg></div><div id="ladeT" aria-hidden="true"></div></div>
-<script src="ladebild.js?v=20270104c"></script>
+<script src="ladebild.js?v=20280103a"></script>
 <div id="hud">
   <div class="top">
     <div class="left"><div class="nums">
@@ -538,15 +539,16 @@ body:not(.lobby) #note{left:max(12px,env(safe-area-inset-left));transform:none;g
 <script src="three.min.js?v=0.160.0"></script>
 <script src="sicht.js?v=20270104c"></script>
 <script src="weich.js?v=20280103a"></script>
-<script src="leistung.js?v=20280102a"></script>
+<script src="ortswechsel.js?v=20280103a"></script>
+<script src="leistung.js?v=20280103a"></script>
 <script src="ressourcen.js?v=20270201a"></script>
 <script src="leistungstest.js?v=20270120a"></script>
 <script src="beruehmt-daten.js?v=20270104c"></script>
 <script src="beruehmt.js?v=20270112b"></script>
 <script src="v3.js?v=20271233"></script>
-<script src="v3-assets.js?v=20270130a"></script>
+<script src="v3-assets.js?v=20280103a"></script>
 <script src="v3-stelvio.js?v=20280102"></script>
-<script src="v3-hafen.js?v=20270201a"></script>
+<script src="v3-hafen.js?v=20280103a"></script>
 <script src="v3-herbst.js?v=20280102a"></script>
 <script src="welt.js?v=20270112b"></script>
 <script src="natur.js?v=20270116a"></script>
@@ -3332,16 +3334,20 @@ const raised=[],build=function*(q){const at=later.indexOf(q);if(at<0)return;late
   const gone=new Set(q.views),beasts=new Set(q.herd);for(const v of q.views){S.remove(v.o);v.o.isInstancedMesh?v.o.dispose():v.o.geometry.dispose()}for(const h of q.herd){S.remove(h.g);h.g.traverse(o=>o.skeleton?.dispose())} // sonst bleibt je Tier eine Knochentextur in der Grafikkarte
   let k=0;for(const v of views)if(!gone.has(v))views[k++]=v;views.length=k;k=0;for(const h of herd)if(!beasts.has(h))herd[k++]=h;herd.length=k;later.push({r:q.r,f:q.f,sofort:q.sofort,erst:q.erst})}};
 const naeher=function*(l,d){yield*refine(l);if(l.close){tiles.level(l.close,d);tiles.cross(l.far,l.close,()=>{if(l.far)l.far.visible=!l.close})}};
+/* Gebaut wird zuerst, woran der Fahrer als Nächstes vorbeikommt: Es zählt der kürzeste Abstand zum Auge und zu den Stellen, an denen er in 5, 10 und 20 Sekunden ist. In Kehren zählt damit auch, was in Luftlinie nebenan liegt.
+   Was entsteht und was weggeräumt wird, hängt weiter nur am Auge, sonst bräuchte es mehr Speicher */
+const WEGE=[new V3(),new V3(),new V3()],wegVor=d=>{const v=Math.max(7,probe?probe.v:ride.v);[5,10,20].forEach((t,i)=>at(d+Math.min(t*v,400),WEGE[i]))},
+ weg_=(d,x,z,len)=>{for(const p of WEGE)d=Math.min(d,Math.hypot(gapTo(p.x,x,len),gapTo(p.z,z,len)));return d};
 const stream=(e,jump)=>{jobs=[];snowNear(e);
  for(const l of fields.values()){if(!l.on)continue;const d=Math.hypot(gapTo(e.x,l.x0,LOT),gapTo(e.z,l.z0,LOT));if(d>WIDE+LOT){l.far=bare(l.far);l.on=false}
   if(l.h&&d>FINE+LOT){depth(l,false);l.close=bare(l.close);l.h=null;if(l.far){l.far.visible=true;l.far.userData.weich=false}}else if(l.close)tiles.level(l.close,d)}
  for(let j=Math.floor((e.z-WIDE)/LOT);j<=(e.z+WIDE)/LOT;j++)for(let i=Math.floor((e.x-WIDE)/LOT);i<=(e.x+WIDE)/LOT;i++){if(j>-7&&j<6&&i>-7&&i<12)continue; // hier liegt das feste Raster der Hauptinsel
   const d=Math.hypot(gapTo(e.x,i*LOT,LOT),gapTo(e.z,j*LOT,LOT));if(d>WIDE)continue;const l=lot(i,j);if(l.kaputt)continue;
-  if(!l.on)jobs.push([d*.3,()=>rough(l),1,l]);if(d<FINE&&!l.h)jobs.push([d,()=>{if(!l.sea&&!l.h)grove=naeher(l,d)},d<700,l])}
+  const w=weg_(d,i*LOT,j*LOT,LOT);if(!l.on)jobs.push([w*.3,()=>rough(l),1,l]);if(d<FINE&&!l.h)jobs.push([w,()=>{if(!l.sea&&!l.h)grove=naeher(l,d)},d<700,l])}
  for(const[k,g]of groves)if(Math.hypot(gapTo(e.x,g.gi*GROVE,GROVE),gapTo(e.z,g.gj*GROVE,GROVE))>BUSCH+500){uproot(g);groves.delete(k)}
- for(let j=Math.floor((e.z-BUSCH)/GROVE);j<=(e.z+BUSCH)/GROVE;j++)for(let i=Math.floor((e.x-BUSCH)/GROVE);i<=(e.x+BUSCH)/GROVE;i++){if(j>-4&&j<3&&i>-4&&i<6&&!welt9.has(i+','+j))continue;const k=i+','+j,d=Math.hypot(gapTo(e.x,i*GROVE,GROVE),gapTo(e.z,j*GROVE,GROVE));if(d<BUSCH&&!groves.has(k))jobs.push([d+400,()=>{grove=plantGrove(i,j)},d<500])}
+ for(let j=Math.floor((e.z-BUSCH)/GROVE);j<=(e.z+BUSCH)/GROVE;j++)for(let i=Math.floor((e.x-BUSCH)/GROVE);i<=(e.x+BUSCH)/GROVE;i++){if(j>-4&&j<3&&i>-4&&i<6&&!welt9.has(i+','+j))continue;const k=i+','+j,d=Math.hypot(gapTo(e.x,i*GROVE,GROVE),gapTo(e.z,j*GROVE,GROVE));if(d<BUSCH&&!groves.has(k))jobs.push([weg_(d,i*GROVE,j*GROVE,GROVE)+400,()=>{grove=plantGrove(i,j)},d<500])}
  for(const c of[haven,mainstadt])if(c&&!c.begun){const d=Math.hypot(c.x-e.x,c.z-e.z)-300,r=c===mainstadt?3600:2300;if(d<r)jobs.push([d+200,()=>{grove=c.build()},d<500])}
- for(const q of later){const d=within(q.r,e,NIGH);if(d<(q.erst||NIGH))jobs.push([q.erst?d+300:d-1000,()=>{grove=build(q)},d<q.sofort])}
+ for(const q of later){const d=within(q.r,e,NIGH);if(d<(q.erst||NIGH)){const w=Math.min(d,within(q.r,WEGE[1],NIGH));jobs.push([q.erst?w+300:w-1000,()=>{grove=build(q)},d<q.sofort])}}
  jobs.sort((a,b)=>a[0]-b[0]);if(jump){const now=jobs.filter(q=>q[2]);jobs=jobs.filter(q=>!q[2]);const t=performance.now();while(grove||now.length)step(now);sofort_+=performance.now()-t}};
 let was=null; // das Feld, an dem gerade gebaut wird: scheitert es, wird es nicht wieder versucht
 const step=list=>{try{if(!grove){const j=list.shift();was=j[3];j[1]()}else if(grove.next().done)grove=null}catch(e){grove=null;if(was)was.kaputt=true;leistung.notiere('Bau',e);console.error('Bau:',e)}}; // ein Fehler verwirft nur diesen Bau, das Bild wird weiter gezeichnet
@@ -3371,10 +3377,13 @@ let baumT=0; // Die Bäume um den Fahrer werden öfter sortiert als der Rest, da
 let wild_=0; // so viele Sekunden lang darf nach einem Sprung mehr nachgebaut werden
 /* Ist die Stelvio-Welt erst jetzt geladen und der Fahrer schon darin: Wiese neu säen, sonst stehen dort die alten Halme */
 if(self.STELVIO)STELVIO.nachsaeen=()=>{if(!auge||!STELVIO.anteil(auge.x,auge.z))return;for(const c of chunks)c.k=undefined;for(const q of wiesen)q.i=undefined;sow=maht=null;wT=9};
-const world=(dt,e,d)=>{auge=e;clock_.value+=dt;fallT.offset.y=-clock_.value*.55%1;fauna(dt,e);alley.step(dt);strollers(dt,e);haven?.tick(clock_.value,e);weather(dt,e);if(meer)tauchen(dt,e);stelvio?.tick(e,wT>5);sea.position.set(e.x,0,e.z);for(const r of rotors)r.r.rotation.z-=dt*r.s;drift();let sprung=false;if((wT+=dt)>.5){const jump=sprung=wT>5;wT=0;tiles.still=jump;if(jump)wild_=2;stream(e,jump);sortTrees(e);kontakte(e);showGrass(d,jump,e);showWiese(e,jump);herbst?.tick(e,jump);leistung.frist(jump?60:3);tiles.update(e);raeumeTafeln(e);for(const b of[...BOTS,...COME])if(b.r?.g.visible)leistung.leute(b.r.g,b.r.g.position.distanceTo(e));if(lobby&&!jump&&!jobs.length)raise(e);fold(e)}nearT.value.set(e.x,e.z,nearR);tiles.blend(dt);unter.pflege(e,sprung);tend(wild_>0?3:1,e);steigen(dt);wachsen(dt);if((baumT+=dt)>.1){baumT=0;sortTrees(e);unter.sammle(e)}toil(lobby||wild_>0?9:clamp((1000/cap-last_)*.35,1.5,4));if(wild_>0)wild_-=dt;verdeckung?.frame(e,d,ride.v,.6,sprung);if(sprung)sanft?.hart();sanft_=dt};
+const world=(dt,e,d)=>{auge=e;const halt=wechsel?.vor(e,wT+dt>.5&&wT+dt>5,{startseite:lobby||garage,sonst:!!probe})||false;clock_.value+=dt;fallT.offset.y=-clock_.value*.55%1;fauna(dt,e);alley.step(dt);strollers(dt,e);haven?.tick(clock_.value,e);weather(dt,e);if(meer)tauchen(dt,e);if(!halt)stelvio?.tick(e,wT>5);sea.position.set(e.x,0,e.z);for(const r of rotors)r.r.rotation.z-=dt*r.s;drift();let sprung=false;if((wT+=dt)>.5&&!halt){const jump=sprung=wT>5;wT=0;tiles.still=jump;if(jump)wild_=2;wegVor(d);stream(e,jump);sortTrees(e);kontakte(e);showGrass(d,jump,e);showWiese(e,jump);herbst?.tick(e,jump);leistung.frist(jump?60:3);tiles.update(e);raeumeTafeln(e);for(const b of[...BOTS,...COME])if(b.r?.g.visible)leistung.leute(b.r.g,b.r.g.position.distanceTo(e));if(lobby&&!jump&&!jobs.length)raise(e);fold(e)}nearT.value.set(e.x,e.z,nearR);tiles.blend(dt);unter.pflege(e,sprung);tend(wild_>0?3:1,e);steigen(dt);wachsen(dt);if((baumT+=dt)>.1){baumT=0;sortTrees(e);unter.sammle(e)}toil(wechsel?.an?22:lobby||wild_>0?9:clamp((1000/cap-last_)*.35,1.5,4));if(wild_>0)wild_-=dt;verdeckung?.frame(e,d,ride.v,.6,sprung);if(sprung)sanft?.hart();sanft_=dt;if(wechsel){if(wechsel.an)wechsel.nach(()=>{wT=9});else if(lobby&&!jobs.length&&!grove)wechsel.nebenher()}};
 /* Was dazukommt, geht oder die Form wechselt, blendet weich, siehe weich.js. Ohne die Datei springt es wie früher */
 const sanft=self.weich?.({T,S,C,R,grain:GRAIN,tief(o,z,q){const m=q.material;z.side=m.shadowSide??[T.BackSide,T.FrontSide,T.DoubleSide][m.side];z.map=m.map;z.alphaTest=m.alphaTest;tiefUebersetzen(o)}});let sanft_=0;
-const zeichne=()=>{if(!sanft)return R.render(S,C);sanft.frame(sanft_);sanft.vor();try{R.render(S,C)}finally{sanft.nach()}};
+/* Ladeansicht nach einem Sprung an einen anderen Ort, siehe ortswechsel.js */
+const wechsel=self.ladebild?.reise&&self.ortswechsel?.({T,S,C,R,bild:ladebild,sanft,offen:()=>warten.length,fps:()=>cap,
+ bau:{sammle(){stream(auge,false);jobs.sort((a,b)=>!!b[2]-!!a[2]||a[0]-b[0])},rest:nah=>(grove?1:0)+jobs.reduce((n,q)=>n+(q[2]||q[0]<(nah?900:2200)?1:0),0)}});
+const zeichne=()=>{if(wechsel?.an&&!wechsel.malt)return;if(!sanft)return R.render(S,C);sanft.frame(sanft_);sanft.vor();try{R.render(S,C)}finally{sanft.nach()}};
 /* Damit die Fahrer nicht schweben, liegt unter jedem ein weicher Fleck, am dunkelsten unter den beiden Rädern. Mit Schattenkarte ist er zurückhaltend, auf der untersten Stufe ersetzt er sie */
 const flecken=new T.InstancedMesh(new T.PlaneGeometry(1.1,2.3).rotateX(-PI/2).translate(0,.035,0),new T.MeshBasicMaterial({map:tex(paint(64,64,(g,w)=>{const q=g.createRadialGradient(32,32,2,32,32,31);q.addColorStop(0,'rgba(0,0,0,.62)');q.addColorStop(.5,'rgba(0,0,0,.3)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(0,0,w,w);for(const y of[18,46]){g.save();g.translate(32,y);g.scale(.75,1);const e=g.createRadialGradient(0,0,0,0,0,11);e.addColorStop(0,'rgba(0,0,0,.6)');e.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=e;g.fillRect(-16,-16,32,32);g.restore()}})),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-20}),110);
 flecken.frustumCulled=false;flecken.visible=false;S.add(ruht(flecken));
@@ -3549,7 +3558,7 @@ const tick=dt=>{
   tailor(dt);tester?.tick();mannschaft?.bau(lobby||paused);profis?.bau(lobby||paused);
   if(!paused&&friends?.hold){ride.v=0;if(!los)steh(dt,0);ichTritt(dt,0,0,0)} // an der Startlinie, siehe treffen.js
   else if(ruht&&(lobby?amRand:!paused)){ // am Straßenrand: Nur die anderen fahren
-    if(los){los.t=Math.min(los.t+dt,AUFSTIEG.bereit);los.k=still?0:Math.min(.16,los.k+dt*.08);
+    if(los){los.t=wechsel?.an?0:Math.min(los.t+dt,AUFSTIEG.bereit);los.k=still?0:Math.min(.16,los.k+dt*.08);
       if(los.t>=AUFSTIEG.bereit){if(w>0||hold||work&&!live.trainer){los.rollt=true;los.ab=ride.d;ride.anlauf=true;if(pack?.aktiv)pack.anschliessen()}
         else if((los.warte+=dt)>1.5&&los.warte-dt<=1.5)say(live.trainer?'Tritt in die Pedale, dann geht es los.':'Stell unten die Watt ein, dann geht es los.',6000)}}
     verkehr(dt,lobby);for(const b of BOTS)if(seen(b))botTritt(b,dt);
@@ -3650,9 +3659,9 @@ let prev=0,due=0,sick=0,dark=false;const loop=t=>{if(!self.__hold)requestAnimati
  if(teiler?Math.round((t-prev)*hz/1000)<teiler:t<due-2)return;cap=teiler?Math.min(soll,hz/teiler):Math.min(soll,60);due=Math.max(due,t-1000/cap)+1000/cap;
  const raw=(t-prev)/1000||0,dt=Math.min(.1,raw),a=performance.now();prev=t;leistung.ablesen();
  try{if(probe)film(dt);else tick(dt);if(garage){develop();laden.zeichne(me.g)}else leistung.messen(zeichne);sick=0}catch(e){leistung.notiere('Bild',e);if(!sick++)console.error(e);if(sick===30){setPause(true);keepRide();say('Da stimmt etwas nicht. Deine Fahrt ist gespeichert, bitte lade die Seite neu.',20000)}}
- const js=performance.now()-a;last_+=(js-bau_-last_)*.1;bau_=0;leistung.sammle(raw,js);if(!garage)leistung.bild(raw,js,cap,!paused&&!lobby)};
+ const js=performance.now()-a;last_+=(js-bau_-last_)*.1;bau_=0;leistung.sammle(raw,js);if(!garage)leistung.bild(raw,js,cap,!paused&&!lobby&&!wechsel?.an)};
 /* Handys nehmen einer App im Hintergrund manchmal die Grafikkarte weg. Die Fahrt hält dann an, und was nur auf der Karte lag, wird neu gemalt */
-leistung.schutz(R,{verloren(){self.ressourcen.verloren();dark=true;setPause(true);keepRide();say('Das Gerät hat die Grafik kurz abgeschaltet. Einen Moment …',12000)},
+leistung.schutz(R,{verloren(){self.ressourcen.verloren();dark=true;wechsel?.ende();setPause(true);keepRide();say('Das Gerät hat die Grafik kurz abgeschaltet. Einen Moment …',12000)},
  neu:[()=>{sun.shadow.map?.dispose();sun.shadow.map=null},portray,()=>paintSky(true),()=>laden?.neu(),()=>pics.clear()],vor:()=>self.ressourcen.holen(),zurueck(){self.ressourcen.zurueck();dark=false;prev=due=0;if(!lobby){say('Die Grafik ist wieder da. Weiter geht es im Pausenmenü.',6000);if(!probe&&!document.querySelector('dialog[open]'))openMenu()}},
  fort(){say('Die Grafik kommt nicht zurück. Deine Fahrt ist gespeichert, bitte lade die Seite neu.',60000)}});
 leistung.info=()=>({breite:R.domElement.width,hoehe:R.domElement.height,dreiecke:R.info.render.triangles,aufrufe:R.info.render.calls});
@@ -3720,7 +3729,7 @@ eggs=self.eastereggs?.({T,S,C,renderer:R,cfg,ride,live,sound,say,at,dirAt,slope,
  found:(id,o)=>album?.found(id,o),summit:on(ring,()=>at(TOP)),busyAt:atJoint,busy:d=>atJoint(at(d,new V3()),45),cafes:typeof CAFES==='undefined'?null:CAFES,
  get me(){return me},get way(){return way},get paused(){return paused},get lobby(){return lobby},get garage(){return garage},get night(){return timeNow==='nacht'?1:0},
  nextBorder,places:PLACES,get duel(){return duel}});
-self.__sim={malen:(b,w,j0,j1,g)=>toneRows(b,g,w,Math.round(w*(b.z1-b.z0)/(b.x1-b.x0)),j0,j1),get berge(){return berge},get wertung(){return wertung},get jagd(){return jagd},get spirit(){return spirit},get events(){return events},get powerups(){return powerups},airNow:()=>[forced,airId(),airNow],PLACES,LANDS,route,get album(){return album},get insel(){return insel},get gast(){return gast},get ziele(){return ziele},gulls,COME,alley,strollers,haven,mainstadt,paved,built,world,lots,beast,landAt,snowy,forests,away,lotOf:lotAt,detail,fill(){stream(eye,true);toil(1e6)},get jobs(){return jobs.length+!!grove+later.length},borders,nextBorder,challenge,wins,get duel(){return duel},answer:y=>answer(y),crowd,get eggs(){return eggs},EMOTES,readKeys,gather,reroute,form,faster,brakes,setBrake:v=>braking(v),seen,cfg,sound,inGear,setPedal(v){pedal=v},ride,isle,roads,joints,TOURS,samp,D,BOTS,sanft,get LEN(){return LEN},TOP,tick,gradeAt,readBike,live,ground,get P(){return P},get me(){return me},get my(){return my},push,herd,pods,C,R,S,drawCourse,shot(){first=true;hudT=1;wT=9;tick(.016);if(garage)develop();R.render(S,C)},snaps(n){for(let i=0;i<n;i++)develop()},setCam(c){cam=c}};
+self.__sim={get wechsel(){return wechsel},malen:(b,w,j0,j1,g)=>toneRows(b,g,w,Math.round(w*(b.z1-b.z0)/(b.x1-b.x0)),j0,j1),get berge(){return berge},get wertung(){return wertung},get jagd(){return jagd},get spirit(){return spirit},get events(){return events},get powerups(){return powerups},airNow:()=>[forced,airId(),airNow],PLACES,LANDS,route,get album(){return album},get insel(){return insel},get gast(){return gast},get ziele(){return ziele},gulls,COME,alley,strollers,haven,mainstadt,paved,built,world,lots,beast,landAt,snowy,forests,away,lotOf:lotAt,detail,fill(){stream(eye,true);toil(1e6)},get jobs(){return jobs.length+!!grove+later.length},borders,nextBorder,challenge,wins,get duel(){return duel},answer:y=>answer(y),crowd,get eggs(){return eggs},EMOTES,readKeys,gather,reroute,form,faster,brakes,setBrake:v=>braking(v),seen,cfg,sound,inGear,setPedal(v){pedal=v},ride,isle,roads,joints,TOURS,samp,D,BOTS,sanft,get LEN(){return LEN},TOP,tick,gradeAt,readBike,live,ground,get P(){return P},get me(){return me},get my(){return my},push,herd,pods,C,R,S,drawCourse,shot(){first=true;hudT=1;wT=9;tick(.016);if(garage)develop();R.render(S,C)},snaps(n){for(let i=0;i<n;i++)develop()},setCam(c){cam=c}};
 /* Karriere mit Rivalen liegt in karriere.js. Fehlt die Datei, läuft alles andere normal */
 career=self.karriere?.({powerups:()=>powerups,guests:()=>friends?.guests()||[],plain:b=>friends?.plain(b),cfg,save,ride,live,say,sound,konto,slope,high,push,rider,add:g=>S.add(g),BOTS,seen,el:(...a)=>el(...a),ui:()=>charts,dec,coin,clock,emote:n=>emote(n),work:()=>work,
  quiet:()=>quiet(),held:b=>held(b),voll:()=>!!pack?.nah||!!friends?.busy,calm:()=>quiet()&&!work&&!lobby&&!self.turnOpen&&ride.t-askedAt>90&&!document.querySelector('dialog[open]'), // passt gerade eine Herausforderung?
