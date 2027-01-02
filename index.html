@@ -1286,6 +1286,12 @@ const _a=new V3(),_b=new V3();
 const gradeAt=d=>{at(d-12,_a);at(d+12,_b);return (_b.y-_a.y)/(Math.hypot(_b.x-_a.x,_b.z-_a.z)||1)*100};
 const slope=d=>course?course.grade(d):gradeAt(d), high=d=>course?course.y(d):at(d,_a).y, lap=()=>course?course.len:LEN; // Runde oder GPX-Strecke
 const dirAt=(d,o)=>{at(d-4,_a);at(d+4,_b);return o.subVectors(_b,_a).normalize()};
+/* Die sichtbare Fahrlinie. Die Strecke ist ein Vieleck mit einer Ecke alle 4 bis 5 m, in engen Kehren bis 51 Grad. Wer auf ihr fährt, fährt hakelig. bahn(d) läuft durch dieselben Punkte auf derselben Kurve, nach der auch der Asphalt gebaut ist (bogen_), und rundet den Rest über 1,5 m ab.
+   Nur zum Zeichnen: Fahrer, Mitfahrer, Freunde, Kamera, Linien auf der Straße. d sind die alten Streckenmeter, die Höhe kommt unverändert aus at(). Länge, Steigung, Abschnitte, Wertungen und Bestzeiten rechnen weiter mit at() und dirAt() */
+const _h=[0,0],bogenAt=d=>{const f=closed?((d/STEP)%N+N)%N:clamp((d+(way.off||0))/STEP,0,N-1.001),i=f|0,s=f-i,q=closed?k=>P[(k+N)%N]:k=>P[k<0?0:k>N-1?N-1:k],A=q(i-1),p=q(i),B=q(i+1),D=q(i+2),s2=s*s,s3=s2*s,h1=2*s3-3*s2+1,h2=(s3-2*s2+s)/2,h3=3*s2-2*s3,h4=(s3-s2)/2;
+ _h[0]=h1*p.x+h2*(B.x-A.x)+h3*B.x+h4*(D.x-p.x);_h[1]=h1*p.z+h2*(B.z-A.z)+h3*B.z+h4*(D.z-p.z);return _h};
+const bahn=(d,o=new V3())=>{at(d,o);let h=bogenAt(d),x=h[0]*.5,z=h[1]*.5;for(const e of[-1.5,1.5]){h=bogenAt(d+e);x+=h[0]*.25;z+=h[1]*.25}o.x=x;o.z=z;return o},
+ bahnDir=(d,o)=>{const a=at(d-4,_a).y,b=at(d+4,_b).y,g=(b-a)/(Math.hypot(_b.x-_a.x,_b.z-_a.z)||1);bahn(d-2.5,_a);bahn(d+2.5,_b);o.subVectors(_b,_a);o.y=g*Math.hypot(o.x,o.z);return o.normalize()};
 
 /* ================= Licht, Himmel, Renderer ================= */
 /* Was gezeichnet wird und wie fein, entscheidet leistung.js. Fein.detail geht von 0 (Minimal) bis 4 (Sehr hoch) */
@@ -1318,7 +1324,8 @@ Object.assign(sun.shadow.camera,{near:1,far:300});sun.shadow.bias=-.0004;
 const SICHT={schatten:[[42,32,74],[34,24,56],[26,16,40]],gras:[[70,225],[22,105],[60,160],[110,250]],tiere:[230,195],boden:[650,1500]};
 /* Nichts soll beim Fahren plötzlich erscheinen. Dafür zwei Eingriffe in die Bausteine von three.js:
    Schatten laufen in der Ferne und am Rand der Schattenkarte weich aus. shadow.radius wird von PCFSoft nicht gebraucht und trägt hier die Reichweite in Metern.
-   Instanzen mit dem Attribut weit wachsen kurz vor dieser Entfernung aus dem Boden. Werte bis 2 heißen: kein Attribut gesetzt */
+   Instanzen mit dem Attribut weit wachsen kurz vor dieser Entfernung aus dem Boden. Werte bis 2 heißen: kein Attribut gesetzt.
+   Negative Werte sind für Leitplanken: Sie werden zum Ende der Sichtweite nur dünner, bis von der Linie nichts mehr übrig ist. Kantenglättung macht daraus ein ganz sanftes Verblassen */
 {const Q=T.ShaderChunk,swap=(k,a,b)=>{if(!Q[k].includes(a))console.warn('three.js hat sich geändert: '+k);Q[k]=Q[k].replace(a,b)};
  swap('shadowmap_pars_fragment','bool frustumTest = inFrustum && shadowCoord.z <= 1.0;',`vec2 rand_=min(shadowCoord.xy,1.-shadowCoord.xy);
   float fern=smoothstep(0.,.07,min(rand_.x,rand_.y))*(1.-smoothstep(shadowRadius*.55,shadowRadius,1./gl_FragCoord.w));
@@ -1353,7 +1360,8 @@ const SICHT={schatten:[[42,32,74],[34,24,56],[26,16,40]],gras:[[70,225],[22,105]
  vColor.xyz=mix(vColor.xyz,instanceColor*.84,smoothstep(20.,150.,da));
  #endif
  #else
- if(weit>2.)transformed*=1.-smoothstep(weit*.85-12.,weit-12.,da);
+ if(weit<-2.){float f=1.-smoothstep(-weit*.5,-weit-12.,da);transformed.y=mix(.58,transformed.y,f);transformed.z*=f;}
+ else if(weit>2.)transformed*=1.-smoothstep(weit*.74-9.,weit-12.,da);
  #endif
  }
  #endif
@@ -1734,7 +1742,10 @@ const views=[],tiles=[]; // views: Dinge, die ab einer Entfernung verschwinden
 const feinU={value:1}; // unter .5 rechnet der Boden mit weniger Texturen, unter .9 spart er am Fels
 let sicht=4300,eng=1e-3; // sicht: ab hier verdeckt der Nebel alles. eng: Meter je Meter Abstand, die auf dem Bildschirm kaum zu sehen sind, danach richtet sich die Einfachheit ferner Formen
 let auge=null; // die Kamera, sobald gezeichnet wird. Neues außer Sicht beginnt unsichtbar, sonst wird es bis zur nächsten Runde von tiles.update einmal gezeichnet und auf die Grafikkarte geladen
-let bag=null;const watch=(o,x,z,r,max,ab=0)=>{if(o.isGroup)leistung.buendeln(o);const v={o,x,z,r,max,ab}; // ab: erst ab dieser Grafikstufe (Fein.detail) sichtbar
+/* Am starken PC reichen kleine und mittlere Dinge (Zäune, Pfosten, Felsen, Häuser) weiter. Angegeben ist überall die Grundweite. Was ohnehin bis zum Horizont steht oder nur aus der Nähe zählt, bleibt */
+let fernMal=1;const fernrohr=()=>Fein.detail>2&&!leistung.geraet.handy&&!leistung.geraet.tablet?1.7:1,reichweite=b=>b<250||b>3000||fernMal===1?b:b*mix(fernMal,1.1,clamp((b-700)/2300,0,1)),
+ stellWeiten=()=>{const f=fernrohr();if(f===fernMal)return;fernMal=f;for(const v of views)if(v.basis){v.max=reichweite(v.basis);const g=v.fern?.g;if(g)for(const q of[g,...(g.userData.stufen||[]).map(s=>s.g)]){const a=q.attributes.weit;if(a&&a.array[0]!==v.max){a.array[0]=v.max;a.needsUpdate=true}}}};
+let bag=null;const watch=(o,x,z,r,basis,ab=0)=>{if(o.isGroup)leistung.buendeln(o);const max=reichweite(basis),v={o,x,z,r,max,basis,ab}; // ab: erst ab dieser Grafikstufe (Fein.detail) sichtbar
  if(auge)o.visible=(!ab||Fein.detail>=ab)&&Math.hypot(x-auge.x,z-auge.z)-r<Math.min(max,sicht+40);views.push(v);bag?.push(v);return ruht(o)};
 const regt=(o,max,...los)=>{leistung.buendeln(o,los);views.push({o,x:o.position.x,z:o.position.z,r:20,max});return o}; // dasselbe für Dinge, an denen sich etwas bewegt // bag sammelt, was mit einem Waldstück wieder verschwindet
 /* Eine Kachel mit n Zellen je Kante. h liefert die Höhe an einem Rasterpunkt, dim wie stark Bäume den Boden abdunkeln */
@@ -1852,7 +1863,7 @@ vec3 bank(float y,float fw){float L=y+.24*sin(y*1.7+.5)+.11*sin(y*4.3),i=floor(L
   t.ghost.geometry.setIndex(was);tiles.cross(t.ghost,t,()=>{t.ghost.visible=false})};
  self.ressourcen.fest(...LOD,LOW);let runde=0; // nah: letzte Runde in Reichweite oder knapp davor, auf: war zu sehen. Danach richtet sich, was die Grafikkarte wieder verlässt, siehe ressourcen.js
  tiles.update=e=>{const q=B*CELL/2,weit=sicht<4300?sicht+40:4700;runde++;for(const k of tiles){const{t,x,z}=k,d=Math.hypot(Math.max(0,Math.abs(x-e.x)-q),Math.max(0,Math.abs(z-e.z)-q));if(t.visible=d<weit)k.auf=1;if(d<weit*1.25+150)k.nah=runde;tiles.level(t,d)}
-  for(const v of views){const d=Math.hypot(v.x-e.x,v.z-e.z)-v.r,g=Math.min(v.max,sicht+40);if(d<g*1.25+150)v.nah=runde;if(v.o.visible=(!v.ab||Fein.detail>=v.ab)&&d<(v.o.visible?Math.min(g*1.08,sicht+40):g)){v.auf=1;leistung.ordne(v,e,eng)}}
+  for(const v of views){const d=Math.hypot(v.x-e.x,v.z-e.z)-v.r,g=Math.min(v.max,sicht+40);if(d<g*1.25+150)v.nah=runde;if(v.o.visible=(!v.ab||Fein.detail>=v.ab)&&d<(v.o.visible?Math.min(g*1.03,sicht+40):g)){v.auf=1;leistung.ordne(v,e,eng)}}
   self.ressourcen.kehre(tiles,views,runde,tiles.still)}}
 
 await breathe();seed=1024447680; // Naht
@@ -1945,7 +1956,7 @@ const durch=g=>{while(!g.next().done);},strip=(...a)=>durch(stripG(...a));
    bogen(r,a,b): Punkte von a bis b mit allen Zwischenpunkten als [i, Anteil bis i+1, Punkt, rechts] */
 const eckig=(r,i)=>{const w=r.whole||r,f=r.first||0,n=w.N,j=i+f,q=k=>w.closed?w.P[(k%n+n)%n]:w.P[clamp(k,0,n-1)],a=q(j-1),b=q(j),c=q(j+1),x=b.x-a.x,z=b.z-a.z,u=c.x-b.x,v=c.z-b.z,l=Math.hypot(x,z)*Math.hypot(u,v);return l>.01?Math.acos(clamp((x*u+z*v)/l,-1,1))*180/PI:0};
 const bogen_=function(r,a,b){const{P,N,right}=r,w=r.whole||r,f=r.first||0,n=w.N,q=k=>w.closed?w.P[((k+f)%n+n)%n]:w.P[clamp(k+f,0,n-1)],L=[];let k0=eckig(r,a);
- for(let i=a;i<=b;i++){const p=P[i%N],m=right[i%N];L.push([i,0,p,m]);if(i===b)break;const k1=eckig(r,i+1),k=Math.max(k0,k1),T_=k>25?4:k>6?3:1;k0=k1;if(T_===1)continue;const A=q(i-1),B=q(i+1),D=q(i+2),bx=B.x-A.x,bz=B.z-A.z,dx=D.x-p.x,dz=D.z-p.z;
+ for(let i=a;i<=b;i++){const p=P[i%N],m=right[i%N];L.push([i,0,p,m]);if(i===b)break;const k1=eckig(r,i+1),k=Math.max(k0,k1),T_=k>30?7:k>15?5:k>5?3:1;k0=k1;if(T_===1)continue;const A=q(i-1),B=q(i+1),D=q(i+2),bx=B.x-A.x,bz=B.z-A.z,dx=D.x-p.x,dz=D.z-p.z;
   for(let t=1;t<T_;t++){const s=t/T_,s2=s*s,s3=s2*s,h1=2*s3-3*s2+1,h2=s3-2*s2+s,h3=3*s2-2*s3,h4=s3-s2,g1=6*s2-6*s,g2=3*s2-4*s+1,g4=3*s2-2*s,x=h1*p.x+h2*bx/2+h3*B.x+h4*dx/2,z=h1*p.z+h2*bz/2+h3*B.z+h4*dz/2,tx=g1*(p.x-B.x)+g2*bx/2+g4*dx/2,tz=g1*(p.z-B.z)+g2*bz/2+g4*dz/2,l=Math.hypot(tx,tz)||1;
    L.push([i,s,{x,y:mix(p.y,B.y,s),z},{x:-tz/l,y:0,z:tx/l}])}}
  return L};
@@ -2032,7 +2043,7 @@ const fuss=g=>{if(g.userData.fuss!==undefined)return g.userData.fuss;const p=g.a
  const H=hi-lo,b=lo+(H<2.5?Math.max(.3,H*.35):.3);for(let i=0;i<p.count;i++)if(p.getY(i)<=b){x=Math.max(x,Math.abs(p.getX(i)));z=Math.max(z,Math.abs(p.getZ(i)))}
  return g.userData.fuss=H<.3||lo>.5||lo<-2||Math.max(x,z)>2.4?null:[x,z,lo]};
 const place=(parts,spots,shadow=true,max=2600,size=500,ab=0)=>{const f0=size<100?null:fuss(parts[0][0]); // dichte Felder wie Lavendel brauchen keine Flecke
- parts=parts.map(([g,m,f,zelle])=>{const q=reaching(g,max);if(f)q.userData.stufen=[{g:q,zelle:0,n:g.index.count/3},{g:reaching(f,max),zelle,n:f.index.count/3}];return[q,m,{n:0}]});for(const c of cells(spots,size))for(const[g,m,used]of parts){const I=new T.InstancedMesh(g,m,c.length);
+ parts=parts.map(([g,m,f,zelle])=>{const q=reaching(g,reichweite(max));if(f)q.userData.stufen=[{g:q,zelle:0,n:g.index.count/3},{g:reaching(f,reichweite(max)),zelle,n:f.index.count/3}];return[q,m,{n:0}]});for(const c of cells(spots,size))for(const[g,m,used]of parts){const I=new T.InstancedMesh(g,m,c.length);
   used.n++;I.addEventListener('dispose',()=>{if(!--used.n)leistung.frei(g)});
   c.forEach((s,i)=>{O.position.set(s.x,s.y,s.z);O.rotation.set(0,s.r||0,0);O.scale.setScalar(s.k||1);O.updateMatrix();I.setMatrixAt(i,O.matrix);if(s.c)I.setColorAt(i,new T.Color(s.c))});I.castShadow=shadow;I.receiveShadow=true;S.add(I);if(g===parts[0][0])I.userData.fuss=f0;
   I.computeBoundingSphere();const b=I.boundingSphere;watch(I,b.center.x,b.center.z,b.radius,max,ab);views.at(-1).fern={g,k:Math.max(...c.map(s=>s.k||1)),n:c.length};neu(I)}};
@@ -2121,7 +2132,7 @@ const lagern=function*(x0,z0,weite,n,r,innen,wege=[]){const viel=Fein.detail,L={
  legen=(L,groesse)=>{const F=brocken[L.moos?'moos':'fels'],v=Fein.detail,w=[380,420,600,1200,1350][v],o=[],m=L.kopf.length%2?'block':'platte',a=m==='block'?'platte':'block';L[m].push(...L[a]);L[a]=[]; // je Waldstück nur eine mittlere Form, das spart Zeichenaufrufe
   for(const[f,s,weit,g]of[['kopf',v>1,w,groesse],['platte',v>1,w*.36,groesse],['block',v>1,w*.36,groesse],['scherbe',false,150,225],['kies',false,60,180]])if(L[f].length)o.push([F[f],L[f],s,weit,g]);return o};
 
-const stelvio=self.STELVIO?.start({S,ground,away,snowy,snowU,GL,Fein,feinU,clock:clock_,frei:(x,z,r)=>free(x,z,r+2)&&!amSchild(x,z,r)});
+const stelvio=self.STELVIO?.start({S,ground,away,snowy,snowU,GL,Fein,feinU,stark:()=>fernrohr()>1,clock:clock_,frei:(x,z,r)=>free(x,z,r+2)&&!amSchild(x,z,r)});
 seed=526968603; // Naht
 /* Was nur in einer Landschaft steht: rote Felstürme, Strohballen im Kornland, Basaltsäulen im Aschefeld */
 const props={};
@@ -2918,7 +2929,7 @@ answer=yes=>{if(lobby||paused)return false;if(friends?.answer(yes)||career?.answ
   if(!yes){freed();say(b.name+': Schade, dann beim nächsten Schild.',4000);return true}
   duel.state='ready';duel.go=true;$('duB').hidden=true;$('duL').hidden=false;$('duT').textContent='Sprint gegen '+b.name;sound.ping('schritt');showDuel();
   finishLine(duel.goal);arch.put(duel.goal);layLine(startLine,duel.from);arch.visible=true;return true};
-const layLine=(m,d)=>{at(d,m.position);dirAt(d,Rt);m.rotation.set(-Math.asin(Rt.y),Math.atan2(Rt.x,Rt.z),0,'YXZ');m.position.y+=.06;m.visible=true},finishLine=d=>{noLine();layLine(chalk,d)};
+const layLine=(m,d)=>{bahn(d,m.position);bahnDir(d,Rt);m.rotation.set(-Math.asin(Rt.y),Math.atan2(Rt.x,Rt.z),0,'YXZ');m.position.y+=.06;m.visible=true},finishLine=d=>{noLine();layLine(chalk,d)};
 $('duYes').onclick=()=>answer(true);$('duNo').onclick=()=>answer(false);
 const showDuel=()=>{const{b,from,goal,len,state,t}=duel,m=ride.d-b.d,left=goal-ride.d;
   if(state==='ask')$('duS').textContent='noch '+Math.max(1,Math.ceil(ASK_S-t))+' s';
@@ -3011,18 +3022,18 @@ const rahme=(l,p,e)=>{const viele=+(l.length>1),links=(faceMe.seite||1)*mix(.25,
 const faceMe=(dt,p)=>{const mit=jubel?null:mannschaft?.schau,frei=cfg.emoCam&&!self.turnOpen&&!still,on=frei&&(me.zeigt||!!mit),cutTo=cam===2&&(me.zeigt||on);
  const alle=mit?mannschaft.gruppe:[];if(mit)rahme(alle,p,faceCam?Math.min(1,dt*3):1);if(!faceCam)paar.k=+!!(mit&&on);else if(on)paar.k=clamp(paar.k+(mit?dt:-dt)/.8,0,1);
  faceCam=cutTo?+!!on:clamp(faceCam+(on?dt:-dt)/.8,0,cam===2?0:1);
- if(cutTo&&!on){at(ride.d-6.2,want);want.x-=Rt.z*2;want.z+=Rt.x*2;want.y+=2.35;wl.copy(p);wl.y+=1.2;return} // Ich-Sicht ohne Schwenk: kurz von hinten
+ if(cutTo&&!on){bahn(ride.d-6.2,want);want.x-=Rt.z*2;want.z+=Rt.x*2;want.y+=2.35;wl.copy(p);wl.y+=1.2;return} // Ich-Sicht ohne Schwenk: kurz von hinten
  if(!faceCam)return;for(const b of BOTS)if(!alle.includes(b.r)&&b.r.g.visible&&(b.r.g.position.distanceTo(eye)<2.9||paar.k>.5&&faceCam>.5&&b.d-ride.d>1.2&&b.d-ride.d<7))b.r.g.visible=false; // wer direkt vor der Kamera fährt, würde den Fahrer verdecken
  const k=smooth(paar.k,0,1),mx=p.x+paar.x*k,my_=p.y+paar.y*k,mz=p.z+paar.z*k,fern=mix(3.1,Math.max(3.4,.6+(paar.breit+.72)/(Math.tan(C.fov*PI/360)*C.aspect))+paar.tief,k); // so viel Abstand, dass auch im Hochformat alle ins Bild passen
  const q=smooth(faceCam,0,1),head=Math.atan2(Rt.x,Rt.z),dx=want.x-p.x,dz=want.z-p.z;let rel=(Math.atan2(dx,dz)-head+PI*4.75)%(2*PI)-PI*.75;if(cam===2)rel=.5;faceMe.seite=rel<0?-1:1;if(jubel&&rel>0)rel-=2*PI; // Zieljubel von rechts, dort schwingt die Faust; -135° bis 225°, damit der Weg nie durch den Fahrer führt
  const a=head+mix(rel,jubel?-.7:(rel<0?-1:1)*mix(.5,mix(.25,.6,paar.viele),k),q),l=mix(Math.hypot(dx,dz),fern,q),lag=jubel?jubel.v/7*q:cam===2||paused?0:ride.v/7*q;want.set(mix(p.x,mx,q)+Math.sin(a)*l+Rt.x*lag,mix(want.y,my_+1.55+.6*paar.viele*k,q),mix(p.z,mz,q)+Math.cos(a)*l+Rt.z*lag); // lag: die Kamera läuft dem Ziel sonst hinterher
  want.y=Math.max(want.y,ground(want.x,want.z)+.8);wl.lerp(_a2.set(mx,0,mz).addScaledVector(Rt,lag).setY(my_+1.02+(C.aspect<1?(.45+1.1*paar.viele)*k:0)),q)};
-const put=(r,d,x,lean,gier=0)=>{at(d,r.g.position);dirAt(d,Rt);r.g.rotation.y=Math.atan2(Rt.x,Rt.z)-gier;r.g.rotation.x=-Math.asin(Rt.y);r.g.position.x-=Rt.z*x;r.g.position.z+=Rt.x*x;r.g.position.y+=.05*(1-Math.abs(x)/4);r.g.rotation.z=lean};
+const put=(r,d,x,lean,gier=0)=>{bahn(d,r.g.position);bahnDir(d,Rt);r.g.rotation.y=Math.atan2(Rt.x,Rt.z)-gier;r.g.rotation.x=-Math.asin(Rt.y);r.g.position.x-=Rt.z*x;r.g.position.z+=Rt.x*x;r.g.position.y+=.05*(1-Math.abs(x)/4);r.g.rotation.z=lean};
 /* Spurwechsel: Das Rad folgt der gewünschten Spur x weich, dreht sich dabei in die Fahrtrichtung (gier) und legt sich hinein (neig). o merkt sich den Verlauf.
    Springt ein Fahrer an eine andere Stelle, fängt er dort gerade an. Nach rechts sind x, gier und neig positiv */
 const seitlich=(o,d,x,v,dt)=>{let q=o.quer;if(!q||Math.abs(d-q.d)>v*dt*2+3||Math.abs(x-q.x)>2.5)q=o.quer={x,d,s:0,gier:0,neig:0};q.d=d;if(dt<=0)return q; // in der Pause bleibt alles, wie es ist
  const a=25*(x-q.x)-10*q.s;q.s=clamp(q.s+a*dt,-1.5,1.5);q.x+=q.s*dt;const k=Math.min(1,dt*8);q.gier+=(clamp(1.3*Math.atan2(q.s,Math.max(v,3)),-.3,.3)*Math.min(1,v/2)-q.gier)*k;q.neig+=(clamp(q.s*.08+a*.04,-.14,.14)*Math.min(1,v/5)-q.neig)*k;return q};
-const bend=(d,v)=>{dirAt(d-8,_a2);dirAt(d+8,_b2);const c=(_a2.z*_b2.x-_a2.x*_b2.z)/16;return clamp(-v*v*c/9.81*.8,-.38,.38)},_a2=new V3(),_b2=new V3();
+const bend=(d,v)=>{bahnDir(d-8,_a2);bahnDir(d+8,_b2);const c=(_a2.z*_b2.x-_a2.x*_b2.z)/16;return clamp(-v*v*c/9.81*.8,-.38,.38)},_a2=new V3(),_b2=new V3();
 
 /* Beine der anderen: Jeder hat seine eigene Trittfrequenz, am Berg etwas langsamer, beim Rollen ruhen sie. Freunde bringen ihre echte mit (cad).
    Ohne Math.random, damit die Zufallsfolge der Welt bleibt. g: Steigung in Fahrtrichtung, hart: Anteil der Schwelle */
@@ -3392,7 +3403,10 @@ let baumT=0; // Die Bäume um den Fahrer werden öfter sortiert als der Rest, da
 let wild_=0; // so viele Sekunden lang darf nach einem Sprung mehr nachgebaut werden
 /* Ist die Stelvio-Welt erst jetzt geladen und der Fahrer schon darin: Wiese neu säen, sonst stehen dort die alten Halme */
 if(self.STELVIO)STELVIO.nachsaeen=()=>{if(!auge||!STELVIO.anteil(auge.x,auge.z))return;for(const c of chunks)c.k=undefined;for(const q of wiesen)q.i=undefined;sow=maht=null;wT=9};
-const world=(dt,e,d)=>{auge=e;const halt=wechsel?.vor(e,wT+dt>.5&&wT+dt>5,{startseite:lobby||garage,sonst:!!probe})||false;clock_.value+=dt;fallT.offset.y=-clock_.value*.55%1;fauna(dt,e);alley.step(dt);strollers(dt,e);haven?.tick(clock_.value,e);weather(dt,e);if(meer)tauchen(dt,e);if(!halt)stelvio?.tick(e,wT>5);sea.position.set(e.x,0,e.z);for(const r of rotors)r.r.rotation.z-=dt*r.s;drift();let sprung=false;if((wT+=dt)>.5&&!halt){const jump=sprung=wT>5;wT=0;tiles.still=jump;if(jump)wild_=2;wegVor(d);stream(e,jump);sortTrees(e);kontakte(e);showGrass(d,jump,e);showWiese(e,jump);herbst?.tick(e,jump);leistung.frist(jump?60:3);tiles.update(e);raeumeTafeln(e);for(const b of[...BOTS,...COME])if(b.r?.g.visible)leistung.leute(b.r.g,b.r.g.position.distanceTo(e));if(lobby&&!jump&&!jobs.length)raise(e);fold(e)}nearT.value.set(e.x,e.z,nearR);tiles.blend(dt);unter.pflege(e,sprung);tend(wild_>0?3:1,e);steigen(dt);wachsen(dt);if((baumT+=dt)>.1){baumT=0;sortTrees(e);unter.sammle(e)}toil(wechsel?.an?22:lobby||wild_>0?9:clamp((1000/cap-last_)*.35,1.5,4));if(wild_>0)wild_-=dt;verdeckung?.frame(e,d,ride.v,.6,sprung);if(sprung)sanft?.hart();sanft_=dt;if(wechsel){if(wechsel.an)wechsel.nach(()=>{wT=9});else if(lobby&&!jobs.length&&!grove)wechsel.nebenher()}};
+/* Die Arbeit alle halbe Sekunde, in Stücken: je Bild eins, oder mehrere, solange sie zusammen unter 1,5 ms bleiben. In einem Bild zusammen dauerten sie am Stelvio und im Herbstwald bis 47 ms. Nach einem Sprung und bei sehr langen Bildern läuft alles auf einmal */
+let reihe_=[];const halbe=(e,d,jump)=>[()=>{wegVor(d);stream(e,jump)},()=>sortTrees(e),()=>kontakte(e),()=>showGrass(d,jump,e),()=>showWiese(e,jump),()=>herbst?.tick(e,jump),()=>{leistung.frist(jump?60:3);tiles.update(e);sanft?.band(views,sicht)},()=>raeumeTafeln(e),()=>{leistung.frist(jump?60:3);for(const b of[...BOTS,...COME])if(b.r?.g.visible)leistung.leute(b.r.g,b.r.g.position.distanceTo(e))},()=>{if(lobby&&!jump&&!jobs.length)raise(e)},()=>fold(e)],
+ runde_=(weg,alles)=>{if(weg){reihe_=[];return}const t=performance.now();while(reihe_.length&&(reihe_.shift()(),alles||performance.now()-t<1.5));};
+const world=(dt,e,d)=>{auge=e;herbst?.schritt?.();const halt=wechsel?.vor(e,wT+dt>.5&&wT+dt>5,{startseite:lobby||garage,sonst:!!probe})||false;clock_.value+=dt;fallT.offset.y=-clock_.value*.55%1;fauna(dt,e);alley.step(dt);strollers(dt,e);haven?.tick(clock_.value,e);weather(dt,e);if(meer)tauchen(dt,e);if(!halt)stelvio?.tick(e,wT>5);sea.position.set(e.x,0,e.z);for(const r of rotors)r.r.rotation.z-=dt*r.s;drift();let sprung=false;if((wT+=dt)>.5&&!halt){const jump=sprung=wT>5;wT=0;runde_(jump,true);tiles.still=jump;if(jump)wild_=2;reihe_=halbe(e,d,jump);if(jump||dt>.05)runde_(false,true)}else if(!halt)runde_(false,dt>.05);nearT.value.set(e.x,e.z,nearR);tiles.blend(dt);unter.pflege(e,sprung);tend(wild_>0?3:1,e);steigen(dt);wachsen(dt);if((baumT+=dt)>.1){baumT=0;sortTrees(e);unter.sammle(e)}toil(wechsel?.an?22:lobby||wild_>0?9:clamp((1000/cap-last_)*.35,1.5,4));if(wild_>0)wild_-=dt;verdeckung?.frame(e,d,ride.v,.6,sprung);if(sprung)sanft?.hart();sanft_=dt;if(wechsel){if(wechsel.an)wechsel.nach(()=>{wT=9});else if(lobby&&!jobs.length&&!grove)wechsel.nebenher()}};
 /* Was dazukommt, geht oder die Form wechselt, blendet weich, siehe weich.js. Ohne die Datei springt es wie früher */
 const sanft=self.weich?.({T,S,C,R,grain:GRAIN,tief(o,z,m){z.side=m.shadowSide??[T.BackSide,T.FrontSide,T.DoubleSide][m.side];z.map=m.map;z.alphaTest=m.alphaTest;tiefUebersetzen(o)}});let sanft_=0;
 /* Ladeansicht nach einem Sprung an einen anderen Ort, siehe ortswechsel.js. LADEANSICHT=false schaltet sie für Tests ab, die die Zeit selbst vorgeben */
@@ -3404,7 +3418,7 @@ const flecken=new T.InstancedMesh(new T.PlaneGeometry(.5,1.9).rotateX(-PI/2).tra
 flecken.frustumCulled=false;flecken.visible=false;S.add(ruht(flecken));
 const fleck=()=>{flecken.visible=true;flecken.material.opacity=sun.castShadow?.7:1;let n=0;for(const r of[me,...BOTS.map(b=>b.r),...COME.map(b=>b.r),...mannschaft?.freie||[]])if(r?.g.visible&&n<20){const{position:p,rotation:o,scale:s}=r.g;O.position.copy(p);O.rotation.set(o.x,o.y,0);O.scale.copy(s);O.updateMatrix();flecken.setMatrixAt(n++,O.matrix)/* ohne die Kurvenlage, sonst taucht der Schatten in die Straße */}if(pack)for(const[x,y,z,a,b]of pack.punkte)if(n<110){O.position.set(x,y,z);O.rotation.set(a,b,0,'YXZ');O.scale.setScalar(1);O.updateMatrix();flecken.setMatrixAt(n++,O.matrix);O.rotation.order='XYZ'}flecken.count=n;teilweise(flecken.instanceMatrix,n)};
 /* Überträgt die Werte aus leistung.js auf die Szene. Läuft beim Start und immer, wenn sich eine Einstellung ändert oder die Automatik nachregelt */
-const detailTo=()=>{const d=Fein.detail,h=sun.shadow,m=weitSchatten()?4096:[1024,1024,1536,2048,2048][d],full=d>3?1:.55;level=[5,4,2,0,0][d];
+const detailTo=()=>{stellWeiten();const d=Fein.detail,h=sun.shadow,m=weitSchatten()?4096:[1024,1024,1536,2048,2048][d],full=d>3?1:.55;level=[5,4,2,0,0][d];
   feinU.value=[0,0,.7,1,1][d];grasW=[1,1,1,1.06,1.12][d];lush=[[.35,.18,.3,.18],[.5,.28,.42,.3],[.8,.6,.84,.55],[1,1,1,.8],[1,1,1,1]][d];chunks.forEach(thin);wiesen.forEach(thin);sun.castShadow=d>0;shadowBox();nearR=[36,46,66,95,100][d];sparsam([.25,.4,.5,.85,1][d]);unter.weite=[0,0,50,78,90][d];unter.mesh.castShadow=d>3;
   if(h.mapSize.x!==m){h.mapSize.set(m,m);h.map?.dispose();h.map=null}if(dense!==full){dense=full;for(const c of chunks)c.k=undefined}
   FINE=Math.min(1300,Fein.weite);WIDE=Math.min(4500,Fein.weite+300);BUSCH=Math.min(3900,Fein.weite+100);NIGH=WIDE+1100;
@@ -3415,7 +3429,7 @@ leistung.neu=()=>{detailTo();const um=mirrored!==Fein.detail>0;if(um)entlade();i
 
 /* Publikum an den Anstiegen, siehe publikum.js */
 const railAt=(d,s)=>{at(d,_a);dirAt(d,_d);const x=_a.x-_d.z*s*4.85,z=_a.z+_d.x*s*4.85;return roads.some(R=>(R.cuts||[R]).some(r=>r.rails&&r.P.some((p,i)=>Math.abs(p.x-x)<9&&Math.abs(p.z-z)<9&&[-1,1].some(k=>rail(r,i,k)&&Math.hypot(p.x+r.right[i].x*k*4.85-x,p.z+r.right[i].z*k*4.85-z)<4))))};
-const crowd=self.publikum?.({T,S,sound,clock:clock_,at,dirAt,high,lap,open:()=>!!course,ground:(x,z)=>{const y=ground(x,z);return snowy(x,z,y)>.25?y+bank(x,z,y,away(x,z)):y},rails:railAt,blocked:(x,z)=>treesAt(x,z)||!free(x,z,8)||atJoint({x,z},14)||wet(x,z)});
+const crowd=self.publikum?.({T,S,sound,clock:clock_,at:bahn,dirAt:bahnDir,high,lap,open:()=>!!course,ground:(x,z)=>{const y=ground(x,z);return snowy(x,z,y)>.25?y+bank(x,z,y,away(x,z)):y},rails:railAt,blocked:(x,z)=>treesAt(x,z)||!free(x,z,8)||atJoint({x,z},14)||wet(x,z)});
 
 /* ================= Fahrphysik ================= */
 const push=(v,w,m,grade,cda,dt,crr=.004)=>{const s=grade/100,n=1/Math.hypot(1,s),f=w*.97/Math.max(v,.6)-m*9.81*(s*n+crr*n)-.5*1.2*cda*v*v;v=Math.max(0,v+f/m*dt);return v>18?mix(v,18,Math.min(1,dt)):v};
@@ -3617,12 +3631,12 @@ const tick=dt=>{
   put(me,hier,spur,neige-(los?einf*.09:0),los?-Math.atan2(einf,Math.max(1.5,ride.v)):0);for(const b of BOTS)if(b.r.g.visible=seen(b)){const q=seitlich(b.r,b.d,b.x,b.v,paused&&!amRand?0:dt);put(b.r,b.d,q.x,bend(b.d,b.v)*(amRand?1:rock)+q.neig,q.gier);b.body.at=now}
   for(const b of COME)if(b.r)if(b.r.g.visible=b.on&&(!lobby||amRand)&&b.d-ride.d<300){face(b);b.body.at=now}
   mannschaft?.male(paused?0:dt,rock,!lobby&&!garage);
-  const p=me.g.position;dirAt(hier,Rt);
+  const p=me.g.position;bahnDir(hier,Rt);
   const kam=los&&cam===2?0:cam;
   if(lobby&&!amRand){const a=.6+(still?0:Math.sin(now/11000)*.3);want.set(p.x+Math.sin(a)*5.2,p.y+1.7,p.z+Math.cos(a)*5.2);want.y=Math.max(want.y,ground(want.x,want.z)+.8);wl.copy(p);wl.y+=.8} // Startseite: langsam vor dem Fahrer hin und her, das Starttor bleibt aus dem Bild
-  else if(kam===0){at(hier-6.2,want);want.x-=Rt.z*2;want.z+=Rt.x*2;want.y+=2.35;at(hier+9,wl);wl.x-=Rt.z*.7;wl.z+=Rt.x*.7;wl.y+=1.1}
+  else if(kam===0){bahn(hier-6.2,want);want.x-=Rt.z*2;want.z+=Rt.x*2;want.y+=2.35;bahn(hier+9,wl);wl.x-=Rt.z*.7;wl.z+=Rt.x*.7;wl.y+=1.1}
   else if(kam===1){want.set(p.x-Rt.z*5+Rt.x*2.5,p.y+1.5,p.z+Rt.x*5+Rt.z*2.5);want.y=Math.max(want.y,ground(want.x,want.z)+1);wl.copy(p);wl.y+=.9}
-  else{want.copy(p).addScaledVector(Rt,.45);want.y+=1.7;at(ride.d+16,wl);wl.y+=1}
+  else{want.copy(p).addScaledVector(Rt,.45);want.y+=1.7;bahn(ride.d+16,wl);wl.y+=1}
   crowdCam+=((pack?.drin&&!lobby?1:0)-crowdCam)*(first?1:Math.min(1,dt*1.5));if(crowdCam>.01&&!lobby&&cam<2){want.y+=(cam?2.2:1.7)*crowdCam;if(!cam)wl.addScaledVector(Rt,-3*crowdCam)} // mitten im Feld schaut die Kamera über die Köpfe
   if(amRand||los){startBlick(p);if(los)blick()}
   if(film_!==(!!los&&los.k<.6)){film_=!film_;document.body.classList.toggle('anfahrt',film_)}
@@ -3654,7 +3668,7 @@ const parade=dt=>{me.auf(null);finest?.step(dt,9);erg=false;simulate(0);shownW-=
   if(friends)try{friends.tick(dt)}catch(e){console.error('Freunde:',e);leistung.notiere('Freunde',e);friends=null}
   if(!queued&&!me.busy&&want_?.startsWith('emote:'))me.emote(want_.slice(6),.35);me.step(dt,0,0);if(!drag&&!still)spin-=dt*.18;
   const g=me.g;g.visible=true;g.position.set(0,0,0);g.rotation.set(0,spin,0)};
-const hitze=self.hitze({T,S,at,dirAt,clock:clock_,haze:HAZE,schweiss,meins:()=>R.domElement.height}),durst=self.durst({ride,ich:()=>me,bots:BOTS,seen,frei:b=>!held(b),bend});
+const hitze=self.hitze({T,S,at:bahn,dirAt:bahnDir,clock:clock_,haze:HAZE,schweiss,meins:()=>R.domElement.height}),durst=self.durst({ride,ich:()=>me,bots:BOTS,seen,frei:b=>!held(b),bend});
 /* Testmenü für die Crew, liegt in testen.js. Fehlt die Datei, fehlt nur der Knopf */
 const tester=self.testen?.({ride,cfg,say,el:(...a)=>el(...a),events:()=>events,eggs:()=>eggs,profis:()=>profis,mannschaft:()=>mannschaft,powerups:()=>powerups,career:()=>career,durst,quiet:()=>quiet(),work:()=>work,paused:()=>paused,lobby:()=>lobby,anfahrt:()=>!!los,watt:()=>form.w,
  emote:n=>emote(n),emoName:id=>self.emoteList.find(e=>e[0]===id)?.[1],sprint(){if(duel||course||work||!quiet())return'Passt gerade nicht: Es läuft schon etwas, oder du bist im Training.';
@@ -3697,7 +3711,7 @@ let probe=null;const probelauf=self.leistungstest?.({el:(...a)=>el(...a),dialog:
  schluss(){probe=probeZeit=null;({forced,goalAir}=this.vorher);applySky();pack?.vorfuehren(null);document.body.classList.remove('probe');for(const c of chunks)c.k=undefined;first=true;wT=9;setPause(paused)}});
 if(probelauf){const d=el('div',{id:'gfxTest'});$('gfx').after(d);probelauf.einstellungen(d)}
 const film=dt=>on(probe.r,()=>{me.auf(null);const v=probe.v,d=probe.d+=v*dt,p=me.g.position;put(me,d,1.5,0);me.g.visible=true;me.step(dt,v,80);BOTS.forEach((b,i)=>{if(b.r.g.visible=i<6&&!probe.gruppe){put(b.r,d+5+i*6,i%2?2.5:.8,0);b.r.step(dt,v,80)}});for(const b of COME)if(b.r)b.r.g.visible=false;
- dirAt(d,Rt);at(d-6.2,eye);eye.x-=Rt.z*2;eye.z+=Rt.x*2;eye.y+=2.35;at(d+9,look);look.y+=1.1;C.position.copy(eye);C.lookAt(look);sky.position.copy(eye);world(dt,eye,d);if(probe.gruppe)pack?.vorfuehren(eye,dt,d,v);shine(p);fleck()});
+ bahnDir(d,Rt);bahn(d-6.2,eye);eye.x-=Rt.z*2;eye.z+=Rt.x*2;eye.y+=2.35;bahn(d+9,look);look.y+=1.1;C.position.copy(eye);C.lookAt(look);sky.position.copy(eye);world(dt,eye,d);if(probe.gruppe)pack?.vorfuehren(eye,dt,d,v);shine(p);fleck()});
 const LAP=[]; // Steigungen der gewählten Strecke für die Schätzung in der Garage
 const marksOf=q=>PASS.flatMap(([n,d,,r=ring])=>{if(q.legs&&q.id!=='ring'&&!q.legs.some(l=>l[0]===r.id))return[];const p=on(r,()=>at(d)),o=[];q.P.forEach((a,i)=>{if(Math.hypot(a.x-p.x,a.z-p.z)<4&&!(i*q.STEP-(o.at(-1)?.[1]??-99)<50))o.push([n,i*q.STEP])});return o}).filter(m=>on(q,()=>at(m[1]-300).y<at(m[1]).y-6)).sort((a,b)=>a[1]-b[1]).filter((m,i,l)=>!i||m[1]-l[i-1][1]>250); // nur bergauf erreichte Höhen, welche Passhöhen auf der Strecke liegen
 for(const q of TOURS){let m;if(q.late)Object.defineProperty(q,'marks',{get:()=>m??=marksOf(q)});else q.marks=marksOf(q)}
@@ -3740,11 +3754,11 @@ insel=self.insel?.({el:(...a)=>el(...a),konto,ride,live,roads,landAt,coin,dec,no
  maps:AREAS.map(a=>a[0]),map:k=>{const b=AREAS[k]?.[1]||k,was=zoom;zoom=(b.x1-b.x0)/(HOMEMAP.x1-HOMEMAP.x0);const o={zoom,html:land(),view:[b.x0,b.z0,b.x1-b.x0,b.z1-b.z0].map(v=>(v*MAP).toFixed()).join(' ')};zoom=was;return o},
  get course(){return course},get paused(){return paused},get lobby(){return lobby}})||null;if(insel)drawCourse();
 /* Eastereggs liegen in eastereggs.js. Fehlt die Datei, läuft alles andere normal */
-eggs=self.eastereggs?.({T,S,C,renderer:R,cfg,ride,live,sound,say,at,dirAt,slope,ground,push,put,bend,rider,loft,lathe,tint,std,merge,tex,paint,beast,herd,pods,einlagig,free,treesAt,LAKE,VOLCANO,TOWNS,byId,clock:clock_,bots:BOTS,sea:out,
+eggs=self.eastereggs?.({T,S,C,renderer:R,cfg,ride,live,sound,say,at:bahn,dirAt:bahnDir,slope,ground,push,put,bend,rider,loft,lathe,tint,std,merge,tex,paint,beast,herd,pods,einlagig,free,treesAt,LAKE,VOLCANO,TOWNS,byId,clock:clock_,bots:BOTS,sea:out,
  found:(id,o)=>album?.found(id,o),summit:on(ring,()=>at(TOP)),busyAt:atJoint,busy:d=>atJoint(at(d,new V3()),45),cafes:typeof CAFES==='undefined'?null:CAFES,
  get me(){return me},get way(){return way},get paused(){return paused},get lobby(){return lobby},get garage(){return garage},get night(){return timeNow==='nacht'?1:0},
  nextBorder,places:PLACES,get duel(){return duel}});
-self.__sim={get wechsel(){return wechsel},malen:(b,w,j0,j1,g)=>toneRows(b,g,w,Math.round(w*(b.z1-b.z0)/(b.x1-b.x0)),j0,j1),get berge(){return berge},get wertung(){return wertung},get jagd(){return jagd},get spirit(){return spirit},get events(){return events},get powerups(){return powerups},airNow:()=>[forced,airId(),airNow],PLACES,LANDS,route,get album(){return album},get insel(){return insel},get gast(){return gast},get ziele(){return ziele},gulls,COME,alley,strollers,haven,mainstadt,paved,built,world,lots,beast,landAt,snowy,forests,away,lotOf:lotAt,detail,fill(){stream(eye,true);toil(1e6)},get jobs(){return jobs.length+!!grove+later.length},borders,nextBorder,challenge,wins,get duel(){return duel},answer:y=>answer(y),crowd,get eggs(){return eggs},EMOTES,readKeys,gather,reroute,form,faster,brakes,setBrake:v=>braking(v),seen,cfg,sound,inGear,setPedal(v){pedal=v},ride,isle,roads,joints,TOURS,samp,D,BOTS,sanft,get LEN(){return LEN},TOP,tick,gradeAt,readBike,live,ground,get P(){return P},get me(){return me},get my(){return my},push,herd,pods,C,R,S,drawCourse,shot(){first=true;hudT=1;wT=9;tick(.016);if(garage)develop();R.render(S,C)},snaps(n){for(let i=0;i<n;i++)develop()},setCam(c){cam=c}};
+self.__sim={get wechsel(){return wechsel},at,bahn,bahnDir,views,malen:(b,w,j0,j1,g)=>toneRows(b,g,w,Math.round(w*(b.z1-b.z0)/(b.x1-b.x0)),j0,j1),get berge(){return berge},get wertung(){return wertung},get jagd(){return jagd},get spirit(){return spirit},get events(){return events},get powerups(){return powerups},airNow:()=>[forced,airId(),airNow],PLACES,LANDS,route,get album(){return album},get insel(){return insel},get gast(){return gast},get ziele(){return ziele},gulls,COME,alley,strollers,haven,mainstadt,paved,built,world,lots,beast,landAt,snowy,forests,away,lotOf:lotAt,detail,fill(){stream(eye,true);toil(1e6)},get jobs(){return jobs.length+!!grove+later.length},borders,nextBorder,challenge,wins,get duel(){return duel},answer:y=>answer(y),crowd,get eggs(){return eggs},EMOTES,readKeys,gather,reroute,form,faster,brakes,setBrake:v=>braking(v),seen,cfg,sound,inGear,setPedal(v){pedal=v},ride,isle,roads,joints,TOURS,samp,D,BOTS,sanft,get LEN(){return LEN},TOP,tick,gradeAt,readBike,live,ground,get P(){return P},get me(){return me},get my(){return my},push,herd,pods,C,R,S,drawCourse,shot(){first=true;hudT=1;wT=9;tick(.016);if(garage)develop();R.render(S,C)},snaps(n){for(let i=0;i<n;i++)develop()},setCam(c){cam=c}};
 /* Karriere mit Rivalen liegt in karriere.js. Fehlt die Datei, läuft alles andere normal */
 career=self.karriere?.({powerups:()=>powerups,guests:()=>friends?.guests()||[],plain:b=>friends?.plain(b),cfg,save,ride,live,say,sound,konto,slope,high,push,rider,add:g=>S.add(g),BOTS,seen,el:(...a)=>el(...a),ui:()=>charts,dec,coin,clock,emote:n=>emote(n),work:()=>work,
  quiet:()=>quiet(),held:b=>held(b),voll:()=>!!pack?.nah||!!friends?.busy,calm:()=>quiet()&&!work&&!lobby&&!self.turnOpen&&ride.t-askedAt>90&&!document.querySelector('dialog[open]'), // passt gerade eine Herausforderung?
@@ -3763,7 +3777,7 @@ powerups=self.powerups?.({T,S,std,size:()=>fit.cm/180,sign:t=>std(0xffffff,{roug
 events=self.ereignisse?.({T,S,cfg,ride,live,sound,say,at,dirAt,slope,high,ground,push,std,dot,MAP,bots:BOTS,held,enter,clamp,clock,dec,konto,emote:n=>emote(n),nextBorder,cafes:CAFES,quiet,blow,trocken:()=>dach>.5,umschwung:()=>{const k=klima(me.g.position),a=airNow?.rain>.2||airNow?.murk>.6;return a?'heiter':['regen','nebel','schnee'].filter(i=>k[i]).sort((x,y)=>Math.random()/k[x]-Math.random()/k[y])[0]||null},my:()=>my,answer:y=>answer(y),
  end:()=>way===roam?pathEnd():1/0,get work(){return work},get course(){return course},get zoom(){return zoom},get cam(){return cam}})||null;
 /* Tempogruppen liegen in tempogruppe.js. Fehlt die Datei, läuft alles andere normal. Während einer Etappe oder eines Rennens zieht sich die Gruppe zurück */
-pack=self.tempogruppe?.({T,S,C,cfg,save,ride,live,konto,el:(...a)=>el(...a),$,rider,trikots,form,my:()=>my,at,dirAt,slope,push,bend,put,seitlich,NAMES,Fein,stufen:leistung.stufen,say,sound,dec,coin,tailM,dot,MAP,warteBots,lossBots,watt:w=>watt(w),neu:()=>showStart(),
+pack=self.tempogruppe?.({T,S,C,cfg,save,ride,live,konto,el:(...a)=>el(...a),$,rider,trikots,form,my:()=>my,at:bahn,dirAt:bahnDir,slope,push,bend,put,seitlich,NAMES,Fein,stufen:leistung.stufen,say,sound,dec,coin,tailM,dot,MAP,warteBots,lossBots,watt:w=>watt(w),neu:()=>showStart(),
  frei:()=>!career?.busy&&!friends?.busy,ende:()=>course?course.len+400:way===roam?pathEnd()-20:1/0,schluss:()=>course?course.len:1/0,get lobby(){return lobby},get fern(){return amRand&&!los?.rollt},get garage(){return garage},get vorn(){return faceCam>0}})||null;self.__sim.pack=pack;
 $('bTempo').hidden=$('bTempo2').hidden=!pack;$('bTempo').onclick=()=>pack.oeffne();$('bTempo2').onclick=fromMenu(()=>pack.oeffne());
 /* Profi-Teams liegen in profis.js, gezeichnet werden sie mit dem Werkzeug der Tempogruppe. Fehlt eine der Dateien, kommt niemand */
@@ -3772,7 +3786,7 @@ profis=pack&&self.profis?.({T,S,C,cfg,ride,rider,werk:pack.werk,bots:BOTS,at,put
  warm:l=>{for(const o of l)if(o.material.map)R.initTexture(o.material.map);R.compileAsync?.({traverse:f=>l.forEach(f),traverseVisible(){}},C,S).catch(()=>{})}, // Texturen und Materialien vorbereiten, damit das erste Bild nicht stockt
  ende:()=>course?course.len-30:way===roam?pathEnd()-60:1/0,schluss:()=>course?course.len:1/0,get lobby(){return lobby},get garage(){return garage},get vorn(){return faceCam>0}})||null;self.__sim.profis=profis;
 /* Mit Freunden fahren liegt in freunde.js. Fehlt die Datei, fährt man allein */
-friends=self.freunde?.({bots:BOTS,clock,tours:()=>TOURS,table:(...a)=>charts.table(...a),cda:(f,kg)=>stats({...FIT,...f},kg).cda,best:()=>({...myBest(),z:wertung?.times()||{},n:stamm?.counts()||{}}),segment:(id,t)=>!!wertung?.known(id,t),section:id=>!!wertung?.byId.has(id),jagd:()=>jagd,T,S,C,ride,el,note,clamp,dec,at,dirAt,bend,treten,dot,MAP,FIT,EMOTES,wearing,drop,colourOf,fromMenu,choices:{...PARTS,...LOOKS},fit:()=>({...fit,...worn}),kg:()=>cfg.kg,closed:()=>showStart(),
+friends=self.freunde?.({bots:BOTS,clock,tours:()=>TOURS,table:(...a)=>charts.table(...a),cda:(f,kg)=>stats({...FIT,...f},kg).cda,best:()=>({...myBest(),z:wertung?.times()||{},n:stamm?.counts()||{}}),segment:(id,t)=>!!wertung?.known(id,t),section:id=>!!wertung?.byId.has(id),jagd:()=>jagd,T,S,C,ride,el,note,clamp,dec,at:bahn,dirAt:bahnDir,bend,treten,dot,MAP,FIT,EMOTES,wearing,drop,colourOf,fromMenu,choices:{...PARTS,...LOOKS},fit:()=>({...fit,...worn}),kg:()=>cfg.kg,closed:()=>showStart(),
  say:(...a)=>say(...a),sound,emote:n=>emote(n),work:()=>work,startWork:p=>startWork(p),groups:()=>picker.groups(TOURS.map(q=>({id:q.id,name:q.name,len:q.LEN,up:q.up,trip:trip(q)}))),
  halt(f){setPause(true);f();$('dFreunde').addEventListener('close',()=>{if(!lobby&&!ride.done)setPause(false)},{once:true})}, // Fahrt anhalten, solange das Fenster offen ist
  start(q){career?.disarm();keepRide();course=null;cfg.tour=q.id;save();isle.use(q.id);restart();fliegend();ride.v=0;career?.clear();if(lobby){flug=true;$('sGo').click()}}, // an die Startlinie einer Strecke
