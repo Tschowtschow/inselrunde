@@ -8,7 +8,7 @@
    2 bauen       Gelände, Straßen, Wald und Stadt in der Nähe, in kleinen Stücken. Danach einmal der gewöhnliche Sprung: Gras, Bäume, Schatten
    3 laden       Formen und Bilder der Landschaft (ASSETS), danach noch einmal bauen und springen, denn das Geladene ersetzt Gebautes
    4 übersetzen  alle Shader, auch die Blendfassungen aus weich.js, und warten, bis der Treiber fertig ist
-   5 hochladen   Bilder, dann ein Rundblick in vier Richtungen: Damit liegen alle Formen auf der Grafikkarte
+   5 hochladen   Bilder, dann ein Rundblick in vier Richtungen: Damit liegen alle Formen auf der Grafikkarte. Zuletzt zeichnet jedes Material einmal, auch in der Blendfassung, sonst stockt es später beim ersten Mal
    6 probieren   gewöhnliche Bilder, bis acht hintereinander gleichmäßig liefen (auf langsamen Geräten heißt das: keines fällt aus der Reihe)
    Der Balken zeigt erledigte von allen Schritten, nie zurück. Jeder Schritt hat eine Frist, spätestens nach GRENZE Sekunden geht es weiter */
 self.ortswechsel=({T,S,C,R,bild,bau,sanft,offen,fps})=>{
@@ -40,7 +40,7 @@ const api={get an(){return!!an},letzter:null,ende,
    case 2:{if(an.springt){if(++an.springt>4){an.springt=0;weiter()}break}if(an.n%30===0)bau.sammle();const r=(ASSETS?.laedt()||0)*3+bau.rest(false);balken(anteil(r)*.9);an.ruhe=r?0:(an.ruhe||0)+1;if(an.ruhe>8||zuLang){an.springt=1;springe()}break}
    case 3:{if(!an.zw)an.zw=sanft?.vorrat()||[];const t=performance.now();while(an.zw.length&&performance.now()-t<14)an.zw.pop()();if(!an.zw.length)an.warte??=an.soll;const r=an.zw.length+offen()+(sanft?.offen()||0);balken(anteil(r));if(!r&&an.n>2||zuLang)weiter();break}
    case 4:{an.art??=bilder();const t=performance.now();while(an.art&&!an.leer&&performance.now()-t<14){const q=an.art.next();if(q.done)an.leer=1;else try{R.initTexture(q.value)}catch{}}
-    if(an.leer){if(an.leer<=4)rundblick(4-an.leer);if(an.leer++===4)zaun=gl.fenceSync?.(gl.SYNC_GPU_COMMANDS_COMPLETE,0)||null,gl.flush()}balken(an.leer?an.leer/6:.1);if(an.leer>5&&karteFertig()||zuLang)weiter();break}
+    if(an.leer){if(an.leer<=4)rundblick(4-an.leer);if(an.leer===4)an.mal=sanft?.vormalen()||[];if(an.leer>4&&an.mal.length){const n=an.malN??=an.mal.length,t0=performance.now();while(an.mal.length&&performance.now()-t0<14)an.mal.pop()();balken(.67+.3*(1-an.mal.length/n));if(zuLang)weiter();break}if(an.leer++===5)zaun=gl.fenceSync?.(gl.SYNC_GPU_COMMANDS_COMPLETE,0)||null,gl.flush()}balken(an.leer?Math.min(.97,an.leer/6):.1);if(an.leer>6&&karteFertig()||zuLang)weiter();break}
    case 5:{const l=an.l??=[];l.push(dt*1000);if(l.length>8)l.shift();const m=[...l].sort((a,b)=>a-b);balken(an.n/12);if(an.n>11&&m[7]<=Math.max(25,1400/fps(),m[4]*1.4)||zuLang)ende()}}},
  get malt(){return!an||an.p===5},
  /* Auf der Startseite, wenn nichts anderes zu tun ist: eine Blendfassung nach der anderen */
