@@ -25,6 +25,8 @@ Ende 0 heißt bestanden. Jede Zeile beginnt mit `OK` oder `FEHLER`. Die Tests er
 | `spiel-raeder` | Räder drehen sich beim Aufsteigen, Losfahren und Fahren |
 | `spiel-ablauf`, `spiel-fenster`, `spiel-welt` | Fahrtende, Training, FTP-Tests, Shop, GPX, Sprints, Bergwertungen, Power-ups, Wetter, Gruppe, Rundfahrt |
 | `trainer`, `trainer-steuerung`, `trainer-gatt` | Bluetooth mit nachgebauten Geräten (`bluetooth-nachbau.js`): Werte, Steuerung, Abbrüche |
+| `controller` | Schaltcontroller mit nachgebauten Geräten: Schalten, doppelte Meldungen, Trennung, ERG, Tastentest, Diagnose; Fahrerwerte auf der Startseite |
+| `fit` | FIT-Datei für Garmin: Aufbau, Werte, Indoor-Radfahren. `FITSDK=Ordner` prüft zusätzlich mit dem offiziellen Paket `@garmin/fitsdk` |
 | `mehrspieler`, `mehrspieler-netz` | Mehrere Browsersitzungen mit echtem WebRTC über ein lokales Relay, Verzögerung, Verlust, bösartige Nachrichten |
 | `daten-*` | Spielstände zwischen alter und neuer Version (die alte holt der Test aus Git, `ORIGINAL=commit` wählt eine andere), beschädigte Daten, voller und gesperrter Speicher, zwei Tabs |
 | `sicherheit-relay` | Strava-Relay mit Attrappen |

@@ -472,28 +472,31 @@ const start=o=>{const{S,ground,away,frei,snowy,snowU,GL,Fein,feinU}=o;if(!self.P
  const schreibe=(s,t,farbe,m=t.m)=>{if(!s||s.n>=s.max)return;const o=s.n++;s.I.instanceMatrix.array.set(m,o*16);const F=s.I.instanceColor.array;F[o*3]=farbe[0];F[o*3+1]=farbe[1];F[o*3+2]=farbe[2];if(s.feld)s.I.geometry.attributes.feld.array.set(t.feld,o*4)};
  const knapp={wand:[8,45],bosch:[10,30],grat:[6,12],zahn:[6,12],brocken:[20,60],latsche:[14,40]};
  const vergraben=t=>t.weg??=ground(t.ex,t.ez)>t.ey+1.6; // eine Straße, die im Hang steckt, lässt ihre Planken nicht herausragen
- const fuelle=e=>{const teil=[.12,.22,.3,.7,1][Fein.detail],karten=[.2,.35,.45,.8,1][Fein.detail],eng=snowy(e.x,e.z,ground(e.x,e.z))>.4;for(const n in sorten){const o=sorten[n],k=knapp[/^(wand|fuss)/.test(n)?'wand':/^bosch/.test(n)?'bosch':/^(grat|zahn)/.test(n)?n:/^brocken/.test(n)?'brocken':/^latsche/.test(n)?'latsche':n];o.n=0;if(o.I.schatten!==undefined||/^wand[AB]n/.test(n))o.I.schatten=0;o.voll??=o.max;const w=Math.ceil(o.voll*(k?teil:n==='gras'||n==='kraut'?karten:1));o.max=eng&&k?Math.min(w,k[n.endsWith('f')?1:0]):w} /* kleine Stufen: die nächsten Plätze genügen */
+ /* Verteilt alles neu auf die Instanzen, nach dem Abstand zu e. Das dauert je nach Gegend 30 bis 100 ms, deshalb läuft es in Schritten über mehrere Bilder: Geschrieben wird gleich in die Felder,
+    gezeichnet und hochgeladen wird erst am Ende auf einmal. Bis dahin bleibt auf der Karte, was dort liegt. Fels kommt in Fächern von 1 m Breite, sortiert wird erst jedes Fach für sich: dieselbe Reihenfolge wie vorher, nur teilbar */
+ const fuelle=function*(e){let nr=0;const teil=[.12,.22,.3,.7,1][Fein.detail],karten=[.2,.35,.45,.8,1][Fein.detail],eng=snowy(e.x,e.z,ground(e.x,e.z))>.4;for(const n in sorten){const o=sorten[n],k=knapp[/^(wand|fuss)/.test(n)?'wand':/^bosch/.test(n)?'bosch':/^(grat|zahn)/.test(n)?n:/^brocken/.test(n)?'brocken':/^latsche/.test(n)?'latsche':n];o.n=0;o.wurf=o.I.schatten!==undefined||/^wand[AB]n/.test(n)?0:undefined;o.voll??=o.max;const w=Math.ceil(o.voll*(k?teil:n==='gras'||n==='kraut'?karten:1));o.max=eng&&k?Math.min(w,k[n.endsWith('f')?1:0]):w} /* kleine Stufen: die nächsten Plätze genügen */
   const det=Fein.detail,[rocks,busch,gras]=lagen;
   for(const L of[rocks,busch,gras]){const w=L.weit();const nach=[];for(const[k,z]of L.Z){const d=abstand(L,z.i,z.j,e);if(d>w+120)L.Z.delete(k);else if(d<=w)nach.push([Math.hypot((z.i+.5)*L.G-e.x,(z.j+.5)*L.G-e.z),z])}
    nach.sort((a,b)=>a[0]-b[0]);
-   const reihe=nach.flatMap(([,z])=>z.l);if(L===rocks)reihe.sort((a,b)=>Math.hypot(a.x-e.x,a.z-e.z)-Math.hypot(b.x-e.x,b.z-e.z)); // Fels nach Abstand: bei vollen Sorten fallen die fernsten weg, nicht zufällige
-   {for(const t of reihe){const q=Math.hypot(t.x-e.x,t.z-e.z);if(L===rocks&&gesperrt.has(feld5(t.x,t.z)))continue;
+   yield;let reihen=nach.map(q=>q[1].l);
+   if(L===rocks){const F=[];for(const l of reihen){for(const t of l){const q=t.q=Math.hypot(t.x-e.x,t.z-e.z);(F[q|0]??=[]).push(t)}yield}reihen=F} // Fels nach Abstand: bei vollen Sorten fallen die fernsten weg, nicht zufällige
+   for(const reihe of reihen){if(!reihe)continue;if(L===rocks)reihe.sort((a,b)=>a.q-b.q);for(const t of reihe){if((++nr&127)===0)yield;const q=L===rocks?t.q:Math.hypot(t.x-e.x,t.z-e.z);if(L===rocks&&gesperrt.has(t.f5??=feld5(t.x,t.z)))continue;
      if(L===rocks&&t.f==='baum'){if(q<[0,0,200,300,360][det]){const c=[t.c,t.c,t.c];if(q<110){schreibe(sorten.jfS,t,c);schreibe(sorten.jfK,t,c)}else schreibe(sorten.jfF,t,c)}continue}
-     if(L===rocks){const wd=t.f[0]!=='b';if(t.f[1]!=='o'&&q>w||!wd&&(q>90&&t.gr<.75||q>150&&t.gr<.9||q>330&&t.gr<1.7)||wd&&q>420&&t.gr<.8)continue;const nah=q<[0,25,40,65,75][det];if(t.f[0]==='b'&&!nah||t.f==='brocken4')schreibe(sorten.brocken4n,t,[t.c,t.c,t.c],t.m2);else if(t.f==='grat'||t.f==='zahn')schreibe(sorten[t.f],t,[t.c,t.c,t.c]);else if(t.f[0]==='b'&&t.f[1]==='o'){if(q<300)schreibe(sorten[q<[0,0,0,35,45][det]?t.f+'n':'boschf'],t,[t.c,t.c,t.c])}else{const fern={wandB:'wandA',fuss:'wandC'}[t.f];schreibe(sorten[nah?t.f+'n':(fern||t.f)+'f'],t,[t.c,t.c,t.c],!nah&&fern?t.m2:t.m);const I=sorten[t.f+'n']?.I;if(nah&&I&&q<40)I.schatten=sorten[t.f+'n'].n}}
+     if(L===rocks){const wd=t.f[0]!=='b';if(t.f[1]!=='o'&&q>w||!wd&&(q>90&&t.gr<.75||q>150&&t.gr<.9||q>330&&t.gr<1.7)||wd&&q>420&&t.gr<.8)continue;const nah=q<[0,25,40,65,75][det];if(t.f[0]==='b'&&!nah||t.f==='brocken4')schreibe(sorten.brocken4n,t,[t.c,t.c,t.c],t.m2);else if(t.f==='grat'||t.f==='zahn')schreibe(sorten[t.f],t,[t.c,t.c,t.c]);else if(t.f[0]==='b'&&t.f[1]==='o'){if(q<300)schreibe(sorten[q<[0,0,0,35,45][det]?t.f+'n':'boschf'],t,[t.c,t.c,t.c])}else{const fern={wandB:'wandA',fuss:'wandC'}[t.f];schreibe(sorten[nah?t.f+'n':(fern||t.f)+'f'],t,[t.c,t.c,t.c],!nah&&fern?t.m2:t.m);const I=sorten[t.f+'n']?.I;if(nah&&I&&q<(det>3?75:40))sorten[t.f+'n'].wurf=sorten[t.f+'n'].n}}
      else if(q<w){const c=t.c,lt=t.f[0]==='l',f=t.f==='gras'?[c,c,c]:t.f[0]==='l'?[c*.8,c*.95,c*.72]:t.f==='kraut'?[1,1,1]:[c,c,c];
       if(t.f[0]!=='l'&&q>w*(.6+.4*h2(t.x*8|0,t.z*8|0,7)))continue;if(lt&&q>=[0,0,25,32,38][det])schreibe(sorten.latsche0f,t,f,t.m2);else schreibe(sorten[lt?t.f+'n':t.f],t,f)}}}}
-  const von=new Set(),bis=new Set();for(const t of planken.values()){von.add(t.von);bis.add(t.bis)} // wo die Kette beginnt oder endet, taucht die Planke ab (lokal -x beim Anfangsstück)
-  for(const t of planken.values()){if(vergraben(t))continue;const q=Math.hypot(t.x-e.x,t.z-e.z);if(q<[120,180,260,500,600][det]){const f=det<2?'planke':!bis.has(t.von)?(t.s>0?'plankeA':'plankeE'):!von.has(t.bis)?(t.s>0?'plankeE':'plankeA'):'planke';schreibe(sorten[q<[0,0,25,45,45][det]?f:'plankeF'],t,[1,1,1])}}
-  for(const t of pfosten.values()){if(vergraben(t))continue;const q=Math.hypot(t.x-e.x,t.z-e.z);if(q<400)schreibe(sorten[det<2?'pfostenR':t.f],t,[1,1,1])}
-  if(bei2.arten&&det>1)for(const t of dinge){const a=bei2.arten[t.f],q=Math.hypot(t.x-e.x,t.z-e.z);if(q<a.weit*[.4,.5,.7,1,1][det])schreibe(q<a.fern&&det>1?sorten[t.f+'n']:sorten[t.f+'f']||sorten[t.f+'n'],t,[t.c,t.c,t.c])}
-  aktiv=false;for(const n in sorten){const{I,n:c,feld}=sorten[n];I.count=c;I.visible=c>0;if(!c)continue;aktiv=true;for(const[a,z]of[[I.instanceMatrix,16],[I.instanceColor,3],...feld?[[I.geometry.attributes.feld,4]]:[]]){a.clearUpdateRanges();a.addUpdateRange(0,c*z);a.needsUpdate=true}}};
- let dreckig=false,uhr=0;
+  yield;const von=new Set(),bis=new Set();for(const t of planken.values()){von.add(t.von);bis.add(t.bis)} // wo die Kette beginnt oder endet, taucht die Planke ab (lokal -x beim Anfangsstück)
+  for(const t of planken.values()){if((++nr&127)===0)yield;if(vergraben(t))continue;const q=Math.hypot(t.x-e.x,t.z-e.z);if(q<[120,180,260,500,600][det]){const f=det<2?'planke':!bis.has(t.von)?(t.s>0?'plankeA':'plankeE'):!von.has(t.bis)?(t.s>0?'plankeE':'plankeA'):'planke';schreibe(sorten[q<[0,0,25,45,45][det]?f:'plankeF'],t,[1,1,1])}}
+  for(const t of pfosten.values()){if((++nr&127)===0)yield;if(vergraben(t))continue;const q=Math.hypot(t.x-e.x,t.z-e.z);if(q<400)schreibe(sorten[det<2?'pfostenR':t.f],t,[1,1,1])}
+  if(bei2.arten&&det>1)for(const t of dinge){if((++nr&127)===0)yield;const a=bei2.arten[t.f],q=Math.hypot(t.x-e.x,t.z-e.z);if(q<a.weit*[.4,.5,.7,1,1][det])schreibe(q<a.fern&&det>1?sorten[t.f+'n']:sorten[t.f+'f']||sorten[t.f+'n'],t,[t.c,t.c,t.c])}
+  yield;aktiv=false;for(const n in sorten){const{I,n:c,feld,wurf}=sorten[n];if(wurf!==undefined)I.schatten=wurf;I.count=c;I.visible=c>0;if(!c)continue;aktiv=true;for(const[a,z]of[[I.instanceMatrix,16],[I.instanceColor,3],...feld?[[I.geometry.attributes.feld,4]]:[]]){a.clearUpdateRanges();a.addUpdateRange(0,c*z);a.needsUpdate=true}}};
+ let dreckig=false,uhr=0,lauf=null; // lauf: das Verteilen, das gerade in Schritten läuft
  api.dbg={planken,sorten,lagen,ground,away,neigung};
  return{tick(e,sprung){const w=anteil(e.x,e.z);U.stHier.value=w;const nah=w>0||anteil(e.x+400,e.z)>0||anteil(e.x-400,e.z)>0||anteil(e.x,e.z+400)>0||anteil(e.x,e.z-400)>0;
    /* Ganz weit weg (kein Stelvio im Umkreis von 5 km) gehen die Bilder aus dem Grafikspeicher. Gelände und Himmel lesen sie überall, darum bekommen sie so lange einfarbige */
    if(gruppe&&(sprung||++takt%90===0)){let f=!nah;if(f)for(let r=1500;f&&r<=5000;r+=1100)for(let i=0;f&&i<12;i++)if(anteil(e.x+Math.cos(i*.5236)*r,e.z+Math.sin(i*.5236)*r)>0)f=false;
     if(f!==fort){fort=f;for(const[u,bild,leer_]of BILD)u.value=f?leer_:bild;if(f){gruppe.frei();gemein.frei();natur?.frei();ASSETS.da('stelvio2')?.frei()}}}
-   if(!nah){if(aktiv){for(const n in sorten)sorten[n].I.visible=false;aktiv=false;ox=1e9}sprang=false;return}
+   if(!nah){if(aktiv){for(const n in sorten)sorten[n].I.visible=false;aktiv=false;ox=1e9}lauf=null;sprang=false;return}
    sprang||=sprung;feinheit=Fein.detail;lade();if(!gruppe)return;if(!gebaut)baue();if(!bei2&&w>0&&Fein.detail>1)beiwerk().catch(x=>console.warn('Stelvio Beiwerk:',x.message));
    if(Fein.detail!==stufe){stufe=Fein.detail;zink.metalness=stufe?.3:0; // ohne Spiegelung wäre Metall dunkel
     lagen[2].Z.clear();arbeit=null} // nur das Gras hängt an der Stufe, Fels und Büsche bleiben stehen
@@ -501,7 +504,9 @@ const start=o=>{const{S,ground,away,frei,snowy,snowU,GL,Fein,feinU}=o;if(!self.P
    const t0=performance.now(),zeit=frisch?250:3.5;
    while(performance.now()-t0<zeit){arbeit??=naechste(e);if(!arbeit){if(!frisch)break;frisch=false;continue}
     const r=arbeit.g.next();if(r.done){arbeit.L.Z.set(arbeit.k,{i:arbeit.i,j:arbeit.j,l:r.value});dreckig=true;if(frisch&&arbeit.d>220)frisch=false;arbeit=null}}
-   uhr++;if(Math.hypot(e.x-ox,e.z-oz)>8||dreckig&&uhr>12){ox=e.x;oz=e.z;dreckig=false;uhr=0;fuelle(e)}}}};
+   uhr++;const weg=Math.hypot(e.x-ox,e.z-oz),sofort=frisch||weg>60; // nach einem Sprung in einem Zug, beim Fahren höchstens 2 ms je Bild
+   if(sofort&&weg>8)lauf=null;if(!lauf&&(weg>8||dreckig&&uhr>12)){ox=e.x;oz=e.z;dreckig=false;uhr=0;lauf=fuelle({x:e.x,y:e.y,z:e.z})}
+   if(lauf){const t1=performance.now();do{if(lauf.next().done){lauf=null;uhr=0;break}}while(sofort||performance.now()-t1<2)}}}};
 
 /* Farben der Landschaft: Fichten dunkel und abwechslungsreich, Sträucher grün statt rot, Blüten weiß, gelb, blau. Nur Farben, die Plätze bleiben */
 const lande=l=>{if(!self.PILOT?.mit('stelvio'))return;for(const q of l)if(q.id==='b-stelvio'){q.trees=(q.trees||[]).map(t=>t[0]==='fir'?[t[0],t[1],['#86a888','#678d72','#a3bd8c','#57795f']]:t[0]==='bush'?[t[0],t[1],['#5f7848','#6f8450','#7c8456']]:t);q.flowers=['#ffffff','#ffd23e','#7a86e0']}};

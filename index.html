@@ -211,7 +211,8 @@ dialog .bar{margin-top:14px}dialog .bar button{background:#f3dfbd}dialog .bar .g
 .foot button:hover{background:#ff6f53}.foot button:active{transform:translateY(4px);box-shadow:0 2px 0 #a8321a}
 .foot button:not(.go){min-height:54px;font-size:19px;box-shadow:0 5px 0 #10303a33}.foot button:not(.go):hover{background:#fff}.foot #fresh{display:flex;align-items:center;gap:12px;width:100%;padding:8px 8px 8px 16px;border-radius:14px;background:var(--ink);color:#fff}.foot #fresh[hidden]{display:none}#fresh b{flex:1}.foot #fresh button{width:auto;min-height:44px;color:var(--ink);box-shadow:none}
 .foot button:disabled{background:#e4d5b8;color:#5d5a4c;cursor:default;box-shadow:0 6px 0 #a99c80;transform:none}
-#gear p{margin:0 0 8px}
+#gear p{margin:0 0 8px}#gear h3{margin:16px 0 4px}
+.foot #bRider{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:4px 16px;border-radius:12px;font-size:17px;line-height:1.2;text-align:left;box-shadow:none}.foot #bRider:active{transform:none}#bRider span{min-width:0;overflow-wrap:anywhere}@media(max-width:699px){.foot #bRider{margin-bottom:-14px;padding:4px 16px 12px;min-height:54px;border-radius:14px 14px 0 0}.foot #bPairGo,.foot #sGo{position:relative}}#bRider i{flex:none;font-style:normal;text-decoration:underline;font-size:15px}
 .dev{border-top:2px solid #f3dfbd;padding:10px 0;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px}
 .dev output:empty{display:none}.dev .btns{grid-column:2;grid-row:1/3}
 .dev b{display:block}.dev small{display:block;font-size:14px;overflow-wrap:anywhere}
@@ -284,7 +285,7 @@ body.jubel .low>:not(#msg){display:none!important}body.jubel *{cursor:pointer}
 @media(max-width:699px){#start h1{font-size:46px}#sTop{gap:8px}#sTop .card{padding:4px!important;min-height:52px;min-width:52px;justify-content:center}#sTop .card>span:not(.face){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#sNav{grid-template-columns:repeat(4,1fr);gap:6px}#sNav .card{flex-direction:column;justify-content:center;gap:6px;min-height:86px;padding:8px 4px;text-align:center}#sNav svg{width:32px;height:32px}#sNav b{font-size:clamp(14px,4.1vw,18px)}#sNav small{display:none}.rpic{height:clamp(120px,calc(100dvh - 650px),176px)}}
 @media(min-width:700px){#start{grid-template:"title top" max-content "ride nav" max-content "foot foot" 1fr / minmax(0,1fr) minmax(0,1fr);padding:14px 20px 0}#sNav,#sRide{align-self:start}.foot{align-self:end}.foot button{width:min(440px,100%)}}
 @media(min-width:1080px){#start{grid-template:"title top" max-content "ride nav" minmax(0,1fr) "foot nav" max-content / clamp(360px,31vw,440px) clamp(290px,25vw,360px);justify-content:space-between;min-height:100%;padding:20px 28px 0;gap:14px 24px;background:linear-gradient(100deg,#10303a8c,#10303a00 38%)}
- #start h1{white-space:nowrap}#sRide,#sNav{align-self:end}#sNav{margin-bottom:28px}.foot{align-self:end;bottom:0;padding:0 0 28px;gap:12px}.foot button{width:100%}.rpic{height:clamp(110px,calc(100dvh - 590px),300px)}}
+ #start h1{white-space:nowrap}#sRide,#sNav{align-self:end}#sNav{margin-bottom:28px}.foot{align-self:end;bottom:0;padding:0 0 28px;gap:12px}.foot button{width:100%}.rpic{height:clamp(96px,calc(100dvh - 646px),300px)}}
 @media(min-width:1080px) and (max-height:700px){.rpic{height:104px}#oProf{display:none}.line{min-height:46px;padding:3px 18px}.foot button{min-height:56px}.foot button:not(.go){min-height:44px}#start h1{font-size:64px}}
 @media(max-height:480px){#start h1{font-size:48px}.rpic{height:120px}.foot button{min-height:52px;font-size:21px}}
 #garage{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border-radius:0;background:none;overflow:hidden;touch-action:none;cursor:grab}
@@ -386,7 +387,7 @@ body:not(.lobby) #note{left:max(12px,env(safe-area-inset-left));transform:none;g
     <button id="bGear" class="line"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7.500l10 9-5 4.500V3l5 4.500-10 9"/></svg><span><b>Trainer und Geräte</b><small id="oGear" role="status"></small></span></button>
   </section>
   <nav id="sNav" aria-label="Bereiche"><button id="bCareer" class="card" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.500H3.500c0 3.500 1.500 5 4 5M17 5.500h3.500c0 3.500-1.500 5-4 5M12 14v4M8 20.500h8M9.500 18h5"/></svg><span><b>Karriere</b><small id="oCareer"></small></span></button><button id="bProgress" class="card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-7M21.500 20H2.500"/></svg><span><b>Fortschritt</b><small id="oZiel"></small></span></button><button id="bGarageStart" class="card" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.500" cy="16" r="4"/><circle cx="18.500" cy="16" r="4"/><path d="M5.500 16l4-8h6.500l3 8M9.500 8l3.500 8 3.500-7M5.500 16H13M8 5.500h3M16 8l-.6-2.500H18"/></svg><span><b>Garage</b><small id="oGarage"></small></span></button><button id="bShopStart" class="card" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 8h15l1 12.500h-17zM8.500 10.500V7a3.500 3.500 0 0 1 7 0v3.500"/></svg><span><b>Shop</b><small id="oShop"></small></span></button><button id="bFreunde" class="card" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.500" cy="8" r="3.500"/><path d="M2 20c0-4 2.800-6.500 6.500-6.500S15 16 15 20M15.500 4.800a3.500 3.500 0 0 1 0 6.400M18 14c2.500.8 4 3 4 6"/></svg><span><b>Mit Freunden</b><small>Einladen und zusammen fahren</small></span></button></nav>
-  <div class="foot"><div id="fresh" hidden><b>Eine neue Version ist da.</b><button id="bFresh">Neu laden</button></div><p id="loadmsg" role="status"></p><p id="sMsg" role="status"></p><button id="bPairGo" class="go" hidden>Trainer verbinden</button><button id="sGo" class="go" disabled>Losfahren</button></div>
+  <div class="foot"><div id="fresh" hidden><b>Eine neue Version ist da.</b><button id="bFresh">Neu laden</button></div><p id="loadmsg" role="status"></p><p id="sMsg" role="status"></p><button id="bRider" aria-haspopup="dialog"><span id="oRider"></span><i>Bearbeiten</i></button><button id="bPairGo" class="go" hidden>Trainer verbinden</button><button id="sGo" class="go" disabled>Losfahren</button></div>
 </main>
 <script src="accounts.js?v=20270104c"></script>
 <div id="lade" role="status" aria-label="Die Insel wird geladen"><div id="ladeR" aria-hidden="true"><svg class="rund" style="left:6.75%" viewBox="0 0 136 136"><path d="M68,68L125.0,68.0M68,68L120.7,89.8M68,68L108.3,108.3M68,68L89.8,120.7M68,68L68.0,125.0M68,68L46.2,120.7M68,68L27.7,108.3M68,68L15.3,89.8M68,68L11.0,68.0M68,68L15.3,46.2M68,68L27.7,27.7M68,68L46.2,15.3M68,68L68.0,11.0M68,68L89.8,15.3M68,68L108.3,27.7M68,68L120.7,46.2" stroke="#fff6e6" stroke-opacity=".3" stroke-width="1.2"/><circle cx="68" cy="68" r="62" stroke="#fff6e6" stroke-width="5"/><path d="M68,6A62,62 0 0 1 121.700,37" stroke="#ff5a3c" stroke-width="5"/><circle cx="68" cy="68" r="5" fill="#fff6e6"/></svg><svg class="rund" style="left:59.25%" viewBox="0 0 136 136"><path d="M68,68L125.0,68.0M68,68L120.7,89.8M68,68L108.3,108.3M68,68L89.8,120.7M68,68L68.0,125.0M68,68L46.2,120.7M68,68L27.7,108.3M68,68L15.3,89.8M68,68L11.0,68.0M68,68L15.3,46.2M68,68L27.7,27.7M68,68L46.2,15.3M68,68L68.0,11.0M68,68L89.8,15.3M68,68L108.3,27.7M68,68L120.7,46.2" stroke="#fff6e6" stroke-opacity=".3" stroke-width="1.2"/><circle cx="68" cy="68" r="62" stroke="#fff6e6" stroke-width="5"/><path d="M68,6A62,62 0 0 1 121.700,37" stroke="#ff5a3c" stroke-width="5"/><circle cx="68" cy="68" r="5" fill="#fff6e6"/></svg><svg viewBox="0 0 400 236"><path d="M20,233H380" stroke="#fff6e6" stroke-opacity=".25" stroke-width="2"/><path d="M95,157L179,151M95,173L179,185" stroke="#fff6e6" stroke-opacity=".55" stroke-width="2"/><circle cx="95" cy="165" r="8" stroke="#fff6e6" stroke-width="3"/><path d="M279,94C283,120 290,138 305,165" stroke="#fff6e6" stroke-width="6"/><path d="M95,165L179,168L157,82L95,165M179,168L278,92M159,88L272,76" stroke="#ff5a3c" stroke-width="7"/><path d="M271,70L279,97" stroke="#ff5a3c" stroke-width="9"/><path d="M157,82L151,58" stroke="#fff6e6" stroke-width="5"/><path d="M129,53Q138,57 152,55L178,54" stroke="#fff6e6" stroke-width="8"/><path d="M271,68L268,58L291,53" stroke="#fff6e6" stroke-width="6"/><path d="M291,53H305C325,53 330,84 303,88H294" stroke="#fff6e6" stroke-width="6"/><path d="M311,55L322,42M318,59Q325,70 318,82" stroke="#fff6e6" stroke-width="5"/></svg><svg class="kurbel" viewBox="0 0 72 72"><circle cx="36" cy="36" r="17" stroke="#fff6e6" stroke-width="4"/><path d="M36,36L36,6M36,36L36,66M28,6H44M28,66H44" stroke="#fff6e6" stroke-width="5"/><circle cx="36" cy="36" r="4" fill="#fff6e6"/></svg></div><div id="ladeT" aria-hidden="true"></div></div>
@@ -439,6 +440,11 @@ body:not(.lobby) #note{left:max(12px,env(safe-area-inset-left));transform:none;g
   <div class="menu"><button id="bRoute2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20.500a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 7.500a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 18.500h7.500a3.250 3.250 0 0 0 0-6.500h-7a3.250 3.250 0 0 1 0-6.500H16"/></svg>Strecke</button><button id="bWork"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V14h4v6M7 14V8h5v12M12 20V4h5v16M17 11h4v9M2 20h20"/></svg>Training</button><button id="bTempo2"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="7" r="2.500"/><circle cx="17" cy="7" r="2.500"/><circle cx="12" cy="13" r="2.500"/><path d="M2.500 15.500c0-3 2-4.500 4.500-4.500M21.500 15.500c0-3-2-4.500-4.500-4.500M6.500 21.500c0-3.500 2.500-5 5.500-5s5.500 1.500 5.500 5"/></svg>Gruppe</button><button id="bSky2"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="4"/><path d="M9 1.5v1M9 15.5v0M1.5 9h1M3.7 3.7l.7.7M14.3 3.7l-.7.7M9 20h9a3.5 3.5 0 0 0 .3-7 5 5 0 0 0-9.300 1.500A2.800 2.800 0 0 0 9 20z"/></svg>Wetter</button><button id="bTrain"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7.500l10 9-5 4.500V3l5 4.500-10 9"/></svg>Geräte</button><button id="bProgress2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-7M21.500 20H2.500"/></svg>Fortschritt</button><button id="bGarage"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.500" cy="16" r="4"/><circle cx="18.500" cy="16" r="4"/><path d="M5.500 16l4-8h6.500l3 8M9.500 8l3.500 8 3.500-7M5.500 16H13M8 5.500h3M16 8l-.6-2.500H18"/></svg>Garage</button><button id="bJump"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2.500 6 2.500 6-2.500v14.500l-6 2.500-6-2.500-6 2.500zM9 3.500v14.500M15 6v14.500"/></svg>Karte</button><button id="bSet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="2.800"/><circle cx="9" cy="17" r="2.800"/></svg>Einstellungen</button></div>
   <button id="bRuhe" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.500l5 6 5-6M5 3.500h4M15 3.500h4"/><circle cx="12" cy="15" r="5.500"/></svg>Kleine Wettkämpfe: an</button>
   <div class="bar"><button id="bEnd">Fahrt beenden</button><button id="reset">Neu starten</button><button id="bHome">Zur Startseite</button></div></dialog>
+<dialog id="dRider"><h2 tabindex="-1" autofocus>Wer fährt?</h2><p id="riWho"></p>
+  <label class="set"><span><b>Gewicht in kg</b><small>Bestimmt dein Tempo am Berg und deine W/kg</small></span><input id="riKg" type="number" min="35" max="160" step="0.1" inputmode="decimal"></label>
+  <label class="set"><span><b>Schwellenleistung (FTP)</b><small>Watt, die du etwa eine Stunde halten kannst. Danach richten sich Trainings und Medaillen</small></span><input id="riFtp" type="number" min="60" max="500" inputmode="numeric"></label>
+  <label class="set"><span><b>Körpergröße in cm</b><small>Zählt beim Luftwiderstand, dein Rad wächst mit</small></span><input id="riCm" type="number" min="140" max="210" inputmode="numeric"></label>
+  <div class="bar"><button id="riGo" class="go">Fertig</button><button id="riSwap">Anderer Fahrer</button></div></dialog>
 <dialog id="dTrain"><h2 tabindex="-1" autofocus>Geräte</h2><div id="gear"><p id="tInfo"></p></div></dialog>
 <dialog id="dSet" class="mid"><h2 tabindex="-1" autofocus>Einstellungen</h2>
   <h3>Fahren</h3>
@@ -460,7 +466,7 @@ body:not(.lobby) #note{left:max(12px,env(safe-area-inset-left));transform:none;g
   <label class="set"><span><b>Kamera bei Emotes</b><small>Schwenkt nach vorn, damit du dich und die Crew siehst</small></span><input id="emoCam" type="checkbox"></label>
   <h3>Grafik und Leistung</h3><div id="gfx"></div>
   <h3 id="tasten">Tasten und Lenker</h3>
-  <table class="keys"><thead><tr><th scope="col">Aktion</th><th scope="col">Tastatur</th><th scope="col">Zwift Ride</th></tr></thead><tbody><tr><th scope="row">Pause und Menü</th><td>Leertaste oder Esc</td><td>A</td></tr><tr><th scope="row">Schalten</th><td>↑ und ↓</td><td>Schalttasten</td></tr><tr><th scope="row">Watt halten, wieder loslassen</th><td>H</td><td>Beide Schalttasten zugleich</td></tr><tr><th scope="row">Abbiegen in der freien Fahrt</th><td>← und →</td><td>Steuerkreuz ← →</td></tr><tr><th scope="row">Bremsen</th><td>S halten</td><td>Z oder Bremshebel</td></tr><tr><th scope="row">Frage annehmen, ablehnen</th><td>J, N</td><td>A, B</td></tr><tr><th scope="row">Kamera wechseln</th><td>C</td><td>B</td></tr><tr><th scope="row">Power-up einsetzen</th><td>P</td><td>Y</td></tr><tr><th scope="row">Emotes</th><td>E oder 1 bis 9 und 0</td><td>Y ohne Power-up, Steuerkreuz ↑ ↓</td></tr><tr><th scope="row">Karte</th><td>K</td><td>–</td></tr><tr><th scope="row">Ton</th><td>M</td><td>–</td></tr><tr><th scope="row">In Menüs bewegen und wählen</th><td>Pfeiltasten, Enter</td><td>Steuerkreuz, A</td></tr><tr><th scope="row">Fenster schließen</th><td>Esc oder Klick daneben</td><td>B</td></tr><tr><th scope="row">Menüpunkt direkt öffnen</th><td>Buchstabe am Knopf</td><td>–</td></tr><tr><th scope="row">Reiter wechseln</th><td>Q und E</td><td>–</td></tr><tr><th scope="row">Eine Ebene zurück</th><td>Rücktaste</td><td>–</td></tr><tr><th scope="row">Strecke oder Training suchen</th><td>F</td><td>–</td></tr><tr><th scope="row">Karten zoomen</th><td>Mausrad, + und −, 0 für alles</td><td>–</td></tr><tr><th scope="row">Diese Liste zeigen</th><td>?</td><td>–</td></tr></tbody></table>
+  <table class="keys"><thead><tr><th scope="col">Aktion</th><th scope="col">Tastatur</th><th scope="col">Controller</th></tr></thead><tbody><tr><th scope="row">Pause und Menü</th><td>Leertaste oder Esc</td><td>A</td></tr><tr><th scope="row">Schalten</th><td>↑ und ↓</td><td>Schalttasten</td></tr><tr><th scope="row">Watt halten, wieder loslassen</th><td>H</td><td>Beide Schalttasten zugleich</td></tr><tr><th scope="row">Abbiegen in der freien Fahrt</th><td>← und →</td><td>Steuerkreuz ← →</td></tr><tr><th scope="row">Bremsen</th><td>S halten</td><td>Z oder Bremshebel</td></tr><tr><th scope="row">Frage annehmen, ablehnen</th><td>J, N</td><td>A, B</td></tr><tr><th scope="row">Kamera wechseln</th><td>C</td><td>B</td></tr><tr><th scope="row">Power-up einsetzen</th><td>P</td><td>Y</td></tr><tr><th scope="row">Emotes</th><td>E oder 1 bis 9 und 0</td><td>Y ohne Power-up, Steuerkreuz ↑ ↓</td></tr><tr><th scope="row">Karte</th><td>K</td><td>–</td></tr><tr><th scope="row">Ton</th><td>M</td><td>–</td></tr><tr><th scope="row">In Menüs bewegen und wählen</th><td>Pfeiltasten, Enter</td><td>Steuerkreuz, A</td></tr><tr><th scope="row">Fenster schließen</th><td>Esc oder Klick daneben</td><td>B</td></tr><tr><th scope="row">Menüpunkt direkt öffnen</th><td>Buchstabe am Knopf</td><td>–</td></tr><tr><th scope="row">Reiter wechseln</th><td>Q und E</td><td>–</td></tr><tr><th scope="row">Eine Ebene zurück</th><td>Rücktaste</td><td>–</td></tr><tr><th scope="row">Strecke oder Training suchen</th><td>F</td><td>–</td></tr><tr><th scope="row">Karten zoomen</th><td>Mausrad, + und −, 0 für alles</td><td>–</td></tr><tr><th scope="row">Diese Liste zeigen</th><td>?</td><td>–</td></tr></tbody></table>
   <h3>Mit den Fingern</h3><p>Karten: mit zwei Fingern zoomen, mit einem ziehen, doppelt tippen vergrößert. Fenster: nach unten wischen schließt, seitlich wischen wechselt den Reiter, nach rechts wischen führt zurück zur Liste.</p>
   <p class="fine">Bei Gang 12 bremst der Trainer wie ohne virtuelle Gänge.</p>
   <h3>Spielstand sichern</h3><p>Gesichert wird der Account, mit dem du gerade fährst. Alles liegt nur in diesem Browser. Mit einer Sicherung geht nichts verloren, wenn du die Browserdaten löschst oder das Gerät wechselst.</p>
@@ -531,16 +537,16 @@ body:not(.lobby) #note{left:max(12px,env(safe-area-inset-left));transform:none;g
 <script src="tiere.js?v=20270130a"></script>
 <script src="three.min.js?v=0.160.0"></script>
 <script src="sicht.js?v=20270104c"></script>
-<script src="leistung.js?v=20271231a"></script>
+<script src="leistung.js?v=20280102a"></script>
 <script src="ressourcen.js?v=20270201a"></script>
 <script src="leistungstest.js?v=20270120a"></script>
 <script src="beruehmt-daten.js?v=20270104c"></script>
 <script src="beruehmt.js?v=20270112b"></script>
 <script src="v3.js?v=20271233"></script>
 <script src="v3-assets.js?v=20270130a"></script>
-<script src="v3-stelvio.js?v=20271407"></script>
+<script src="v3-stelvio.js?v=20280102"></script>
 <script src="v3-hafen.js?v=20270201a"></script>
-<script src="v3-herbst.js?v=20270201a"></script>
+<script src="v3-herbst.js?v=20280102a"></script>
 <script src="welt.js?v=20270112b"></script>
 <script src="natur.js?v=20270116a"></script>
 <script src="welt-deko.js?v=20270112b"></script>
@@ -593,6 +599,8 @@ body:not(.lobby) #note{left:max(12px,env(safe-area-inset-left));transform:none;g
 <script src="profis.js?v=20270106a"></script>
 <script src="crew.js?v=20270115a"></script>
 <script src="testen.js?v=20270108b"></script>
+<script src="schalter.js?v=20270201a"></script>
+<script src="fit.js?v=20270201a"></script>
 <script>
 {
 const $=i=>document.getElementById(i), T=self.THREE;
@@ -820,7 +828,7 @@ const inGear=grade=>{ // Steigung, die der Trainer in diesem Gang nachstellen mu
 };
 function shift(n){
   if(hold){hold.w=clamp(hold.w+n*5,HOLD[0],HOLD[1]);return showShift()} // bei fester Wattvorgabe ändern die Tasten die Vorgabe
-  if(erg)return $(n>0?'woMore':'woLess').click();
+  if(erg&&work)return $(n>0?'woMore':'woLess').click(); // ohne Training ist erg nur bis zum nächsten Bild nach „Loslassen“ noch an
   const g=clamp(cfg.gang+n,1,RATIO.length);if(g===cfg.gang)return;
   cfg.gang=g;save();sound.ping('gang');showShift();lastSim=Math.min(lastSim,performance.now()-800); // gleich an den Trainer schicken
 }
@@ -843,7 +851,7 @@ const FTMS=0x1826,CPS=0x1818;
 let lastW=-1, noErg=false;
 // Zustand je Gerät: off, busy (verbindet), on, lost (abgerissen, wird neu verbunden)
 const slot=title=>({title,state:'off',text:'',dev:null,name:'',run:0,loop:0,w:0,cad:0,at:0});
-const gear={trainer:slot('Trainer'),meter:slot('Wattmesser'),hr:slot('Pulsgurt'),keys:slot('Lenkertasten')}, hasMeter=()=>gear.meter.state==='on';
+const gear={trainer:slot('Trainer'),meter:slot('Wattmesser'),hr:slot('Pulsgurt'),keys:slot('Schaltcontroller'),keys2:slot('Zweiter Controller')}, istPad=k=>k==='keys'||k==='keys2', hasMeter=()=>gear.meter.state==='on';
 let control=null, queue=Promise.resolve(), lastSim=0, waiting=null, crank=null;
 const send=bytes=>{const c=control;if(!c)return;queue=queue.then(()=>c.writeValueWithResponse(new Uint8Array(bytes))).catch(e=>console.warn('Trainer:',e.message))};
 // Befehl senden und auf die Antwort des Trainers warten: 1 = angenommen, 0 = keine Antwort
@@ -897,29 +905,13 @@ function target(w){ // Set Target Power 0x05: feste Wattvorgabe
   w=Math.round(clamp(w,25,1500));const now=performance.now();
   if(!control||now-lastSim<1000||w===lastW&&now-lastSim<5000)return;lastSim=now;lastW=w;send([5,w&255,w>>8]);
 }
-/* Zwift Ride: Meldung 0x23, darin ein Feld aus 32 Bit, 0 heißt gedrückt. Die linke Seite meldet auch die Tasten der rechten */
-const ZW=n=>'0000000'+n+'-19ca-4651-86e5-fa29dcdd09d1', ZWS=[0xFC82,ZW(1)];
 /* Bremse: Taste S, Knopf im Bild, am Zwift Ride Z oder die Bremshebel. Wirkt, solange gehalten wird */
 const brakes={key:0,btn:0,z:0,lever:0}, braking=(v,k='btn')=>{brakes[k]=v;const f=Math.max(...Object.values(brakes));$('bBrake').setAttribute('aria-pressed',f>0);return f}, letGo=()=>{for(const k in brakes)brakes[k]=0;braking(0)};
-const levers=v=>{let top=0;const walk=(i,end)=>{let val=0; // Hebelstellung -100 bis 100 aus den verschachtelten Feldern der Meldung
-    const num=()=>{let m=0,k=0;while(i<end){const c=v.getUint8(i++);m+=(c&127)*2**(7*k++);if(!(c&128))break}return m};
-    while(i<end){const t=num(),n=num();if((t&7)===2){const to=Math.min(end,i+n);walk(i,to);i=to}else if((t&7)===0){if(t>>3===2)val=n%2?-(n+1)/2:n/2}else return}
-    if(Math.abs(val)<=100)top=Math.max(top,Math.abs(val))};
-  walk(1,v.byteLength);return top<25?0:clamp(top/80,.3,1)};
-const KEY={brake:0x80,easier:0x700,harder:0x7000,pause:0x10,cam:0x20,wave:0x2,thumb:0x8,emo:0x40,left:1,right:4}; // Schalttasten links, rechts, A, B, Steuerkreuz hoch und runter, Y, Steuerkreuz links und rechts
-let held=0;
-function readKeys(v){
-  const g=gear.keys,b=i=>v.getUint8(i);if(!v.byteLength)return;
-  if(b(0)===0xFF&&v.byteLength>1&&b(1)===3){g.text='Verbunden, aber die Tasten sind gesperrt. Verbinde den Zwift Ride einmal mit Zwift und dann wieder hier. Schalten geht auch mit den Pfeiltasten.';return showGear()}
-  if(b(0)!==0x23||v.byteLength<3||b(1)!==8)return;
-  let m=0,k=0,i=2;for(;i<v.byteLength&&k<5;i++,k++){m+=(b(i)&127)*2**(7*k);if(!(b(i)&128))break}
-  const down=~m>>>0,hit=n=>(down&n)&&!(held&n);
-  const e=hit(KEY.easier),h=hit(KEY.harder),p=hit(KEY.pause),c=hit(KEY.cam),wv=hit(KEY.wave),th=hit(KEY.thumb),y=hit(KEY.emo),l=hit(KEY.left),r=hit(KEY.right);held=down;g.at=performance.now();
-  if(lobby||document.querySelector('dialog[open]')){letGo();for(const[on,x,y]of[[wv,0,-1],[th,0,1],[l,-1,0],[r,1,0]])if(on)move(x,y);if(p)press();if(c)goBack();return}
-  braking(down&KEY.brake?1:0,'z');braking(levers(v),'lever');
-  if(e)shift(-1);if(h)shift(1);if((e||h)&&down&KEY.easier&&down&KEY.harder)holdOn(); // das Schalten davor hebt sich auf
-  if(p&&!answer(true))$('bPause').click();if(c&&!answer(false))$('bCam').click();if(wv)doEmote('winken');if(th)doEmote('daumen');if(y&&!powerups?.use())stepEmote();if(l)self.steer?.(-1);if(r)self.steer?.(1);
-}
+/* Schaltcontroller am Lenker, siehe schalter.js. Hier steht nur, was die Tasten im Spiel auslösen: dieselben Funktionen wie bei der Tastatur */
+const pad=self.schalter({el:(...a)=>el(...a),cfg,save,shift:n=>shift(n),holdOn:()=>holdOn(),braking,letGo,answer:y=>answer(y),pause:()=>$('bPause').click(),kamera:()=>$('bCam').click(),powerup:()=>{if(!powerups?.use())stepEmote()},blaettern:()=>stepEmote(),emote:id=>doEmote(id),
+  imMenue:()=>lobby||!!document.querySelector('dialog[open]'),move:(x,y)=>move(x,y),press:()=>press(),goBack:()=>goBack(),listen:(...a)=>listen(...a),name:k=>gear[k].name,zustand:k=>({on:'verbunden',busy:'verbindet',lost:'Verbindung verloren'})[gear[k].state]||'nicht verbunden',
+  zeige:k=>{const g=gear[k];if(g.state==='on'){g.text=pad.text(k);showGear()}},stand:()=>({trainer:gear.trainer.state==='on',control:!!control,gang:cfg.gang})});
+const readKeys=(v,k)=>pad.lies(v,k);
 const listen=async(svc,id,f)=>{const c=await svc.getCharacteristic(id);c.addEventListener('characteristicvaluechanged',e=>f(e.target.value));await c.startNotifications();return c};
 /* Dienste je Gerät öffnen. Liefert den Text für die Anzeige; ok() ist falsch, sobald der Versuch abgebrochen wurde */
 const OPEN={
@@ -950,21 +942,14 @@ const OPEN={
     await listen(await srv.getPrimaryService('heart_rate'),0x2A37,v=>{live.hr=v.getUint8(0)&1?v.getUint16(1,true):v.getUint8(1);live.hrAt=gear.hr.at=performance.now()});
     return 'Verbunden.';
   },
-  async keys(srv){
-    let svc;held=0;for(const id of ZWS)try{svc=await srv.getPrimaryService(id);break}catch{}
-    if(!svc)throw Error('Dieses Gerät hat keine Zwift-Lenkertasten.');
-    await listen(svc,ZW(2),readKeys);await listen(svc,ZW(4),readKeys);
-    const hi=new TextEncoder().encode('RideOn'),c=await svc.getCharacteristic(ZW(3));
-    await(c.properties?.writeWithoutResponse===false?c.writeValueWithResponse(hi):c.writeValueWithoutResponse(hi));
-    return 'Verbunden. Links schaltet leichter, rechts schwerer. A öffnet das Pausenmenü, B wechselt die Kamera. Steuerkreuz links und rechts biegt in der freien Fahrt ab, hoch winkt, runter zeigt den Daumen, Y setzt ein Power-up ein oder blättert durch die Emotes. Reagiert nur eine Seite, such das andere „Zwift Ride“ aus der Liste.';
-  }};
+  keys:(srv,ok)=>pad.oeffne('keys',srv,ok),keys2:(srv,ok)=>pad.oeffne('keys2',srv,ok)};
 // Manche Trainer melden ihre Dienste bei der Suche nicht, deshalb zählt auch der Name
-const SEEK={trainer:{filters:[{services:[FTMS]},{services:[CPS]},...['KICKR','Kickr','Wahoo','WAHOO','Zwift','ZWIFT'].map(namePrefix=>({namePrefix}))],exclusionFilters:['Zwift Ride','Zwift SF2','Zwift Click','Zwift Play'].map(namePrefix=>({namePrefix})),optionalServices:[FTMS,CPS]},meter:{filters:[{services:[CPS]}]},hr:{filters:[{services:['heart_rate']}]},keys:{filters:[{namePrefix:'Zwift Ride'},{namePrefix:'Zwift SF2'}],optionalServices:ZWS}};
-const HINT={trainer:'Nicht in der Liste? Tritt kurz an, schließe Zwift, Zwift Companion und die Wahoo-App oder lass dir alle Geräte zeigen.',meter:'Nicht in der Liste? Dreh kurz die Kurbel, dann wacht er auf.',hr:'Nicht in der Liste? Leg den Gurt an und feuchte ihn etwas an.',keys:'Nicht in der Liste? Drück eine Taste am Lenker, damit er aufwacht, und schließe Zwift.'};
+const SEEK={trainer:{filters:[{services:[FTMS]},{services:[CPS]},...['KICKR','Kickr','Wahoo','WAHOO','Zwift','ZWIFT'].map(namePrefix=>({namePrefix}))],exclusionFilters:['Zwift Ride','Zwift SF2','Zwift Click','Zwift Play'].map(namePrefix=>({namePrefix})),optionalServices:[FTMS,CPS]},meter:{filters:[{services:[CPS]}]},hr:{filters:[{services:['heart_rate']}]},keys:{filters:['Zwift Ride','Zwift SF2','Zwift Click','Zwift Play'].map(namePrefix=>({namePrefix})),optionalServices:[0xFC82,'00000001-19ca-4651-86e5-fa29dcdd09d1',FTMS,'battery_service','device_information']}};SEEK.keys2=SEEK.keys;
+const HINT={trainer:'Nicht in der Liste? Tritt kurz an, schließe Zwift, Zwift Companion und die Wahoo-App oder lass dir alle Geräte zeigen.',meter:'Nicht in der Liste? Dreh kurz die Kurbel, dann wacht er auf.',hr:'Nicht in der Liste? Leg den Gurt an und feuchte ihn etwas an.',keys:'Nicht in der Liste? Drück eine Taste am Controller, damit er aufwacht, und schließe Zwift und Zwift Companion.'};HINT.keys2=HINT.keys;
 const tell=(t,ms)=>{if(!lobby)say(t,ms)}; // auf der Startseite steht alles beim Gerät selbst
 function release(k){ // Werte eines getrennten Geräts zurücknehmen
   const g=gear[k];g.w=g.cad=g.at=0;
-  if(k==='hr')live.hr=0;else if(k==='keys'){held=0;letGo()}else{if(k==='trainer'){control=null;live.bikeCad=false}live.cad=0;crank=null;source()}
+  if(k==='hr')live.hr=0;else if(istPad(k))pad.los(k);else{if(k==='trainer'){control=null;live.bikeCad=false}live.cad=0;crank=null;source()}
 }
 function source(){ // live.trainer heißt: Die Watt kommen von einem echten Gerät
   const was=live.trainer;live.trainer=gear.trainer.state==='on'||hasMeter();$('pow').hidden=live.trainer;
@@ -974,8 +959,8 @@ function unlink(k){const g=gear[k];g.run++;g.state='off';g.text='';if(k==='train
 async function pair(k,all){
   const g=gear[k];let d;
   try{d=await navigator.bluetooth.requestDevice(all?{acceptAllDevices:true,optionalServices:SEEK[k].optionalServices}:SEEK[k])}
-  catch(e){if(g.state==='off'){g.miss=k==='trainer'||k==='keys';g.text=e.name==='SecurityError'?'Klicke zum Verbinden einmal mit der Maus. Vom Lenker aus lässt der Browser das nicht zu.':e.name!=='NotFoundError'?'Die Suche hat nicht geklappt: '+e.message:/adapter/i.test(e.message)?'Bluetooth ist an diesem Gerät ausgeschaltet.':HINT[k];showGear()}return}
-  if(k==='trainer'&&/^zwift (ride|sf2|click|play)/i.test(d.name||'')){if(g.state==='off'){g.miss=true;g.text='„'+d.name+'“ ist die Lenkersteuerung. Verbinde sie weiter unten bei „Lenkertasten“ und such hier nach dem Trainer selbst.';showGear()}return}
+  catch(e){if(g.state==='off'){g.miss=k==='trainer'||istPad(k);g.text=e.name==='SecurityError'?'Klicke zum Verbinden einmal mit der Maus. Vom Lenker aus lässt der Browser das nicht zu.':e.name!=='NotFoundError'?'Die Suche hat nicht geklappt: '+e.message:/adapter/i.test(e.message)?'Bluetooth ist an diesem Gerät ausgeschaltet.':HINT[k];showGear()}return}
+  if(k==='trainer'&&pad.NAME.test(d.name||'')){if(g.state==='off'){g.miss=true;g.text='„'+d.name+'“ ist die Lenkersteuerung. Verbinde sie weiter unten bei „Schaltcontroller“ und such hier nach dem Trainer selbst.';showGear()}return}
   const other=Object.keys(gear).find(o=>o!==k&&gear[o].dev===d&&gear[o].state!=='off');
   if(other){if(g.state==='off')g.text='Dieses Gerät ist schon als '+gear[other].title+' verbunden.';return showGear()}
   if(g.state!=='off')unlink(k);
@@ -996,18 +981,18 @@ async function link(k,fresh){
       source();if(!ride.real||fresh&&ride.done)restart(true); // Kilometer vom Regler nicht mit echten mischen
       if(dropped){dropped=false;setPause(false)}
     }
-    if(fresh)$('dTrain').close();tell(g.title+': '+text,k!=='trainer'||control?5000:12000);return true;
+    if(fresh&&!istPad(k))$('dTrain').close();tell(g.title+': '+text,k!=='trainer'||control?5000:12000);return true;
   }catch(e){
     if(!ok())return false;g.run++;try{d.gatt.disconnect()}catch{}
-    if(fresh){g.state='off';g.text='Verbindung fehlgeschlagen. '+e.message}release(k);return false;
+    if(fresh){g.state='off';g.text='Verbindung fehlgeschlagen. '+e.message}if(istPad(k))pad.log(k,'Verbinden fehlgeschlagen: '+e.name);release(k);return false;
   }finally{clearTimeout(timer);showGear()}
 }
 async function lost(k,d){ // Verbindung abgerissen: von selbst wieder aufbauen
   const g=gear[k];if(g.dev!==d||g.state!=='on')return;
   const id=++g.loop,gone=()=>g.dev!==d||g.state!=='lost'||g.loop!==id;
-  g.run++;g.state='lost';g.text='Verbindung verloren, wird neu aufgebaut …';release(k);showGear();
-  tell(g.title+' getrennt. Die Verbindung wird neu aufgebaut …'+(k!=='hr'&&k!=='keys'&&live.trainer?' Die Fahrt läuft weiter.':''),0);
-  for(const s of[1,2,4,8,15,15,15,15]){
+  g.run++;g.state='lost';g.text='Verbindung verloren, wird neu aufgebaut …';release(k);showGear();if(istPad(k))pad.log(k,'Verbindung abgerissen');
+  tell(g.title+' getrennt. '+(istPad(k)?'Drück eine Taste am Controller, dann verbindet er sich wieder. Die Pfeiltasten schalten auch.':'Die Verbindung wird neu aufgebaut …'+(k!=='hr'&&live.trainer?' Die Fahrt läuft weiter.':'')),istPad(k)?8000:0);
+  for(const s of[1,2,4,8,15,15,15,15,...istPad(k)?Array(8).fill(30):[]]){ // Controller schlafen in Pausen ein und brauchen länger
     await new Promise(done=>setTimeout(done,s*1000));if(gone())return;
     if(await link(k,false)||gone())return;
   }
@@ -1023,17 +1008,18 @@ if(canBle)navigator.bluetooth.getAvailability?.().then(on=>{const t=$('tInfo').t
 /* Eine Geräteliste für Startseite und Fahrt */
 for(const k in gear){const g=gear[k],e=document.createElement('div');e.className='dev';e.hidden=!canBle; // ohne Bluetooth reicht der Hinweis darüber
   e.innerHTML='<div><b></b><small role="status"></small></div><output aria-live="off"></output><div class="btns"></div>';
-  e.querySelector('b').textContent=g.title;g.row=e;$('gear').append(e)}
+  e.querySelector('b').textContent=g.title;g.row=e;if(k==='keys'){const h=document.createElement('h3');h.textContent='Schalten am Lenker';h.hidden=!canBle;$('gear').append(h)}$('gear').append(e)}
 function showGear(){
   $('tInfo').hidden=gear.trainer.state==='on';
+  if(canBle)gear.keys2.row.hidden=gear.keys2.state==='off'&&!gear.keys2.dev&&gear.keys.state!=='on';
   for(const k in gear){const g=gear[k],e=g.row,on=g.state==='on',fresh=performance.now()-g.at<4000,last=g.name||cfg.gear?.[k];
-    const text=(on||g.state!=='off'||g.dev?g.name+(g.text?' · ':''):'')+(g.text||(g.dev?'':last?'Zuletzt: '+last:k==='trainer'?'Nicht verbunden':k==='keys'?'Nur beim Zwift Ride':'Nur falls du einen hast'));
+    const text=(on||g.state!=='off'||g.dev?(istPad(k)&&on&&/^Zwift /.test(g.text)?'':g.name+(g.text?' · ':'')):'')+(g.text||(g.dev?'':last?'Zuletzt: '+last:k==='trainer'?'Nicht verbunden':k==='keys'?'Zwift Click, Zwift Play oder Zwift Ride':k==='keys2'?'Falls deiner aus zwei Teilen besteht':'Nur falls du einen hast'));
     const sm=e.querySelector('small');if(sm.textContent!==text)sm.textContent=text;
-    e.querySelector('output').textContent=!on||k==='keys'?'':!fresh?'–':k==='hr'?live.hr+' bpm':g.w+' W'+(k==='trainer'&&live.cad?' · '+Math.round(live.cad)+' U/min':'');
+    e.querySelector('output').textContent=!on||istPad(k)?'':!fresh?'–':k==='hr'?live.hr+' bpm':g.w+' W'+(k==='trainer'&&live.cad?' · '+Math.round(live.cad)+' U/min':'');
     e.dataset.state=g.state;const key=g.state+!!g.dev+!!g.miss;if(g.key===key)continue;g.key=key;
     const btn=(t,f,go)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;b.setAttribute('aria-label',g.title+': '+t);if(go)b.className='go';return b};
     e.querySelector('.btns').replaceChildren(...!canBle?[]:on?[btn('Trennen',()=>unlink(k))]:g.state!=='off'?[btn('Abbrechen',()=>unlink(k))]
-      :g.dev?[btn('Andere suchen',()=>pair(k)),btn('Verbinden',()=>link(k,true),k==='trainer')]:[btn('Suchen',()=>pair(k),k==='trainer')]);
+      :g.dev?[btn('Andere suchen',()=>pair(k)),btn('Verbinden',()=>link(k,true),k==='trainer')]:[btn(k==='keys'?'Schaltcontroller verbinden':'Suchen',()=>pair(k),k==='trainer')]);
     if(canBle&&g.miss&&g.state==='off')e.querySelector('.btns').append(btn('Alle Geräte zeigen',()=>pair(k,true)));
   }
   showStart();
@@ -2039,7 +2025,16 @@ const place=(parts,spots,shadow=true,max=2600,size=500,ab=0)=>{const f0=size<100
   c.forEach((s,i)=>{O.position.set(s.x,s.y,s.z);O.rotation.set(0,s.r||0,0);O.scale.setScalar(s.k||1);O.updateMatrix();I.setMatrixAt(i,O.matrix);if(s.c)I.setColorAt(i,new T.Color(s.c))});I.castShadow=shadow;I.receiveShadow=true;S.add(I);if(g===parts[0][0])I.userData.fuss=f0;
   I.computeBoundingSphere();const b=I.boundingSphere;watch(I,b.center.x,b.center.z,b.radius,max,ab);views.at(-1).fern={g,k:Math.max(...c.map(s=>s.k||1)),n:c.length};neu(I)}};
 /* Neue Materialien schon übersetzen, solange sie noch weit weg sind. Sonst steht das Bild still, wenn sie zum ersten Mal zu sehen sind */
-const bekannt=new WeakSet(),neu=o=>{if(!built_||bekannt.has(o.material))return;bekannt.add(o.material);R.compile(o,C,S)};let built_=false;
+const bekannt=new WeakSet(),neu=o=>{if(built_)vorwaermen(o)};let built_=false;
+/* Der Grafiktreiber übersetzt neben dem Spiel her. Gezeichnet wird ein neues Material erst, wenn er fertig ist: Vorher würde das Bild so lange stehen bleiben, auf Windows je Material oft 50 ms und mehr.
+   Dasselbe für die Schattenfassung (customDepthMaterial). Ist ein gleiches Programm schon da, geht es ohne Warten */
+let warten=[],prueft=false,tiefZiel=null;
+const einzeln=o=>({traverse:f=>f(o),traverseVisible(){}}),fertig_=m=>{const p=R.properties.get(m).currentProgram;return!p||p.isReady()},
+ schau_=()=>{prueft=false;warten=warten.filter(l=>{if(!l.every(fertig_))return true;l[0].visible=true});if(warten.length)pruefe()},pruefe=()=>{if(!prueft){prueft=true;setTimeout(schau_,8)}},
+ vorwaermen=self.vorwaermen=o=>o.traverse(q=>{const m=q.material;if(!m||Array.isArray(m)||!m.visible||bekannt.has(m))return;bekannt.add(m);R.compile(einzeln(q),C,S);const l=[m],t=q.customDepthMaterial;
+  if(t&&q.castShadow&&!bekannt.has(t)){bekannt.add(t);t.side=m.shadowSide??[T.BackSide,T.FrontSide,T.DoubleSide][m.side];t.alphaTest=m.alphaTest;t.map=m.map;const alt=R.getRenderTarget();R.setRenderTarget(sun.shadow.map||(tiefZiel??=new T.WebGLRenderTarget(1,1)));R.compile(einzeln(Object.create(q,{material:{value:t}})),C,Object.create(S,{fog:{value:null}}));R.setRenderTarget(alt);l.push(t)}
+  if(!l.every(fertig_)){m.visible=false;warten.push(l);pruefe()}});
+{const add=S.add;S.add=function(...l){add.apply(S,l);if(built_)for(const o of l)vorwaermen(o);return S}}
 const postG=[[new T.BoxGeometry(.09,1.2,.12).translate(0,.2,0),steel]],reflectG=[[tint(new T.CylinderGeometry(.06,.07,1.1,8).translate(0,.4,0),(x,y)=>y>.8?'#c8321e':'#f3f1ea'),std(0xffffff,{vertexColors:true})]];
 /* teile: was am Stelvio ersetzt wird, steht dort nur, bis das Neue geladen ist */
 const teile=(spots,setzen,neu)=>self.STELVIO?STELVIO.teile(S,spots,setzen,neu):setzen(spots);
@@ -3363,8 +3358,10 @@ const gitter=(A,W,u,v,s)=>{const a=Math.floor(u/s)*s,b=Math.floor(v/s)*s,n=b*W+a
 
 /* Pro Bild: Wind, Bäume, Gras. Ist das Gerät zu langsam, wird die Grafik stufenweise einfacher */
 /* Die Schattenkarte liegt vor der Kamera statt um den Fahrer, so reicht sie bei gleicher Größe doppelt so weit voraus. */
-let shadeR=0,shadeOn=0;const _sx=new V3(),_sy=new V3();
-const shadowBox=()=>{const q=sun.shadow;[shadeR,shadeOn,q.radius]=PILOT.schatten(SICHT.schatten[level>3?2:level>1?1:0],level);Object.assign(q.camera,{left:-shadeR,right:shadeR,top:shadeR,bottom:-shadeR});q.normalBias=.05;q.camera.updateProjectionMatrix()};
+let shadeR=0,shadeOn=0;
+/* Auf „Sehr hoch“ am PC reichen die Schatten 120 statt 74 m (in den Pilotlandschaften 104) weit, bei doppelter Karte und damit feinerem Raster. Ihr weicher Auslauf beginnt so erst bei 66 statt 41 m, das sind bei 50 km/h 5 statt 3 Sekunden Vorlauf */
+const weitSchatten=()=>Fein.detail>3&&!leistung.geraet.handy&&!leistung.geraet.tablet&&R.capabilities.maxTextureSize>=8192;const _sx=new V3(),_sy=new V3();
+const shadowBox=()=>{const q=sun.shadow;[shadeR,shadeOn,q.radius]=weitSchatten()?[66,54,120]:PILOT.schatten(SICHT.schatten[level>3?2:level>1?1:0],level);Object.assign(q.camera,{left:-shadeR,right:shadeR,top:shadeR,bottom:-shadeR});q.normalBias=.05;q.camera.updateProjectionMatrix()};
 const shine=p=>{const c=sun.target.position;C.getWorldDirection(c).setY(0).normalize().multiplyScalar(shadeOn).add(eye);c.y=p.y;
   _sx.crossVectors(UP,SUN).normalize();_sy.crossVectors(SUN,_sx);const t=2*shadeR/sun.shadow.mapSize.x;for(const a of[_sx,_sy]){const k=c.dot(a);c.addScaledVector(a,Math.round(k/t)*t-k)} // in ganzen Bildpunkten der Karte weiterrücken, sonst flimmern die Ränder
  sun.position.copy(c).addScaledVector(SUN,120)};
@@ -3379,7 +3376,7 @@ const flecken=new T.InstancedMesh(new T.PlaneGeometry(1.1,2.3).rotateX(-PI/2).tr
 flecken.frustumCulled=false;flecken.visible=false;S.add(ruht(flecken));
 const fleck=()=>{flecken.visible=true;flecken.material.opacity=sun.castShadow?.8:1;let n=0;for(const r of[me,...BOTS.map(b=>b.r),...COME.map(b=>b.r),...mannschaft?.freie||[]])if(r?.g.visible&&n<20){const{position:p,rotation:o,scale:s}=r.g;O.position.copy(p);O.rotation.set(o.x,o.y,0);O.scale.copy(s);O.updateMatrix();flecken.setMatrixAt(n++,O.matrix)/* ohne die Kurvenlage, sonst taucht der Schatten in die Straße */}if(pack)for(const[x,y,z,a,b]of pack.punkte)if(n<110){O.position.set(x,y,z);O.rotation.set(a,b,0,'YXZ');O.scale.setScalar(1);O.updateMatrix();flecken.setMatrixAt(n++,O.matrix);O.rotation.order='XYZ'}flecken.count=n;flecken.instanceMatrix.needsUpdate=true};
 /* Überträgt die Werte aus leistung.js auf die Szene. Läuft beim Start und immer, wenn sich eine Einstellung ändert oder die Automatik nachregelt */
-const detailTo=()=>{const d=Fein.detail,h=sun.shadow,m=[1024,1024,1536,2048,2048][d],full=d>3?1:.55;level=[5,4,2,0,0][d];
+const detailTo=()=>{const d=Fein.detail,h=sun.shadow,m=weitSchatten()?4096:[1024,1024,1536,2048,2048][d],full=d>3?1:.55;level=[5,4,2,0,0][d];
   feinU.value=[0,0,.7,1,1][d];grasW=[1,1,1,1.06,1.12][d];lush=[[.35,.18,.3,.18],[.5,.28,.42,.3],[.8,.6,.84,.55],[1,1,1,.8],[1,1,1,1]][d];chunks.forEach(thin);wiesen.forEach(thin);sun.castShadow=d>0;shadowBox();nearR=[36,46,66,95,100][d];sparsam([.25,.4,.5,.85,1][d]);unter.weite=[0,0,50,78,90][d];unter.mesh.castShadow=d>3;
   if(h.mapSize.x!==m){h.mapSize.set(m,m);h.map?.dispose();h.map=null}if(dense!==full){dense=full;for(const c of chunks)c.k=undefined}
   FINE=Math.min(1300,Fein.weite);WIDE=Math.min(4500,Fein.weite+300);BUSCH=Math.min(3900,Fein.weite+100);NIGH=WIDE+1100;
@@ -3561,7 +3558,7 @@ const tick=dt=>{
     const wind=Math.min(draft,pack?.sog??1,profis?.sog??1);ride.skill=!!career?.skilled;if(ride.skill){ride.lapSkill=true;(ride.echt??={v:ride.v,d:ride.d,up:ride.up}).skill=true}
     const z=powerups?.tick(dt,w,grade);if(z){ride.lapKraft=true;(ride.echt??={v:ride.v,d:ride.d,up:ride.up}).kraft=true}
     const power=w*(ride.skill?career.boost(w,grade):1)*(z?.power||1)+(z?.pull||0);
-    const stop=braking(brakes.btn);if(brakes.z+brakes.lever&&now-gear.keys.at>12000)brakes.z=brakes.lever=0; // falls das Loslassen nicht ankam
+    const stop=braking(brakes.btn);if(brakes.z+brakes.lever&&now-pad.at>12000)brakes.z=brakes.lever=0; // falls das Loslassen nicht ankam
     ride.v=Math.max(0,push(ride.v,stop?0:power,mass+(z?.kg||0),grade,my.cda*(ride.skill&&draft<1?Math.min(wind,career.draft()):wind)*(z?.cda||1),dt,my.crr)-stop*5*dt);
     const zug=stop?null:friends?.pace(ride.v,dt)??null;ride.zug=zug!==null;if(ride.zug){ride.lapSkill||='zug';ride.echt??={v:ride.v,d:ride.d,up:ride.up,zug:true};ride.v=zug} // die Gruppe bleibt zusammen, aufgezeichnet wird die eigene Leistung
     const e=ride.echt;if(e){const y=high(e.d);e.v=Math.max(0,push(e.v,stop?0:w,mass,slope(e.d),my.cda*wind,dt,my.crr)-stop*5*dt);e.d+=e.v*dt;e.up+=Math.max(0,high(e.d)-y)} // dieselbe Strecke mit denselben Watt, aber ohne Fähigkeiten und Power-ups: Das wird aufgezeichnet
@@ -3641,8 +3638,12 @@ const size=()=>{const w=innerWidth,h=innerHeight;R.setSize(w,h,false);C.aspect=w
   if(garage){const r=document.querySelector('.gp').getBoundingClientRect(),tall=h>=w;return laden.groesse(w,h,tall?w:r.left,tall?r.top:h)} // freie Fläche neben dem Fenster
   C.fov=w<h?72:58;blick();eng=[3,2.4,1.8,1.2,1][Fein.detail]*2*Math.tan(C.fov*PI/360)/R.domElement.height};
 addEventListener('resize',size);detailTo();
+/* Bildtakt: Gezeichnet wird jedes n-te Bild des Bildschirms, mit festem n. Nach der Uhr ausgelassen kämen die Bilder bei 144 Hz abwechselnd nach 14 und 21 ms, das ruckelt trotz 60 Bildern je Sekunde.
+   hz: so schnell ist der Bildschirm, aus den kürzesten Abständen der letzten zwei Sekunden. Bis das feststeht, gilt die Uhr */
+let hz=0,tVor=0,abst=[];const messeHz=t=>{const d=t-tVor;tVor=t;if(d>2&&d<60)abst.push(d);if(abst.length<120)return;abst.sort((a,b)=>a-b);const n=1000/abst[24];abst=[];if(!hz||Math.abs(n/hz-1)>.03)hz=n};
 let prev=0,due=0,sick=0,dark=false;const loop=t=>{if(!self.__hold)requestAnimationFrame(loop); // zuerst das nächste Bild bestellen: Ein Fehler darf die Schleife nicht beenden
- if(dark||t<due-2)return;cap=Fein.fps===30||(paused||lobby)&&!drag&&!probe&&!jubel?30:60;due=Math.max(due,t-1000/cap)+1000/cap; // schnelle Bildschirme lassen Bilder aus
+ messeHz(t);if(dark)return;const soll=(paused||lobby)&&!drag&&!probe&&!jubel?30:Fein.fps,teiler=hz?Math.max(1,Math.floor(hz/soll+.2)):0; // schnelle Bildschirme lassen Bilder aus
+ if(teiler?Math.round((t-prev)*hz/1000)<teiler:t<due-2)return;cap=teiler?Math.min(soll,hz/teiler):Math.min(soll,60);due=Math.max(due,t-1000/cap)+1000/cap;
  const raw=(t-prev)/1000||0,dt=Math.min(.1,raw),a=performance.now();prev=t;leistung.ablesen();
  try{if(probe)film(dt);else tick(dt);if(garage){develop();laden.zeichne(me.g)}else leistung.messen(()=>R.render(S,C));sick=0}catch(e){leistung.notiere('Bild',e);if(!sick++)console.error(e);if(sick===30){setPause(true);keepRide();say('Da stimmt etwas nicht. Deine Fahrt ist gespeichert, bitte lade die Seite neu.',20000)}}
  const js=performance.now()-a;last_+=(js-bau_-last_)*.1;bau_=0;leistung.sammle(raw,js);if(!garage)leistung.bild(raw,js,cap,!paused&&!lobby)};
@@ -3886,6 +3887,7 @@ const showForm=stay=>{const B=$('gBody'),top=B.scrollTop,P=document.querySelecto
   waiting.length=0;B.replaceChildren();trying(null);shop?showShop(B):showOwn(B);marks();B.scrollTop=stay?top:0};
 const openSide=q=>{shop=q;freshPics();showForm();size();dim()};
 $('gOther').onclick=()=>{openSide(!shop);$('gTitle').focus()};
+self.neueFigur=()=>dress();
 self.garageInfo=()=>`${dec(cfg.kg,cfg.kg%1?1:0)} kg, ${PARTS.frame[fit.frame][0]}, Rad ${dec(my.bike)} kg`; // Kurztext für die Startseite
 let resume=false;
 /* Die Kulisse liegt in radladen.js. An der Wand hängen im Shop Räder, die es dort noch gibt, in der Garage deine eigenen */
@@ -3907,7 +3909,7 @@ const satz=l=>({traverse:f=>l.forEach(f),traverseVisible(){}});
 await Promise.race([R.compileAsync(satz(jetzt_),C,S),new Promise(ok=>setTimeout(ok,6000))]).catch(e=>leistung.notiere('Material',e));
 for(const l=[...nachher.values()];l.length;){const t=performance.now();while(l.length&&performance.now()-t<12)R.compile(satz(l.splice(0,1)),C,S);await new Promise(ok=>setTimeout(ok))}
 await Promise.race([R.compileAsync(satz([...nachher.values()]),C,S),new Promise(ok=>setTimeout(ok,12000))]).catch(e=>leistung.notiere('Material',e));
-built_=true;entlaste();leistung.startzeit=performance.now();Object.assign(leistung.teile,{laden:tA,bauen:tB-tA,grafik:performance.now()-tB});
+S.traverse(o=>{for(const m of[o.material,o.customDepthMaterial].flat())if(m)bekannt.add(m)});built_=true;entlaste();leistung.startzeit=performance.now();Object.assign(leistung.teile,{laden:tA,bauen:tB-tA,grafik:performance.now()-tB});
 $('load').remove();requestAnimationFrame(loop);
 };
 
@@ -3982,8 +3984,15 @@ self.bedienung({oben:topBox,hilfe:()=>{if(!lobby&&!paused){setPause(true);openMe
 $('bTrain').onclick=fromMenu(openGear);$('bGear').onclick=openGear;$('bSet').onclick=fromMenu(openSet);$('bSetStart').onclick=openSet;
 /* Jedes Fenster hat oben denselben Kopf mit Titel und Schließen */
 const frame=d=>{if(d.querySelector('.dh'))return;const h=d.querySelector('h2'),x=document.createElement('button'),b=document.createElement('header');b.className='dh';x.textContent='✕';x.className='x';x.setAttribute('aria-label','Schließen');x.onclick=()=>d.close();h.before(b);b.append(h,x)};
-for(const id of['dTrain','dSet','dWork','dRoute','dJump','dSky','dRides','dProg','dBerg','dKonto','dCareer','dAccounts'])frame($(id));
+for(const id of['dTrain','dSet','dWork','dRoute','dJump','dSky','dRides','dProg','dBerg','dKonto','dCareer','dAccounts','dRider'])frame($(id));
 for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close();
+/* Wer fährt gerade mit welchen Werten? Steht über „Losfahren“, weil sich mehrere ein Gerät teilen. Der Name gehört zum Account, die Werte auch */
+const showRider=()=>{const t=accounts.name+' · '+dec(cfg.kg,cfg.kg%1?1:0)+' kg · FTP '+cfg.ftp+' W';if($('oRider').textContent!==t)$('oRider').textContent=t;$('bRider').setAttribute('aria-label','Fahrer: '+t+'. Bearbeiten')};
+$('bRider').onclick=()=>{$('riWho').textContent=accounts.name+' fährt. Die Werte gelten nur für diesen Fahrer.';$('riKg').value=cfg.kg;$('riFtp').value=cfg.ftp;$('riCm').value=fit.cm;$('dRider').showModal()};
+const koerper=()=>{my=stats();cfg.bike=+my.bike.toFixed(2);save();self.neueFigur?.()}; // wie in der Garage
+const riZahl=(id,alt,f)=>$(id).onchange=e=>{const i=e.target,v=i.value===''?alt():clamp(+i.value||alt(),+i.min,+i.max);i.value=v;if(v!==alt())f(v);showRider()};
+riZahl('riKg',()=>cfg.kg,v=>{cfg.kg=v;koerper()});riZahl('riCm',()=>fit.cm,v=>{fit.cm=Math.round(v);$('riCm').value=fit.cm;koerper()});riZahl('riFtp',()=>cfg.ftp,v=>{setFtp(v);$('riFtp').value=cfg.ftp});
+$('riGo').onclick=()=>$('dRider').close();$('riSwap').onclick=()=>{$('dRider').close();$('bAccount').click()};
 $('ftp2').onchange=e=>{const i=e.target;$('ftp').value=i.value=cfg.ftp=clamp(+i.value||cfg.ftp,60,500);save()};
 for(const k of['real','ftp']){$(k).value=cfg[k];$(k).onchange=e=>{const i=e.target,v=clamp(+i.value||cfg[k],+i.min,+i.max);i.value=cfg[k]=v;save()}}
 const ton=on=>{cfg.ton=$('ton').checked=on;save();sound.apply()};$('ton').checked=cfg.ton;$('ton').onchange=e=>ton(e.target.checked);$('laut').value=cfg.laut;$('laut').oninput=e=>{cfg.laut=+e.target.value;save();sound.wake()};
@@ -3999,6 +4008,7 @@ db.catch(()=>{});
 const box=async(name,mode,f)=>{const d=await db;return new Promise((ok,no)=>{const t=d.transaction(name,mode),q=f(t.objectStore(name));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)})};
 const all=n=>box(n,'readonly',b=>b.getAll()), put=(n,o)=>box(n,'readwrite',b=>b.put(o)), drop=(n,id)=>box(n,'readwrite',b=>b.delete(id));
 const el=(tag,o={},...kids)=>{const e=Object.assign(document.createElement(tag),o);e.append(...kids);return e};
+if(canBle)pad.baue($('gear')); // Tastentest, Belegung und Diagnose im Fenster „Geräte“
 const day=t=>new Date(t).toLocaleString('de-DE',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});
 
 /* Nur Fahrten mit echtem Trainer werden automatisch behalten, und erst ab einer Minute */
@@ -4273,7 +4283,10 @@ const toTcx=(r,withPlace)=>{const iso=t=>new Date(t).toISOString(),L=r.log,place
   return`<?xml version="1.0" encoding="UTF-8"?><TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"><Activities><Activity Sport="Biking"><Id>${iso(L[0][0])}</Id><Lap StartTime="${iso(L[0][0])}"><TotalTimeSeconds>${Math.round(r.t)}</TotalTimeSeconds><DistanceMeters>${r.d.toFixed(1)}</DistanceMeters><Calories>${Math.round(L.reduce((a,p)=>a+p[3],0)/1000)}</Calories><Intensity>Active</Intensity><TriggerMethod>Manual</TriggerMethod><Track>${L.map(p=>`<Trackpoint><Time>${iso(p[0])}</Time>${place(p)}<AltitudeMeters>${p[2]}</AltitudeMeters><DistanceMeters>${p[1]}</DistanceMeters>${p[5]?`<HeartRateBpm><Value>${p[5]}</Value></HeartRateBpm>`:''}<Cadence>${Math.min(254,p[4])}</Cadence><Extensions><TPX xmlns="http://www.garmin.com/xmlschemas/ActivityExtension/v2"><Watts>${p[3]}</Watts></TPX></Extensions></Trackpoint>`).join('')}</Track></Lap></Activity></Activities></TrainingCenterDatabase>`};
 const title=r=>'Inselrunde'+(r.course?': '+r.course:'')+(r.plan?' – '+r.plan:'');
 const tcxName=r=>'inselrunde-'+new Date(r.id-new Date(r.id).getTimezoneOffset()*6e4).toISOString().slice(0,16).replace('T','-').replace(':','')+'.tcx'; // Ortszeit, damit man die Datei wiedererkennt
-const saveTcx=r=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([toTcx(r)],{type:'application/xml'}));a.download=tcxName(r);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+const speichere=(teil,typ,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([teil],{type:typ}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+const saveTcx=r=>speichere(toTcx(r),'application/xml',tcxName(r));
+/* Für Garmin als FIT: TCX kennt nur „Radfahren“, erst FIT hat ein Feld für Indoor-Radfahren. Strava bekommt weiter TCX */
+const fitName=r=>tcxName(r).replace(/tcx$/,'fit'), saveFit=r=>speichere(self.fitDatei(r),'application/octet-stream',fitName(r));
 
 /* ================= Strava, über den eigenen Vermittler (Ordner strava-relay) ================= */
 let strava={relay:''};try{Object.assign(strava,JSON.parse(localStorage.getItem(accounts.key('inselrunde-strava'))||'{}'))}catch{}
@@ -4330,10 +4343,10 @@ async function sendRide(r,tell){
 }
 const saved_=new Set(); // Fahrten, deren Datei seit dem Öffnen der Seite schon in den Downloads liegt
 const running=r=>!ride.done&&ride.log[0]?.[0]===r.id, halt='Diese Fahrt läuft noch. Beende sie zuerst im Pausenmenü.';
-const handOver=(r,tell,where)=>{const again=saved_.has(r.id);if(!again){saveTcx(r);saved_.add(r.id)}
-  tell('Die Fahrt liegt '+(again?'schon ':'')+'als „'+tcxName(r)+'“ in deinen Downloads. '+where)};
+const handOver=(r,tell,where,fit_)=>{const id=(fit_?'fit':'tcx')+r.id,again=saved_.has(id);if(!again){(fit_?saveFit:saveTcx)(r);saved_.add(id)}
+  tell('Die Fahrt liegt '+(again?'schon ':'')+'als „'+(fit_?fitName:tcxName)(r)+'“ in deinen Downloads. '+where)};
 const toGarmin=(a,r,tell)=>{a.textContent='Zu Garmin';a.href='https://connect.garmin.com/modern/import-data';
-  a.onclick=e=>{if(running(r)){e.preventDefault();return tell(halt)}handOver(r,tell,'Wähle sie auf der Garmin-Seite aus und starte dort den Import.')};return a};
+  a.onclick=e=>{if(running(r)){e.preventDefault();return tell(halt)}handOver(r,tell,'Wähle sie auf der Garmin-Seite aus und starte dort den Import. Sie ist als Indoor-Radfahren gekennzeichnet.',true)};return a};
 /* Link zu Strava. Ohne Strava-Abo gibt es keinen direkten Versand: Dann speichert der Klick die Datei und öffnet die Upload-Seite.
    Ein echter Link statt window.open, damit kein Popup-Blocker dazwischenkommt */
 const toStrava=(a,r,tell)=>{
@@ -4600,14 +4613,14 @@ function showStart(){
   {const g=self.tempofeld?.GRUPPEN.find(g=>g.id===cfg.gruppe);$('oTempo').textContent=self.__sim?.pack?.kurz()||(g?g.name+', '+dec(g.wkg)+' W/kg':'Ohne');$('bTempo').hidden=!self.__sim?.pack}
   $('oSky').textContent=(cfg.zeit==='wechsel'?DAYTIME[cfg.tagJetzt]||'Mittag':DAYTIME[cfg.zeit])+', '+AIR[cfg.wetter].toLowerCase();$('bGarageStart').hidden=$('bShopStart').hidden=!self.openGarage;$('bFreunde').hidden=!self.__sim?.friends;$('oGarage').textContent='Was dir gehört';$('oShop').textContent=coin(konto.coins)+' zum Ausgeben';
   $('bCareer').hidden=!career;$('oCareer').textContent=career?.brief()||'';$('oZiel').textContent=ziele?.brief().text||'Fahrten und Statistik';
-  $('oName').textContent=accounts.name;$('oFace').textContent=face(accounts.name);$('oLevel').textContent='Level '+konto.level;
-  const G=gear.trainer.state==='off'&&hasMeter()?gear.meter:gear.trainer,more=['meter','hr','keys'].filter(k=>gear[k].state==='on'&&gear[k]!==G).map(k=>gear[k].title);
+  $('oName').textContent=accounts.name;showRider();$('oFace').textContent=face(accounts.name);$('oLevel').textContent='Level '+konto.level;
+  const G=gear.trainer.state==='off'&&hasMeter()?gear.meter:gear.trainer,more=['meter','hr','keys','keys2'].filter(k=>gear[k].state==='on'&&gear[k]!==G).map(k=>gear[k].title);
   $('bGear').dataset.state=G.state;$('oGear').textContent=[G.state==='on'?G.name+' verbunden':G.text||(canBle?cfg.gear?.trainer?'Zuletzt: '+cfg.gear.trainer:'Nicht verbunden':'Hier nicht möglich, tippe für mehr'),...more].join(' · ');
   $('fresh').hidden=!newer||underway();
   const stuck=underway()&&ride.real&&!live.trainer;
   if(underway())$('sMsg').textContent=ride.test?'Deine Testfahrt wartet.':'Deine Fahrt wartet: '+dec(ride.d/1000)+' km in '+clock(ride.t)+'.'+(stuck?' Verbinde den Trainer, um sie fortzusetzen.':'');
   else if(/^Deine (Testf|F)ahrt wartet/.test($('sMsg').textContent))$('sMsg').textContent='';
-  $('sGo').disabled=!ready||Object.values(gear).some(g=>g.state==='busy');
+  $('sGo').disabled=!ready||Object.keys(gear).some(k=>!istPad(k)&&gear[k].state==='busy');
   const link_=canBle&&!live.trainer;$('bPairGo').hidden=!link_;$('bPairGo').disabled=gear.trainer.state!=='off';$('bPairGo').textContent=gear.trainer.state==='busy'?'Verbinde …':'Trainer verbinden';$('sGo').classList.toggle('go',!link_);
   $('sGo').textContent=stuck?'Neue Fahrt ohne Trainer':underway()?'Weiterfahren':live.trainer?'Losfahren':'Ohne Trainer losfahren';
 }
