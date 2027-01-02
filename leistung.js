@@ -143,7 +143,7 @@ const frei=g=>{for(const s of[{g},...g.userData.stufen||[]]){const o=s.g;for(con
 /* Instanzen einer Kachel: nahe bekommen die volle Form, ferne eine einfachere. v ist der Eintrag aus views, e die Kamera, eng: wie viele Meter je Meter Abstand als ein Bildpunkt gelten */
 let frist=0;
 const ordne=(v,e,eng)=>{const I=v.o,L=v.fern;if(!L)return;if(!L.s){if(performance.now()>frist)return;const r=(L.g.boundingSphere||(L.g.computeBoundingSphere(),L.g.boundingSphere)).radius;L.s=stufen(L.g,[.03,.06,.11,.2,.36].map(k=>r*k));if(I.geometry!==L.s[0].g)I.geometry=L.s[0].g}
- const S=L.s,d=Math.hypot(v.x-e.x,v.z-e.z)-v.r,ab=i=>S[i].zelle*L.k/eng;if(S.length<2)return;let i=S.length-1;while(i>0&&d<ab(i))i--;
+ const S=L.s,d=Math.hypot(v.x-e.x,v.z-e.z)-v.r,ab=i=>S[i].zelle*L.k/eng;if(S.length<2)return;const da=S.findIndex(s=>s.g===I.geometry);let i=S.length-1;while(i>0&&d<ab(i)*(i>da&&da>=0?1.15:1))i--;
  const D=ab(1);if(i||L.n<8||L.n*(S[0].n-S[1].n)<5000||d+2*v.r<D*1.1){if(L.teil){I.instanceMatrix.array.set(L.m);if(L.c)I.instanceColor.array.set(L.c);I.count=L.n;I.instanceMatrix.needsUpdate=true;if(L.c)I.instanceColor.needsUpdate=true;L.teil.visible=false;L.sig=-1}I.geometry=S[i].g;return}
  if(!L.teil){L.m=I.instanceMatrix.array.slice();L.c=I.instanceColor?.array.slice();const F=L.teil=new T.InstancedMesh(S[1].g,I.material,L.n);if(L.c)F.setColorAt(0,new T.Color());F.castShadow=false;F.receiveShadow=I.receiveShadow;F.boundingSphere=I.boundingSphere;F.matrixAutoUpdate=false;I.add(F);I.addEventListener('dispose',()=>F.dispose());L.sig=-1}
  let sig=0,a=0,b=0;const M=L.m,nah=k=>(M[k*16+12]-e.x)**2+(M[k*16+14]-e.z)**2<D*D;for(let k=0;k<L.n;k++)if(nah(k))sig=Math.imul(sig,31)+k+1|0;
