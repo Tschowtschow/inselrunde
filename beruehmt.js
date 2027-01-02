@@ -100,7 +100,7 @@ const marken=[
  ...M('pordoi',[.7,'zinne',620,0,1.1,-30],[.85,'zinne',560,0,1.3,-30],[.95,'zinne',700,0,1,-30],[.985,'huette',34,16,1.2],[.03,'chalet',34,22],[.05258,'chalet',24,22],[.9,'liftmast',74,8]),
  ...M('zoncolan',[.985,'gipfelstein',12,6],[.95,'liftmast',74,8],[.01075,'steinhaus',24,18],[.04,'kapelle',34,16]),
  ...M('teide',[.5,'aussicht',14,12],[.12,'huette',36,16]),
- ...M('champs',...reihe(34,.46,.87,f=>[[f,'stadthaus',37,1],[f,'stadthaus',37,1]]).flat(),...reihe(48,.05,.87,f=>[[f,'platanen',14,1],[f,'platanen',14,1]]).flat(),[.965,'triumph',0,30],[.03,'obelisk',30,10]), // immer zu zweit, dann steht je eins links und rechts. Unten Park, ab dem Rond-Point Häuser
+ ...M('champs',...reihe(34,.46,.87,f=>[[f,'stadthaus',37,17],[f,'stadthaus',37,17]]).flat(),...reihe(48,.05,.87,f=>[[f,'platanen',14,1],[f,'platanen',14,1]]).flat(),[.965,'triumph',0,30],[.03,'obelisk',30,10]), // immer zu zweit, dann steht je eins links und rechts. Unten Park, ab dem Rond-Point Häuser
  ...M('arenberg',[.02,'foerderturm',60,26],[.05,'backstein',30,16],[.5,'gipfelstein',12,6]),
  ...M('boxhill',[.98,'steinhaus',34,18],[.99,'aussicht',14,12])];
 /* Je Strecke auf der letzten Geraden ein Bogen mit Zielbanner, außer in Paris und Arenberg */
