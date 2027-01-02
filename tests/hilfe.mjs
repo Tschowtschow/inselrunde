@@ -12,11 +12,12 @@ export const server=async(ordner=ORDNER)=>{const srv=http.createServer((q,r)=>{c
  await new Promise(o=>srv.on('listening',o));return{url:`http://localhost:${srv.address().port}/`,zu:()=>srv.close()}};
 export const oeffne=()=>chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--js-flags=--expose-gc','--enable-precise-memory-info','--disable-features=WebRtcHideLocalIpsWithMdns']});
 /* stufe 0 bis 4: Grafikstufe. speicher: Inhalt von localStorage vor dem ersten Start. davor: Funktion, die vor allen Skripten der Seite läuft, arg ihr Argument.
-   spiel: Einstellungen in localStorage.inselrunde. ansicht: Playwright-Kontext, z. B. {viewport:{width:390,height:844},isMobile:true,hasTouch:true}. b, srv: vorhandener Browser und Server für mehrere Sitzungen */
-export const starte=async({ordner,stufe=0,spiel={},speicher={},davor,arg,ansicht={viewport:{width:960,height:540}},saat=12345,warte=true,b,srv}={})=>{
+   spiel: Einstellungen in localStorage.inselrunde. ansicht: Playwright-Kontext, z. B. {viewport:{width:390,height:844},isMobile:true,hasTouch:true}. reise: mit Ladeansicht nach einem Ortswechsel. b, srv: vorhandener Browser und Server für mehrere Sitzungen */
+export const starte=async({ordner,stufe=0,spiel={},speicher={},davor,arg,ansicht={viewport:{width:960,height:540}},saat=12345,warte=true,reise=false,b,srv}={})=>{
  const eigenB=!b,eigenS=!srv;srv??=await server(ordner);b??=await oeffne();
  const c=await b.newContext(ansicht);await c.route(u=>u.hostname!=='localhost',r=>r.abort());
  const fehler=[],p=await c.newPage();p.on('pageerror',e=>fehler.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/ERR_FAILED|404/.test(m.text()))fehler.push(m.text().slice(0,400))});
+ if(!reise)await p.addInitScript(()=>{self.LADEANSICHT=false}); // die meisten Tests treiben das Spiel selbst an, die Ladeansicht prüft ortswechsel.mjs
  await p.addInitScript(({stufe,spiel,speicher,saat})=>{if(saat){let z=saat;Math.random=()=>{z=z*16807%2147483647;return z/2147483647}}
   if(sessionStorage.__da)return;sessionStorage.__da=1;for(const k in speicher)localStorage[k]=speicher[k];
   localStorage.inselrunde??=JSON.stringify({himmel:2,zeit:'tag',wetter:'heiter',watt:214,events:false,powerups:false,ton:false,sprints:false,...spiel});

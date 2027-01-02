@@ -276,7 +276,7 @@ const start=o=>{const{S,ground,away,frei,snowy,snowU,GL,Fein,feinU}=o;if(!self.P
   const std=(n,o)=>{const m=new T.MeshStandardMaterial({map:n,...o});return m};
   neu('brocken4n',s.netz('brocken1',1),felsM,600,false); // auch die fernen b und c: in der Ferne sieht man die Form nicht
   zink=std(s.bild('schiene'),{color:0xd8d8d4,metalness:.3,roughness:.45,envMapIntensity:.8});
-  for(const f of SCHIENEN){neu(f,s.netz(f,0),zink,50,true);if(f==='planke')neu(f+'F',s.netz(f,1),zink,260,false)}
+  for(const f of SCHIENEN){neu(f,s.netz(f,0),zink,f==='planke'?100:50,true);if(f==='planke')neu(f+'F',s.netz(f,1),zink,420,false)}
   for(const f of['pfostenL','pfostenR'])neu(f,s.netz(f,0),std(s.bild('schiene'),{roughness:.6}),160,false);
   const gr=g.bild('gras'),kr=s.bild('blumen');KARTEN.gras=g.karten('gras');KARTEN.blumen=s.karten('blumen');
   for(const t of[gr,kr])t.wrapS=t.wrapT=T.ClampToEdgeWrapping;
@@ -523,12 +523,13 @@ const kanten=new Map(),kante=m=>{if(!an('rand'))return m;let n=kanten.get(m);if(
  n.customProgramCacheKey=()=>'stkante '+key;kanten.set(m,n);return n};
 /* ================= Vom Straßenbau ================= */
 var api,haus_=null;const haus=[];const wegpunkte=new Map(),merke=(p,n)=>wegpunkte.set((p.x*2|0)+','+(p.z*2|0),{x:p.x,y:p.y,z:p.z,nx:n.x,nz:n.z}),planken=new Map(),pfosten=new Map(),nichts={tick(){}};
-/* true: hier steht die neue Planke, das alte Band entfällt. Von Punkt i zum nächsten ein Stück, in der Länge angepasst */
-const planke=(r,i,s)=>{if(!an('rand'))return false;const p=r.P[i%r.N],q=r.P[(i+1)%r.N];if(!p||!q||!ist(p.x,p.z))return false;const n=r.right[i%r.N],m=r.right[(i+1)%r.N];merke(p,n);const 
-  a=new T.Vector3(p.x+n.x*s*4.85,p.y,p.z+n.z*s*4.85),b=new T.Vector3(q.x+m.x*s*4.85,q.y,q.z+m.z*s*4.85),d=b.clone().sub(a),l=d.length();if(l<.5||l>9)return true;
+/* true: hier steht die neue Planke, das alte Band entfällt. L: Punkt i und der nächste, in engen Kurven mit den Zwischenpunkten der Fahrbahn (bogen_ in index.html). Je Abschnitt ein Stück, in der Länge angepasst */
+const planke=(r,i,s,L)=>{if(!an('rand'))return false;if(L.length<2||!ist(L[0][2].x,L[0][2].z))return false;merke(L[0][2],L[0][3]);
+ for(let k=0;k<L.length-1;k++){const[,,p,n]=L[k],[,,q,m]=L[k+1],a=new T.Vector3(p.x+n.x*s*4.85,p.y,p.z+n.z*s*4.85),b=new T.Vector3(q.x+m.x*s*4.85,q.y,q.z+m.z*s*4.85),d=b.clone().sub(a),l=d.length();if(l<(k||L.length>2?.12:.5)||l>9)continue;
   // Die Vorderseite der Planke (lokal -z) zeigt zur Straße
   const x=d.clone().multiplyScalar(s<0?-1/l:1/l),z=new T.Vector3().crossVectors(x,new T.Vector3(0,1,0)).normalize(),y=new T.Vector3().crossVectors(z,x),M=new T.Matrix4().makeBasis(x,y,z);
-  M.scale(new T.Vector3(l/4*1.01,1,1)).setPosition((a.x+b.x)/2,(a.y+b.y)/2-.04,(a.z+b.z)/2);planken.set((p.x*2|0)+','+(p.z*2|0)+s,{s,von:(a.x*2|0)+','+(a.z*2|0)+s,bis:(b.x*2|0)+','+(b.z*2|0)+s,x:p.x,z:p.z,ex:a.x,ez:a.z,ey:a.y,m:M.toArray(new Float32Array(16))});return true};
+  M.scale(new T.Vector3(l/4*1.01,1,1)).setPosition((a.x+b.x)/2,(a.y+b.y)/2-.04,(a.z+b.z)/2);planken.set((p.x*2|0)+','+(p.z*2|0)+s,{s,von:(a.x*8|0)+','+(a.z*8|0)+s,bis:(b.x*8|0)+','+(b.z*8|0)+s,x:p.x,z:p.z,ex:a.x,ez:a.z,ey:a.y,m:M.toArray(new Float32Array(16))})}
+ return true};
 const pfahl=(p,n,o,y)=>{if(!an('rand')||!ist(p.x,p.z))return false;merke(p,n);const x=p.x+n.x*o,z=p.z+n.z*o,M=new T.Matrix4().makeRotationY(Math.atan2(-n.z,n.x)+Math.PI/2).setPosition(x,y-.05,z);pfosten.set((x|0)+','+(z|0),{f:o>0?'pfostenR':'pfostenL',x,z,ex:x,ez:z,ey:y,m:M.toArray(new Float32Array(16))});return true};
 /* Die alten Halme, Farne und Kiesel weichen im Stelvio den Karten aus dem Atlas */
 const ohne=(x,z)=>!!gruppe&&an('wiese')&&anteil(x,z)>h2(x*4|0,z*4|0,5)*.6+.2;

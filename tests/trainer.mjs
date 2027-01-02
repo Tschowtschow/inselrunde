@@ -6,16 +6,16 @@ import{spiel,warte,ROLLE,WATT,PULS,RIDE,CSC}from'./trainer-hilfe.mjs';
 const s=await spiel([ROLLE,WATT,PULS,RIDE,CSC,{name:'Zwift Click',services:{}},{name:'Nur Wattanzeige',services:{0x1818:[0x2A63]}},{name:'Ruderer',services:{0x1826:[0x2AD1]}}]);
 try{
   // Auswahl abbrechen, falsches Gerät, Bluetooth aus
-  await s.p.evaluate(()=>__bt.choose=null);await s.klick('trainer','Suchen');await warte(200);let z=await s.zeile('trainer');
+  await s.p.evaluate(()=>__bt.choose=null);await s.klick('trainer','Suchen');let z=await s.warteText('trainer',/Nicht in der Liste/);
   pruefe('Auswahl abgebrochen: bleibt aus, Hinweis, „Alle Geräte zeigen“',z.state==='off'&&/Nicht in der Liste/.test(z.text)&&z.knoepfe.includes('Alle Geräte zeigen'),z.text);
   const liste=await s.p.evaluate(()=>__bt.last);pruefe('Trainersuche: Zwift-Lenker und Gurt nicht in der Liste',liste.includes('Test Rolle')&&!liste.includes('Zwift Click')&&!liste.includes('Zwift Ride')&&!liste.includes('Test Gurt'),liste.join(', '));
-  await s.p.evaluate(()=>__bt.choose='Test Gurt');await s.klick('trainer','Alle Geräte zeigen');await s.warteAuf('trainer','off');await warte(500);z=await s.zeile('trainer');
+  await s.p.evaluate(()=>__bt.choose='Test Gurt');await s.klick('trainer','Alle Geräte zeigen');z=await s.warteText('trainer',/sendet keine Trainerdaten/);
   pruefe('Gurt als Trainer gewählt: verständliche Meldung',z.state==='off'&&/sendet keine Trainerdaten/.test(z.text),z.text);
-  await s.p.evaluate(()=>__bt.choose='Zwift Click');await s.klick('trainer','Alle Geräte zeigen');await warte(200);z=await s.zeile('trainer');
+  await s.p.evaluate(()=>__bt.choose='Zwift Click');await s.klick('trainer','Alle Geräte zeigen');z=await s.warteText('trainer',/Lenkersteuerung/);
   pruefe('Zwift Click als Trainer: Hinweis auf „Lenkertasten“',z.state==='off'&&/Lenkersteuerung/.test(z.text),z.text);
   await s.p.evaluate(()=>{__bt.setAvailable(false)});await warte(50);
   pruefe('Bluetooth ausgeschaltet: Hinweis',/ausgeschaltet/.test(await s.p.evaluate(()=>document.getElementById('tInfo').textContent)));
-  await s.klick('hr','Suchen');await warte(200);pruefe('Suche ohne Adapter: verständlich',/ausgeschaltet/.test((await s.zeile('hr')).text));
+  await s.klick('hr','Suchen');pruefe('Suche ohne Adapter: verständlich',/ausgeschaltet/.test((await s.warteText('hr',/ausgeschaltet/)).text));
   await s.p.evaluate(()=>{__bt.setAvailable(true)});await warte(50);
   pruefe('Bluetooth wieder an: alter Hinweis zurück',/Tritt kurz an/.test(await s.p.evaluate(()=>document.getElementById('tInfo').textContent)));
 

@@ -48,7 +48,7 @@ const DEKO={
 const MARKEN=[
  ['lagune',.13,'pfahlhaus',46,34],['lagune',.36,'steinkopf',26,10,1.2],['lagune',.365,'steinkopf',22,8,.9],['lagune',.37,'steinkopf',27,10,1.4],['lagune',.58,'pfahlhaus',46,34],['lagune',.86,'leuchtturm',38,14],['riff',.5,'pfahlhaus',42,34],['riff',.25,'steinkopf',20,8,1],['perlen',.5,'pfahlhaus',46,34],['perlen',.75,'leuchtturm',30,14,.8],
  ['fjorde',.16,'leuchtturm',28,14],['fjorde',.8,'leuchtturm',28,14,.8],['troll',.5,'troll',24,16,1.3],['troll',.3,'troll',30,14,.8],['fjordtal',.4,'troll',24,14,.9],['fjorde',.52,'troll',26,14,1],
- ['polar',.1,'eistor',0,16],['polar',.6,'eistor',0,16],['gletscher',.45,'eistor',0,16],['firn',.5,'eistor',0,16],['kante',.5,'eistor',0,16],['polar',.46,'station',42,34],['polar',.3,'iglu',20,14],['robben',.5,'iglu',20,14],['gletscher',.7,'station',40,34],['polar',.8,'leuchtturm',30,14],
+ ['polar',.1,'eistor',0,16],['polar',.6,'eistor',0,16],['gletscher',.45,'eistor',0,16],['firn',.5,'eistor',0,16],['kante',.5,'eistor',0,16],['polar',.46,'station',42,34],['polar',.3,'iglu',20,14],['robben',.5,'iglu',20,14],['gletscher',.71747,'station',30,34],['polar',.8,'leuchtturm',30,14],
  ['mammut',.32,'baumtor',0,22],['mammut',.72,'baumtor',0,22],['wald',.15,'baumtor',0,22],['wald',.45,'baumtor',0,22],['moos',.5,'baumtor',0,22],['wald',.7,'pilzhaus',24,16],['wald',.64,'pilzhaus',26,16,1.2],
  ...[.06,.18,.3,.42,.54,.66,.78,.9].map(f=>['drachen',f,'tor',0,10]),...[.25,.7].map(f=>['tee',f,'tor',0,10]),...[.12,.36,.8].map(f=>['kegel',f,'tor',0,10]),...[.15,.85].map(f=>['laternen',f,'tor',0,10]),['drachen',.36,'pagode',34,18,1.1],['kegel',.6,'pagode',36,18],['tee',.52,'pagode',32,18,.8],
  ['canyon',.1,'bogen',0,18],['canyon',.42,'bogen',0,18],['canyon',.76,'bogen',0,18],['schlucht',.3,'bogen',0,18],['schlucht',.7,'bogen',0,18],['stufen',.7,'bogen',0,18],['tafel',.6,'bogen',0,18],
@@ -58,8 +58,8 @@ const MARKEN=[
  ['riffbogen',.5,'wrack',34,26],['riffbogen',.27,'tempel',36,26],['riffbogen',.75,'steinkopf',20,8,1.3],['tunnel',.42,'steinkopf',19,8,1.5],['tunnel',.43,'steinkopf',21,8,1.1],['tunnel',.6,'tempel',38,26],['tunnel',.3,'wrack',36,26],
  /* an den kleinen Straßen dazwischen */
  ['atoll1',.5,'pfahlhaus',44,34],['atoll3',.5,'steinkopf',24,10,1.2],['atoll3',.52,'steinkopf',26,8,.9],['atoll5',.4,'pfahlhaus',44,34],['fjord1',.45,'leuchtturm',28,14,.8],['fjord2',.5,'troll',26,16,1.2],['fjord3',.55,'troll',26,14,.9],
- ['eis1',.5,'station',42,34],['eis2',.4,'eistor',0,16],['eis5',.5,'eistor',0,16],['eis8',.5,'iglu',20,14],['eis15',.5,'iglu',20,14],['riesen1',.5,'baumtor',0,22],['riesen8',.5,'baumtor',0,22],['riesen2',.5,'pilzhaus',26,16,1.1],['riesen6',.5,'pilzhaus',24,16],
- ['karst1',.5,'pagode',34,18],['karst7',.5,'pagode',34,18,.9],...[.3,.65].map(f=>['karst2',f,'tor',0,10]),['karst5',.5,'tor',0,10],['canyon1',.5,'bogen',0,18],['canyon3',.5,'bogen',0,18],['canyon6',.5,'bogen',0,18],['canyon11',.4,'bogen',0,18],
+ ['eis1',.5349,'station',32,34],['eis2',.4,'eistor',0,16],['eis5',.5,'eistor',0,16],['eis8',.5,'iglu',20,14],['eis15',.5,'iglu',20,14],['riesen1',.5,'baumtor',0,22],['riesen8',.5,'baumtor',0,22],['riesen2',.5,'pilzhaus',26,16,1.1],['riesen6',.5,'pilzhaus',24,16],
+ ['karst1',.4645,'pagode',24,18],['karst7',.5,'pagode',34,18,.9],...[.3,.65].map(f=>['karst2',f,'tor',0,10]),['karst5',.5,'tor',0,10],['canyon1',.5,'bogen',0,18],['canyon3',.5,'bogen',0,18],['canyon6',.5,'bogen',0,18],['canyon11',.4,'bogen',0,18],
  ['wueste1',.5,'zelte',34,24],['wueste2',.5,'tempel',40,26],['wueste5',.5,'wrack',40,26],['wueste9',.5,'zelte',34,24],
  /* unter Wasser: die versunkene Stadt und der Schiffsfriedhof */
  ['saeulen',.22,'tempel',34,26],['saeulen',.5,'tempel',36,26,.8],['saeulen',.78,'tempel',33,26],['saeulen',.36,'steinkopf',18,8,1.4],['tangwald',.5,'steinkopf',20,8,1.2],['tangwald',.25,'wrack',38,26,.8],

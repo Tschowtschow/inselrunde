@@ -60,3 +60,23 @@ Boote, Schirme, Markisen und Karten mit `side: DoubleSide` zeichnen.
 - Unabhängig von den Assets bleiben auch beim Rückfall: Licht, Stimmung, Himmel, Straße und die Geländeformen.
 - Hafenbecken: `ground()` behält bis 10 m neben der Straße die alte Höhe (`HAFEN.zurueck`), `HAFEN.tiefer` ist der Rest zur alten Höhe.
 - Prüfen: `node robust.mjs <Spielordner> <Ausgabe> 404|einzeln|haengt|gut|hoehen` (Arbeitsordner, nicht im Repository).
+
+## Ruhige Fahrt: Einblenden, Ladeansicht, Uploads, Bildrate
+
+- **Weiches Erscheinen** (`weich.js`): Was im Bild auftaucht, verschwindet oder die Stufe wechselt, blendet über ein Punktmuster im Shader, auch im Schatten. Es gibt keine Transparenz und keinen Zusatzpass. Jedes Material bekommt dafür einen Zwilling, `vorrat()` übersetzt ihn vorab.
+- **Vorausladen:** `wegVor` in `index.html` ordnet die Bauaufträge nach dem Abstand zum Auge und zu den Punkten, an denen der Fahrer in 5, 10 und 20 s ist. Was gebaut und entfernt wird, hängt weiter nur am Auge, der Speicher wächst also nicht.
+- **Ladeansicht** (`ortswechsel.js`): erscheint nach einem Sprung über 250 m. Sie geht nach Umgebung, Assets, Shadern, Texturen und Probebildern von selbst, spätestens nach 30 s. Simulation und Trainer laufen weiter, nur der Leistungsregler pausiert. `LADEANSICHT=false` schaltet sie ab.
+- **Uploads:** Bewegte Instanzpuffer laden nur ihren benutzten Teil hoch, `teilweise(puffer, bis, von)` in `leistung.js`. Passanten ab 16 m bekommen 30 (gehend) oder 10 (sitzend, stehend) neue Haltungen je Sekunde.
+- **Straße in Kehren:** `bogen_` in `index.html` setzt Zwischenpunkte, wo die Linie stark knickt. Das gilt nur für Netze. Die Streckenlinie mit Länge, Höhen und Bestzeiten bleibt ein Vieleck.
+- **Bildrate:** `leistung.teiler(hz, soll)` bestimmt, jedes wievielte Bild des Bildschirms gezeichnet wird. Glättungen im Spiel rechnen mit `dt`, nie mit festen Anteilen je Bild. `tests/bildrate.mjs` prüft das.
+- **Messen ohne Grafikkarte:** `node werkzeug/lokal/trocken.mjs <Ordner> <Orte> <Sekunden> <Stufe>` zählt Sprünge, Uploads, Shader und Speicher. Bildzeiten sagt es nicht voraus.
+
+## Boden, Brücken und Plätze: damit nichts ineinander hängt
+
+Alles in `index.html`, es gilt für die Welt außerhalb der Hauptinsel (Felder von 450 m, Raster 9 m).
+
+- `ground(x,z)` liefert die Höhe der gezeichneten Dreiecke (`flach_`), nicht mehr den Mittelwert der vier Ecken. An Steilhängen lagen beide bis 8 m auseinander, Felsen und Büsche schwebten oder steckten im Boden.
+- In engen Kehren bekommen die Zellen ein Raster von 2,25 m (`e.f`, gebaut in `detailG`). Der Boden folgt dort der sichtbaren Straßenlinie aus `bogen_` und bleibt 12 cm unter dem Asphalt. Felder mit solchen Zellen haben einen eigenen Index, der für alle Entfernungen gilt (`g.userData.eng`).
+- `UEBER` nennt die Stellen, an denen eine Straße über eine andere führt, `ueber` baut dort Platte, Brüstung und Widerlager. Sa Calobra hat seine eigene Brücke in `beruehmt.js`.
+- `KREUZ` nennt neun Stellen, an denen sich Straßen ohne Abzweig auf fast gleicher Höhe kreuzen (0,3 bis 0,9 m Unterschied). Dort stehen keine Pfosten und Planken auf der anderen Fahrbahn. Die Stufe selbst bleibt, weil sie nur mit einem anderen Höhenprofil verschwindet.
+- Häuser in `MARKEN` stehen mit ihrer Mitte auf dem Boden und haben nur 0,6 bis 1 m Sockel. Neue Plätze brauchen ebenen Boden: unter der Grundfläche höchstens 1,5 m Unterschied.

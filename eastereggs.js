@@ -33,16 +33,16 @@ const giggle=()=>{[880,990,830,1050,900].forEach((f,i)=>tone('triangle',f,f*1.18
 const rumble=(v=.3)=>{for(let i=0;i<5;i++)tone('sawtooth',rand(38,70),rand(24,34),i*.22,1.6,v*.5);tone('sine',90,28,0,1.4,v)};
 
 /* ================= Funken: ein gemeinsamer Vorrat für Lava, Feuerwerk und Flammen ================= */
-const sparks=later(()=>{const n=1500,pos=new Float32Array(n*3),col=new Float32Array(n*3),size=new Float32Array(n),P=Array.from({length:n},()=>({life:0})),g=new T.BufferGeometry();let next=0,alive=0;
+const sparks=later(()=>{const n=1500,pos=new Float32Array(n*3),col=new Float32Array(n*3),size=new Float32Array(n),P=Array.from({length:n},()=>({life:0})),g=new T.BufferGeometry();let next=0,alive=0,war=[n,0];
  for(const[k,a,m]of[['position',pos,3],['color',col,3],['size',size,1]])g.setAttribute(k,new T.BufferAttribute(a,m).setUsage(T.DynamicDrawUsage));
  const m=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{h:{value:innerHeight}},vertexShader:'attribute float size;attribute vec3 color;uniform float h;varying vec3 c;void main(){c=color;vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=size<=0.?0.:clamp(size*h/-p.z,1.5,90.);}',
   fragmentShader:'varying vec3 c;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;gl_FragColor=vec4(c*(1.-d*d),1.);\n#include <colorspace_fragment>\n}'});
  const o=new T.Points(g,m);o.frustumCulled=false;o.visible=false;S.add(o);
  return{add(x,y,z,vx,vy,vz,life,s,c,o={}){const q=P[next];next=(next+1)%n;Object.assign(q,{x,y,z,vx,vy,vz,life,all:life,s,c,g:9.8,slide:0,floor:false},o)},
-  step(dt){const R=api.renderer.domElement.height;m.uniforms.h.value=R;alive=0;for(let i=0;i<n;i++){const q=P[i];if(q.life<=0){size[i]=0;continue}q.life-=dt;alive++;q.vy-=q.g*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;
+  step(dt){const R=api.renderer.domElement.height;m.uniforms.h.value=R;alive=0;let von=n,bis=0;for(let i=0;i<n;i++){const q=P[i];if(q.life<=0){size[i]=0;continue}q.life-=dt;alive++;if(i<von)von=i;bis=i+1;q.vy-=q.g*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;
     if(q.slide)q.y=ground(q.x,q.z)+1.2;else if(q.floor&&q.vy<0){const y=ground(q.x,q.z)+.5;if(q.y<y){q.y=y;q.vx=q.vy=q.vz=q.g=0;q.life=Math.min(q.life,1.8)}}
     const k=clamp(q.life/q.all,0,1),f=Math.min(1,k*2.2);pos[i*3]=q.x;pos[i*3+1]=q.y;pos[i*3+2]=q.z;size[i]=q.s*(.5+.5*k);col[i*3]=q.c[0]*f;col[i*3+1]=q.c[1]*f*(.35+.65*k);col[i*3+2]=q.c[2]*f*k}
-   o.visible=alive>0;if(alive)for(const k of['position','color','size'])g.attributes[k].needsUpdate=true}}});
+   o.visible=alive>0;if(alive){const q=[von,bis];von=Math.min(von,war[0]);bis=Math.max(bis,war[1]);war=q;for(const k of['position','color','size']){const b=g.attributes[k],z=b.itemSize,u=b.updateRanges[0],v=Math.min(von*z,u?.start??1/0),w=Math.max(bis*z,u?u.start+u.count:0);b.clearUpdateRanges();b.addUpdateRange(v,w-v);b.needsUpdate=true}} /* nur vom ersten bis zum letzten Funken, dazu die Plätze vom Bild davor: dort sind welche erloschen */}}});
 let sparked=false;const spark=(...a)=>{sparked=true;sparks().add(...a)};
 const firework=(x,y,z)=>{const c=[[1,.3,.2],[1,.8,.2],[.3,.9,1],[.6,1,.4],[1,.45,.9]][Math.random()*5|0];for(let i=0;i<90;i++){const a=rand(0,2*PI),b=Math.acos(rand(-1,1)),v=rand(9,13);spark(x,y,z,Math.sin(b)*Math.cos(a)*v,Math.cos(b)*v,Math.sin(b)*Math.sin(a)*v,rand(1.2,2),.5,c,{g:4})}tone('sine',160,40,0,.5,.25)};
 
