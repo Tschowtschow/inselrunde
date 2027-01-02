@@ -265,18 +265,18 @@ const start=o=>{const{S,ground,away,frei,snowy,snowU,GL,Fein,feinU}=o,stark=()=>
     q.forEach((v,j)=>{const N_=g.attributes.normal,i=ek[j];n.set(N_.getX(i),Math.min(.15,N_.getY(i)),N_.getZ(i)).normalize();p.push(...v);nr.push(n.x,n.y,n.z);uv.push(0,0);col.push(1,1,1)});neu_.push(o,o+1,o+2,o,o+2,o+3)}
    const h=new T.BufferGeometry();for(const[k,d,z]of[['position',p,3],['normal',nr,3],['uv',uv,2],['color',col,3]])h.setAttribute(k,new T.Float32BufferAttribute(d,z));h.setIndex(neu_);h.userData.zu=1;return h};
   for(const f of WAENDE)neu(f+'n',zu(weich(s.netz(f,0))),felsM,f==='fuss'?20:28,f==='wandA'||f==='wandB');
-  for(const f of['wandA','wandC'])neu(f+'f',zu(weich(s.netz(f,1))),felsM,70,true);
+  for(const f of['wandA','wandC'])neu(f+'f',zu(weich(s.netz(f,1))),felsM,stark()?260:70,true);
   for(const f of['wandAn','wandBn','wandAf','wandCf']){const I=sorten[f].I;I.onBeforeShadow=()=>{I.alle=I.count;I.count=Math.min(I.count,I.schatten??0)};I.onAfterShadow=()=>{I.count=I.alle}} // Schatten nur von den nahen
   /* Böschungsverkleidung: dieselben Wandstücke, die Neigung der Vorderseite herausgerechnet, flach in den Steilhang gelegt. Ränder rundum in den Hang gezogen */
   const flach=g=>{const P=g.attributes.position,N_=g.attributes.normal,B_=[[],[],[],[],[],[]];g.computeBoundingBox();const H=g.boundingBox.max.y,band=y=>Math.min(5,Math.max(0,y/H*6|0));
    for(let i=0;i<P.count;i++)if(N_.getZ(i)>.4)B_[band(P.getY(i))].push(P.getZ(i));let alt_=2;const m=B_.map(l=>{l.sort((a,b)=>a-b);return alt_=l.length?l[l.length>>1]:alt_});
    for(let i=0;i<P.count;i++){const t=Math.min(5,Math.max(0,P.getY(i)/H*6-.5)),a=t|0;P.setZ(i,Math.max(-1.6,Math.min(1.5,P.getZ(i)-mix(m[a],m[Math.min(5,a+1)],t-a))));P.setY(i,P.getY(i)-H/2)}return g};
   const rand_=(x,y,z)=>[x*.9,y*.88,-3.2];
-  neu('boschAn',zu(flach(weich(s.netz('wandA',0))),rand_),felsM,30,false);neu('boschBn',zu(flach(weich(s.netz('wandB',0))),rand_),felsM,30,false);neu('boschf',zu(flach(weich(s.netz('wandA',1))),rand_),felsM,110,false);
-  for(const f of['grat','zahn'])neu(f,weich(s.netz(f,0)),felsM,40,false);
+  neu('boschAn',zu(flach(weich(s.netz('wandA',0))),rand_),felsM,30,false);neu('boschBn',zu(flach(weich(s.netz('wandB',0))),rand_),felsM,30,false);neu('boschf',zu(flach(weich(s.netz('wandA',1))),rand_),felsM,stark()?220:110,false);
+  for(const f of['grat','zahn'])neu(f,weich(s.netz(f,0)),felsM,stark()?100:40,false);
   for(const f of BROCKEN)neu(f+'n',s.netz(f,0),felsM,f===BROCKEN[0]?30:60,f===BROCKEN[0]); // nur eine Sorte wirft Schatten (Aufrufe)
   const std=(n,o)=>{const m=new T.MeshStandardMaterial({map:n,...o});return m};
-  neu('brocken4n',s.netz('brocken1',1),felsM,stark()?2000:600,true);neu('kiesel',s.netz('brocken1',1),felsM,300,false);sorten.kiesel.grob=true; // auch die fernen b und c: in der Ferne sieht man die Form nicht
+  neu('brocken4n',s.netz('brocken1',1),felsM,stark()?2000:600,true);neu('kiesel',s.netz('brocken1',1),felsM,stark()?1000:300,false);sorten.kiesel.grob=true; // auch die fernen b und c: in der Ferne sieht man die Form nicht
   zink=std(s.bild('schiene'),{color:0xd8d8d4,metalness:.3,roughness:.45,envMapIntensity:.8});
   for(const f of SCHIENEN){neu(f,s.netz(f,0),zink,f==='planke'?220:50,true);if(f==='planke')neu(f+'F',s.netz(f,1),zink,stark()?4000:900,true)}
   for(const f of['brocken4n','plankeF']){const I=sorten[f].I;I.onBeforeShadow=()=>{I.alle=I.count;I.count=Math.min(I.count,I.schatten??0)};I.onAfterShadow=()=>{I.count=I.alle}}
@@ -286,7 +286,7 @@ const start=o=>{const{S,ground,away,frei,snowy,snowU,GL,Fein,feinU}=o,stark=()=>
   neu('gras',kreuz(),windig(new T.MeshLambertMaterial({map:gr,alphaTest:.3,side:T.DoubleSide}),true,true),stark()?12000:8000,false,true);
   neu('kraut',kreuz(),windig(new T.MeshLambertMaterial({map:kr,alphaTest:.4,side:T.DoubleSide}),true),stark()?4000:2400,false,true);
   const lm=windig(new T.MeshLambertMaterial({map:g.bild('zweige'),vertexColors:true,alphaTest:.38}),false),nadeln=(f,l)=>s.form(f,l).find(t=>t.s==='ge001_leaves').g.clone();
-  for(const f of LATSCHEN)neu(f+'n',nadeln(f,0),lm,f==='latsche1'?60:40,false);neu('latsche0f',nadeln('latsche0',1),lm,150,false);
+  for(const f of LATSCHEN)neu(f+'n',nadeln(f,0),lm,f==='latsche1'?60:40,false);neu('latsche0f',nadeln('latsche0',1),lm,stark()?700:150,false);
   fichten()};
 
  /* ---- Zellen: feste Plätze, aus dem Ort allein gewürfelt ---- */
@@ -487,7 +487,7 @@ const start=o=>{const{S,ground,away,frei,snowy,snowU,GL,Fein,feinU}=o,stark=()=>
    if(L===rocks){const F=[];for(const l of reihen){for(const t of l){const q=t.q=Math.hypot(t.x-e.x,t.z-e.z);(F[q|0]??=[]).push(t)}yield}reihen=F} // Fels nach Abstand: bei vollen Sorten fallen die fernsten weg, nicht zufällige
    for(const reihe of reihen){if(!reihe)continue;if(L===rocks)reihe.sort((a,b)=>a.q-b.q);for(const t of reihe){if((++nr&127)===0)yield;const q=L===rocks?t.q:Math.hypot(t.x-e.x,t.z-e.z);if(L===rocks&&gesperrt.has(t.f5??=feld5(t.x,t.z)))continue;
      if(L===rocks&&t.f==='baum'){const bis=[0,0,200,300,360][det]*mal;if(q<bis+9){const c=[t.c,t.c,t.c];if(q<110){schreibe(sorten.jfS,t,c);schreibe(sorten.jfK,t,c)}else schreibe(sorten.jfF,t,c,t.m,q,bis)}continue}
-     if(L===rocks){const wd=t.f[0]!=='b';const bis=t.f[1]==='o'?300*mal:Math.min(w,wd?t.gr<.8?420*mal:1e9:t.gr<.75?90:t.gr<.9?150:t.gr<1.7?330*mal:1e9);if(t.f!=='grat'&&t.f!=='zahn'&&q>bis+9)continue;const schat=q<(det>3?125:80);const nah=q<[0,25,40,65,75][det];if(t.f[0]==='b'&&!nah||t.f==='brocken4'){schreibe(sorten.brocken4n,t,[t.c,t.c,t.c],t.m2,q,bis);if(schat)sorten.brocken4n.wurf=sorten.brocken4n.n}else if(t.f==='grat'||t.f==='zahn')schreibe(sorten[t.f],t,[t.c,t.c,t.c]);else if(t.f[0]==='b'&&t.f[1]==='o'){const n_=q<[0,0,0,35,45][det]?t.f+'n':'boschf';schreibe(sorten[n_],t,[t.c,t.c,t.c],t.m,q,n_==='boschf'?bis:0)}else{const fern={wandB:'wandA',fuss:'wandC'}[t.f];const s_=sorten[nah?t.f+'n':(fern||t.f)+'f'];schreibe(s_,t,[t.c,t.c,t.c],!nah&&fern?t.m2:t.m,q,nah?0:bis);if(s_&&s_.wurf!==undefined&&schat)s_.wurf=s_.n}}
+     if(L===rocks){const wd=t.f[0]!=='b';const bis=t.f[1]==='o'?300*mal:Math.min(w,wd?t.gr<.8?420*mal:1e9:t.gr<.75?90:t.gr<.9?150:t.gr<1.7?330*mal:1e9);if(t.f!=='grat'&&t.f!=='zahn'&&q>bis+9)continue;const schat=q<(det>3?125:80);const nah=q<[0,25,40,65,75][det];if(t.f[0]==='b'&&!nah||t.f==='brocken4'){schreibe(sorten.brocken4n,t,[t.c,t.c,t.c],t.m2,q,bis);if(schat)sorten.brocken4n.wurf=sorten.brocken4n.n}else if(t.f==='grat'||t.f==='zahn')schreibe(sorten[t.f],t,[t.c,t.c,t.c],t.m,q,w);else if(t.f[0]==='b'&&t.f[1]==='o'){const n_=q<[0,0,0,35,45][det]?t.f+'n':'boschf';schreibe(sorten[n_],t,[t.c,t.c,t.c],t.m,q,n_==='boschf'?bis:0)}else{const fern={wandB:'wandA',fuss:'wandC'}[t.f];const s_=sorten[nah?t.f+'n':(fern||t.f)+'f'];schreibe(s_,t,[t.c,t.c,t.c],!nah&&fern?t.m2:t.m,q,nah?0:bis);if(s_&&s_.wurf!==undefined&&schat)s_.wurf=s_.n}}
      else if(q<w*1.1+9){const c=t.c,lt=t.f[0]==='l',f=t.f==='gras'?[c,c,c]:t.f[0]==='l'?[c*.8,c*.95,c*.72]:t.f==='kraut'?[1,1,1]:[c,c,c];
       const bis=lt?w:w*(.6+.4*h2(t.x*8|0,t.z*8|0,7));if(q>bis*(lt?1:1.1)+9)continue;if(lt&&q>=[0,0,25,32,38][det])schreibe(sorten.latsche0f,t,f,t.m2,q,bis);else schreibe(sorten[lt?t.f+'n':t.f==='brocken4n'?'kiesel':t.f],t,f,t.m,q,lt?0:bis*1.1)}}}}
   yield;const von=new Set(),bis=new Set();for(const t of planken.values()){von.add(t.von);bis.add(t.bis)} // wo die Kette beginnt oder endet, taucht die Planke ab (lokal -x beim Anfangsstück)
@@ -498,7 +498,9 @@ const start=o=>{const{S,ground,away,frei,snowy,snowU,GL,Fein,feinU}=o,stark=()=>
   yield;aktiv=false;for(const n in sorten){const{I,n:c,feld,wurf,weg_,kappe}=sorten[n];sorten[n].kappe=weg_<kappe?weg_:Math.min(1e9,weg_,kappe+30);if(wurf!==undefined)I.schatten=wurf;I.count=c;I.visible=c>0;if(!c)continue;aktiv=true;for(const[a,z]of[[I.instanceMatrix,16],[I.instanceColor,3],[I.geometry.attributes.weit,1],...feld?[[I.geometry.attributes.feld,4]]:[]]){a.clearUpdateRanges();a.addUpdateRange(0,c*z);a.needsUpdate=true}}};
  let dreckig=false,uhr=0,lauf=null; // lauf: das Verteilen, das gerade in Schritten läuft
  api.dbg={planken,sorten,lagen,ground,away,neigung};
- return{tick(e,sprung){const w=anteil(e.x,e.z);U.stHier.value=w;const nah=w>0||anteil(e.x+400,e.z)>0||anteil(e.x-400,e.z)>0||anteil(e.x,e.z+400)>0||anteil(e.x,e.z-400)>0;
+ /* So viele Zellen fehlen im Umkreis noch. Die Ladeansicht wartet darauf, sonst wachsen Fels und Büsche erst in den ersten 20 Sekunden der Fahrt nach */
+ const rest=e=>{if(!gruppe||!gebaut||!aktiv&&!lauf&&!arbeit)return 0;let n=lauf||dreckig?1:0;for(const L of lagen){const w=L.weit();for(let i=Math.floor((e.x-w)/L.G);i<=(e.x+w)/L.G;i++)for(let j=Math.floor((e.z-w)/L.G);j<=(e.z+w)/L.G;j++)if(abstand(L,i,j,e)<w&&!L.Z.has(i+','+j))n++}return n};
+ return{rest,tick(e,sprung,eilig=false){const w=anteil(e.x,e.z);U.stHier.value=w;const nah=w>0||anteil(e.x+400,e.z)>0||anteil(e.x-400,e.z)>0||anteil(e.x,e.z+400)>0||anteil(e.x,e.z-400)>0;
    /* Ganz weit weg (kein Stelvio im Umkreis von 5 km) gehen die Bilder aus dem Grafikspeicher. Gelände und Himmel lesen sie überall, darum bekommen sie so lange einfarbige */
    if(gruppe&&(sprung||++takt%90===0)){let f=!nah;if(f)for(let r=1500;f&&r<=5000;r+=1100)for(let i=0;f&&i<12;i++)if(anteil(e.x+Math.cos(i*.5236)*r,e.z+Math.sin(i*.5236)*r)>0)f=false;
     if(f!==fort){fort=f;for(const[u,bild,leer_]of BILD)u.value=f?leer_:bild;if(f){gruppe.frei();gemein.frei();natur?.frei();ASSETS.da('stelvio2')?.frei()}}}
@@ -507,12 +509,12 @@ const start=o=>{const{S,ground,away,frei,snowy,snowU,GL,Fein,feinU}=o,stark=()=>
    if(Fein.detail!==stufe){stufe=Fein.detail;zink.metalness=stufe?.3:0; // ohne Spiegelung wäre Metall dunkel
     lagen[2].Z.clear();arbeit=null} // nur das Gras hängt an der Stufe, Fels und Büsche bleiben stehen
    if(sprang){frisch=true;sprang=false;arbeit=null} // viel Zeit je Bild nur nach einem Sprung, sonst stockt das Fahren
-   const t0=performance.now(),zeit=frisch?250:3.5;
+   const t0=performance.now(),zeit=frisch?250:eilig?18:3.5;
    while(performance.now()-t0<zeit){arbeit??=naechste(e);if(!arbeit){if(!frisch)break;frisch=false;continue}
     const r=arbeit.g.next();if(r.done){arbeit.L.Z.set(arbeit.k,{i:arbeit.i,j:arbeit.j,l:r.value});dreckig=true;if(frisch&&arbeit.d>220)frisch=false;arbeit=null}}
    uhr++;const weg=Math.hypot(e.x-ox,e.z-oz),sofort=frisch||weg>60; // nach einem Sprung in einem Zug, beim Fahren höchstens 2 ms je Bild
    if(sofort&&weg>8)lauf=null;if(!lauf&&(weg>8||dreckig&&uhr>12)){ox=e.x;oz=e.z;dreckig=false;uhr=0;lauf=fuelle({x:e.x,y:e.y,z:e.z})}
-   if(lauf){const t1=performance.now();do{if(lauf.next().done){lauf=null;uhr=0;break}}while(sofort||performance.now()-t1<2)}}}};
+   if(lauf){const t1=performance.now();do{if(lauf.next().done){lauf=null;uhr=0;break}}while(sofort||performance.now()-t1<(eilig?10:2))}}}};
 
 /* Farben der Landschaft: Fichten dunkel und abwechslungsreich, Sträucher grün statt rot, Blüten weiß, gelb, blau. Nur Farben, die Plätze bleiben */
 const lande=l=>{if(!self.PILOT?.mit('stelvio'))return;for(const q of l)if(q.id==='b-stelvio'){q.trees=(q.trees||[]).map(t=>t[0]==='fir'?[t[0],t[1],['#86a888','#678d72','#a3bd8c','#57795f']]:t[0]==='bush'?[t[0],t[1],['#5f7848','#6f8450','#7c8456']]:t);q.flowers=['#ffffff','#ffd23e','#7a86e0']}};
@@ -528,7 +530,7 @@ const kanten=new Map(),kante=m=>{if(!an('rand'))return m;let n=kanten.get(m);if(
   s.fragmentShader=s.fragmentShader.replace(a,'mix(kies,g,gras*smoothstep(.02,.1,q)*(1.-smoothstep(.02,.2,snowOf(vF,0.)))),da),vPi.w);{float sk=smoothstep(.05,.3,snowOf(vF,0.))*smoothstep(.56,.66,texture2D(v3D,m/1.9+.27).a*.5+texture2D(v3D,m/.6+.4).b*.5);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.72,.77,.86),sk*.9);}')};
  n.customProgramCacheKey=()=>'stkante '+key;kanten.set(m,n);return n};
 /* ================= Vom Straßenbau ================= */
-var api,haus_=null;const haus=[];const wegpunkte=new Map(),merke=(p,n)=>wegpunkte.set((p.x*2|0)+','+(p.z*2|0),{x:p.x,y:p.y,z:p.z,nx:n.x,nz:n.z}),planken=new Map(),pfosten=new Map(),nichts={tick(){}};
+var api,haus_=null;const haus=[];const wegpunkte=new Map(),merke=(p,n)=>wegpunkte.set((p.x*2|0)+','+(p.z*2|0),{x:p.x,y:p.y,z:p.z,nx:n.x,nz:n.z}),planken=new Map(),pfosten=new Map(),nichts={tick(){},rest:()=>0};
 /* true: hier steht die neue Planke, das alte Band entfällt. L: Punkt i und der nächste, in engen Kurven mit den Zwischenpunkten der Fahrbahn (bogen_ in index.html). Je Abschnitt ein Stück, in der Länge angepasst */
 const planke=(r,i,s,L)=>{if(!an('rand'))return false;if(L.length<2||!ist(L[0][2].x,L[0][2].z))return false;merke(L[0][2],L[0][3]);
  for(let k=0;k<L.length-1;k++){const[,,p,n]=L[k],[,,q,m]=L[k+1],a=new T.Vector3(p.x+n.x*s*4.85,p.y,p.z+n.z*s*4.85),b=new T.Vector3(q.x+m.x*s*4.85,q.y,q.z+m.z*s*4.85),d=b.clone().sub(a),l=d.length();if(l<(k||L.length>2?.12:.5)||l>9)continue;
