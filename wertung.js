@@ -50,6 +50,8 @@ const sprintTime=(s,c,w)=>{let v=7,d=0,t=0;const m=c.kg+BIKE,dt=.1;for(let i=0;i
 const climbTime=(s,c,f)=>{let t=s.up*4;for(let i=0;i<3;i++)t=berge.estimate(s,c.w*f*api.hold(t),c.kg+BIKE,c.cda);return t};
 const memo=new Map();
 const rivalTime=(k,s,c)=>{const w=Math.round(c.w),id=s.id+c.id,o=memo.get(id);if(o?.w===w)return o.t;const f=form(id),t=k==='sprint'?sprintTime(s,c,c.w*(KICK[c.art]||2)*(.86+f*.18)):climbTime(s,c,.86+f*.14);memo.set(id,{w,t});return t};
+/* Je Aufruf höchstens ein Rivale, true, wenn alle Zeiten da sind: Für die Anzeige beim Fahren, damit kein Bild stockt */
+const bald=(k,s)=>{const c=api.rivals().find(c=>memo.get(s.id+c.id)?.w!==Math.round(c.w));if(c)rivalTime(k,s,c);return!c};
 const friends=id=>api.friends().filter(o=>o.s.z?.[id]).map(o=>({name:o.name,t:o.s.z[id],uid:o.uid}));
 const board=(k,s)=>{const b=best(k,s);return[...(b?[{name:'Du',t:b.t,me:true,at:b.at}]:[]),...friends(s.id),...api.rivals().map(c=>({name:c.name,t:rivalTime(k,s,c),sim:true}))].sort((a,b)=>a.t-b.t||!!b.me-!!a.me)};
 const leader=(k,s)=>board(k,s)[0]||null;
@@ -124,4 +126,4 @@ function view(){
 function paint(stay){const y=box.scrollTop;body.replaceChildren(...view());box.scrollTop=stay===true?y:0}
 function open(){detail=null;paint();if(!box.open)box.showModal()}
 box.addEventListener('close',()=>api.closed());
-return{tick,climb,now,get live(){return next},leader,times,known,reset,open,board,sprints,tag,on,byId,get held(){return held},get worn(){return worn},get busy(){return!!next&&next.t0!==undefined||ride.t-endedAt<6&&ride.t>=endedAt}}};
+return{tick,climb,now,get live(){return next},leader,bald,times,known,reset,open,board,sprints,tag,on,byId,get held(){return held},get worn(){return worn},get busy(){return!!next&&next.t0!==undefined||ride.t-endedAt<6&&ride.t>=endedAt}}};

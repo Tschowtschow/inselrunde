@@ -571,8 +571,8 @@ body:not(.lobby) #note{left:max(12px,env(safe-area-inset-left));transform:none;g
 <script src="album.js?v=20270107a"></script>
 <script src="publikum.js?v=20270120a"></script>
 <script src="nordstadt.js?v=20270120a"></script>
-<script src="bergwertung.js?v=20270104c"></script>
-<script src="wertung.js?v=20270104c"></script>
+<script src="bergwertung.js?v=20280103a"></script>
+<script src="wertung.js?v=20280103a"></script>
 <script src="liga.js?v=20270104c"></script>
 <script src="rundfahrt.js?v=20270121a"></script>
 <script src="kapitel.js?v=20270104c"></script>
@@ -3474,7 +3474,7 @@ const showBerg=()=>{const free=!lobby&&$('duel').hidden&&$('event')?.hidden!==fa
   if($('beT').textContent!==name)$('beT').textContent=name;$('beBar').style.left=q.part*100+'%';
   $('beS').textContent=q.run?'noch '+far(q.left)+' · '+clock(q.t):far(c.len)+' · '+dec(c.grade)+' % · Kategorie '+c.cat;
   const on=q.run&&q.part>.08,m=on?q.m:'gold';$('beM').className='medal '+(on&&q.gap<0?'':m);$('beM').textContent=on?q.gap<0?Math.ceil(-q.gap)+' s hinter Bronze':berge.LABEL[m]+'-Kurs, '+Math.floor(q.gap)+' s Reserve':'Gold unter '+clock(berge.goals(c).gold);
-  const l=wertung?.on()&&wertung.leader('berg',c);$('beL').hidden=!l;if(l)$('beL').textContent='Bergtrikot: '+(l.me?'du mit ':l.name+' mit ')+clock(l.t)};
+  const l=wertung?.on()&&wertung.bald('berg',c)&&wertung.leader('berg',c);$('beL').hidden=!l;if(l)$('beL').textContent='Bergtrikot: '+(l.me?'du mit ':l.name+' mit ')+clock(l.t)};
 /* Sprintwertung (wertung.js) in derselben Anzeige: vorher die Zeit, die zu schlagen ist, im Sprint der Abstand zu ihr */
 const showSprint=(z,far)=>{const l=z.lead,name=l.me?'deiner Bestzeit':l.name;$('beT').textContent=z.s.name+(z.run?'':' in '+far(z.left));$('beBar').style.left=z.part*100+'%';$('beL').hidden=true;
   $('beS').textContent=z.run?'noch '+far(z.left)+' · '+dec(z.t)+' s':z.s.len+' m ab dem Ortsschild';$('beM').className='trikot sprint';

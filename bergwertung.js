@@ -88,11 +88,14 @@ const estimate=(c,w,m,cda=.32,crr=.004)=>ride_(c.c||c,w,m,cda,crr);
    Gold verlangt davon 95 Prozent, an langen Anstiegen etwas weniger, weil man dort nicht ausgeruht ankommt. Gerechnet wird mit dem Rad vom Anfang, ein besseres hilft also */
 const PART={bronze:.7,silber:.85,gold:1},ORDER=['bronze','silber','gold'],LABEL={bronze:'Bronze',silber:'Silber',gold:'Gold'};
 let aims=new Map(),aimKey='';
-const targets=c=>{c=c.c||c;const k=[cfg.ftp,cfg.kg,fit.cm].join();if(k!==aimKey){aims=new Map();aimKey=k}
- let o=aims.get(c);if(o)return o;const s=stats();o={};
- for(const m of ORDER){let t=c.up*4,w=0;for(let i=0;i<9;i++){w=Math.min(1.6*cfg.ftp,cfg.ftp+200*cfg.kg/t)*mix(.95,.87,clamp((t-600)/3000,0,1))*PART[m];t=mix(t,ride_(c,w,s.mass,s.cda,s.crr),.7)}
+const frisch=()=>{const k=[cfg.ftp,cfg.kg,fit.cm].join();if(k!==aimKey){aims=new Map();aimKey=k;arbeit=null}};let arbeit=null;
+const rechne=function*(c){const s=stats(),o={};
+ for(const m of ORDER){let t=c.up*4,w=0;for(let i=0;i<9;i++){w=Math.min(1.6*cfg.ftp,cfg.ftp+200*cfg.kg/t)*mix(.95,.87,clamp((t-600)/3000,0,1))*PART[m];t=mix(t,ride_(c,w,s.mass,s.cda,s.crr),.7);yield}
   const marks=[];o[m]={t:Math.round(ride_(c,w,s.mass,s.cda,s.crr,marks)),w:Math.round(w),marks}}
- aims.set(c,o);return o};
+ aims.set(c,o)};
+const targets=c=>{c=c.c||c;frisch();if(!aims.has(c)){const g=rechne(c);while(!g.next().done);}return aims.get(c)};
+/* Dasselbe für die Anzeige beim Fahren: je Aufruf eine der 27 Rechnungen, sonst stockt am Fuß jedes langen Anstiegs ein Bild. true, wenn die Zielzeiten da sind */
+const bald=c=>{c=c.c||c;frisch();if(aims.has(c))return true;if(arbeit?.c!==c)arbeit={c,g:rechne(c)};if(arbeit.g.next().done)arbeit=null;return aims.has(c)};
 const goals=c=>{const o=targets(c);return{bronze:o.bronze.t,silber:o.silber.t,gold:o.gold.t}};
 const worth=(c,t)=>{const g=goals(c);return[...ORDER].reverse().find(m=>t<=g[m])||null};
 
@@ -134,6 +137,7 @@ const settle=(o,over)=>{const{c}=o,t=ride.t-over-o.t0,real=o.real>t*.98,test=rid
 const tick=(dt,was)=>{
  const k=course()?.id||way().id;if(k!==where||Math.abs(was-last)>1){where=k;reset()}last=ride.d;if(ride.skill||ride.zug||ride.kraft)for(const o of open)o.skill=true; // mit den Fähigkeiten aus der Karriere oder einem Power-up zählt ein Anstieg nicht
  if((scanT+=dt)>.5){scanT=0;plan=look()}
+ for(const o of plan)if(o.d0>ride.d&&o.d0-ride.d<1500&&!bald(o.c))break;
  for(const o of open)if(live.trainer)o.real+=dt;
  const step=Math.max(1e-6,ride.d-was),started=o=>was<=o.d0&&ride.d>o.d0;
  for(const o of plan)if(started(o)&&!open.some(q=>q.c===o.c)){const over=dt*(ride.d-o.d0)/step;open.push({...o,skill:ride.skill||ride.zug||ride.kraft,t0:ride.t-over,real:live.trainer?over:0})}
@@ -143,9 +147,9 @@ const tick=(dt,was)=>{
   open=open.filter(q=>q.d1-ride.d>=150);if(!o.skill)settle(o,dt*(ride.d-o.d1)/step)}};
 /* Was die Anzeige gerade zeigen soll: der laufende Anstieg oder der nächste kurz davor */
 const now=()=>{if(ride.skill||ride.zug||still())return null;const o=open.filter(o=>!o.skill).sort((a,b)=>b.c.len-a.c.len)[0];
- if(o){const s=ride.d-o.d0,t=ride.t-o.t0,g=targets(o.c),mark=m=>{const l=g[m].marks,f=clamp(s/20,0,l.length-1.001),i=f|0;return mix(l[i],l[i+1]??g[m].t,f-i)},m=[...ORDER].reverse().find(m=>t<=mark(m)+.5)||'bronze';
+ if(o){if(!bald(o.c))return null;const s=ride.d-o.d0,t=ride.t-o.t0,g=targets(o.c),mark=m=>{const l=g[m].marks,f=clamp(s/20,0,l.length-1.001),i=f|0;return mix(l[i],l[i+1]??g[m].t,f-i)},m=[...ORDER].reverse().find(m=>t<=mark(m)+.5)||'bronze';
   return{c:o.c,run:true,left:o.d1-ride.d,part:clamp(s/o.c.len,0,1),t,m,gap:mark(m)-t}}
- const n=plan.filter(o=>o.d0>ride.d&&o.d0-ride.d<AHEAD).sort((a,b)=>b.c.len-a.c.len)[0];return n?{c:n.c,run:false,left:n.d0-ride.d,part:0}:null};
+ const n=plan.filter(o=>o.d0>ride.d&&o.d0-ride.d<AHEAD).sort((a,b)=>b.c.len-a.c.len)[0];return n&&bald(n.c)?{c:n.c,run:false,left:n.d0-ride.d,part:0}:null};
 return{all:list,on:q=>flatList(listOf(q)),profile:q=>flatList(profile(q)),goals,best,medal,estimate,tick,now,get open(){return open},get plan(){return plan},find:id=>byId.get(id),ORDER,LABEL,targets,worth,
  watch(f){subs.push(f)},get busy(){return open.some(o=>o.d1-ride.d<400)||ride.t-endedAt<12&&ride.t>=endedAt},
  get medals(){const z={bronze:0,silber:0,gold:0};for(const o of Object.values(book))if(z[o.medal]!==undefined)z[o.medal]++;return z},
