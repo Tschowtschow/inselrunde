@@ -11,6 +11,13 @@ Für beide Läufe gleich: dieselbe Bildschirmfrequenz, keine Bildschirmaufnahme,
 Netzteil bzw. gleiche Energieeinstellung. Den ersten Lauf nach dem ersten Start bitte einmal wiederholen:
 Beim allerersten Mal übersetzt der Grafiktreiber alle Shader, das verfälscht den Vergleich.
 
+Darauf achten (Strecke "Stelvio" mit 1 und mit 2 fahren):
+- Kilometer 1,3 bis 1,6: Ragt noch Boden in den Kehren auf die Straße?
+- Kilometer 13,9: Liegt Schnee über der Leitplanke oder schwebt er?
+- Enge Kehren: Ist die Straße rund, und fährt der Fahrer ohne Haken herum?
+- Ferne: Erscheinen Zaun, Felsen und Büsche weich statt plötzlich?
+- Steckt oder schwebt sonst noch etwas? F9 drücken oder ein Bildschirmfoto machen.
+
 Selbst fahren und aufzeichnen: F8 startet und beendet eine Aufzeichnung, F9 setzt eine Marke, wenn etwas ruckelt.
 Vollbild: F11 schaltet um. Alt+F4 schließt das Spiel.
 
